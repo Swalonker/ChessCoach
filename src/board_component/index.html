@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; }
+  #board {
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    width: 100%; max-width: 480px; aspect-ratio: 1 / 1;
+    border-radius: 6px; overflow: hidden;
+    user-select: none; -webkit-user-select: none; touch-action: none;
+    font-family: system-ui, sans-serif;
+  }
+  .sq { position: relative; }
+  .sq.light { background: #e9edf2; }
+  .sq.dark  { background: #7a94b0; }
+  .sq.selected::before, .sq.last::before {
+    content: ""; position: absolute; inset: 0; background: rgba(246, 205, 70, 0.55);
+  }
+  .sq.target::after {
+    content: ""; position: absolute; left: 36%; top: 36%; width: 28%; height: 28%;
+    border-radius: 50%; background: rgba(20, 30, 45, 0.28);
+  }
+  .sq.target.occupied::after {
+    left: 4%; top: 4%; width: 84%; height: 84%; background: none;
+    border: 4px solid rgba(20, 30, 45, 0.28); box-sizing: content-box; margin: -0px;
+  }
+  .piece { position: absolute; inset: 0; z-index: 1; }
+  .piece svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .piece.movable { cursor: grab; }
+  .piece.ghost { opacity: 0.25; }
+  #drag { position: fixed; pointer-events: none; z-index: 10; display: none; cursor: grabbing; }
+  #drag svg { width: 100%; height: 100%; display: block; }
+  .label { position: absolute; font-size: 11px; font-weight: 700; z-index: 0; }
+  .label.file { right: 3px; bottom: 1px; }
+  .label.rank { left: 3px; top: 1px; }
+  .sq.light .label { color: #5d7691; }
+  .sq.dark .label { color: #e9edf2; }
+  #board.locked .piece.movable { cursor: default; }
+</style>
+</head>
+<body>
+<div id="board"></div>
+<div id="drag"></div>
+<script>
+  // Minimal Streamlit component protocol, without the JS library.
+  function send(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+  }
+
+  const boardEl = document.getElementById("board");
+  const dragEl = document.getElementById("drag");
+  let args = null;        // {fen, legal, flipped, pieces, interactive}
+  let position = {};      // square -> piece symbol
+  let targets = {};       // from square -> [to squares]
+  let selected = null;
+  let dragging = false;
+  let locked = false;
+  let renderedKey = null;
+
+  function parseFen(fen) {
+    const out = {};
+    const rows = fen.split(" ")[0].split("/");
+    for (let r = 0; r < 8; r++) {
+      let file = 0;
+      for (const ch of rows[r]) {
+        if (/\d/.test(ch)) { file += parseInt(ch, 10); continue; }
+        out["abcdefgh"[file] + (8 - r)] = ch;
+        file++;
+      }
+    }
+    return out;
+  }
+
+  function sideToMove() { return args.fen.split(" ")[1]; }
+  function isMine(symbol) {
+    return symbol && ((sideToMove() === "w") === (symbol === symbol.toUpperCase()));
+  }
+
+  function draw() {
+    boardEl.innerHTML = "";
+    boardEl.classList.toggle("locked", locked || !args.interactive);
+    const files = args.flipped ? "hgfedcba" : "abcdefgh";
+    const ranks = args.flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+    ranks.forEach((rank, row) => {
+      [...files].forEach((file, col) => {
+        const name = file + rank;
+        const sq = document.createElement("div");
+        const dark = ("abcdefgh".indexOf(file) + rank) % 2 === 1;
+        sq.className = "sq " + (dark ? "dark" : "light");
+        sq.dataset.sq = name;
+        if (name === selected) sq.classList.add("selected");
+        if (args.last && args.last.indexOf(name) !== -1) sq.classList.add("last");
+        if (selected && (targets[selected] || []).indexOf(name) !== -1) {
+          sq.classList.add("target");
+          if (position[name]) sq.classList.add("occupied");
+        }
+        if (row === 7) sq.insertAdjacentHTML("beforeend", '<span class="label file">' + file + "</span>");
+        if (col === 0) sq.insertAdjacentHTML("beforeend", '<span class="label rank">' + rank + "</span>");
+        const symbol = position[name];
+        if (symbol) {
+          const piece = document.createElement("div");
+          piece.className = "piece";
+          if (isMine(symbol) && args.interactive && !locked) piece.classList.add("movable");
+          if (dragging && name === selected) piece.classList.add("ghost");
+          piece.innerHTML = args.pieces[symbol];
+          sq.appendChild(piece);
+        }
+        boardEl.appendChild(sq);
+      });
+    });
+    send("streamlit:setFrameHeight", { height: boardEl.offsetHeight + 4 });
+  }
+
+  function squareAt(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const sq = el && el.closest ? el.closest(".sq") : null;
+    return sq ? sq.dataset.sq : null;
+  }
+
+  function placeDrag(x, y) {
+    const size = boardEl.offsetWidth / 8;
+    dragEl.style.width = dragEl.style.height = size + "px";
+    dragEl.style.left = (x - size / 2) + "px";
+    dragEl.style.top = (y - size / 2) + "px";
+  }
+
+  function tryMove(from, to) {
+    if (!from || !to || (targets[from] || []).indexOf(to) === -1) return false;
+    // Promotions arrive as five-character moves; a drag always promotes to a queen.
+    let uci = from + to;
+    if (args.legal.indexOf(uci) === -1) uci += "q";
+    position[to] = position[from];
+    delete position[from];
+    args.last = [from, to];
+    selected = null;
+    locked = true;
+    draw();
+    send("streamlit:setComponentValue", { value: { uci: uci, stamp: Date.now() }, dataType: "json" });
+    return true;
+  }
+
+  boardEl.addEventListener("pointerdown", (e) => {
+    if (!args || !args.interactive || locked) return;
+    const sq = squareAt(e.clientX, e.clientY);
+    if (!sq) return;
+    if (selected && sq !== selected && tryMove(selected, sq)) return;   // click-to-move
+    if (isMine(position[sq]) && targets[sq]) {
+      selected = sq;
+      dragging = true;
+      dragEl.innerHTML = args.pieces[position[sq]];
+      dragEl.style.display = "block";
+      placeDrag(e.clientX, e.clientY);
+      try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+    } else {
+      selected = null;
+    }
+    draw();
+    e.preventDefault();
+  });
+
+  boardEl.addEventListener("pointermove", (e) => {
+    if (dragging) placeDrag(e.clientX, e.clientY);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    dragEl.style.display = "none";
+    try { boardEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    // With pointer capture the event target is the board, so locate the square by position.
+    const sq = squareAt(e.clientX, e.clientY);
+    if (!(sq && sq !== selected && tryMove(selected, sq))) draw();   // stays selected for click-to-move
+  }
+  boardEl.addEventListener("pointerup", endDrag);
+  boardEl.addEventListener("pointercancel", endDrag);
+
+  window.addEventListener("message", (event) => {
+    if (!event.data || event.data.type !== "streamlit:render") return;
+    const incoming = event.data.args;
+    const key = incoming.fen + "|" + incoming.interactive + "|" + incoming.flipped;
+    args = incoming;
+    if (key !== renderedKey) {          // new position: reset; same position: keep local state
+      renderedKey = key;
+      position = parseFen(args.fen);
+      selected = null; dragging = false; locked = false;
+      targets = {};
+      for (const uci of args.legal) {
+        const from = uci.slice(0, 2), to = uci.slice(2, 4);
+        (targets[from] = targets[from] || []);
+        if (targets[from].indexOf(to) === -1) targets[from].push(to);
+      }
+    }
+    draw();
+  });
+
+  window.addEventListener("resize", () => { if (args) draw(); });
+  send("streamlit:componentReady", { apiVersion: 1 });
+</script>
+</body>
+</html>

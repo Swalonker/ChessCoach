@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Personal data: your game archive, training history and exported games
+data/coach.db
+data/*.pgn
+!data/sample.pgn
+
+# Chess engine and downloads (large binaries)
+stockfish*/
+*.exe
+*.zip
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
