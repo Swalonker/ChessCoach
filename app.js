@@ -502,9 +502,9 @@ function drawIcon() {
     g.roundRect(x, y, w, h, r);
     g.fill();
   };
-  tile(0, 0, size, size, 56, "#0f1720");
+  tile(0, 0, size, size, 56, "#17130f");
   const pad = 52, cell = (size - 2 * pad) / 2, gap = 5;
-  [["#e9edf2", "#7a94b0"], ["#7a94b0", "#f2c14e"]].forEach((row, y) =>
+  [["#ead7b2", "#a97a52"], ["#a97a52", "#cfa85a"]].forEach((row, y) =>
     row.forEach((colour, x) =>
       tile(pad + x * cell + gap, pad + y * cell + gap, cell - 2 * gap, cell - 2 * gap, 14, colour)));
   return canvas.toDataURL("image/png");
@@ -1133,7 +1133,7 @@ function renderCoach() {
       <ul>${hint.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ul>`);
   }
   document.getElementById("coach").innerHTML = blocks.map((body) => `
-    <div class="card coach"><div class="avatar" aria-hidden="true">♟</div>
+    <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div>
       <div class="body">${body}</div></div>`).join("");
 }
 
@@ -1341,7 +1341,7 @@ async function finish() {
       <h2>${esc(idea.title)}</h2>
       <p>${rich(idea.text)}</p>
     </div>
-    <div class="card coach"><div class="avatar" aria-hidden="true">♟</div><div class="body">
+    <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div><div class="body">
       <p>${rich(talk.game)}</p>
       <p>${rich(talk.best)}</p>
       <p class="habit">${rich(talk.habit)}</p>
@@ -1426,6 +1426,8 @@ document.getElementById("home-button").onclick = () => go(showHome);
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
+
+document.querySelector(".brand-mark").innerHTML = PIECES.N;
 
 (async function boot() {
   view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
