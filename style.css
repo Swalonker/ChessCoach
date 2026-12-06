@@ -281,3 +281,30 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
 
 h3.section { font-family: var(--body); }
 .verdict strong:first-child { font-family: var(--display); }
+
+/* ------------------------------------------------------- wide screens
+   A phone gets one column with the move buttons docked at the bottom.
+   From 960px the overview pages use two columns, and a puzzle puts the
+   board on the left with the coach in a panel beside it. */
+@media (min-width: 960px) {
+  #app { max-width: 640px; }
+  #app[data-view="home"], #app[data-view="strategy"], #app[data-view="profile"] { max-width: 1080px; }
+  #app[data-view="puzzle"] { max-width: 1240px; padding-bottom: 16px; }
+  .nav { max-width: 440px; }
+
+  #app[data-view="home"] #view, #app[data-view="strategy"] #view, #app[data-view="profile"] #view {
+    columns: 2; column-gap: 16px;
+  }
+  #app[data-view] #view > .card, #app[data-view] #view > details { break-inside: avoid; }
+  #app[data-view] #view > :not(.card):not(details) { column-span: all; }
+
+  .puzzle { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
+  .puzzle .board-wrap { max-width: min(760px, calc(100dvh - 215px)); }
+  .puzzle .side {
+    position: sticky; top: 16px; height: calc(100dvh - 130px); min-height: 420px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .puzzle .scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .puzzle .dock { position: static; padding: 0; background: none; }
+  .puzzle .dock > div { max-width: none; }
+}
