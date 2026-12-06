@@ -17,6 +17,30 @@ Upload your finished games, see where you throw away winning chances, and train 
 
 Everything is stored in `data/coach.db`, a single SQLite file. It survives restarts; back it up by copying that file. Games already in the archive are skipped on re-upload.
 
+## Website version
+
+The `docs/` folder holds a second version of Chess Coach that runs entirely in the browser: Stockfish as WebAssembly, the analysis, the coach, the player profile and the multi-move puzzles. It needs no Python and no server, so it can be hosted for free as a static site.
+
+**Publish it with GitHub Pages**
+
+1. On GitHub, open the repository's **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**, then the branch that contains `docs/` and the folder **/docs**. Save.
+3. After a minute the site is live at `https://<your-username>.github.io/ChessCoach/`.
+
+**Use your own domain (optional)**
+
+1. In **Settings → Pages → Custom domain**, enter the domain and save.
+2. At your domain registrar, add the DNS records GitHub lists for that domain: A records for the bare domain, a CNAME record for `www`.
+3. When the DNS check passes, tick **Enforce HTTPS**.
+
+**What differs from the Python app**
+
+- Your archive is stored in the browser you use (IndexedDB). It does not sync between devices, and clearing the browser's site data removes it.
+- Import by username asks Chess.com and Lichess directly from the page.
+- The engine is Stockfish 10 through [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPLv3), loaded from a public CDN.
+
+To try it locally, serve the folder, for example `python -m http.server --directory docs`, and open `http://localhost:8000`.
+
 ## Fair play
 
 This tool analyses finished games only. Games without a final result are rejected, there is no way to enter a live position, and nothing in the app runs during a game. Engine help during a game against a human is cheating under the rules of every major site and of FIDE.

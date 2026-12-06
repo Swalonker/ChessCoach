@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Coach</title>
+  <meta name="description" content="Chess Coach turns the mistakes in your own finished games into puzzles, and tells you what kind of player you are.">
+  <meta name="theme-color" content="#0f1720">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <button id="home-button" class="brand" aria-label="Overview">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Chess Coach</span>
+      </button>
+      <span id="engine" class="engine" hidden></span>
+    </header>
+    <nav id="nav" class="nav" hidden>
+      <button data-view="home">Training</button>
+      <button data-view="strategy">Strategy</button>
+      <button data-view="profile">Profile</button>
+    </nav>
+    <main id="view" aria-live="polite"></main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

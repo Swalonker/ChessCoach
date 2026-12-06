@@ -1,0 +1,945 @@
+// Chess Coach core: engine, game analysis, the coach, session planning and grading.
+// A browser port of the Python modules in src/ (analysis, coach, session, training).
+
+import { Chess } from "./chess.js";
+
+export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
+export const BLUNDER_DROP = 20;
+const MATE_CP = 10000;
+const CONFIRM_FACTOR = 4;        // extra search budget for confirming a suspected mistake
+
+/** Convert a centipawn score into winning chances (0-100), Lichess formula. */
+export function winPct(cp) {
+  cp = Math.max(-MATE_CP, Math.min(MATE_CP, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+}
+
+const other = (colour) => (colour === "w" ? "b" : "w");
+const toMove = (fen) => fen.split(" ")[1];
+const uciParts = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+
+/** Play a move (UCI or SAN) on a copy of the position; null if it is not legal. */
+function play(fen, move) {
+  const board = new Chess(fen);
+  try {
+    const made = board.move(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? uciParts(move) : move);
+    return { board, move: made, uci: made.from + made.to + (made.promotion || "") };
+  } catch (err) {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- engine
+// Stockfish 10 compiled to JavaScript, loaded from a public script CDN inside a
+// Web Worker. Searches are limited by node count, not depth or time, so a
+// position gets the same verdict on a fast PC and on a phone.
+const ENGINE_SOURCES = [
+  "https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js",
+  "https://unpkg.com/stockfish.js@10.0.2/stockfish.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js",
+];
+
+export class Engine {
+  constructor() {
+    this.worker = null;
+    this.listener = null;
+    this.queue = Promise.resolve();
+    this.starting = null;
+  }
+
+  start() {
+    if (!this.starting) {
+      this.starting = ENGINE_SOURCES.reduce(
+        (attempt, url) => attempt.catch(() => this.spawn(url, 25000)),
+        Promise.reject(new Error("no engine source tried")));
+      this.starting.catch(() => {});
+    }
+    return this.starting;
+  }
+
+  spawn(url, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      let worker, blobUrl;
+      try {
+        blobUrl = URL.createObjectURL(
+          new Blob([`importScripts(${JSON.stringify(url)});`], { type: "text/javascript" }));
+        worker = new Worker(blobUrl);
+      } catch (err) {
+        return reject(err);
+      }
+      const done = () => { clearTimeout(timer); URL.revokeObjectURL(blobUrl); };
+      const fail = (err) => { done(); worker.terminate(); reject(err); };
+      const timer = setTimeout(() => fail(new Error("engine start timed out")), timeoutMs);
+      worker.onerror = (event) => fail(new Error(event.message || "engine failed to load"));
+      worker.onmessage = (event) => {
+        if (String(event.data).trim() !== "uciok") return;
+        done();
+        worker.onerror = null;
+        worker.onmessage = (ev) => { if (this.listener) this.listener(String(ev.data)); };
+        this.worker = worker;
+        resolve();
+      };
+      worker.postMessage("uci");
+    });
+  }
+
+  /** Evaluate a position with a fixed node budget; the score is from White's point of view. */
+  evaluate(fen, nodes) {
+    const run = async () => {
+      await this.start();
+      const sign = toMove(fen) === "w" ? 1 : -1;
+      return new Promise((resolve) => {
+        let exact = null, any = null;
+        this.listener = (line) => {
+          if (line.startsWith("info") && line.includes(" score ")) {
+            const score = line.match(/ score (cp|mate) (-?\d+)/);
+            const pv = line.match(/ pv (.+)$/);
+            if (!score || !pv) return;
+            const value = Number(score[2]);
+            const mate = score[1] === "mate" ? sign * value : null;
+            const parsed = {
+              cp: mate === null ? sign * value : (mate > 0 ? MATE_CP : -MATE_CP),
+              mate,
+              pv: pv[1].trim().split(/\s+/),
+            };
+            any = parsed;
+            if (!/ (lower|upper)bound/.test(line)) exact = parsed;
+          } else if (line.startsWith("bestmove")) {
+            const best = line.split(/\s+/)[1];
+            this.listener = null;
+            resolve(exact || any || { cp: 0, mate: null, pv: best && best !== "(none)" ? [best] : [] });
+          }
+        };
+        this.worker.postMessage("position fen " + fen);
+        this.worker.postMessage("go nodes " + nodes);
+      });
+    };
+    const result = this.queue.then(run, run);
+    this.queue = result.catch(() => {});
+    return result;
+  }
+
+  stop() {
+    if (this.worker) this.worker.terminate();
+    this.worker = null;
+    this.starting = null;
+  }
+}
+
+/** Score a position from White's point of view, without the engine when the game is over. */
+async function evaluatePosition(engine, fen, nodes) {
+  const board = new Chess(fen);
+  if (board.isCheckmate()) return { cp: board.turn() === "w" ? -MATE_CP : MATE_CP, mate: 0, pv: [] };
+  if (board.isStalemate() || board.isInsufficientMaterial()) return { cp: 0, mate: null, pv: [] };
+  return engine.evaluate(fen, nodes);
+}
+
+// ------------------------------------------------------------------ PGN
+const FINISHED = new Set(["1-0", "0-1", "1/2-1/2"]);
+
+/** Parse a PGN file with any number of games. Unreadable games are skipped. */
+export function readGames(text) {
+  const games = [];
+  const chunks = text.replace(/\r/g, "").split(/\n\s*\n(?=\[)/);
+  for (const chunk of chunks) {
+    if (!chunk.trim()) continue;
+    const board = new Chess();
+    try {
+      board.loadPgn(chunk);
+    } catch (err) {
+      continue;
+    }
+    const history = board.history({ verbose: true });
+    if (!history.length) continue;
+    const clocks = {};
+    for (const note of board.getComments()) {
+      const clock = /\[%clk (\d+):(\d+):(\d+(?:\.\d+)?)\]/.exec(note.comment || "");
+      if (clock) clocks[note.fen] = Math.floor(Number(clock[1]) * 3600 + Number(clock[2]) * 60 + Number(clock[3]));
+    }
+    games.push({
+      headers: board.getHeaders(),
+      pgn: chunk.trim(),
+      moves: history.map((m) => ({
+        san: m.san, uci: m.from + m.to + (m.promotion || ""), color: m.color,
+        before: m.before, after: m.after, clock: clocks[m.after] ?? null,
+      })),
+    });
+  }
+  return games;
+}
+
+/** Fair play: only finished games of standard chess are analysed. */
+export function isFinished(game) {
+  const variant = (game.headers.Variant || "Standard").toLowerCase();
+  return FINISHED.has(game.headers.Result) && variant === "standard";
+}
+
+/** Names in the games, most frequent first. The uploader is usually the first. */
+export function playerNames(games) {
+  const counts = new Map();
+  for (const game of games) {
+    for (const side of ["White", "Black"]) {
+      const name = game.headers[side] || "?";
+      counts.set(name, (counts.get(name) || 0) + 1);
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+}
+
+/** A short, stable id for a game, safe to use as a storage key. */
+export function gameId(game) {
+  const h = game.headers;
+  const key = ["White", "Black", "Date", "Site", "Round", "UTCTime"].map((k) => h[k] || "?").join("|");
+  let a = 0x811c9dc5, b = 0x01000193;
+  for (let i = 0; i < key.length; i++) {
+    a = Math.imul(a ^ key.charCodeAt(i), 0x01000193) >>> 0;
+    b = Math.imul(b + key.charCodeAt(i), 0x85ebca6b) >>> 0;
+  }
+  return "g" + a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+}
+
+export function gameWhen(game) {
+  const h = game.headers;
+  return ((h.UTCDate || h.Date || "") + " " + (h.UTCTime || "")).trim();
+}
+
+function isoDate(raw) {
+  return raw && !raw.includes("?") ? raw.replace(/\./g, "-") : "";
+}
+
+export function today() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// ------------------------------------------------------------- analysis
+function phaseOf(fen) {
+  const [placement, , , , , fullmove] = fen.split(" ");
+  if (Number(fullmove) <= 10) return "Opening";
+  return (placement.match(/[nbrq]/gi) || []).length <= 6 ? "Endgame" : "Middlegame";
+}
+
+/** Rough error type. A heuristic: see the README for its limits. */
+function tagOf(fenBefore, before, after, fenAfter, sign) {
+  const mateFor = (ev) => ev.mate !== null && ev.mate * sign > 0;
+  const mateAgainst = (ev) => ev.mate !== null && ev.mate * sign < 0;
+  if (mateFor(before) && !mateFor(after)) return "Missed mate";
+  if (mateAgainst(after)) return "Allowed mate";
+  const reply = after.pv.length ? play(fenAfter, after.pv[0]) : null;
+  if (reply && reply.move.captured) return "Lost material";
+  const best = before.pv.length ? play(fenBefore, before.pv[0]) : null;
+  if (best && (best.move.captured || /[+#]/.test(best.move.san))) return "Missed tactic";
+  return "Positional / other";
+}
+
+/**
+ * Analyse one finished game. Returns the archive record (summary plus the
+ * player's mistakes), or null if `player` did not play in it.
+ * `onPosition(done, total)` reports progress; `signal` aborts.
+ */
+export async function analyseGame(game, player, engine, nodes, { onPosition, signal } = {}) {
+  const h = game.headers;
+  const colour = h.White === player ? "w" : h.Black === player ? "b" : null;
+  if (!colour) return null;
+  const sign = colour === "w" ? 1 : -1;
+  const id = gameId(game);
+
+  let before = await evaluatePosition(engine, game.moves[0].before, nodes);
+  const mistakes = [], losses = [];
+  let last = { uci: "", san: "" };
+  for (let i = 0; i < game.moves.length; i++) {
+    if (signal && signal.aborted) throw new DOMException("Analysis stopped", "AbortError");
+    const mv = game.moves[i];
+    const after = await evaluatePosition(engine, mv.after, nodes);
+    if (mv.color === colour && before.pv.length) {
+      const wpBefore = winPct(sign * before.cp);
+      const drop = wpBefore - winPct(sign * after.cp);
+      losses.push(Math.max(0, drop));
+      const first = play(mv.before, before.pv[0]);
+      if (drop >= MISTAKE_DROP && first && first.uci !== mv.uci) {
+        // A cheap search can misjudge a position. Before calling the move a mistake,
+        // look at both positions again with four times the budget.
+        const deepBefore = await evaluatePosition(engine, mv.before, nodes * CONFIRM_FACTOR);
+        const deepAfter = await evaluatePosition(engine, mv.after, nodes * CONFIRM_FACTOR);
+        const wpDeep = winPct(sign * deepBefore.cp);
+        const dropDeep = wpDeep - winPct(sign * deepAfter.cp);
+        const best = deepBefore.pv.length ? play(mv.before, deepBefore.pv[0]) : null;
+        if (dropDeep >= MISTAKE_DROP && best && best.uci !== mv.uci) {
+          mistakes.push({
+            id: `${id}.${mistakes.length}`,
+            move_no: Number(mv.before.split(" ")[5]),
+            fen: mv.before,
+            played: mv.san,
+            best: best.move.san,
+            wp_before: Math.round(wpDeep * 10) / 10,
+            drop: Math.round(dropDeep * 10) / 10,
+            severity: dropDeep >= BLUNDER_DROP ? "Blunder" : "Mistake",
+            phase: phaseOf(mv.before),
+            tag: tagOf(mv.before, deepBefore, deepAfter, mv.after, sign),
+            clock: mv.clock,
+            last_move: last.uci,
+            last_san: last.san,
+            best_pv: deepBefore.pv.slice(0, 4),        // the engine's line, starting with its move
+            refutation: deepAfter.pv.slice(0, 3),      // what punishes the move played
+            box: 1,
+            due: today(),
+          });
+        }
+      }
+    }
+    last = { uci: mv.uci, san: mv.san };
+    before = after;
+    if (onPosition) onPosition(i + 1, game.moves.length);
+  }
+
+  const won = colour === "w" ? "1-0" : "0-1";
+  return {
+    id,
+    key: id,
+    date: isoDate(h.UTCDate || h.Date || ""),
+    when: gameWhen(game),
+    opponent: (colour === "w" ? h.Black : h.White) || "?",
+    colour: colour === "w" ? "White" : "Black",
+    result: h.Result === "1/2-1/2" ? "Draw" : h.Result === won ? "Win" : "Loss",
+    opening: h.Opening || h.ECO || "",
+    time_control: h.TimeControl || "",
+    moves: losses.length,
+    // Average winning chances lost per move: lower is better.
+    avg_loss: losses.length ? Math.round((100 * losses.reduce((a, b) => a + b, 0)) / losses.length) / 100 : 0,
+    pgn: game.pgn,
+    mistakes,
+  };
+}
+
+/** Winning chances a training answer gives up, compared with the engine's move in the same run. */
+export async function scoreAttempt(engine, fen, san, bestSan, nodes) {
+  if (san === bestSan) return 0;
+  const sign = toMove(fen) === "w" ? 1 : -1;
+  const chancesAfter = async (move) => {
+    const made = play(fen, move);
+    return winPct(sign * (await evaluatePosition(engine, made.board.fen(), nodes)).cp);
+  };
+  return Math.max(0, (await chancesAfter(bestSan)) - (await chancesAfter(san)));
+}
+
+/** "3...Nf6 4. Qxf7#" for a list of UCI moves from a position. */
+function variationSan(fen, ucis) {
+  const board = new Chess(fen);
+  const parts = [];
+  for (let i = 0; i < ucis.length; i++) {
+    const number = board.moveNumber();
+    const white = board.turn() === "w";
+    let made;
+    try { made = board.move(uciParts(ucis[i])); } catch (err) { break; }
+    if (white) parts.push(`${number}. ${made.san}`);
+    else parts.push(i === 0 ? `${number}...${made.san}` : made.san);
+  }
+  return parts.join(" ");
+}
+
+// ---------------------------------------------------------------- coach
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+
+export const ROUTINE = {
+  Opening: {
+    title: "Before you move, ask three things.",
+    items: [
+      "What did my opponent's last move threaten?",
+      "Does my move develop a piece, fight for the centre or get my king safe?",
+      "After my move, what are their checks, captures and threats?",
+    ],
+  },
+  Middlegame: {
+    title: "Before you move, run the checklist.",
+    items: [
+      "What did my opponent's last move threaten?",
+      "Checks, captures, threats: list them for both sides.",
+      "Which of my pieces are undefended?",
+      "After my move, what is their best reply?",
+    ],
+  },
+  Endgame: {
+    title: "Before you move, ask three things.",
+    items: [
+      "Where are the passed pawns, and who stops them?",
+      "Is my king as active as it can be?",
+      "Checks, captures, threats: have I counted the pawn race exactly?",
+    ],
+  },
+};
+
+const THEORY = {
+  "Allowed mate": {
+    title: "King safety and the blunder check",
+    idea: "Checkmate ends the game whatever the material count, so threats to the king outrank everything else. Most mates at club level follow a few patterns: the queen and a helper attacking f7 or f2 (the square only the king defends at the start), the back-rank mate against a king boxed in by its own pawns, and the smothered mate by a knight. The cure is a fixed habit called the blunder check: before you release a piece, list every check your opponent can give in reply.",
+    habit: "Next time, ask: after my move, can my opponent give a check that I cannot answer?",
+  },
+  "Missed mate": {
+    title: "Forcing moves first",
+    idea: "A check limits your opponent to a handful of replies, which makes the position easy to calculate. Strong players therefore look at forcing moves in a fixed order: checks, then captures, then threats. A mating attack usually needs two ingredients, more attackers than defenders near the king and a king with no escape squares. When both are present, calculate every check to the end before you consider anything quieter.",
+    habit: "Next time, ask: have I looked at every check, including the ones that look absurd?",
+  },
+  "Lost material": {
+    title: "Loose pieces drop off",
+    idea: "John Nunn's rule: loose pieces drop off. A piece with no defender is a target for forks, pins and double attacks, even when nothing attacks it yet. To judge whether a piece is safe, count attackers and defenders on its square, then compare values: a defended piece is still lost when a cheaper piece attacks it. The standard scale is pawn 1, knight 3, bishop 3, rook 5, queen 9.",
+    habit: "Next time, ask: which of my pieces are undefended, and does my move leave another one loose?",
+  },
+  "Missed tactic": {
+    title: "Tactical motifs",
+    idea: "Tactics appear when a position has targets: loose pieces, an exposed king, or pieces lined up on a file, rank or diagonal. The main motifs are the fork (one piece attacks two), the pin (a piece cannot move without exposing a more valuable one), the skewer (the valuable piece is in front), the discovered attack (a piece moves away and unmasks another) and removing the defender. You find them by scanning forcing moves in order: checks, captures, threats.",
+    habit: "Next time, ask: what are my checks and captures, and does my opponent have a loose piece?",
+  },
+  "Positional / other": {
+    title: "Improving your position",
+    idea: "When no tactic is available, the position is decided by small advantages: active pieces, a safe king, a sound pawn structure and control of open files. A useful method is to find your worst-placed piece and improve it. Also compare each trade before you make it: exchange your passive pieces for your opponent's active ones, not the reverse.",
+    habit: "Next time, ask: which of my pieces is doing the least, and how do I improve it?",
+  },
+};
+
+const PHASE_NOTE = {
+  Opening: "Opening principles: develop knights and bishops before moving a piece twice, control the centre with pawns and pieces, castle early, and keep the queen back until the minor pieces are out.",
+  Middlegame: "Middlegame principles: coordinate your pieces before you attack, put rooks on open files, and open the position only when your king is the safer one.",
+  Endgame: "Endgame principles: the king becomes a fighting piece and belongs in the centre, passed pawns must be pushed, and rooks belong behind passed pawns, yours or theirs.",
+};
+
+function pieces(board, colour) {
+  return board.board().flat().filter((p) => p && p.color === colour);
+}
+
+/** Squares of `colour` pieces that can be captured at a profit, most valuable first. */
+function hanging(board, colour) {
+  const loose = [];
+  for (const piece of pieces(board, colour)) {
+    if (piece.type === "k") continue;
+    const attackers = board.attackers(piece.square, other(colour));
+    if (!attackers.length) continue;
+    const cheapest = Math.min(...attackers.map((sq) => VALUE[board.get(sq).type]));
+    if (!board.attackers(piece.square, colour).length || cheapest < VALUE[piece.type]) loose.push(piece);
+  }
+  return loose.sort((a, b) => VALUE[b.type] - VALUE[a.type]);
+}
+
+/** The opponent's mating move if the side to move did nothing, else null. */
+function mateThreat(board) {
+  if (board.inCheck()) return null;
+  const parts = board.fen().split(" ");
+  parts[1] = other(parts[1]);
+  parts[3] = "-";
+  let probe;
+  try { probe = new Chess(parts.join(" ")); } catch (err) { return null; }
+  return probe.moves({ verbose: true }).find((m) => m.san.endsWith("#")) || null;
+}
+
+function pinned(board, colour) {
+  if (board.inCheck()) return [];
+  const king = pieces(board, colour).find((p) => p.type === "k");
+  return pieces(board, colour).filter((piece) => {
+    if (piece.type === "k") return false;
+    const probe = new Chess(board.fen());
+    probe.remove(piece.square);
+    return probe.isAttacked(king.square, other(colour));
+  });
+}
+
+/** Second-level hint: facts about the position, without naming the move. */
+export function observations(fen) {
+  const board = new Chess(fen);
+  const me = board.turn(), them = other(me);
+  const notes = [];
+
+  if (board.inCheck()) notes.push("You are in check, so only moves that answer the check are legal.");
+
+  const threat = mateThreat(board);
+  if (threat) {
+    const aimed = [...new Set(board.attackers(threat.to, them).map((sq) => NAME[board.get(sq).type]))].sort();
+    notes.push(`Your opponent threatens checkmate on the next move. Look at **${threat.to}**: ` +
+      `their ${aimed.join(" and ")} aim at it. Your move has to deal with that.`);
+  }
+
+  for (const piece of hanging(board, me).slice(0, 2)) {
+    const why = board.attackers(piece.square, me).length
+      ? "attacked by a cheaper piece" : "attacked and has no defender";
+    notes.push(`Your ${NAME[piece.type]} on **${piece.square}** is ${why}.`);
+  }
+
+  for (const piece of hanging(board, them).slice(0, 2)) {
+    notes.push(`Your opponent's ${NAME[piece.type]} on **${piece.square}** is loose. ` +
+      "Can you take it or attack it with gain of time?");
+  }
+
+  const legal = board.moves({ verbose: true });
+  const checks = legal.filter((m) => /[+#]/.test(m.san)).length;
+  const captures = legal.filter((m) => m.captured).length;
+  if (checks || captures) {
+    notes.push(`You have ${checks} check${checks === 1 ? "" : "s"} and ${captures} ` +
+      `capture${captures === 1 ? "" : "s"} available. Calculate each one before a quiet move.`);
+  }
+
+  for (const piece of pinned(board, me).slice(0, 1)) {
+    notes.push(`Your ${NAME[piece.type]} on **${piece.square}** is pinned to your king and cannot leave its line.`);
+  }
+
+  const king = pieces(board, me).find((p) => p.type === "k");
+  const rights = fen.split(" ")[2];
+  const canCastle = me === "w" ? /[KQ]/.test(rights) : /[kq]/.test(rights);
+  if (board.moveNumber() >= 8 && canCastle && king.square[0] === "e") {
+    notes.push("Your king is still in the centre. Castling would connect your rooks.");
+  }
+
+  if (!notes.length) notes.push("No immediate tactic stands out. Find your worst-placed piece and improve it.");
+  return notes.slice(0, 4);
+}
+
+/** Third-level hint: the type of the best move, without the move itself. */
+export function nudge(fen, bestSan) {
+  const best = play(fen, bestSan).move;
+  if (best.isKingsideCastle() || best.isQueensideCastle()) {
+    return "The strongest move is a king move that also brings a rook into play.";
+  }
+  let kind = "and it is a quiet move: no check, no capture";
+  if (/[+#]/.test(best.san)) kind = "and it gives check";
+  else if (best.captured) kind = "and it captures something";
+  return `The strongest move is a **${NAME[best.piece]}** move, ${kind}.`;
+}
+
+function whatItAllowed(fen, playedSan, replyUci) {
+  const after = play(fen, playedSan).board;
+  const reply = replyUci ? play(after.fen(), replyUci) : null;
+  if (!reply) return "It throws away part of your advantage.";
+  const san = reply.move.san;
+  if (reply.board.isCheckmate()) return `It allows **${san}**, which is checkmate.`;
+  if (reply.move.captured) {
+    return `It allows **${san}**, capturing your ${NAME[reply.move.captured]} on ${reply.move.to}.`;
+  }
+  if (reply.board.inCheck()) return `It allows **${san}** with check, and your opponent takes over.`;
+  return `It allows **${san}**, after which your position is clearly worse.`;
+}
+
+function whyBestWorks(fen, bestSan) {
+  const board = new Chess(fen);
+  const me = board.turn();
+  const best = play(fen, bestSan);
+  const reasons = [];
+  if (best.move.isKingsideCastle() || best.move.isQueensideCastle()) {
+    reasons.push("gets your king to safety and brings a rook into the game");
+  }
+  if (best.move.captured) reasons.push(`captures the ${NAME[best.move.captured]} on ${best.move.to}`);
+  if (/[+#]/.test(best.move.san)) reasons.push("gives check, which forces the reply");
+  if (hanging(board, me).some((p) => p.square === best.move.from)) {
+    reasons.push(`moves your attacked ${NAME[best.move.piece]} out of danger`);
+  }
+  if (mateThreat(board)) {
+    // After the move it is the opponent's turn: is a mate in one still on?
+    const still = best.board.moves({ verbose: true }).some((m) => m.san.endsWith("#"));
+    if (!still) reasons.push("stops the checkmate threat");
+  }
+  if (!reasons.length && !hanging(best.board, me).length) {
+    reasons.push("leaves none of your pieces loose and allows no tactic");
+  }
+  if (!reasons.length) reasons.push("is the most resilient move in a difficult position");
+  const head = reasons.slice(0, -1).join(", ");
+  return "It " + head + (reasons.length > 1 ? " and " : "") + reasons[reasons.length - 1] + ".";
+}
+
+/** Everything the coach says after an answer, as separate paragraphs. */
+export function explain(puzzle, refutation, bestLine) {
+  const theory = THEORY[puzzle.tag] || THEORY["Positional / other"];
+  let game = `In the game you played **${puzzle.played}**. ` + whatItAllowed(puzzle.fen, puzzle.played, refutation.reply);
+  if (refutation.line) game += ` The line: ${refutation.line}.`;
+  let better = `The engine prefers **${puzzle.best}**. ` + whyBestWorks(puzzle.fen, puzzle.best);
+  if (bestLine.line) better += ` A likely continuation: ${bestLine.line}.`;
+  return {
+    game,
+    best: better,
+    theory_title: theory.title,
+    theory: theory.idea,
+    phase_note: PHASE_NOTE[puzzle.phase] || "",
+    habit: theory.habit,
+  };
+}
+
+// -------------------------------------------------------------- session
+export const SESSION_SIZE = 10;
+const MASTERED_BOX = 5;                       // puzzles in the last review box are left out
+const INTERVALS = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 14 };   // days until a box comes back
+
+export const categoryOf = (mistake) => `${mistake.phase} · ${mistake.tag}`;
+
+/**
+ * Choose the puzzles for a session. Each category gets puzzles in proportion to
+ * the winning chances it costs; within a category the costliest come first.
+ */
+export function planSession(mistakes, size = SESSION_SIZE) {
+  const now = today();
+  const lost = {};
+  for (const m of mistakes) lost[categoryOf(m)] = (lost[categoryOf(m)] || 0) + m.drop;
+  const total = Object.values(lost).reduce((a, b) => a + b, 0) || 1;
+
+  const pool = {};
+  for (const m of mistakes) {
+    if (m.box < MASTERED_BOX) (pool[categoryOf(m)] = pool[categoryOf(m)] || []).push(m);
+  }
+  for (const items of Object.values(pool)) {
+    items.sort((a, b) => (Number(a.due > now) - Number(b.due > now)) || (b.drop - a.drop));
+  }
+
+  const cats = Object.keys(pool);
+  const slots = Math.min(size, cats.reduce((n, c) => n + pool[c].length, 0));
+  const poolWeight = cats.reduce((n, c) => n + lost[c], 0) || 1;
+  const ideal = {}, quota = {};
+  for (const c of cats) {
+    ideal[c] = (slots * lost[c]) / poolWeight;
+    quota[c] = Math.min(Math.floor(ideal[c]), pool[c].length);
+  }
+  const assigned = () => cats.reduce((n, c) => n + quota[c], 0);
+  while (assigned() < slots) {
+    const open = cats.filter((c) => quota[c] < pool[c].length);
+    open.sort((a, b) => ((ideal[b] - quota[b]) - (ideal[a] - quota[a])) || (lost[b] - lost[a]));
+    quota[open[0]] += 1;
+  }
+
+  const chosen = cats.flatMap((c) => pool[c].slice(0, quota[c])).sort((a, b) => b.drop - a.drop);
+  return {
+    ids: chosen.map((m) => m.id),
+    categories: Object.keys(lost).sort((a, b) => lost[b] - lost[a]).map((c) => ({
+      name: c,
+      share: Math.round((100 * lost[c]) / total),
+      available: (pool[c] || []).length,
+      chosen: quota[c] || 0,
+    })),
+  };
+}
+
+// ------------------------------------------------------------- training
+const EXCELLENT = 2, GOOD = 5;   // points; anything below the mistake threshold still passes
+
+function grade(loss) {
+  if (loss <= EXCELLENT) return ["Excellent", true];
+  if (loss <= GOOD) return ["Good", true];
+  if (loss < MISTAKE_DROP) return ["Playable", true];
+  if (loss < BLUNDER_DROP) return ["Mistake", false];
+  return ["Blunder", false];
+}
+
+function verdict(puzzle, answer, loss, label) {
+  const lost = Math.round(loss), best = puzzle.best;
+  if (label === "Excellent") {
+    const tail = answer === best ? "the engine's choice." : `as good as the engine's choice, ${best}.`;
+    return ["success", `**Excellent.** ${answer} is ${tail}`];
+  }
+  if (label === "Good") {
+    return ["success", `**Good.** ${answer} gives up only ${lost} points. The engine slightly prefers ${best}.`];
+  }
+  if (label === "Playable") {
+    return ["info", `**Playable.** ${answer} gives up ${lost} points, which is below the level of a mistake, so it passes. ${best} is stronger.`];
+  }
+  if (label === "Same as the game") {
+    return ["error", "**That is the move you played in the game.** It stays due for your next session."];
+  }
+  const improved = Math.round(puzzle.drop - loss);
+  const note = improved >= 5 ? ` It does improve on your game move by ${improved} points.` : "";
+  return [label === "Mistake" ? "warning" : "error",
+    `**${label}.** ${answer} gives up ${lost} points.${note} It stays due for your next session.`];
+}
+
+/** Reschedule a puzzle after an attempt. Returns the new {box, due}. */
+export function reschedule(box, correct, promote) {
+  let next = box, wait = 1;
+  if (!correct) { next = 1; wait = 0; }
+  else if (promote) { next = Math.min(box + 1, 5); wait = INTERVALS[next]; }
+  const due = new Date();
+  due.setDate(due.getDate() + wait);
+  const pad = (n) => String(n).padStart(2, "0");
+  return { box: next, due: `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}` };
+}
+
+/** Score an answer (UCI) and prepare what the coach says. Does not save anything. */
+export async function checkAnswer(engine, puzzle, uci, nodes) {
+  const made = play(puzzle.fen, uci);
+  if (!made) throw new Error("That move is not legal in this position.");
+  const answer = made.move.san;
+  const loss = await scoreAttempt(engine, puzzle.fen, answer, puzzle.best, nodes);
+  let [label, correct] = grade(loss);
+  if (answer === puzzle.played) { label = "Same as the game"; correct = false; }
+  const [level, message] = verdict(puzzle, answer, loss, label);
+  // The lines were stored when the game was analysed, so no further search is needed.
+  const playedUci = play(puzzle.fen, puzzle.played).uci;
+  const refutation = puzzle.refutation || [];
+  return {
+    answer, loss, correct, grade: label, level, message,
+    answer_uci: made.uci,
+    best_uci: play(puzzle.fen, puzzle.best).uci,
+    coach: explain(puzzle,
+      { line: variationSan(puzzle.fen, [playedUci, ...refutation]), reply: refutation[0] || null },
+      { line: "" }),
+  };
+}
+
+export function legalMoves(fen) {
+  return new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
+}
+
+
+// ---------------------------------------------------------- puzzle lines
+// A puzzle runs for several moves: after a good move the opponent replies and
+// the player carries on, so the point of the first move becomes visible.
+
+/** The position after a list of UCI moves; stops at the first illegal one. */
+export function fenAfter(fen, ucis) {
+  const board = new Chess(fen);
+  for (const uci of ucis) {
+    try { board.move(uciParts(uci)); } catch (err) { break; }
+  }
+  return board.fen();
+}
+
+export function sanOf(fen, uci) {
+  const made = play(fen, uci);
+  return made ? made.move.san : "";
+}
+
+const isForcing = (move) => Boolean(move.captured || move.promotion || /[+#]/.test(move.san));
+
+/**
+ * The opponent's reply in `fen` (the opponent is to move) and the best move
+ * after it. `hint` is [reply, next] from a stored engine line; whatever is
+ * missing or illegal is searched for.
+ * Returns {over} when the game has ended, else
+ * {over, reply, replySan, fen, best, bestSan, forcing}.
+ */
+export async function followUp(engine, fen, nodes, hint = []) {
+  if (new Chess(fen).isGameOver()) return { over: true, reply: null };
+  let reply = hint[0] ? play(fen, hint[0]) : null;
+  const hinted = Boolean(reply);
+  if (!reply) {
+    const found = await evaluatePosition(engine, fen, nodes);
+    reply = found.pv.length ? play(fen, found.pv[0]) : null;
+  }
+  if (!reply) return { over: true, reply: null };
+  const next = reply.board.fen();
+  const base = { reply: reply.uci, replySan: reply.move.san, fen: next };
+  if (reply.board.isGameOver()) return { over: true, ...base };
+  let best = hinted && hint[1] ? play(next, hint[1]) : null;
+  if (!best) {
+    const found = await evaluatePosition(engine, next, nodes);
+    best = found.pv.length ? play(next, found.pv[0]) : null;
+  }
+  if (!best) return { over: true, ...base };
+  return { over: false, ...base, best: best.uci, bestSan: best.move.san,
+    forcing: isForcing(reply.move) || isForcing(best.move) };
+}
+
+/** The stored engine line as a hint for the moves that follow `line`, if `line` is on it. */
+export function storedHint(puzzle, line) {
+  const pv = puzzle.best_pv || [];
+  return line.every((uci, i) => pv[i] === uci) ? pv.slice(line.length, line.length + 2) : [];
+}
+
+/** Does the line go on after the player's move number `mine`? At least two moves, a third while it is forcing. */
+export function lineContinues(mine, next, maxMoves) {
+  return Boolean(next && !next.over && mine < maxMoves && (mine < 2 || next.forcing));
+}
+
+/** The engine's whole line for a puzzle: its move, the reply, and so on. */
+export async function solutionLine(engine, puzzle, nodes, maxMoves = 3) {
+  const first = play(puzzle.fen, puzzle.best);
+  if (!first) return [];
+  const line = [first.uci];
+  for (;;) {
+    const mine = Math.ceil(line.length / 2);
+    if (mine >= maxMoves) break;
+    let next = null;
+    try {
+      next = await followUp(engine, fenAfter(puzzle.fen, line), nodes, storedHint(puzzle, line));
+    } catch (err) { break; }
+    if (next.over && next.reply) line.push(next.reply);
+    if (!lineContinues(mine, next, maxMoves)) break;
+    line.push(next.reply, next.best);
+  }
+  return line;
+}
+
+/** The line as labelled moves: [{label: "12. Nf3", ply: 1}, {label: "Nc6", ply: 2}]. */
+export function lineMoves(fen, ucis) {
+  const board = new Chess(fen);
+  const out = [];
+  for (let i = 0; i < ucis.length; i++) {
+    const number = board.moveNumber();
+    const white = board.turn() === "w";
+    let made;
+    try { made = board.move(uciParts(ucis[i])); } catch (err) { break; }
+    out.push({ ply: i + 1, uci: ucis[i],
+      label: white ? `${number}. ${made.san}` : (i === 0 ? `${number}...${made.san}` : made.san) });
+  }
+  return out;
+}
+
+// ------------------------------------------------------------- the idea
+const material = (board, colour) => pieces(board, colour).reduce((sum, p) => sum + VALUE[p.type], 0);
+
+/** What the side to move wins by capturing on `square`, with best play by both (a static exchange). */
+function exchange(board, square) {
+  const takes = board.moves({ verbose: true }).filter((m) => m.to === square && m.captured)
+    .sort((a, b) => VALUE[a.piece] - VALUE[b.piece]);
+  if (!takes.length) return 0;
+  const next = new Chess(board.fen());
+  next.move(takes[0]);
+  return Math.max(0, VALUE[takes[0].captured] + (takes[0].promotion ? 8 : 0) - exchange(next, square));
+}
+
+/** How many moves `colour` would have if it were its turn. */
+function mobility(board, colour) {
+  if (board.turn() === colour) return board.moves().length;
+  const parts = board.fen().split(" ");
+  parts[1] = colour;
+  parts[3] = "-";
+  try { return new Chess(parts.join(" ")).moves().length; } catch (err) { return null; }
+}
+
+function listed(items) {
+  return items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+
+const withArticle = (type) => (type === "p" ? "a pawn" : `${type === "q" ? "the" : "a"} ${NAME[type]}`);
+
+/** The tactical device in the first move, as a sentence, or "". */
+function motif(start, first, me) {
+  const them = other(me);
+  const after = new Chess(start.fen());
+  after.move(first);
+  const king = pieces(after, them).find((p) => p.type === "k");
+  const direct = after.attackers(king.square, me).includes(first.to);
+  if (after.inCheck() && !after.isCheckmate() && !direct) {
+    return `**${first.san}** is a discovered check: the piece that moves is not the one giving check, so it is free to do damage.`;
+  }
+  const mover = first.promotion || first.piece;
+  const hit = pieces(after, them).filter((p) => p.type !== "p" && after.attackers(p.square, me).includes(first.to)
+    && (p.type === "k" || VALUE[p.type] > VALUE[mover] || !after.attackers(p.square, them).length));
+  if (hit.length >= 2) {
+    const names = hit.sort((a, b) => (b.type === "k") - (a.type === "k") || VALUE[b.type] - VALUE[a.type])
+      .slice(0, 2).map((p) => `the ${NAME[p.type]} on ${p.square}`);
+    return `**${first.san}** is a fork: the ${NAME[mover]} attacks ${listed(names)} at once, and only one can be saved.`;
+  }
+  const before = new Set(pinned(start, them).map((p) => p.square));
+  const pin = after.inCheck() ? null : pinned(after, them).find((p) => !before.has(p.square) && p.type !== "p");
+  if (pin) return `**${first.san}** pins the ${NAME[pin.type]} on ${pin.square} to the king, so it cannot move away.`;
+  return "";
+}
+
+/** Quiet gains from the line, as phrases. */
+function quietGains(puzzle, start, end, mine, me) {
+  const gains = [];
+  const first = mine[0];
+  const white = me === "w";
+  const relRank = (sq) => (white ? Number(sq[1]) : 9 - Number(sq[1]));
+  const ownPawnFiles = new Set(pieces(end, me).filter((p) => p.type === "p").map((p) => p.square[0]));
+  if (puzzle.tag === "Lost material" || puzzle.tag === "Allowed mate") {
+    gains.push(puzzle.tag === "Lost material"
+      ? "it keeps your pieces defended, where the move in the game dropped material"
+      : "it keeps your king safe, where the move in the game let a mating attack in");
+  }
+  if (mine.some((m) => m.isKingsideCastle() || m.isQueensideCastle())) {
+    gains.push("your king gets safe and your rooks connect");
+  }
+  if (first.piece === "p" && (first.captured || relRank(first.to) >= 4) && relRank(first.to) < 6) {
+    const probe = new Chess(start.fen());
+    probe.move(first);
+    const touches = pieces(probe, other(me)).some((p) => probe.attackers(p.square, me).includes(first.to));
+    if (first.captured || touches) gains.push("the pawn move opens lines for your pieces");
+  }
+  const runner = mine.find((m) => m.piece === "p" && relRank(m.to) >= 6);
+  if (runner) gains.push(`the ${runner.to[0]}-pawn runs towards promotion and ties your opponent down`);
+  if (puzzle.phase === "Opening" && mine.some((m) => "nb".includes(m.piece) && relRank(m.from) === 1)) {
+    gains.push("a new piece comes into the game");
+  }
+  const rook = mine.find((m) => m.piece === "r" && !ownPawnFiles.has(m.to[0]));
+  if (rook) gains.push(`a rook takes the open ${rook.to[0]}-file`);
+  const central = mine.find((m) => "nbq".includes(m.piece) && "cdef".includes(m.to[0]) && "3456".includes(m.to[1]) && !m.captured);
+  if (central && puzzle.phase !== "Opening") gains.push(`your ${NAME[central.piece]} takes a strong central square on ${central.to}`);
+  if (puzzle.phase === "Endgame" && mine.some((m) => m.piece === "k")) {
+    gains.push("your king becomes active, which decides most endgames");
+  }
+  const swaps = mine.filter((m) => m.captured && m.captured !== "p").length;
+  if (swaps && puzzle.wp_before >= 65) gains.push("pieces come off while you are ahead, which makes the win simpler");
+  const was = mobility(start, me), now = mobility(end, me);
+  if (was !== null && now !== null && now - was >= 6) {
+    gains.push(`your pieces get more room (${now} possible moves instead of ${was})`);
+  }
+  return gains.slice(0, 3);
+}
+
+/**
+ * What the line was for, in words. Always returns something, if only
+ * "a better position". `ucis` starts with the player's move.
+ */
+export function ideaOf(puzzle, ucis) {
+  const start = new Chess(puzzle.fen);
+  const me = start.turn(), them = other(me);
+  const end = new Chess(puzzle.fen);
+  const made = [];
+  let low = 0, running = 0;            // material balance along the line, from the player's side
+  for (const uci of ucis) {
+    let move;
+    try { move = end.move(uciParts(uci)); } catch (err) { break; }
+    made.push(move);
+    const swing = (move.captured ? VALUE[move.captured] : 0) + (move.promotion ? VALUE[move.promotion] - 1 : 0);
+    running += move.color === me ? swing : -swing;
+    if (move.color === me) low = Math.min(low, running);   // after your move, so a plain trade is not a sacrifice
+  }
+  const tail = `Compared with **${puzzle.played}** in the game, this line keeps about ${Math.round(puzzle.drop)} more points of winning chances.`;
+  const mine = made.filter((m) => m.color === me);
+  if (!mine.length) return { title: "A better position", text: tail };
+  const last = made[made.length - 1];
+  // If the line stops in the middle of an exchange, count the recapture as well.
+  let gain = material(end, me) - material(end, them) - (material(start, me) - material(start, them));
+  if (end.turn() === them && !end.isGameOver()) {
+    gain -= Math.max(0, ...pieces(end, me).map((p) => exchange(end, p.square)));
+  }
+  const trick = motif(start, mine[0], me);
+  const sacrifice = low <= -2 && (gain >= 1 || end.isCheckmate()) ? " You give up material first and get more back." : "";
+  const done = (title, text) => ({ title, text: [trick, text + sacrifice, tail].filter(Boolean).join(" ") });
+
+  if (end.isCheckmate() && last.color === me) {
+    return done("Checkmate", mine.length === 1 ? "The idea is mate on the spot."
+      : `The idea is checkmate in ${mine.length}: every move is forcing, so your opponent never gets a free move to defend.`);
+  }
+  if (puzzle.tag === "Missed mate") {
+    return done("A mating attack", "The idea is a mating attack: keep giving checks and threats, so your opponent has no time to organise a defence.");
+  }
+  const threat = mateThreat(start);
+  if (threat) {
+    const after = new Chess(start.fen());
+    after.move(mine[0]);
+    if (!after.moves({ verbose: true }).some((m) => m.san.endsWith("#"))) {
+      const rest = gain >= 1 ? ` After that you come out about ${gain} point${gain === 1 ? "" : "s"} of material ahead.`
+        : " Only after that do you carry on with your own plans.";
+      return done("Defence first", `Your opponent threatened **${threat.san}**. The idea is to stop that first, and **${mine[0].san}** does.` + rest);
+    }
+  }
+  const promoted = mine.find((m) => m.promotion);
+  if (promoted) {
+    return done("Promote the pawn", `The idea is to promote: the pawn reaches ${promoted.to} and becomes a ${NAME[promoted.promotion]}.`);
+  }
+  if (gain >= 1) {
+    // Pieces traded one for one are left out of the count.
+    const won = mine.filter((m) => m.captured).map((m) => m.captured);
+    const lost = made.filter((m) => m.color === them && m.captured).map((m) => m.captured);
+    for (let i = won.length - 1; i >= 0; i--) {
+      const j = lost.indexOf(won[i]);
+      if (j >= 0) { won.splice(i, 1); lost.splice(j, 1); }
+    }
+    const say = (types) => listed(types.sort((a, b) => VALUE[b] - VALUE[a]).map(withArticle));
+    const trade = won.length ? `you take ${say(won)}${lost.length ? " for " + say(lost) : " for nothing"}` : "the material count shifts your way";
+    return done(trick ? "Win material with a tactic" : "Win material",
+      `The idea is to win material: ${trade}, about ${gain} point${gain === 1 ? "" : "s"} net.`);
+  }
+  const gains = quietGains(puzzle, start, end, mine, me);
+  if (trick) return done("A tactical shot", "Nothing is won at once, but your opponent is tied up and you keep the better game.");
+  if (gains.length) {
+    const text = gains.join("; ");
+    return done("A better position", `Nothing is won by force here. The idea is a better position: ${text}.`);
+  }
+  return done("A better position", "Nothing is won by force here. The idea is simply a better position: no loose pieces, no new weaknesses, and the more comfortable game.");
+}

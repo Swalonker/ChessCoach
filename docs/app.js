@@ -1,0 +1,1443 @@
+// Chess Coach, artifact version. Everything runs in the browser: the engine
+// (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
+
+import * as core from "./core.js";
+import { openArchive } from "./store.js";
+import { PIECES } from "./pieces.js";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js";
+import { playerProfile } from "./profile.js";
+
+// Search budgets in positions examined ("nodes"). A fixed budget gives the same
+// verdict on every device; only the waiting time differs.
+const ANSWER_NODES = 60000;
+// A puzzle runs for up to this many of your moves, with the opponent replying in between.
+const LINE_MOVES = 3;
+const SPEEDS = { fast: 30000, thorough: 120000 };
+// Games are analysed side by side, one engine per spare processor core.
+const WORKERS = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+
+const view = document.getElementById("view");
+const toastEl = document.getElementById("toast");
+const engineEl = document.getElementById("engine");
+
+const state = {
+  store: null,
+  games: [],            // archive records, each with its mistakes
+  stats: { attempts: 0, correct: 0, player: "" },
+  engine: new core.Engine(),
+  pool: [],             // extra engines, started for an import
+  engineState: "loading",   // loading | ready | failed
+  run: null,            // {ids, pos, results: [{category, correct}]}
+  puzzle: null,
+  hints: [],
+  result: null,
+  replay: null,         // {fens, lasts, moves, index, arrows} once a puzzle is over
+  importing: null,      // AbortController while an import runs
+  desktop: null,        // the desktop-app API, where Claude offers one
+  install: "unavailable", // available | installed | unavailable
+};
+
+// ------------------------------------------------------------ helpers
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// The coach marks emphasis as **bold**; nothing else needs rendering.
+function rich(text) {
+  return esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+let toastTimer = null;
+function toast(message) {
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 6000);
+}
+
+function saveRun() {
+  try {
+    if (state.run) localStorage.setItem("chess-coach.run", JSON.stringify(state.run));
+    else localStorage.removeItem("chess-coach.run");
+  } catch (err) { /* a convenience only */ }
+}
+
+function loadRun() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("chess-coach.run"));
+    if (saved && Array.isArray(saved.ids) && saved.pos < saved.ids.length
+        && saved.ids.every((id) => findMistake(id))) return saved;
+  } catch (err) { /* ignore */ }
+  return null;
+}
+
+function allMistakes() {
+  return state.games.flatMap((game) => game.mistakes);
+}
+
+function findMistake(id) {
+  for (const game of state.games) {
+    const mistake = game.mistakes.find((m) => m.id === id);
+    if (mistake) return { game, mistake };
+  }
+  return null;
+}
+
+async function persist(action) {
+  try {
+    await action();
+    return true;
+  } catch (err) {
+    console.warn("Chess Coach save failed:", err && err.message ? err.message : err);
+    return false;
+  }
+}
+
+function showEngine() {
+  const labels = { loading: "Engine loading…", ready: "Engine ready", failed: "Engine failed" };
+  engineEl.hidden = false;
+  engineEl.textContent = labels[state.engineState];
+  engineEl.classList.toggle("missing", state.engineState === "failed");
+}
+
+// -------------------------------------------------------------- board
+const Board = (() => {
+  let boardEl = null, arrowsEl = null, config = null;
+  let position = {}, targets = {}, selected = null, dragging = false, locked = false;
+  let touch = false, hover = null;      // finger or mouse; the square under the pointer
+  let coachArrows = [];                 // drawn by the app: the engine's move, your move
+  let marks = [];                       // drawn by the player: {from, to, color}; from === to is a circle
+  let sketch = null;                    // a right-button drag in progress
+
+  const dragEl = document.createElement("div");
+  dragEl.id = "drag";
+  document.body.appendChild(dragEl);
+
+  function parseFen(fen) {
+    const out = {};
+    fen.split(" ")[0].split("/").forEach((row, r) => {
+      let file = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { file += Number(ch); continue; }
+        out["abcdefgh"[file] + (8 - r)] = ch;
+        file += 1;
+      }
+    });
+    return out;
+  }
+
+  function mine(symbol) {
+    const white = config.fen.split(" ")[1] === "w";
+    return Boolean(symbol) && (white === (symbol === symbol.toUpperCase()));
+  }
+
+  function draw() {
+    boardEl.innerHTML = "";
+    const files = config.flipped ? "hgfedcba" : "abcdefgh";
+    const ranks = config.flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+    ranks.forEach((rank, row) => {
+      [...files].forEach((file, col) => {
+        const name = file + rank;
+        const sq = document.createElement("div");
+        const dark = ("abcdefgh".indexOf(file) + rank) % 2 === 1;
+        sq.className = "sq " + (dark ? "dark" : "light");
+        sq.dataset.sq = name;
+        if (name === selected) sq.classList.add("selected");
+        if (config.last && config.last.includes(name)) sq.classList.add("last");
+        if (selected && (targets[selected] || []).includes(name)) {
+          sq.classList.add("target");
+          if (position[name]) sq.classList.add("occupied");
+        }
+        if (row === 7) sq.insertAdjacentHTML("beforeend", `<span class="coord file">${file}</span>`);
+        if (col === 0) sq.insertAdjacentHTML("beforeend", `<span class="coord rank">${rank}</span>`);
+        const symbol = position[name];
+        if (symbol) {
+          const piece = document.createElement("div");
+          piece.className = "piece" + (dragging && name === selected ? " ghost" : "");
+          piece.innerHTML = PIECES[symbol];
+          sq.appendChild(piece);
+        }
+        boardEl.appendChild(sq);
+      });
+    });
+  }
+
+  function squareAt(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const sq = el && el.closest ? el.closest(".sq") : null;
+    return sq && boardEl.contains(sq) ? sq.dataset.sq : null;
+  }
+
+  function squareSize() { return boardEl.offsetWidth / 8; }
+
+  // Under a finger the dragged piece is drawn larger and above the finger, so it stays
+  // visible. It lands on the square under the finger, which is ringed while dragging.
+  function placeDrag(x, y) {
+    const size = squareSize() * (touch ? 1.7 : 1);
+    dragEl.style.width = dragEl.style.height = size + "px";
+    dragEl.style.left = (x - size / 2) + "px";
+    dragEl.style.top = (y - size / 2 - (touch ? squareSize() * 0.9 : 0)) + "px";
+  }
+
+  function setHover(square) {
+    const legal = square && (targets[selected] || []).includes(square) ? square : null;
+    if (legal === hover) return;
+    for (const el of boardEl.querySelectorAll(".sq.hover")) el.classList.remove("hover");
+    hover = legal;
+    if (hover) boardEl.querySelector(`[data-sq="${hover}"]`).classList.add("hover");
+  }
+
+  function tryMove(from, to) {
+    if (!from || !to || !(targets[from] || []).includes(to)) return false;
+    // Promotions are five-character moves; a drag always promotes to a queen.
+    let uci = from + to;
+    if (!config.legal.includes(uci)) uci += "q";
+    position[to] = position[from];
+    delete position[from];
+    config.last = [from, to];
+    selected = null;
+    locked = true;
+    draw();
+    config.onMove(uci);
+    return true;
+  }
+
+  // ---- the player's own arrows: right-click and drag; right-click a square for a circle.
+  // Shift draws red, Alt blue, both yellow. A left click on the board wipes them.
+  function markColor(e) {
+    if (e.shiftKey && e.altKey) return "#e0b93a";
+    if (e.shiftKey) return "#d1524b";
+    if (e.altKey || e.ctrlKey) return "#4a8fd6";
+    return "#3fa765";
+  }
+
+  function onSketchDown(e) {
+    const sq = squareAt(e.clientX, e.clientY);
+    if (!sq) return;
+    sketch = { from: sq, to: sq, color: markColor(e) };
+    try { boardEl.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+    renderArrows();
+    e.preventDefault();
+  }
+
+  function onSketchUp(e) {
+    try { boardEl.releasePointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+    const done = sketch;
+    sketch = null;
+    const to = squareAt(e.clientX, e.clientY);
+    if (to) {
+      done.to = to;
+      // Drawing the same mark again removes it.
+      const same = marks.findIndex((m) => m.from === done.from && m.to === done.to);
+      if (same >= 0) {
+        const old = marks.splice(same, 1)[0];
+        if (old.color !== done.color) marks.push(done);
+      } else {
+        marks.push(done);
+      }
+    }
+    renderArrows();
+  }
+
+  function onDown(e) {
+    if (e.button === 2) return onSketchDown(e);
+    if (e.button > 0) return;
+    if (marks.length) { marks = []; renderArrows(); }
+    if (!config.interactive || locked) return;
+    const sq = squareAt(e.clientX, e.clientY);
+    if (!sq) return;
+    if (selected && sq !== selected && tryMove(selected, sq)) return;   // tap, then tap
+    if (mine(position[sq]) && targets[sq]) {
+      selected = sq;
+      dragging = true;
+      touch = e.pointerType === "touch";
+      hover = null;
+      dragEl.innerHTML = PIECES[position[sq]];
+      dragEl.style.display = "block";
+      placeDrag(e.clientX, e.clientY);
+      try { boardEl.setPointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+    } else {
+      selected = null;
+    }
+    draw();
+    e.preventDefault();
+  }
+
+  function onMovePointer(e) {
+    if (sketch) {
+      const sq = squareAt(e.clientX, e.clientY);
+      if (sq && sq !== sketch.to) { sketch.to = sq; renderArrows(); }
+      return;
+    }
+    if (!dragging) return;
+    placeDrag(e.clientX, e.clientY);
+    setHover(squareAt(e.clientX, e.clientY));
+  }
+
+  function onUp(e) {
+    if (sketch) return onSketchUp(e);
+    if (!dragging) return;
+    dragging = false;
+    dragEl.style.display = "none";
+    try { boardEl.releasePointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
+    hover = null;
+    // Released on its own square: the piece stays selected for tap-then-tap.
+    const sq = squareAt(e.clientX, e.clientY);
+    if (!(sq && sq !== selected && tryMove(selected, sq))) draw();
+  }
+
+  function onCancel(e) {
+    if (sketch) { sketch = null; renderArrows(); return; }
+    onUp(e);
+  }
+
+  function centre(square) {
+    const file = "abcdefgh".indexOf(square[0]);
+    const rank = Number(square[1]);
+    return config.flipped ? [7 - file + 0.5, rank - 0.5] : [file + 0.5, 8.5 - rank];
+  }
+
+  function renderArrows() {
+    const drawn = marks.concat(sketch ? [sketch] : []);
+    const list = coachArrows.map((a) => ({ from: a.uci.slice(0, 2), to: a.uci.slice(2, 4), color: a.color, opacity: 0.9 }))
+      .concat(drawn.map((m) => ({ ...m, opacity: 0.75 })));
+    const colors = [...new Set(list.map((a) => a.color))];
+    const heads = colors.map((color, i) =>
+      `<marker id="head${i}" viewBox="0 0 10 10" refX="6" refY="5"
+               markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+         <path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`);
+    const shapes = list.map((a) => {
+      const [x1, y1] = centre(a.from);
+      if (a.from === a.to) {
+        return `<circle cx="${x1}" cy="${y1}" r="0.44" fill="none" stroke="${a.color}"
+                        stroke-width="0.09" opacity="${a.opacity}"/>`;
+      }
+      const [x2, y2] = centre(a.to);
+      // Stop a little short of the centre, so the head sits inside the square.
+      const length = Math.hypot(x2 - x1, y2 - y1), cut = 0.22 / length;
+      const ex = x2 - (x2 - x1) * cut, ey = y2 - (y2 - y1) * cut;
+      return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${a.color}"
+                    stroke-width="0.17" stroke-linecap="round" opacity="${a.opacity}"
+                    marker-end="url(#head${colors.indexOf(a.color)})"/>`;
+    });
+    arrowsEl.innerHTML = `<defs>${heads.join("")}</defs>${shapes.join("")}`;
+  }
+
+  function index(legal) {
+    targets = {};
+    for (const uci of legal) {
+      const from = uci.slice(0, 2), to = uci.slice(2, 4);
+      targets[from] = targets[from] || [];
+      if (!targets[from].includes(to)) targets[from].push(to);
+    }
+  }
+
+  function mount(options) {
+    boardEl = document.getElementById("board");
+    arrowsEl = document.getElementById("arrows");
+    config = Object.assign({ last: null, interactive: true, onMove() {} }, options);
+    position = parseFen(config.fen);
+    selected = null; dragging = false; locked = false;
+    coachArrows = []; marks = []; sketch = null;
+    index(config.legal);
+    boardEl.addEventListener("pointerdown", onDown);
+    boardEl.addEventListener("pointermove", onMovePointer);
+    boardEl.addEventListener("pointerup", onUp);
+    boardEl.addEventListener("pointercancel", onCancel);
+    boardEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    draw();
+    renderArrows();
+  }
+
+  // Show a position on the mounted board: a new one to move in, or a frozen one
+  // with arrows on it. The player's own arrows go when the position changes.
+  function show({ fen, legal, interactive, last, arrows }) {
+    if (fen && fen !== config.fen) marks = [];
+    if (fen) config.fen = fen;
+    if (legal) { config.legal = legal; index(legal); }
+    position = parseFen(config.fen);
+    config.interactive = Boolean(interactive);
+    config.last = last || null;
+    selected = null; dragging = false; locked = false;
+    dragEl.style.display = "none";
+    coachArrows = arrows || [];
+    draw();
+    renderArrows();
+  }
+
+  return { mount, show };
+})();
+
+// ---------------------------------------------------------------- home
+const STORAGE_NOTE = {
+  cloud: "Your archive is saved to your Claude account and follows you across devices.",
+  local: "Your archive is saved in this browser only.",
+  memory: "Nothing can be saved here, so this visit is temporary.",
+};
+
+function showHome() {
+  state.puzzle = null;
+  state.replay = null;
+  setNav("home");
+  const mistakes = allMistakes();
+  const now = core.today();
+  const due = mistakes.filter((m) => m.due <= now).length;
+  const rate = state.stats.attempts
+    ? Math.round((100 * state.stats.correct) / state.stats.attempts) + "%" : "–";
+  const plan = core.planSession(mistakes);
+
+  let html = `
+    <div class="stats">
+      <div class="stat"><b>${state.games.length}</b><span>Games</span></div>
+      <div class="stat"><b>${mistakes.length}</b><span>Mistakes</span></div>
+      <div class="stat"><b>${due}</b><span>Due today</span></div>
+      <div class="stat"><b>${rate}</b><span>Solve rate</span></div>
+    </div>`;
+
+  if (state.engineState === "failed") {
+    html += `<div class="verdict error"><strong>The chess engine could not start in this browser.</strong>
+      Analysis and answer checking are unavailable.</div>`;
+  }
+
+  const saved = state.run && state.run.pos < state.run.ids.length ? state.run : loadRun();
+  if (saved) {
+    state.run = saved;
+    html += `<div class="card"><h2>Session in progress</h2>
+      <p class="muted">You stopped at puzzle ${saved.pos + 1} of ${saved.ids.length}.</p>
+      <button class="btn" id="resume">Continue session</button></div>`;
+  }
+
+  if (!state.games.length) {
+    html += `<div class="card"><h2>Start by importing your games</h2>
+      <p class="muted">Chess Coach finds the moves where you threw away winning chances and
+      turns them into puzzles. It only analyses finished games.</p>
+      <button class="btn" id="import">Import games</button></div>`;
+  } else if (!plan.ids.length) {
+    html += `<div class="card"><h2>No puzzles to train on</h2>
+      <p class="muted">Every puzzle is mastered, or your games had no mistakes. Import more games.</p></div>`;
+  } else {
+    const rows = plan.categories.filter((c) => c.chosen > 0).map((c) => `
+      <div class="plan-row">
+        <div class="line"><span>${esc(c.name)}</span>
+          <span class="count">${c.chosen} puzzle${c.chosen === 1 ? "" : "s"} · ${c.share}%</span></div>
+        <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
+      </div>`).join("");
+    html += `<div class="card"><h2>${saved ? "Or start fresh" : "Your next session"}: ${plan.ids.length} puzzles</h2>
+      <p class="muted">Each category gets puzzles in proportion to the winning chances it costs
+      you. The percentages are each category's share of your losses.</p>
+      ${rows}
+      <button class="btn ${saved ? "secondary" : ""} spaced" id="start">Start ${saved ? "a new " : ""}session</button>
+    </div>`;
+  }
+
+  const profile = playerProfile(state.games);
+  if (profile && profile.enough) {
+    const set = profile.sets[0];
+    html += `<div class="card"><p class="eyebrow">Your playing style</p>
+      <h2>${esc(profile.type.name)}</h2>
+      <p class="muted">${set ? `${esc(set.label)}: ${esc(set.skill.toLowerCase())}. ${esc(set.why)}` : esc(profile.type.text)}</p>
+      ${set ? `<button class="btn quiet" id="style-set">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} chosen for you</button>` : ""}
+      <button class="btn secondary" id="to-profile">See your profile</button></div>`;
+  }
+
+  const recommended = recommendations(state.games);
+  if (recommended.length) {
+    html += `<div class="card"><h2>Recommended new puzzles</h2>
+      <p class="muted">Fresh puzzles of the kinds you get wrong, chosen from your mistakes. The percentage is the share of your lost winning chances that the theme relates to.
+      They open on Lichess, which is free and needs no account.</p>
+      ${recommended.map((r) => `<a class="recommend" href="${esc(r.url)}" target="_blank" rel="noopener">
+        <span class="what">${esc(r.name)}</span>
+        ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
+        <span class="why">${esc(r.reason)}</span></a>`).join("")}
+    </div>`;
+  }
+
+  if (state.games.length) {
+    html += `<button class="btn secondary" id="import">Import more games</button>`;
+  }
+  const canOpen = state.install === "installed" && state.desktop && state.desktop.install.open;
+  if (state.install === "available" || canOpen) {
+    html += `<button class="btn secondary" id="install">${canOpen ? "Open the desktop app" : "Install as a desktop app"}</button>`;
+  }
+  html += `<p class="footnote">${esc(STORAGE_NOTE[state.store.kind])}</p>
+    <p class="footnote">Engine: Stockfish 10 via
+      <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a> (GPLv3).
+      Rules: chess.js. Piece drawings: python-chess.${WEB ? `
+      <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
+  view.innerHTML = html;
+
+  const resume = document.getElementById("resume");
+  if (resume) resume.onclick = () => showPuzzle();
+  const start = document.getElementById("start");
+  if (start) start.onclick = () => {
+    state.run = { ids: plan.ids, pos: 0, results: [] };
+    saveRun();
+    showPuzzle();
+  };
+  const importButton = document.getElementById("import");
+  if (importButton) importButton.onclick = showImport;
+  const styleSet = document.getElementById("style-set");
+  if (styleSet) styleSet.onclick = () => startDrill(profile.sets[0].ids, profile.sets[0].title);
+  const toProfile = document.getElementById("to-profile");
+  if (toProfile) toProfile.onclick = showProfile;
+  const installButton = document.getElementById("install");
+  if (installButton) installButton.onclick = () => {
+    // Called straight from the click, as the platform requires.
+    const action = canOpen ? state.desktop.install.open() : state.desktop.install.request();
+    action.then(refreshInstall, () => toast("The app could not be installed from here."));
+  };
+}
+
+// --------------------------------------------------------- desktop app
+// In the Claude desktop app this page can be installed as an app with its own
+// window and icon. Everywhere else these calls find nothing and do nothing.
+function drawIcon() {
+  const size = 256, canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const g = canvas.getContext("2d");
+  const tile = (x, y, w, h, r, colour) => {
+    g.fillStyle = colour;
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    g.fill();
+  };
+  tile(0, 0, size, size, 56, "#0f1720");
+  const pad = 52, cell = (size - 2 * pad) / 2, gap = 5;
+  [["#e9edf2", "#7a94b0"], ["#7a94b0", "#f2c14e"]].forEach((row, y) =>
+    row.forEach((colour, x) =>
+      tile(pad + x * cell + gap, pad + y * cell + gap, cell - 2 * gap, cell - 2 * gap, 14, colour)));
+  return canvas.toDataURL("image/png");
+}
+
+async function refreshInstall() {
+  try {
+    state.install = state.desktop ? await state.desktop.install.state() : "unavailable";
+  } catch (err) {
+    state.install = "unavailable";
+  }
+  if (!state.puzzle && !state.importing && document.querySelector(".stats")) showHome();
+}
+
+async function setUpDesktop() {
+  if (!window.claude || typeof window.claude.use !== "function") return;
+  let desktop = null;
+  try { desktop = await window.claude.use("desktop"); } catch (err) { return; }
+  if (!desktop || !desktop.install) return;
+  state.desktop = desktop;
+  if (desktop.app && desktop.app.dock) {
+    try { desktop.app.dock.setIcon(drawIcon()).catch(() => {}); } catch (err) { /* no icon */ }
+  }
+  if (desktop.window) {
+    // Always the same options: different ones would rebuild the window and reload the page.
+    desktop.window.setOptions({ width: 520, height: 880, minWidth: 380, minHeight: 560 }).catch(() => {});
+  }
+  refreshInstall();
+}
+
+// ------------------------------------------------------------ strategy
+function setNav(current) {
+  for (const button of document.querySelectorAll("#nav button")) {
+    button.classList.toggle("current", button.dataset.view === current);
+  }
+  document.getElementById("nav").hidden = current === null;
+}
+
+function startDrill(ids, label) {
+  state.run = { ids, pos: 0, results: [], label };
+  saveRun();
+  showPuzzle();
+}
+
+function showStrategy() {
+  state.puzzle = null;
+  setNav("strategy");
+  if (!state.games.length) {
+    view.innerHTML = `<div class="card"><h2>No games yet</h2>
+      <p class="muted">Import your games first. This page then shows the openings you play,
+      the standard plans for each, and the attacking chances you missed in them.</p>
+      <button class="btn" id="import">Import games</button></div>`;
+    document.getElementById("import").onclick = showImport;
+    return;
+  }
+
+  const attacks = allMistakes().filter(isAttack);
+  const attackIds = drillIds(attacks);
+  const cost = Math.round(attacks.reduce((sum, m) => sum + m.drop, 0));
+  const report = openingReport(state.games);
+
+  let html = `<div class="card">
+      <h2>Attack practice</h2>
+      <p>${attacks.length
+        ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
+           in your games: moves where a check, a capture, a mate or a pawn break was the right choice. Together
+           they cost you <strong>${cost} points</strong> of winning chances.`
+        : "No missed attacking chances in your archive yet."}</p>
+      ${attackIds.length ? `<button class="btn" id="attack-all">Practise ${attackIds.length} attack puzzle${attackIds.length === 1 ? "" : "s"}</button>` : ""}
+    </div>
+    <h3 class="section">Your openings</h3>`;
+
+  report.forEach((group, i) => {
+    const facts = [
+      `${group.games} game${group.games === 1 ? "" : "s"}`,
+      `${group.score}% score`,
+      `${group.avgLoss} lost per move`,
+    ].join(" · ");
+    html += `<details class="card opening" ${i === 0 ? "open" : ""}>
+      <summary><span class="name">${esc(group.name)}</span>
+        <span class="side">as ${esc(group.colour)}</span>
+        <span class="facts">${esc(facts)}</span></summary>
+      ${group.lines.length && group.lines[0] !== group.name
+        ? `<p class="muted">You played: ${group.lines.map(esc).join("; ")}.</p>` : ""}
+      <p><strong>Your plan</strong></p>
+      <ul>${group.plan.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+      <p class="muted">Your opponent's plan: ${esc(group.opponentPlan)}</p>
+      <p><strong>Where it goes wrong for you</strong></p>
+      <ul>
+        <li>${group.mistakesPerGame} mistakes per game${group.firstMistake
+          ? `, the first one around move ${group.firstMistake}` : ""}.</li>
+        ${group.weakest.length ? `<li>Most costly: ${group.weakest.map((t) => esc(t.toLowerCase())).join(" and ")}.</li>` : ""}
+      </ul>
+      ${group.attackIds.length ? `<button class="btn" data-drill="attack" data-group="${i}">Practise ${group.attackIds.length} attack puzzle${group.attackIds.length === 1 ? "" : "s"} from this opening</button>` : ""}
+      ${group.allIds.length ? `<button class="btn secondary" data-drill="all" data-group="${i}">Practise all ${group.allIds.length} mistake${group.allIds.length === 1 ? "" : "s"} from this opening</button>` : ""}
+    </details>`;
+  });
+  html += `<p class="footnote">The plans are standard ideas for each opening family, written for
+    study. They are not engine analysis; the puzzles from your own games are.</p>`;
+  view.innerHTML = html;
+
+  const all = document.getElementById("attack-all");
+  if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
+  for (const button of view.querySelectorAll("button[data-drill]")) {
+    button.onclick = () => {
+      const group = report[Number(button.dataset.group)];
+      const attack = button.dataset.drill === "attack";
+      startDrill(attack ? group.attackIds : group.allIds,
+                 (attack ? "Attack practice · " : "") + group.name);
+    };
+  }
+}
+
+// ------------------------------------------------------------- profile
+function showProfile() {
+  state.puzzle = null;
+  setNav("profile");
+  const profile = playerProfile(state.games);
+  if (!profile) {
+    view.innerHTML = `<div class="card"><h2>No games yet</h2>
+      <p class="muted">Import your games first. This page then shows what kind of player you
+      are, where your points go, and puzzle sets chosen to fit.</p>
+      <button class="btn" id="import">Import games</button></div>`;
+    document.getElementById("import").onclick = showImport;
+    return;
+  }
+  const { type } = profile;
+  const games = `${profile.games} game${profile.games === 1 ? "" : "s"}`;
+  const caution = !profile.enough
+    ? `<p class="muted">There are too few moves in ${games} to read a style from. Import more games and this fills in.</p>`
+    : (profile.firm ? "" : `<p class="muted">An early read from ${games}. It firms up from about ten.</p>`);
+
+  let html = `<div class="card profile">
+      <p class="eyebrow">Your playing style · ${games}</p>
+      <h2>${profile.enough ? `You are ${type.article} ${esc(type.name.toLowerCase())}` : "Not enough games yet"}</h2>
+      ${profile.enough ? `<p>${esc(type.text)}</p>` : ""}
+      ${caution}
+      ${profile.enough ? profile.meters.map((m) => `
+        <div class="meter">
+          <div class="line"><span>${esc(m.name)}</span><span class="count">${m.value}</span></div>
+          <div class="scale"><i style="left:${m.value}%"></i></div>
+          <div class="ends"><span>${esc(m.low)}</span><span>${esc(m.high)}</span></div>
+        </div>`).join("") : ""}
+      ${profile.enough ? `<details class="paste"><summary>What this is based on</summary>
+        <ul>${profile.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+        <p class="muted">Counted from move 8 on, and compared with your opponents in the same games.</p>
+      </details>` : ""}
+    </div>`;
+
+  if (profile.blind) {
+    html += `<div class="card">
+      <h2>Where your points go</h2>
+      <p class="muted">Each skill's share of the winning chances you lost. The engine found these; the style above is read from your moves.</p>
+      ${profile.skills.filter((sk) => sk.count).map((sk) => `
+        <div class="plan-row">
+          <div class="line"><span>${esc(sk.name)}</span>
+            <span class="count">${sk.count} mistake${sk.count === 1 ? "" : "s"} · ${sk.share}%</span></div>
+          <div class="bar"><i style="width:${Math.max(2, sk.share)}%"></i></div>
+        </div>`).join("")}
+    </div>`;
+  }
+
+  html += `<h3 class="section">Puzzles for you</h3>`;
+  if (profile.sets.length) {
+    html += profile.sets.map((set, i) => `<div class="card set">
+        <p class="eyebrow">${esc(set.label)}</p>
+        <h2>${esc(set.skill)}</h2>
+        <p class="muted">${esc(set.why)}</p>
+        <button class="btn ${i ? "quiet" : ""}" data-set="${i}">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} from your games</button>
+      </div>`).join("");
+  } else {
+    html += `<div class="card"><p class="muted">No puzzles from your own games are open right now: either none were found, or you have mastered them all.</p></div>`;
+  }
+  html += `<div class="card"><h2>New puzzles for your style</h2>
+      <p class="muted">Fresh positions on Lichess, picked for ${profile.enough ? `${type.article} ${esc(type.name.toLowerCase())}` : "a mixed start"}. Free, and no account needed.</p>
+      ${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
+        <span class="what">${esc(t.name)}</span>
+        <span class="why">${esc(t.reason)}</span></a>`).join("")}
+    </div>
+    <p class="footnote">The style is a reading of your moves, not a verdict: it compares how often you
+      check, capture, advance and simplify with the players you faced.</p>`;
+  view.innerHTML = html;
+  for (const button of view.querySelectorAll("button[data-set]")) {
+    const set = profile.sets[Number(button.dataset.set)];
+    button.onclick = () => startDrill(set.ids, set.title);
+  }
+}
+
+// -------------------------------------------------------------- import
+// An artifact page may not contact other sites itself, but it may link to them.
+// So the page builds the download link for the player's games on Chess.com or
+// Lichess; the browser fetches the file, and the player then picks it here.
+const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+
+function remembered(key, fallback) {
+  try { return localStorage.getItem("chess-coach." + key) || fallback; } catch (err) { return fallback; }
+}
+
+function remember(key, value) {
+  try { localStorage.setItem("chess-coach." + key, value); } catch (err) { /* a convenience only */ }
+}
+
+function downloadLinks(site, username) {
+  if (!USERNAME.test(username)) {
+    return `<p class="muted">Type your username to get the download links.</p>`;
+  }
+  if (site === "lichess") {
+    const url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
+      "?max=100&clocks=true&opening=true&finished=true" +
+      "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence";
+    return `<a class="btn quiet link" href="${esc(url)}" target="_blank" rel="noopener">Download my last 100 games</a>`;
+  }
+  const now = new Date();
+  let links = "";
+  for (let back = 0; back < 6; back++) {
+    const month = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    const mm = String(month.getMonth() + 1).padStart(2, "0");
+    const url = `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}` +
+      `/games/${month.getFullYear()}/${mm}/pgn`;
+    links += `<a class="btn quiet link" href="${esc(url)}" target="_blank" rel="noopener">` +
+      `${MONTHS[month.getMonth()]} ${month.getFullYear()}</a>`;
+  }
+  return `<div class="months">${links}</div>`;
+}
+
+// On its own website the page asks Chess.com and Lichess for the player's public
+// games directly. Inside Claude a page may not contact other sites; there the
+// installed desktop app runs exactly one program, curl, to do the download, and
+// everywhere else the download links are used.
+const WEB = !(window.claude && typeof window.claude.use === "function");
+const canFetch = () => WEB || Boolean(state.desktop && state.desktop.childProcess);
+const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
+
+async function downloadDirect(url) {
+  let response;
+  try {
+    response = await fetch(url, { headers: { Accept: "application/x-chess-pgn, application/json" } });
+  } catch (err) {
+    throw new Error("the site could not be reached");
+  }
+  if (response.status === 404) throw new Error("not found");
+  if (response.status === 429) throw new Error("too many requests, try again in a minute");
+  if (!response.ok) throw new Error("the site answered with error " + response.status);
+  return response.text();
+}
+
+function download(url) {
+  if (WEB) return downloadDirect(url);
+  return new Promise((resolve, reject) => {
+    // Arguments are passed separately, never through a shell.
+    const child = state.desktop.childProcess.spawn("curl", [
+      "--silent", "--show-error", "--fail", "--location", "--max-time", "90",
+      "--user-agent", "ChessCoach (personal game review)",
+      "--header", "Accept: application/x-chess-pgn, application/json", url]);
+    let out = "", err = "";
+    child.stdout.on("data", (chunk) => { out += chunk; });
+    child.stderr.on("data", (chunk) => { err += chunk; });
+    child.on("error", (error) => reject(error));
+    child.on("close", (code) => (code === 0 ? resolve(out)
+      : reject(new Error(/\b404\b/.test(err) ? "not found" : (err.trim() || "download failed")))));
+  });
+}
+
+async function fetchGames(site, username, months, report) {
+  if (site === "lichess") {
+    report("Downloading from Lichess…");
+    return download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
+      `?since=${Date.now() - months * 31 * 86400000}&max=500&clocks=true&opening=true&finished=true` +
+      "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence");
+  }
+  report("Looking up your games on Chess.com…");
+  const listing = JSON.parse(await download(
+    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`));
+  const archives = (Array.isArray(listing.archives) ? listing.archives : [])
+    .filter((url) => typeof url === "string" && ARCHIVE_URL.test(url)).slice(-months).reverse();
+  const texts = [];
+  for (const [i, url] of archives.entries()) {
+    report(`Downloading month ${i + 1} of ${archives.length}…`);
+    texts.push(await download(url + "/pgn"));
+  }
+  return texts.join("\n\n");
+}
+
+async function importByUsername() {
+  const site = document.getElementById("site").value;
+  const username = document.getElementById("username").value.trim();
+  const status = document.getElementById("fetch-status");
+  const button = document.getElementById("fetch");
+  const report = (text) => { status.textContent = text; };
+  if (!USERNAME.test(username)) return report("Type your username first.");
+  button.disabled = true;
+  try {
+    // Asked from this click: the app shows its own permission dialog once.
+    const granted = WEB ? { "full-access": "granted" } : await state.desktop.permissions.request(["full-access"]);
+    if (granted["full-access"] !== "granted") {
+      report("Without that permission the app cannot download for you. Use the download links below.");
+      document.getElementById("manual").open = true;
+      return;
+    }
+    const months = Number(document.getElementById("months").value) || 1;
+    const text = await fetchGames(site, username, months, report);
+    if (!document.getElementById("fetch-status")) return;   // the player left this page
+    report("");
+    offerGames(text);
+    if (!document.querySelector("#import-step .card, #import-step .verdict")) report("No games found.");
+  } catch (err) {
+    const message = err && err.message ? err.message : "";
+    report(message === "not found" ? `No player called "${username}" was found.`
+      : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showImport() {
+  setNav("home");
+  const site = remembered("site", "chesscom");
+  const username = remembered("username", "");
+  const direct = canFetch();
+  const canOpenApp = state.install === "installed" && state.desktop && state.desktop.install.open;
+  const appOffer = state.install === "available" || canOpenApp
+    ? `<div class="verdict info"><strong>Want to type only your username?</strong> That works in
+        the Chess Coach desktop app, not in this view. Here the games arrive as a file.
+        <button class="btn spaced" id="get-app">${canOpenApp ? "Open the desktop app" : "Install the desktop app"}</button></div>`
+    : `<div class="verdict info"><strong>Importing by username alone works only in the Chess Coach
+        desktop app.</strong> Install it from the Claude desktop app on your PC. In this view
+        the games arrive as a file.</div>`;
+  const fields = `
+      <label class="field">Site
+        <select id="site">
+          <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
+          <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
+        </select></label>
+      <label class="field">Username
+        <input type="text" id="username" value="${esc(username)}" autocomplete="off"
+               autocapitalize="none" spellcheck="false" maxlength="30"></label>`;
+  const manual = `
+      <p class="muted">${direct ? "" : "Enter your username and tap a link. "}Your browser downloads
+      the games as a PGN file. Then choose that file here.</p>
+      <div id="links">${downloadLinks(site, username)}</div>
+      <label class="btn ${direct ? "quiet" : ""} filepick">Choose PGN files
+        <input type="file" id="files" accept=".pgn,.txt,text/plain" multiple hidden></label>
+      <details class="paste"><summary>Or paste PGN text</summary>
+        <textarea id="pasted" rows="6" spellcheck="false" placeholder='[Event "..."]'></textarea>
+        <button class="btn quiet" id="read-paste">Read pasted text</button>
+      </details>`;
+  view.innerHTML = (direct ? `
+    <div class="card">
+      <h2>Import by username</h2>
+      <p class="muted">Finished games are public, so no password is needed.</p>
+      ${fields}
+      <label class="field">How far back
+        <select id="months">
+          <option value="1">This month</option>
+          <option value="3" selected>Last 3 months</option>
+          <option value="6">Last 6 months</option>
+          <option value="12">Last 12 months</option>
+        </select></label>
+      <button class="btn" id="fetch">Get my games</button>
+      <p class="muted" id="fetch-status" role="status"></p>
+      <details class="paste" id="manual"><summary>Or import a PGN file</summary>${manual}</details>
+    </div>` : `
+    <div class="card">
+      <h2>Import your games</h2>
+      ${appOffer}
+      <p class="muted">Finished games are public, so no password is needed.</p>
+      ${fields}
+      ${manual}
+    </div>`) + `
+    <div id="import-step"></div>
+    <button class="btn secondary" id="back">Back to overview</button>`;
+  document.getElementById("back").onclick = showHome;
+  const refresh = () => {
+    const chosenSite = document.getElementById("site").value;
+    const typed = document.getElementById("username").value.trim();
+    remember("site", chosenSite);
+    if (USERNAME.test(typed)) remember("username", typed);
+    document.getElementById("links").innerHTML = downloadLinks(chosenSite, typed);
+  };
+  document.getElementById("site").onchange = refresh;
+  document.getElementById("username").oninput = refresh;
+  const getApp = document.getElementById("get-app");
+  if (getApp) getApp.onclick = () => {
+    const action = canOpenApp ? state.desktop.install.open() : state.desktop.install.request();
+    action.then(refreshInstall, () => toast("The app could not be opened from here."));
+  };
+  if (direct) {
+    document.getElementById("fetch").onclick = importByUsername;
+    document.getElementById("username").onkeydown = (event) => {
+      if (event.key === "Enter") importByUsername();
+    };
+  }
+  document.getElementById("files").onchange = async (event) => {
+    const texts = await Promise.all([...event.target.files].map((file) => file.text()));
+    offerGames(texts.join("\n\n"));
+  };
+  document.getElementById("read-paste").onclick = () =>
+    offerGames(document.getElementById("pasted").value);
+}
+
+function offerGames(text) {
+  const step = document.getElementById("import-step");
+  const parsed = core.readGames(text);
+  const finished = parsed.filter(core.isFinished);
+  if (!finished.length) {
+    step.innerHTML = `<div class="verdict warning"><strong>No finished games found.</strong>
+      The text has to be in PGN format, and unfinished games are skipped.</div>`;
+    return;
+  }
+  const have = new Set(state.games.map((g) => g.id));
+  const fresh = finished.filter((g) => !have.has(core.gameId(g)))
+    .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a)));
+  const skipped = parsed.length - finished.length;
+  const names = core.playerNames(finished);
+  // Prefer the username typed for the download, then the player chosen last time.
+  const typed = remembered("username", "").toLowerCase();
+  const preferred = names.find((n) => n.toLowerCase() === typed)
+    || (names.includes(state.stats.player) ? state.stats.player : names[0]);
+
+  if (!fresh.length) {
+    step.innerHTML = `<div class="verdict info"><strong>All ${finished.length} games are already
+      in your archive.</strong> Nothing to analyse.</div>`;
+    return;
+  }
+
+  const options = names.map((n) =>
+    `<option value="${esc(n)}" ${n === preferred ? "selected" : ""}>${esc(n)}</option>`).join("");
+  step.innerHTML = `
+    <div class="card">
+      <h2>${fresh.length} new game${fresh.length === 1 ? "" : "s"}</h2>
+      <p class="muted">${finished.length - fresh.length} already in your archive${skipped
+        ? `, ${skipped} skipped because they are unfinished or not standard chess` : ""}.</p>
+      <label class="field">Which player are you?
+        <select id="player">${options}</select></label>
+      <label class="field">Analyse the most recent
+        <input type="number" id="count" min="1" max="${fresh.length}" value="${Math.min(25, fresh.length)}"
+               inputmode="numeric"> games</label>
+      <label class="field">Depth
+        <select id="speed">
+          <option value="fast" selected>Fast</option>
+          <option value="thorough">Thorough: finds subtler mistakes, about 4 times slower</option>
+        </select></label>
+      <button class="btn" id="analyse" ${state.engineState === "failed" ? "disabled" : ""}>Analyse</button>
+    </div>`;
+  document.getElementById("analyse").onclick = () => {
+    const count = Math.max(1, Math.min(fresh.length, Number(document.getElementById("count").value) || 1));
+    runImport(fresh.slice(0, count), document.getElementById("player").value,
+              SPEEDS[document.getElementById("speed").value]);
+  };
+}
+
+async function runImport(games, player, nodes) {
+  const controller = new AbortController();
+  state.importing = controller;
+  setNav(null);
+  view.innerHTML = `
+    <div class="card">
+      <h2>Analysing your games</h2>
+      <div class="bar tall"><i id="import-bar" style="width:0%"></i></div>
+      <p id="import-text" class="muted">Starting the engine…</p>
+      <p class="muted">Keep this page open. Finished games are saved one by one, so stopping
+      loses nothing.</p>
+      <button class="btn secondary" id="stop">Stop</button>
+    </div>`;
+  document.getElementById("stop").onclick = () => controller.abort();
+  const bar = document.getElementById("import-bar");
+  const text = document.getElementById("import-text");
+
+  let archived = 0, found = 0, unsaved = 0, stopped = false;
+  const started = performance.now();
+  const progress = new Array(games.length).fill(0);   // fraction done, per game
+  const report = () => {
+    const done = progress.reduce((a, b) => a + b, 0);
+    bar.style.width = (100 * done) / games.length + "%";
+    const finished = progress.filter((f) => f >= 1).length;
+    if (done < 0.5) { text.textContent = `Game ${finished + 1} of ${games.length}`; return; }
+    const left = Math.max(0, Math.round(((performance.now() - started) / done) * (games.length - done) / 1000));
+    text.textContent = `${finished} of ${games.length} games done · about ` +
+      (left >= 90 ? `${Math.round(left / 60)} min left` : `${left} s left`);
+  };
+
+  try {
+    await state.engine.start();
+    // One engine per spare core; a second engine that fails to start is simply left out.
+    while (state.pool.length < Math.min(WORKERS, games.length) - 1) state.pool.push(new core.Engine());
+    const engines = [state.engine];
+    for (const extra of state.pool.slice(0, Math.min(WORKERS, games.length) - 1)) {
+      if (await extra.start().then(() => true, () => false)) engines.push(extra);
+    }
+
+    let next = 0, saving = Promise.resolve();
+    const work = async (engine) => {
+      while (next < games.length) {
+        const i = next++;
+        const record = await core.analyseGame(games[i], player, engine, nodes, {
+          signal: controller.signal,
+          onPosition(done, total) { progress[i] = done / total; report(); },
+        });
+        progress[i] = 1;
+        report();
+        if (!record) continue;               // the chosen player did not play this game
+        state.games.push(record);
+        archived += 1;
+        found += record.mistakes.length;
+        // Saves go one after another, however many engines are running.
+        saving = saving.then(async () => {
+          if (!(await persist(() => state.store.saveGame(record)))) unsaved += 1;
+        });
+      }
+    };
+    const outcomes = await Promise.allSettled(engines.map(work));
+    await saving;
+    const failure = outcomes.find((o) => o.status === "rejected");
+    if (failure) throw failure.reason;
+  } catch (err) {
+    if (err && err.name === "AbortError") stopped = true;
+    else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"));
+  }
+  state.importing = null;
+  state.stats.player = player;
+  await persist(() => state.store.saveStats(state.stats));
+
+  setNav("home");
+  view.innerHTML = `
+    <div class="card">
+      <h2>${stopped ? "Stopped" : "Done"}: ${archived} game${archived === 1 ? "" : "s"} archived</h2>
+      <p>${found} mistake${found === 1 ? "" : "s"} found and turned into puzzles.</p>
+      ${unsaved ? `<p class="muted">${unsaved} of them could not be saved and will be gone when
+        you close this page.</p>` : ""}
+      <button class="btn" id="to-home">${found ? "Go to training" : "Back to overview"}</button>
+    </div>`;
+  document.getElementById("to-home").onclick = showHome;
+}
+
+// -------------------------------------------------------------- puzzle
+const MOVE_NOTE = "Drag a piece, or tap it and then tap a square.";
+const ARROW_NOTE = window.matchMedia && window.matchMedia("(hover: hover)").matches
+  ? " Right-click and drag to draw arrows." : "";
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const squaresOf = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
+
+function setNote(text) {
+  const note = document.getElementById("note");
+  if (note) note.textContent = text;
+}
+
+function showPuzzle() {
+  const run = state.run;
+  if (!run || run.pos >= run.ids.length) return showSummary();
+  const found = findMistake(run.ids[run.pos]);
+  if (!found) {                               // the puzzle is gone: skip it
+    run.pos += 1;
+    saveRun();
+    return showPuzzle();
+  }
+  const { game, mistake } = found;
+  setNav(null);
+  state.hints = [];
+  state.result = null;
+  state.replay = null;
+  state.puzzle = {
+    game, mistake,
+    fen: mistake.fen,     // the position you are to move in
+    line: [],             // moves played so far, yours and the replies
+    step: 0,              // how many of your moves are done
+    expected: null,       // the engine's move in `fen`, from the second move on
+    tries: 0,             // wrong tries at the current move
+    misses: 0,            // wrong tries after the first move, all told
+    heavy: false,         // a strong hint was used
+    first: null,          // the graded first move
+  };
+  const total = run.ids.length;
+
+  view.innerHTML = `
+    <div class="progress">
+      <div class="track"><i style="width:${(100 * run.pos) / total}%"></i></div>
+      <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
+    </div>
+    <p class="category">${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="board-note" id="note">${MOVE_NOTE}${ARROW_NOTE}</p>
+    <div id="replay"></div>
+    <div class="card prompt" id="prompt">
+      <h2>${esc(game.colour)} to move</h2>
+      <p>Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
+        <strong>${esc(mistake.played)}</strong> and lost <strong>${Math.round(mistake.drop)} points</strong>
+        of winning chances. Find a better move.</p>
+      ${mistake.last_san ? `<p class="muted">Your opponent just played ${esc(mistake.last_san)}, shown in yellow.</p>` : ""}
+      <p class="muted">After a good move your opponent replies and you play on, for up to ${LINE_MOVES} moves, until the idea is on the board.</p>
+    </div>
+    <div id="result"></div>
+    <div id="coach"></div>
+    <div class="dock"><div id="dock"></div></div>`;
+
+  Board.mount({
+    fen: mistake.fen,
+    legal: core.legalMoves(mistake.fen),
+    flipped: game.colour === "Black",
+    last: lastSquares(),
+    interactive: true,
+    onMove: submitAnswer,
+  });
+  renderCoach();
+  renderDock();
+}
+
+function lastSquares() {
+  return squaresOf(state.puzzle.mistake.last_move);
+}
+
+function renderCoach() {
+  const { mistake, step } = state.puzzle;
+  const blocks = [];
+  if (!state.result && step === 0) {
+    const list = core.ROUTINE[mistake.phase] || core.ROUTINE.Middlegame;
+    blocks.push(`<p><strong>${esc(list.title)}</strong></p>
+      <ol>${list.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ol>`);
+  }
+  for (const hint of state.hints) {
+    blocks.push(`<p><strong>${esc(hint.title)}</strong></p>
+      <ul>${hint.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ul>`);
+  }
+  document.getElementById("coach").innerHTML = blocks.map((body) => `
+    <div class="card coach"><div class="avatar" aria-hidden="true">♟</div>
+      <div class="body">${body}</div></div>`).join("");
+}
+
+function renderDock() {
+  const dock = document.getElementById("dock");
+  const p = state.puzzle;
+  if (state.result) {
+    const last = state.run.pos + 1 >= state.run.ids.length;
+    dock.innerHTML = `<button class="btn" id="next">${last ? "Finish session" : "Next puzzle"}</button>`;
+    document.getElementById("next").onclick = () => {
+      state.run.pos += 1;
+      saveRun();
+      window.scrollTo(0, 0);
+      showPuzzle();
+    };
+    return;
+  }
+  const used = state.hints.length;
+  const label = ["Give me a hint", "Give me a stronger hint", "No more hints"][used];
+  const reveal = p.step > 0 && p.tries > 0;
+  dock.innerHTML = `<div class="${reveal ? "pair" : ""}">
+      <button class="btn quiet" id="hint" ${used >= 2 ? "disabled" : ""}>${label}</button>
+      ${reveal ? `<button class="btn quiet" id="reveal">Show the move</button>` : ""}
+    </div>`;
+  document.getElementById("hint").onclick = () => {
+    const best = p.step === 0 ? p.mistake.best : p.expected.san;
+    if (used === 1) p.heavy = true;
+    state.hints.push(used === 0
+      ? { title: "What I see in this position", items: core.observations(p.fen) }
+      : { title: "A stronger hint", items: [core.nudge(p.fen, best)] });
+    renderCoach();
+    renderDock();
+    document.getElementById("coach").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  const revealButton = document.getElementById("reveal");
+  if (revealButton) revealButton.onclick = () => playExpected();
+}
+
+function submitAnswer(uci) {
+  return state.puzzle.step === 0 ? firstMove(uci) : laterMove(uci);
+}
+
+async function engineFailed(err) {
+  toast(state.engineState === "failed"
+    ? "The chess engine could not start, so the move cannot be checked."
+    : (err && err.message) || "The move could not be checked.");
+}
+
+// The first move is the graded one, exactly as before.
+async function firstMove(uci) {
+  const p = state.puzzle;
+  setNote(state.engineState === "ready" ? "Checking your move…" : "Starting the engine…");
+  let result;
+  try {
+    await state.engine.start();
+    result = await core.checkAnswer(state.engine, p.mistake, uci, ANSWER_NODES);
+  } catch (err) {
+    if (state.puzzle !== p) return;
+    engineFailed(err);
+    setNote(MOVE_NOTE);
+    Board.show({ interactive: true, last: lastSquares() });
+    return;
+  }
+  if (state.puzzle !== p) return;             // the player left this puzzle
+  p.first = result;
+  if (!result.correct) return finish();
+  p.line.push(result.answer_uci);
+  p.step = 1;
+  document.getElementById("prompt").innerHTML = `
+    <div class="verdict ${esc(result.level)} slim">${rich(result.message)}</div>`;
+  advance();
+}
+
+// After one of your moves: the opponent replies and you are to move again,
+// unless the line has run its course.
+async function advance() {
+  const p = state.puzzle, { mistake } = p;
+  const mine = p.step;
+  let next = null;
+  if (mine < LINE_MOVES) {
+    setNote("Your opponent is thinking…");
+    try {
+      next = await core.followUp(state.engine, core.fenAfter(mistake.fen, p.line),
+                                 ANSWER_NODES, core.storedHint(mistake, p.line));
+    } catch (err) { next = null; }
+    if (state.puzzle !== p) return;
+  }
+  if (next && next.over && next.reply) p.line.push(next.reply);
+  if (!core.lineContinues(mine, next, LINE_MOVES)) return finish();
+
+  // Show the reply being played, then hand the move back.
+  await wait(350);
+  if (state.puzzle !== p) return;
+  p.line.push(next.reply);
+  p.fen = next.fen;
+  p.expected = { uci: next.best, san: next.bestSan };
+  p.tries = 0;
+  state.hints = [];
+  Board.show({ fen: next.fen, legal: core.legalMoves(next.fen), interactive: true, last: squaresOf(next.reply) });
+  setNote(`Your opponent replied ${next.replySan}. Find your next move.`);
+  const prompt = document.getElementById("prompt");
+  const slim = prompt.querySelector(".verdict");
+  prompt.innerHTML = `${slim ? slim.outerHTML : ""}
+    <h2>Move ${mine + 1}: keep going</h2>
+    <p>Your opponent replied <strong>${esc(next.replySan)}</strong>, shown in yellow. How do you follow up?</p>`;
+  renderCoach();
+  renderDock();
+}
+
+// Your second or third move: anything short of a mistake keeps the line going.
+async function laterMove(uci) {
+  const p = state.puzzle;
+  const san = core.sanOf(p.fen, uci);
+  setNote("Checking your move…");
+  let loss = 0;
+  try {
+    if (uci !== p.expected.uci) {
+      loss = await core.scoreAttempt(state.engine, p.fen, san, p.expected.san, ANSWER_NODES);
+    }
+  } catch (err) {
+    if (state.puzzle !== p) return;
+    engineFailed(err);
+    setNote(MOVE_NOTE);
+    Board.show({ interactive: true, last: squaresOf(p.line[p.line.length - 1]) });
+    return;
+  }
+  if (state.puzzle !== p) return;
+  if (loss < core.MISTAKE_DROP) {
+    p.line.push(uci);
+    p.step += 1;
+    return advance();
+  }
+  p.misses += 1;
+  p.tries += 1;
+  if (p.tries >= 2) return playExpected(`${san} gives up ${Math.round(loss)} points.`);
+  Board.show({ interactive: true, last: squaresOf(p.line[p.line.length - 1]) });
+  setNote(`${san} gives up ${Math.round(loss)} points here. Try once more.`);
+  renderDock();
+}
+
+// Play the engine's move for you and carry on with the line.
+async function playExpected(lead = "") {
+  const p = state.puzzle;
+  if (p.tries === 0) p.misses += 1;
+  p.tries = 2;
+  const move = p.expected;
+  p.line.push(move.uci);
+  p.step += 1;
+  Board.show({ fen: core.fenAfter(p.mistake.fen, p.line), legal: [], interactive: false, last: squaresOf(move.uci) });
+  setNote(`${lead ? lead + " " : ""}The move was ${move.san}.`);
+  document.getElementById("dock").innerHTML = "";
+  await wait(1400);
+  if (state.puzzle === p) advance();
+}
+
+// The puzzle is over: grade it, save it, and explain what the line was for.
+async function finish() {
+  const p = state.puzzle, { game, mistake } = p;
+  const result = p.first;
+  state.result = result;
+  state.hints = [];
+  state.run.results.push({ category: core.categoryOf(mistake), correct: result.correct });
+  saveRun();
+
+  // Reschedule the puzzle and count the attempt. A strong hint or a wrong
+  // follow-up keeps the puzzle in its review box.
+  const clean = !p.heavy && p.misses === 0;
+  Object.assign(mistake, core.reschedule(mistake.box, result.correct, clean));
+  state.stats.attempts += 1;
+  state.stats.correct += result.correct ? 1 : 0;
+  persist(() => state.store.saveGame(game))
+    .then((ok) => ok && persist(() => state.store.saveStats(state.stats)))
+    .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved."); });
+
+  // A wrong first move: show the engine's whole line instead of yours.
+  let line = p.line;
+  if (!result.correct) {
+    setNote("Working out the line…");
+    try { line = await core.solutionLine(state.engine, mistake, ANSWER_NODES, LINE_MOVES); } catch (err) { line = []; }
+    if (!line.length) line = [result.best_uci];
+    if (state.puzzle !== p) return;
+  }
+
+  const arrows = [{ uci: result.best_uci, color: "#2e9e5b" }];
+  if (result.answer_uci.slice(0, 4) !== result.best_uci.slice(0, 4)) {
+    arrows.push({ uci: result.answer_uci, color: result.correct ? "#d9a441" : "#c94f4f" });
+  }
+  const moves = core.lineMoves(mistake.fen, line);
+  state.replay = {
+    moves, arrows,
+    fens: [mistake.fen, ...moves.map((m, i) => core.fenAfter(mistake.fen, line.slice(0, i + 1)))],
+    lasts: [lastSquares(), ...moves.map((m) => squaresOf(m.uci))],
+    index: result.correct ? moves.length : 0,
+  };
+
+  const idea = core.ideaOf(mistake, line);
+  const talk = result.coach;
+  const held = result.correct && !clean
+    ? ` <span class="muted">${p.misses ? "You needed help with a follow-up move" : "You used the strong hint"}, so the puzzle stays in its review box.</span>` : "";
+  document.getElementById("prompt").remove();
+  document.getElementById("result").innerHTML = `
+    <div class="verdict ${esc(result.level)}">${rich(result.message)}${held}</div>
+    <div class="card idea">
+      <p class="eyebrow">The idea</p>
+      <h2>${esc(idea.title)}</h2>
+      <p>${rich(idea.text)}</p>
+    </div>
+    <div class="card coach"><div class="avatar" aria-hidden="true">♟</div><div class="body">
+      <p>${rich(talk.game)}</p>
+      <p>${rich(talk.best)}</p>
+      <p class="habit">${rich(talk.habit)}</p>
+    </div></div>
+    <details class="card theory">
+      <summary>The theory: ${esc(talk.theory_title)}</summary>
+      <p>${rich(talk.theory)}</p>
+      ${talk.phase_note ? `<p class="muted">${rich(talk.phase_note)}</p>` : ""}
+    </details>`;
+  renderCoach();
+  renderDock();
+  renderReplay();
+}
+
+// Step through the finished line under the board.
+function renderReplay() {
+  const r = state.replay;
+  const at = r.index;
+  Board.show({ fen: r.fens[at], legal: [], interactive: false, last: r.lasts[at], arrows: at === 0 ? r.arrows : [] });
+  const note = document.getElementById("note");
+  note.innerHTML = at === 0
+    ? `<span class="legend">
+        <span><i style="background:#2e9e5b"></i>Engine's move</span>
+        ${r.arrows.length > 1 ? `<span><i style="background:${r.arrows[1].color}"></i>Your move</span>` : ""}
+      </span>`
+    : (at === r.moves.length ? "The end of the line." : `After ${esc(r.moves[at - 1].label)}.`);
+  document.getElementById("replay").innerHTML = `
+    <div class="replay">
+      <button class="step" data-go="${at - 1}" ${at === 0 ? "disabled" : ""} aria-label="Previous move">‹</button>
+      <div class="moves">
+        <button class="chip ${at === 0 ? "current" : ""}" data-go="0">Start</button>
+        ${r.moves.map((m) => `<button class="chip ${at === m.ply ? "current" : ""}" data-go="${m.ply}">${esc(m.label)}</button>`).join("")}
+      </div>
+      <button class="step" data-go="${at + 1}" ${at === r.moves.length ? "disabled" : ""} aria-label="Next move">›</button>
+    </div>`;
+  for (const button of document.querySelectorAll("#replay [data-go]")) {
+    button.onclick = () => { r.index = Number(button.dataset.go); renderReplay(); };
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  const r = state.replay;
+  if (!r || !state.puzzle || !document.getElementById("replay")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const to = r.index + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+  if (to === r.index || to < 0 || to > r.moves.length) return;
+  r.index = to;
+  renderReplay();
+  e.preventDefault();
+});
+
+// ------------------------------------------------------------- summary
+function showSummary() {
+  setNav(null);
+  const results = (state.run && state.run.results) || [];
+  const passed = results.filter((r) => r.correct).length;
+  const groups = {};
+  for (const r of results) {
+    groups[r.category] = groups[r.category] || { total: 0, passed: 0 };
+    groups[r.category].total += 1;
+    groups[r.category].passed += r.correct ? 1 : 0;
+  }
+  const rows = Object.entries(groups).map(([name, g]) => `
+    <div class="result-row"><span>${esc(name)}</span><span>${g.passed} of ${g.total}</span></div>`).join("");
+  state.run = null;
+  saveRun();
+  view.innerHTML = `
+    <div class="card"><h2>Session complete: ${passed} of ${results.length} passed</h2>
+      ${rows}
+      <p class="muted">Puzzles you missed stay due and get priority in your next session.</p>
+    </div>
+    <div class="dock"><div><button class="btn" id="again">Back to overview</button></div></div>`;
+  document.getElementById("again").onclick = showHome;
+}
+
+// ---------------------------------------------------------------- boot
+function go(show) {
+  if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
+  show();
+}
+document.getElementById("home-button").onclick = () => go(showHome);
+document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
+document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
+document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
+
+(async function boot() {
+  view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
+  showEngine();
+  state.engine.start().then(
+    () => { state.engineState = "ready"; showEngine(); },
+    () => { state.engineState = "failed"; showEngine(); if (document.querySelector(".stats")) showHome(); },
+  );
+  setUpDesktop();
+  const archive = await openArchive();
+  state.store = archive.store;
+  state.games = archive.games;
+  state.stats = archive.stats;
+  showHome();
+})();
