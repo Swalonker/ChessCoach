@@ -541,6 +541,8 @@ function setNav(current) {
     button.classList.toggle("current", button.dataset.view === current);
   }
   document.getElementById("nav").hidden = current === null;
+  // The wide-screen layout depends on which page is showing.
+  document.getElementById("app").dataset.view = current || "";
 }
 
 function startDrill(ids, label) {
@@ -1064,6 +1066,7 @@ function showPuzzle() {
   }
   const { game, mistake } = found;
   setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
   state.hints = [];
   state.result = null;
   state.replay = null;
@@ -1080,7 +1083,9 @@ function showPuzzle() {
   };
   const total = run.ids.length;
 
-  view.innerHTML = `
+  // Two blocks: the board, and everything said about it. Stacked on a phone,
+  // side by side on a wide screen.
+  view.innerHTML = `<div class="puzzle"><div class="stage">
     <div class="progress">
       <div class="track"><i style="width:${(100 * run.pos) / total}%"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
@@ -1092,6 +1097,7 @@ function showPuzzle() {
     </div>
     <p class="board-note" id="note">${MOVE_NOTE}${ARROW_NOTE}</p>
     <div id="replay"></div>
+    </div><div class="side"><div class="scroll">
     <div class="card prompt" id="prompt">
       <h2>${esc(game.colour)} to move</h2>
       <p>Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
@@ -1102,7 +1108,7 @@ function showPuzzle() {
     </div>
     <div id="result"></div>
     <div id="coach"></div>
-    <div class="dock"><div id="dock"></div></div>`;
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
 
   Board.mount({
     fen: mistake.fen,
