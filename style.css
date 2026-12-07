@@ -74,7 +74,7 @@ html, body {
 .card p { margin: 6px 0; }
 .muted { color: var(--muted); font-size: 0.9rem; }
 
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
 .stat {
   background: var(--card); border: 1px solid var(--card-edge);
   border-radius: var(--radius); padding: 10px 6px; text-align: center; border-top: 2px solid var(--accent);

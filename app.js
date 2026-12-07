@@ -437,8 +437,6 @@ function showHome() {
   state.replay = null;
   setNav("home");
   const mistakes = allMistakes();
-  const now = core.today();
-  const due = mistakes.filter((m) => m.due <= now).length;
   const rate = state.stats.attempts
     ? Math.round((100 * state.stats.correct) / state.stats.attempts) + "%" : "–";
   const plan = core.planSession(mistakes);
@@ -447,7 +445,6 @@ function showHome() {
     <div class="stats">
       <div class="stat"><b>${state.games.length}</b><span>Games</span></div>
       <div class="stat"><b>${mistakes.length}</b><span>Mistakes</span></div>
-      <div class="stat"><b>${due}</b><span>Due today</span></div>
       <div class="stat"><b>${rate}</b><span>Solve rate</span></div>
     </div>`;
 
