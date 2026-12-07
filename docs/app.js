@@ -17,6 +17,7 @@ const SPEEDS = { fast: 30000, thorough: 120000 };
 const WORKERS = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
 
 const view = document.getElementById("view");
+const calm = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const toastEl = document.getElementById("toast");
 const engineEl = document.getElementById("engine");
 
@@ -46,6 +47,15 @@ function esc(text) {
 // The coach marks emphasis as **bold**; nothing else needs rendering.
 function rich(text) {
   return esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+// Anonymous usage events for the visitor dashboard (GoatCounter on the website only).
+function track(name) {
+  try {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: "event/" + name, title: name, event: true });
+    }
+  } catch (err) { /* counting is optional */ }
 }
 
 let toastTimer = null;
@@ -163,6 +173,48 @@ const Board = (() => {
     });
   }
 
+  // Slide the pieces that moved between two positions, so moves (yours, the
+  // opponent's replies, a wrong try being taken back) read as moves, not jumps.
+  function slide(before) {
+    if (calm() || !before) return;
+    const changed = Object.keys({ ...before, ...position }).filter((sq) => before[sq] !== position[sq]);
+    if (!changed.length || changed.length > 6) return;     // a new position, not a move
+    const sources = changed.filter((sq) => before[sq] && before[sq] !== position[sq]);
+    const xy = (sq) => {
+      const file = "abcdefgh".indexOf(sq[0]), rank = Number(sq[1]);
+      return config.flipped ? [7 - file, rank - 1] : [file, 8 - rank];
+    };
+    for (const to of changed.filter((sq) => position[sq])) {
+      const white = (sym) => sym === sym.toUpperCase();
+      // The same piece, or a pawn that promoted on the last rank.
+      let i = sources.findIndex((from) => before[from] === position[to]);
+      if (i < 0 && (to[1] === "8" || to[1] === "1")) {
+        i = sources.findIndex((from) => before[from].toLowerCase() === "p" && white(before[from]) === white(position[to]));
+      }
+      if (i < 0) continue;
+      const from = sources.splice(i, 1)[0];
+      const piece = boardEl.querySelector(`[data-sq="${to}"] .piece`);
+      if (!piece) continue;
+      const [x1, y1] = xy(from), [x2, y2] = xy(to);
+      piece.style.transform = `translate(${(x1 - x2) * 100}%, ${(y1 - y2) * 100}%)`;
+      piece.style.zIndex = 4;
+      piece.getBoundingClientRect();                          // start from the old square
+      piece.style.transition = "transform 240ms cubic-bezier(.3,.7,.2,1)";
+      piece.style.transform = "";
+      piece.addEventListener("transitionend", () => { piece.style.zIndex = ""; piece.style.transition = ""; }, { once: true });
+    }
+  }
+
+  // A short reaction of the whole board: "good" glows, "bad" shakes.
+  function react(kind) {
+    const wrap = boardEl && boardEl.parentElement;
+    if (!wrap || calm()) return;
+    wrap.classList.remove("good", "bad");
+    wrap.getBoundingClientRect();
+    wrap.classList.add(kind);
+    setTimeout(() => wrap.classList.remove(kind), 900);
+  }
+
   function squareAt(x, y) {
     const el = document.elementFromPoint(x, y);
     const sq = el && el.closest ? el.closest(".sq") : null;
@@ -188,17 +240,19 @@ const Board = (() => {
     if (hover) boardEl.querySelector(`[data-sq="${hover}"]`).classList.add("hover");
   }
 
-  function tryMove(from, to) {
+  function tryMove(from, to, animate) {
     if (!from || !to || !(targets[from] || []).includes(to)) return false;
     // Promotions are five-character moves; a drag always promotes to a queen.
     let uci = from + to;
     if (!config.legal.includes(uci)) uci += "q";
+    const before = { ...position };
     position[to] = position[from];
     delete position[from];
     config.last = [from, to];
     selected = null;
     locked = true;
     draw();
+    if (animate) slide(before);
     config.onMove(uci);
     return true;
   }
@@ -247,7 +301,7 @@ const Board = (() => {
     if (!config.interactive || locked) return;
     const sq = squareAt(e.clientX, e.clientY);
     if (!sq) return;
-    if (selected && sq !== selected && tryMove(selected, sq)) return;   // tap, then tap
+    if (selected && sq !== selected && tryMove(selected, sq, true)) return;   // tap, then tap
     if (mine(position[sq]) && targets[sq]) {
       selected = sq;
       dragging = true;
@@ -284,7 +338,7 @@ const Board = (() => {
     hover = null;
     // Released on its own square: the piece stays selected for tap-then-tap.
     const sq = squareAt(e.clientX, e.clientY);
-    if (!(sq && sq !== selected && tryMove(selected, sq))) draw();
+    if (!(sq && sq !== selected && tryMove(selected, sq, false))) draw();
   }
 
   function onCancel(e) {
@@ -356,6 +410,7 @@ const Board = (() => {
     if (fen && fen !== config.fen) marks = [];
     if (fen) config.fen = fen;
     if (legal) { config.legal = legal; index(legal); }
+    const before = position;
     position = parseFen(config.fen);
     config.interactive = Boolean(interactive);
     config.last = last || null;
@@ -363,10 +418,11 @@ const Board = (() => {
     dragEl.style.display = "none";
     coachArrows = arrows || [];
     draw();
+    slide(before);
     renderArrows();
   }
 
-  return { mount, show };
+  return { mount, show, react };
 })();
 
 // ---------------------------------------------------------------- home
@@ -409,10 +465,15 @@ function showHome() {
   }
 
   if (!state.games.length) {
-    html += `<div class="card"><h2>Start by importing your games</h2>
-      <p class="muted">Chess Coach finds the moves where you threw away winning chances and
-      turns them into puzzles. It only analyses finished games.</p>
-      <button class="btn" id="import">Import games</button></div>`;
+    html += `<div class="card hero">
+      <div id="demo" class="demo"></div>
+      <div class="hero-text">
+        <p class="eyebrow">On the board: the Sicilian Najdorf</p>
+        <h2>Start by importing your games</h2>
+        <p class="muted">Chess Coach finds the moves where you threw away winning chances and
+        turns them into puzzles. It only analyses finished games.</p>
+        <button class="btn" id="import">Import games</button>
+      </div></div>`;
   } else if (!plan.ids.length) {
     html += `<div class="card"><h2>No puzzles to train on</h2>
       <p class="muted">Every puzzle is mastered, or your games had no mistakes. Import more games.</p></div>`;
@@ -466,6 +527,9 @@ function showHome() {
       Rules: chess.js. Piece drawings: python-chess.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
   view.innerHTML = html;
+  countUp();
+  const demo = document.getElementById("demo");
+  if (demo) demoBoard(demo);
 
   const resume = document.getElementById("resume");
   if (resume) resume.onclick = () => showPuzzle();
@@ -473,6 +537,7 @@ function showHome() {
   if (start) start.onclick = () => {
     state.run = { ids: plan.ids, pos: 0, results: [] };
     saveRun();
+    track("session-started");
     showPuzzle();
   };
   const importButton = document.getElementById("import");
@@ -548,12 +613,14 @@ function setNav(current) {
 function startDrill(ids, label) {
   state.run = { ids, pos: 0, results: [], label };
   saveRun();
+  track("session-started");
   showPuzzle();
 }
 
 function showStrategy() {
   state.puzzle = null;
   setNav("strategy");
+  track("view-strategy");
   if (!state.games.length) {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
       <p class="muted">Import your games first. This page then shows the openings you play,
@@ -624,6 +691,7 @@ function showStrategy() {
 function showProfile() {
   state.puzzle = null;
   setNav("profile");
+  track("view-profile");
   const profile = playerProfile(state.games);
   if (!profile) {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
@@ -825,6 +893,7 @@ async function importByUsername() {
 
 function showImport() {
   setNav("home");
+  track("import-opened");
   const site = remembered("site", "chesscom");
   const username = remembered("username", "");
   const direct = canFetch();
@@ -1032,6 +1101,7 @@ async function runImport(games, player, nodes) {
   await persist(() => state.store.saveStats(state.stats));
 
   setNav("home");
+  track(found ? "import-finished" : "import-no-mistakes");
   view.innerHTML = `
     <div class="card">
       <h2>${stopped ? "Stopped" : "Done"}: ${archived} game${archived === 1 ? "" : "s"} archived</h2>
@@ -1041,6 +1111,113 @@ async function runImport(games, player, nodes) {
       <button class="btn" id="to-home">${found ? "Go to training" : "Back to overview"}</button>
     </div>`;
   document.getElementById("to-home").onclick = showHome;
+}
+
+// ----------------------------------------------------------- motion
+// Board-square confetti from the middle of the board, for a solved puzzle.
+function celebrate(target = document.querySelector(".board-wrap")) {
+  if (!target || calm()) return;
+  if (getComputedStyle(target).position === "static") target.style.position = "relative";
+  const colours = ["var(--accent)", "#fbf1da", "var(--good)", "#f0c04a"];
+  for (let i = 0; i < 36; i += 1) {
+    const bit = document.createElement("i");
+    bit.className = "confetti";
+    const angle = Math.random() * Math.PI * 2, reach = 90 + Math.random() * 140;
+    bit.style.setProperty("--dx", `${Math.cos(angle) * reach}px`);
+    bit.style.setProperty("--dy", `${Math.sin(angle) * reach - 60}px`);
+    bit.style.setProperty("--spin", `${Math.round(Math.random() * 720 - 360)}deg`);
+    bit.style.background = colours[i % colours.length];
+    const delay = `${Math.round(Math.random() * 80)}ms`;
+    bit.style.animationDelay = `${delay}, ${delay}`;
+    target.appendChild(bit);
+    setTimeout(() => bit.remove(), 1400);
+  }
+}
+
+// Numbers in stat tiles count up from zero when a page opens.
+function countUp(root = view) {
+  if (calm()) return;
+  for (const el of root.querySelectorAll(".stat b")) {
+    const match = /^(\d+)(%?)$/.exec(el.textContent.trim());
+    if (!match || match[1] === "0") continue;
+    const end = Number(match[1]), unit = match[2], t0 = performance.now(), span = 700;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / span), eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * eased) + unit;
+      if (k < 1 && el.isConnected) requestAnimationFrame(tick);
+    };
+    el.textContent = "0" + unit;
+    requestAnimationFrame(tick);
+  }
+}
+
+// A small board that plays the opening this site is named after, on a loop.
+const DEMO_LINE = ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "a7a6"];
+const DEMO_SAN = ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"];
+function demoBoard(el) {
+  const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  const place = (piece, sq) => {
+    piece.style.left = `${"abcdefgh".indexOf(sq[0]) * 12.5}%`;
+    piece.style.top = `${(8 - Number(sq[1])) * 12.5}%`;
+  };
+  const squares = Array.from({ length: 64 }, (_, i) =>
+    `<i class="${(Math.floor(i / 8) + i) % 2 ? "dark" : "light"}"></i>`).join("");
+  el.innerHTML = `<div class="demo-board">${squares}<b class="demo-from"></b><b class="demo-to"></b></div>
+    <p class="demo-moves" aria-hidden="true">${DEMO_SAN.filter((m, i) => i % 2 === 0).map((m, k) =>
+      `<span class="pair"><span class="no">${k + 1}.</span> <span class="mv">${m}</span> <span class="mv">${DEMO_SAN[2 * k + 1]}</span></span>`).join(" ")}</p>`;
+  const boardEl = el.querySelector(".demo-board");
+  const moves = el.querySelectorAll(".mv");
+  const hiFrom = el.querySelector(".demo-from"), hiTo = el.querySelector(".demo-to");
+  let pieces = {}, step = 0;
+
+  function reset() {
+    for (const p of Object.values(pieces)) p.remove();
+    pieces = {};
+    START.split("/").forEach((row, r) => {
+      let file = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { file += Number(ch); continue; }
+        const sq = "abcdefgh"[file] + (8 - r);
+        const piece = document.createElement("div");
+        piece.className = "demo-piece";
+        piece.innerHTML = PIECES[ch];
+        place(piece, sq);
+        boardEl.appendChild(piece);
+        pieces[sq] = piece;
+        file += 1;
+      }
+    });
+    hiFrom.style.opacity = hiTo.style.opacity = 0;
+    moves.forEach((m) => m.classList.remove("on", "done"));
+    boardEl.classList.remove("fading");
+    step = 0;
+  }
+
+  function next() {
+    if (!el.isConnected) return;                 // the page changed: stop
+    if (step >= DEMO_LINE.length) {
+      boardEl.classList.add("fading");
+      setTimeout(() => { if (el.isConnected) { reset(); setTimeout(next, 900); } }, 2600);
+      return;
+    }
+    const uci = DEMO_LINE[step], from = uci.slice(0, 2), to = uci.slice(2, 4);
+    if (pieces[to]) {
+      const taken = pieces[to];
+      taken.classList.add("taken");
+      setTimeout(() => taken.remove(), 400);
+    }
+    pieces[to] = pieces[from];
+    delete pieces[from];
+    place(pieces[to], to);
+    place(hiFrom, from); place(hiTo, to);
+    hiFrom.style.opacity = hiTo.style.opacity = 1;
+    moves.forEach((m, i) => { m.classList.toggle("on", i === step); m.classList.toggle("done", i < step); });
+    step += 1;
+    setTimeout(next, calm() ? 1600 : 1100);
+  }
+
+  reset();
+  setTimeout(next, 900);
 }
 
 // -------------------------------------------------------------- puzzle
@@ -1087,7 +1264,7 @@ function showPuzzle() {
   // side by side on a wide screen.
   view.innerHTML = `<div class="puzzle"><div class="stage">
     <div class="progress">
-      <div class="track"><i style="width:${(100 * run.pos) / total}%"></i></div>
+      <div class="track"><i style="width:${(100 * run.pos) / total}%; --from:${run.pos ? (run.pos - 1) / run.pos : 0}"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
     </div>
     <p class="category">${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
@@ -1206,6 +1383,7 @@ async function firstMove(uci) {
   if (state.puzzle !== p) return;             // the player left this puzzle
   p.first = result;
   if (!result.correct) return finish();
+  Board.react("good");
   p.line.push(result.answer_uci);
   p.step = 1;
   document.getElementById("prompt").innerHTML = `
@@ -1274,6 +1452,7 @@ async function laterMove(uci) {
   }
   p.misses += 1;
   p.tries += 1;
+  Board.react("bad");
   if (p.tries >= 2) return playExpected(`${san} gives up ${Math.round(loss)} points.`);
   Board.show({ interactive: true, last: squaresOf(p.line[p.line.length - 1]) });
   setNote(`${san} gives up ${Math.round(loss)} points here. Try once more.`);
@@ -1302,6 +1481,7 @@ async function finish() {
   state.result = result;
   state.hints = [];
   state.run.results.push({ category: core.categoryOf(mistake), correct: result.correct });
+  track(result.correct ? "puzzle-solved" : "puzzle-missed");
   saveRun();
 
   // Reschedule the puzzle and count the attempt. A strong hint or a wrong
@@ -1316,6 +1496,8 @@ async function finish() {
 
   // A wrong first move: show the engine's whole line instead of yours.
   let line = p.line;
+  if (result.correct) celebrate();
+  else Board.react("bad");
   if (!result.correct) {
     setNote("Working out the line…");
     try { line = await core.solutionLine(state.engine, mistake, ANSWER_NODES, LINE_MOVES); } catch (err) { line = []; }
@@ -1414,6 +1596,7 @@ function showSummary() {
     <div class="result-row"><span>${esc(name)}</span><span>${g.passed} of ${g.total}</span></div>`).join("");
   state.run = null;
   saveRun();
+  track("session-finished");
   view.innerHTML = `
     <div class="card"><h2>Session complete: ${passed} of ${results.length} passed</h2>
       ${rows}
@@ -1421,6 +1604,7 @@ function showSummary() {
     </div>
     <div class="dock"><div><button class="btn" id="again">Back to overview</button></div></div>`;
   document.getElementById("again").onclick = showHome;
+  if (passed) celebrate(view.querySelector(".card"));
 }
 
 // ---------------------------------------------------------------- boot
