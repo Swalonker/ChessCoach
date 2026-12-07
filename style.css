@@ -308,3 +308,133 @@ h3.section { font-family: var(--body); }
   .puzzle .dock { position: static; padding: 0; background: none; }
   .puzzle .dock > div { max-width: none; }
 }
+
+/* ------------------------------------------------------------- motion
+   Pages rise in card by card, bars fill, pieces slide, the board reacts to
+   your moves. Everything here is switched off for "reduce motion". */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.94); } 60% { transform: scale(1.015); } }
+@keyframes grow { from { transform: scaleX(var(--from, 0)); } }
+@keyframes dot { from { transform: translate(-50%, -50%) scale(0); } }
+@keyframes shake {
+  20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); } 80% { transform: translateX(2px); }
+}
+@keyframes glow {
+  0% { box-shadow: 0 0 0 5px #4a3524, 0 0 0 6px var(--accent), 0 0 0 6px rgba(207, 168, 90, 0); }
+  35% { box-shadow: 0 0 0 5px #4a3524, 0 0 0 6px var(--accent), 0 0 34px 12px rgba(207, 168, 90, 0.45); }
+  100% { box-shadow: 0 0 0 5px #4a3524, 0 0 0 6px var(--accent), 0 0 50px 20px rgba(207, 168, 90, 0); }
+}
+@keyframes burst {
+  0% { transform: translate(-50%, -50%) rotate(0) scale(1); }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 120px)) rotate(var(--spin)) scale(0.7); }
+}
+@keyframes vanish { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hop {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(0, -9px) rotate(-6deg); }
+  55% { transform: translate(4px, -4px) rotate(4deg); }
+  75% { transform: translate(0, 0) scaleY(0.9); }
+}
+@keyframes sheen { 0% { background-position: -40% 0; } 18%, 100% { background-position: 140% 0; } }
+@keyframes ring { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* Pages and their cards */
+#view > * { animation: rise 420ms cubic-bezier(.2,.7,.2,1) backwards; }
+#view > :nth-child(2) { animation-delay: 60ms; }
+#view > :nth-child(3) { animation-delay: 120ms; }
+#view > :nth-child(4) { animation-delay: 180ms; }
+#view > :nth-child(5) { animation-delay: 240ms; }
+#view > :nth-child(6) { animation-delay: 300ms; }
+#view > :nth-child(n+7) { animation-delay: 340ms; }
+.stats .stat { animation: rise 420ms cubic-bezier(.2,.7,.2,1) backwards; }
+.stats .stat:nth-child(2) { animation-delay: 50ms; }
+.stats .stat:nth-child(3) { animation-delay: 100ms; }
+.stats .stat:nth-child(4) { animation-delay: 150ms; }
+.side .card, #coach > *, #result > * { animation: rise 380ms cubic-bezier(.2,.7,.2,1) backwards; }
+#result > :nth-child(2) { animation-delay: 120ms; }
+#result > :nth-child(3) { animation-delay: 240ms; }
+#result > :nth-child(4) { animation-delay: 360ms; }
+.verdict { animation: pop 420ms cubic-bezier(.2,.8,.2,1) backwards; }
+details[open] > :not(summary) { animation: fade 300ms ease backwards; }
+.toast:not([hidden]) { animation: rise 260ms ease backwards; }
+.coach .avatar { animation: pop 500ms 150ms backwards; }
+
+/* Bars fill and the style dot slides into place */
+.bar > i, .progress .track > i { transform-origin: left; animation: grow 800ms 200ms cubic-bezier(.2,.7,.2,1) backwards; }
+.plan-row:nth-of-type(2) .bar > i { animation-delay: 280ms; }
+.plan-row:nth-of-type(3) .bar > i { animation-delay: 360ms; }
+.plan-row:nth-of-type(n+4) .bar > i { animation-delay: 440ms; }
+.progress .track > i { animation-duration: 600ms; animation-delay: 0ms; }
+.bar.tall > i { animation: none; }
+.meter .scale i { animation: dot 600ms 300ms cubic-bezier(.3,1.6,.5,1) backwards; }
+
+/* Buttons, links and the navigation respond to the pointer */
+.btn, .nav button, a.recommend, .replay button, .brand {
+  transition: transform 140ms ease, filter 140ms ease, background-color 200ms ease,
+              border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+.btn:active, .nav button:active, .replay button:active { transform: scale(0.97); }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.07);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.7); }
+  .btn.secondary:not(:disabled):hover { border-color: var(--accent); }
+  .nav button:not(.current):hover { color: var(--text); background: var(--card-edge); }
+  a.recommend:hover { border-color: var(--accent); transform: translateX(2px); }
+  .brand:hover .brand-mark svg { animation: hop 600ms ease; }
+}
+
+/* The header: the knight hops in, a brass sheen runs along the board edge */
+.brand-mark svg { animation: hop 700ms 250ms ease backwards; }
+.top::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; z-index: 1; border-radius: 2px;
+  background: linear-gradient(100deg, transparent 0 40%, rgba(255, 236, 190, 0.55) 50%, transparent 60% 100%) no-repeat;
+  background-size: 40% 100%; background-position: -40% 0; pointer-events: none;
+  animation: sheen 9s 600ms ease-in-out infinite;
+}
+
+/* The board */
+.sq.target::after { animation: pop 180ms ease backwards; }
+.sq.selected::before, .sq.last::before { animation: fade 200ms ease backwards; }
+.sq.hover::before { animation: ring 900ms ease-in-out infinite; }
+.board-wrap.bad { animation: shake 420ms ease; }
+.board-wrap.good #board { animation: glow 900ms ease; }
+.confetti {
+  position: absolute; left: 50%; top: 45%; width: 10px; height: 14px; border-radius: 2px; z-index: 10;
+  pointer-events: none; animation: burst 1200ms cubic-bezier(.15,.6,.3,1) forwards, vanish 1200ms linear forwards;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* The demo board on the first visit */
+.card.hero { display: grid; gap: 16px; }
+.demo { width: 100%; max-width: 320px; margin: 0 auto; }
+.demo-board {
+  position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1;
+  border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 4px #4a3524, 0 0 0 5px var(--accent);
+  transition: opacity 700ms ease;
+}
+.demo-board.fading { opacity: 0.25; }
+.demo-board > i.light { background: var(--sq-light); }
+.demo-board > i.dark { background: var(--sq-dark); }
+.demo-board > b { position: absolute; width: 12.5%; height: 12.5%; background: rgba(232, 196, 64, 0.55);
+  opacity: 0; transition: opacity 200ms ease; }
+.demo-piece { position: absolute; width: 12.5%; height: 12.5%; z-index: 1;
+  transition: left 520ms cubic-bezier(.35,.1,.2,1), top 520ms cubic-bezier(.35,.1,.2,1), opacity 300ms ease, transform 300ms ease; }
+.demo-piece svg { width: 100%; height: 100%; display: block; }
+.demo-piece.taken { opacity: 0; transform: scale(0.6); }
+.demo-moves { text-align: center; font-family: var(--display); font-size: 0.9rem; color: var(--muted);
+  margin: 12px 0 0; line-height: 1.8; }
+.demo-moves .pair { white-space: nowrap; margin: 0 3px; }
+.demo-moves .no { opacity: 0.6; }
+.demo-moves .mv { padding: 1px 4px; border-radius: 3px; transition: background-color 200ms ease, color 200ms ease; }
+.demo-moves .mv.done { color: var(--text); }
+.demo-moves .mv.on { background: var(--accent); color: var(--accent-ink); }
+@media (min-width: 960px) {
+  #app[data-view="home"] .card.hero { column-span: all; grid-template-columns: 300px 1fr; align-items: center; gap: 32px; padding: 24px; }
+  #app[data-view="home"] .card.hero .demo { max-width: 300px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
