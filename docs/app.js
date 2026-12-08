@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08k";
+const VERSION = "2026.12.08l";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208k";
-import { openArchive } from "./store.js?v=20261208k";
-import { PIECES } from "./pieces.js?v=20261208k";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208k";
-import { playerProfile } from "./profile.js?v=20261208k";
-import { Chess } from "./chess.js?v=20261208k";
-import { lessons, sinceLastTime, describe, ideas, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208k";
+import * as core from "./core.js?v=20261208l";
+import { openArchive } from "./store.js?v=20261208l";
+import { PIECES } from "./pieces.js?v=20261208l";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208l";
+import { playerProfile } from "./profile.js?v=20261208l";
+import { Chess } from "./chess.js?v=20261208l";
+import { lessons, sinceLastTime, describe, ideas, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208l";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1750,6 +1750,7 @@ function showPuzzle(practice = false) {
     step: 0,              // how many of your moves are done
     expected: null,       // the engine's move in `fen`, from the second move on
     tries: 0,             // wrong tries at the current move
+    firstTries: 0,        // wrong tries at the first move
     misses: 0,            // wrong tries after the first move, all told
     heavy: false,         // a strong hint was used on the first move
     help: 0,              // hints taken on follow-up moves
@@ -1888,7 +1889,8 @@ async function engineFailed(err) {
     : (err && err.message) || "The move could not be checked.");
 }
 
-// The first move is the graded one, exactly as before.
+// The first move is the graded one. You get three tries at it.
+const FIRST_TRIES = 3;
 async function firstMove(uci) {
   const p = state.puzzle;
   setNote(state.engineState === "ready" ? "Checking your move…" : "Starting the engine…");
@@ -1904,6 +1906,23 @@ async function firstMove(uci) {
     return;
   }
   if (state.puzzle !== p) return;             // the player left this puzzle
+  // A wrong first move is not the end: you get FIRST_TRIES goes at it. Each miss
+  // counts as help, so more than one still brings the puzzle back later.
+  if (!result.correct && p.firstTries + 1 < FIRST_TRIES) {
+    p.firstTries += 1;
+    p.misses += 1;
+    Board.react("bad");
+    const san = core.sanOf(p.fen, uci), left = FIRST_TRIES - p.firstTries;
+    const why = san === p.mistake.played ? `${san} is the move you played in the game.`
+      : `${san} gives up ${Math.round(result.loss)} points.`;
+    Board.show({ fen: p.fen, legal: core.legalMoves(p.fen), interactive: true, last: lastSquares() });
+    setNote(`${why} Try again: ${left} ${left === 1 ? "try" : "tries"} left.`);
+    const prompt = document.getElementById("prompt");
+    let slip = prompt.querySelector(".verdict");
+    if (!slip) { slip = document.createElement("div"); slip.className = "verdict error slim"; prompt.appendChild(slip); }
+    slip.innerHTML = `<strong>Not quite.</strong> ${esc(why)} Try again: ${left} ${left === 1 ? "try" : "tries"} left${state.hints.length < 2 ? ", or ask for a hint" : ""}.`;
+    return;
+  }
   p.first = result;
   if (!result.correct) return finish();
   Board.react("good");
@@ -1976,9 +1995,9 @@ async function laterMove(uci) {
   p.misses += 1;
   p.tries += 1;
   Board.react("bad");
-  if (p.tries >= 2) return playExpected(`${san} gives up ${Math.round(loss)} points.`);
+  if (p.tries >= 3) return playExpected(`${san} gives up ${Math.round(loss)} points.`);
   Board.show({ interactive: true, last: squaresOf(p.line[p.line.length - 1]) });
-  setNote(`${san} gives up ${Math.round(loss)} points here. Try once more.`);
+  setNote(`${san} gives up ${Math.round(loss)} points here. Try again: ${3 - p.tries} ${3 - p.tries === 1 ? "try" : "tries"} left.`);
   renderDock();
 }
 
@@ -1986,7 +2005,7 @@ async function laterMove(uci) {
 async function playExpected(lead = "") {
   const p = state.puzzle;
   if (p.tries === 0) p.misses += 1;
-  p.tries = 2;
+  p.tries = 3;
   const move = p.expected;
   p.line.push(move.uci);
   p.step += 1;
@@ -2060,7 +2079,7 @@ async function finish() {
   const held = p.practice
     ? ` <span class="muted">This was a retry, so it does not change your review schedule.</span>`
     : result.correct && !clean
-    ? ` <span class="muted">${p.heavy ? "You used the strong hint" : `You needed help ${helped} times on the follow-up moves`}, so this puzzle comes back in a few days.</span>`
+    ? ` <span class="muted">${p.heavy ? "You used the strong hint" : `You needed help ${helped} times (wrong tries and hints)`}, so this puzzle comes back in a few days.</span>`
     : result.correct ? ` <span class="muted">Solved${helped ? " with one bit of help, which is fine" : ""}: this puzzle will not come back.</span>` : "";
   document.getElementById("prompt").remove();
   document.getElementById("result").innerHTML = `
