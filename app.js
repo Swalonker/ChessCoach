@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08j";
+const VERSION = "2026.12.08k";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208j";
-import { openArchive } from "./store.js?v=20261208j";
-import { PIECES } from "./pieces.js?v=20261208j";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208j";
-import { playerProfile } from "./profile.js?v=20261208j";
-import { Chess } from "./chess.js?v=20261208j";
-import { lessons, sinceLastTime, describe, ideas, IDEA, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208j";
+import * as core from "./core.js?v=20261208k";
+import { openArchive } from "./store.js?v=20261208k";
+import { PIECES } from "./pieces.js?v=20261208k";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208k";
+import { playerProfile } from "./profile.js?v=20261208k";
+import { Chess } from "./chess.js?v=20261208k";
+import { lessons, sinceLastTime, describe, ideas, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208k";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -417,8 +417,6 @@ const Board = (() => {
         if (old.color !== done.color) marks.push(done);
       } else {
         marks.push(done);
-        // Only a real arrow counts: a click on one square is just a circle.
-        if (config.onMark && done.from !== done.to) config.onMark(done);
       }
     }
     renderArrows();
@@ -427,8 +425,6 @@ const Board = (() => {
   function onDown(e) {
     if (e.button === 2) return onSketchDown(e);
     if (e.button > 0) return;
-    // Think first: until the checklist is done, a drag draws an arrow instead of moving.
-    if (config.interactive && !locked && config.blocked && config.blocked()) return onSketchDown(e);
     if (marks.length) { marks = []; renderArrows(); }
     if (!config.interactive || locked) return;
     const sq = squareAt(e.clientX, e.clientY);
@@ -802,11 +798,6 @@ function miniBoard(el, { orientation, frames }) {
       const mover = placement[from];
       const mine = mover && ((mover === mover.toUpperCase()) === (orientation === "w"));
       items.push({ from, to, color: mine ? INK.best : INK.reply, dashed: true, opacity: 0.55, label: String(at + 1) });
-    }
-    // Under the move arrows: what the move is for.
-    if (f.ideas) {
-      items.unshift(...f.ideas.lines);
-      items.push(...f.ideas.rings.map((r) => ({ from: r.square, to: r.square, color: r.color })));
     }
     svg.innerHTML = overlay(items, centre, id);
     caption.innerHTML = rich(f.caption || "");
@@ -1762,7 +1753,6 @@ function showPuzzle(practice = false) {
     misses: 0,            // wrong tries after the first move, all told
     heavy: false,         // a strong hint was used on the first move
     help: 0,              // hints taken on follow-up moves
-    ticks: new Set(),     // think first: the checklist points gone over
     first: null,          // the graded first move
     practice,             // a retry: nothing is graded or rescheduled
   };
@@ -1805,8 +1795,6 @@ function showPuzzle(practice = false) {
     last: lastSquares(),
     interactive: true,
     onMove: submitAnswer,
-    blocked: thinking,
-    onMark: tickNext,
   });
   renderCoach();
   renderDock();
@@ -1830,41 +1818,13 @@ function lastSquares() {
   return squaresOf(state.puzzle.mistake.last_move);
 }
 
-// Think first: an option that keeps the pieces still until you have gone over
-// the checklist. Each point is ticked by its box, or by drawing an arrow on the
-// board for it. The choice is remembered.
-const THINK_KEY = "chess-coach.think";
-const thinkOn = () => readJson(THINK_KEY, false) === true;
-const routineOf = (mistake) => core.ROUTINE[mistake.phase] || core.ROUTINE.Middlegame;
-function thinking() {
-  const p = state.puzzle;
-  if (!p || state.result || p.step !== 0 || !thinkOn()) return false;
-  return p.ticks.size < routineOf(p.mistake).items.length;
-}
-function tickNext() {
-  const p = state.puzzle;
-  if (!thinking()) return;
-  const count = routineOf(p.mistake).items.length;
-  for (let i = 0; i < count; i++) if (!p.ticks.has(i)) { p.ticks.add(i); break; }
-  renderCoach();
-  if (!thinking()) toast("Checklist done. Now make your move.");
-}
-
 function renderCoach() {
-  const { mistake, step, ticks } = state.puzzle;
+  const { mistake, step } = state.puzzle;
   const blocks = [];
   if (!state.result && step === 0) {
-    const list = routineOf(mistake), on = thinkOn();
-    const left = list.items.length - ticks.size;
+    const list = core.ROUTINE[mistake.phase] || core.ROUTINE.Middlegame;
     blocks.push(`<p><strong>${esc(list.title)}</strong></p>
-      ${on ? `<ul class="ticks">${list.items.map((item, i) => `<li><label>
-          <input type="checkbox" data-tick="${i}" ${ticks.has(i) ? "checked" : ""}><span>${rich(item)}</span></label></li>`).join("")}</ul>
-        <p class="think-state ${left ? "" : "ready"}">${left
-          ? `Tick each point, or draw an arrow on the board for it. ${left} to go before you can move.`
-          : "All checked. Make your move."}</p>`
-        : `<ol>${list.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ol>`}
-      <label class="think-toggle"><input type="checkbox" id="think" ${on ? "checked" : ""}>
-        <span>Think first: I must go over the checklist before I can move</span></label>`);
+      <ol>${list.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ol>`);
   }
   for (const hint of state.hints) {
     blocks.push(`<p><strong>${esc(hint.title)}</strong></p>
@@ -1873,20 +1833,6 @@ function renderCoach() {
   document.getElementById("coach").innerHTML = blocks.map((body) => `
     <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div>
       <div class="body">${body}</div></div>`).join("");
-  const note = document.getElementById("note");
-  if (note && !state.result && step === 0) {
-    note.textContent = thinking() ? "Think first: drag from one square to another to draw an arrow."
-      : MOVE_NOTE + ARROW_NOTE;
-  }
-  const toggle = document.getElementById("think");
-  if (toggle) toggle.onchange = () => { writeJson(THINK_KEY, toggle.checked); renderCoach(); };
-  for (const box of document.querySelectorAll("#coach [data-tick]")) {
-    box.onchange = () => {
-      const i = Number(box.dataset.tick);
-      if (box.checked) ticks.add(i); else ticks.delete(i);
-      renderCoach();
-    };
-  }
 }
 
 function renderDock() {
@@ -2155,12 +2101,9 @@ function replayArrows(r, at) {
     if (r.moves[1]) list.push(of(r.moves[1], { dashed: true, opacity: 0.6 }));
     return list;
   }
-  // The move just played, what it is for (thin dotted lines), and the next move dashed.
-  const idea = replayIdea(r, at);
-  const list = idea.lines.map((l) => ({ ...l, uci: l.from + l.to }));
-  list.push(of(r.moves[at - 1]));
+  // The move just played, and the next move dashed. The idea is in the caption.
+  const list = [of(r.moves[at - 1])];
   if (r.moves[at]) list.push(of(r.moves[at], { dashed: true, opacity: 0.65 }));
-  for (const ring of idea.rings) list.push({ square: ring.square, color: ring.color });
   return list;
 }
 
@@ -2289,8 +2232,6 @@ function renderReplay() {
       <span><i style="background:${MINE}"></i>Your moves</span>
       <span><i style="background:${THEIRS}"></i>Their replies</span>
       ${r.answer && at === 0 ? `<span><i style="background:${WRONG}"></i>Your try</span>` : ""}
-      ${at > 0 ? `<span><i class="dots" style="color:${IDEA.aim}"></i>Aims at</span>
-      <span><i class="dots" style="color:${IDEA.guard}"></i>Protects</span>` : ""}
     </span>`;
   const playing = Boolean(r.timer);
   document.getElementById("replay").innerHTML = `
