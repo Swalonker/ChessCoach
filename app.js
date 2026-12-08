@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08d";
+const VERSION = "2026.12.08e";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208d";
-import { openArchive } from "./store.js?v=20261208d";
-import { PIECES } from "./pieces.js?v=20261208d";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208d";
-import { playerProfile } from "./profile.js?v=20261208d";
-import { Chess } from "./chess.js?v=20261208d";
-import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208d";
+import * as core from "./core.js?v=20261208e";
+import { openArchive } from "./store.js?v=20261208e";
+import { PIECES } from "./pieces.js?v=20261208e";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208e";
+import { playerProfile } from "./profile.js?v=20261208e";
+import { Chess } from "./chess.js?v=20261208e";
+import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208e";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -27,6 +27,26 @@ const SPEEDS = { fast: 30000, thorough: 120000 };
 const WORKERS = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
 
 const view = document.getElementById("view");
+
+// On wide screens the overview pages are a two-column grid. Cards sit in pairs,
+// row by row, so their tops and bottoms line up. A card left alone at the end of
+// a run takes the whole row instead of leaving a hole beside it.
+const FULL = ".wide, .progress-card, .lessons-teaser, .hero, .verdict";
+function balance() {
+  let run = [];
+  const close = () => {
+    const last = run[run.length - 1];
+    if (run.length % 2 && !last.matches(".lesson, details")) last.classList.add("span");
+    run = [];
+  };
+  for (const el of view.children) {
+    el.classList.remove("span");
+    if (el.matches(".card, details") && !el.matches(FULL)) run.push(el);
+    else if (run.length) close();
+  }
+  if (run.length) close();
+}
+new MutationObserver(balance).observe(view, { childList: true });
 const calm = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const toastEl = document.getElementById("toast");
 const engineEl = document.getElementById("engine");
@@ -486,12 +506,13 @@ function showHome() {
     const count = lessons(state.games).length;
     const daily = state.daily && state.daily.boards.length;
     if (count || daily) {
-      html += `<div class="card lessons-teaser"><p class="eyebrow">On the board</p>
+      html += `<div class="card lessons-teaser"><div class="teaser-text"><p class="eyebrow">On the board</p>
         <h2>${count ? `${count} lesson${count === 1 ? "" : "s"} from your games` : "Today's good moves"}</h2>
-        <p class="muted">Arrows, highlights and step-through lines, all from positions you had.</p>
+        <p class="muted">Arrows, highlights and step-through lines, all from positions you had.</p></div>
+        <div class="teaser-buttons">
         ${count ? `<button class="btn quiet" id="to-lessons">See the lessons</button>` : ""}
         ${daily ? `<button class="btn secondary" id="to-daily">See today's good moves again</button>` : ""}
-      </div>`;
+      </div></div>`;
     }
   }
 
@@ -503,7 +524,7 @@ function showHome() {
   const saved = state.run && state.run.pos < state.run.ids.length ? state.run : loadRun();
   if (saved) {
     state.run = saved;
-    html += `<div class="card"><h2>Session in progress</h2>
+    html += `<div class="card wide"><h2>Session in progress</h2>
       <p class="muted">You stopped at puzzle ${saved.pos + 1} of ${saved.ids.length}.</p>
       <button class="btn" id="resume">Continue session</button></div>`;
   }
@@ -536,6 +557,18 @@ function showHome() {
     </div>`;
   }
 
+  const recommended = recommendations(state.games);
+  if (recommended.length) {
+    html += `<div class="card"><h2>Recommended new puzzles</h2>
+      <p class="muted">Fresh puzzles of the kinds you get wrong, chosen from your mistakes. The percentage is the share of your lost winning chances that the theme relates to.
+      They open on Lichess, which is free and needs no account.</p>
+      <div class="recommends">${recommended.map((r) => `<a class="recommend" href="${esc(r.url)}" target="_blank" rel="noopener">
+        <span class="what">${esc(r.name)}</span>
+        ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
+        <span class="why">${esc(r.reason)}</span></a>`).join("")}</div>
+    </div>`;
+  }
+
   const profile = playerProfile(state.games);
   if (profile && profile.enough) {
     const set = profile.sets[0];
@@ -544,18 +577,6 @@ function showHome() {
       <p class="muted">${set ? `${esc(set.label)}: ${esc(set.skill.toLowerCase())}. ${esc(set.why)}` : esc(profile.type.text)}</p>
       ${set ? `<button class="btn quiet" id="style-set">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} chosen for you</button>` : ""}
       <button class="btn secondary" id="to-profile">See your profile</button></div>`;
-  }
-
-  const recommended = recommendations(state.games);
-  if (recommended.length) {
-    html += `<div class="card"><h2>Recommended new puzzles</h2>
-      <p class="muted">Fresh puzzles of the kinds you get wrong, chosen from your mistakes. The percentage is the share of your lost winning chances that the theme relates to.
-      They open on Lichess, which is free and needs no account.</p>
-      ${recommended.map((r) => `<a class="recommend" href="${esc(r.url)}" target="_blank" rel="noopener">
-        <span class="what">${esc(r.name)}</span>
-        ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
-        <span class="why">${esc(r.reason)}</span></a>`).join("")}
-    </div>`;
   }
 
   if (state.games.length) {
@@ -778,13 +799,15 @@ function progressCard(report) {
     : `Since your last visit: ${report.count === 1 ? "1 new game" : `${report.count} new games`}`;
   const record = [report.wins && `${report.wins} won`, report.draws && `${report.draws} drawn`,
     report.losses && `${report.losses} lost`].filter(Boolean).join(", ");
-  return `<div class="card progress-card">
+  return `<div class="card progress-card${report.board ? " with-board" : ""}">
+      <div class="progress-text">
       <p class="eyebrow">What went well</p>
       <h2>${esc(head)}</h2>
       <p class="muted">${esc(record)}.</p>
       <ul class="wins">${report.good.map((line) => `<li>${rich(line)}</li>`).join("")}</ul>
-      ${report.board ? `<p><strong>${esc(report.board.title)}</strong><br><span class="muted">${esc(report.board.caption)}</span></p>
-        <div class="lesson-board" data-progress="1"></div>` : ""}
+      ${report.board ? `<p><strong>${esc(report.board.title)}</strong><br><span class="muted">${esc(report.board.caption)}</span></p>` : ""}
+      </div>
+      ${report.board ? `<div class="lesson-board" data-progress="1"></div>` : ""}
     </div>`;
 }
 
@@ -1137,11 +1160,11 @@ function showProfile() {
   } else {
     html += `<div class="card"><p class="muted">No puzzles from your own games are open right now: either none were found, or you have mastered them all.</p></div>`;
   }
-  html += `<div class="card"><h2>New puzzles for your style</h2>
+  html += `<div class="card wide"><h2>New puzzles for your style</h2>
       <p class="muted">Fresh positions on Lichess, picked for ${profile.enough ? `${type.article} ${esc(type.name.toLowerCase())}` : "a mixed start"}. Free, and no account needed.</p>
-      ${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
+      <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
         <span class="what">${esc(t.name)}</span>
-        <span class="why">${esc(t.reason)}</span></a>`).join("")}
+        <span class="why">${esc(t.reason)}</span></a>`).join("")}</div>
     </div>
     <p class="footnote">The style is a reading of your moves, not a verdict: it compares how often you
       check, capture, advance and simplify with the players you faced.</p>`;
