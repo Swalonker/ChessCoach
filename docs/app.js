@@ -1,17 +1,18 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08q";
+const VERSION = "2026.12.08r";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208q";
-import { openArchive } from "./store.js?v=20261208q";
-import { PIECES } from "./pieces.js?v=20261208q";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208q";
-import { playerProfile } from "./profile.js?v=20261208q";
-import { Chess } from "./chess.js?v=20261208q";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208q";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208q";
+import * as core from "./core.js?v=20261208r";
+import { openArchive } from "./store.js?v=20261208r";
+import { PIECES } from "./pieces.js?v=20261208r";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208r";
+import { playerProfile } from "./profile.js?v=20261208r";
+import { Chess } from "./chess.js?v=20261208r";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261208r";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208r";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208r";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1108,6 +1109,12 @@ function showStrategy() {
   const report = openingReport(state.games);
   const advice = lessons(state.games);
 
+  const everything = allMistakes();
+  const endings = everything.filter((m) => m.phase === "Endgame");
+  const endIds = drillIds(endings);
+  const lostAll = everything.reduce((sum, m) => sum + m.drop, 0);
+  const endShare = lostAll ? Math.round((100 * endings.reduce((sum, m) => sum + m.drop, 0)) / lostAll) : 0;
+  const endDone = endgameProgress();
   const lines = repertoire(state.games);
   const ready = dueLines(lines);
   const troubles = lines.filter((l) => l.kind === "trouble").length;
@@ -1123,6 +1130,17 @@ function showStrategy() {
         : "Every line is resting today. You can still run through them."}</p>
       <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
     </div>` : ""}
+    <div class="card">
+      <p class="eyebrow">Endgame practice</p>
+      <h2>${SCENARIOS.length} endgames every player needs</h2>
+      <p>Play each one out against the engine until the job is done: a mate, a pawn queened, or a draw held.
+        ${endShare ? `Endgames are <strong>${endShare}%</strong> of the winning chances you lose, so this pays off.` : ""}</p>
+      <div class="scenarios">${SCENARIOS.map((sc, i) => `<button class="scenario" data-scenario="${i}">
+        <span class="what">${esc(sc.name)}</span>
+        <span class="count">${endDone[sc.id] ? (endDone[sc.id].clean ? "✓ Done" : "✓ Done with help") : sc.goal === "win" ? "Win" : "Draw"}</span>
+        <span class="why">${esc(sc.task)}</span></button>`).join("")}</div>
+      ${endIds.length ? `<button class="btn secondary spaced" id="own-endgames">Practise ${endIds.length} endgame mistake${endIds.length === 1 ? "" : "s"} from your games</button>` : ""}
+    </div>
     <div class="card">
       <h2>Attack practice</h2>
       <p>${attacks.length
@@ -1163,6 +1181,9 @@ function showStrategy() {
     study. They are not engine analysis; the puzzles from your own games are.</p>`;
   view.innerHTML = html;
   mountBoards(view, advice, null);
+  for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
+  const ownEndgames = document.getElementById("own-endgames");
+  if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
   const openingsButton = document.getElementById("openings");
   if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
 
@@ -2532,6 +2553,171 @@ function openingSummary() {
       <ul>${results.map((r) => `<li>${esc(r.name)}: ${r.clean ? "clean" : `${r.slips} slip${r.slips === 1 ? "" : "s"}, back tomorrow`}</li>`).join("")}</ul>
       <button class="btn" id="to-strategy">Back to Strategy</button></div>`;
   document.getElementById("to-strategy").onclick = showStrategy;
+}
+
+// ------------------------------------------------------ endgame scenarios
+// A set position played out against the engine until the goal is reached. Any
+// move that keeps the goal within reach is accepted; a move that throws it away
+// (your winning chances fall by ENDGAME_DROP points or more) is taken back.
+// Three tries a move, then the engine's move is shown.
+const ENDGAME_NODES = 60000, ENDGAME_DROP = 15, ENDGAME_TRIES = 3;
+
+async function showEndgame(index) {
+  const sc = SCENARIOS[index];
+  if (!sc) return showStrategy();
+  state.puzzle = null;
+  state.replay = null;
+  const me = sc.fen.split(" ")[1];
+  const g = { sc, index, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
+  state.endgame = g;
+  setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  view.innerHTML = `<div class="puzzle"><div class="stage">
+    <p class="category">Endgame practice · ${index + 1} of ${SCENARIOS.length} · goal: ${sc.goal === "win" ? "win" : "draw"}</p>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="board-note" id="note">Starting the engine…</p>
+    </div><div class="side"><div class="scroll">
+    <div class="card prompt" id="prompt">
+      <p class="eyebrow">${sc.goal === "win" ? "Win this" : "Hold the draw"}</p>
+      <h2>${esc(sc.name)}</h2>
+      <p>${esc(sc.task)} You are ${me === "w" ? "White" : "Black"}, and the engine defends as well as it can.</p>
+    </div>
+    <div id="result"></div>
+    <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div><div class="body">
+      <p><strong>How it is done</strong></p>
+      <ol>${sc.ideas.map((i) => `<li>${esc(i)}</li>`).join("")}</ol></div></div>
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  Board.mount({ fen: sc.fen, legal: [], flipped: me === "b", last: null, interactive: false, onMove: endgameMove });
+  try { await state.engine.start(); } catch (err) {
+    if (state.endgame === g) { engineFailed(err); setNote("The engine is needed to play this out."); }
+    return;
+  }
+  if (state.endgame !== g) return;
+  endgameTurn(g, "Your move.");
+}
+
+// Hand the move to the player; the engine looks at the position meanwhile.
+function endgameTurn(g, note, same = false) {
+  g.busy = false;
+  if (!same) g.hint = core.chancesFor(state.engine, g.fen, g.me, ENDGAME_NODES).catch(() => null);
+  Board.show({ fen: g.fen, legal: core.legalMoves(g.fen), interactive: true, last: g.last });
+  setNote(note);
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  dock.innerHTML = `<div class="pair">
+      <button class="btn quiet" id="end-restart">Start over</button>
+      <button class="btn quiet" id="end-show">Show me a move</button></div>`;
+  document.getElementById("end-restart").onclick = () => showEndgame(g.index);
+  document.getElementById("end-show").onclick = () => endgameReveal(g, "");
+}
+
+async function endgameReveal(g, lead) {
+  if (g.busy) return;
+  g.busy = true;
+  const before = await g.hint;
+  if (state.endgame !== g) return;
+  g.busy = false;
+  if (!before || !before.best) return setNote("The engine has no move to show here.");
+  if (!g.tries) g.slips += 1;
+  g.shown += 1;
+  Board.show({ fen: g.fen, legal: [before.best], interactive: true, last: g.last, arrows: [{ uci: before.best, color: MINE }] });
+  setNote(`${lead ? lead + " " : ""}A good move is ${core.sanOf(g.fen, before.best)} (green arrow). Play it to go on.`);
+}
+
+async function endgameMove(uci) {
+  const g = state.endgame;
+  if (!g || g.busy) return;
+  g.busy = true;
+  const { sc } = g;
+  const san = core.sanOf(g.fen, uci);
+  const after = core.fenAfter(g.fen, [uci]);
+  const board = new Chess(after);
+  Board.show({ fen: after, legal: [], interactive: false, last: squaresOf(uci) });
+  document.getElementById("dock").innerHTML = "";
+  const still = () => state.endgame === g && document.getElementById("note");
+  const undo = (why) => {
+    g.tries += 1;
+    g.slips += 1;
+    Board.react("bad");
+    if (g.tries >= ENDGAME_TRIES) { g.busy = false; Board.show({ fen: g.fen, legal: [], interactive: false, last: g.last }); return endgameReveal(g, why); }
+    const left = ENDGAME_TRIES - g.tries;
+    endgameTurn(g, `${why} The move is taken back. Try again: ${left} ${left === 1 ? "try" : "tries"} left.`, true);
+  };
+
+  if (board.isCheckmate()) { Board.react("good"); g.moves += 1; return endgameDone(g, true, `${san} is checkmate.`); }
+  if (board.isDraw() || board.isStalemate()) {
+    if (sc.goal === "draw") { Board.react("good"); return endgameDone(g, true, `${san}: a draw.`); }
+    await wait(500);
+    if (!still()) return;
+    return undo(board.isStalemate() ? `${san} is stalemate: their king is not in check and has no move, so it is a draw.` : `${san} only draws.`);
+  }
+  setNote("Checking your move…");
+  let before = null, now = null;
+  try {
+    before = await g.hint;
+    now = await core.chancesFor(state.engine, after, g.me, ENDGAME_NODES);
+  } catch (err) { now = null; }
+  if (!still()) return;
+  if (!now) { g.busy = false; engineFailed(); return endgameTurn(g, "The move could not be checked. Try again."); }
+  if (before && before.chances - now.chances >= ENDGAME_DROP) {
+    return undo(sc.goal === "win" ? `${san} lets the win slip.` : `${san} loses the draw.`);
+  }
+  Board.react("good");
+  g.moves += 1;
+  g.tries = 0;
+  // Queened safely, or they are down to a bare king against a rook or queen: the rest is a basic mate.
+  const pieces = after.split(" ")[0];
+  const theirs = g.me === "w" ? /[qrbnp]/ : /[QRBNP]/, heavy = g.me === "w" ? /[QR]/ : /[qr]/;
+  if (sc.until === "promote" && now.chances >= 90 && (uci[4] || (!theirs.test(pieces) && heavy.test(pieces)))) {
+    return endgameDone(g, true, uci[4] ? `${san}: the pawn has queened.` : `${san}: only the basic mate is left.`);
+  }
+  // The engine replies.
+  await wait(450);
+  if (!still()) return;
+  if (!now.best) return endgameDone(g, sc.goal === "draw", "The game is over.");
+  const replySan = core.sanOf(after, now.best);
+  const next = core.fenAfter(after, [now.best]);
+  const reply = new Chess(next);
+  g.fen = next;
+  g.last = squaresOf(now.best);
+  if (reply.isGameOver()) {
+    Board.show({ fen: next, legal: [], interactive: false, last: g.last });
+    const drawn = !reply.isCheckmate();
+    return endgameDone(g, drawn && sc.goal === "draw", drawn ? `${replySan}: a draw.` : `${replySan} is checkmate.`);
+  }
+  if (sc.goal === "draw" && g.moves >= sc.hold) {
+    Board.show({ fen: next, legal: [], interactive: false, last: g.last });
+    return endgameDone(g, true, `You held for ${g.moves} moves and they are getting nowhere.`);
+  }
+  if (sc.goal === "win" && g.moves >= sc.cap) {
+    Board.show({ fen: next, legal: [], interactive: false, last: g.last });
+    return endgameDone(g, false, `You are still winning, but it has taken ${g.moves} moves. In a real game the 50-move rule would be getting close.`);
+  }
+  endgameTurn(g, `${san}. Good. They replied ${replySan}.${sc.goal === "draw" ? ` Hold for ${sc.hold - g.moves} more.` : ""}`);
+}
+
+function endgameDone(g, reached, how) {
+  const { sc } = g;
+  const clean = reached && g.slips === 0;
+  if (reached) recordEndgame(sc.id, clean);
+  state.endgame = null;
+  if (clean) celebrate();
+  const prompt = document.getElementById("prompt");
+  if (prompt) prompt.remove();
+  setNote("");
+  const next = SCENARIOS[g.index + 1];
+  document.getElementById("result").innerHTML = `
+    <div class="verdict ${clean ? "success" : reached ? "warning" : "error"}"><strong>${reached ? (sc.goal === "win" ? "Won." : "Draw held.") : "Not this time."}</strong>
+      ${esc(how)} ${reached ? (clean ? `Done in ${g.moves} move${g.moves === 1 ? "" : "s"}, without a slip.`
+        : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
+  document.getElementById("dock").innerHTML = `<div class="pair">
+      <button class="btn quiet" id="end-again">Play it again</button>
+      <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Strategy"}</button></div>`;
+  document.getElementById("end-again").onclick = () => showEndgame(g.index);
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showStrategy(); };
 }
 
 // ------------------------------------------------------ tactics by theme
