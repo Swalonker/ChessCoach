@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261208f";
-import { isAttack, openingOf } from "./strategy.js?v=20261208f";
+import { Chess } from "./chess.js?v=20261208g";
+import { isAttack, openingOf } from "./strategy.js?v=20261208g";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -121,6 +121,185 @@ export function describe(fen, uci, me) {
   return text;
 }
 
+// ----------------------------------------------------------------- ideas
+// What a move is *for*, drawn as thin dotted lines from the piece that moved:
+// the piece it now attacks, the piece pinned behind that one, the friend it
+// protects, the line it opened for a piece behind it, and the open diagonal or
+// file it now looks down. Move arrows say where a piece went; these say why.
+export const IDEA = { aim: "#7fb6ea", guard: "#63c7a2" };
+
+const DIAGONAL = [[1, 1], [1, -1], [-1, 1], [-1, -1]], STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const RAYS = { b: DIAGONAL, r: STRAIGHT, q: DIAGONAL.concat(STRAIGHT) };
+const JUMPS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
+  k: DIAGONAL.concat(STRAIGHT) };
+const step = (sq, [df, dr], n = 1) => {
+  const f = FILES.indexOf(sq[0]) + df * n, r = Number(sq[1]) + dr * n;
+  return f >= 0 && f < 8 && r >= 1 && r <= 8 ? FILES[f] + r : null;
+};
+
+/** Walk from `sq` in one direction: the empty squares, the first piece met, and the piece behind that. */
+function ray(board, sq, dir) {
+  const empty = [];
+  let hit = null, behind = null;
+  for (let n = 1; n < 8; n++) {
+    const at = step(sq, dir, n);
+    if (!at) break;
+    const piece = board.get(at);
+    if (!piece) { if (!hit) empty.push(at); continue; }
+    if (!hit) hit = { ...piece, square: at };
+    else { behind = { ...piece, square: at }; break; }
+  }
+  return { empty, hit, behind };
+}
+
+/**
+ * The ideas behind `uci`, played from `fen`: up to four lines to draw, rings
+ * for the pieces they point at, and a sentence.
+ */
+export function ideas(fen, uci, me) {
+  const none = { lines: [], rings: [], words: "" };
+  const made = play(fen, uci);
+  if (!made) return none;
+  const board = made.board, m = made.move, mine = m.color, theirs = other(mine);
+  const who = mine === me ? "your" : "their", whose = mine === me ? "their" : "your";
+  const found = [];     // {score, from, to, color, ring, words}
+  const add = (score, from, to, color, ring, words) => found.push({ score, from, to, color, ring, words });
+  const attacked = (sq, by) => board.attackers(sq, by).length > 0;
+
+  // What one piece on `sq` does from there. `opened` marks a piece behind the mover.
+  const look = (sq, type, opened) => {
+    const name = opened ? `${who} ${NAME[type]}` : "it";
+    const onEnemy = (target, viaRay) => {
+      if (target.type === "k") {
+        if (!opened && !board.isCheckmate()) add(100, sq, target.square, IDEA.aim, INK.played, `${name} checks the king`);
+        if (opened) add(95, sq, target.square, IDEA.aim, INK.played, `it uncovers a check from ${who} ${NAME[type]}`);
+        return;
+      }
+      const loose = !attacked(target.square, theirs);
+      const worth = VALUE[target.type];
+      if (target.type === "p" && !loose) {
+        const twice = board.attackers(target.square, mine).length >= 2;
+        if (twice && !opened) add(34, sq, target.square, IDEA.aim, INK.played, `${name} adds a second attacker on the pawn on ${target.square}`);
+        return;
+      }
+      const score = (opened ? 70 : 40) + worth * 5 + (loose ? 8 : 0) + (worth > VALUE[type] ? 10 : 0);
+      add(score, sq, target.square, IDEA.aim, INK.played,
+        opened ? `it opens ${who} ${NAME[type]}'s line to the ${NAME[target.type]} on ${target.square}`
+          : `${name} attacks the ${loose ? "unprotected " : ""}${NAME[target.type]} on ${target.square}`);
+    };
+    if (RAYS[type]) {
+      for (const dir of RAYS[type]) {
+        if (opened && !opened(dir)) continue;
+        const { empty, hit, behind } = ray(board, sq, dir);
+        if (hit && hit.color === theirs) {
+          // A pin or a skewer: the piece behind is worth more, or is the king.
+          if (behind && behind.color === theirs && hit.type !== "k" && hit.type !== "p"
+              && (behind.type === "k" || (VALUE[behind.type] > VALUE[hit.type] && VALUE[behind.type] > VALUE[type]))) {
+            add(90, sq, behind.square, IDEA.aim, INK.played,
+              `${name} pins the ${NAME[hit.type]} on ${hit.square} to the ${NAME[behind.type]}`);
+            found[found.length - 1].also = hit.square;
+          } else if (behind && behind.color === theirs && hit.type !== "p" && VALUE[hit.type] > VALUE[behind.type]
+              && VALUE[behind.type] >= 3 && hit.type !== "k") {
+            add(85, sq, behind.square, IDEA.aim, INK.played,
+              `${name} skewers the ${NAME[hit.type]} on ${hit.square}, with the ${NAME[behind.type]} behind it`);
+            found[found.length - 1].also = hit.square;
+          } else onEnemy(hit, true);
+        } else if (hit && hit.color === mine && !opened) {
+          if (hit.type !== "k" && attacked(hit.square, theirs)) {
+            add(30 + VALUE[hit.type], sq, hit.square, IDEA.guard, IDEA.guard, `it protects ${who} ${NAME[hit.type]} on ${hit.square}`);
+          }
+        }
+        // The diagonal or file it now looks down, toward the other side.
+        const ahead = mine === "w" ? dir[1] >= 0 : dir[1] <= 0;
+        const backwards = step(sq, dir) === m.from || (m.from[0] === sq[0] || m.from[1] === sq[1]
+          || Math.abs(FILES.indexOf(m.from[0]) - FILES.indexOf(sq[0])) === Math.abs(Number(m.from[1]) - Number(sq[1])))
+          && Math.sign(FILES.indexOf(m.from[0]) - FILES.indexOf(sq[0])) === dir[0]
+          && Math.sign(Number(m.from[1]) - Number(sq[1])) === dir[1];
+        const pawn = hit && hit.color === theirs && hit.type === "p" && attacked(hit.square, theirs) ? hit : null;
+        const reach = empty.length + (pawn ? 1 : 0);
+        if (!opened && ahead && !backwards && reach >= 3 && (pawn || !(hit && hit.color === theirs))) {
+          const end = pawn ? pawn.square : empty[empty.length - 1];
+          const king = kingSquare(board, theirs);
+          const close = (e) => king && Math.abs(FILES.indexOf(e[0]) - FILES.indexOf(king[0])) <= 1
+            && Math.abs(Number(e[1]) - Number(king[1])) <= 1;
+          const near = empty.some(close) || (pawn && close(pawn.square));
+          const line = dir[0] && dir[1] ? "diagonal" : dir[0] ? "rank" : "file";
+          const double = pawn && board.attackers(pawn.square, mine).length >= 2;
+          add(12 + reach * 2 + (near ? 25 : 0) + (double ? 15 : 0), sq, end, IDEA.aim, pawn && near ? INK.played : null,
+            pawn ? `it eyes the pawn on ${end}${near ? `, next to ${whose} king` : ""}${double ? ", now attacked twice" : ""}`
+              : near ? `it looks down the ${line} at ${whose} king` : `it takes the open ${line} to ${end}`);
+        }
+      }
+    } else if (!opened) {
+      const targets = type === "p"
+        ? [[1, mine === "w" ? 1 : -1], [-1, mine === "w" ? 1 : -1]] : JUMPS[type];
+      for (const jump of targets) {
+        const at = step(sq, jump);
+        const piece = at && board.get(at);
+        if (!piece) continue;
+        if (piece.color === theirs) onEnemy({ ...piece, square: at });
+        else if (type !== "p" && piece.type !== "k" && piece.type !== "p" && attacked(at, theirs)) {
+          add(30 + VALUE[piece.type], sq, at, IDEA.guard, IDEA.guard, `it protects ${who} ${NAME[piece.type]} on ${at}`);
+        }
+      }
+    }
+  };
+
+  const landed = m.promotion || m.piece;
+  look(m.to, landed, null);
+  // Pieces behind the square it left: a line that the move opened.
+  for (const dir of DIAGONAL.concat(STRAIGHT)) {
+    const back = ray(board, m.from, dir).hit;
+    if (!back || back.color !== mine || !RAYS[back.type] || back.square === m.to) continue;
+    const toward = [-dir[0], -dir[1]];
+    if (!RAYS[back.type].some((d) => d[0] === toward[0] && d[1] === toward[1])) continue;
+    // Only count it when the line now runs on past the vacated square.
+    const onward = ray(board, m.from, toward);
+    if (step(m.from, toward) === m.to && !m.captured) continue;
+    if (onward.hit && onward.hit.color === theirs) {
+      look(back.square, back.type, (d) => d[0] === toward[0] && d[1] === toward[1]);
+    }
+  }
+  // A castled rook comes to an open file.
+  if (m.san.startsWith("O-O")) {
+    const rookAt = (m.san === "O-O" ? "f" : "d") + m.to[1];
+    const up = ray(board, rookAt, [0, mine === "w" ? 1 : -1]);
+    if (up.empty.length >= 3) add(20, rookAt, up.empty[up.empty.length - 1], IDEA.aim, null, `${who} rook comes to the ${rookAt[0]}-file`);
+  }
+  // A passed pawn's road to promotion.
+  if (m.piece === "p" && !m.promotion) {
+    const forward = mine === "w" ? 1 : -1, file = FILES.indexOf(m.to[0]);
+    let free = true;
+    for (let r = Number(m.to[1]) + forward; r >= 1 && r <= 8 && free; r += forward) {
+      for (const f of [file - 1, file, file + 1]) {
+        const piece = f >= 0 && f < 8 && board.get(FILES[f] + r);
+        if (piece && piece.type === "p" && piece.color === theirs) free = false;
+        if (piece && f === file) free = false;
+      }
+    }
+    const left = mine === "w" ? 8 - Number(m.to[1]) : Number(m.to[1]) - 1;
+    if (free && left >= 1 && left <= 4) {
+      add(60 - left * 5, m.to, m.to[0] + (mine === "w" ? 8 : 1), IDEA.aim, null,
+        `the pawn is passed: ${left === 1 ? "one step" : `${left} steps`} from becoming a queen`);
+    }
+  }
+
+  found.sort((a, b) => b.score - a.score);
+  const seen = new Set(), lines = [], rings = [], words = [];
+  for (const f of found) {
+    const key = f.from + f.to;
+    if (seen.has(key) || lines.length >= 4) continue;
+    seen.add(key);
+    lines.push({ from: f.from, to: f.to, color: f.color, thin: true });
+    if (f.ring) rings.push({ square: f.to, color: f.ring });
+    if (f.also) rings.push({ square: f.also, color: f.ring });
+    if (words.length < 2) words.push(f.words);
+  }
+  let text = words.join(", and ");
+  if (text) text = `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+  return { lines, rings, words: text.replace(/^It /, `${who === "your" ? "Your" : "Their"} ${NAME[landed]} `) };
+}
+
 /**
  * Step through `ucis` from `fen`. `extra(board, i)` adds arrows, rings and a
  * tint to each frame; `captions[i]` (0 = the start) explains it.
@@ -132,17 +311,20 @@ function frames(fen, ucis, me, captions, extra) {
   const add = (i, last) => {
     const more = extra ? extra(board, i) : {};
     out.push({ fen: board.fen(), last, arrows: more.arrows || [], rings: more.rings || [],
-      tint: more.tint || [], caption: captions[i] || "", label: i ? names[i - 1] : "Start" });
+      tint: more.tint || [], caption: captions[i] || "", label: i ? names[i - 1] : "Start",
+      ideas: idea || null });
   };
+  let idea = null;
   add(0, null);
   for (let i = 0; i < ucis.length && i < names.length; i++) {
     const before = board.fen();
     const made = play(before, ucis[i]);
     if (!made) break;
     board = made.board;
+    idea = ideas(before, ucis[i], me);
     if (!captions[i + 1]) {
       const words = describe(before, ucis[i], me);
-      captions[i + 1] = `${names[i]}: ${words.charAt(0).toUpperCase() + words.slice(1)}.`;
+      captions[i + 1] = `${names[i]}: ${words.charAt(0).toUpperCase() + words.slice(1)}.${idea.words ? ` **Idea:** ${idea.words}` : ""}`;
     }
     add(i + 1, [made.move.from, made.move.to]);
   }

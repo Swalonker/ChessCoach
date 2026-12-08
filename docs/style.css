@@ -531,3 +531,5 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 /* Cards kept back behind the "Show more" button. */
 #view > .extra { display: none !important; }
 .more-toggle { margin: 4px 0; }
+.legend { flex-wrap: wrap; }
+.legend i.dots { width: 18px; height: 0; border-radius: 0; border-top: 3px dotted currentColor; vertical-align: middle; background: none !important; }
