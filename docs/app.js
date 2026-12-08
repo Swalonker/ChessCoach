@@ -1453,7 +1453,8 @@ function showPuzzle(practice = false) {
     expected: null,       // the engine's move in `fen`, from the second move on
     tries: 0,             // wrong tries at the current move
     misses: 0,            // wrong tries after the first move, all told
-    heavy: false,         // a strong hint was used
+    heavy: false,         // a strong hint was used on the first move
+    help: 0,              // hints taken on follow-up moves
     first: null,          // the graded first move
     practice,             // a retry: nothing is graded or rescheduled
   };
@@ -1549,7 +1550,8 @@ function renderDock() {
     </div>`;
   document.getElementById("hint").onclick = () => {
     const best = p.step === 0 ? p.mistake.best : p.expected.san;
-    if (used === 1) p.heavy = true;
+    if (p.step > 0) p.help += 1;
+    else if (used === 1) p.heavy = true;
     state.hints.push(used === 0
       ? { title: "What I see in this position", items: core.observations(p.fen) }
       : { title: "A stronger hint", items: [core.nudge(p.fen, best)] });
@@ -1687,15 +1689,20 @@ async function finish() {
   state.result = result;
   state.hints = [];
   track(result.correct ? "puzzle-solved" : "puzzle-missed");
-
-  // Reschedule the puzzle and count the attempt. A strong hint or a wrong
-  // follow-up keeps the puzzle in its review box. A retry counts for nothing.
-  const clean = !p.heavy && p.misses === 0;
+  // Reschedule the puzzle and count the attempt. A retry counts for nothing.
+  // follow-up help decides whether a solved puzzle retires. A retry counts for nothing.
+  // Solved means retired: the puzzle does not come back. One bit of help on the
+  // follow-up moves (a hint or a wrong try) is allowed; more help, a strong
+  // hint on the first move, or a wrong first move bring it back in a few days.
+  const helped = p.help + p.misses;
+  const clean = !p.heavy && helped <= 1;
   mistake.seen = Date.now();
   if (!p.practice) {
     state.run.results.push({ category: core.categoryOf(mistake), correct: result.correct });
     saveRun();
-    Object.assign(mistake, core.reschedule(mistake.box, result.correct, clean));
+    Object.assign(mistake, result.correct && clean
+      ? { box: 5, due: mistake.due }
+      : core.reschedule(mistake.box, result.correct, false));
     state.stats.attempts += 1;
     state.stats.correct += result.correct ? 1 : 0;
   }
@@ -1739,7 +1746,8 @@ async function finish() {
   const held = p.practice
     ? ` <span class="muted">This was a retry, so it does not change your review schedule.</span>`
     : result.correct && !clean
-    ? ` <span class="muted">${p.misses ? "You needed help with a follow-up move" : "You used the strong hint"}, so the puzzle stays in its review box.</span>` : "";
+    ? ` <span class="muted">${p.heavy ? "You used the strong hint" : `You needed help ${helped} times on the follow-up moves`}, so this puzzle comes back in a few days.</span>`
+    : result.correct ? ` <span class="muted">Solved${helped ? " with one bit of help, which is fine" : ""}: this puzzle will not come back.</span>` : "";
   document.getElementById("prompt").remove();
   document.getElementById("result").innerHTML = `
     <div class="verdict ${esc(result.level)}">${rich(result.message)}${held}</div>
