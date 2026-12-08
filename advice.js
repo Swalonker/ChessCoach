@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261208k";
-import { isAttack, openingOf } from "./strategy.js?v=20261208k";
+import { Chess } from "./chess.js?v=20261208m";
+import { isAttack, openingOf } from "./strategy.js?v=20261208m";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -1259,4 +1259,72 @@ export function goodMoveBoard(c, badge) {
       `**${c.san}**: ${cap(c.text)}.${badge ? ` The engine rates it **${badge.name.toLowerCase()}**.` : ""}`,
     ], decorate),
   };
+}
+
+// ------------------------------------------------------------------ news
+// A game from a live broadcast, cut down to its turning point: the mistake, and
+// the move that punished it, as a board to step through. The broadcast's PGN
+// carries an engine score after every move, so nothing is searched here.
+
+const surname = (name) => String(name || "").split(",")[0].trim().split(" ")[0] || "The player";
+
+/** The first game of a broadcast round's PGN, as a board at its turning point; null if it cannot be read. */
+export function featuredGame(pgn) {
+  // Lichess can put several comments after one move; the reader wants one.
+  const first = String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
+  const board = new Chess();
+  try { board.loadPgn(first); } catch (err) { return null; }
+  const head = board.getHeaders ? board.getHeaders() : board.header();
+  const moves = board.history({ verbose: true });
+  if (moves.length < 8) return null;
+  const notes = {};
+  for (const c of board.getComments()) notes[c.fen] = c.comment;
+  // The score after each move, in pawns, from White's side. A mate counts as ten.
+  const scores = moves.map((m) => {
+    const found = /%eval\s+(#?)(-?[\d.]+)/.exec(notes[m.after] || "");
+    if (!found) return null;
+    return found[1] ? (Number(found[2]) < 0 ? -10 : 10) : Math.max(-10, Math.min(10, Number(found[2])));
+  });
+  const white = surname(head.White), black = surname(head.Black);
+  const result = head.Result || "*";
+  const winner = result === "1-0" ? "w" : result === "0-1" ? "b" : null;
+
+  // The turning point: the move that gave away the most, by the loser if there is one.
+  let at = -1, worst = 0.6;
+  for (let i = 1; i < moves.length - 1; i++) {
+    if (scores[i] === null || scores[i - 1] === null) continue;
+    const mover = moves[i].color;
+    if (winner && mover === winner) continue;
+    const lost = (scores[i - 1] - scores[i]) * (mover === "w" ? 1 : -1);
+    if (lost > worst) { worst = lost; at = i; }
+  }
+  const title = `${white} ${result === "1/2-1/2" ? "½-½" : result} ${black}`;
+  const facts = [head.Opening, `${Math.ceil(moves.length / 2)} moves`].filter(Boolean).join(" · ");
+  const names = (text, hero, villain) => text
+    .replace(/\bYou castle\b/g, `${hero} castles`).replace(/\bThey castle\b/g, `${villain} castles`)
+    .replace(/\bYour\b/g, `${hero}'s`).replace(/\byour\b/g, `${hero}'s`)
+    .replace(/\bTheir\b/g, `${villain}'s`).replace(/\btheir\b/g, `${villain}'s`);
+
+  if (at < 0) {
+    // No real mistake: show how the game ended.
+    const from = Math.max(0, moves.length - 6), me = moves[moves.length - 1].color;
+    const hero = me === "w" ? white : black, villain = me === "w" ? black : white;
+    const shown = frames(moves[from].before, moves.slice(from).map((m) => m.from + m.to + (m.promotion || "")), me,
+      [`A steady game: neither side made a real mistake. Here are the last moves.`]);
+    for (const f of shown) f.caption = names(f.caption, hero, villain);
+    return { title, facts, url: head.GameURL || head.BroadcastURL || "", quiet: true,
+      board: { orientation: "w", frames: shown } };
+  }
+  const slip = moves[at], heroColour = other(slip.color);
+  const hero = heroColour === "w" ? white : black, villain = heroColour === "w" ? black : white;
+  const number = Math.floor(at / 2) + 1;
+  const line = moves.slice(at + 1, at + 6).map((m) => m.from + m.to + (m.promotion || ""));
+  const shown = frames(slip.after, line, heroColour, [
+    `**${villain} has just played ${number}${slip.color === "w" ? "." : "…"} ${slip.san}**, and the engine's score swings by `
+      + `**${worst.toFixed(1)} pawns**. ${hero} to move: what would you play? Press › to see what ${hero} did.`,
+  ]);
+  shown[0].last = [slip.from, slip.to];
+  for (let i = 1; i < shown.length; i++) shown[i].caption = names(shown[i].caption, hero, villain);
+  return { title, facts, url: head.GameURL || head.BroadcastURL || "", quiet: false, hero, villain,
+    moment: `Move ${number}`, board: { orientation: heroColour, frames: shown } };
 }
