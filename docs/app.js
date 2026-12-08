@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08m";
+const VERSION = "2026.12.08n";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208m";
-import { openArchive } from "./store.js?v=20261208m";
-import { PIECES } from "./pieces.js?v=20261208m";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208m";
-import { playerProfile } from "./profile.js?v=20261208m";
-import { Chess } from "./chess.js?v=20261208m";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208m";
+import * as core from "./core.js?v=20261208n";
+import { openArchive } from "./store.js?v=20261208n";
+import { PIECES } from "./pieces.js?v=20261208n";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208n";
+import { playerProfile } from "./profile.js?v=20261208n";
+import { Chess } from "./chess.js?v=20261208n";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208n";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -734,7 +734,7 @@ async function setUpDesktop() {
 // ------------------------------------------------------------- lessons
 // Small boards that step through a line from your own games, with arrows,
 // rings around the pieces that matter, and a sentence for every move.
-function miniBoard(el, { orientation, frames }) {
+function miniBoard(el, { orientation, frames, start = 0 }) {
   const flipped = orientation === "b";
   const id = "m" + Math.random().toString(36).slice(2, 8);
   const squareAt = (row, col) => (flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row));
@@ -830,7 +830,7 @@ function miniBoard(el, { orientation, frames }) {
     timer = setTimeout(tick, 900);
     draw();
   }
-  go(0);
+  go(start);
   // Play each board through once, when it first scrolls into view.
   if (frames.length > 1 && !calm() && "IntersectionObserver" in window) {
     const seen = new IntersectionObserver((entries) => {
@@ -2326,7 +2326,8 @@ async function loadNews() {
   const active = (top.active || []).filter((a) => a && a.tour && a.tour.name);
   const news = { events: active.slice(0, 7).map((a) => ({
     name: a.tour.name, url: a.tour.url, image: a.tour.image || "", info: a.tour.info || {},
-    round: (a.round && a.round.name) || "", live: Boolean(a.round && a.round.ongoing), id: a.tour.id })), game: null };
+    round: (a.round && a.round.name) || "", live: Boolean(a.round && a.round.ongoing), id: a.tour.id,
+    roundId: (a.round && a.round.id) || "" })), game: null };
   if (news.events.length) {
     try {
       const tour = JSON.parse(await download(`${BROADCASTS}/${encodeURIComponent(news.events[0].id)}`));
@@ -2378,6 +2379,12 @@ async function showNews() {
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
     </div>`;
+  if (main.live && main.roundId) {
+    html += `<div class="card lesson live-game" id="live-game">
+      <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
+      <div id="live-body"><p class="muted">Fetching the moves…</p></div>
+    </div>`;
+  }
   if (game) {
     html += `<div class="card lesson news-game">
       <p class="eyebrow">${esc(news.game.round)} · ${game.quiet ? "how it ended" : `the turning point · ${esc(game.moment)}`}</p>
@@ -2401,6 +2408,38 @@ async function showNews() {
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
   const el = document.getElementById("news-board");
   if (el && game) miniBoard(el, game.board);
+  if (main.live && main.roundId) followLive(main.roundId);
+}
+
+// The game in progress: read its moves now, then again every half minute for as
+// long as the News page stays open. The board is redrawn only when a move came in.
+let liveTimer = null;
+function followLive(roundId) {
+  clearInterval(liveTimer);
+  let plies = -1;
+  const read = async () => {
+    const body = document.getElementById("live-body");
+    if (!body || document.getElementById("app").dataset.view !== "news") return clearInterval(liveTimer);
+    let game = null;
+    try { game = liveGame(await download(`${BROADCASTS}/round/${encodeURIComponent(roundId)}.pgn`)); } catch (err) { /* try again next time */ }
+    if (!document.getElementById("live-body")) return;
+    if (!game) { if (plies < 0) body.innerHTML = `<p class="muted">The moves could not be read just now. Trying again shortly.</p>`; return; }
+    if (game.plies === plies && !game.result) return;
+    const fresh = plies >= 0 && game.plies > plies;
+    plies = game.plies;
+    const clock = (c) => (game.clocks[c] ? ` <span class="clock">${esc(game.clocks[c])}</span>` : "");
+    body.innerHTML = `<h2>${esc(game.white)}${clock("w")} vs ${esc(game.black)}${clock("b")}</h2>
+      <p class="muted">${esc([game.opening, game.result ? `Finished: ${game.result}` : game.board
+        ? `Move ${game.move} · ${game.toMove === "w" ? game.white : game.black} to move` : "Not started yet"].filter(Boolean).join(" · "))}</p>
+      ${game.board ? `<div class="lesson-board" id="live-board"></div>` : ""}
+      <p class="muted small">${game.result ? "The game is over." : "Updates by itself every half minute."}
+        ${safeUrl(game.url) ? `<a href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">Follow move by move on Lichess ↗</a>` : ""}</p>`;
+    if (game.board) miniBoard(document.getElementById("live-board"), { ...game.board, start: game.board.frames.length - 1 });
+    if (fresh) toast("A new move was played.");
+    if (game.result) clearInterval(liveTimer);
+  };
+  read();
+  liveTimer = setInterval(read, 30000);
 }
 
 // ---------------------------------------------------------------- boot

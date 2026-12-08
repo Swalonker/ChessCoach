@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261208m";
-import { isAttack, openingOf } from "./strategy.js?v=20261208m";
+import { Chess } from "./chess.js?v=20261208n";
+import { isAttack, openingOf } from "./strategy.js?v=20261208n";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -1268,6 +1268,42 @@ export function goodMoveBoard(c, badge) {
 
 const surname = (name) => String(name || "").split(",")[0].trim().split(" ")[0] || "The player";
 
+// Captions are written as "your" and "their"; here the players have names.
+const names = (text, hero, villain) => text
+  .replace(/\bYou castle\b/g, `${hero} castles`).replace(/\bThey castle\b/g, `${villain} castles`)
+  .replace(/\bYour\b/g, `${hero}'s`).replace(/\byour\b/g, `${hero}'s`)
+  .replace(/\bTheir\b/g, `${villain}'s`).replace(/\btheir\b/g, `${villain}'s`);
+
+/**
+ * The game being played right now, from a broadcast round's PGN: the last few
+ * moves as a board that opens on the newest one. Null if it cannot be read.
+ */
+export function liveGame(pgn, last = 10) {
+  const first = String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
+  const board = new Chess();
+  try { board.loadPgn(first); } catch (err) { return null; }
+  const head = board.getHeaders ? board.getHeaders() : board.header();
+  const moves = board.history({ verbose: true });
+  const white = surname(head.White), black = surname(head.Black);
+  const result = head.Result && head.Result !== "*" ? head.Result.replace("1/2-1/2", "½-½") : "";
+  const base = { white, black, result, plies: moves.length, opening: head.Opening || "",
+    url: head.GameURL || head.BroadcastURL || "" };
+  if (!moves.length) return { ...base, board: null, clocks: {}, toMove: "w" };
+  const notes = {};
+  for (const c of board.getComments()) notes[c.fen] = c.comment;
+  const clocks = {};
+  for (const m of moves) {
+    const found = /%clk\s+([\d:]+)/.exec(notes[m.after] || "");
+    if (found) clocks[m.color] = found[1].replace(/^0:/, "");
+  }
+  const from = Math.max(0, moves.length - last);
+  const shown = frames(moves[from].before, moves.slice(from).map((m) => m.from + m.to + (m.promotion || "")), "w",
+    [from ? `The position ${last} moves ago. Step forward to catch up.` : "The starting position."]);
+  for (let i = 1; i < shown.length; i++) shown[i].caption = names(shown[i].caption, white, black);
+  return { ...base, clocks, toMove: other(moves[moves.length - 1].color),
+    move: Math.ceil(moves.length / 2), board: { orientation: "w", frames: shown } };
+}
+
 /** The first game of a broadcast round's PGN, as a board at its turning point; null if it cannot be read. */
 export function featuredGame(pgn) {
   // Lichess can put several comments after one move; the reader wants one.
@@ -1300,10 +1336,6 @@ export function featuredGame(pgn) {
   }
   const title = `${white} ${result === "1/2-1/2" ? "½-½" : result} ${black}`;
   const facts = [head.Opening, `${Math.ceil(moves.length / 2)} moves`].filter(Boolean).join(" · ");
-  const names = (text, hero, villain) => text
-    .replace(/\bYou castle\b/g, `${hero} castles`).replace(/\bThey castle\b/g, `${villain} castles`)
-    .replace(/\bYour\b/g, `${hero}'s`).replace(/\byour\b/g, `${hero}'s`)
-    .replace(/\bTheir\b/g, `${villain}'s`).replace(/\btheir\b/g, `${villain}'s`);
 
   if (at < 0) {
     // No real mistake: show how the game ended.
