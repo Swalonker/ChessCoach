@@ -1,13 +1,16 @@
+// Bumped on each release, with the ?v= on every import, so browsers load the new files.
+const VERSION = "2026.12.08c";
+
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js";
-import { openArchive } from "./store.js";
-import { PIECES } from "./pieces.js";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js";
-import { playerProfile } from "./profile.js";
-import { Chess } from "./chess.js";
-import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard } from "./advice.js";
+import * as core from "./core.js?v=20261208c";
+import { openArchive } from "./store.js?v=20261208c";
+import { PIECES } from "./pieces.js?v=20261208c";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208c";
+import { playerProfile } from "./profile.js?v=20261208c";
+import { Chess } from "./chess.js?v=20261208c";
+import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard } from "./advice.js?v=20261208c";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -486,6 +489,18 @@ function showHome() {
 
   const report = sinceLastTime(state.games, state.seenBefore);
   html += progressCard(report);
+  if (state.games.length) {
+    const count = lessons(state.games).length;
+    const daily = state.daily && state.daily.boards.length;
+    if (count || daily) {
+      html += `<div class="card lessons-teaser"><p class="eyebrow">On the board</p>
+        <h2>${count ? `${count} lesson${count === 1 ? "" : "s"} from your games` : "Today's good moves"}</h2>
+        <p class="muted">Arrows, highlights and step-through lines, all from positions you had.</p>
+        ${count ? `<button class="btn quiet" id="to-lessons">See the lessons</button>` : ""}
+        ${daily ? `<button class="btn secondary" id="to-daily">See today's good moves again</button>` : ""}
+      </div>`;
+    }
+  }
 
   if (state.engineState === "failed") {
     html += `<div class="verdict error"><strong>The chess engine could not start in this browser.</strong>
@@ -560,11 +575,15 @@ function showHome() {
   html += `<p class="footnote">${esc(STORAGE_NOTE[state.store.kind])}</p>
     <p class="footnote">Engine: Stockfish 10 via
       <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a> (GPLv3).
-      Rules: chess.js. Piece drawings: python-chess.${WEB ? `
+      Rules: chess.js. Piece drawings: python-chess. Version ${VERSION}.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
   view.innerHTML = html;
   countUp();
   mountBoards(view, [], report);
+  const toLessons = document.getElementById("to-lessons");
+  if (toLessons) toLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
+  const toDaily = document.getElementById("to-daily");
+  if (toDaily) toDaily.onclick = () => { window.scrollTo(0, 0); showMorning(state.daily.boards, state.daily.fresh || []); };
   const demo = document.getElementById("demo");
   if (demo) demoBoard(demo);
 
@@ -968,7 +987,7 @@ function showMorning(boards, fresh) {
       <div class="lesson-board" data-daily="${i}"></div>
     </div>`).join("")}
     <button class="btn" id="to-training">Start today's training</button>`;
-  state.daily = { boards };
+  state.daily = { boards, fresh };
   mountBoards(view, [], null);
   document.getElementById("to-training").onclick = () => { window.scrollTo(0, 0); showHome(); };
   if (boards.length) celebrate(view.querySelector(".card.greeting"));
@@ -2203,8 +2222,14 @@ document.querySelector(".brand-mark").innerHTML = PIECES.N;
   state.store = archive.store;
   state.games = archive.games;
   state.stats = archive.stats;
-  // Games from the last visit; anything else is new this time.
-  state.seenBefore = Array.isArray(state.stats.seen) ? new Set(state.stats.seen) : null;
+  // Games from before today's first visit; anything else is new. The baseline is
+  // kept for the whole day, so "what went well" stays on the overview all day.
+  const day = core.today();
+  if (state.stats.seenDay !== day) {
+    state.stats.seenBase = Array.isArray(state.stats.seen) ? state.stats.seen : null;
+    state.stats.seenDay = day;
+  }
+  state.seenBefore = Array.isArray(state.stats.seenBase) ? new Set(state.stats.seenBase) : null;
   window.chessCoachStarted = true;
   if (!(await morning())) showHome();
   rememberSeenGames();
