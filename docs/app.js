@@ -1690,7 +1690,6 @@ async function finish() {
   state.hints = [];
   track(result.correct ? "puzzle-solved" : "puzzle-missed");
   // Reschedule the puzzle and count the attempt. A retry counts for nothing.
-  // follow-up help decides whether a solved puzzle retires. A retry counts for nothing.
   // Solved means retired: the puzzle does not come back. One bit of help on the
   // follow-up moves (a hint or a wrong try) is allowed; more help, a strong
   // hint on the first move, or a wrong first move bring it back in a few days.
