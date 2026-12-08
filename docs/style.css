@@ -292,11 +292,40 @@ h3.section { font-family: var(--body); }
   #app[data-view="puzzle"] { max-width: 1240px; padding-bottom: 16px; }
   .nav { max-width: 440px; }
 
+  /* A grid, not newspaper columns: cards pair up row by row, so tops and
+     bottoms line up and both columns end together. */
   #app[data-view="home"] #view, #app[data-view="strategy"] #view, #app[data-view="profile"] #view {
-    columns: 2; column-gap: 16px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px; align-items: stretch; margin-top: 12px;
   }
-  #app[data-view] #view > .card, #app[data-view] #view > details { break-inside: avoid; }
-  #app[data-view] #view > :not(.card):not(details) { column-span: all; }
+  #app[data-view="home"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="profile"] #view > * { margin: 0; }
+  #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
+  #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
+  #app[data-view] #view > h3.section { margin: 12px 4px -4px; }
+  #app[data-view] #view > .footnote { margin: 0 8px; }
+  #app[data-view] #view > details { align-self: start; }
+
+  /* Paired cards share a height; their buttons sit on the same line at the bottom. */
+  #app[data-view] #view > div.card:not(.hero):not(.lesson):not(.progress-card):not(.lessons-teaser) { display: flex; flex-direction: column; }
+  #app[data-view] #view > div.card > .btn:first-of-type { margin-top: auto; }
+  #app[data-view] #view > div.card > :has(+ .btn:first-of-type) { margin-bottom: 14px; }
+  #app[data-view] #view > div.card > .btn ~ .btn { margin-top: 8px; }
+
+  /* Lesson cards: eyebrow, title, text, board, example and habit each get a
+     shared row, so the boards of two cards side by side start level. */
+  #app[data-view] #view > .card.lesson { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  #app[data-view] #view > .card.lesson > * { margin-top: 0; margin-bottom: 6px; }
+  #app[data-view] #view > .card.lesson > .lesson-board { align-self: start; }
+
+  /* Wide cards use the width: text beside the board, text beside the buttons. */
+  #app[data-view="home"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  #app[data-view="home"] .progress-card.with-board .lesson-board { margin: 0; }
+  #app[data-view="home"] .progress-card.with-board .mini { margin-top: 0; }
+  #view > :is(.span, .wide) .recommends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  #view > :is(.span, .wide) > .btn ~ .btn { margin-top: 8px; }
+  #app[data-view="home"] .lessons-teaser { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: center; }
+  #app[data-view="home"] .lessons-teaser .teaser-buttons { display: grid; gap: 8px; }
+  #app[data-view="home"] .lessons-teaser .teaser-buttons .btn { margin: 0; }
 
   .puzzle { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
   .puzzle .board-wrap { max-width: min(760px, calc(100dvh - 215px)); }
@@ -431,7 +460,7 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 .demo-moves .mv.done { color: var(--text); }
 .demo-moves .mv.on { background: var(--accent); color: var(--accent-ink); }
 @media (min-width: 960px) {
-  #app[data-view="home"] .card.hero { column-span: all; grid-template-columns: 300px 1fr; align-items: center; gap: 32px; padding: 24px; }
+  #app[data-view="home"] .card.hero { grid-template-columns: 300px 1fr; align-items: center; gap: 32px; padding: 24px; }
   #app[data-view="home"] .card.hero .demo { max-width: 300px; }
 }
 
