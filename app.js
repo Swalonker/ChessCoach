@@ -1,16 +1,17 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08m";
+const VERSION = "2026.12.08p";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208m";
-import { openArchive } from "./store.js?v=20261208m";
-import { PIECES } from "./pieces.js?v=20261208m";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208m";
-import { playerProfile } from "./profile.js?v=20261208m";
-import { Chess } from "./chess.js?v=20261208m";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208m";
+import * as core from "./core.js?v=20261208p";
+import { openArchive } from "./store.js?v=20261208p";
+import { PIECES } from "./pieces.js?v=20261208p";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208p";
+import { playerProfile } from "./profile.js?v=20261208p";
+import { Chess } from "./chess.js?v=20261208p";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208p";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208p";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -734,7 +735,7 @@ async function setUpDesktop() {
 // ------------------------------------------------------------- lessons
 // Small boards that step through a line from your own games, with arrows,
 // rings around the pieces that matter, and a sentence for every move.
-function miniBoard(el, { orientation, frames }) {
+function miniBoard(el, { orientation, frames, start = 0 }) {
   const flipped = orientation === "b";
   const id = "m" + Math.random().toString(36).slice(2, 8);
   const squareAt = (row, col) => (flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row));
@@ -830,7 +831,7 @@ function miniBoard(el, { orientation, frames }) {
     timer = setTimeout(tick, 900);
     draw();
   }
-  go(0);
+  go(start);
   // Play each board through once, when it first scrolls into view.
   if (frames.length > 1 && !calm() && "IntersectionObserver" in window) {
     const seen = new IntersectionObserver((entries) => {
@@ -1107,7 +1108,22 @@ function showStrategy() {
   const report = openingReport(state.games);
   const advice = lessons(state.games);
 
-  let html = lessonCards(advice) + `<h3 class="section">Practice</h3><div class="card">
+  const lines = repertoire(state.games);
+  const ready = dueLines(lines);
+  const troubles = lines.filter((l) => l.kind === "trouble").length;
+  let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
+    ${lines.length ? `<div class="card">
+      <p class="eyebrow">Opening trainer</p>
+      <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
+      <p>Play your openings from memory, move by move. ${troubles
+        ? `<strong>${troubles}</strong> of them end${troubles === 1 ? "s" : ""} at an early move where you lost points, and there you look for the better move.`
+        : "These are the lines you play most often."}
+        A line you know comes back later and later; one you slip on comes back tomorrow.</p>
+      <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
+        : "Every line is resting today. You can still run through them."}</p>
+      <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
+    </div>` : ""}
+    <div class="card">
       <h2>Attack practice</h2>
       <p>${attacks.length
         ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
@@ -1147,6 +1163,8 @@ function showStrategy() {
     study. They are not engine analysis; the puzzles from your own games are.</p>`;
   view.innerHTML = html;
   mountBoards(view, advice, null);
+  const openingsButton = document.getElementById("openings");
+  if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
 
   const all = document.getElementById("attack-all");
   if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
@@ -1751,6 +1769,7 @@ function showPuzzle(practice = false) {
     expected: null,       // the engine's move in `fen`, from the second move on
     tries: 0,             // wrong tries at the current move
     firstTries: 0,        // wrong tries at the first move
+    past: [{ fen: mistake.fen, expected: null, length: 0, step: 0 }],   // each position you were to move in, for Back
     misses: 0,            // wrong tries after the first move, all told
     heavy: false,         // a strong hint was used on the first move
     help: 0,              // hints taken on follow-up moves
@@ -1860,10 +1879,13 @@ function renderDock() {
   const used = state.hints.length;
   const label = ["Give me a hint", "Give me a stronger hint", "No more hints"][used];
   const reveal = p.step > 0 && p.tries > 0;
-  dock.innerHTML = `<div class="${reveal ? "pair" : ""}">
+  const back = canGoBack();
+  dock.innerHTML = `<div class="${["", "pair", "trio"][Number(reveal) + Number(back)]}">
+      ${back ? `<button class="btn quiet" id="back">‹ Back one move</button>` : ""}
       <button class="btn quiet" id="hint" ${used >= 2 ? "disabled" : ""}>${label}</button>
       ${reveal ? `<button class="btn quiet" id="reveal">Show the move</button>` : ""}
     </div>`;
+  if (back) document.getElementById("back").onclick = goBack;
   document.getElementById("hint").onclick = () => {
     const best = p.step === 0 ? p.mistake.best : p.expected.san;
     if (p.step > 0) p.help += 1;
@@ -1878,6 +1900,38 @@ function renderDock() {
   const revealButton = document.getElementById("reveal");
   if (revealButton) revealButton.onclick = () => playExpected();
 }
+
+// Back one move: return to the position before your last move, with your
+// opponent's reply taken back too, so you can try something else.
+function canGoBack() {
+  const p = state.puzzle;
+  return Boolean(p && !state.result && p.past.length > 1 && p.past[p.past.length - 1].length === p.line.length);
+}
+function goBack() {
+  if (!canGoBack()) return;
+  const p = state.puzzle;
+  p.past.pop();
+  const to = p.past[p.past.length - 1];
+  p.line = p.line.slice(0, to.length);
+  p.step = to.step;
+  p.fen = to.fen;
+  p.expected = to.expected;
+  p.tries = 0;
+  if (to.step === 0) p.first = null;
+  state.hints = [];
+  Board.show({ fen: to.fen, legal: core.legalMoves(to.fen), interactive: true,
+    last: to.length ? squaresOf(p.line[to.length - 1]) : lastSquares() });
+  setNote("You went back one move. Try a different move, or play the same one again.");
+  const prompt = document.getElementById("prompt");
+  if (prompt) prompt.innerHTML = `<h2>Move ${to.step + 1}: your move again</h2>
+    <p>You took your last move back. The position is as it was before you played it.</p>`;
+  renderCoach();
+  renderDock();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (canGoBack()) { goBack(); e.preventDefault(); }
+});
 
 function submitAnswer(uci) {
   return state.puzzle.step === 0 ? firstMove(uci) : laterMove(uci);
@@ -1957,6 +2011,7 @@ async function advance() {
   p.fen = next.fen;
   p.expected = { uci: next.best, san: next.bestSan };
   p.tries = 0;
+  p.past.push({ fen: p.fen, expected: p.expected, length: p.line.length, step: p.step });
   state.hints = [];
   Board.show({ fen: next.fen, legal: core.legalMoves(next.fen), interactive: true, last: squaresOf(next.reply) });
   setNote(`Your opponent replied ${next.replySan}. Find your next move.`);
@@ -2310,6 +2365,175 @@ function showSummary() {
   if (passed) celebrate(view.querySelector(".card"));
 }
 
+// ------------------------------------------------------- opening trainer
+// One line at a time, from the starting position. Your opponent's moves are
+// played for you; yours you play from memory. Three tries a move, then the move
+// is shown. At a line's critical move you look for the better move instead of
+// the one you played in the game.
+const OPENING_TRIES = 3;
+
+function startOpenings(lines) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = { lines, pos: 0, results: [] };
+  showOpening();
+}
+
+function showOpening() {
+  const run = state.openings;
+  if (!run || run.pos >= run.lines.length) return openingSummary();
+  const line = run.lines[run.pos];
+  const me = line.colour;
+  const o = { line, at: 0, tries: 0, slips: 0, shown: 0 };
+  run.current = o;
+  setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  const asked = line.moves.filter((m) => m.mine && !m.demo).length;
+  view.innerHTML = `<div class="puzzle"><div class="stage">
+    <div class="progress">
+      <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
+      <span class="label">Line ${run.pos + 1} of ${run.lines.length}</span>
+    </div>
+    <p class="category">Opening trainer · ${esc(line.name)} · as ${me === "w" ? "White" : "Black"}</p>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="board-note" id="note"></p>
+    </div><div class="side"><div class="scroll">
+    <div class="card prompt" id="prompt">
+      <p class="eyebrow">${line.kind === "trouble" ? "A line that cost you points" : `Your main line · ${line.games} games`}</p>
+      <h2>${esc(line.name)}</h2>
+      <p>${line.kind === "trouble"
+        ? `Play the opening as you did against <strong>${esc(line.opponent)}</strong>. On move ${line.move} you played
+           <strong>${esc(line.played)}</strong> and lost <strong>${Math.round(line.cost / line.slips)} points</strong>${line.slips > 1 ? `, ${line.slips} times` : ""}. When you get there, find the better move.`
+        : `Play the ${asked} moves you usually play here. Your opponent's moves are played for you.`}</p>
+      <p class="muted" id="so-far"></p>
+    </div>
+    <div id="result"></div>
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  Board.mount({ fen: new Chess().fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: openingMove });
+  openingStep();
+}
+
+const openingFen = (o) => core.fenAfter(new Chess().fen(), o.line.moves.slice(0, o.at).map((m) => m.uci));
+
+// Bring the board to the next move that is yours to play, or finish the line.
+async function openingStep() {
+  const run = state.openings, o = run && run.current;
+  if (!o) return;
+  const still = () => state.openings === run && run.current === o && document.getElementById("so-far");
+  const { line } = o;
+  while (o.at < line.moves.length && (!line.moves[o.at].mine || line.moves[o.at].demo)) {
+    await wait(o.at === 0 ? 500 : 650);
+    if (!still()) return;
+    const m = line.moves[o.at];
+    o.at += 1;
+    Board.show({ fen: openingFen(o), legal: [], interactive: false, last: squaresOf(m.uci),
+      arrows: m.demo ? [{ uci: m.uci, color: m.mine ? MINE : THEIRS }] : [] });
+    setNote(m.demo ? `And the line goes on: ${m.san}.` : `Your opponent plays ${m.san}.`);
+    document.getElementById("so-far").textContent = written(line.moves, o.at);
+  }
+  if (!still()) return;
+  if (o.at >= line.moves.length) return openingDone();
+  const fen = openingFen(o), m = line.moves[o.at];
+  o.tries = 0;
+  Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squaresOf(line.moves[o.at - 1].uci) : null });
+  setNote(m.key ? `This is the moment. You played ${line.played} here: find the better move.`
+    : o.at < 2 ? "Your move. Play what you usually play here." : "Your move.");
+  document.getElementById("so-far").textContent = written(line.moves, o.at);
+  openingDock();
+}
+
+function openingDock() {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  dock.innerHTML = `<div><button class="btn quiet" id="show-move">Show me the move</button></div>`;
+  document.getElementById("show-move").onclick = () => openingReveal("");
+}
+
+function openingMove(uci) {
+  const o = state.openings && state.openings.current;
+  if (!o) return;
+  const { line } = o, m = line.moves[o.at], fen = openingFen(o);
+  const san = core.sanOf(fen, uci);
+  if (uci === m.uci) {
+    Board.react("good");
+    o.at += 1;
+    Board.show({ fen: openingFen(o), legal: [], interactive: false, last: squaresOf(uci) });
+    document.getElementById("dock").innerHTML = "";
+    if (m.key) {
+      const idea = ideas(fen, uci, line.colour);
+      setNote(`${san} is the better move.${idea.words ? ` Idea: ${idea.words}` : ""}`);
+    } else setNote(`${san}. Right.`);
+    return openingStep();
+  }
+  o.tries += 1;
+  o.slips += 1;
+  Board.react("bad");
+  const why = m.key && san === line.played ? `${san} is the move that cost you points in the game.`
+    : m.key ? `${san} is not the better move.` : `${san} is not what you usually play here.`;
+  if (o.tries >= OPENING_TRIES) return openingReveal(why);
+  const left = OPENING_TRIES - o.tries;
+  Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squaresOf(line.moves[o.at - 1].uci) : null });
+  setNote(`${why} Try again: ${left} ${left === 1 ? "try" : "tries"} left.`);
+}
+
+// Show the move with an arrow; it still has to be played, so the hand learns it.
+function openingReveal(lead) {
+  const o = state.openings && state.openings.current;
+  if (!o) return;
+  const m = o.line.moves[o.at], fen = openingFen(o);
+  if (!o.tries) o.slips += 1;
+  o.shown += 1;
+  Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squaresOf(o.line.moves[o.at - 1].uci) : null,
+    arrows: [{ uci: m.uci, color: MINE }] });
+  setNote(`${lead ? lead + " " : ""}The move is ${m.san} (green arrow). Play it to go on.`);
+  document.getElementById("dock").innerHTML = "";
+}
+
+function openingDone() {
+  const run = state.openings, o = run.current, { line } = o;
+  const clean = o.slips === 0;
+  const kept = recordLine(line.id, clean);
+  run.results.push({ name: line.name, clean, slips: o.slips });
+  run.current = null;
+  if (clean) celebrate();
+  const keyMove = line.moves.find((m) => m.key);
+  const keyAt = line.moves.indexOf(keyMove);
+  const idea = keyMove ? ideas(core.fenAfter(new Chess().fen(), line.moves.slice(0, keyAt).map((m) => m.uci)), keyMove.uci, line.colour) : null;
+  const last = run.pos + 1 >= run.lines.length;
+  document.getElementById("prompt").remove();
+  document.getElementById("result").innerHTML = `
+    <div class="verdict ${clean ? "success" : "warning"}"><strong>${clean ? "Line played from memory." : `Line finished, with ${o.slips} slip${o.slips === 1 ? "" : "s"}.`}</strong>
+      ${clean ? `It comes back in ${kept.days} day${kept.days === 1 ? "" : "s"}.` : "It comes back tomorrow."}</div>
+    <div class="card idea">
+      <p class="eyebrow">${keyMove ? "What to remember" : "The line"}</p>
+      <h2>${keyMove ? `${esc(keyMove.san)} instead of ${esc(line.played)}` : esc(line.name)}</h2>
+      ${idea && idea.words ? `<p><strong>Idea:</strong> ${esc(idea.words)}</p>` : ""}
+      <p class="muted">${esc(written(line.moves))}</p>
+    </div>`;
+  setNote("");
+  document.getElementById("dock").innerHTML = `<div class="pair">
+      <button class="btn quiet" id="again">Play it again</button>
+      <button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`;
+  document.getElementById("again").onclick = () => { run.results.pop(); showOpening(); };
+  document.getElementById("next-line").onclick = () => { run.pos += 1; window.scrollTo(0, 0); showOpening(); };
+}
+
+function openingSummary() {
+  const results = (state.openings && state.openings.results) || [];
+  state.openings = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  const clean = results.filter((r) => r.clean).length;
+  view.innerHTML = `<div class="card"><p class="eyebrow">Opening trainer</p>
+      <h2>${clean} of ${results.length} line${results.length === 1 ? "" : "s"} from memory</h2>
+      <ul>${results.map((r) => `<li>${esc(r.name)}: ${r.clean ? "clean" : `${r.slips} slip${r.slips === 1 ? "" : "s"}, back tomorrow`}</li>`).join("")}</ul>
+      <button class="btn" id="to-strategy">Back to Strategy</button></div>`;
+  document.getElementById("to-strategy").onclick = showStrategy;
+}
+
 // ----------------------------------------------------------------- news
 // What is being played in the chess world right now, from Lichess's public list
 // of official broadcasts: the top event, its latest finished game at the turning
@@ -2326,7 +2550,8 @@ async function loadNews() {
   const active = (top.active || []).filter((a) => a && a.tour && a.tour.name);
   const news = { events: active.slice(0, 7).map((a) => ({
     name: a.tour.name, url: a.tour.url, image: a.tour.image || "", info: a.tour.info || {},
-    round: (a.round && a.round.name) || "", live: Boolean(a.round && a.round.ongoing), id: a.tour.id })), game: null };
+    round: (a.round && a.round.name) || "", live: Boolean(a.round && a.round.ongoing), id: a.tour.id,
+    roundId: (a.round && a.round.id) || "" })), game: null };
   if (news.events.length) {
     try {
       const tour = JSON.parse(await download(`${BROADCASTS}/${encodeURIComponent(news.events[0].id)}`));
@@ -2378,6 +2603,12 @@ async function showNews() {
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
     </div>`;
+  if (main.live && main.roundId) {
+    html += `<div class="card lesson live-game" id="live-game">
+      <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
+      <div id="live-body"><p class="muted">Fetching the moves…</p></div>
+    </div>`;
+  }
   if (game) {
     html += `<div class="card lesson news-game">
       <p class="eyebrow">${esc(news.game.round)} · ${game.quiet ? "how it ended" : `the turning point · ${esc(game.moment)}`}</p>
@@ -2401,6 +2632,38 @@ async function showNews() {
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
   const el = document.getElementById("news-board");
   if (el && game) miniBoard(el, game.board);
+  if (main.live && main.roundId) followLive(main.roundId);
+}
+
+// The game in progress: read its moves now, then again every half minute for as
+// long as the News page stays open. The board is redrawn only when a move came in.
+let liveTimer = null;
+function followLive(roundId) {
+  clearInterval(liveTimer);
+  let plies = -1;
+  const read = async () => {
+    const body = document.getElementById("live-body");
+    if (!body || document.getElementById("app").dataset.view !== "news") return clearInterval(liveTimer);
+    let game = null;
+    try { game = liveGame(await download(`${BROADCASTS}/round/${encodeURIComponent(roundId)}.pgn`)); } catch (err) { /* try again next time */ }
+    if (!document.getElementById("live-body")) return;
+    if (!game) { if (plies < 0) body.innerHTML = `<p class="muted">The moves could not be read just now. Trying again shortly.</p>`; return; }
+    if (game.plies === plies && !game.result) return;
+    const fresh = plies >= 0 && game.plies > plies;
+    plies = game.plies;
+    const clock = (c) => (game.clocks[c] ? ` <span class="clock">${esc(game.clocks[c])}</span>` : "");
+    body.innerHTML = `<h2>${esc(game.white)}${clock("w")} vs ${esc(game.black)}${clock("b")}</h2>
+      <p class="muted">${esc([game.opening, game.result ? `Finished: ${game.result}` : game.board
+        ? `Move ${game.move} · ${game.toMove === "w" ? game.white : game.black} to move` : "Not started yet"].filter(Boolean).join(" · "))}</p>
+      ${game.board ? `<div class="lesson-board" id="live-board"></div>` : ""}
+      <p class="muted small">${game.result ? "The game is over." : "Updates by itself every half minute."}
+        ${safeUrl(game.url) ? `<a href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">Follow move by move on Lichess ↗</a>` : ""}</p>`;
+    if (game.board) miniBoard(document.getElementById("live-board"), { ...game.board, start: game.board.frames.length - 1 });
+    if (fresh) toast("A new move was played.");
+    if (game.result) clearInterval(liveTimer);
+  };
+  read();
+  liveTimer = setInterval(read, 30000);
 }
 
 // ---------------------------------------------------------------- boot
