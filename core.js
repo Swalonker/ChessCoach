@@ -563,27 +563,47 @@ export function explain(puzzle, refutation, bestLine) {
 // -------------------------------------------------------------- session
 export const SESSION_SIZE = 10;
 const MASTERED_BOX = 5;                       // puzzles in the last review box are left out
-const INTERVALS = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 14 };   // days until a box comes back
+const INTERVALS = { 1: 3, 2: 3, 3: 5, 4: 9, 5: 14 };   // days until a box comes back
 
 export const categoryOf = (mistake) => `${mistake.phase} · ${mistake.tag}`;
 
+const DAY_MS = 24 * 3600 * 1000;
+
+/**
+ * The order to offer puzzles in, so sessions keep bringing new positions:
+ * puzzles you have never tried first, then ones that are due and that you have
+ * not seen for longest, and last of all ones you saw in the past day. Within a
+ * group the pick is random, weighted toward the costlier mistakes, so two
+ * sessions in a row do not start with the same puzzles. To repeat a puzzle on
+ * purpose, use the Retry button after it.
+ */
+export function varied(mistakes, size, now = Date.now()) {
+  const day = today();
+  const group = (m) => {
+    if (!m.seen) return 0;
+    if (now - m.seen < DAY_MS) return 3;
+    return m.due <= day ? 1 : 2;
+  };
+  const key = (m) => -Math.log(Math.random() || 1e-9) / Math.max(1, m.drop);
+  return mistakes
+    .filter((m) => m.box < MASTERED_BOX)
+    .map((m) => ({ m, g: group(m), k: key(m) }))
+    .sort((a, b) => a.g - b.g || a.k - b.k)
+    .slice(0, size)
+    .map((x) => x.m);
+}
+
 /**
  * Choose the puzzles for a session. Each category gets puzzles in proportion to
- * the winning chances it costs; within a category the costliest come first.
+ * the winning chances it costs; within a category the order is varied() above.
  */
 export function planSession(mistakes, size = SESSION_SIZE) {
-  const now = today();
   const lost = {};
   for (const m of mistakes) lost[categoryOf(m)] = (lost[categoryOf(m)] || 0) + m.drop;
   const total = Object.values(lost).reduce((a, b) => a + b, 0) || 1;
 
   const pool = {};
-  for (const m of mistakes) {
-    if (m.box < MASTERED_BOX) (pool[categoryOf(m)] = pool[categoryOf(m)] || []).push(m);
-  }
-  for (const items of Object.values(pool)) {
-    items.sort((a, b) => (Number(a.due > now) - Number(b.due > now)) || (b.drop - a.drop));
-  }
+  for (const m of varied(mistakes, Infinity)) (pool[categoryOf(m)] = pool[categoryOf(m)] || []).push(m);
 
   const cats = Object.keys(pool);
   const slots = Math.min(size, cats.reduce((n, c) => n + pool[c].length, 0));
@@ -600,7 +620,12 @@ export function planSession(mistakes, size = SESSION_SIZE) {
     quota[open[0]] += 1;
   }
 
-  const chosen = cats.flatMap((c) => pool[c].slice(0, quota[c])).sort((a, b) => b.drop - a.drop);
+  // Mixed categories: take one from each in turn.
+  const chosen = [];
+  const lists = cats.map((c) => pool[c].slice(0, quota[c]));
+  for (let i = 0; chosen.length < slots; i++) {
+    for (const list of lists) if (list[i]) chosen.push(list[i]);
+  }
   return {
     ids: chosen.map((m) => m.id),
     categories: Object.keys(lost).sort((a, b) => lost[b] - lost[a]).map((c) => ({
@@ -636,18 +661,20 @@ function verdict(puzzle, answer, loss, label) {
     return ["info", `**Playable.** ${answer} gives up ${lost} points, which is below the level of a mistake, so it passes. ${best} is stronger.`];
   }
   if (label === "Same as the game") {
-    return ["error", "**That is the move you played in the game.** It stays due for your next session."];
+    return ["error", "**That is the move you played in the game.** It comes back in a few days, or press Retry to try it again now."];
   }
   const improved = Math.round(puzzle.drop - loss);
   const note = improved >= 5 ? ` It does improve on your game move by ${improved} points.` : "";
   return [label === "Mistake" ? "warning" : "error",
-    `**${label}.** ${answer} gives up ${lost} points.${note} It stays due for your next session.`];
+    `**${label}.** ${answer} gives up ${lost} points.${note} It comes back in a few days, or press Retry to try it again now.`];
 }
 
 /** Reschedule a puzzle after an attempt. Returns the new {box, due}. */
 export function reschedule(box, correct, promote) {
-  let next = box, wait = 1;
-  if (!correct) { next = 1; wait = 0; }
+  // A missed puzzle is not served again straight away: it comes back after a
+  // few days, and the Retry button repeats it now for whoever wants that.
+  let next = box, wait = 2;
+  if (!correct) { next = 1; wait = INTERVALS[1]; }
   else if (promote) { next = Math.min(box + 1, 5); wait = INTERVALS[next]; }
   const due = new Date();
   due.setDate(due.getDate() + wait);
@@ -675,6 +702,35 @@ export async function checkAnswer(engine, puzzle, uci, nodes) {
       { line: variationSan(puzzle.fen, [playedUci, ...refutation]), reply: refutation[0] || null },
       { line: "" }),
   };
+}
+
+/**
+ * A move's quality from the winning chances it gives up (0-100 points), for
+ * the badges on the board. `best` is true when it is the engine's own choice.
+ */
+export const BADGES = {
+  Best:       { icon: "★",  color: "#2e9e5b" },
+  Excellent:  { icon: "!!", color: "#3fae74" },
+  Good:       { icon: "!",  color: "#74b37d" },
+  Inaccuracy: { icon: "?!", color: "#dba24a" },
+  Mistake:    { icon: "?",  color: "#e07b3c" },
+  Blunder:    { icon: "??", color: "#c94f4f" },
+  Forced:     { icon: "□",  color: "#84a9c8" },
+};
+export function moveBadge(loss, best, forced = false) {
+  if (forced) return "Forced";
+  if (best || loss <= 0.5) return "Best";
+  if (loss <= EXCELLENT) return "Excellent";
+  if (loss <= GOOD) return "Good";
+  if (loss < MISTAKE_DROP) return "Inaccuracy";
+  if (loss < BLUNDER_DROP) return "Mistake";
+  return "Blunder";
+}
+
+/** Winning chances (0-100) for `colour` in a position, with the engine's move there. */
+export async function chancesFor(engine, fen, colour, nodes) {
+  const ev = await evaluatePosition(engine, fen, nodes);
+  return { chances: winPct((colour === "w" ? 1 : -1) * ev.cp), best: ev.pv[0] || null };
 }
 
 export function legalMoves(fen) {
