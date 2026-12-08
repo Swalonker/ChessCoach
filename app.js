@@ -1,18 +1,18 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08r";
+const VERSION = "2026.12.08s";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208r";
-import { openArchive } from "./store.js?v=20261208r";
-import { PIECES } from "./pieces.js?v=20261208r";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208r";
-import { playerProfile } from "./profile.js?v=20261208r";
-import { Chess } from "./chess.js?v=20261208r";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261208r";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208r";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208r";
+import * as core from "./core.js?v=20261208s";
+import { openArchive } from "./store.js?v=20261208s";
+import { PIECES } from "./pieces.js?v=20261208s";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208s";
+import { playerProfile } from "./profile.js?v=20261208s";
+import { Chess } from "./chess.js?v=20261208s";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261208s";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208s";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208s";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -285,6 +285,7 @@ const Board = (() => {
         sq.dataset.sq = name;
         if (name === selected) sq.classList.add("selected");
         if (config.last && config.last.includes(name)) sq.classList.add("last");
+        if (config.lane && config.lane.includes(name)) sq.classList.add("lane");
         if (selected && (targets[selected] || []).includes(name)) {
           sq.classList.add("target");
           if (position[name]) sq.classList.add("occupied");
@@ -520,7 +521,8 @@ const Board = (() => {
 
   // Show a position on the mounted board: a new one to move in, or a frozen one
   // with arrows on it. The player's own arrows go when the position changes.
-  function show({ fen, legal, interactive, last, arrows }) {
+  function show({ fen, legal, interactive, last, arrows, lane }) {
+    config.lane = lane || null;
     if (fen && fen !== config.fen) marks = [];
     if (fen) config.fen = fen;
     if (legal) { config.legal = legal; index(legal); }
@@ -801,7 +803,17 @@ function miniBoard(el, { orientation, frames, start = 0 }) {
       const mine = mover && ((mover === mover.toUpperCase()) === (orientation === "w"));
       items.push({ from, to, color: mine ? INK.best : INK.reply, dashed: true, opacity: 0.55, label: String(at + 1) });
     }
+    // Why the move matters: red rings on what it attacks, green on what it protects.
+    for (const item of (f.ideas && f.ideas.items) || []) {
+      if (item.kind === "line") continue;
+      const color = item.kind === "guard" ? GUARD : INK.played;
+      for (const sq of [item.to, item.also].filter(Boolean)) items.push({ from: sq, to: sq, color });
+    }
     svg.innerHTML = overlay(items, centre, id);
+    for (const sq of ((f.ideas && f.ideas.items) || []).filter((i) => i.kind === "line").flatMap((i) => i.path)) {
+      const cell = boardEl.querySelector(`[data-sq="${sq}"]`);
+      if (cell) cell.classList.add("lane");
+    }
     caption.innerHTML = rich(f.caption || "");
     controls.innerHTML = frames.length > 1 ? `
       <button class="step" data-go="${at - 1}" ${at === 0 ? "disabled" : ""} aria-label="Previous move">‹</button>
@@ -2141,7 +2153,7 @@ async function finish() {
     answer: result.correct ? null : core.sanOf(mistake.fen, result.answer_uci),
     fens: [mistake.fen, ...moves.map((m, i) => core.fenAfter(mistake.fen, line.slice(0, i + 1)))],
     lasts: [lastSquares(), ...moves.map((m) => squaresOf(m.uci))],
-    index: result.correct ? moves.length : 0,
+    index: result.correct ? Math.min(1, moves.length) : 0,
     timer: null,
     chances: [],          // your winning chances in each position of the line, as they come in
     bests: [],            // the engine's move in each position
@@ -2196,10 +2208,73 @@ function replayArrows(r, at) {
     if (r.moves[1]) list.push(of(r.moves[1], { dashed: true, opacity: 0.6 }));
     return list;
   }
-  // The move just played, and the next move dashed. The idea is in the caption.
+  // The move just played, and the next move dashed.
   const list = [of(r.moves[at - 1])];
   if (r.moves[at]) list.push(of(r.moves[at], { dashed: true, opacity: 0.65 }));
+  // Why it is good, on the board: a ring on each piece it attacks or protects,
+  // and the capture it threatens as a dashed red arrow.
+  const why = replayWhy(r, at);
+  for (const ring of why.rings) list.push(ring);
+  if (why.threat) list.push({ uci: why.threat.uci, color: WRONG, dashed: true, opacity: 0.8, label: "!" });
   return list;
+}
+
+const GUARD = "#63c7a2", LANE = "#7fb6ea";
+
+// One step of the solution explained as things to look at: each entry has a
+// colour key, a sentence, and is drawn on the board in that colour.
+function replayWhy(r, at) {
+  const out = { rows: [], rings: [], lane: [], threat: null };
+  const m = at > 0 && r.moves[at - 1];
+  if (!m) return out;
+  const before = r.fens[at - 1], after = r.fens[at];
+  const mine = m.ply % 2 === 1;
+  const idea = ideas(before, m.uci, r.me);
+  const next = r.moves[at];
+  for (const item of idea.items) {
+    if (item.kind === "guard") {
+      out.rings.push({ square: item.to, color: GUARD });
+      out.rows.push({ key: "ring", color: GUARD, text: `${item.words} (green ring).` });
+    } else if (item.kind === "line") {
+      out.lane.push(...item.path);
+      out.rows.push({ key: "lane", color: LANE, text: `${item.words} (blue squares).` });
+    } else {
+      out.rings.push({ square: item.to, color: WRONG });
+      if (item.also) out.rings.push({ square: item.also, color: WRONG });
+      out.rows.push({ key: "ring", color: WRONG, text: `${item.words} (red ring).` });
+      // What it threatens to do next, if nothing is done about it.
+      const target = item.kind === "pin" ? item.also : item.to;
+      // Prefer the move the solution really plays next onto that square.
+      const follow = r.moves[at + 1];
+      const uci = follow && follow.uci.slice(2, 4) === target ? follow.uci.slice(0, 4) : item.from + target;
+      const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
+      const board = (() => { try { return new Chess(after); } catch (err) { return null; } })();
+      const hitter = board && board.get(uci.slice(0, 2)), victim = board && board.get(target);
+      const sound = hitter && victim && (follow && follow.uci.slice(0, 4) === uci || WORTH[hitter.type] <= WORTH[victim.type]);
+      if (!out.threat && item.kind !== "check" && mine && sound) {
+        const flipped = after.replace(/ ([wb]) /, (all, c) => ` ${c === "w" ? "b" : "w"} `).replace(/ [a-h][36] /, " - ");
+        let san = "";
+        try { san = new Chess(flipped).move({ from: uci.slice(0, 2), to: target, promotion: "q" }).san; } catch (err) { san = ""; }
+        if (san) {
+          out.threat = { uci, san };
+          out.rows.push({ key: "arrow", color: WRONG, text: `The threat: ${san} next (dashed red arrow, marked !).` });
+        }
+      }
+    }
+  }
+  if (next) {
+    out.rows.push({ key: "arrow", color: next.ply % 2 === 1 ? MINE : THEIRS,
+      text: `${next.ply % 2 === 1 ? "Your next move" : "Their likely reply"}: ${next.label.replace(/^\d+\.+\s*/, "")} (dashed ${next.ply % 2 === 1 ? "green" : "gold"} arrow, ${next.ply}).` });
+  }
+  return out;
+}
+
+function whyList(r, at) {
+  const why = replayWhy(r, at);
+  if (!why.rows.length) return "";
+  const m = r.moves[at - 1];
+  return `<div class="why"><p class="why-title">${m.ply % 2 === 1 ? "Why" : "What"} ${esc(m.label.replace(/^\d+\.+\s*/, ""))} ${m.ply % 2 === 1 ? "is good, and what comes next" : "does, and what comes next"}</p>
+    <ul>${why.rows.map((row) => `<li><i class="key ${row.key}" style="--c:${row.color}"></i><span>${esc(row.text)}</span></li>`).join("")}</ul></div>`;
 }
 
 function replayIdea(r, at) {
@@ -2222,8 +2297,6 @@ function replayCaption(r, at) {
   const m = r.moves[at - 1];
   const whose = m.ply % 2 === 1 ? "Your move" : "Their reply";
   let text = `${whose} ${m.ply} of ${r.moves.length}: ${say(m)}.`;
-  const idea = replayIdea(r, at);
-  if (idea.words) text += ` <strong>Idea:</strong> ${esc(idea.words)}`;
   if (at < r.moves.length) {
     const next = r.moves[at];
     text += ` <span class="muted">Next (dashed): ${esc(next.label)}.</span>`;
@@ -2321,7 +2394,7 @@ function renderReplay() {
     const b = core.BADGES[core.moveBadge(r.tryLoss, false)];
     arrows.push({ badge: r.tryUci.slice(2, 4), icon: b.icon, color: b.color });
   }
-  Board.show({ fen: r.fens[at], legal: [], interactive: false, last: r.lasts[at], arrows });
+  Board.show({ fen: r.fens[at], legal: [], interactive: false, last: r.lasts[at], arrows, lane: replayWhy(r, at).lane });
   const note = document.getElementById("note");
   note.innerHTML = `<span class="legend">
       <span><i style="background:${MINE}"></i>Your moves</span>
@@ -2332,6 +2405,7 @@ function renderReplay() {
   document.getElementById("replay").innerHTML = `
     ${scoreBar(r, at)}
     <p class="replay-caption">${replayCaption(r, at)}</p>
+    ${whyList(r, at)}
     <div class="replay">
       <button class="step" data-go="${at - 1}" ${at === 0 ? "disabled" : ""} aria-label="Previous move">‹</button>
       <div class="moves">

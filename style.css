@@ -574,3 +574,14 @@ button.scenario .what { font-weight: 700; }
 button.scenario .count { color: var(--accent); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
 button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem; }
 @media (min-width: 960px) { #view > .span .scenarios, #view > .wide .scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Why a move is good: blue squares for the line a piece now owns, and a keyed list under the board. */
+.sq.lane::after { content: ""; position: absolute; inset: 0; background: rgba(90, 160, 235, 0.38); pointer-events: none; }
+.why { max-width: 560px; margin: 4px auto 10px; padding: 10px 12px; border: 1px solid var(--card-edge); border-radius: var(--radius); background: var(--card); text-align: left; }
+.why-title { margin: 0 0 6px; font-weight: 700; font-size: 0.92rem; }
+.why ul { list-style: none; margin: 0; padding: 0; }
+.why li { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; font-size: 0.92rem; }
+.why .key { flex: none; width: 18px; height: 18px; margin-top: 2px; box-sizing: border-box; }
+.why .key.ring { border: 3px solid var(--c); border-radius: 50%; }
+.why .key.lane { background: var(--c); opacity: 0.7; border-radius: 3px; }
+.why .key.arrow { height: 0; margin-top: 10px; border-top: 3px dashed var(--c); }
