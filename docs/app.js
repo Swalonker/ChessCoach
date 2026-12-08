@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08l";
+const VERSION = "2026.12.08m";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208l";
-import { openArchive } from "./store.js?v=20261208l";
-import { PIECES } from "./pieces.js?v=20261208l";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208l";
-import { playerProfile } from "./profile.js?v=20261208l";
-import { Chess } from "./chess.js?v=20261208l";
-import { lessons, sinceLastTime, describe, ideas, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208l";
+import * as core from "./core.js?v=20261208m";
+import { openArchive } from "./store.js?v=20261208m";
+import { PIECES } from "./pieces.js?v=20261208m";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208m";
+import { playerProfile } from "./profile.js?v=20261208m";
+import { Chess } from "./chess.js?v=20261208m";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208m";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -2310,6 +2310,99 @@ function showSummary() {
   if (passed) celebrate(view.querySelector(".card"));
 }
 
+// ----------------------------------------------------------------- news
+// What is being played in the chess world right now, from Lichess's public list
+// of official broadcasts: the top event, its latest finished game at the turning
+// point, and what else is on. Read fresh, at most once every ten minutes.
+const NEWS_KEY = "chess-coach.news", NEWS_AGE = 10 * 60 * 1000;
+const BROADCASTS = "https://lichess.org/api/broadcast";
+
+async function loadNews() {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(NEWS_KEY));
+    if (kept && Date.now() - kept.at < NEWS_AGE) return kept.news;
+  } catch (err) { /* read it again */ }
+  const top = JSON.parse(await download(`${BROADCASTS}/top?page=1`));
+  const active = (top.active || []).filter((a) => a && a.tour && a.tour.name);
+  const news = { events: active.slice(0, 7).map((a) => ({
+    name: a.tour.name, url: a.tour.url, image: a.tour.image || "", info: a.tour.info || {},
+    round: (a.round && a.round.name) || "", live: Boolean(a.round && a.round.ongoing), id: a.tour.id })), game: null };
+  if (news.events.length) {
+    try {
+      const tour = JSON.parse(await download(`${BROADCASTS}/${encodeURIComponent(news.events[0].id)}`));
+      const done = (tour.rounds || []).filter((r) => r.finished);
+      const round = done[done.length - 1];
+      if (round) news.game = { round: round.name, pgn: (await download(`${BROADCASTS}/round/${encodeURIComponent(round.id)}.pgn`)).slice(0, 60000) };
+    } catch (err) { /* the event still shows without its game */ }
+  }
+  try { sessionStorage.setItem(NEWS_KEY, JSON.stringify({ at: Date.now(), news })); } catch (err) { /* a convenience only */ }
+  return news;
+}
+
+const safeUrl = (url) => (/^https:\/\//.test(String(url || "")) ? String(url) : "");
+
+async function showNews() {
+  state.puzzle = null;
+  setNav("news");
+  track("view-news");
+  if (!canFetch()) {
+    view.innerHTML = `<div class="card"><h2>Chess news</h2>
+      <p class="muted">The news page reads live events from Lichess, which this page is not allowed to reach.
+      It works on the website: <a href="https://e4c5.org" target="_blank" rel="noopener">e4c5.org</a>.</p></div>`;
+    return;
+  }
+  view.innerHTML = `<div class="card"><h2>Chess news</h2><p class="muted">Looking up what is being played right now…</p></div>`;
+  let news;
+  try { news = await loadNews(); } catch (err) {
+    if (document.getElementById("app").dataset.view !== "news") return;
+    view.innerHTML = `<div class="card"><h2>Chess news</h2>
+      <p class="muted">The live events could not be loaded just now (${esc((err && err.message) || "no connection")}).</p>
+      <button class="btn quiet" id="news-again">Try again</button></div>`;
+    document.getElementById("news-again").onclick = showNews;
+    return;
+  }
+  if (document.getElementById("app").dataset.view !== "news") return;
+  if (!news.events.length) {
+    view.innerHTML = `<div class="card"><h2>Chess news</h2><p class="muted">No big event is being broadcast right now. Check back soon.</p></div>`;
+    return;
+  }
+  const [main, ...rest] = news.events;
+  const info = main.info;
+  const facts = [info.players, info.format, info.location, info.tc].filter(Boolean);
+  const game = news.game && featuredGame(news.game.pgn);
+  let html = `<div class="card event">
+      ${safeUrl(main.image) ? `<img class="event-image" src="${esc(safeUrl(main.image))}" alt="" loading="lazy">` : ""}
+      <p class="eyebrow">${main.live ? `<span class="live">Live</span> ` : "On now · "}${esc(main.round)}</p>
+      <h2>${esc(main.name)}</h2>
+      ${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
+      ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
+    </div>`;
+  if (game) {
+    html += `<div class="card lesson news-game">
+      <p class="eyebrow">${esc(news.game.round)} · ${game.quiet ? "how it ended" : `the turning point · ${esc(game.moment)}`}</p>
+      <h2>${esc(game.title)}</h2>
+      <p class="muted">${esc(game.facts)}</p>
+      <div class="lesson-board" id="news-board"></div>
+      ${game.quiet ? "" : `<p class="habit">Try it yourself: cover the caption, pick a move for ${esc(game.hero)}, then step forward to compare.</p>`}
+      ${safeUrl(game.url) ? `<a class="btn quiet" href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">See the whole game ↗</a>` : ""}
+    </div>`;
+  }
+  if (rest.length) {
+    html += `<div class="card"><h2>Also being played</h2>
+      <div class="recommends">${rest.map((e) => `<a class="recommend" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">
+        <span class="what">${esc(e.name)}</span>
+        ${e.live ? `<span class="count">Live</span>` : ""}
+        <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
+    </div>`;
+  }
+  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The turning point is the move where the engine's score changed most.</p>`;
+  view.innerHTML = html;
+  for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
+  const el = document.getElementById("news-board");
+  if (el && game) miniBoard(el, game.board);
+}
+
 // ---------------------------------------------------------------- boot
 function go(show) {
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
@@ -2319,6 +2412,7 @@ document.getElementById("home-button").onclick = () => go(showHome);
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
+document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 
 document.querySelector(".brand-mark").innerHTML = PIECES.N;
 
