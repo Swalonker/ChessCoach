@@ -746,9 +746,10 @@ function miniBoard(el, { orientation, frames }) {
   }
 }
 
-function lessonCards(list) {
+function lessonCards(list, limit = Infinity) {
   if (!list.length) return "";
-  return `<h3 class="section">Lessons from your games</h3>` + list.map((lesson, i) => `
+  const more = list.length - Math.min(limit, list.length);
+  return `<h3 class="section">Lessons from your games</h3>` + list.slice(0, limit).map((lesson, i) => `
     <div class="card lesson ${esc(lesson.kind)}">
       <p class="eyebrow">${esc(lesson.eyebrow)}</p>
       <h2>${esc(lesson.title)}</h2>
@@ -756,7 +757,7 @@ function lessonCards(list) {
       <div class="lesson-board" data-lesson="${i}"></div>
       <p>${rich(lesson.example)}</p>
       <p class="habit">${rich(lesson.habit)}</p>
-    </div>`).join("");
+    </div>`).join("") + (more ? `<button class="btn quiet" id="all-lessons">See all ${list.length} lessons on the Strategy page</button>` : "");
 }
 
 function progressCard(report) {
@@ -1509,10 +1510,12 @@ async function runImport(games, player, nodes) {
       ${advice.length ? `<p class="muted">Below: what went well, and ${advice.length === 1 ? "a lesson" : `${advice.length} lessons`} on the board from your games.</p>` : ""}
     </div>
     ${progressCard(recap)}
-    ${lessonCards(advice)}
+    ${lessonCards(advice, 4)}
     <button class="btn spaced" id="to-home">${found ? "Go to training" : "Back to overview"}</button>`;
   mountBoards(view, advice, recap);
   document.getElementById("to-home").onclick = showHome;
+  const allLessons = document.getElementById("all-lessons");
+  if (allLessons) allLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
 }
 
 // ----------------------------------------------------------- motion
