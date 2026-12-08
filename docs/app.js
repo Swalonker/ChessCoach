@@ -1,17 +1,17 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08p";
+const VERSION = "2026.12.08q";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208p";
-import { openArchive } from "./store.js?v=20261208p";
-import { PIECES } from "./pieces.js?v=20261208p";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208p";
-import { playerProfile } from "./profile.js?v=20261208p";
-import { Chess } from "./chess.js?v=20261208p";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208p";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208p";
+import * as core from "./core.js?v=20261208q";
+import { openArchive } from "./store.js?v=20261208q";
+import { PIECES } from "./pieces.js?v=20261208q";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208q";
+import { playerProfile } from "./profile.js?v=20261208q";
+import { Chess } from "./chess.js?v=20261208q";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208q";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208q";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -631,7 +631,7 @@ function showHome() {
   if (recommended.length) {
     html += `<div class="card"><h2>Recommended new puzzles</h2>
       <p class="muted">Fresh puzzles of the kinds you get wrong, chosen from your mistakes. The percentage is the share of your lost winning chances that the theme relates to.
-      They open on Lichess, which is free and needs no account.</p>
+      ${canFetch() ? "Tap one to play five of them here, on this board. The puzzles come from Lichess." : "They open on Lichess, which is free and needs no account."}</p>
       <div class="recommends">${recommended.map((r) => `<a class="recommend" href="${esc(r.url)}" target="_blank" rel="noopener">
         <span class="what">${esc(r.name)}</span>
         ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
@@ -1240,7 +1240,7 @@ function showProfile() {
     html += `<div class="card"><p class="muted">No puzzles from your own games are open right now: either none were found, or you have mastered them all.</p></div>`;
   }
   html += `<div class="card wide"><h2>New puzzles for your style</h2>
-      <p class="muted">Fresh positions on Lichess, picked for ${profile.enough ? `${type.article} ${esc(type.name.toLowerCase())}` : "a mixed start"}. Free, and no account needed.</p>
+      <p class="muted">Fresh positions on Lichess, picked for ${profile.enough ? `${type.article} ${esc(type.name.toLowerCase())}` : "a mixed start"}. ${canFetch() ? "Tap one to play five of them here, on this board." : "Free, and no account needed."}</p>
       <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
         <span class="what">${esc(t.name)}</span>
         <span class="why">${esc(t.reason)}</span></a>`).join("")}</div>
@@ -2532,6 +2532,202 @@ function openingSummary() {
       <ul>${results.map((r) => `<li>${esc(r.name)}: ${r.clean ? "clean" : `${r.slips} slip${r.slips === 1 ? "" : "s"}, back tomorrow`}</li>`).join("")}</ul>
       <button class="btn" id="to-strategy">Back to Strategy</button></div>`;
   document.getElementById("to-strategy").onclick = showStrategy;
+}
+
+// ------------------------------------------------------ tactics by theme
+// The recommended themes (hanging piece, fork, endgame, …) are played here, on
+// this board: five fresh puzzles of the theme from Lichess's public puzzle list.
+// Each has a fixed solution, so nothing needs the engine. Three tries a move.
+const TACTIC_TRIES = 3, TACTIC_COUNT = 5;
+const THEME_LINK = /^https:\/\/lichess\.org\/training\/([A-Za-z0-9]+)$/;
+
+view.addEventListener("click", (e) => {
+  const link = e.target.closest && e.target.closest("a.recommend");
+  const found = link && THEME_LINK.exec(link.getAttribute("href") || "");
+  if (!found || !canFetch()) return;                // without a connection the link opens Lichess
+  e.preventDefault();
+  const what = link.querySelector(".what");
+  startTactics(found[1], what ? what.textContent.trim() : "Tactics");
+});
+
+// A Lichess puzzle as a position to solve: the game is played up to the puzzle.
+function readTactic(item) {
+  try {
+    const board = new Chess();
+    for (const san of String(item.game.pgn).split(/\s+/).filter(Boolean)) board.move(san);
+    const history = board.history({ verbose: true });
+    const before = history[history.length - 1];
+    const solution = item.puzzle.solution.filter((u) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u));
+    if (!solution.length) return null;
+    return { id: String(item.puzzle.id), fen: board.fen(), me: board.turn(), solution,
+      last: before ? before.from + before.to : null, lastSan: before ? before.san : "",
+      rating: Number(item.puzzle.rating) || 0 };
+  } catch (err) { return null; }
+}
+
+async function startTactics(angle, name) {
+  state.puzzle = null;
+  state.replay = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  view.innerHTML = `<div class="card"><p class="eyebrow">Tactics</p><h2>${esc(name)}</h2>
+    <p class="muted">Fetching ${TACTIC_COUNT} puzzles…</p></div>`;
+  let puzzles = [];
+  try {
+    const got = JSON.parse(await download(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(angle)}?nb=${TACTIC_COUNT}`));
+    puzzles = (got.puzzles || []).map(readTactic).filter(Boolean);
+  } catch (err) { puzzles = []; }
+  if (!puzzles.length) {
+    view.innerHTML = `<div class="card"><p class="eyebrow">Tactics</p><h2>${esc(name)}</h2>
+      <p class="muted">The puzzles could not be loaded just now.</p>
+      <a class="btn quiet" href="https://lichess.org/training/${esc(angle)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Open them on Lichess ↗</a>
+      <button class="btn secondary" id="tactics-home">Back</button></div>`;
+    document.getElementById("tactics-home").onclick = showHome;
+    return;
+  }
+  state.tactics = { angle, name, puzzles, pos: 0, results: [] };
+  showTactic();
+}
+
+function showTactic() {
+  const run = state.tactics;
+  if (!run || run.pos >= run.puzzles.length) return tacticSummary();
+  const puzzle = run.puzzles[run.pos];
+  const t = { puzzle, at: 0, tries: 0, slips: 0 };
+  run.current = t;
+  setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  view.innerHTML = `<div class="puzzle"><div class="stage">
+    <div class="progress">
+      <div class="track"><i style="width:${(100 * run.pos) / run.puzzles.length}%"></i></div>
+      <span class="label">Puzzle ${run.pos + 1} of ${run.puzzles.length}</span>
+    </div>
+    <p class="category">Tactics · ${esc(run.name)}${puzzle.rating ? ` · rated ${puzzle.rating}` : ""}</p>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="board-note" id="note">${MOVE_NOTE}</p>
+    </div><div class="side"><div class="scroll">
+    <div class="card prompt" id="prompt">
+      <p class="eyebrow">${esc(run.name)}</p>
+      <h2>${puzzle.me === "w" ? "White" : "Black"} to move</h2>
+      <p>${puzzle.lastSan ? `Your opponent just played <strong>${esc(puzzle.lastSan)}</strong>, shown in yellow. ` : ""}Find the best move.
+        ${puzzle.solution.length > 2 ? "After it your opponent replies and you play on." : ""}</p>
+    </div>
+    <div id="result"></div>
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  Board.mount({ fen: puzzle.fen, legal: core.legalMoves(puzzle.fen), flipped: puzzle.me === "b",
+    last: puzzle.last ? squaresOf(puzzle.last) : null, interactive: true, onMove: tacticMove });
+  tacticDock();
+}
+
+const tacticFen = (t) => core.fenAfter(t.puzzle.fen, t.puzzle.solution.slice(0, t.at));
+const tacticLast = (t) => (t.at ? squaresOf(t.puzzle.solution[t.at - 1]) : t.puzzle.last ? squaresOf(t.puzzle.last) : null);
+
+function tacticDock() {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  dock.innerHTML = `<div><button class="btn quiet" id="show-move">Show me the move</button></div>`;
+  document.getElementById("show-move").onclick = () => tacticReveal("");
+}
+
+async function tacticMove(uci) {
+  const run = state.tactics, t = run && run.current;
+  if (!t) return;
+  const { solution } = t.puzzle, fen = tacticFen(t), san = core.sanOf(fen, uci);
+  // Any mate ends the puzzle, as on Lichess.
+  let mates = false;
+  try { const b = new Chess(fen); b.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); mates = b.isCheckmate(); } catch (err) { mates = false; }
+  if (uci !== solution[t.at] && !mates) {
+    t.tries += 1;
+    t.slips += 1;
+    Board.react("bad");
+    if (t.tries >= TACTIC_TRIES) return tacticReveal(`${san} is not it.`);
+    const left = TACTIC_TRIES - t.tries;
+    Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: tacticLast(t) });
+    setNote(`${san} is not the move. Try again: ${left} ${left === 1 ? "try" : "tries"} left.`);
+    return;
+  }
+  Board.react("good");
+  if (mates && uci !== solution[t.at]) { t.mate = uci; t.at = solution.length; }
+  else t.at += 1;
+  t.tries = 0;
+  document.getElementById("dock").innerHTML = "";
+  if (t.at >= solution.length) {
+    Board.show({ fen: t.mate ? core.fenAfter(fen, [uci]) : tacticFen(t), legal: [], interactive: false, last: squaresOf(uci) });
+    return tacticDone();
+  }
+  Board.show({ fen: tacticFen(t), legal: [], interactive: false, last: squaresOf(uci) });
+  setNote(`${san}. Right. Your opponent is replying…`);
+  await wait(700);
+  if (state.tactics !== run || run.current !== t) return;
+  const reply = solution[t.at], replySan = core.sanOf(tacticFen(t), reply);
+  t.at += 1;
+  if (t.at >= solution.length) {
+    Board.show({ fen: tacticFen(t), legal: [], interactive: false, last: squaresOf(reply) });
+    return tacticDone();
+  }
+  const next = tacticFen(t);
+  Board.show({ fen: next, legal: core.legalMoves(next), interactive: true, last: squaresOf(reply) });
+  setNote(`Your opponent replied ${replySan}. Find your next move.`);
+  tacticDock();
+}
+
+// Show the move with an arrow; it still has to be played.
+function tacticReveal(lead) {
+  const t = state.tactics && state.tactics.current;
+  if (!t) return;
+  const fen = tacticFen(t), uci = t.puzzle.solution[t.at];
+  if (!t.tries) t.slips += 1;
+  t.shown = true;
+  Board.show({ fen, legal: [uci], interactive: true, last: tacticLast(t), arrows: [{ uci, color: MINE }] });
+  setNote(`${lead ? lead + " " : ""}The move is ${core.sanOf(fen, uci)} (green arrow). Play it to go on.`);
+  document.getElementById("dock").innerHTML = "";
+}
+
+function tacticDone() {
+  const run = state.tactics, t = run.current, { puzzle } = t;
+  const clean = t.slips === 0;
+  run.results.push({ clean, slips: t.slips });
+  run.current = null;
+  if (clean) celebrate();
+  const first = puzzle.solution[0];
+  const idea = ideas(puzzle.fen, first, puzzle.me);
+  const line = core.lineMoves(puzzle.fen, puzzle.solution).map((m) => m.label).join(" ");
+  const last = run.pos + 1 >= run.puzzles.length;
+  document.getElementById("prompt").remove();
+  document.getElementById("result").innerHTML = `
+    <div class="verdict ${clean ? "success" : "warning"}"><strong>${clean ? "Solved." : t.shown ? "Solved with the move shown." : `Solved, after ${t.slips} wrong ${t.slips === 1 ? "try" : "tries"}.`}</strong></div>
+    <div class="card idea">
+      <p class="eyebrow">The idea · ${esc(run.name)}</p>
+      <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
+      <p>${esc(describe(puzzle.fen, first, puzzle.me).replace(/^./, (c) => c.toUpperCase()))}.${idea.words ? ` <strong>Idea:</strong> ${esc(idea.words)}` : ""}</p>
+      <p class="muted">The whole line: ${esc(line)}</p>
+      <p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>
+    </div>`;
+  setNote("");
+  document.getElementById("dock").innerHTML = `<div class="pair">
+      <button class="btn quiet" id="again">Retry this puzzle</button>
+      <button class="btn" id="next-tactic">${last ? "Finish" : "Next puzzle"}</button></div>`;
+  document.getElementById("again").onclick = () => { run.results.pop(); showTactic(); };
+  document.getElementById("next-tactic").onclick = () => { run.pos += 1; window.scrollTo(0, 0); showTactic(); };
+}
+
+function tacticSummary() {
+  const run = state.tactics;
+  const results = (run && run.results) || [];
+  state.tactics = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  const clean = results.filter((r) => r.clean).length;
+  view.innerHTML = `<div class="card"><p class="eyebrow">Tactics · ${esc(run ? run.name : "")}</p>
+      <h2>${clean} of ${results.length} solved first time</h2>
+      <p class="muted">${clean === results.length ? "A clean sweep." : "The ones with a wrong try are worth another look: the theme is still the same."}</p>
+      <button class="btn" id="more-tactics">Five more of this theme</button>
+      <button class="btn secondary" id="tactics-home">Back to Training</button></div>`;
+  document.getElementById("more-tactics").onclick = () => startTactics(run.angle, run.name);
+  document.getElementById("tactics-home").onclick = showHome;
 }
 
 // ----------------------------------------------------------------- news
