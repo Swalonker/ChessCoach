@@ -543,3 +543,10 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 .think-state { font-size: 0.88rem; color: var(--accent); font-weight: 600; }
 .think-state.ready { color: var(--good); }
 .think-toggle { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-edge); font-size: 0.88rem; color: var(--muted); }
+
+/* The favourite star beside a puzzle's category. */
+.category-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
+.category-line .category { margin: 0; }
+.fav { flex: none; font: inherit; font-size: 0.82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+  background: transparent; color: var(--muted); border: 1px solid var(--card-edge); cursor: pointer; }
+.fav.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }

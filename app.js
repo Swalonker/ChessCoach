@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08h";
+const VERSION = "2026.12.08i";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208h";
-import { openArchive } from "./store.js?v=20261208h";
-import { PIECES } from "./pieces.js?v=20261208h";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208h";
-import { playerProfile } from "./profile.js?v=20261208h";
-import { Chess } from "./chess.js?v=20261208h";
-import { lessons, sinceLastTime, describe, ideas, IDEA, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208h";
+import * as core from "./core.js?v=20261208i";
+import { openArchive } from "./store.js?v=20261208i";
+import { PIECES } from "./pieces.js?v=20261208i";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208i";
+import { playerProfile } from "./profile.js?v=20261208i";
+import { Chess } from "./chess.js?v=20261208i";
+import { lessons, sinceLastTime, describe, ideas, IDEA, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208i";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -585,6 +585,11 @@ function showHome() {
       <button class="btn" id="resume">Continue session</button></div>`;
   }
 
+  // Puzzles you starred, kept together so you can play them again any time.
+  const favourites = mistakes.filter((m) => m.fav).map((m) => m.id);
+  const favButton = favourites.length
+    ? `<button class="btn secondary" id="favourites">★ Practise your ${favourites.length === 1 ? "favourite puzzle" : `${favourites.length} favourite puzzles`}</button>` : "";
+
   if (!state.games.length) {
     html += `<div class="card hero">
       <div id="demo" class="demo"></div>
@@ -597,7 +602,7 @@ function showHome() {
       </div></div>`;
   } else if (!plan.ids.length) {
     html += `<div class="card"><h2>No puzzles to train on</h2>
-      <p class="muted">Every puzzle is mastered, or your games had no mistakes. Import more games.</p></div>`;
+      <p class="muted">Every puzzle is mastered, or your games had no mistakes. Import more games.</p>${favButton}</div>`;
   } else {
     const rows = plan.categories.filter((c) => c.chosen > 0).map((c) => `
       <div class="plan-row">
@@ -610,6 +615,7 @@ function showHome() {
       you. The percentages are each category's share of your losses.</p>
       ${rows}
       <button class="btn ${saved ? "secondary" : ""} spaced" id="start">Start ${saved ? "a new " : ""}session</button>
+      ${favButton}
     </div>`;
   }
 
@@ -659,6 +665,8 @@ function showHome() {
 
   const resume = document.getElementById("resume");
   if (resume) resume.onclick = () => showPuzzle();
+  const favs = document.getElementById("favourites");
+  if (favs) favs.onclick = () => startDrill(favourites, "Favourites");
   const start = document.getElementById("start");
   if (start) start.onclick = () => {
     state.run = { ids: plan.ids, pos: 0, results: [] };
@@ -1766,7 +1774,10 @@ function showPuzzle(practice = false) {
       <div class="track"><i style="width:${(100 * run.pos) / total}%; --from:${run.pos ? (run.pos - 1) / run.pos : 0}"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
     </div>
-    <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
+    <div class="category-line">
+      <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
+      <button class="fav" id="fav" aria-pressed="false"></button>
+    </div>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -1798,6 +1809,20 @@ function showPuzzle(practice = false) {
   });
   renderCoach();
   renderDock();
+  // The star: keep this puzzle in your favourites, to replay from the overview.
+  const fav = document.getElementById("fav");
+  const paint = () => {
+    fav.textContent = mistake.fav ? "★ Favourite" : "☆ Favourite";
+    fav.classList.toggle("on", Boolean(mistake.fav));
+    fav.setAttribute("aria-pressed", String(Boolean(mistake.fav)));
+  };
+  fav.onclick = () => {
+    mistake.fav = !mistake.fav;
+    paint();
+    toast(mistake.fav ? "Added to your favourites. Find them on the Training page." : "Removed from your favourites.");
+    persist(() => state.store.saveGame(game));
+  };
+  paint();
 }
 
 function lastSquares() {
