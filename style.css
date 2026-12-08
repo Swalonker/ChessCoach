@@ -531,3 +531,15 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 /* Cards kept back behind the "Show more" button. */
 #view > .extra { display: none !important; }
 .more-toggle { margin: 4px 0; }
+.legend { flex-wrap: wrap; }
+.legend i.dots { width: 18px; height: 0; border-radius: 0; border-top: 3px dotted currentColor; vertical-align: middle; background: none !important; }
+
+/* Think first: the checklist as tick boxes, and the switch that turns it on. */
+.coach ul.ticks { list-style: none; padding-left: 0; }
+.coach ul.ticks label, .think-toggle { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.coach ul.ticks input, .think-toggle input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.coach ul.ticks li { margin: 8px 0; }
+.coach ul.ticks input:checked + span { color: var(--muted); text-decoration: line-through; }
+.think-state { font-size: 0.88rem; color: var(--accent); font-weight: 600; }
+.think-state.ready { color: var(--good); }
+.think-toggle { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-edge); font-size: 0.88rem; color: var(--muted); }
