@@ -4,6 +4,8 @@
 // The plans are general ideas for an opening family, written for study. They are
 // not engine analysis of your games; the drills built from your mistakes are.
 
+import { varied } from "./core.js";
+
 // Mistakes where the engine's move was a forcing one: a mate, a check or a capture.
 const ATTACK_TAGS = new Set(["Missed mate", "Missed tactic"]);
 
@@ -189,9 +191,9 @@ export function openingReport(games) {
   }).sort((a, b) => b.games - a.games);
 }
 
-/** Up to ten puzzle ids, costliest first, leaving out mastered puzzles. */
+/** Up to ten puzzle ids, new ones first and varied each time, leaving out mastered puzzles. */
 export function drillIds(mistakes, size = 10) {
-  return mistakes.filter((m) => m.box < 5).sort((a, b) => b.drop - a.drop).slice(0, size).map((m) => m.id);
+  return varied(mistakes, size).map((m) => m.id);
 }
 
 // ------------------------------------------------------ recommended puzzles
