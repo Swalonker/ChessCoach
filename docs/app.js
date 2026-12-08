@@ -1,16 +1,17 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08o";
+const VERSION = "2026.12.08p";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208o";
-import { openArchive } from "./store.js?v=20261208o";
-import { PIECES } from "./pieces.js?v=20261208o";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208o";
-import { playerProfile } from "./profile.js?v=20261208o";
-import { Chess } from "./chess.js?v=20261208o";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208o";
+import * as core from "./core.js?v=20261208p";
+import { openArchive } from "./store.js?v=20261208p";
+import { PIECES } from "./pieces.js?v=20261208p";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208p";
+import { playerProfile } from "./profile.js?v=20261208p";
+import { Chess } from "./chess.js?v=20261208p";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208p";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208p";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1107,7 +1108,22 @@ function showStrategy() {
   const report = openingReport(state.games);
   const advice = lessons(state.games);
 
-  let html = lessonCards(advice) + `<h3 class="section">Practice</h3><div class="card">
+  const lines = repertoire(state.games);
+  const ready = dueLines(lines);
+  const troubles = lines.filter((l) => l.kind === "trouble").length;
+  let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
+    ${lines.length ? `<div class="card">
+      <p class="eyebrow">Opening trainer</p>
+      <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
+      <p>Play your openings from memory, move by move. ${troubles
+        ? `<strong>${troubles}</strong> of them end${troubles === 1 ? "s" : ""} at an early move where you lost points, and there you look for the better move.`
+        : "These are the lines you play most often."}
+        A line you know comes back later and later; one you slip on comes back tomorrow.</p>
+      <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
+        : "Every line is resting today. You can still run through them."}</p>
+      <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
+    </div>` : ""}
+    <div class="card">
       <h2>Attack practice</h2>
       <p>${attacks.length
         ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
@@ -1147,6 +1163,8 @@ function showStrategy() {
     study. They are not engine analysis; the puzzles from your own games are.</p>`;
   view.innerHTML = html;
   mountBoards(view, advice, null);
+  const openingsButton = document.getElementById("openings");
+  if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
 
   const all = document.getElementById("attack-all");
   if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
@@ -2345,6 +2363,175 @@ function showSummary() {
     <div class="dock"><div><button class="btn" id="again">Back to overview</button></div></div>`;
   document.getElementById("again").onclick = showHome;
   if (passed) celebrate(view.querySelector(".card"));
+}
+
+// ------------------------------------------------------- opening trainer
+// One line at a time, from the starting position. Your opponent's moves are
+// played for you; yours you play from memory. Three tries a move, then the move
+// is shown. At a line's critical move you look for the better move instead of
+// the one you played in the game.
+const OPENING_TRIES = 3;
+
+function startOpenings(lines) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = { lines, pos: 0, results: [] };
+  showOpening();
+}
+
+function showOpening() {
+  const run = state.openings;
+  if (!run || run.pos >= run.lines.length) return openingSummary();
+  const line = run.lines[run.pos];
+  const me = line.colour;
+  const o = { line, at: 0, tries: 0, slips: 0, shown: 0 };
+  run.current = o;
+  setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  const asked = line.moves.filter((m) => m.mine && !m.demo).length;
+  view.innerHTML = `<div class="puzzle"><div class="stage">
+    <div class="progress">
+      <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
+      <span class="label">Line ${run.pos + 1} of ${run.lines.length}</span>
+    </div>
+    <p class="category">Opening trainer · ${esc(line.name)} · as ${me === "w" ? "White" : "Black"}</p>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="board-note" id="note"></p>
+    </div><div class="side"><div class="scroll">
+    <div class="card prompt" id="prompt">
+      <p class="eyebrow">${line.kind === "trouble" ? "A line that cost you points" : `Your main line · ${line.games} games`}</p>
+      <h2>${esc(line.name)}</h2>
+      <p>${line.kind === "trouble"
+        ? `Play the opening as you did against <strong>${esc(line.opponent)}</strong>. On move ${line.move} you played
+           <strong>${esc(line.played)}</strong> and lost <strong>${Math.round(line.cost / line.slips)} points</strong>${line.slips > 1 ? `, ${line.slips} times` : ""}. When you get there, find the better move.`
+        : `Play the ${asked} moves you usually play here. Your opponent's moves are played for you.`}</p>
+      <p class="muted" id="so-far"></p>
+    </div>
+    <div id="result"></div>
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  Board.mount({ fen: new Chess().fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: openingMove });
+  openingStep();
+}
+
+const openingFen = (o) => core.fenAfter(new Chess().fen(), o.line.moves.slice(0, o.at).map((m) => m.uci));
+
+// Bring the board to the next move that is yours to play, or finish the line.
+async function openingStep() {
+  const run = state.openings, o = run && run.current;
+  if (!o) return;
+  const still = () => state.openings === run && run.current === o && document.getElementById("so-far");
+  const { line } = o;
+  while (o.at < line.moves.length && (!line.moves[o.at].mine || line.moves[o.at].demo)) {
+    await wait(o.at === 0 ? 500 : 650);
+    if (!still()) return;
+    const m = line.moves[o.at];
+    o.at += 1;
+    Board.show({ fen: openingFen(o), legal: [], interactive: false, last: squaresOf(m.uci),
+      arrows: m.demo ? [{ uci: m.uci, color: m.mine ? MINE : THEIRS }] : [] });
+    setNote(m.demo ? `And the line goes on: ${m.san}.` : `Your opponent plays ${m.san}.`);
+    document.getElementById("so-far").textContent = written(line.moves, o.at);
+  }
+  if (!still()) return;
+  if (o.at >= line.moves.length) return openingDone();
+  const fen = openingFen(o), m = line.moves[o.at];
+  o.tries = 0;
+  Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squaresOf(line.moves[o.at - 1].uci) : null });
+  setNote(m.key ? `This is the moment. You played ${line.played} here: find the better move.`
+    : o.at < 2 ? "Your move. Play what you usually play here." : "Your move.");
+  document.getElementById("so-far").textContent = written(line.moves, o.at);
+  openingDock();
+}
+
+function openingDock() {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  dock.innerHTML = `<div><button class="btn quiet" id="show-move">Show me the move</button></div>`;
+  document.getElementById("show-move").onclick = () => openingReveal("");
+}
+
+function openingMove(uci) {
+  const o = state.openings && state.openings.current;
+  if (!o) return;
+  const { line } = o, m = line.moves[o.at], fen = openingFen(o);
+  const san = core.sanOf(fen, uci);
+  if (uci === m.uci) {
+    Board.react("good");
+    o.at += 1;
+    Board.show({ fen: openingFen(o), legal: [], interactive: false, last: squaresOf(uci) });
+    document.getElementById("dock").innerHTML = "";
+    if (m.key) {
+      const idea = ideas(fen, uci, line.colour);
+      setNote(`${san} is the better move.${idea.words ? ` Idea: ${idea.words}` : ""}`);
+    } else setNote(`${san}. Right.`);
+    return openingStep();
+  }
+  o.tries += 1;
+  o.slips += 1;
+  Board.react("bad");
+  const why = m.key && san === line.played ? `${san} is the move that cost you points in the game.`
+    : m.key ? `${san} is not the better move.` : `${san} is not what you usually play here.`;
+  if (o.tries >= OPENING_TRIES) return openingReveal(why);
+  const left = OPENING_TRIES - o.tries;
+  Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squaresOf(line.moves[o.at - 1].uci) : null });
+  setNote(`${why} Try again: ${left} ${left === 1 ? "try" : "tries"} left.`);
+}
+
+// Show the move with an arrow; it still has to be played, so the hand learns it.
+function openingReveal(lead) {
+  const o = state.openings && state.openings.current;
+  if (!o) return;
+  const m = o.line.moves[o.at], fen = openingFen(o);
+  if (!o.tries) o.slips += 1;
+  o.shown += 1;
+  Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squaresOf(o.line.moves[o.at - 1].uci) : null,
+    arrows: [{ uci: m.uci, color: MINE }] });
+  setNote(`${lead ? lead + " " : ""}The move is ${m.san} (green arrow). Play it to go on.`);
+  document.getElementById("dock").innerHTML = "";
+}
+
+function openingDone() {
+  const run = state.openings, o = run.current, { line } = o;
+  const clean = o.slips === 0;
+  const kept = recordLine(line.id, clean);
+  run.results.push({ name: line.name, clean, slips: o.slips });
+  run.current = null;
+  if (clean) celebrate();
+  const keyMove = line.moves.find((m) => m.key);
+  const keyAt = line.moves.indexOf(keyMove);
+  const idea = keyMove ? ideas(core.fenAfter(new Chess().fen(), line.moves.slice(0, keyAt).map((m) => m.uci)), keyMove.uci, line.colour) : null;
+  const last = run.pos + 1 >= run.lines.length;
+  document.getElementById("prompt").remove();
+  document.getElementById("result").innerHTML = `
+    <div class="verdict ${clean ? "success" : "warning"}"><strong>${clean ? "Line played from memory." : `Line finished, with ${o.slips} slip${o.slips === 1 ? "" : "s"}.`}</strong>
+      ${clean ? `It comes back in ${kept.days} day${kept.days === 1 ? "" : "s"}.` : "It comes back tomorrow."}</div>
+    <div class="card idea">
+      <p class="eyebrow">${keyMove ? "What to remember" : "The line"}</p>
+      <h2>${keyMove ? `${esc(keyMove.san)} instead of ${esc(line.played)}` : esc(line.name)}</h2>
+      ${idea && idea.words ? `<p><strong>Idea:</strong> ${esc(idea.words)}</p>` : ""}
+      <p class="muted">${esc(written(line.moves))}</p>
+    </div>`;
+  setNote("");
+  document.getElementById("dock").innerHTML = `<div class="pair">
+      <button class="btn quiet" id="again">Play it again</button>
+      <button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`;
+  document.getElementById("again").onclick = () => { run.results.pop(); showOpening(); };
+  document.getElementById("next-line").onclick = () => { run.pos += 1; window.scrollTo(0, 0); showOpening(); };
+}
+
+function openingSummary() {
+  const results = (state.openings && state.openings.results) || [];
+  state.openings = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  const clean = results.filter((r) => r.clean).length;
+  view.innerHTML = `<div class="card"><p class="eyebrow">Opening trainer</p>
+      <h2>${clean} of ${results.length} line${results.length === 1 ? "" : "s"} from memory</h2>
+      <ul>${results.map((r) => `<li>${esc(r.name)}: ${r.clean ? "clean" : `${r.slips} slip${r.slips === 1 ? "" : "s"}, back tomorrow`}</li>`).join("")}</ul>
+      <button class="btn" id="to-strategy">Back to Strategy</button></div>`;
+  document.getElementById("to-strategy").onclick = showStrategy;
 }
 
 // ----------------------------------------------------------------- news
