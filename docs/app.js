@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08n";
+const VERSION = "2026.12.08o";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208n";
-import { openArchive } from "./store.js?v=20261208n";
-import { PIECES } from "./pieces.js?v=20261208n";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208n";
-import { playerProfile } from "./profile.js?v=20261208n";
-import { Chess } from "./chess.js?v=20261208n";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208n";
+import * as core from "./core.js?v=20261208o";
+import { openArchive } from "./store.js?v=20261208o";
+import { PIECES } from "./pieces.js?v=20261208o";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208o";
+import { playerProfile } from "./profile.js?v=20261208o";
+import { Chess } from "./chess.js?v=20261208o";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208o";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1751,6 +1751,7 @@ function showPuzzle(practice = false) {
     expected: null,       // the engine's move in `fen`, from the second move on
     tries: 0,             // wrong tries at the current move
     firstTries: 0,        // wrong tries at the first move
+    past: [{ fen: mistake.fen, expected: null, length: 0, step: 0 }],   // each position you were to move in, for Back
     misses: 0,            // wrong tries after the first move, all told
     heavy: false,         // a strong hint was used on the first move
     help: 0,              // hints taken on follow-up moves
@@ -1860,10 +1861,13 @@ function renderDock() {
   const used = state.hints.length;
   const label = ["Give me a hint", "Give me a stronger hint", "No more hints"][used];
   const reveal = p.step > 0 && p.tries > 0;
-  dock.innerHTML = `<div class="${reveal ? "pair" : ""}">
+  const back = canGoBack();
+  dock.innerHTML = `<div class="${["", "pair", "trio"][Number(reveal) + Number(back)]}">
+      ${back ? `<button class="btn quiet" id="back">‹ Back one move</button>` : ""}
       <button class="btn quiet" id="hint" ${used >= 2 ? "disabled" : ""}>${label}</button>
       ${reveal ? `<button class="btn quiet" id="reveal">Show the move</button>` : ""}
     </div>`;
+  if (back) document.getElementById("back").onclick = goBack;
   document.getElementById("hint").onclick = () => {
     const best = p.step === 0 ? p.mistake.best : p.expected.san;
     if (p.step > 0) p.help += 1;
@@ -1878,6 +1882,38 @@ function renderDock() {
   const revealButton = document.getElementById("reveal");
   if (revealButton) revealButton.onclick = () => playExpected();
 }
+
+// Back one move: return to the position before your last move, with your
+// opponent's reply taken back too, so you can try something else.
+function canGoBack() {
+  const p = state.puzzle;
+  return Boolean(p && !state.result && p.past.length > 1 && p.past[p.past.length - 1].length === p.line.length);
+}
+function goBack() {
+  if (!canGoBack()) return;
+  const p = state.puzzle;
+  p.past.pop();
+  const to = p.past[p.past.length - 1];
+  p.line = p.line.slice(0, to.length);
+  p.step = to.step;
+  p.fen = to.fen;
+  p.expected = to.expected;
+  p.tries = 0;
+  if (to.step === 0) p.first = null;
+  state.hints = [];
+  Board.show({ fen: to.fen, legal: core.legalMoves(to.fen), interactive: true,
+    last: to.length ? squaresOf(p.line[to.length - 1]) : lastSquares() });
+  setNote("You went back one move. Try a different move, or play the same one again.");
+  const prompt = document.getElementById("prompt");
+  if (prompt) prompt.innerHTML = `<h2>Move ${to.step + 1}: your move again</h2>
+    <p>You took your last move back. The position is as it was before you played it.</p>`;
+  renderCoach();
+  renderDock();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (canGoBack()) { goBack(); e.preventDefault(); }
+});
 
 function submitAnswer(uci) {
   return state.puzzle.step === 0 ? firstMove(uci) : laterMove(uci);
@@ -1957,6 +1993,7 @@ async function advance() {
   p.fen = next.fen;
   p.expected = { uci: next.best, san: next.bestSan };
   p.tries = 0;
+  p.past.push({ fen: p.fen, expected: p.expected, length: p.line.length, step: p.step });
   state.hints = [];
   Board.show({ fen: next.fen, legal: core.legalMoves(next.fen), interactive: true, last: squaresOf(next.reply) });
   setNote(`Your opponent replied ${next.replySan}. Find your next move.`);

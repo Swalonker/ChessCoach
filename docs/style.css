@@ -563,3 +563,5 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 .live-game .clock { font-family: var(--body); font-size: 0.8rem; font-weight: 600; color: var(--muted); border: 1px solid var(--card-edge);
   border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
 .muted.small { font-size: 0.8rem; }
+.dock .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.dock .trio .btn { margin-top: 0; padding-left: 8px; padding-right: 8px; font-size: 0.9rem; }
