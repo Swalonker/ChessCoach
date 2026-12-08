@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08g";
+const VERSION = "2026.12.08h";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208g";
-import { openArchive } from "./store.js?v=20261208g";
-import { PIECES } from "./pieces.js?v=20261208g";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208g";
-import { playerProfile } from "./profile.js?v=20261208g";
-import { Chess } from "./chess.js?v=20261208g";
-import { lessons, sinceLastTime, describe, ideas, IDEA, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208g";
+import * as core from "./core.js?v=20261208h";
+import { openArchive } from "./store.js?v=20261208h";
+import { PIECES } from "./pieces.js?v=20261208h";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208h";
+import { playerProfile } from "./profile.js?v=20261208h";
+import { Chess } from "./chess.js?v=20261208h";
+import { lessons, sinceLastTime, describe, ideas, IDEA, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208h";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -417,6 +417,7 @@ const Board = (() => {
         if (old.color !== done.color) marks.push(done);
       } else {
         marks.push(done);
+        if (config.onMark) config.onMark(done);
       }
     }
     renderArrows();
@@ -425,6 +426,8 @@ const Board = (() => {
   function onDown(e) {
     if (e.button === 2) return onSketchDown(e);
     if (e.button > 0) return;
+    // Think first: until the checklist is done, a drag draws an arrow instead of moving.
+    if (config.interactive && !locked && config.blocked && config.blocked()) return onSketchDown(e);
     if (marks.length) { marks = []; renderArrows(); }
     if (!config.interactive || locked) return;
     const sq = squareAt(e.clientX, e.clientY);
@@ -1750,6 +1753,7 @@ function showPuzzle(practice = false) {
     misses: 0,            // wrong tries after the first move, all told
     heavy: false,         // a strong hint was used on the first move
     help: 0,              // hints taken on follow-up moves
+    ticks: new Set(),     // think first: the checklist points gone over
     first: null,          // the graded first move
     practice,             // a retry: nothing is graded or rescheduled
   };
@@ -1789,6 +1793,8 @@ function showPuzzle(practice = false) {
     last: lastSquares(),
     interactive: true,
     onMove: submitAnswer,
+    blocked: thinking,
+    onMark: tickNext,
   });
   renderCoach();
   renderDock();
@@ -1798,13 +1804,41 @@ function lastSquares() {
   return squaresOf(state.puzzle.mistake.last_move);
 }
 
+// Think first: an option that keeps the pieces still until you have gone over
+// the checklist. Each point is ticked by its box, or by drawing an arrow or a
+// circle on the board for it. The choice is remembered.
+const THINK_KEY = "chess-coach.think";
+const thinkOn = () => readJson(THINK_KEY, false) === true;
+const routineOf = (mistake) => core.ROUTINE[mistake.phase] || core.ROUTINE.Middlegame;
+function thinking() {
+  const p = state.puzzle;
+  if (!p || state.result || p.step !== 0 || !thinkOn()) return false;
+  return p.ticks.size < routineOf(p.mistake).items.length;
+}
+function tickNext() {
+  const p = state.puzzle;
+  if (!thinking()) return;
+  const count = routineOf(p.mistake).items.length;
+  for (let i = 0; i < count; i++) if (!p.ticks.has(i)) { p.ticks.add(i); break; }
+  renderCoach();
+  if (!thinking()) toast("Checklist done. Now make your move.");
+}
+
 function renderCoach() {
-  const { mistake, step } = state.puzzle;
+  const { mistake, step, ticks } = state.puzzle;
   const blocks = [];
   if (!state.result && step === 0) {
-    const list = core.ROUTINE[mistake.phase] || core.ROUTINE.Middlegame;
+    const list = routineOf(mistake), on = thinkOn();
+    const left = list.items.length - ticks.size;
     blocks.push(`<p><strong>${esc(list.title)}</strong></p>
-      <ol>${list.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ol>`);
+      ${on ? `<ul class="ticks">${list.items.map((item, i) => `<li><label>
+          <input type="checkbox" data-tick="${i}" ${ticks.has(i) ? "checked" : ""}><span>${rich(item)}</span></label></li>`).join("")}</ul>
+        <p class="think-state ${left ? "" : "ready"}">${left
+          ? `Tick each point, or draw an arrow or a circle on the board for it. ${left} to go before you can move.`
+          : "All checked. Make your move."}</p>`
+        : `<ol>${list.items.map((i) => `<li>${rich(i)}</li>`).join("")}</ol>`}
+      <label class="think-toggle"><input type="checkbox" id="think" ${on ? "checked" : ""}>
+        <span>Think first: I must go over the checklist before I can move</span></label>`);
   }
   for (const hint of state.hints) {
     blocks.push(`<p><strong>${esc(hint.title)}</strong></p>
@@ -1813,6 +1847,20 @@ function renderCoach() {
   document.getElementById("coach").innerHTML = blocks.map((body) => `
     <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div>
       <div class="body">${body}</div></div>`).join("");
+  const note = document.getElementById("note");
+  if (note && !state.result && step === 0) {
+    note.textContent = thinking() ? "Think first: drag on the board to draw an arrow, or tap a square to circle it."
+      : MOVE_NOTE + ARROW_NOTE;
+  }
+  const toggle = document.getElementById("think");
+  if (toggle) toggle.onchange = () => { writeJson(THINK_KEY, toggle.checked); renderCoach(); };
+  for (const box of document.querySelectorAll("#coach [data-tick]")) {
+    box.onchange = () => {
+      const i = Number(box.dataset.tick);
+      if (box.checked) ticks.add(i); else ticks.delete(i);
+      renderCoach();
+    };
+  }
 }
 
 function renderDock() {
