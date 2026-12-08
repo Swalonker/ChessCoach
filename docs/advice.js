@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261208r";
-import { isAttack, openingOf } from "./strategy.js?v=20261208r";
+import { Chess } from "./chess.js?v=20261208s";
+import { isAttack, openingOf } from "./strategy.js?v=20261208s";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -157,7 +157,7 @@ function ray(board, sq, dir) {
  * for the pieces they point at, and a sentence.
  */
 export function ideas(fen, uci, me) {
-  const none = { lines: [], rings: [], words: "" };
+  const none = { lines: [], rings: [], items: [], words: "" };
   const made = play(fen, uci);
   if (!made) return none;
   const board = made.board, m = made.move, mine = m.color, theirs = other(mine);
@@ -285,7 +285,7 @@ export function ideas(fen, uci, me) {
   }
 
   found.sort((a, b) => b.score - a.score);
-  const seen = new Set(), lines = [], rings = [], words = [];
+  const seen = new Set(), lines = [], rings = [], words = [], items = [];
   for (const f of found) {
     const key = f.from + f.to;
     if (seen.has(key) || lines.length >= 4) continue;
@@ -294,10 +294,22 @@ export function ideas(fen, uci, me) {
     if (f.ring) rings.push({ square: f.to, color: f.ring });
     if (f.also) rings.push({ square: f.also, color: f.ring });
     if (words.length < 2) words.push(f.words);
+    // The same idea as something to point at on the board: what kind it is,
+    // the squares it runs over, and a sentence of its own.
+    const kind = f.color === IDEA.guard ? "guard" : !f.ring ? "line"
+      : /checks|uncovers a check/.test(f.words) ? "check" : /pins|skewers/.test(f.words) ? "pin" : "attack";
+    const path = [];
+    const df = Math.sign(FILES.indexOf(f.to[0]) - FILES.indexOf(f.from[0])), dr = Math.sign(Number(f.to[1]) - Number(f.from[1]));
+    const straight = f.from[0] === f.to[0] || f.from[1] === f.to[1]
+      || Math.abs(FILES.indexOf(f.to[0]) - FILES.indexOf(f.from[0])) === Math.abs(Number(f.to[1]) - Number(f.from[1]));
+    if (straight) for (let at = step(f.from, [df, dr]); at; at = step(at, [df, dr])) { path.push(at); if (at === f.to) break; }
+    const subject = `${who === "your" ? "Your" : "Their"} ${NAME[landed]} `;
+    items.push({ kind, from: f.from, to: f.to, also: f.also || null, path,
+      words: `${f.words.charAt(0).toUpperCase()}${f.words.slice(1)}`.replace(/^It /, subject) });
   }
   let text = words.join(", and ");
   if (text) text = `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
-  return { lines, rings, words: text.replace(/^It /, `${who === "your" ? "Your" : "Their"} ${NAME[landed]} `) };
+  return { lines, rings, items, words: text.replace(/^It /, `${who === "your" ? "Your" : "Their"} ${NAME[landed]} `) };
 }
 
 /**
