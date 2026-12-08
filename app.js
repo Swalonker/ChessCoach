@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08c";
+const VERSION = "2026.12.08d";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208c";
-import { openArchive } from "./store.js?v=20261208c";
-import { PIECES } from "./pieces.js?v=20261208c";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208c";
-import { playerProfile } from "./profile.js?v=20261208c";
-import { Chess } from "./chess.js?v=20261208c";
-import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard } from "./advice.js?v=20261208c";
+import * as core from "./core.js?v=20261208d";
+import { openArchive } from "./store.js?v=20261208d";
+import { PIECES } from "./pieces.js?v=20261208d";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208d";
+import { playerProfile } from "./profile.js?v=20261208d";
+import { Chess } from "./chess.js?v=20261208d";
+import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208d";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -476,16 +476,9 @@ function showHome() {
   state.replay = null;
   setNav("home");
   const mistakes = allMistakes();
-  const rate = state.stats.attempts
-    ? Math.round((100 * state.stats.correct) / state.stats.attempts) + "%" : "–";
   const plan = core.planSession(mistakes);
 
-  let html = `
-    <div class="stats">
-      <div class="stat"><b>${state.games.length}</b><span>Games</span></div>
-      <div class="stat"><b>${mistakes.length}</b><span>Mistakes</span></div>
-      <div class="stat"><b>${rate}</b><span>Solve rate</span></div>
-    </div>`;
+  let html = "";
 
   const report = sinceLastTime(state.games, state.seenBefore);
   html += progressCard(report);
@@ -637,7 +630,7 @@ async function refreshInstall() {
   } catch (err) {
     state.install = "unavailable";
   }
-  if (!state.puzzle && !state.importing && document.querySelector(".stats")) showHome();
+  if (!state.puzzle && !state.importing && document.querySelector('#app[data-view="home"]')) showHome();
 }
 
 async function setUpDesktop() {
@@ -859,12 +852,6 @@ function hello() {
   return state.stats.player ? `${part}, ${state.stats.player}` : part;
 }
 
-/** Puzzles you have practised, per motif of a good move, for the "it is working" line. */
-function trained(motif) {
-  const tags = { fork: ["Missed tactic"], win: ["Missed tactic", "Lost material"], mate: ["Missed mate", "Allowed mate"], promote: [] }[motif] || [];
-  return allMistakes().filter((m) => m.seen && tags.includes(m.tag)).length;
-}
-
 // The first visit of the day: a greeting while new games download and are
 // analysed, then three good moves from those games, checked by the engine.
 async function morning() {
@@ -952,10 +939,9 @@ async function goodMoves(day, prefer, onFound) {
       const loss = Math.max(0, before.chances - after.chances);
       const name = core.moveBadge(loss, before.best === c.uci);
       if (!["Best", "Excellent", "Good"].includes(name) || after.chances < 40) continue;
-      if (c.motif === "sharp" && name !== "Best") continue;
       const board = goodMoveBoard(c, { name, ...core.BADGES[name] });
       board.isNew = prefer.has(c.game.id);
-      board.trained = trained(c.motif);
+      board.tried = practisedThemes(state.games).tried;
       boards.push(board);
       shown[c.key] = day;
       writeJson(SHOWN_KEY, shown);
@@ -965,7 +951,7 @@ async function goodMoves(day, prefer, onFound) {
   return boards;
 }
 
-const MOTIF_NAME = { fork: "a fork", win: "winning material", mate: "a mate", promote: "a promotion", sharp: "the best move" };
+
 
 function showMorning(boards, fresh) {
   setNav(null);
@@ -981,9 +967,11 @@ function showMorning(boards, fresh) {
         ${boards.length ? "Each move was checked by the engine." : ""}</p>
     </div>
     ${boards.map((b, i) => `<div class="card daily">
-      <p class="eyebrow">${b.isNew ? "From a new game" : "From your games"} · ${esc(MOTIF_NAME[b.motif] || "a good move")}</p>
+      <p class="eyebrow">${b.isNew ? "From a new game" : "From your games"} · ${esc(THEMES[b.motif] ? THEMES[b.motif].one : "a good move")}</p>
       <h2>${esc(b.title)}</h2>
-      ${b.trained ? `<p class="trained">You have practised ${b.trained} puzzle${b.trained === 1 ? "" : "s"} like this. Here you found it in a real game: the training is working.</p>` : ""}
+      <p class="trained">${b.tried
+        ? `You practised <strong>${b.practised} puzzle${b.practised === 1 ? "" : "s"}</strong> on ${esc(THEMES[b.motif].name)}. Here you found it yourself in a real game: the training is working.`
+        : `<strong>${b.practised} of your puzzles</strong> train ${esc(THEMES[b.motif].name)}. Here you already found it in a real game.`}</p>
       <div class="lesson-board" data-daily="${i}"></div>
     </div>`).join("")}
     <button class="btn" id="to-training">Start today's training</button>`;
@@ -2215,7 +2203,7 @@ document.querySelector(".brand-mark").innerHTML = PIECES.N;
   showEngine();
   state.engine.start().then(
     () => { state.engineState = "ready"; showEngine(); },
-    () => { state.engineState = "failed"; showEngine(); if (document.querySelector(".stats")) showHome(); },
+    () => { state.engineState = "failed"; showEngine(); if (document.querySelector('#app[data-view="home"]')) showHome(); },
   );
   setUpDesktop();
   const archive = await openArchive();
