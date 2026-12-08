@@ -6,6 +6,13 @@ import { openArchive } from "./store.js";
 import { PIECES } from "./pieces.js";
 import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js";
 import { playerProfile } from "./profile.js";
+import { Chess } from "./chess.js";
+import { lessons, sinceLastTime, describe, INK } from "./advice.js";
+
+const kingOf = (board, colour) => {
+  for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
+  return null;
+};
 
 // Search budgets in positions examined ("nodes"). A fixed budget gives the same
 // verdict on every device; only the waiting time differs.
@@ -109,6 +116,51 @@ function showEngine() {
   engineEl.hidden = false;
   engineEl.textContent = labels[state.engineState];
   engineEl.classList.toggle("missing", state.engineState === "failed");
+}
+
+// ------------------------------------------------------------ overlay
+// Arrows and rings drawn over a board, in an SVG whose squares are 1 unit wide.
+// Each item: {from, to, color, opacity?, label?, dashed?}; from === to draws a
+// ring around the square. `centre(square)` gives the square's middle.
+function overlay(list, centre, prefix) {
+  const colors = [...new Set(list.filter((a) => !a.badge).map((a) => a.color))];
+  const heads = colors.map((color, i) =>
+    `<marker id="${prefix}head${i}" viewBox="0 0 10 10" refX="6" refY="5"
+             markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+       <path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`);
+  const shapes = list.map((a) => {
+    const opacity = a.opacity || 0.9;
+    if (a.badge) {
+      // A move-quality badge in the top-right corner of the piece's square.
+      const [cx, cy] = centre(a.badge);
+      const bx = cx + 0.3, by = cy - 0.3, small = a.icon.length > 1;
+      return `<g class="badge"><circle cx="${bx}" cy="${by}" r="0.21" fill="${a.color}" stroke="#fbf1da" stroke-width="0.04"/>
+        <text x="${bx}" y="${by + (small ? 0.07 : 0.08)}" text-anchor="middle" font-size="${small ? 0.2 : 0.24}"
+              font-weight="700" font-family="Karla, sans-serif" fill="#fff">${esc(a.icon)}</text></g>`;
+    }
+    const [x1, y1] = centre(a.from);
+    if (a.from === a.to) {
+      return `<circle cx="${x1}" cy="${y1}" r="0.44" fill="none" stroke="${a.color}"
+                      stroke-width="0.09" opacity="${opacity}"/>`;
+    }
+    const [x2, y2] = centre(a.to);
+    // Stop a little short of the centre, so the head sits inside the square.
+    const length = Math.hypot(x2 - x1, y2 - y1), cut = 0.22 / length;
+    const ex = x2 - (x2 - x1) * cut, ey = y2 - (y2 - y1) * cut;
+    let out = `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${a.color}"
+                  stroke-width="0.17" stroke-linecap="round" opacity="${opacity}"
+                  ${a.dashed ? 'stroke-dasharray="0.3 0.22"' : ""}
+                  marker-end="url(#${prefix}head${colors.indexOf(a.color)})"/>`;
+    if (a.label) {
+      // A numbered badge at the start of the arrow: the order of the moves.
+      const bx = x1 + (x2 - x1) * 0.18 / Math.max(1, length / 1.6), by = y1 + (y2 - y1) * 0.18 / Math.max(1, length / 1.6);
+      out += `<circle cx="${bx}" cy="${by}" r="0.2" fill="${a.color}" stroke="#17130f" stroke-width="0.03"/>
+        <text x="${bx}" y="${by + 0.075}" text-anchor="middle" font-size="0.22" font-weight="700"
+              font-family="Karla, sans-serif" fill="#17130f">${esc(a.label)}</text>`;
+    }
+    return out;
+  });
+  return `<defs>${heads.join("")}</defs>${shapes.join("")}`;
 }
 
 // -------------------------------------------------------------- board
@@ -354,28 +406,12 @@ const Board = (() => {
 
   function renderArrows() {
     const drawn = marks.concat(sketch ? [sketch] : []);
-    const list = coachArrows.map((a) => ({ from: a.uci.slice(0, 2), to: a.uci.slice(2, 4), color: a.color, opacity: 0.9 }))
+    const list = coachArrows.map((a) => (a.badge ? a : a.square
+      ? { from: a.square, to: a.square, color: a.color, opacity: 0.95 }
+      : { ...a, from: a.uci.slice(0, 2), to: a.uci.slice(2, 4), opacity: a.opacity || 0.9 }))
       .concat(drawn.map((m) => ({ ...m, opacity: 0.75 })));
-    const colors = [...new Set(list.map((a) => a.color))];
-    const heads = colors.map((color, i) =>
-      `<marker id="head${i}" viewBox="0 0 10 10" refX="6" refY="5"
-               markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
-         <path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`);
-    const shapes = list.map((a) => {
-      const [x1, y1] = centre(a.from);
-      if (a.from === a.to) {
-        return `<circle cx="${x1}" cy="${y1}" r="0.44" fill="none" stroke="${a.color}"
-                        stroke-width="0.09" opacity="${a.opacity}"/>`;
-      }
-      const [x2, y2] = centre(a.to);
-      // Stop a little short of the centre, so the head sits inside the square.
-      const length = Math.hypot(x2 - x1, y2 - y1), cut = 0.22 / length;
-      const ex = x2 - (x2 - x1) * cut, ey = y2 - (y2 - y1) * cut;
-      return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${a.color}"
-                    stroke-width="0.17" stroke-linecap="round" opacity="${a.opacity}"
-                    marker-end="url(#head${colors.indexOf(a.color)})"/>`;
-    });
-    arrowsEl.innerHTML = `<defs>${heads.join("")}</defs>${shapes.join("")}`;
+    list.sort((a, b) => Boolean(a.badge) - Boolean(b.badge));
+    arrowsEl.innerHTML = overlay(list, centre, "b");
   }
 
   function index(legal) {
@@ -447,6 +483,9 @@ function showHome() {
       <div class="stat"><b>${mistakes.length}</b><span>Mistakes</span></div>
       <div class="stat"><b>${rate}</b><span>Solve rate</span></div>
     </div>`;
+
+  const report = sinceLastTime(state.games, state.seenBefore);
+  html += progressCard(report);
 
   if (state.engineState === "failed") {
     html += `<div class="verdict error"><strong>The chess engine could not start in this browser.</strong>
@@ -525,6 +564,7 @@ function showHome() {
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
   view.innerHTML = html;
   countUp();
+  mountBoards(view, [], report);
   const demo = document.getElementById("demo");
   if (demo) demoBoard(demo);
 
@@ -597,6 +637,156 @@ async function setUpDesktop() {
   refreshInstall();
 }
 
+// ------------------------------------------------------------- lessons
+// Small boards that step through a line from your own games, with arrows,
+// rings around the pieces that matter, and a sentence for every move.
+function miniBoard(el, { orientation, frames }) {
+  const flipped = orientation === "b";
+  const id = "m" + Math.random().toString(36).slice(2, 8);
+  const squareAt = (row, col) => (flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row));
+  const centre = (sq) => {
+    const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]);
+    return flipped ? [7 - f + 0.5, r - 0.5] : [f + 0.5, 8.5 - r];
+  };
+  let at = 0, timer = null;
+  el.innerHTML = `<div class="mini"><div class="mini-board"></div>
+      <svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
+    <p class="replay-caption mini-caption"></p>
+    <div class="replay"></div>`;
+  const boardEl = el.querySelector(".mini-board"), svg = el.querySelector(".mini-arrows");
+  const caption = el.querySelector(".mini-caption"), controls = el.querySelector(".replay");
+
+  function draw(previous) {
+    const f = frames[at];
+    const placement = {};
+    f.fen.split(" ")[0].split("/").forEach((row, r) => {
+      let file = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { file += Number(ch); continue; }
+        placement["abcdefgh"[file] + (8 - r)] = ch;
+        file += 1;
+      }
+    });
+    const tint = new Set(f.tint || []), last = new Set(f.last || []);
+    let html = "";
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const sq = squareAt(row, col);
+        const cls = [(row + col) % 2 ? "dark" : "light", last.has(sq) ? "last" : "", tint.has(sq) ? "tint" : ""].join(" ");
+        const coords = (row === 7 ? `<span class="coord file">${sq[0]}</span>` : "")
+          + (col === 0 ? `<span class="coord rank">${sq[1]}</span>` : "");
+        html += `<div class="sq ${cls}" data-sq="${sq}">${coords}${placement[sq] ? `<div class="piece">${PIECES[placement[sq]]}</div>` : ""}</div>`;
+      }
+    }
+    boardEl.innerHTML = html;
+    // One step forward: slide the piece that moved from its old square.
+    if (previous === at - 1 && f.last && !calm()) {
+      const piece = boardEl.querySelector(`[data-sq="${f.last[1]}"] .piece`);
+      if (piece) {
+        const [x1, y1] = centre(f.last[0]), [x2, y2] = centre(f.last[1]);
+        piece.style.transform = `translate(${(x1 - x2) * 100}%, ${(y1 - y2) * 100}%)`;
+        piece.style.zIndex = 4;
+        piece.getBoundingClientRect();
+        piece.style.transition = "transform 320ms cubic-bezier(.3,.7,.2,1)";
+        piece.style.transform = "";
+      }
+    }
+    const items = (f.arrows || []).map((a) => ({ ...a }))
+      .concat((f.rings || []).filter((r) => r.square).map((r) => ({ from: r.square, to: r.square, color: r.color })));
+    // After the start, the move just played gets its own arrow.
+    if (at > 0 && f.last && !(f.arrows || []).length) {
+      const mover = placement[f.last[1]];
+      const mine = mover && ((mover === mover.toUpperCase()) === (orientation === "w"));
+      items.unshift({ from: f.last[0], to: f.last[1], color: mine ? INK.best : INK.reply, label: String(at) });
+    }
+    if (frames[at + 1] && frames[at + 1].last && at > 0) {
+      const [from, to] = frames[at + 1].last;
+      const mover = placement[from];
+      const mine = mover && ((mover === mover.toUpperCase()) === (orientation === "w"));
+      items.push({ from, to, color: mine ? INK.best : INK.reply, dashed: true, opacity: 0.55, label: String(at + 1) });
+    }
+    svg.innerHTML = overlay(items, centre, id);
+    caption.innerHTML = rich(f.caption || "");
+    controls.innerHTML = frames.length > 1 ? `
+      <button class="step" data-go="${at - 1}" ${at === 0 ? "disabled" : ""} aria-label="Previous move">‹</button>
+      <div class="moves">${frames.map((fr, i) => `<button class="chip ${at === i ? "current" : ""}" data-go="${i}">${esc(fr.label)}</button>`).join("")}</div>
+      <button class="step" data-go="${at + 1}" ${at === frames.length - 1 ? "disabled" : ""} aria-label="Next move">›</button>
+      <button class="step play" data-play="1" aria-label="${timer ? "Pause" : "Play"}">${timer ? "❚❚" : "▶"}</button>` : "";
+    for (const b of controls.querySelectorAll("[data-go]")) {
+      b.onclick = () => { stop(); go(Number(b.dataset.go)); };
+    }
+    const playButton = controls.querySelector("[data-play]");
+    if (playButton) playButton.onclick = () => (timer ? (stop(), draw()) : play());
+  }
+  function go(i) {
+    const previous = at;
+    at = Math.max(0, Math.min(frames.length - 1, i));
+    draw(previous);
+  }
+  function stop() { clearTimeout(timer); timer = null; }
+  function play() {
+    stop();
+    if (at >= frames.length - 1) go(0);
+    const tick = () => {
+      if (!el.isConnected) return stop();
+      if (at >= frames.length - 1) { stop(); draw(); return; }
+      go(at + 1);
+      timer = setTimeout(tick, calm() ? 2600 : 2000);
+    };
+    timer = setTimeout(tick, 900);
+    draw();
+  }
+  go(0);
+  // Play each board through once, when it first scrolls into view.
+  if (frames.length > 1 && !calm() && "IntersectionObserver" in window) {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); if (at === 0 && !timer) play(); }
+    }, { threshold: 0.6 });
+    seen.observe(el);
+  }
+}
+
+function lessonCards(list) {
+  if (!list.length) return "";
+  return `<h3 class="section">Lessons from your games</h3>` + list.map((lesson, i) => `
+    <div class="card lesson ${esc(lesson.kind)}">
+      <p class="eyebrow">${esc(lesson.eyebrow)}</p>
+      <h2>${esc(lesson.title)}</h2>
+      <p>${rich(lesson.text)}</p>
+      <div class="lesson-board" data-lesson="${i}"></div>
+      <p>${rich(lesson.example)}</p>
+      <p class="habit">${rich(lesson.habit)}</p>
+    </div>`).join("");
+}
+
+function progressCard(report) {
+  if (!report) return "";
+  const head = report.firstLook ? `Your latest ${report.count === 1 ? "game" : `${report.count} games`}`
+    : `Since your last visit: ${report.count === 1 ? "1 new game" : `${report.count} new games`}`;
+  const record = [report.wins && `${report.wins} won`, report.draws && `${report.draws} drawn`,
+    report.losses && `${report.losses} lost`].filter(Boolean).join(", ");
+  return `<div class="card progress-card">
+      <p class="eyebrow">What went well</p>
+      <h2>${esc(head)}</h2>
+      <p class="muted">${esc(record)}.</p>
+      <ul class="wins">${report.good.map((line) => `<li>${rich(line)}</li>`).join("")}</ul>
+      ${report.board ? `<p><strong>${esc(report.board.title)}</strong><br><span class="muted">${esc(report.board.caption)}</span></p>
+        <div class="lesson-board" data-progress="1"></div>` : ""}
+    </div>`;
+}
+
+function mountBoards(root, list, report) {
+  for (const el of root.querySelectorAll("[data-lesson]")) miniBoard(el, list[Number(el.dataset.lesson)]);
+  const progress = root.querySelector("[data-progress]");
+  if (progress && report && report.board) miniBoard(progress, report.board);
+}
+
+// The games you had at your last visit, so the next visit can say what is new.
+function rememberSeenGames() {
+  state.stats.seen = state.games.map((g) => g.id);
+  persist(() => state.store.saveStats(state.stats));
+}
+
 // ------------------------------------------------------------ strategy
 function setNav(current) {
   for (const button of document.querySelectorAll("#nav button")) {
@@ -631,8 +821,9 @@ function showStrategy() {
   const attackIds = drillIds(attacks);
   const cost = Math.round(attacks.reduce((sum, m) => sum + m.drop, 0));
   const report = openingReport(state.games);
+  const advice = lessons(state.games);
 
-  let html = `<div class="card">
+  let html = lessonCards(advice) + `<h3 class="section">Practice</h3><div class="card">
       <h2>Attack practice</h2>
       <p>${attacks.length
         ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
@@ -671,6 +862,7 @@ function showStrategy() {
   html += `<p class="footnote">The plans are standard ideas for each opening family, written for
     study. They are not engine analysis; the puzzles from your own games are.</p>`;
   view.innerHTML = html;
+  mountBoards(view, advice, null);
 
   const all = document.getElementById("attack-all");
   if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
@@ -1099,14 +1291,23 @@ async function runImport(games, player, nodes) {
 
   setNav("home");
   track(found ? "import-finished" : "import-no-mistakes");
+  // The end of the analysis: what went well in the new games, then a few
+  // lessons on the board, all taken from your own games.
+  const recap = sinceLastTime(state.games, state.seenBefore);
+  const advice = lessons(state.games);
+  rememberSeenGames();
   view.innerHTML = `
     <div class="card">
       <h2>${stopped ? "Stopped" : "Done"}: ${archived} game${archived === 1 ? "" : "s"} archived</h2>
       <p>${found} mistake${found === 1 ? "" : "s"} found and turned into puzzles.</p>
       ${unsaved ? `<p class="muted">${unsaved} of them could not be saved and will be gone when
         you close this page.</p>` : ""}
-      <button class="btn" id="to-home">${found ? "Go to training" : "Back to overview"}</button>
-    </div>`;
+      ${advice.length ? `<p class="muted">Below: what went well, and ${advice.length === 1 ? "a lesson" : `${advice.length} lessons`} on the board from your games.</p>` : ""}
+    </div>
+    ${progressCard(recap)}
+    ${lessonCards(advice)}
+    <button class="btn spaced" id="to-home">${found ? "Go to training" : "Back to overview"}</button>`;
+  mountBoards(view, advice, recap);
   document.getElementById("to-home").onclick = showHome;
 }
 
@@ -1229,7 +1430,7 @@ function setNote(text) {
   if (note) note.textContent = text;
 }
 
-function showPuzzle() {
+function showPuzzle(practice = false) {
   const run = state.run;
   if (!run || run.pos >= run.ids.length) return showSummary();
   const found = findMistake(run.ids[run.pos]);
@@ -1254,6 +1455,7 @@ function showPuzzle() {
     misses: 0,            // wrong tries after the first move, all told
     heavy: false,         // a strong hint was used
     first: null,          // the graded first move
+    practice,             // a retry: nothing is graded or rescheduled
   };
   const total = run.ids.length;
 
@@ -1264,7 +1466,7 @@ function showPuzzle() {
       <div class="track"><i style="width:${(100 * run.pos) / total}%; --from:${run.pos ? (run.pos - 1) / run.pos : 0}"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
     </div>
-    <p class="category">${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
+    <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -1322,7 +1524,14 @@ function renderDock() {
   const p = state.puzzle;
   if (state.result) {
     const last = state.run.pos + 1 >= state.run.ids.length;
-    dock.innerHTML = `<button class="btn" id="next">${last ? "Finish session" : "Next puzzle"}</button>`;
+    dock.innerHTML = `<div class="pair">
+        <button class="btn quiet" id="retry">Retry this puzzle</button>
+        <button class="btn" id="next">${last ? "Finish session" : "Next puzzle"}</button>
+      </div>`;
+    document.getElementById("retry").onclick = () => {
+      window.scrollTo(0, 0);
+      showPuzzle(true);
+    };
     document.getElementById("next").onclick = () => {
       state.run.pos += 1;
       saveRun();
@@ -1477,18 +1686,21 @@ async function finish() {
   const result = p.first;
   state.result = result;
   state.hints = [];
-  state.run.results.push({ category: core.categoryOf(mistake), correct: result.correct });
   track(result.correct ? "puzzle-solved" : "puzzle-missed");
-  saveRun();
 
   // Reschedule the puzzle and count the attempt. A strong hint or a wrong
-  // follow-up keeps the puzzle in its review box.
+  // follow-up keeps the puzzle in its review box. A retry counts for nothing.
   const clean = !p.heavy && p.misses === 0;
-  Object.assign(mistake, core.reschedule(mistake.box, result.correct, clean));
-  state.stats.attempts += 1;
-  state.stats.correct += result.correct ? 1 : 0;
+  mistake.seen = Date.now();
+  if (!p.practice) {
+    state.run.results.push({ category: core.categoryOf(mistake), correct: result.correct });
+    saveRun();
+    Object.assign(mistake, core.reschedule(mistake.box, result.correct, clean));
+    state.stats.attempts += 1;
+    state.stats.correct += result.correct ? 1 : 0;
+  }
   persist(() => state.store.saveGame(game))
-    .then((ok) => ok && persist(() => state.store.saveStats(state.stats)))
+    .then((ok) => ok && (p.practice || persist(() => state.store.saveStats(state.stats))))
     .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved."); });
 
   // A wrong first move: show the engine's whole line instead of yours.
@@ -1509,14 +1721,24 @@ async function finish() {
   const moves = core.lineMoves(mistake.fen, line);
   state.replay = {
     moves, arrows,
+    me: mistake.fen.split(" ")[1],
+    answer: result.correct ? null : core.sanOf(mistake.fen, result.answer_uci),
     fens: [mistake.fen, ...moves.map((m, i) => core.fenAfter(mistake.fen, line.slice(0, i + 1)))],
     lasts: [lastSquares(), ...moves.map((m) => squaresOf(m.uci))],
     index: result.correct ? moves.length : 0,
+    timer: null,
+    chances: [],          // your winning chances in each position of the line, as they come in
+    bests: [],            // the engine's move in each position
+    tryLoss: result.correct ? null : result.loss,
+    tryUci: result.correct ? null : result.answer_uci,
   };
+  scoreReplay(state.replay);
 
   const idea = core.ideaOf(mistake, line);
   const talk = result.coach;
-  const held = result.correct && !clean
+  const held = p.practice
+    ? ` <span class="muted">This was a retry, so it does not change your review schedule.</span>`
+    : result.correct && !clean
     ? ` <span class="muted">${p.misses ? "You needed help with a follow-up move" : "You used the strong hint"}, so the puzzle stays in its review box.</span>` : "";
   document.getElementById("prompt").remove();
   document.getElementById("result").innerHTML = `
@@ -1539,32 +1761,170 @@ async function finish() {
   renderCoach();
   renderDock();
   renderReplay();
+  // Missed: play the solution through on the board, one move at a time.
+  if (!result.correct && moves.length) autoplay(1600);
 }
 
-// Step through the finished line under the board.
+// Step through the finished line under the board. Every move gets its own
+// arrow and a sentence: green for your moves, gold for your opponent's, with
+// the next move shown dashed so you can see it coming.
+const MINE = "#2e9e5b", THEIRS = "#d9a441", WRONG = "#c94f4f";
+
+function replayArrows(r, at) {
+  const colour = (ply) => (ply % 2 === 1 ? MINE : THEIRS);    // ply 1 is always yours
+  const of = (m, extra = {}) => ({ uci: m.uci, color: colour(m.ply), label: String(m.ply), ...extra });
+  if (at === 0) {
+    const list = r.moves.length ? [of(r.moves[0])] : r.arrows.slice(0, 1);
+    if (r.arrows.length > 1) list.push({ ...r.arrows[1], label: "" });
+    if (r.moves[1]) list.push(of(r.moves[1], { dashed: true, opacity: 0.6 }));
+    return list;
+  }
+  if (at === r.moves.length) {
+    // The whole idea at once: every move, numbered, the latest strongest.
+    return r.moves.map((m) => of(m, { opacity: 0.45 + 0.5 * (m.ply / r.moves.length) }));
+  }
+  const list = [of(r.moves[at - 1])];
+  if (r.moves[at]) list.push(of(r.moves[at], { dashed: true, opacity: 0.65 }));
+  return list;
+}
+
+function replayCaption(r, at) {
+  const me = r.me;
+  const say = (m) => {
+    const words = describe(r.fens[m.ply - 1], m.uci, me);
+    return `<strong>${esc(m.label)}</strong>: ${esc(words)}`;
+  };
+  if (at === 0) {
+    const first = r.moves[0];
+    return `${first ? `The right move is ${say(first)} (green, 1).` : ""}
+      ${r.answer ? ` You tried <strong>${esc(r.answer)}</strong> (red).` : ""}
+      ${r.moves.length > 1 ? " Press › or Play to see how it goes on." : ""}`;
+  }
+  const m = r.moves[at - 1];
+  const whose = m.ply % 2 === 1 ? "Your move" : "Their reply";
+  let text = `${whose} ${m.ply} of ${r.moves.length}: ${say(m)}.`;
+  if (at < r.moves.length) {
+    const next = r.moves[at];
+    text += ` <span class="muted">Next (dashed): ${esc(next.label)}.</span>`;
+  } else {
+    text += ` <span class="muted">That is the whole line: all ${r.moves.length} moves are on the board, numbered in order.</span>`;
+  }
+  return text;
+}
+
+// Score each position of the finished line, so the bar under the board shows
+// what every move did to your winning chances, and each move gets a badge.
+const REPLAY_NODES = 40000;
+async function scoreReplay(r) {
+  for (let i = 0; i < r.fens.length; i++) {
+    if (state.replay !== r) return;
+    try {
+      const found = await core.chancesFor(state.engine, r.fens[i], r.me, REPLAY_NODES);
+      r.chances[i] = found.chances;
+      r.bests[i] = found.best;
+    } catch (err) { return; }
+    if (state.replay === r && document.getElementById("replay") && (i === r.index || i === r.index - 1)) renderReplay();
+  }
+}
+
+/** The badge for the move that led to position `at`, once both positions are scored. */
+function badgeAt(r, at) {
+  if (at < 1 || r.chances[at] === undefined || r.chances[at - 1] === undefined) return null;
+  const m = r.moves[at - 1];
+  const mine = m.ply % 2 === 1;
+  const diff = r.chances[at] - r.chances[at - 1];
+  const loss = Math.max(0, mine ? -diff : diff);
+  let forced = false;
+  try { forced = new Chess(r.fens[at - 1]).moves().length === 1; } catch (err) { /* ignore */ }
+  const name = core.moveBadge(loss, r.bests[at - 1] === m.uci, forced);
+  return { name, ...core.BADGES[name], square: m.uci.slice(2, 4) };
+}
+
+function scoreBar(r, at) {
+  const now = r.chances[at];
+  if (now === undefined) {
+    return `<div class="scorebar pending"><div class="fill" style="width:50%"></div>
+      <span class="what">Scoring the moves…</span></div>`;
+  }
+  const before = at > 0 ? r.chances[at - 1] : undefined;
+  const delta = before === undefined ? null : Math.round(now - before);
+  const badge = badgeAt(r, at);
+  return `<div class="scorebar">
+      <div class="fill" style="width:${now.toFixed(1)}%"></div>
+      ${before !== undefined ? `<i class="was" style="left:${before.toFixed(1)}%"></i>` : ""}
+      <span class="what">Your winning chances: <strong>${Math.round(now)}%</strong>
+        ${delta === null || delta === 0 ? "" : `<b class="${delta > 0 ? "up" : "down"}">${delta > 0 ? "▲ +" : "▼ "}${delta}</b>`}</span>
+    </div>
+    ${badge ? `<p class="badge-line"><span class="pill" style="background:${badge.color}">${esc(badge.icon)}</span>
+      <strong>${esc(r.moves[at - 1].label)}</strong> is ${badge.name === "Best" ? "the best move" : `${/^[AEIOU]/.test(badge.name) ? "an" : "a"} ${badge.name.toLowerCase()} move`}${badge.name === "Forced" ? ": the only legal one" : ""}.</p>` : ""}
+    ${at === 0 && r.tryUci ? (() => {
+      const name = core.moveBadge(r.tryLoss, false);
+      const b = core.BADGES[name];
+      return `<p class="badge-line"><span class="pill" style="background:${b.color}">${esc(b.icon)}</span>
+        Your try <strong>${esc(r.answer)}</strong> was ${/^[AEIOU]/.test(name) ? "an" : "a"} ${name.toLowerCase()}: it gave up ${Math.round(r.tryLoss)} points.</p>`;
+    })() : ""}`;
+}
+
+function stopAutoplay() {
+  const r = state.replay;
+  if (r && r.timer) { clearTimeout(r.timer); r.timer = null; }
+}
+
+function autoplay(delay = 1500) {
+  const r = state.replay;
+  if (!r) return;
+  stopAutoplay();
+  if (r.index >= r.moves.length) r.index = 0;
+  renderReplay();
+  const tick = () => {
+    if (state.replay !== r || !document.getElementById("replay")) return;
+    if (r.index >= r.moves.length) { r.timer = null; renderReplay(); return; }
+    r.index += 1;
+    renderReplay();
+    r.timer = setTimeout(tick, calm() ? 2600 : 1900);
+  };
+  r.timer = setTimeout(tick, delay);
+}
+
 function renderReplay() {
   const r = state.replay;
   const at = r.index;
-  Board.show({ fen: r.fens[at], legal: [], interactive: false, last: r.lasts[at], arrows: at === 0 ? r.arrows : [] });
+  const check = (() => {
+    try { const b = new Chess(r.fens[at]); return b.inCheck() ? kingOf(b, b.turn()) : null; } catch (err) { return null; }
+  })();
+  const arrows = replayArrows(r, at);
+  if (check) arrows.push({ square: check, color: WRONG });
+  const badge = badgeAt(r, at);
+  if (badge) arrows.push({ badge: badge.square, icon: badge.icon, color: badge.color });
+  if (at === 0 && r.tryUci) {
+    const b = core.BADGES[core.moveBadge(r.tryLoss, false)];
+    arrows.push({ badge: r.tryUci.slice(2, 4), icon: b.icon, color: b.color });
+  }
+  Board.show({ fen: r.fens[at], legal: [], interactive: false, last: r.lasts[at], arrows });
   const note = document.getElementById("note");
-  note.innerHTML = at === 0
-    ? `<span class="legend">
-        <span><i style="background:#2e9e5b"></i>Engine's move</span>
-        ${r.arrows.length > 1 ? `<span><i style="background:${r.arrows[1].color}"></i>Your move</span>` : ""}
-      </span>`
-    : (at === r.moves.length ? "The end of the line." : `After ${esc(r.moves[at - 1].label)}.`);
+  note.innerHTML = `<span class="legend">
+      <span><i style="background:${MINE}"></i>Your moves</span>
+      <span><i style="background:${THEIRS}"></i>Their replies</span>
+      ${r.answer && at === 0 ? `<span><i style="background:${WRONG}"></i>Your try</span>` : ""}
+    </span>`;
+  const playing = Boolean(r.timer);
   document.getElementById("replay").innerHTML = `
+    ${scoreBar(r, at)}
+    <p class="replay-caption">${replayCaption(r, at)}</p>
     <div class="replay">
       <button class="step" data-go="${at - 1}" ${at === 0 ? "disabled" : ""} aria-label="Previous move">‹</button>
       <div class="moves">
         <button class="chip ${at === 0 ? "current" : ""}" data-go="0">Start</button>
-        ${r.moves.map((m) => `<button class="chip ${at === m.ply ? "current" : ""}" data-go="${m.ply}">${esc(m.label)}</button>`).join("")}
+        ${r.moves.map((m) => `<button class="chip ${m.ply % 2 ? "mine" : "theirs"} ${at === m.ply ? "current" : ""}" data-go="${m.ply}">${esc(m.label)}</button>`).join("")}
       </div>
       <button class="step" data-go="${at + 1}" ${at === r.moves.length ? "disabled" : ""} aria-label="Next move">›</button>
-    </div>`;
+    </div>
+    ${r.moves.length > 1 ? `<button class="btn quiet play" id="play">${playing ? "Pause" : "▶ Play the solution"}</button>` : ""}`;
   for (const button of document.querySelectorAll("#replay [data-go]")) {
-    button.onclick = () => { r.index = Number(button.dataset.go); renderReplay(); };
+    button.onclick = () => { stopAutoplay(); r.index = Number(button.dataset.go); renderReplay(); };
   }
+  const play = document.getElementById("play");
+  if (play) play.onclick = () => (r.timer ? (stopAutoplay(), renderReplay()) : autoplay(300));
 }
 
 document.addEventListener("keydown", (e) => {
@@ -1573,6 +1933,7 @@ document.addEventListener("keydown", (e) => {
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const to = r.index + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
   if (to === r.index || to < 0 || to > r.moves.length) return;
+  stopAutoplay();
   r.index = to;
   renderReplay();
   e.preventDefault();
@@ -1628,5 +1989,9 @@ document.querySelector(".brand-mark").innerHTML = PIECES.N;
   state.store = archive.store;
   state.games = archive.games;
   state.stats = archive.stats;
+  // Games from the last visit; anything else is new this time.
+  state.seenBefore = Array.isArray(state.stats.seen) ? new Set(state.stats.seen) : null;
+  window.chessCoachStarted = true;
   showHome();
+  rememberSeenGames();
 })();

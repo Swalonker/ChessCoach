@@ -1,0 +1,622 @@
+// Lessons from your own games: a few boards with advice, each one taken from a
+// position you actually had, and a look at what went well in your newest games.
+//
+// Everything here is read from the archive: the engine's verdicts stored with
+// each mistake (its move, its line, and what punished the move you played) and
+// the moves of each game. Nothing is searched again, so it is instant.
+//
+// A lesson is a list of frames to step through. Each frame is a position with
+// the move that led to it, arrows, and rings around pieces:
+//   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
+//     rings: [{square, color}], tint: [squares], caption }
+
+import { Chess } from "./chess.js";
+import { isAttack, openingOf } from "./strategy.js";
+
+export const INK = {
+  best: "#2e9e5b",     // the right move, and your moves in a good line
+  played: "#c94f4f",   // the move you played, and danger
+  reply: "#d9a441",    // the opponent's moves
+  plan: "#cfa85a",     // the plan: where the pieces are heading
+  queen: "#f0c04a",
+  attacker: "#6fa8dc",
+};
+
+const NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const FILES = "abcdefgh";
+const other = (c) => (c === "w" ? "b" : "w");
+const colourOf = (game) => (game.colour === "White" ? "w" : "b");
+const plural = (n, word, many = word + "s") => `${n} ${n === 1 ? word : many}`;
+const uciParts = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+
+function load(fen) {
+  try { return new Chess(fen); } catch (err) { return null; }
+}
+
+/** Play a move (UCI or SAN) on a copy of the position; null if it is not legal. */
+function play(fen, move) {
+  const board = load(fen);
+  if (!board) return null;
+  try {
+    const made = board.move(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? uciParts(move) : move);
+    return { board, move: made, uci: made.from + made.to + (made.promotion || "") };
+  } catch (err) {
+    return null;
+  }
+}
+
+function piecesOf(board, colour) {
+  const out = [];
+  board.board().forEach((row) => row.forEach((p) => { if (p && p.color === colour) out.push(p); }));
+  return out;
+}
+
+const material = (board, colour) => piecesOf(board, colour).reduce((s, p) => s + VALUE[p.type], 0);
+const balance = (board, me) => material(board, me) - material(board, other(me));
+
+function kingSquare(board, colour) {
+  const found = piecesOf(board, colour).find((p) => p.type === "k");
+  return found ? found.square : null;
+}
+
+/** The squares around a king, and two more in front of it. */
+function kingZone(square, colour) {
+  const f = FILES.indexOf(square[0]), r = Number(square[1]);
+  const ahead = colour === "w" ? 1 : -1;
+  const out = [];
+  for (let df = -1; df <= 1; df++) {
+    for (let dr = -1; dr <= 2; dr++) {
+      if (dr === 2 && df !== 0) continue;
+      const nf = f + df, nr = r + dr * ahead;
+      if (nf >= 0 && nf < 8 && nr >= 1 && nr <= 8) out.push(FILES[nf] + nr);
+    }
+  }
+  return out;
+}
+
+/** Your pieces (not the king, not pawns) that hit at least one square of the zone. */
+function zoneAttackers(board, me, zone) {
+  const found = new Set();
+  for (const sq of zone) {
+    for (const from of board.attackers(sq, me)) {
+      const p = board.get(from);
+      if (p && p.type !== "k" && p.type !== "p") found.add(from);
+    }
+  }
+  return [...found];
+}
+
+const queenOf = (board, colour) => {
+  const q = piecesOf(board, colour).find((p) => p.type === "q");
+  return q ? q.square : null;
+};
+
+/** Labelled moves for a line from `fen`: ["12. Nf3", "Nc6", ...]. */
+function labels(fen, ucis) {
+  const board = load(fen);
+  const out = [];
+  for (let i = 0; i < ucis.length; i++) {
+    const number = board.moveNumber(), white = board.turn() === "w";
+    let made;
+    try { made = board.move(uciParts(ucis[i])); } catch (err) { break; }
+    out.push(white ? `${number}. ${made.san}` : (i === 0 ? `${number}…${made.san}` : made.san));
+  }
+  return out;
+}
+
+/** Plain words for one move, e.g. "your knight takes the bishop on f7, with check". */
+export function describe(fen, uci, me) {
+  const made = play(fen, uci);
+  if (!made) return "";
+  const m = made.move;
+  const who = m.color === me ? "your" : "their";
+  let text = `${who} ${NAME[m.piece]} `;
+  if (m.san.startsWith("O-O")) text = `${m.color === me ? "you castle" : "they castle"} ${m.san === "O-O" ? "short" : "long"}`;
+  else if (m.captured) text += `takes the ${NAME[m.captured]} on ${m.to}`;
+  else text += `goes to ${m.to}`;
+  if (m.promotion) text += ` and becomes a ${NAME[m.promotion]}`;
+  if (made.board.isCheckmate()) text += ", checkmate";
+  else if (made.board.inCheck()) text += ", with check";
+  return text;
+}
+
+/**
+ * Step through `ucis` from `fen`. `extra(board, i)` adds arrows, rings and a
+ * tint to each frame; `captions[i]` (0 = the start) explains it.
+ */
+function frames(fen, ucis, me, captions, extra) {
+  const out = [];
+  const names = labels(fen, ucis);
+  let board = load(fen);
+  const add = (i, last) => {
+    const more = extra ? extra(board, i) : {};
+    out.push({ fen: board.fen(), last, arrows: more.arrows || [], rings: more.rings || [],
+      tint: more.tint || [], caption: captions[i] || "", label: i ? names[i - 1] : "Start" });
+  };
+  add(0, null);
+  for (let i = 0; i < ucis.length && i < names.length; i++) {
+    const before = board.fen();
+    const made = play(before, ucis[i]);
+    if (!made) break;
+    board = made.board;
+    if (!captions[i + 1]) {
+      const words = describe(before, ucis[i], me);
+      captions[i + 1] = `${names[i]}: ${words.charAt(0).toUpperCase() + words.slice(1)}.`;
+    }
+    add(i + 1, [made.move.from, made.move.to]);
+  }
+  return out;
+}
+
+/** Rings for the move just played: what it took, or the king it checks. */
+function impactRings(board, last) {
+  if (!last) return [];
+  const rings = [];
+  if (board.inCheck()) rings.push({ square: kingSquare(board, board.turn()), color: INK.played });
+  return rings;
+}
+
+const arrow = (uci, color, more = {}) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), color, ...more });
+const where = (game, mistake) => `against **${game.opponent}**, move ${mistake.move_no}`;
+
+// ----------------------------------------------------------- 1. attack
+// You missed attacking chances against a king castled on the kingside.
+
+function attackLesson(games) {
+  const found = [];
+  for (const game of games) {
+    const me = colourOf(game);
+    for (const m of game.mistakes) {
+      if (m.phase === "Endgame" || !isAttack(m) || !(m.best_pv || []).length) continue;
+      const board = load(m.fen);
+      const king = board && kingSquare(board, other(me));
+      if (!king || "fgh".indexOf(king[0]) < 0) continue;
+      const first = play(m.fen, m.best_pv[0]);
+      if (!first || first.move.piece === "k") continue;
+      const zone = kingZone(king, other(me));
+      const aims = zone.some((sq) => first.board.attackers(sq, me).includes(first.move.to));
+      if (!aims && !/[+#]/.test(first.move.san)) continue;
+      found.push({ game, m, first, zone, king, piece: first.move.piece });
+    }
+  }
+  if (!found.length) return null;
+
+  const byPiece = {};
+  for (const f of found) byPiece[f.piece] = (byPiece[f.piece] || 0) + 1;
+  const piece = Object.keys(byPiece).sort((a, b) => byPiece[b] - byPiece[a])[0];
+  const pick = found.filter((f) => f.piece === piece).sort((a, b) => b.m.drop - a.m.drop)[0];
+  const { game, m, first, zone, king } = pick;
+  const me = colourOf(game);
+  const games_ = new Set(found.map((f) => f.game.id)).size;
+  const cost = Math.round(found.reduce((s, f) => s + f.m.drop, 0));
+  const line = m.best_pv.slice(0, 5);
+
+  const decorate = (board, i) => {
+    const k = kingSquare(board, other(me)) || king;
+    const z = kingZone(k, other(me));
+    const rings = zoneAttackers(board, me, z).map((sq) => ({ square: sq, color: INK.attacker }));
+    const q = queenOf(board, me);
+    if (q) rings.push({ square: q, color: INK.queen });
+    const arrows = [];
+    if (i === 0) {
+      arrows.push(arrow(m.best_pv[0], INK.best, { label: "1" }));
+      if (first.move.to !== k) arrows.push({ from: first.move.to, to: k, color: INK.plan, dashed: true });
+      const played = play(m.fen, m.played);
+      if (played && played.uci !== first.uci) arrows.push(arrow(played.uci, INK.played));
+    }
+    return { arrows, rings: rings.concat(impactRings(board, i)), tint: z };
+  };
+  const captions = [
+    `The king's corner is shaded. The **green** arrow is the attacking move, the dashed **gold** arrow is where it aims, and the **red** arrow is what you played. Gold ring: your queen. Blue rings: your pieces already aiming at the king.`,
+  ];
+  const pieceName = NAME[piece];
+  return {
+    kind: "attack",
+    eyebrow: "Attack · from your games",
+    title: piece === "q" ? "Swing your queen toward the king" : `Think of your ${pieceName} to start the attack`,
+    text: `In ${plural(games_, "game")}, the enemy king sat castled on the kingside and the best move was an attack on it. You missed ${plural(found.length, "chance")} like that, costing **${cost} points** of winning chances, and ${byPiece[piece] === found.length ? "every one" : `${byPiece[piece]} of them`} started with a **${pieceName} move**.`,
+    example: `Here, ${where(game, m)}, you played **${m.played}**. **${m.best}** brings the ${pieceName} into the attack, with your queen and the pieces ringed in blue ready to follow.`,
+    habit: `Before a quiet move, look at the enemy king and ask: which of my pieces could point at it, and which one is not helping yet?`,
+    orientation: me,
+    frames: frames(m.fen, line, me, captions, decorate),
+  };
+}
+
+// ----------------------------------------------------------- 2. queens
+// Trading queens was the right call, and you kept them on.
+
+function bothQueens(board) {
+  return Boolean(queenOf(board, "w") && queenOf(board, "b"));
+}
+function noQueens(board) {
+  return !queenOf(board, "w") && !queenOf(board, "b");
+}
+
+/** Where in a game both queens came off the board, as a ply index, or -1. */
+function queenTradePly(moves) {
+  for (let i = 0; i < moves.length; i++) {
+    const before = load(moves[i].before), after = load(moves[i].after);
+    if (!before || !after) return -1;
+    if (!queenOf(after, "w") && !queenOf(after, "b")) {
+      return bothQueens(before) || (i > 0 && bothQueens(load(moves[i - 1].before))) ? i : -1;
+    }
+  }
+  return -1;
+}
+
+function gameMoves(game) {
+  if (game._moves) return game._moves;
+  const board = new Chess();
+  try { board.loadPgn(game.pgn || ""); } catch (err) { return []; }
+  const moves = board.history({ verbose: true }).map((m) => ({
+    san: m.san, uci: m.from + m.to + (m.promotion || ""), color: m.color, before: m.before, after: m.after,
+  }));
+  Object.defineProperty(game, "_moves", { value: moves, enumerable: false });
+  return moves;
+}
+
+const points = (g) => (g.result === "Win" ? 1 : g.result === "Draw" ? 0.5 : 0);
+
+function queenStats(games) {
+  const off = [], on = [];
+  for (const game of games) {
+    const moves = gameMoves(game);
+    const ply = queenTradePly(moves);
+    (ply >= 0 && ply < 60 ? off : on).push(game);
+  }
+  const score = (list) => (list.length ? Math.round((100 * list.reduce((s, g) => s + points(g), 0)) / list.length) : null);
+  return { off, on, offScore: score(off), onScore: score(on) };
+}
+
+function queenLesson(games) {
+  const stats = queenStats(games);
+  const statLine = stats.off.length >= 3 && stats.on.length >= 3 && stats.offScore >= stats.onScore + 10
+    ? ` In your games you scored **${stats.offScore}%** when the queens came off before move 30, and **${stats.onScore}%** when they stayed on.`
+    : "";
+
+  // First choice: a mistake where the engine's line trades queens and you avoided it.
+  const found = [];
+  for (const game of games) {
+    for (const m of game.mistakes) {
+      const pv = (m.best_pv || []).slice(0, 4);
+      const start = load(m.fen);
+      if (!start || !bothQueens(start) || pv.length < 2) continue;
+      let board = start, ok = true;
+      for (const uci of pv) {
+        const made = play(board.fen(), uci);
+        if (!made) { ok = false; break; }
+        board = made.board;
+      }
+      if (!ok || !noQueens(board)) continue;
+      const played = play(m.fen, m.played);
+      if (!played) continue;
+      found.push({ game, m, pv, played, ahead: balance(start, colourOf(game)) });
+    }
+  }
+
+  const decorate = (me, startArrows) => (board, i) => {
+    const rings = [];
+    const mine = queenOf(board, me), theirs = queenOf(board, other(me));
+    if (mine) rings.push({ square: mine, color: INK.queen });
+    if (theirs) rings.push({ square: theirs, color: INK.played });
+    return { arrows: i === 0 ? startArrows : [], rings: rings.concat(impactRings(board, i)) };
+  };
+
+  if (found.length) {
+    found.sort((a, b) => (b.ahead > 0) - (a.ahead > 0) || b.m.drop - a.m.drop);
+    const { game, m, pv, played, ahead } = found[0];
+    const me = colourOf(game);
+    const cost = Math.round(found.reduce((s, f) => s + f.m.drop, 0));
+    const startArrows = [arrow(pv[0], INK.best, { label: "1" }), arrow(pv[1], INK.reply, { label: "2", dashed: true })];
+    if (played.uci !== pv[0]) startArrows.push(arrow(played.uci, INK.played));
+    const why = ahead > 0
+      ? `You were **${plural(ahead, "pawn")}** up in material: with the queens gone, your opponent has no counterplay left and the extra material decides.`
+      : "With the queens gone, the danger to your king disappears and the position becomes easy to play.";
+    return {
+      kind: "queens",
+      eyebrow: "Queen trades · from your games",
+      title: "Trading queens is sometimes the best move",
+      text: `In ${plural(found.length, "position")} from your games, the engine's move led to a queen trade and you kept the queens on, costing **${cost} points**.${statLine}`,
+      example: `Here, ${where(game, m)}, you played **${m.played}**. **${m.best}** offers the trade. ${why} Step through the moves to see the queens come off.`,
+      habit: "When you are ahead, or your king is the less safe one, ask before every queen move: can I trade queens here?",
+      orientation: me,
+      frames: frames(m.fen, pv, me, [
+        `Gold ring: your queen. Red ring: theirs. **Green**: the trade the engine wanted. **Gold dashed**: the recapture that follows. **Red**: what you played.`,
+      ], decorate(me, startArrows)),
+    };
+  }
+
+  // Otherwise: a queen trade you made yourself in a game you went on to win.
+  const won = stats.off.filter((g) => g.result === "Win");
+  for (const game of won) {
+    const moves = gameMoves(game);
+    const ply = queenTradePly(moves);
+    if (ply < 1) continue;
+    const startPly = Math.max(0, ply - 1);
+    const me = colourOf(game);
+    const startFen = moves[startPly].before;
+    const ucis = moves.slice(startPly, startPly + 3).map((m) => m.uci);
+    const ahead = balance(load(moves[Math.min(moves.length - 1, ply)].after), me);
+    const startArrows = [arrow(ucis[0], moves[startPly].color === me ? INK.best : INK.reply, { label: "1" })];
+    if (ucis[1]) startArrows.push(arrow(ucis[1], moves[startPly + 1].color === me ? INK.best : INK.reply, { label: "2", dashed: true }));
+    const move = Number(startFen.split(" ")[5]);
+    return {
+      kind: "queens",
+      eyebrow: "Queen trades · from your games",
+      title: "Trading queens is sometimes the best move",
+      text: `You traded queens in ${plural(won.length, "game")} that you went on to win.${statLine}`,
+      example: `Here, against **${game.opponent}** on move ${move}, the queens came off${ahead > 0 ? ` while you were ${plural(ahead, "pawn")} up` : ""}. Without queens there are no sudden attacks on your king, and ${ahead > 0 ? "the extra material wins the endgame" : "the better pieces and pawns decide the game"}.`,
+      habit: "When you are ahead in material, trade pieces, and the queens first of all.",
+      orientation: me,
+      frames: frames(startFen, ucis, me, [
+        "Gold ring: your queen. Red ring: theirs. The numbered arrows are the trade, in order.",
+      ], decorate(me, startArrows)),
+    };
+  }
+  return null;
+}
+
+// ------------------------------------------------------------- 3. traps
+// An opening blunder that was punished at once, from your games; or else a
+// well-known trap in an opening you play.
+
+const TRAPS = [
+  { name: "the Blackburne Shilling trap", victim: "w", entry: 5, bad: 6, better: "O-O",
+    line: "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#",
+    lesson: "Taking the e5 pawn looks free, but it lets the queen into g2 and the knight lands on f3 with mate." },
+  { name: "Legal's mate", victim: "b", entry: 4, bad: 9, better: "dxe5",
+    line: "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
+    lesson: "The queen is offered as bait. Taking it lets White's minor pieces mate the king in the middle." },
+  { name: "the four-move mate", victim: "b", entry: 2, bad: 5, better: "g6",
+    line: "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#",
+    lesson: "Queen and bishop both hit f7, the square only your king defends. Block the queen first, then chase her." },
+  { name: "the Fried Liver attack", victim: "b", entry: 6, bad: 9, better: "Na5",
+    line: "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+    lesson: "Taking back on d5 with the knight lets White sacrifice on f7 and drag your king into the open." },
+  { name: "the Caro-Kann smothered mate", victim: "b", entry: 2, bad: 9, better: "Ndf6",
+    line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#",
+    lesson: "With the queen on e2 and your e-pawn still home, Nd6 is mate. Develop the other knight first." },
+  { name: "the Elephant trap", victim: "w", entry: 4, bad: 10, better: "e3",
+    line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8",
+    lesson: "The d5 pawn looks loose, but grabbing it costs a piece: the bishop check on b4 wins your queen back with interest." },
+  { name: "the Englund Gambit trap", victim: "w", entry: 2, bad: 10, better: "Nc3",
+    line: "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#",
+    lesson: "Defending the rook with Bc3 walks into a pin, and the queen mates on c1." },
+  { name: "the Lasker trap", victim: "w", entry: 4, bad: 10, better: "fxe3",
+    line: "d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+",
+    lesson: "Taking the bishop lets the pawn run all the way: it takes f2 with check and promotes to a knight with check." },
+  { name: "the Stafford Gambit trap", victim: "w", entry: 4, bad: 10, better: "Be2",
+    line: "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5 Nxe4 Bxd8 Bxf2+ Ke2 Bg4#",
+    lesson: "Pinning the knight looks natural, but Black gives up the queen and mates with the two bishops." },
+  { name: "the Siberian trap", victim: "w", entry: 5, bad: 16, better: "g3",
+    line: "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 Nxd4 Qh2#",
+    lesson: "Chasing the knight with h3 opens the door: ...Nd4 hits your queen, and the queen mates on h2." },
+  { name: "the Queen's Gambit pawn grab", victim: "b", entry: 4, bad: 5, better: "Nf6",
+    line: "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3",
+    lesson: "Holding on to the extra pawn with ...b5 leaves the long diagonal open: Qf3 wins the rook on a8." },
+];
+
+/** Check each trap line once, and keep its moves in UCI. */
+const traps = TRAPS.map((t) => {
+  const board = new Chess();
+  const ucis = [];
+  for (const san of t.line.split(" ")) {
+    try {
+      const m = board.move(san);
+      ucis.push(m.from + m.to + (m.promotion || ""));
+    } catch (err) { return null; }
+  }
+  return { ...t, sans: t.line.split(" "), ucis };
+}).filter(Boolean);
+
+function ownTrapLesson(games) {
+  const found = new Map();
+  for (const game of games) {
+    for (const m of game.mistakes) {
+      if (m.move_no > 12 || m.drop < 15 || !(m.refutation || []).length) continue;
+      if (!["Lost material", "Allowed mate"].includes(m.tag) && m.severity !== "Blunder") continue;
+      const key = m.fen.split(" ").slice(0, 4).join(" ") + "|" + m.played;
+      if (!found.has(key)) found.set(key, []);
+      found.get(key).push({ game, m });
+    }
+  }
+  if (!found.size) return null;
+  const groups = [...found.values()].sort((a, b) =>
+    b.length - a.length || Math.max(...b.map((x) => x.m.drop)) - Math.max(...a.map((x) => x.m.drop)));
+  const group = groups[0];
+  const { game, m } = group.sort((a, b) => b.m.drop - a.m.drop)[0];
+  const me = colourOf(game);
+  const played = play(m.fen, m.played);
+  if (!played) return null;
+  const line = [played.uci, ...m.refutation.slice(0, 3)];
+  // What the punishment costs: material, or mate.
+  let board = load(m.fen), legal = true;
+  for (const uci of line) {
+    const made = play(board.fen(), uci);
+    if (!made) { legal = false; break; }
+    board = made.board;
+  }
+  const lost = legal ? balance(load(m.fen), me) - balance(board, me) : 0;
+  const what = m.tag === "Allowed mate" || (legal && board.isCheckmate())
+    ? "it leads to mate"
+    : lost >= 2 ? `it costs you ${lost >= 9 ? "your queen" : lost >= 5 ? "a rook" : lost >= 3 ? "a piece" : `${lost} pawns`}`
+      : `it costs you ${Math.round(m.drop)} points of winning chances`;
+  const opening = openingOf(game).name;
+  const replyMade = play(played.board.fen(), m.refutation[0]);
+  const reply = replyMade ? replyMade.move.san : "the reply";
+
+  const startArrows = [arrow(played.uci, INK.played, { label: "1" })];
+  if (m.refutation[0]) startArrows.push(arrow(m.refutation[0], INK.reply, { label: "2", dashed: true }));
+  const best = play(m.fen, m.best);
+  if (best) startArrows.push(arrow(best.uci, INK.best));
+  const decorate = (b, i) => ({
+    arrows: i === 0 ? startArrows : [],
+    rings: impactRings(b, i).concat(i % 2 === 0 && i > 0 && line[i - 1]
+      ? [{ square: line[i - 1].slice(2, 4), color: INK.played }] : []),
+  });
+  return {
+    kind: "trap",
+    eyebrow: `Opening trap · ${opening}`,
+    title: `In your ${opening}, beware of this`,
+    text: `${group.length > 1 ? `This happened in **${plural(group.length, "game")}**. ` : ""}${where(game, m).charAt(0).toUpperCase() + where(game, m).slice(1)}, you played **${m.played}**, and after **${reply}** ${what}.`,
+    example: `Play **${m.best}** instead. Step through to see how the trap works, so you spot it next time.`,
+    habit: "In the opening, before you move, check what your opponent's checks and captures would be after your move.",
+    orientation: me,
+    frames: frames(m.fen, line, me, [
+      `**Red (1)**: your move in the game. **Gold dashed (2)**: the reply that punished it. **Green**: the safe move.`,
+    ], decorate),
+  };
+}
+
+function knownTrapLesson(games) {
+  let bestFit = null;
+  for (const trap of traps) {
+    const mine = games.filter((g) => colourOf(g) === trap.victim);
+    let fits = 0, fell = null;
+    for (const game of mine) {
+      const sans = gameMoves(game).map((m) => m.san);
+      if (trap.sans.slice(0, trap.entry).every((s, i) => sans[i] === s)) fits += 1;
+      if (trap.sans.slice(0, trap.bad + 1).every((s, i) => sans[i] === s)) fell = game;
+    }
+    if (!fits) continue;
+    const score = (fell ? 1000 : 0) + fits * 10 + trap.entry;
+    if (!bestFit || score > bestFit.score) bestFit = { trap, fits, fell, score };
+  }
+  if (!bestFit) return null;
+  const { trap, fits, fell } = bestFit;
+  const start = new Chess();
+  for (const uci of trap.ucis.slice(0, trap.bad)) start.move(uciParts(uci));
+  const fen = start.fen();
+  const line = trap.ucis.slice(trap.bad);
+  const better = play(fen, trap.better);
+  const startArrows = [arrow(line[0], INK.played, { label: "1" }), arrow(line[1], INK.reply, { label: "2", dashed: true })];
+  if (better) startArrows.push(arrow(better.uci, INK.best));
+  const decorate = (b, i) => ({ arrows: i === 0 ? startArrows : [], rings: impactRings(b, i) });
+  const side = trap.victim === "w" ? "White" : "Black";
+  const opening = openingOf({ pgn: "", opening: "" }).name;
+  void opening;
+  return {
+    kind: "trap",
+    eyebrow: `Opening trap · ${trap.name}`,
+    title: "In your openings, beware of this trap",
+    text: fell
+      ? `You fell for ${trap.name} against **${fell.opponent}**. ${trap.lesson}`
+      : `You reached the start of this line as ${side} in **${plural(fits, "game")}**, so it can happen to you: ${trap.name}. ${trap.lesson}`,
+    example: `The **red** move is the mistake. Play **${trap.better}** instead (green). Step through to see the punishment.`,
+    habit: "When a pawn or piece looks free in the opening, look for the check or the fork it allows first.",
+    orientation: trap.victim,
+    frames: frames(fen, line, trap.victim, [
+      "**Red (1)**: the tempting mistake. **Gold dashed (2)**: the reply that springs the trap. **Green**: the safe move.",
+    ], decorate),
+  };
+}
+
+/** Up to three lessons with boards, drawn from the archive. */
+export function lessons(games) {
+  if (!games.length) return [];
+  const out = [];
+  for (const make of [attackLesson, queenLesson, (g) => ownTrapLesson(g) || knownTrapLesson(g)]) {
+    try {
+      const lesson = make(games);
+      if (lesson && lesson.frames.length) out.push(lesson);
+    } catch (err) {
+      console.warn("Chess Coach lesson skipped:", err && err.message ? err.message : err);
+    }
+  }
+  return out;
+}
+
+// ------------------------------------------------------- since last time
+// What went well in the games that are new since your last visit.
+
+const blunders = (g) => g.mistakes.filter((m) => m.severity === "Blunder").length;
+const average = (list, f) => (list.length ? list.reduce((s, x) => s + f(x), 0) / list.length : 0);
+const cleanOpening = (g) => !g.mistakes.some((m) => m.phase === "Opening");
+const byDate = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.when || "").localeCompare(a.when || "");
+
+/**
+ * `seen` is the set of game ids from your last visit, or null on a first look.
+ * Returns null when nothing is new.
+ */
+export function sinceLastTime(games, seen) {
+  if (!games.length) return null;
+  let fresh, older, firstLook = false;
+  if (seen) {
+    fresh = games.filter((g) => !seen.has(g.id));
+    older = games.filter((g) => seen.has(g.id));
+  } else {
+    firstLook = true;
+    const sorted = games.slice().sort(byDate);
+    fresh = sorted.slice(0, Math.min(5, Math.ceil(sorted.length / 2)));
+    older = sorted.slice(fresh.length);
+  }
+  if (!fresh.length) return null;
+
+  const wins = fresh.filter((g) => g.result === "Win").length;
+  const draws = fresh.filter((g) => g.result === "Draw").length;
+  const losses = fresh.length - wins - draws;
+  const good = [];
+  const compare = older.length >= 3;
+
+  const lossNew = average(fresh, (g) => g.avg_loss), lossOld = average(older, (g) => g.avg_loss);
+  if (compare && lossOld > 0 && lossNew < lossOld * 0.92) {
+    good.push(`You played more accurately: **${Math.round(100 * (1 - lossNew / lossOld))}% less** winning chances lost per move than in your earlier games.`);
+  }
+  const bNew = average(fresh, blunders), bOld = average(older, blunders);
+  if (compare && bNew < bOld - 0.15) {
+    good.push(bNew === 0
+      ? "**No blunders at all.** Earlier you averaged " + (Math.round(bOld * 10) / 10) + " a game."
+      : `Fewer blunders: **${Math.round(bNew * 10) / 10}** a game, down from ${Math.round(bOld * 10) / 10}.`);
+  } else if (fresh.length >= 2 && fresh.every((g) => !blunders(g))) {
+    good.push("**No blunders** in any of these games.");
+  }
+  const cNew = fresh.filter(cleanOpening).length;
+  if (cNew && (!compare || cNew / fresh.length > older.filter(cleanOpening).length / older.length + 0.1)) {
+    good.push(`You came out of the opening without a mistake in **${cNew} of ${fresh.length}** games.`);
+  }
+  // A weakness that faded: the mistake type that went down most.
+  if (compare) {
+    const rate = (list, tag) => average(list, (g) => g.mistakes.filter((m) => m.tag === tag).length);
+    const tags = [...new Set(older.flatMap((g) => g.mistakes.map((m) => m.tag)))];
+    const faded = tags.map((tag) => ({ tag, before: rate(older, tag), now: rate(fresh, tag) }))
+      .filter((t) => t.before >= 0.4 && t.now <= t.before / 2)
+      .sort((a, b) => (b.before - b.now) - (a.before - a.now))[0];
+    if (faded) {
+      const per = (x) => (x === 0 ? "none" : `${Math.round(x * 10) / 10} a game`);
+      good.push(`**${faded.tag}** is fading: ${per(faded.before)} before, ${per(faded.now)} now.`);
+    }
+  }
+  const conversions = fresh.filter((g) => g.result === "Win" && g.mistakes.length <= 1).length;
+  if (conversions) good.push(`**${plural(conversions, "clean win")}**, with at most one mistake.`);
+  if (!good.length && wins) good.push(`You won **${plural(wins, "game")}**. Keep it up.`);
+  if (!good.length) good.push("You kept playing and importing. Every game here becomes training.");
+
+  // The best game: wins first, then the fewest winning chances lost per move.
+  const bestGame = fresh.slice().sort((a, b) => points(b) - points(a) || a.avg_loss - b.avg_loss)[0];
+  let board = null;
+  const moves = gameMoves(bestGame);
+  if (moves.length) {
+    const me = colourOf(bestGame);
+    const from = Math.max(0, moves.length - 4);
+    const ucis = moves.slice(from).map((m) => m.uci);
+    const ending = load(moves[moves.length - 1].after);
+    const mate = ending && ending.isCheckmate();
+    const decorate = (b, i) => {
+      const rings = impactRings(b, i);
+      if (i === ucis.length && mate) rings.push({ square: kingSquare(b, b.turn()), color: INK.played });
+      return { arrows: i === 0 ? ucis.slice(0, 2).map((u, k) =>
+        arrow(u, moves[from + k].color === me ? INK.best : INK.reply, { label: String(k + 1), dashed: k > 0 })) : [], rings };
+    };
+    const word = bestGame.result === "Win" ? "win" : bestGame.result === "Draw" ? "draw" : "game";
+    board = {
+      orientation: me,
+      title: `Your best ${word}: against ${bestGame.opponent}`,
+      caption: `${bestGame.mistakes.length ? plural(bestGame.mistakes.length, "mistake") : "No mistakes"} in ${plural(bestGame.moves, "move")}${mate && bestGame.result === "Win" ? ", finished with mate" : ""}. Here is how it ended.`,
+      frames: frames(moves[from].before, ucis, me, [
+        "**Green**: your moves. **Gold**: your opponent's. Step through the finish.",
+      ], decorate),
+    };
+  }
+  return { firstLook, count: fresh.length, wins, draws, losses, good: good.slice(0, 4), board };
+}
