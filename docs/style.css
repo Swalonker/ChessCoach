@@ -527,3 +527,7 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 .lesson.hanging, .lesson.backrank, .lesson.king-safety { border-top: 2px solid var(--bad); }
 .lesson.fork, .lesson.pin, .lesson.mate, .lesson.free { border-top: 2px solid #6fa8dc; }
 .lesson.passer, .lesson.king-endgame, .lesson.develop, .lesson.time { border-top: 2px solid var(--accent); }
+
+/* Cards kept back behind the "Show more" button. */
+#view > .extra { display: none !important; }
+.more-toggle { margin: 4px 0; }

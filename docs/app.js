@@ -1,16 +1,16 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08e";
+const VERSION = "2026.12.08f";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208e";
-import { openArchive } from "./store.js?v=20261208e";
-import { PIECES } from "./pieces.js?v=20261208e";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208e";
-import { playerProfile } from "./profile.js?v=20261208e";
-import { Chess } from "./chess.js?v=20261208e";
-import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208e";
+import * as core from "./core.js?v=20261208f";
+import { openArchive } from "./store.js?v=20261208f";
+import { PIECES } from "./pieces.js?v=20261208f";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208f";
+import { playerProfile } from "./profile.js?v=20261208f";
+import { Chess } from "./chess.js?v=20261208f";
+import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -32,7 +32,49 @@ const view = document.getElementById("view");
 // row by row, so their tops and bottoms line up. A card left alone at the end of
 // a run takes the whole row instead of leaving a hole beside it.
 const FULL = ".wide, .progress-card, .lessons-teaser, .hero, .verdict";
+// The overview pages open with their four most important cards. The rest wait
+// behind a "Show more" button, and each page remembers whether it was opened.
+const SHOWN = 4, OVERVIEWS = ["home", "strategy", "profile"];
+const opened = {};
+function trim() {
+  const page = document.getElementById("app").dataset.view;
+  const old = view.querySelector(":scope > .more-toggle");
+  if (old) old.remove();
+  for (const el of view.children) el.classList.remove("extra");
+  if (!OVERVIEWS.includes(page)) return;
+  // The Strategy page keeps its practice card and openings in view, so there
+  // the limit falls on the lessons: the two that cost the most stay.
+  const lessonsOnly = page === "strategy";
+  const limit = lessonsOnly ? 2 : SHOWN;
+  const cards = [...view.children].filter((el) => el.matches(lessonsOnly ? ".card.lesson" : ".card, details"));
+  if (cards.length <= limit) return;
+  const extras = cards.slice(limit);
+  const button = document.createElement("button");
+  button.className = "btn quiet more-toggle";
+  const paint = () => {
+    for (const el of extras) el.classList.toggle("extra", !opened[page]);
+    // A heading with nothing visible under it goes too.
+    for (const head of view.querySelectorAll(":scope > h3.section")) {
+      let next = head.nextElementSibling, any = false, all = true;
+      while (next && !next.matches("h3.section, .footnote")) {
+        if (next.matches(".card, details")) { any = true; if (!next.classList.contains("extra")) all = false; }
+        next = next.nextElementSibling;
+      }
+      head.classList.toggle("extra", any && all);
+    }
+    button.textContent = opened[page] ? "Show less" : `Show more${lessonsOnly ? " lessons" : ""} (${extras.length})`;
+  };
+  button.addEventListener("click", () => {
+    opened[page] = !opened[page];
+    paint();
+    if (!opened[page]) button.scrollIntoView({ block: "center" });
+  });
+  cards[limit - 1].after(button);
+  paint();
+}
 function balance() {
+  watcher.disconnect();
+  trim();
   let run = [];
   const close = () => {
     const last = run[run.length - 1];
@@ -45,8 +87,10 @@ function balance() {
     else if (run.length) close();
   }
   if (run.length) close();
+  watcher.observe(view, { childList: true });
 }
-new MutationObserver(balance).observe(view, { childList: true });
+const watcher = new MutationObserver(balance);
+watcher.observe(view, { childList: true });
 const calm = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const toastEl = document.getElementById("toast");
 const engineEl = document.getElementById("engine");
@@ -557,6 +601,16 @@ function showHome() {
     </div>`;
   }
 
+  const profile = playerProfile(state.games);
+  if (profile && profile.enough) {
+    const set = profile.sets[0];
+    html += `<div class="card"><p class="eyebrow">Your playing style</p>
+      <h2>${esc(profile.type.name)}</h2>
+      <p class="muted">${set ? `${esc(set.label)}: ${esc(set.skill.toLowerCase())}. ${esc(set.why)}` : esc(profile.type.text)}</p>
+      ${set ? `<button class="btn quiet" id="style-set">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} chosen for you</button>` : ""}
+      <button class="btn secondary" id="to-profile">See your profile</button></div>`;
+  }
+
   const recommended = recommendations(state.games);
   if (recommended.length) {
     html += `<div class="card"><h2>Recommended new puzzles</h2>
@@ -567,16 +621,6 @@ function showHome() {
         ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
         <span class="why">${esc(r.reason)}</span></a>`).join("")}</div>
     </div>`;
-  }
-
-  const profile = playerProfile(state.games);
-  if (profile && profile.enough) {
-    const set = profile.sets[0];
-    html += `<div class="card"><p class="eyebrow">Your playing style</p>
-      <h2>${esc(profile.type.name)}</h2>
-      <p class="muted">${set ? `${esc(set.label)}: ${esc(set.skill.toLowerCase())}. ${esc(set.why)}` : esc(profile.type.text)}</p>
-      ${set ? `<button class="btn quiet" id="style-set">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} chosen for you</button>` : ""}
-      <button class="btn secondary" id="to-profile">See your profile</button></div>`;
   }
 
   if (state.games.length) {
