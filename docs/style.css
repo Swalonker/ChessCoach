@@ -484,3 +484,14 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 .badge-line { text-align: center; font-size: 0.88rem; margin: 8px 4px 0; }
 .badge-line .pill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px;
   color: #fff; font-weight: 700; font-size: 0.78rem; margin-right: 6px; vertical-align: middle; }
+
+.greeting { text-align: center; border-top: 2px solid var(--accent); }
+.greeting h2 { font-size: 1.7rem; margin-top: 4px; }
+.greeting .lead { font-family: var(--display); font-size: 1.15rem; margin: 6px 0 14px; }
+.greeting .demo { margin: 6px auto 12px; max-width: 280px; }
+.greeting .tip { font-size: 0.92rem; margin: 10px 0 14px; }
+.greeting .bar { margin: 10px 0 6px; }
+.greeting.done { padding-bottom: 14px; }
+.daily .trained { background: rgba(116, 179, 125, 0.14); border: 1px solid rgba(116, 179, 125, 0.5);
+  border-radius: var(--radius); padding: 10px 12px; font-size: 0.92rem; }
+.card.daily { border-top: 2px solid #2e9e5b; }

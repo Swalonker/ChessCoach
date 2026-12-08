@@ -7,7 +7,7 @@ import { PIECES } from "./pieces.js";
 import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js";
 import { playerProfile } from "./profile.js";
 import { Chess } from "./chess.js";
-import { lessons, sinceLastTime, describe, INK } from "./advice.js";
+import { lessons, sinceLastTime, describe, INK, goodMoveCandidates, goodMoveBoard } from "./advice.js";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -777,8 +777,200 @@ function progressCard(report) {
 
 function mountBoards(root, list, report) {
   for (const el of root.querySelectorAll("[data-lesson]")) miniBoard(el, list[Number(el.dataset.lesson)]);
+  for (const el of root.querySelectorAll("[data-daily]")) {
+    const board = state.daily && state.daily.boards[Number(el.dataset.daily)];
+    if (board) miniBoard(el, board);
+  }
   const progress = root.querySelector("[data-progress]");
   if (progress && report && report.board) miniBoard(progress, report.board);
+}
+
+// ------------------------------------------------------- good moves of the day
+// On the first visit of each day the overview opens with three good moves from
+// your own games. Candidates are found by their shape (a fork, a winning
+// capture, a mate, a promotion) and the engine confirms each one before it is
+// shown. Moves shown in the past month are left out, so the three change daily.
+const DAILY_KEY = "chess-coach.daily", SHOWN_KEY = "chess-coach.daily-shown";
+const DAILY_NODES = 40000;
+
+function readJson(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (err) { return fallback; }
+}
+function writeJson(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* a convenience only */ }
+}
+
+// A different greeting and tip each day, in turn, so no two days in a row match.
+const GREETINGS = [
+  "Time to learn something new.",
+  "A few minutes of chess a day adds up.",
+  "Every master was once a beginner.",
+  "Today's games are tomorrow's lessons.",
+  "Small improvements, every day.",
+  "Let's sharpen those tactics.",
+  "Your pieces are waiting. Ready when you are.",
+  "Good players look at their wins. Great players look at their mistakes.",
+  "One good habit can save a hundred games.",
+  "The board is set. Let's see what you've learned.",
+  "Fresh day, fresh puzzles.",
+  "Calm mind, sharp moves.",
+  "Let's turn yesterday's slips into today's strengths.",
+  "Coffee, chess, progress.",
+];
+const TIPS = [
+  "Before each move, look at your opponent's checks and captures.",
+  "Ask what your opponent's last move wants.",
+  "Bring your last piece into play before you attack.",
+  "When you are ahead, trade pieces.",
+  "A knight on the rim is dim.",
+  "Rooks belong on open files.",
+  "Castle early, before the centre opens.",
+  "Count attackers and defenders before you capture.",
+  "In the endgame, your king is a fighting piece.",
+  "Don't move the same piece twice in the opening without a reason.",
+  "A passed pawn wants to run: push it.",
+  "Look for the forcing move first: checks, captures, threats.",
+];
+const dayNumber = () => Math.floor(new Date(core.today() + "T12:00:00").getTime() / 86400000);
+
+function hello() {
+  const hour = new Date().getHours();
+  const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return state.stats.player ? `${part}, ${state.stats.player}` : part;
+}
+
+/** Puzzles you have practised, per motif of a good move, for the "it is working" line. */
+function trained(motif) {
+  const tags = { fork: ["Missed tactic"], win: ["Missed tactic", "Lost material"], mate: ["Missed mate", "Allowed mate"], promote: [] }[motif] || [];
+  return allMistakes().filter((m) => m.seen && tags.includes(m.tag)).length;
+}
+
+// The first visit of the day: a greeting while new games download and are
+// analysed, then three good moves from those games, checked by the engine.
+async function morning() {
+  const day = core.today();
+  if (!state.games.length || readJson(DAILY_KEY, "") === day) return false;
+  writeJson(DAILY_KEY, day);
+  const controller = new AbortController();
+  state.importing = controller;
+  setNav(null);
+  document.getElementById("app").dataset.view = "greeting";
+  const n = dayNumber();
+  view.innerHTML = `<div class="card greeting">
+      <p class="eyebrow">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }))}</p>
+      <h2>${esc(hello())}.</h2>
+      <p class="lead">${esc(GREETINGS[n % GREETINGS.length])}</p>
+      <div id="demo" class="demo"></div>
+      <p class="tip"><strong>Tip of the day:</strong> ${esc(TIPS[(n * 5) % TIPS.length])}</p>
+      <div class="bar tall"><i id="morning-bar" style="width:4%"></i></div>
+      <p id="morning-text" class="muted" role="status">Getting ready…</p>
+      <button class="btn secondary" id="skip">Skip to training</button>
+    </div>`;
+  demoBoard(document.getElementById("demo"));
+  const bar = document.getElementById("morning-bar"), text = document.getElementById("morning-text");
+  const say = (t, pct) => { if (text.isConnected) { text.textContent = t; if (pct !== undefined) bar.style.width = pct + "%"; } };
+  let skipped = false;
+  document.getElementById("skip").onclick = () => { skipped = true; controller.abort(); };
+
+  // 1. New games from the account used for the last import, where this page may download.
+  let fresh = [];
+  const site = remembered("site", ""), username = remembered("username", "");
+  if (canFetch() && USERNAME.test(username) && site) {
+    try {
+      say(`Looking for your new games on ${site === "lichess" ? "Lichess" : "Chess.com"}…`, 8);
+      const textPgn = await fetchGames(site, username, 1, (t) => say(t));
+      const have = new Set(state.games.map((g) => g.id));
+      const player = state.stats.player || username;
+      fresh = core.readGames(textPgn).filter(core.isFinished)
+        .filter((g) => !have.has(core.gameId(g)))
+        .filter((g) => [g.headers.White, g.headers.Black].some((n) => (n || "").toLowerCase() === player.toLowerCase()))
+        .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a))).slice(0, 10);
+      if (fresh.length) {
+        const name = [fresh[0].headers.White, fresh[0].headers.Black].find((n) => (n || "").toLowerCase() === player.toLowerCase());
+        const progress = new Array(fresh.length).fill(0);
+        say(`Analysing ${fresh.length} new game${fresh.length === 1 ? "" : "s"}…`, 15);
+        const outcome = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, (i, f) => {
+          progress[i] = f;
+          const done = progress.reduce((x, y) => x + y, 0);
+          say(`Analysing your new games: ${progress.filter((x) => x >= 1).length} of ${fresh.length} done`, 15 + (65 * done) / fresh.length);
+        });
+        fresh = outcome.records;
+        state.stats.player = name;
+        persist(() => state.store.saveStats(state.stats));
+      } else {
+        say("No new games since last time.", 80);
+      }
+    } catch (err) {
+      fresh = [];
+      if (!(err && err.name === "AbortError")) say("Your new games could not be downloaded today.", 80);
+    }
+  }
+  state.importing = null;
+  if (skipped) { showHome(); return true; }
+
+  // 2. Three good moves, from the new games first, each confirmed by the engine.
+  say("Picking three good moves from your games…", 85);
+  const boards = await goodMoves(day, new Set(fresh.map((g) => g.id)), (n) => say(`Checking good moves: ${n} of 3 found`, 85 + 5 * n));
+  if (skipped || !view.querySelector(".greeting")) return true;
+  showMorning(boards, fresh);
+  return true;
+}
+
+async function goodMoves(day, prefer, onFound) {
+  const shown = readJson(SHOWN_KEY, {});
+  const cutoff = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  for (const k of Object.keys(shown)) if (shown[k] < cutoff) delete shown[k];
+  const candidates = goodMoveCandidates(state.games, day, new Set(Object.keys(shown)), 24, prefer);
+  const boards = [];
+  try { await state.engine.start(); } catch (err) { return boards; }
+  for (const c of candidates) {
+    if (boards.length >= 3) break;
+    try {
+      const me = c.before.split(" ")[1];
+      const before = await core.chancesFor(state.engine, c.before, me, DAILY_NODES);
+      const after = await core.chancesFor(state.engine, core.fenAfter(c.before, [c.uci]), me, DAILY_NODES);
+      const loss = Math.max(0, before.chances - after.chances);
+      const name = core.moveBadge(loss, before.best === c.uci);
+      if (!["Best", "Excellent", "Good"].includes(name) || after.chances < 40) continue;
+      if (c.motif === "sharp" && name !== "Best") continue;
+      const board = goodMoveBoard(c, { name, ...core.BADGES[name] });
+      board.isNew = prefer.has(c.game.id);
+      board.trained = trained(c.motif);
+      boards.push(board);
+      shown[c.key] = day;
+      writeJson(SHOWN_KEY, shown);
+      onFound(boards.length);
+    } catch (err) { /* skip this one */ }
+  }
+  return boards;
+}
+
+const MOTIF_NAME = { fork: "a fork", win: "winning material", mate: "a mate", promote: "a promotion", sharp: "the best move" };
+
+function showMorning(boards, fresh) {
+  setNav(null);
+  document.getElementById("app").dataset.view = "greeting";
+  const newCount = fresh.length;
+  const head = newCount
+    ? `${newCount} new game${newCount === 1 ? "" : "s"} analysed`
+    : "Your games, checked again";
+  view.innerHTML = `<div class="card greeting done">
+      <p class="eyebrow">${esc(hello())}</p>
+      <h2>${boards.length ? `${boards.length === 3 ? "Three" : boards.length === 2 ? "Two" : "One"} good move${boards.length === 1 ? "" : "s"} you played` : "Ready to train"}</h2>
+      <p class="muted">${esc(head)}${newCount ? `, with ${fresh.reduce((n, g) => n + g.mistakes.length, 0)} new puzzles` : ""}.
+        ${boards.length ? "Each move was checked by the engine." : ""}</p>
+    </div>
+    ${boards.map((b, i) => `<div class="card daily">
+      <p class="eyebrow">${b.isNew ? "From a new game" : "From your games"} · ${esc(MOTIF_NAME[b.motif] || "a good move")}</p>
+      <h2>${esc(b.title)}</h2>
+      ${b.trained ? `<p class="trained">You have practised ${b.trained} puzzle${b.trained === 1 ? "" : "s"} like this. Here you found it in a real game: the training is working.</p>` : ""}
+      <div class="lesson-board" data-daily="${i}"></div>
+    </div>`).join("")}
+    <button class="btn" id="to-training">Start today's training</button>`;
+  state.daily = { boards };
+  mountBoards(view, [], null);
+  document.getElementById("to-training").onclick = () => { window.scrollTo(0, 0); showHome(); };
+  if (boards.length) celebrate(view.querySelector(".card.greeting"));
 }
 
 // The games you had at your last visit, so the next visit can say what is new.
@@ -1218,6 +1410,48 @@ function offerGames(text) {
   };
 }
 
+/**
+ * Analyse games side by side, one engine per spare core, saving each finished
+ * game. `onProgress(i, fraction)` reports per game. Returns the counts and the
+ * new records; throws AbortError when stopped (finished games stay saved).
+ */
+async function analyseGames(games, player, nodes, signal, onProgress) {
+  let archived = 0, found = 0, unsaved = 0;
+  const records = [];
+  await state.engine.start();
+  // One engine per spare core; a second engine that fails to start is simply left out.
+  while (state.pool.length < Math.min(WORKERS, games.length) - 1) state.pool.push(new core.Engine());
+  const engines = [state.engine];
+  for (const extra of state.pool.slice(0, Math.min(WORKERS, games.length) - 1)) {
+    if (await extra.start().then(() => true, () => false)) engines.push(extra);
+  }
+  let next = 0, saving = Promise.resolve();
+  const work = async (engine) => {
+    while (next < games.length) {
+      const i = next++;
+      const record = await core.analyseGame(games[i], player, engine, nodes, {
+        signal,
+        onPosition(done, total) { onProgress(i, done / total); },
+      });
+      onProgress(i, 1);
+      if (!record) continue;               // the chosen player did not play this game
+      state.games.push(record);
+      records.push(record);
+      archived += 1;
+      found += record.mistakes.length;
+      // Saves go one after another, however many engines are running.
+      saving = saving.then(async () => {
+        if (!(await persist(() => state.store.saveGame(record)))) unsaved += 1;
+      });
+    }
+  };
+  const outcomes = await Promise.allSettled(engines.map(work));
+  await saving;
+  const failure = outcomes.find((o) => o.status === "rejected");
+  if (failure) throw failure.reason;
+  return { archived, found, unsaved, records };
+}
+
 async function runImport(games, player, nodes) {
   const controller = new AbortController();
   state.importing = controller;
@@ -1249,38 +1483,8 @@ async function runImport(games, player, nodes) {
   };
 
   try {
-    await state.engine.start();
-    // One engine per spare core; a second engine that fails to start is simply left out.
-    while (state.pool.length < Math.min(WORKERS, games.length) - 1) state.pool.push(new core.Engine());
-    const engines = [state.engine];
-    for (const extra of state.pool.slice(0, Math.min(WORKERS, games.length) - 1)) {
-      if (await extra.start().then(() => true, () => false)) engines.push(extra);
-    }
-
-    let next = 0, saving = Promise.resolve();
-    const work = async (engine) => {
-      while (next < games.length) {
-        const i = next++;
-        const record = await core.analyseGame(games[i], player, engine, nodes, {
-          signal: controller.signal,
-          onPosition(done, total) { progress[i] = done / total; report(); },
-        });
-        progress[i] = 1;
-        report();
-        if (!record) continue;               // the chosen player did not play this game
-        state.games.push(record);
-        archived += 1;
-        found += record.mistakes.length;
-        // Saves go one after another, however many engines are running.
-        saving = saving.then(async () => {
-          if (!(await persist(() => state.store.saveGame(record)))) unsaved += 1;
-        });
-      }
-    };
-    const outcomes = await Promise.allSettled(engines.map(work));
-    await saving;
-    const failure = outcomes.find((o) => o.status === "rejected");
-    if (failure) throw failure.reason;
+    const outcome = await analyseGames(games, player, nodes, controller.signal, (i, f) => { progress[i] = f; report(); });
+    ({ archived, found, unsaved } = outcome);
   } catch (err) {
     if (err && err.name === "AbortError") stopped = true;
     else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"));
@@ -1999,6 +2203,6 @@ document.querySelector(".brand-mark").innerHTML = PIECES.N;
   // Games from the last visit; anything else is new this time.
   state.seenBefore = Array.isArray(state.stats.seen) ? new Set(state.stats.seen) : null;
   window.chessCoachStarted = true;
-  showHome();
+  if (!(await morning())) showHome();
   rememberSeenGames();
 })();

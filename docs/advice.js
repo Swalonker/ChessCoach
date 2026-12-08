@@ -620,3 +620,114 @@ export function sinceLastTime(games, seen) {
   }
   return { firstLook, count: fresh.length, wins, draws, losses, good: good.slice(0, 4), board };
 }
+
+// ---------------------------------------------------- good moves of the day
+// Moves you played well, found by their shape: a capture that wins material, a
+// fork, a mate, a promotion. The page then has the engine confirm each one
+// before it is shown, so only moves that really were strong make the list.
+
+const MOTIF_ORDER = { mate: 0, fork: 1, win: 2, promote: 3, sharp: 4 };
+
+function goodShape(move, me) {
+  const before = load(move.before), after = load(move.after);
+  if (!before || !after) return null;
+  const made = play(move.before, move.uci);
+  if (!made) return null;
+  const m = made.move;
+  if (after.isCheckmate()) return { motif: "mate", targets: [kingSquare(after, other(me))], text: "It is checkmate." };
+  if (m.promotion) return { motif: "promote", targets: [m.to], text: `The pawn becomes a ${NAME[m.promotion]}.` };
+  // A fork: the moved piece hits two valuable targets at once.
+  if (m.piece !== "k") {
+    const targets = piecesOf(after, other(me)).filter((p) =>
+      (p.type === "k" || VALUE[p.type] >= 3) && after.attackers(p.square, me).includes(m.to)
+      && (p.type === "k" || VALUE[p.type] > VALUE[m.piece] || !after.attackers(p.square, other(me)).length));
+    const safe = !after.attackers(m.to, other(me)).length || VALUE[m.piece] <= 3;
+    if (targets.length >= 2 && safe) {
+      const named = targets.map((p) => (p.type === "k" ? "the king" : `the ${NAME[p.type]} on ${p.square}`));
+      return { motif: "fork", targets: targets.map((p) => p.square),
+        text: `Your ${NAME[m.piece]} attacks ${named.slice(0, -1).join(", ")} and ${named[named.length - 1]} at once: a fork.` };
+    }
+  }
+  // A capture that wins material: a bigger piece, or one left undefended.
+  if (m.captured && VALUE[m.captured] >= 3) {
+    const loose = !after.attackers(m.to, other(me)).length;
+    if (loose || VALUE[m.captured] >= VALUE[m.piece] + 2) {
+      return { motif: "win", targets: [m.to],
+        text: loose ? `You take the ${NAME[m.captured]} for free: nothing can take back on ${m.to}.`
+          : `You give a ${NAME[m.piece]} for a ${NAME[m.captured]}: a good trade.` };
+    }
+  }
+  // Any other check or capture: shown only if the engine calls it the best move.
+  if (m.captured || after.inCheck()) {
+    return { motif: "sharp", targets: after.inCheck() ? [kingSquare(after, other(me))] : [m.to],
+      text: `A forcing move${m.captured ? `: you take the ${NAME[m.captured]}` : ", with check"}, and the strongest one in the position.` };
+  }
+  return null;
+}
+
+function seeded(seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+}
+
+/**
+ * Candidate good moves from your games, varied by `day` and leaving out the
+ * keys in `skip` (ones shown recently). Each: {key, game, ply, uci, san, before,
+ * motif, text, targets}. The page confirms them with the engine.
+ */
+export function goodMoveCandidates(games, day, skip = new Set(), limit = 14, prefer = new Set()) {
+  const found = [];
+  for (const game of games.slice().sort(byDate).slice(0, 60)) {
+    const me = colourOf(game);
+    const moves = gameMoves(game);
+    moves.forEach((move, ply) => {
+      if (move.color !== me || ply < 6) return;
+      const key = `${game.id}.${ply}`;
+      if (skip.has(key)) return;
+      const shape = goodShape(move, me);
+      if (shape) found.push({ key, game, ply, uci: move.uci, san: move.san, before: move.before, ...shape });
+    });
+  }
+  const rand = seeded(day);
+  // Moves from new games come first, then a daily shuffle that favours mates and forks.
+  const keyed = found.map((c) => ({ c, k: (prefer.has(c.game.id) ? -10 : 0) + MOTIF_ORDER[c.motif] + rand() * 2.5 }))
+    .sort((a, b) => a.k - b.k);
+  // Mix motifs: no more than two of a kind in the first picks.
+  const out = [], count = {};
+  for (const { c } of keyed) {
+    if ((count[c.motif] || 0) >= (c.motif === "sharp" ? 12 : 3) && keyed.length > 6) continue;
+    count[c.motif] = (count[c.motif] || 0) + 1;
+    out.push(c);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** The board for a confirmed good move: the move, then what followed in the game. */
+export function goodMoveBoard(c, badge) {
+  const me = colourOf(c.game);
+  const moves = gameMoves(c.game);
+  const ucis = moves.slice(c.ply, c.ply + 3).map((m) => m.uci);
+  const decorate = (b, i) => {
+    const arrows = [];
+    if (i === 0) {
+      arrows.push(arrow(c.uci, INK.best, { label: "1" }));
+      if (badge) arrows.push({ badge: c.uci.slice(2, 4), icon: badge.icon, color: badge.color });
+    }
+    const rings = i === 1 ? c.targets.filter(Boolean).map((sq) => ({ square: sq, color: INK.played })) : [];
+    if (i === 1 && badge) arrows.push({ from: c.uci.slice(0, 2), to: c.uci.slice(2, 4), color: INK.best, label: "1" },
+      { badge: c.uci.slice(2, 4), icon: badge.icon, color: badge.color });
+    return { arrows, rings: rings.concat(impactRings(b, i)) };
+  };
+  const move = Number(c.before.split(" ")[5]);
+  return {
+    orientation: me,
+    title: `${move}${me === "w" ? "." : "…"} ${c.san} against ${c.game.opponent}`,
+    motif: c.motif,
+    frames: frames(c.before, ucis, me, [
+      `Your move in the game, **${c.san}** (green).`,
+      `**${c.san}**: ${c.text}${badge ? ` The engine rates it **${badge.name.toLowerCase()}**.` : ""}`,
+    ], decorate),
+  };
+}
