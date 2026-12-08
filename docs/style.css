@@ -585,3 +585,22 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .why .key.ring { border: 3px solid var(--c); border-radius: 50%; }
 .why .key.lane { background: var(--c); opacity: 0.7; border-radius: 3px; }
 .why .key.arrow { height: 0; margin-top: 10px; border-top: 3px dashed var(--c); }
+
+/* ------------------------------------------------------------- options menu */
+.top-right { display: flex; align-items: center; gap: 12px; }
+.options-button {
+  background: none; border: 1px solid var(--line, rgba(255,255,255,0.18)); border-radius: 999px;
+  color: var(--text); font: inherit; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;
+}
+.options-button:hover, .options-button[aria-expanded="true"] { border-color: var(--accent, #d2a85a); }
+.options { position: absolute; right: 0; top: calc(100% - 4px); z-index: 30; width: min(340px, 100%); margin: 0;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+.options[hidden] { display: none; }
+.option { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.option input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--accent, #d2a85a); }
+.option small { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 4px; line-height: 1.4; }
+.option + .option { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-edge); }
+.option.stacked { flex-direction: column; gap: 8px; cursor: default; }
+.option select { width: 100%; padding: 9px 10px; border-radius: var(--radius); border: 1px solid var(--card-edge);
+  background: var(--bg); color: var(--text); font: inherit; }
+.option select:disabled { opacity: 0.5; }

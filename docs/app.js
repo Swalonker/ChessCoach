@@ -1,18 +1,18 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.08s";
+const VERSION = "2026.12.08t";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261208s";
-import { openArchive } from "./store.js?v=20261208s";
-import { PIECES } from "./pieces.js?v=20261208s";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208s";
-import { playerProfile } from "./profile.js?v=20261208s";
-import { Chess } from "./chess.js?v=20261208s";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261208s";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208s";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208s";
+import * as core from "./core.js?v=20261208t";
+import { openArchive } from "./store.js?v=20261208t";
+import { PIECES } from "./pieces.js?v=20261208t";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261208t";
+import { playerProfile } from "./profile.js?v=20261208t";
+import { Chess } from "./chess.js?v=20261208t";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261208t";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261208t";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261208t";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -2467,6 +2467,20 @@ function showSummary() {
 // the one you played in the game.
 const OPENING_TRIES = 3;
 
+// Option: play the moves you already know for you, and stop only where there is something to find.
+const autoPlay = () => readJson("chess-coach.autoplay", true) !== false;
+
+// Option: how many moves are shown before your turn ("all", or a number of full moves).
+const leadMoves = () => { const n = readJson("chess-coach.lead", "all"); return n === "all" ? Infinity : Math.max(0, Number(n) || 0); };
+
+// The move of a line you are asked to find when the rest is played for you.
+function askedAt(line) {
+  if (line.kind === "trouble") return line.moves.findIndex((m) => m.key);
+  let last = -1;
+  line.moves.forEach((m, i) => { if (m.mine && !m.demo) last = i; });
+  return last;
+}
+
 function startOpenings(lines) {
   state.puzzle = null;
   state.replay = null;
@@ -2479,7 +2493,9 @@ function showOpening() {
   if (!run || run.pos >= run.lines.length) return openingSummary();
   const line = run.lines[run.pos];
   const me = line.colour;
-  const o = { line, at: 0, tries: 0, slips: 0, shown: 0 };
+  const o = { line, at: 0, tries: 0, slips: 0, shown: 0, auto: autoPlay(), ask: askedAt(line) };
+  // Skip the start of the line when only the last few moves should be shown.
+  if (o.auto && o.ask > 0 && leadMoves() !== Infinity) o.at = Math.max(0, o.ask - 2 * leadMoves());
   run.current = o;
   setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
@@ -2500,14 +2516,16 @@ function showOpening() {
       <p class="eyebrow">${line.kind === "trouble" ? "A line that cost you points" : `Your main line · ${line.games} games`}</p>
       <h2>${esc(line.name)}</h2>
       <p>${line.kind === "trouble"
-        ? `Play the opening as you did against <strong>${esc(line.opponent)}</strong>. On move ${line.move} you played
+        ? `${o.auto ? "The opening is played for you, as it went" : "Play the opening as you did"} against <strong>${esc(line.opponent)}</strong>. On move ${line.move} you played
            <strong>${esc(line.played)}</strong> and lost <strong>${Math.round(line.cost / line.slips)} points</strong>${line.slips > 1 ? `, ${line.slips} times` : ""}. When you get there, find the better move.`
+        : o.auto ? `The line is played for you up to the last move. Then it is your turn: play what you usually play there.`
         : `Play the ${asked} moves you usually play here. Your opponent's moves are played for you.`}</p>
       <p class="muted" id="so-far"></p>
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
-  Board.mount({ fen: new Chess().fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: openingMove });
+  Board.mount({ fen: openingFen(o), legal: [], flipped: me === "b", last: null, interactive: false, onMove: openingMove });
+  if (o.at) { document.getElementById("so-far").textContent = written(line.moves, o.at); setNote(`The line starts at move ${Math.floor(o.at / 2) + 1}.`); }
   openingStep();
 }
 
@@ -2519,14 +2537,14 @@ async function openingStep() {
   if (!o) return;
   const still = () => state.openings === run && run.current === o && document.getElementById("so-far");
   const { line } = o;
-  while (o.at < line.moves.length && (!line.moves[o.at].mine || line.moves[o.at].demo)) {
-    await wait(o.at === 0 ? 500 : 650);
+  while (o.at < line.moves.length && (!line.moves[o.at].mine || line.moves[o.at].demo || (o.auto && o.at !== o.ask))) {
+    await wait(o.at === 0 ? 500 : o.auto && o.at < o.ask ? 480 : 650);
     if (!still()) return;
     const m = line.moves[o.at];
     o.at += 1;
     Board.show({ fen: openingFen(o), legal: [], interactive: false, last: squaresOf(m.uci),
       arrows: m.demo ? [{ uci: m.uci, color: m.mine ? MINE : THEIRS }] : [] });
-    setNote(m.demo ? `And the line goes on: ${m.san}.` : `Your opponent plays ${m.san}.`);
+    setNote(m.demo ? `And the line goes on: ${m.san}.` : m.mine ? `You play ${m.san}.` : `Your opponent plays ${m.san}.`);
     document.getElementById("so-far").textContent = written(line.moves, o.at);
   }
   if (!still()) return;
@@ -2535,7 +2553,7 @@ async function openingStep() {
   o.tries = 0;
   Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squaresOf(line.moves[o.at - 1].uci) : null });
   setNote(m.key ? `This is the moment. You played ${line.played} here: find the better move.`
-    : o.at < 2 ? "Your move. Play what you usually play here." : "Your move.");
+    : o.at < 2 || o.auto ? "Your move. Play what you usually play here." : "Your move.");
   document.getElementById("so-far").textContent = written(line.moves, o.at);
   openingDock();
 }
@@ -2574,8 +2592,8 @@ function openingMove(uci) {
   setNote(`${why} Try again: ${left} ${left === 1 ? "try" : "tries"} left.`);
 }
 
-// Show the move with an arrow; it still has to be played, so the hand learns it.
-function openingReveal(lead) {
+// Show the move with an arrow. It is then played for you, unless that option is off.
+async function openingReveal(lead) {
   const o = state.openings && state.openings.current;
   if (!o) return;
   const m = o.line.moves[o.at], fen = openingFen(o);
@@ -2583,8 +2601,12 @@ function openingReveal(lead) {
   o.shown += 1;
   Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squaresOf(o.line.moves[o.at - 1].uci) : null,
     arrows: [{ uci: m.uci, color: MINE }] });
-  setNote(`${lead ? lead + " " : ""}The move is ${m.san} (green arrow). Play it to go on.`);
+  setNote(`${lead ? lead + " " : ""}The move is ${m.san} (green arrow).${o.auto ? "" : " Play it to go on."}`);
   document.getElementById("dock").innerHTML = "";
+  if (!o.auto) return;
+  const at = o.at;
+  await wait(1500);
+  if (state.openings && state.openings.current === o && o.at === at && document.getElementById("so-far")) openingMove(m.uci);
 }
 
 function openingDone() {
@@ -2698,7 +2720,11 @@ async function endgameReveal(g, lead) {
   if (!g.tries) g.slips += 1;
   g.shown += 1;
   Board.show({ fen: g.fen, legal: [before.best], interactive: true, last: g.last, arrows: [{ uci: before.best, color: MINE }] });
-  setNote(`${lead ? lead + " " : ""}A good move is ${core.sanOf(g.fen, before.best)} (green arrow). Play it to go on.`);
+  const auto = autoPlay(), fen = g.fen;
+  setNote(`${lead ? lead + " " : ""}A good move is ${core.sanOf(g.fen, before.best)} (green arrow).${auto ? "" : " Play it to go on."}`);
+  if (!auto) return;
+  await wait(1500);
+  if (state.endgame === g && g.fen === fen && !g.busy && document.getElementById("note")) endgameMove(before.best);
 }
 
 async function endgameMove(uci) {
@@ -2934,16 +2960,20 @@ async function tacticMove(uci) {
   tacticDock();
 }
 
-// Show the move with an arrow; it still has to be played.
-function tacticReveal(lead) {
+// Show the move with an arrow. It is then played for you, unless that option is off.
+async function tacticReveal(lead) {
   const t = state.tactics && state.tactics.current;
   if (!t) return;
   const fen = tacticFen(t), uci = t.puzzle.solution[t.at];
   if (!t.tries) t.slips += 1;
   t.shown = true;
   Board.show({ fen, legal: [uci], interactive: true, last: tacticLast(t), arrows: [{ uci, color: MINE }] });
-  setNote(`${lead ? lead + " " : ""}The move is ${core.sanOf(fen, uci)} (green arrow). Play it to go on.`);
+  const auto = autoPlay(), at = t.at;
+  setNote(`${lead ? lead + " " : ""}The move is ${core.sanOf(fen, uci)} (green arrow).${auto ? "" : " Play it to go on."}`);
   document.getElementById("dock").innerHTML = "";
+  if (!auto) return;
+  await wait(1500);
+  if (state.tactics && state.tactics.current === t && t.at === at && document.getElementById("note")) tacticMove(uci);
 }
 
 function tacticDone() {
@@ -3128,6 +3158,28 @@ function go(show) {
   show();
 }
 document.getElementById("home-button").onclick = () => go(showHome);
+
+// The options menu, opened from the header.
+{
+  const button = document.getElementById("options-button"), menu = document.getElementById("options");
+  if (button && menu) {
+    const box = document.getElementById("option-autoplay");
+    box.checked = autoPlay();
+    box.onchange = () => { writeJson("chess-coach.autoplay", box.checked); toast(box.checked ? "Moves you know are played for you." : "You play every move yourself."); };
+    const lead = document.getElementById("option-lead");
+    lead.value = String(readJson("chess-coach.lead", "all"));
+    if (!lead.value) lead.value = "all";
+    lead.onchange = () => { writeJson("chess-coach.lead", lead.value === "all" ? "all" : Number(lead.value));
+      toast(lead.value === "all" ? "The whole line is shown before your turn." : lead.value === "0" ? "You start right at your move." : `The last ${lead.value} move${lead.value === "1" ? "" : "s"} are shown before your turn.`); };
+    const sync = () => { lead.disabled = !box.checked; };
+    box.addEventListener("change", sync); sync();
+    const close = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
+    button.onclick = (event) => { event.stopPropagation(); menu.hidden = !menu.hidden; button.setAttribute("aria-expanded", String(!menu.hidden)); };
+    menu.onclick = (event) => event.stopPropagation();
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+  }
+}
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
