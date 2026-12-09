@@ -608,11 +608,7 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 /* ---------------------------------------------------------- drop-in run
    Each stage of a run starts high above the board: you fall through the clouds
    while the game's moves play out, and the board shakes as you land. */
-.puzzle.dropping { overflow: hidden; }
-.puzzle.dropping .side, .puzzle.dropping .progress, .puzzle.dropping .stages, .puzzle.dropping .category-line,
-.puzzle.dropping .category, .puzzle.dropping .board-note, .puzzle.dropping #replay { opacity: 0; pointer-events: none; }
-.puzzle .side, .puzzle .progress, .puzzle .stages, .puzzle .category-line, .puzzle .board-note { transition: opacity 400ms ease 80ms; }
-.puzzle.dropping .board-wrap { will-change: transform; transform-origin: 50% 50%; }
+.puzzle.dropping { transform-origin: 50% 0; will-change: transform, opacity; }
 .drop-label { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40;
   text-align: center; cursor: pointer; color: var(--text); }
 .drop-label span { display: block; font-family: var(--display); font-size: 1.25rem; color: var(--accent); }

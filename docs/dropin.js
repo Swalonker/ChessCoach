@@ -1,5 +1,5 @@
-// The drop-in: each stage of a drop-in run starts high above the board and
-// zooms straight down into it while the game's moves play out, then the board
+// The drop-in: each stage of a drop-in run starts zoomed out and zooms
+// smoothly in while the game's moves play out, then the board
 // shakes as you land and the puzzle begins. Gentle mode (an option, and always
 // when the system asks for reduced motion) keeps the moves but not the zoom or
 // the shake.
@@ -15,14 +15,14 @@ export function gentle() {
 // How long each move of the descent is on the board: a short stretch of moves
 // plays at a readable pace, a whole game is sped up to fit in about ten seconds.
 export function pace(count) {
-  if (!count) return { step: 0, total: 2400 };
-  const step = Math.max(110, Math.min(650, 9000 / count));
-  return { step, total: Math.max(2400, step * count + 500) };
+  if (!count) return { step: 0, total: 2600 };
+  const step = Math.max(90, Math.min(500, 5000 / count));
+  return { step, total: Math.max(2600, step * count + 400) };
 }
 
 /**
- * Play the drop-in: the board starts as a speck far below and grows until it
- * fills its place, faster and faster, as if you were falling straight into it.
+ * Play the drop-in: the puzzle page starts small and zooms smoothly in to its
+ * full size, as if you were dropping into the game.
  * `frames` are the positions shown on the way down, in order; `show(frame)` puts
  * one on the board. Resolves on landing. A click, a tap or a key skips to it.
  */
@@ -38,15 +38,13 @@ export function dropIn({ root, board, title, frames, show }) {
     root.classList.add("dropping");
     document.body.append(label);
     if (!calm) {
-      // Seen from a falling camera the board grows exponentially: equal steps
-      // in time double its size, so the fall feels faster and faster.
-      const keys = [];
-      const from = 0.07, steps = 24;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps, eased = 0.75 * t + 0.25 * t * t;        // a little faster towards the end
-        keys.push({ transform: `scale(${(from * (1 / from) ** eased).toFixed(4)})`, offset: t });
-      }
-      fall = board.animate(keys, { duration: total, easing: "linear", fill: "forwards" });
+      // The whole page zooms in, smoothly, from a quarter of its size: one
+      // continuous transform, so the browser can draw it at its full frame rate.
+      fall = root.animate([
+        { transform: "scale(0.28)", opacity: 0.6 },
+        { transform: "scale(0.5)", opacity: 1, offset: 0.35 },
+        { transform: "scale(1)", opacity: 1 },
+      ], { duration: total, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
     }
     const next = () => {
       if (landed) return;
@@ -72,13 +70,11 @@ export function dropIn({ root, board, title, frames, show }) {
       root.classList.remove("dropping");
       if (!calm) board.animate([
         { transform: "translate(0, 0)" },
-        { transform: "translate(-10px, 7px)" },
-        { transform: "translate(9px, -8px)" },
-        { transform: "translate(-7px, -5px)" },
-        { transform: "translate(5px, 5px)" },
-        { transform: "translate(-2px, 2px)" },
+        { transform: "translate(-4px, 3px)" },
+        { transform: "translate(3px, -3px)" },
+        { transform: "translate(-2px, -1px)" },
         { transform: "translate(0, 0)" },
-      ], { duration: 480, easing: "ease-out" });
+      ], { duration: 320, easing: "ease-out" });
       resolve();
     }
     function skip(event) {

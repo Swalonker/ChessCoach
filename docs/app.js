@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09b";
+const VERSION = "2026.12.09c";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209b";
-import { openArchive } from "./store.js?v=20261209b";
-import { PIECES } from "./pieces.js?v=20261209b";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209b";
-import { playerProfile } from "./profile.js?v=20261209b";
-import { Chess } from "./chess.js?v=20261209b";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209b";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209b";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209b";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209b";
+import * as core from "./core.js?v=20261209c";
+import { openArchive } from "./store.js?v=20261209c";
+import { PIECES } from "./pieces.js?v=20261209c";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209c";
+import { playerProfile } from "./profile.js?v=20261209c";
+import { Chess } from "./chess.js?v=20261209c";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209c";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209c";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209c";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209c";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
