@@ -1,7 +1,7 @@
-// The drop-in: a drop-in run starts zoomed out and zooms smoothly into your
-// game while its moves play out. Later stages in the same game fast-forward
-// on the same board instead, so it feels like one game. Then the board
-// shakes as you land and the puzzle begins. Gentle mode (an option, and always
+// The drop-in: a drop-in run starts zoomed out and zooms into your game in half
+// a second, lands with a small shake, and the game's moves play on up to the
+// puzzle. Later stages fast-forward on the same board instead, so it feels like
+// one game. Gentle mode (an option, and always
 // when the system asks for reduced motion) keeps the moves but not the zoom or
 // the shake.
 
@@ -13,79 +13,85 @@ export function gentle() {
   return mode === "gentle" || prefersCalm();
 }
 
-// How long each move of the descent is on the board. A long stretch of moves is
-// thinned out to at most MAX_FRAMES positions, always ending on the puzzle.
-const DROP_MS = 250, MAX_FRAMES = 8;
-export function pace(count) {
-  // The whole drop-in lasts a quarter of a second, however many moves it shows.
-  if (!count) return { step: 0, total: DROP_MS };
-  return { step: (DROP_MS - 30) / count, total: DROP_MS };
+// The zoom lasts half a second. The game's moves need not fit in it: they keep
+// playing on the board after the landing, at a quick but readable pace, and the
+// puzzle starts when they are done. A long stretch is thinned to MAX_FRAMES
+// positions, always ending on the puzzle. Between stages (fast-forward) there is
+// no zoom, and the moves run faster.
+const ZOOM_MS = 500, MAX_FRAMES = 24;
+export function pace(count, forward = false) {
+  if (!count) return { step: 0 };
+  // Fast-forward between stages is quicker: about a second at most.
+  return forward ? { step: Math.max(40, Math.min(150, 1100 / count)) }
+    : { step: Math.max(90, Math.min(300, 2400 / count)) };
 }
 
 /**
  * Play the drop-in: the puzzle page starts small and zooms smoothly in to its
- * full size, as if you were dropping into the game.
- * `frames` are the positions shown on the way down, in order; `show(frame)` puts
- * one on the board. Resolves on landing. A click, a tap or a key skips to it.
+ * full size, as if you were dropping into the game, then lands with a small
+ * shake while the moves finish. `frames` are the positions shown, in order;
+ * `show(frame)` puts one on the board. Resolves when the last move is on the
+ * board. A click, a tap or a key skips to the end.
  */
 export function dropIn({ root, board, title, frames: all, show, forward = false }) {
   const calm = gentle() || forward;      // fast-forwarding stays on the same board: no zoom, no shake
   const frames = all.length <= MAX_FRAMES ? all
     : Array.from({ length: MAX_FRAMES }, (_, i) => all[Math.round(((i + 1) * all.length) / MAX_FRAMES) - 1]);
-  const { step, total } = pace(frames.length);
+  const { step } = pace(frames.length, forward);
   return new Promise((resolve) => {
-    let index = 0, timer = null, landed = false, fall = null;
+    let index = 0, timer = null, done = false, fall = null;
     const label = document.createElement("div");
     label.className = `drop-label${calm ? " calm" : ""}${forward ? " forward" : ""}`;
     label.setAttribute("role", "status");
     label.innerHTML = `<span>${title}</span>`;
-    root.classList.add("dropping");
     document.body.append(label);
+    const shake = () => board.animate([
+      { transform: "translate(0, 0)" },
+      { transform: "translate(-4px, 3px)" },
+      { transform: "translate(3px, -3px)" },
+      { transform: "translate(-2px, -1px)" },
+      { transform: "translate(0, 0)" },
+    ], { duration: 180, easing: "ease-out" });
     if (!calm) {
+      root.classList.add("dropping");
       // The whole page zooms in, smoothly, from about half its size: one
       // continuous transform, so the browser can draw it at its full frame rate.
       fall = root.animate([
         { transform: "scale(0.55)", opacity: 0.7 },
-        { transform: "scale(0.72)", opacity: 1, offset: 0.35 },
+        { transform: "scale(0.75)", opacity: 1, offset: 0.4 },
         { transform: "scale(1)", opacity: 1 },
-      ], { duration: total, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
+      ], { duration: ZOOM_MS, easing: "cubic-bezier(.4, 0, .2, 1)" });
+      fall.finished.then(() => { root.classList.remove("dropping"); if (!done) shake(); }, () => {});
     }
     const next = () => {
-      if (landed) return;
+      if (done) return;
       if (index < frames.length) {
         show(frames[index]);
         index += 1;
         timer = setTimeout(next, step);
         return;
       }
-      if (fall) fall.finished.then(land, land);
-      else timer = setTimeout(land, 30);
+      // The moves are done: start once the zoom has landed too.
+      if (fall && fall.playState === "running") fall.finished.then(finish, finish);
+      else timer = setTimeout(finish, 60);
     };
 
-    function land() {
-      if (landed) return;
-      landed = true;
+    function finish() {
+      if (done) return;
+      done = true;
       clearTimeout(timer);
       removeEventListener("keydown", skip, true);
       root.removeEventListener("click", skip, true);
       if (frames.length && index < frames.length) show(frames[frames.length - 1]);
-      if (fall) fall.cancel();
+      if (fall && fall.playState === "running") { fall.cancel(); root.classList.remove("dropping"); shake(); }
       label.remove();
-      root.classList.remove("dropping");
-      if (!calm) board.animate([
-        { transform: "translate(0, 0)" },
-        { transform: "translate(-4px, 3px)" },
-        { transform: "translate(3px, -3px)" },
-        { transform: "translate(-2px, -1px)" },
-        { transform: "translate(0, 0)" },
-      ], { duration: 160, easing: "ease-out" });
       resolve();
     }
     function skip(event) {
       if (event.type === "keydown" && /^(Shift|Control|Alt|Meta|Tab)$/.test(event.key)) return;
       event.preventDefault();
       event.stopPropagation();
-      land();
+      finish();
     }
     label.addEventListener("click", skip);
     root.addEventListener("click", skip, true);
