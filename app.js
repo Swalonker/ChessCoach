@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09l";
+const VERSION = "2026.12.09m";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209l";
-import { openArchive } from "./store.js?v=20261209l";
-import { PIECES } from "./pieces.js?v=20261209l";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209l";
-import { playerProfile } from "./profile.js?v=20261209l";
-import { Chess } from "./chess.js?v=20261209l";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209l";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209l";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209l";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209l";
+import * as core from "./core.js?v=20261209m";
+import { openArchive } from "./store.js?v=20261209m";
+import { PIECES } from "./pieces.js?v=20261209m";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209m";
+import { playerProfile } from "./profile.js?v=20261209m";
+import { Chess } from "./chess.js?v=20261209m";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209m";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209m";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209m";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209m";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3420,7 +3420,7 @@ function descent(drop, key, plies, to) {
   drop.stop = { key, ply: to };
   return {
     start: plies[from] ? plies[from].before : null,
-    frames: plies.slice(from, to).map((m) => ({ fen: m.after, last: squaresOf(m.uci), label: moveLabel(m) })),
+    frames: plies.slice(from, to).map((m) => ({ fen: m.after, last: squaresOf(m.uci), label: moveLabel(m), from: { fen: m.before, last: null } })),
   };
 }
 
