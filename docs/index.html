@@ -35,13 +35,21 @@
         </label>
         <label class="option stacked">
           <span><strong>Moves shown before my turn</strong>
-            <small>How much of an opening line is played for you before the move you need to find.</small></span>
+            <small>How much of an opening line is played for you before the move you need to find, and how much of the game plays out during a drop-in.</small></span>
           <select id="option-lead">
             <option value="all">The whole line</option>
             <option value="5">The last 5 moves</option>
             <option value="3">The last 3 moves</option>
             <option value="1">The last move</option>
             <option value="0">None, start at my move</option>
+          </select>
+        </label>
+        <label class="option stacked">
+          <span><strong>Drop-in animation</strong>
+            <small>How a drop-in run starts each stage. Gentle keeps the moves but leaves out the fall, the clouds and the shake.</small></span>
+          <select id="option-drop">
+            <option value="full">Full: fall from the sky, shake on landing</option>
+            <option value="gentle">Gentle: no zoom, no shake</option>
           </select>
         </label>
       </div>
@@ -55,7 +63,7 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261208t"></script>
+  <script type="module" src="app.js?v=20261209a"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
