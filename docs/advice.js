@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js";
-import { isAttack, openingOf } from "./strategy.js";
+import { Chess } from "./chess.js?v=20261208t";
+import { isAttack, openingOf } from "./strategy.js?v=20261208t";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -121,6 +121,197 @@ export function describe(fen, uci, me) {
   return text;
 }
 
+// ----------------------------------------------------------------- ideas
+// What a move is *for*, drawn as thin dotted lines from the piece that moved:
+// the piece it now attacks, the piece pinned behind that one, the friend it
+// protects, the line it opened for a piece behind it, and the open diagonal or
+// file it now looks down. Move arrows say where a piece went; these say why.
+export const IDEA = { aim: "#7fb6ea", guard: "#63c7a2" };
+
+const DIAGONAL = [[1, 1], [1, -1], [-1, 1], [-1, -1]], STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const RAYS = { b: DIAGONAL, r: STRAIGHT, q: DIAGONAL.concat(STRAIGHT) };
+const JUMPS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
+  k: DIAGONAL.concat(STRAIGHT) };
+const step = (sq, [df, dr], n = 1) => {
+  const f = FILES.indexOf(sq[0]) + df * n, r = Number(sq[1]) + dr * n;
+  return f >= 0 && f < 8 && r >= 1 && r <= 8 ? FILES[f] + r : null;
+};
+
+/** Walk from `sq` in one direction: the empty squares, the first piece met, and the piece behind that. */
+function ray(board, sq, dir) {
+  const empty = [];
+  let hit = null, behind = null;
+  for (let n = 1; n < 8; n++) {
+    const at = step(sq, dir, n);
+    if (!at) break;
+    const piece = board.get(at);
+    if (!piece) { if (!hit) empty.push(at); continue; }
+    if (!hit) hit = { ...piece, square: at };
+    else { behind = { ...piece, square: at }; break; }
+  }
+  return { empty, hit, behind };
+}
+
+/**
+ * The ideas behind `uci`, played from `fen`: up to four lines to draw, rings
+ * for the pieces they point at, and a sentence.
+ */
+export function ideas(fen, uci, me) {
+  const none = { lines: [], rings: [], items: [], words: "" };
+  const made = play(fen, uci);
+  if (!made) return none;
+  const board = made.board, m = made.move, mine = m.color, theirs = other(mine);
+  const who = mine === me ? "your" : "their", whose = mine === me ? "their" : "your";
+  const found = [];     // {score, from, to, color, ring, words}
+  const add = (score, from, to, color, ring, words) => found.push({ score, from, to, color, ring, words });
+  const attacked = (sq, by) => board.attackers(sq, by).length > 0;
+
+  // What one piece on `sq` does from there. `opened` marks a piece behind the mover.
+  const look = (sq, type, opened) => {
+    const name = opened ? `${who} ${NAME[type]}` : "it";
+    const onEnemy = (target, viaRay) => {
+      if (target.type === "k") {
+        if (!opened && !board.isCheckmate()) add(100, sq, target.square, IDEA.aim, INK.played, `${name} checks the king`);
+        if (opened) add(95, sq, target.square, IDEA.aim, INK.played, `it uncovers a check from ${who} ${NAME[type]}`);
+        return;
+      }
+      const loose = !attacked(target.square, theirs);
+      const worth = VALUE[target.type];
+      if (target.type === "p" && !loose) {
+        const twice = board.attackers(target.square, mine).length >= 2;
+        if (twice && !opened) add(34, sq, target.square, IDEA.aim, INK.played, `${name} adds a second attacker on the pawn on ${target.square}`);
+        return;
+      }
+      const score = (opened ? 70 : 40) + worth * 5 + (loose ? 8 : 0) + (worth > VALUE[type] ? 10 : 0);
+      add(score, sq, target.square, IDEA.aim, INK.played,
+        opened ? `it opens ${who} ${NAME[type]}'s line to the ${NAME[target.type]} on ${target.square}`
+          : `${name} attacks the ${loose ? "unprotected " : ""}${NAME[target.type]} on ${target.square}`);
+    };
+    if (RAYS[type]) {
+      for (const dir of RAYS[type]) {
+        if (opened && !opened(dir)) continue;
+        const { empty, hit, behind } = ray(board, sq, dir);
+        if (hit && hit.color === theirs) {
+          // A pin or a skewer: the piece behind is worth more, or is the king.
+          if (behind && behind.color === theirs && hit.type !== "k" && hit.type !== "p"
+              && (behind.type === "k" || (VALUE[behind.type] > VALUE[hit.type] && VALUE[behind.type] > VALUE[type]))) {
+            add(90, sq, behind.square, IDEA.aim, INK.played,
+              `${name} pins the ${NAME[hit.type]} on ${hit.square} to the ${NAME[behind.type]}`);
+            found[found.length - 1].also = hit.square;
+          } else if (behind && behind.color === theirs && hit.type !== "p" && VALUE[hit.type] > VALUE[behind.type]
+              && VALUE[behind.type] >= 3 && hit.type !== "k") {
+            add(85, sq, behind.square, IDEA.aim, INK.played,
+              `${name} skewers the ${NAME[hit.type]} on ${hit.square}, with the ${NAME[behind.type]} behind it`);
+            found[found.length - 1].also = hit.square;
+          } else onEnemy(hit, true);
+        } else if (hit && hit.color === mine && !opened) {
+          if (hit.type !== "k" && attacked(hit.square, theirs)) {
+            add(30 + VALUE[hit.type], sq, hit.square, IDEA.guard, IDEA.guard, `it protects ${who} ${NAME[hit.type]} on ${hit.square}`);
+          }
+        }
+        // The diagonal or file it now looks down, toward the other side.
+        const ahead = mine === "w" ? dir[1] >= 0 : dir[1] <= 0;
+        const backwards = step(sq, dir) === m.from || (m.from[0] === sq[0] || m.from[1] === sq[1]
+          || Math.abs(FILES.indexOf(m.from[0]) - FILES.indexOf(sq[0])) === Math.abs(Number(m.from[1]) - Number(sq[1])))
+          && Math.sign(FILES.indexOf(m.from[0]) - FILES.indexOf(sq[0])) === dir[0]
+          && Math.sign(Number(m.from[1]) - Number(sq[1])) === dir[1];
+        const pawn = hit && hit.color === theirs && hit.type === "p" && attacked(hit.square, theirs) ? hit : null;
+        const reach = empty.length + (pawn ? 1 : 0);
+        if (!opened && ahead && !backwards && reach >= 3 && (pawn || !(hit && hit.color === theirs))) {
+          const end = pawn ? pawn.square : empty[empty.length - 1];
+          const king = kingSquare(board, theirs);
+          const close = (e) => king && Math.abs(FILES.indexOf(e[0]) - FILES.indexOf(king[0])) <= 1
+            && Math.abs(Number(e[1]) - Number(king[1])) <= 1;
+          const near = empty.some(close) || (pawn && close(pawn.square));
+          const line = dir[0] && dir[1] ? "diagonal" : dir[0] ? "rank" : "file";
+          const double = pawn && board.attackers(pawn.square, mine).length >= 2;
+          add(12 + reach * 2 + (near ? 25 : 0) + (double ? 15 : 0), sq, end, IDEA.aim, pawn && near ? INK.played : null,
+            pawn ? `it eyes the pawn on ${end}${near ? `, next to ${whose} king` : ""}${double ? ", now attacked twice" : ""}`
+              : near ? `it looks down the ${line} at ${whose} king` : `it takes the open ${line} to ${end}`);
+        }
+      }
+    } else if (!opened) {
+      const targets = type === "p"
+        ? [[1, mine === "w" ? 1 : -1], [-1, mine === "w" ? 1 : -1]] : JUMPS[type];
+      for (const jump of targets) {
+        const at = step(sq, jump);
+        const piece = at && board.get(at);
+        if (!piece) continue;
+        if (piece.color === theirs) onEnemy({ ...piece, square: at });
+        else if (type !== "p" && piece.type !== "k" && piece.type !== "p" && attacked(at, theirs)) {
+          add(30 + VALUE[piece.type], sq, at, IDEA.guard, IDEA.guard, `it protects ${who} ${NAME[piece.type]} on ${at}`);
+        }
+      }
+    }
+  };
+
+  const landed = m.promotion || m.piece;
+  look(m.to, landed, null);
+  // Pieces behind the square it left: a line that the move opened.
+  for (const dir of DIAGONAL.concat(STRAIGHT)) {
+    const back = ray(board, m.from, dir).hit;
+    if (!back || back.color !== mine || !RAYS[back.type] || back.square === m.to) continue;
+    const toward = [-dir[0], -dir[1]];
+    if (!RAYS[back.type].some((d) => d[0] === toward[0] && d[1] === toward[1])) continue;
+    // Only count it when the line now runs on past the vacated square.
+    const onward = ray(board, m.from, toward);
+    if (step(m.from, toward) === m.to && !m.captured) continue;
+    if (onward.hit && onward.hit.color === theirs) {
+      look(back.square, back.type, (d) => d[0] === toward[0] && d[1] === toward[1]);
+    }
+  }
+  // A castled rook comes to an open file.
+  if (m.san.startsWith("O-O")) {
+    const rookAt = (m.san === "O-O" ? "f" : "d") + m.to[1];
+    const up = ray(board, rookAt, [0, mine === "w" ? 1 : -1]);
+    if (up.empty.length >= 3) add(20, rookAt, up.empty[up.empty.length - 1], IDEA.aim, null, `${who} rook comes to the ${rookAt[0]}-file`);
+  }
+  // A passed pawn's road to promotion.
+  if (m.piece === "p" && !m.promotion) {
+    const forward = mine === "w" ? 1 : -1, file = FILES.indexOf(m.to[0]);
+    let free = true;
+    for (let r = Number(m.to[1]) + forward; r >= 1 && r <= 8 && free; r += forward) {
+      for (const f of [file - 1, file, file + 1]) {
+        const piece = f >= 0 && f < 8 && board.get(FILES[f] + r);
+        if (piece && piece.type === "p" && piece.color === theirs) free = false;
+        if (piece && f === file) free = false;
+      }
+    }
+    const left = mine === "w" ? 8 - Number(m.to[1]) : Number(m.to[1]) - 1;
+    if (free && left >= 1 && left <= 4) {
+      add(60 - left * 5, m.to, m.to[0] + (mine === "w" ? 8 : 1), IDEA.aim, null,
+        `the pawn is passed: ${left === 1 ? "one step" : `${left} steps`} from becoming a queen`);
+    }
+  }
+
+  found.sort((a, b) => b.score - a.score);
+  const seen = new Set(), lines = [], rings = [], words = [], items = [];
+  for (const f of found) {
+    const key = f.from + f.to;
+    if (seen.has(key) || lines.length >= 4) continue;
+    seen.add(key);
+    lines.push({ from: f.from, to: f.to, color: f.color, thin: true });
+    if (f.ring) rings.push({ square: f.to, color: f.ring });
+    if (f.also) rings.push({ square: f.also, color: f.ring });
+    if (words.length < 2) words.push(f.words);
+    // The same idea as something to point at on the board: what kind it is,
+    // the squares it runs over, and a sentence of its own.
+    const kind = f.color === IDEA.guard ? "guard" : !f.ring ? "line"
+      : /checks|uncovers a check/.test(f.words) ? "check" : /pins|skewers/.test(f.words) ? "pin" : "attack";
+    const path = [];
+    const df = Math.sign(FILES.indexOf(f.to[0]) - FILES.indexOf(f.from[0])), dr = Math.sign(Number(f.to[1]) - Number(f.from[1]));
+    const straight = f.from[0] === f.to[0] || f.from[1] === f.to[1]
+      || Math.abs(FILES.indexOf(f.to[0]) - FILES.indexOf(f.from[0])) === Math.abs(Number(f.to[1]) - Number(f.from[1]));
+    if (straight) for (let at = step(f.from, [df, dr]); at; at = step(at, [df, dr])) { path.push(at); if (at === f.to) break; }
+    const subject = `${who === "your" ? "Your" : "Their"} ${NAME[landed]} `;
+    items.push({ kind, from: f.from, to: f.to, also: f.also || null, path,
+      words: `${f.words.charAt(0).toUpperCase()}${f.words.slice(1)}`.replace(/^It /, subject) });
+  }
+  let text = words.join(", and ");
+  if (text) text = `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+  return { lines, rings, items, words: text.replace(/^It /, `${who === "your" ? "Your" : "Their"} ${NAME[landed]} `) };
+}
+
 /**
  * Step through `ucis` from `fen`. `extra(board, i)` adds arrows, rings and a
  * tint to each frame; `captions[i]` (0 = the start) explains it.
@@ -132,17 +323,20 @@ function frames(fen, ucis, me, captions, extra) {
   const add = (i, last) => {
     const more = extra ? extra(board, i) : {};
     out.push({ fen: board.fen(), last, arrows: more.arrows || [], rings: more.rings || [],
-      tint: more.tint || [], caption: captions[i] || "", label: i ? names[i - 1] : "Start" });
+      tint: more.tint || [], caption: captions[i] || "", label: i ? names[i - 1] : "Start",
+      ideas: idea || null });
   };
+  let idea = null;
   add(0, null);
   for (let i = 0; i < ucis.length && i < names.length; i++) {
     const before = board.fen();
     const made = play(before, ucis[i]);
     if (!made) break;
     board = made.board;
+    idea = ideas(before, ucis[i], me);
     if (!captions[i + 1]) {
       const words = describe(before, ucis[i], me);
-      captions[i + 1] = `${names[i]}: ${words.charAt(0).toUpperCase() + words.slice(1)}.`;
+      captions[i + 1] = `${names[i]}: ${words.charAt(0).toUpperCase() + words.slice(1)}.${idea.words ? ` **Idea:** ${idea.words}` : ""}`;
     }
     add(i + 1, [made.move.from, made.move.to]);
   }
@@ -213,6 +407,7 @@ function attackLesson(games) {
   const pieceName = NAME[piece];
   return {
     kind: "attack",
+    id: m.id,
     eyebrow: "Attack · from your games",
     title: piece === "q" ? "Swing your queen toward the king" : `Think of your ${pieceName} to start the attack`,
     text: `In ${plural(games_, "game")}, the enemy king sat castled on the kingside and the best move was an attack on it. You missed ${plural(found.length, "chance")} like that, costing **${cost} points** of winning chances, and ${byPiece[piece] === found.length ? "every one" : `${byPiece[piece]} of them`} started with a **${pieceName} move**.`,
@@ -315,6 +510,7 @@ function queenLesson(games) {
       : "With the queens gone, the danger to your king disappears and the position becomes easy to play.";
     return {
       kind: "queens",
+      id: m.id,
       eyebrow: "Queen trades · from your games",
       title: "Trading queens is sometimes the best move",
       text: `In ${plural(found.length, "position")} from your games, the engine's move led to a queen trade and you kept the queens on, costing **${cost} points**.${statLine}`,
@@ -457,6 +653,7 @@ function ownTrapLesson(games) {
   });
   return {
     kind: "trap",
+    id: m.id,
     eyebrow: `Opening trap · ${opening}`,
     title: `In your ${opening}, beware of this`,
     text: `${group.length > 1 ? `This happened in **${plural(group.length, "game")}**. ` : ""}${where(game, m).charAt(0).toUpperCase() + where(game, m).slice(1)}, you played **${m.played}**, and after **${reply}** ${what}.`,
@@ -512,7 +709,293 @@ function knownTrapLesson(games) {
   };
 }
 
-/** Up to three lessons with boards, drawn from the archive. */
+// ------------------------------------------------------ more lesson types
+// Each one looks for one pattern among your mistakes and appears only when
+// your games show it. The board example is the costliest case, and no
+// position is used twice.
+
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const rankOf = (sq) => Number(sq[1]);
+const backRank = (colour) => (colour === "w" ? 1 : 8);
+
+/** Play a line from `fen`; returns the boards after each move (null where it stops). */
+function walk(fen, ucis) {
+  const out = [];
+  let board = load(fen);
+  for (const uci of ucis) {
+    const made = board && play(board.fen(), uci);
+    if (!made) break;
+    board = made.board;
+    out.push({ board, move: made.move });
+  }
+  return out;
+}
+
+/** The fork made by `uci` in `fen`: targets the moved piece hits at once, or null. */
+function forkOf(fen, uci, me) {
+  const made = play(fen, uci);
+  if (!made || made.move.piece === "k") return null;
+  const after = made.board, to = made.move.to, mover = made.move.piece;
+  const targets = piecesOf(after, other(me)).filter((p) =>
+    (p.type === "k" || VALUE[p.type] >= 3) && after.attackers(p.square, me).includes(to)
+    && (p.type === "k" || VALUE[p.type] > VALUE[mover] || !after.attackers(p.square, other(me)).length));
+  return targets.length >= 2 ? { piece: mover, targets } : null;
+}
+
+/** A pin or skewer made by a bishop, rook or queen move: {kind, front, back}, or null. */
+function lineTactic(fen, uci, me) {
+  const made = play(fen, uci);
+  if (!made || !"brq".includes(made.move.piece)) return null;
+  const board = made.board, from = made.move.to;
+  const dirs = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+  const list = made.move.piece === "q" ? dirs.b.concat(dirs.r) : dirs[made.move.piece];
+  for (const [df, dr] of list) {
+    let f = FILES.indexOf(from[0]) + df, r = rankOf(from) + dr;
+    const seen = [];
+    while (f >= 0 && f < 8 && r >= 1 && r <= 8 && seen.length < 2) {
+      const p = board.get(FILES[f] + r);
+      if (p) {
+        if (p.color === me) break;
+        seen.push(p);
+      }
+      f += df; r += dr;
+    }
+    if (seen.length < 2) continue;
+    const [front, back] = seen;
+    const worth = (p) => (p.type === "k" ? 100 : VALUE[p.type]);
+    if (worth(back) > worth(front) && worth(back) >= 5 && front.type !== "p") return { kind: "pin", front, back };
+    // A skewer only when the front piece is worth more than the attacker (a queen
+    // facing a queen is just a trade offer).
+    if (worth(front) > worth(back) && worth(front) >= 9 && VALUE[back.type] >= 3
+        && worth(front) > VALUE[made.move.piece]) return { kind: "skewer", front, back };
+  }
+  return null;
+}
+
+function isPassedPawnPush(fen, uci, me) {
+  const made = play(fen, uci);
+  if (!made || made.move.piece !== "p" || made.move.captured) return false;
+  const board = made.board, f = FILES.indexOf(made.move.to[0]), r = rankOf(made.move.to);
+  const ahead = me === "w" ? 1 : -1;
+  for (let rr = r + ahead; rr >= 1 && rr <= 8; rr += ahead) {
+    for (const ff of [f - 1, f, f + 1]) {
+      if (ff < 0 || ff > 7) continue;
+      const p = board.get(FILES[ff] + rr);
+      if (p && p.type === "p" && p.color !== me) return false;
+    }
+  }
+  return true;
+}
+
+/** The checkmate at the end of a line, with the mating move, or null. */
+function mateIn(fen, ucis) {
+  const steps = walk(fen, ucis);
+  const i = steps.findIndex((s) => s.board.isCheckmate());
+  return i < 0 ? null : { at: i, ...steps[i] };
+}
+
+function allMistakes(games) {
+  return games.flatMap((game) => game.mistakes.map((m) => ({ game, m, me: colourOf(game) })));
+}
+
+/**
+ * Build a lesson from detector hits. `line` is "best" (what you should have
+ * played) or "played" (what you played and how it was punished). `rings(hit)`
+ * returns rings for the frame after the first move.
+ */
+function patternLesson(hits, used, { kind, eyebrow, title, intro, example, habit, line, rings, tint }) {
+  if (!hits.length) return null;
+  const sorted = hits.slice().sort((a, b) => b.m.drop - a.m.drop);
+  const hit = sorted.find((h) => !used.has(h.m.id));
+  if (!hit) return null;
+  used.add(hit.m.id);
+  const { game, m, me } = hit;
+  const played = play(m.fen, m.played), best = play(m.fen, m.best);
+  if (!played || !best) return null;
+  const cost = Math.round(hits.reduce((s, h) => s + h.m.drop, 0));
+  const games_ = new Set(hits.map((h) => h.game.id)).size;
+  let ucis, startArrows;
+  if (line === "played") {
+    ucis = [played.uci, ...(m.refutation || []).slice(0, 3)];
+    startArrows = [arrow(played.uci, INK.played, { label: "1" })];
+    if (m.refutation && m.refutation[0]) startArrows.push(arrow(m.refutation[0], INK.reply, { label: "2", dashed: true }));
+    startArrows.push(arrow(best.uci, INK.best));
+  } else {
+    ucis = (m.best_pv || [best.uci]).slice(0, 5);
+    startArrows = [arrow(ucis[0], INK.best, { label: "1" })];
+    if (ucis[1]) startArrows.push(arrow(ucis[1], INK.reply, { label: "2", dashed: true }));
+    if (played.uci !== ucis[0]) startArrows.push(arrow(played.uci, INK.played));
+  }
+  const extra = rings ? rings(hit) : [];
+  const decorate = (b, i) => ({
+    arrows: i === 0 ? startArrows : [],
+    rings: (i === 1 ? extra.map((sq) => ({ square: sq, color: INK.played })) : []).concat(impactRings(b, i)),
+    tint: tint && i === 0 ? tint(hit) : [],
+  });
+  const legend = line === "played"
+    ? "**Red (1)**: your move in the game. **Gold dashed (2)**: the reply that punished it. **Green**: the better move."
+    : "**Green (1)**: the move you missed. **Gold dashed (2)**: the likely reply. **Red**: what you played.";
+  return {
+    kind, eyebrow, title,
+    cost,
+    text: `${intro(hits.length, games_)} Together that cost you **${cost} points** of winning chances.`,
+    example: `Here, ${where(game, m)}, you played **${m.played}**. ${example(hit, played, best)}`,
+    habit,
+    orientation: me,
+    frames: frames(m.fen, ucis, me, [legend], decorate),
+  };
+}
+
+const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+
+function moreLessons(games, used) {
+  const all = allMistakes(games);
+  const out = [];
+  const add = (lesson) => { if (lesson && lesson.frames.length > 1) out.push(lesson); };
+
+  // Hanging pieces: your move left a piece undefended and it was taken at once.
+  add(patternLesson(all.filter(({ m, me }) => {
+    const steps = walk(m.fen, [m.played, ...(m.refutation || []).slice(0, 1)]);
+    if (steps.length < 2 || !steps[1].move.captured || VALUE[steps[1].move.captured] < 3) return false;
+    // A trade is not a loose piece: what you took must be worth clearly less.
+    if (steps[0].move.captured && VALUE[steps[0].move.captured] >= VALUE[steps[1].move.captured] - 1) return false;
+    return !steps[0].board.attackers(steps[1].move.to, me).length;
+  }).map((h) => ({ ...h, square: play(play(h.m.fen, h.m.played).board.fen(), h.m.refutation[0]).move.to })), used, {
+    kind: "hanging", eyebrow: "Loose pieces · from your games", title: "Keep your pieces protected",
+    intro: (n, g) => `You left a piece undefended and lost it straight away ${times(n)}, in ${plural(g, "game")}.`,
+    example: (hit) => `That left the piece on **${hit.square}** (ringed after your move) with no defender, and it was taken.`,
+    habit: "After choosing a move, check every piece: is it defended, and can it be taken?",
+    line: "played", rings: (hit) => [hit.square],
+  }));
+
+  // Missed forks.
+  add(patternLesson(all.map((h) => ({ ...h, fork: forkOf(h.m.fen, play(h.m.fen, h.m.best)?.uci || "", h.me) }))
+    .filter((h) => h.fork), used, {
+    kind: "fork", eyebrow: "Forks · from your games", title: "Look for forks",
+    intro: (n, g) => `You missed a fork ${times(n)}, in ${plural(g, "game")}: one move that attacks two things at once.`,
+    example: (hit, played, best) => `**${hit.m.best}** puts your ${NAME[hit.fork.piece]} where it attacks ${hit.fork.targets.map((p) => (p.type === "k" ? "the king" : `the ${NAME[p.type]}`)).join(" and ")} (ringed). Only one can be saved.`,
+    habit: "Look for squares where one of your pieces would attack two enemy pieces, especially with check.",
+    line: "best", rings: (hit) => hit.fork.targets.map((p) => p.square),
+  }));
+
+  // Pins and skewers.
+  add(patternLesson(all.map((h) => ({ ...h, tactic: lineTactic(h.m.fen, play(h.m.fen, h.m.best)?.uci || "", h.me) }))
+    .filter((h) => h.tactic), used, {
+    kind: "pin", eyebrow: "Pins and skewers · from your games", title: "Use pins and skewers",
+    intro: (n, g) => `You missed a pin or a skewer ${times(n)}, in ${plural(g, "game")}: a piece stuck in front of a more valuable one, or the other way round.`,
+    example: (hit) => hit.tactic.kind === "pin"
+      ? `**${hit.m.best}** pins the ${NAME[hit.tactic.front.type]} to the ${NAME[hit.tactic.back.type]} behind it (both ringed): it cannot move without losing more.`
+      : `**${hit.m.best}** skewers the ${NAME[hit.tactic.front.type]}: when it moves, the ${NAME[hit.tactic.back.type]} behind it falls (both ringed).`,
+    habit: "When two enemy pieces stand on one line, ask if a bishop, rook or queen can attack through them.",
+    line: "best", rings: (hit) => [hit.tactic.front.square, hit.tactic.back.square],
+  }));
+
+  // Back rank: a mate on the back rank, allowed or missed.
+  const backRankHits = all.filter(({ m, me }) => {
+    const allowed = mateIn(m.fen, [play(m.fen, m.played)?.uci || "", ...(m.refutation || [])]);
+    if (allowed && rankOf(allowed.move.to) === backRank(me) && "rq".includes(allowed.move.piece)) return true;
+    return false;
+  });
+  add(patternLesson(backRankHits, used, {
+    kind: "backrank", eyebrow: "Back rank · from your games", title: "Give your king an escape square",
+    intro: (n, g) => `You were mated, or could have been, on your back rank ${times(n)}, in ${plural(g, "game")}.`,
+    example: () => "Your king is stuck behind its own pawns, so a rook or queen on the back rank is mate. The back rank is shaded.",
+    habit: "Once the queens and rooks are active, make a little room for your king, such as h3 or g3, before it is too late.",
+    line: "played", tint: (hit) => FILES.split("").map((f) => f + backRank(hit.me)),
+  }));
+
+  // Missed mates.
+  add(patternLesson(all.filter(({ m }) => m.tag === "Missed mate"), used, {
+    kind: "mate", eyebrow: "Checkmates · from your games", title: "You had a checkmate",
+    intro: (n, g) => `There was a forced mate on the board ${times(n)} and you played something else, in ${plural(g, "game")}.`,
+    example: (hit) => `**${hit.m.best}** starts the mate. Step through to the end.`,
+    habit: "When the enemy king has few squares, check every check: one of them may be mate.",
+    line: "best",
+  }));
+
+  // Free material you did not take.
+  add(patternLesson(all.filter(({ m, me }) => {
+    const best = play(m.fen, m.best);
+    return best && best.move.captured && VALUE[best.move.captured] >= 3
+      && !best.board.attackers(best.move.to, other(me)).length
+      && (m.last_move || "").slice(2, 4) !== best.move.to;          // not a plain recapture
+  }), used, {
+    kind: "free", eyebrow: "Free material · from your games", title: "Take what your opponent gives you",
+    intro: (n, g) => `Your opponent left a piece hanging and you did not take it ${times(n)}, in ${plural(g, "game")}.`,
+    example: (hit, played, best) => `**${hit.m.best}** takes the ${NAME[best.move.captured]} for free: nothing can take back on ${best.move.to}.`,
+    habit: "At the start of every move, ask: what did my opponent's last move leave undefended?",
+    line: "best", rings: (hit) => [play(hit.m.fen, hit.m.best).move.to],
+  }));
+
+  // Passed pawns.
+  add(patternLesson(all.filter(({ m, me }) => m.phase !== "Opening" && isPassedPawnPush(m.fen, play(m.fen, m.best)?.uci || "", me)), used, {
+    kind: "passer", eyebrow: "Passed pawns · from your games", title: "Push your passed pawn",
+    intro: (n, g) => `The best move was to push a passed pawn ${times(n)}, in ${plural(g, "game")}, and you played something else.`,
+    example: (hit) => `**${hit.m.best}**: no enemy pawn can stop this pawn, so every step forward ties down more of your opponent's pieces.`,
+    habit: "Passed pawns must be pushed. Count the squares to promotion every time it can move.",
+    line: "best", rings: (hit) => [play(hit.m.fen, hit.m.best).move.to],
+  }));
+
+  // The king in the endgame.
+  const centre = (sq) => Math.max(Math.abs(FILES.indexOf(sq[0]) - 3.5), Math.abs(rankOf(sq) - 4.5));
+  add(patternLesson(all.filter(({ m }) => {
+    const best = m.phase === "Endgame" && play(m.fen, m.best);
+    return best && best.move.piece === "k" && centre(best.move.to) < centre(best.move.from);
+  }), used, {
+    kind: "king-endgame", eyebrow: "Endgames · from your games", title: "Use your king in the endgame",
+    intro: (n, g) => `In the endgame, a king move was best ${times(n)}, in ${plural(g, "game")}, and you moved something else.`,
+    example: (hit) => `**${hit.m.best}** brings the king forward. With few pieces left, the king is a strong fighter and should head for the centre and the pawns.`,
+    habit: "When the queens are off, bring your king toward the centre and the action.",
+    line: "best", rings: (hit) => [play(hit.m.fen, hit.m.best).move.to],
+  }));
+
+  // King safety: checks against an uncastled king in the middlegame.
+  add(patternLesson(all.filter(({ m, me }) => {
+    if (m.phase !== "Middlegame" || !(m.refutation || []).length) return false;
+    const steps = walk(m.fen, [m.played, m.refutation[0]]);
+    if (steps.length < 2 || !steps[1].board.inCheck()) return false;
+    const king = kingSquare(steps[1].board, me);
+    return king && "de".includes(king[0]);
+  }), used, {
+    kind: "king-safety", eyebrow: "King safety · from your games", title: "Get your king to safety",
+    intro: (n, g) => `Your king was caught in the middle and punished with checks ${times(n)}, in ${plural(g, "game")}.`,
+    example: (hit) => "With the king still in the centre, the checks come with tempo and your pieces cannot help.",
+    habit: "Castle before the centre opens, and do not open lines in front of your own king.",
+    line: "played", rings: (hit) => [kingSquare(load(hit.m.fen), hit.me)],
+  }));
+
+  // Opening development: the best move developed a knight or bishop and you did something else.
+  add(patternLesson(all.filter(({ m, me }) => {
+    if (m.phase !== "Opening") return false;
+    const best = play(m.fen, m.best), played = play(m.fen, m.played);
+    if (!best || !played) return false;
+    const develops = "nb".includes(best.move.piece) && rankOf(best.move.from) === backRank(me) && !best.move.captured;
+    const wasted = played.move.piece === "q" || (played.move.piece === "p" && "abgh".includes(played.move.from[0]));
+    return develops && wasted;
+  }), used, {
+    kind: "develop", eyebrow: "Openings · from your games", title: "Develop your pieces first",
+    intro: (n, g) => `In the opening you moved your queen or an edge pawn when a knight or bishop should come out, ${times(n)}, in ${plural(g, "game")}.`,
+    example: (hit) => `**${hit.m.best}** brings a new piece into play. Early queen trips and edge pawns lose time.`,
+    habit: "In the first ten moves: knights and bishops out, castle, then connect the rooks.",
+    line: "best",
+  }));
+
+  // Time trouble.
+  const timed = all.filter(({ m }) => m.clock !== null && m.clock !== undefined);
+  const rushed = timed.filter(({ m }) => m.clock < 30);
+  if (rushed.length >= 3 && rushed.length / Math.max(1, timed.length) >= 0.2) {
+    add(patternLesson(rushed, used, {
+      kind: "time", eyebrow: "The clock · from your games", title: "Save time for the end",
+      intro: (n) => `**${n} of your ${timed.length} mistakes** came with less than 30 seconds on your clock.`,
+      example: (hit) => `You had ${hit.m.clock} seconds left. With more time, **${hit.m.best}** is easier to find.`,
+      habit: "Play the opening quicker and keep a reserve: about a third of your time for the last part of the game.",
+      line: "best",
+    }));
+  }
+  return out.sort((a, b) => b.cost - a.cost);
+}
+
+/** Lessons with boards, drawn from the archive: the main three, then every other pattern your games show. */
 export function lessons(games) {
   if (!games.length) return [];
   const out = [];
@@ -523,6 +1006,11 @@ export function lessons(games) {
     } catch (err) {
       console.warn("Chess Coach lesson skipped:", err && err.message ? err.message : err);
     }
+  }
+  try {
+    out.push(...moreLessons(games, new Set(out.map((l) => l.id).filter(Boolean))));
+  } catch (err) {
+    console.warn("Chess Coach lessons skipped:", err && err.message ? err.message : err);
   }
   return out;
 }
@@ -622,47 +1110,96 @@ export function sinceLastTime(games, seen) {
 }
 
 // ---------------------------------------------------- good moves of the day
-// Moves you played well, found by their shape: a capture that wins material, a
-// fork, a mate, a promotion. The page then has the engine confirm each one
-// before it is shown, so only moves that really were strong make the list.
+// Moves you played well that match what your puzzles train. Every puzzle and
+// every move you played is sorted into the same themes (a fork, a pin, taking
+// a loose piece, saving a piece under attack, ...). The good moves of the day
+// are your own moves in the themes you have practised, never plain mates. The
+// page then has the engine confirm each one before it is shown.
 
-const MOTIF_ORDER = { mate: 0, fork: 1, win: 2, promote: 3, sharp: 4 };
+export const THEMES = {
+  fork: { name: "forks", one: "a fork" },
+  pin: { name: "pins and skewers", one: "a pin or skewer" },
+  free: { name: "taking loose pieces", one: "taking a loose piece" },
+  defend: { name: "saving pieces under attack", one: "saving a piece under attack" },
+  queens: { name: "trading queens", one: "a queen trade" },
+  passer: { name: "passed pawns", one: "pushing a passed pawn" },
+  king: { name: "the king in the endgame", one: "an active king" },
+  develop: { name: "developing your pieces", one: "developing a piece" },
+};
 
-function goodShape(move, me) {
-  const before = load(move.before), after = load(move.after);
-  if (!before || !after) return null;
-  const made = play(move.before, move.uci);
+/**
+ * The theme of a move: {theme, text, targets} or null. `phase` is Opening,
+ * Middlegame or Endgame; `lastUci` is the opponent's move just before.
+ */
+export function moveTheme(fen, uci, me, phase, lastUci = "") {
+  const made = play(fen, uci);
   if (!made) return null;
-  const m = made.move;
-  if (after.isCheckmate()) return { motif: "mate", targets: [kingSquare(after, other(me))], text: "It is checkmate." };
-  if (m.promotion) return { motif: "promote", targets: [m.to], text: `The pawn becomes a ${NAME[m.promotion]}.` };
-  // A fork: the moved piece hits two valuable targets at once.
-  if (m.piece !== "k") {
-    const targets = piecesOf(after, other(me)).filter((p) =>
-      (p.type === "k" || VALUE[p.type] >= 3) && after.attackers(p.square, me).includes(m.to)
-      && (p.type === "k" || VALUE[p.type] > VALUE[m.piece] || !after.attackers(p.square, other(me)).length));
-    const safe = !after.attackers(m.to, other(me)).length || VALUE[m.piece] <= 3;
-    if (targets.length >= 2 && safe) {
-      const named = targets.map((p) => (p.type === "k" ? "the king" : `the ${NAME[p.type]} on ${p.square}`));
-      return { motif: "fork", targets: targets.map((p) => p.square),
-        text: `Your ${NAME[m.piece]} attacks ${named.slice(0, -1).join(", ")} and ${named[named.length - 1]} at once: a fork.` };
+  const m = made.move, after = made.board, before = load(fen);
+  if (after.isCheckmate()) return null;                      // mates are not a lesson
+  const fork = forkOf(fen, uci, me);
+  if (fork) {
+    const named = fork.targets.map((p) => (p.type === "k" ? "the king" : `the ${NAME[p.type]} on ${p.square}`));
+    return { theme: "fork", targets: fork.targets.map((p) => p.square),
+      text: `your ${NAME[fork.piece]} attacks ${named.slice(0, -1).join(", ")} and ${named[named.length - 1]} at once` };
+  }
+  const line = lineTactic(fen, uci, me);
+  if (line) {
+    return { theme: "pin", targets: [line.front.square, line.back.square],
+      text: line.kind === "pin"
+        ? `it pins the ${NAME[line.front.type]} to the ${NAME[line.back.type]} behind it`
+        : `it skewers the ${NAME[line.front.type]}, and the ${NAME[line.back.type]} behind it falls` };
+  }
+  if (m.captured === "q" && m.piece === "q") {
+    return { theme: "queens", targets: [m.to], text: "the queens come off the board" };
+  }
+  if (m.captured && VALUE[m.captured] >= 3 && !after.attackers(m.to, other(me)).length
+      && lastUci.slice(2, 4) !== m.to) {
+    return { theme: "free", targets: [m.to], text: `you take the ${NAME[m.captured]} for free: nothing can take back on ${m.to}` };
+  }
+  // Saving a piece: it stood attacked and loose (or attacked by something cheaper), and now it is safe.
+  if (m.piece !== "k" && m.piece !== "p" && !m.captured && before) {
+    const threatened = before.attackers(m.from, other(me)).map((sq) => before.get(sq));
+    const loose = threatened.length && (!before.attackers(m.from, me).length
+      || threatened.some((p) => VALUE[p.type] < VALUE[m.piece]));
+    const safe = !after.attackers(m.to, other(me)).length;
+    if (loose && safe && VALUE[m.piece] >= 3) {
+      return { theme: "defend", targets: [m.to], text: `your ${NAME[m.piece]} was under attack on ${m.from}, and you moved it to safety` };
     }
   }
-  // A capture that wins material: a bigger piece, or one left undefended.
-  if (m.captured && VALUE[m.captured] >= 3) {
-    const loose = !after.attackers(m.to, other(me)).length;
-    if (loose || VALUE[m.captured] >= VALUE[m.piece] + 2) {
-      return { motif: "win", targets: [m.to],
-        text: loose ? `You take the ${NAME[m.captured]} for free: nothing can take back on ${m.to}.`
-          : `You give a ${NAME[m.piece]} for a ${NAME[m.captured]}: a good trade.` };
-    }
+  if (phase !== "Opening" && isPassedPawnPush(fen, uci, me)) {
+    return { theme: "passer", targets: [m.to], text: "you push your passed pawn, and no enemy pawn can stop it" };
   }
-  // Any other check or capture: shown only if the engine calls it the best move.
-  if (m.captured || after.inCheck()) {
-    return { motif: "sharp", targets: after.inCheck() ? [kingSquare(after, other(me))] : [m.to],
-      text: `A forcing move${m.captured ? `: you take the ${NAME[m.captured]}` : ", with check"}, and the strongest one in the position.` };
+  const centre = (sq) => Math.max(Math.abs(FILES.indexOf(sq[0]) - 3.5), Math.abs(rankOf(sq) - 4.5));
+  if (phase === "Endgame" && m.piece === "k" && centre(m.to) < centre(m.from)) {
+    return { theme: "king", targets: [m.to], text: "your king walks toward the centre, where it fights in the endgame" };
+  }
+  if (phase === "Opening" && "nb".includes(m.piece) && rankOf(m.from) === backRank(me) && !m.captured) {
+    return { theme: "develop", targets: [m.to], text: `your ${NAME[m.piece]} comes into play` };
   }
   return null;
+}
+
+const phaseOfFen = (fen) => {
+  const [placement, , , , , full] = fen.split(" ");
+  if (Number(full) <= 10) return "Opening";
+  return (placement.match(/[nbrq]/gi) || []).length <= 6 ? "Endgame" : "Middlegame";
+};
+
+/**
+ * Themes you practised in puzzles, with counts, from the puzzles you tried
+ * (or, before any, from all your puzzles). {counts, tried: boolean}.
+ */
+export function practisedThemes(games) {
+  const mistakes = games.flatMap((g) => g.mistakes.map((m) => ({ m, me: colourOf(g) })));
+  const tried = mistakes.filter((x) => x.m.seen);
+  const pool = tried.length ? tried : mistakes;
+  const counts = {};
+  for (const { m, me } of pool) {
+    const best = play(m.fen, m.best);
+    const t = best && moveTheme(m.fen, best.uci, me, m.phase, m.last_move || "");
+    if (t) counts[t.theme] = (counts[t.theme] || 0) + 1;
+  }
+  return { counts, tried: tried.length > 0 };
 }
 
 function seeded(seed) {
@@ -672,39 +1209,42 @@ function seeded(seed) {
 }
 
 /**
- * Candidate good moves from your games, varied by `day` and leaving out the
- * keys in `skip` (ones shown recently). Each: {key, game, ply, uci, san, before,
- * motif, text, targets}. The page confirms them with the engine.
+ * Your moves in the themes you practised, for the engine to confirm. New
+ * games first, then a daily shuffle weighted toward the themes you practised
+ * most, at most two of one theme in a row. Each: {key, game, ply, uci, san,
+ * before, theme, text, targets, practised}.
  */
-export function goodMoveCandidates(games, day, skip = new Set(), limit = 14, prefer = new Set()) {
+export function goodMoveCandidates(games, day, skip = new Set(), limit = 24, prefer = new Set()) {
+  const { counts } = practisedThemes(games);
+  if (!Object.keys(counts).length) return [];
   const found = [];
   for (const game of games.slice().sort(byDate).slice(0, 60)) {
     const me = colourOf(game);
     const moves = gameMoves(game);
     moves.forEach((move, ply) => {
-      if (move.color !== me || ply < 6) return;
+      if (move.color !== me || ply < 4) return;
       const key = `${game.id}.${ply}`;
       if (skip.has(key)) return;
-      const shape = goodShape(move, me);
-      if (shape) found.push({ key, game, ply, uci: move.uci, san: move.san, before: move.before, ...shape });
+      const t = moveTheme(move.before, move.uci, me, phaseOfFen(move.before), ply ? moves[ply - 1].uci : "");
+      if (t && counts[t.theme]) {
+        found.push({ key, game, ply, uci: move.uci, san: move.san, before: move.before, ...t, practised: counts[t.theme] });
+      }
     });
   }
   const rand = seeded(day);
-  // Moves from new games come first, then a daily shuffle that favours mates and forks.
-  const keyed = found.map((c) => ({ c, k: (prefer.has(c.game.id) ? -10 : 0) + MOTIF_ORDER[c.motif] + rand() * 2.5 }))
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const keyed = found.map((c) => ({ c, k: (prefer.has(c.game.id) ? -10 : 0) - 2 * (c.practised / total) + rand() * 1.5 }))
     .sort((a, b) => a.k - b.k);
-  // Mix motifs: no more than two of a kind in the first picks.
   const out = [], count = {};
   for (const { c } of keyed) {
-    if ((count[c.motif] || 0) >= (c.motif === "sharp" ? 12 : 3) && keyed.length > 6) continue;
-    count[c.motif] = (count[c.motif] || 0) + 1;
+    if ((count[c.theme] || 0) >= 2 && keyed.some((x) => !count[x.c.theme])) continue;
+    count[c.theme] = (count[c.theme] || 0) + 1;
     out.push(c);
     if (out.length >= limit) break;
   }
   return out;
 }
 
-/** The board for a confirmed good move: the move, then what followed in the game. */
 export function goodMoveBoard(c, badge) {
   const me = colourOf(c.game);
   const moves = gameMoves(c.game);
@@ -724,10 +1264,111 @@ export function goodMoveBoard(c, badge) {
   return {
     orientation: me,
     title: `${move}${me === "w" ? "." : "…"} ${c.san} against ${c.game.opponent}`,
-    motif: c.motif,
+    motif: c.theme,
+    practised: c.practised,
     frames: frames(c.before, ucis, me, [
       `Your move in the game, **${c.san}** (green).`,
-      `**${c.san}**: ${c.text}${badge ? ` The engine rates it **${badge.name.toLowerCase()}**.` : ""}`,
+      `**${c.san}**: ${cap(c.text)}.${badge ? ` The engine rates it **${badge.name.toLowerCase()}**.` : ""}`,
     ], decorate),
   };
+}
+
+// ------------------------------------------------------------------ news
+// A game from a live broadcast, cut down to its turning point: the mistake, and
+// the move that punished it, as a board to step through. The broadcast's PGN
+// carries an engine score after every move, so nothing is searched here.
+
+const surname = (name) => String(name || "").split(",")[0].trim().split(" ")[0] || "The player";
+
+// Captions are written as "your" and "their"; here the players have names.
+const names = (text, hero, villain) => text
+  .replace(/\bYou castle\b/g, `${hero} castles`).replace(/\bThey castle\b/g, `${villain} castles`)
+  .replace(/\bYour\b/g, `${hero}'s`).replace(/\byour\b/g, `${hero}'s`)
+  .replace(/\bTheir\b/g, `${villain}'s`).replace(/\btheir\b/g, `${villain}'s`);
+
+/**
+ * The game being played right now, from a broadcast round's PGN: the last few
+ * moves as a board that opens on the newest one. Null if it cannot be read.
+ */
+export function liveGame(pgn, last = 10) {
+  const first = String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
+  const board = new Chess();
+  try { board.loadPgn(first); } catch (err) { return null; }
+  const head = board.getHeaders ? board.getHeaders() : board.header();
+  const moves = board.history({ verbose: true });
+  const white = surname(head.White), black = surname(head.Black);
+  const result = head.Result && head.Result !== "*" ? head.Result.replace("1/2-1/2", "½-½") : "";
+  const base = { white, black, result, plies: moves.length, opening: head.Opening || "",
+    url: head.GameURL || head.BroadcastURL || "" };
+  if (!moves.length) return { ...base, board: null, clocks: {}, toMove: "w" };
+  const notes = {};
+  for (const c of board.getComments()) notes[c.fen] = c.comment;
+  const clocks = {};
+  for (const m of moves) {
+    const found = /%clk\s+([\d:]+)/.exec(notes[m.after] || "");
+    if (found) clocks[m.color] = found[1].replace(/^0:/, "");
+  }
+  const from = Math.max(0, moves.length - last);
+  const shown = frames(moves[from].before, moves.slice(from).map((m) => m.from + m.to + (m.promotion || "")), "w",
+    [from ? `The position ${last} moves ago. Step forward to catch up.` : "The starting position."]);
+  for (let i = 1; i < shown.length; i++) shown[i].caption = names(shown[i].caption, white, black);
+  return { ...base, clocks, toMove: other(moves[moves.length - 1].color),
+    move: Math.ceil(moves.length / 2), board: { orientation: "w", frames: shown } };
+}
+
+/** The first game of a broadcast round's PGN, as a board at its turning point; null if it cannot be read. */
+export function featuredGame(pgn) {
+  // Lichess can put several comments after one move; the reader wants one.
+  const first = String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
+  const board = new Chess();
+  try { board.loadPgn(first); } catch (err) { return null; }
+  const head = board.getHeaders ? board.getHeaders() : board.header();
+  const moves = board.history({ verbose: true });
+  if (moves.length < 8) return null;
+  const notes = {};
+  for (const c of board.getComments()) notes[c.fen] = c.comment;
+  // The score after each move, in pawns, from White's side. A mate counts as ten.
+  const scores = moves.map((m) => {
+    const found = /%eval\s+(#?)(-?[\d.]+)/.exec(notes[m.after] || "");
+    if (!found) return null;
+    return found[1] ? (Number(found[2]) < 0 ? -10 : 10) : Math.max(-10, Math.min(10, Number(found[2])));
+  });
+  const white = surname(head.White), black = surname(head.Black);
+  const result = head.Result || "*";
+  const winner = result === "1-0" ? "w" : result === "0-1" ? "b" : null;
+
+  // The turning point: the move that gave away the most, by the loser if there is one.
+  let at = -1, worst = 0.6;
+  for (let i = 1; i < moves.length - 1; i++) {
+    if (scores[i] === null || scores[i - 1] === null) continue;
+    const mover = moves[i].color;
+    if (winner && mover === winner) continue;
+    const lost = (scores[i - 1] - scores[i]) * (mover === "w" ? 1 : -1);
+    if (lost > worst) { worst = lost; at = i; }
+  }
+  const title = `${white} ${result === "1/2-1/2" ? "½-½" : result} ${black}`;
+  const facts = [head.Opening, `${Math.ceil(moves.length / 2)} moves`].filter(Boolean).join(" · ");
+
+  if (at < 0) {
+    // No real mistake: show how the game ended.
+    const from = Math.max(0, moves.length - 6), me = moves[moves.length - 1].color;
+    const hero = me === "w" ? white : black, villain = me === "w" ? black : white;
+    const shown = frames(moves[from].before, moves.slice(from).map((m) => m.from + m.to + (m.promotion || "")), me,
+      [`A steady game: neither side made a real mistake. Here are the last moves.`]);
+    for (const f of shown) f.caption = names(f.caption, hero, villain);
+    return { title, facts, url: head.GameURL || head.BroadcastURL || "", quiet: true,
+      board: { orientation: "w", frames: shown } };
+  }
+  const slip = moves[at], heroColour = other(slip.color);
+  const hero = heroColour === "w" ? white : black, villain = heroColour === "w" ? black : white;
+  const number = Math.floor(at / 2) + 1;
+  const line = moves.slice(at + 1, at + 6).map((m) => m.from + m.to + (m.promotion || ""));
+  const shown = frames(slip.after, line, heroColour, [
+    `**${villain} has just played ${number}${slip.color === "w" ? "." : "…"} ${slip.san}**, and the engine's score swings by `
+      + `**${worst.toFixed(1)} pawns**. ${hero} to move: what would you play? Press › to see what ${hero} did.`,
+  ]);
+  shown[0].last = [slip.from, slip.to];
+  for (let i = 1; i < shown.length; i++) shown[i].caption = names(shown[i].caption, hero, villain);
+  return { title, facts, url: head.GameURL || head.BroadcastURL || "", quiet: false, hero, villain,
+    moment: `Move ${number}`, board: { orientation: heroColour, frames: shown } };
 }
