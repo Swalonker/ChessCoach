@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09i";
+const VERSION = "2026.12.09j";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209i";
-import { openArchive } from "./store.js?v=20261209i";
-import { PIECES } from "./pieces.js?v=20261209i";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209i";
-import { playerProfile } from "./profile.js?v=20261209i";
-import { Chess } from "./chess.js?v=20261209i";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209i";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209i";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209i";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209i";
+import * as core from "./core.js?v=20261209j";
+import { openArchive } from "./store.js?v=20261209j";
+import { PIECES } from "./pieces.js?v=20261209j";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209j";
+import { playerProfile } from "./profile.js?v=20261209j";
+import { Chess } from "./chess.js?v=20261209j";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209j";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209j";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209j";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209j";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3347,8 +3347,9 @@ function descent(drop, key, plies, to) {
 
 async function runDescent({ drop, key, plies, to, title, subtitle, finalFen, last }) {
   const root = view.querySelector(".puzzle"), board = view.querySelector(".board-wrap");
-  // Later in the same game: no new drop, the board fast-forwards to the next stage.
-  const forward = Boolean(drop.stop && drop.stop.key === key && drop.stop.ply < to);
+  // Only the first stage drops in. Every later stage fast-forwards on the board,
+  // through the rest of the game (or through the next game, if it comes from another).
+  const forward = Boolean(drop.stop);
   const path = descent(drop, key, plies, to);
   if (path.start) Board.show({ fen: path.start, legal: [], interactive: false, last: null });
   await dropIn({
