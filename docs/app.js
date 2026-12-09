@@ -3423,14 +3423,14 @@ async function scanGame(engine, game, from, budget) {
 }
 
 // Mistakes already analysed whose engine line finishes the game: no search needed.
-function storedFinale(prefer, after = 0) {
+function storedFinale(prefer, limits = {}) {
   const found = [];
   for (const game of state.games) for (const m of game.mistakes) {
     const me = m.fen.split(" ")[1];
     const kind = (m.best_pv || []).length ? lineFinishes(m.fen, m.best_pv, me) : null;
     const ply = kind ? plyOf(game, m.fen) : -1;
     // In the game of the run the finish comes after the last stage, never before.
-    if (ply > 0 && !(game.key === prefer && ply <= after)) found.push({ fen: m.fen, me, kind, key: game.key, game, ply, last: squaresOf(m.last_move),
+    if (ply > 0 && ply > (limits[game.key] ?? 0)) found.push({ fen: m.fen, me, kind, key: game.key, game, ply, last: squaresOf(m.last_move),
       lastSan: m.last_san, source: "game", rank: (game.key === prefer ? 2 : 0) + (m.phase === "Endgame" ? 1 : 0) });
   }
   found.sort((a, b) => b.rank - a.rank);
@@ -3469,21 +3469,29 @@ const CLASSICS = [
 async function findFinale(plan, drop) {
   const scout = state.scout || (state.scout = new core.Engine());
   const budget = { left: SCOUT_LIMIT };
-  const game = plan.game;
-  const after = Math.max(...plan.stages.map((s) => {
+  // In every game a stage came from, the finish must come after that stage.
+  const limits = {};
+  let game = plan.game;
+  for (const s of plan.stages) {
     const f = findMistake(s.id);
-    return f && f.game === game ? plyOf(game, f.mistake.fen) : 0;
-  }), 0);
+    if (!f) continue;
+    limits[f.game.key] = Math.max(limits[f.game.key] ?? 0, plyOf(f.game, f.mistake.fen));
+    game = f.game;                       // the game of the last stage: the run carries on in it
+  }
+  const firsts = [...new Set([game, plan.game])];
   let found = null;
-  try { found = await scanGame(scout, game, after + 1, budget); } catch (err) { found = null; }
-  if (!found) found = storedFinale(game.key, after);
+  for (const g of firsts) {
+    if (found) break;
+    try { found = await scanGame(scout, g, (limits[g.key] ?? 0) + 1, budget); } catch (err) { found = null; }
+  }
+  if (!found) found = storedFinale(game.key, limits);
   if (!found) {
-    const others = state.games.filter((g) => g !== game && gamePlies(g).length >= 40)
+    const others = state.games.filter((g) => !firsts.includes(g) && gamePlies(g).length >= 40)
       .sort(() => Math.random() - 0.5).slice(0, 3);
     budget.left = SCOUT_LIMIT;
     for (const g of others) {
       if (budget.left <= 0 || found) break;
-      try { found = await scanGame(scout, g, 30, budget); } catch (err) { found = null; }
+      try { found = await scanGame(scout, g, Math.max(30, (limits[g.key] ?? 0) + 1), budget); } catch (err) { found = null; }
     }
   }
   if (!found) found = await lichessFinale();
