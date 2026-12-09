@@ -585,3 +585,106 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .why .key.ring { border: 3px solid var(--c); border-radius: 50%; }
 .why .key.lane { background: var(--c); opacity: 0.7; border-radius: 3px; }
 .why .key.arrow { height: 0; margin-top: 10px; border-top: 3px dashed var(--c); }
+
+/* ------------------------------------------------------------- options menu */
+.top-right { display: flex; align-items: center; gap: 12px; }
+.options-button {
+  background: none; border: 1px solid var(--line, rgba(255,255,255,0.18)); border-radius: 999px;
+  color: var(--text); font: inherit; font-size: 0.82rem; padding: 6px 12px; cursor: pointer;
+}
+.options-button:hover, .options-button[aria-expanded="true"] { border-color: var(--accent, #d2a85a); }
+.options { position: absolute; right: 0; top: calc(100% - 4px); z-index: 30; width: min(340px, 100%); margin: 0;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+.options[hidden] { display: none; }
+.option { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.option input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--accent, #d2a85a); }
+.option small { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 4px; line-height: 1.4; }
+.option + .option { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-edge); }
+.option.stacked { flex-direction: column; gap: 8px; cursor: default; }
+.option select { width: 100%; padding: 9px 10px; border-radius: var(--radius); border: 1px solid var(--card-edge);
+  background: var(--bg); color: var(--text); font: inherit; }
+.option select:disabled { opacity: 0.5; }
+
+/* ---------------------------------------------------------- drop-in run
+   Each stage of a run starts high above the board: you fall through the clouds
+   while the game's moves play out, and the board shakes as you land. */
+.drop-sky { position: fixed; inset: 0; z-index: 40; cursor: pointer; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 120%, #f6d9a0 0%, #d99a5c 18%, #5b6f93 48%, #1d2a44 78%, #0d1322 100%);
+  transition: opacity 420ms ease; }
+.drop-sky.gone { opacity: 0; pointer-events: none; }
+.puzzle.dropping { position: relative; z-index: 41; }
+.puzzle.dropping .side, .puzzle.dropping .progress, .puzzle.dropping .stages, .puzzle.dropping .category-line,
+.puzzle.dropping .category, .puzzle.dropping .board-note, .puzzle.dropping #replay { opacity: 0; pointer-events: none; }
+.puzzle .side, .puzzle .progress, .puzzle .stages, .puzzle .category-line, .puzzle .board-note { transition: opacity 500ms ease 120ms; }
+.puzzle.dropping .board-wrap { will-change: transform, filter; transform-origin: 50% 50%; }
+.puzzle.dropping .board-wrap #board { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); }
+.drop-hud { position: absolute; left: 0; right: 0; top: max(14px, env(safe-area-inset-top)); text-align: center;
+  color: #fff8ea; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); pointer-events: none; }
+.drop-stage { margin: 0; font-family: var(--display); font-size: clamp(1.5rem, 5vw, 2.4rem); letter-spacing: 0.02em;
+  animation: drop-title 700ms cubic-bezier(.2,.8,.3,1.2) both; }
+.drop-sub { margin: 4px 0 0; font-size: 0.95rem; opacity: 0.9; }
+.drop-alt { margin: 8px 0 0; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; font-size: 0.8rem; text-transform: uppercase; }
+.drop-alt b { font-size: 1.25rem; color: #ffe1a3; }
+.drop-ticker { margin: 8px auto 0; min-height: 1.4em; font-weight: 700; font-size: 1.05rem; }
+.drop-skip { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); margin: 0;
+  font-size: 0.8rem; opacity: 0.75; }
+.drop-streaks i { position: absolute; bottom: -30%; width: 2px; height: 22vh; border-radius: 2px;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55));
+  animation: drop-streak 700ms linear infinite; }
+.drop-streaks i:nth-child(odd) { animation-duration: 950ms; height: 14vh; opacity: 0.6; }
+.drop-streaks i:nth-child(1) { left: 33%; animation-delay: -310ms; }
+.drop-streaks i:nth-child(2) { left: 16%; animation-delay: -738ms; }
+.drop-streaks i:nth-child(3) { left: 53%; animation-delay: -490ms; }
+.drop-streaks i:nth-child(4) { left: 22%; animation-delay: -92ms; }
+.drop-streaks i:nth-child(5) { left: 11%; animation-delay: -20ms; }
+.drop-streaks i:nth-child(6) { left: 54%; animation-delay: -562ms; }
+.drop-streaks i:nth-child(7) { left: 40%; animation-delay: -819ms; }
+.drop-streaks i:nth-child(8) { left: 10%; animation-delay: -227ms; }
+.drop-streaks i:nth-child(9) { left: 69%; animation-delay: -549ms; }
+.drop-streaks i:nth-child(10) { left: 49%; animation-delay: -283ms; }
+.drop-streaks i:nth-child(11) { left: 25%; animation-delay: -846ms; }
+.drop-streaks i:nth-child(12) { left: 16%; animation-delay: -268ms; }
+.drop-streaks i:nth-child(13) { left: 30%; animation-delay: -26ms; }
+.drop-streaks i:nth-child(14) { left: 85%; animation-delay: -826ms; }
+.drop-clouds { position: fixed; inset: 0; z-index: 42; pointer-events: none; overflow: hidden; }
+.drop-clouds i { position: absolute; width: 46vmin; height: 26vmin; margin: -13vmin 0 0 -23vmin; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(6px); opacity: 0; transform: scale(calc(var(--s) * 0.3));
+  animation: drop-cloud 1800ms cubic-bezier(.5,0,.9,.6) both; }
+.drop-ring { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1; border-radius: 50%; z-index: 9;
+  border: 3px solid rgba(255, 225, 163, 0.85); transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; pointer-events: none;
+  animation: drop-ring 800ms ease-out forwards; }
+/* Gentle: no sky over the page, only the title above the board. */
+.drop-sky.calm { inset: auto 0 auto 0; top: 0; height: auto; background: var(--bg);
+  border-bottom: 1px solid var(--card-edge); padding: 10px 0 12px; }
+.drop-sky.calm .drop-hud { position: static; }
+.drop-sky.calm .drop-skip { position: static; margin-top: 4px; }
+.puzzle.calm-drop { z-index: auto; }
+@keyframes drop-title { from { transform: translateY(-30px) scale(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes drop-streak { from { transform: translateY(0); } to { transform: translateY(-160vh); } }
+@keyframes drop-cloud {
+  0% { opacity: 0; transform: translate(0, 0) scale(calc(var(--s) * 0.3)); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * 3.2)); }
+}
+@keyframes drop-ring { to { transform: translate(-50%, -50%) scale(1.35); opacity: 0; } }
+
+/* The three stages of a run, above the board. */
+.stages { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 2px 0 6px; font-size: 0.85rem; }
+.stages span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--card-edge); color: var(--muted); }
+.stages span.now { border-color: var(--accent); color: var(--accent-ink); background: var(--accent); font-weight: 700; }
+.stages span.won { color: var(--good); border-color: var(--good); }
+.stages span.lost { color: var(--bad); border-color: var(--bad); }
+.stages b { color: var(--card-edge); font-weight: 400; }
+
+/* The end of a run: checkmate, or your opponent resigns. */
+.finale-banner { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; background: rgba(15, 11, 8, 0.62); border-radius: 4px; pointer-events: none;
+  animation: finale-in 500ms ease both; }
+.finale-king { width: 22%; aspect-ratio: 1; transform-origin: 50% 92%; animation: king-topple 1100ms cubic-bezier(.5,0,.6,1.4) 250ms both; }
+.finale-king svg { width: 100%; height: 100%; }
+.finale-head { margin: 8px 0 0; font-family: var(--display); font-size: clamp(1.4rem, 5vw, 2.2rem); color: #ffe1a3; }
+.finale-line { margin: 4px 12px 0; color: var(--text); }
+.finale-banner.calm, .finale-banner.calm .finale-king { animation: none; }
+@keyframes finale-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes king-topple { 0% { transform: rotate(0); } 60% { transform: rotate(80deg); } 80% { transform: rotate(72deg); } 100% { transform: rotate(78deg); } }

@@ -22,7 +22,37 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Chess Coach</span>
       </button>
-      <span id="engine" class="engine" hidden></span>
+      <span class="top-right">
+        <span id="engine" class="engine" hidden></span>
+        <button id="options-button" class="options-button" aria-haspopup="true" aria-expanded="false" aria-controls="options">&#9881; Options</button>
+      </span>
+      <div id="options" class="options card" hidden>
+        <p class="eyebrow">Options</p>
+        <label class="option">
+          <input type="checkbox" id="option-autoplay" checked>
+          <span><strong>Play the moves I know for me</strong>
+            <small>Opening lines run by themselves up to the move you need to find, and a move that is shown to you is played for you. Switch off to play every move yourself.</small></span>
+        </label>
+        <label class="option stacked">
+          <span><strong>Moves shown before my turn</strong>
+            <small>How much of an opening line is played for you before the move you need to find, and how much of the game plays out during a drop-in.</small></span>
+          <select id="option-lead">
+            <option value="all">The whole line</option>
+            <option value="5">The last 5 moves</option>
+            <option value="3">The last 3 moves</option>
+            <option value="1">The last move</option>
+            <option value="0">None, start at my move</option>
+          </select>
+        </label>
+        <label class="option stacked">
+          <span><strong>Drop-in animation</strong>
+            <small>How a drop-in run starts each stage. Gentle keeps the moves but leaves out the fall, the clouds and the shake.</small></span>
+          <select id="option-drop">
+            <option value="full">Full: fall from the sky, shake on landing</option>
+            <option value="gentle">Gentle: no zoom, no shake</option>
+          </select>
+        </label>
+      </div>
     </header>
     <nav id="nav" class="nav" hidden>
       <button data-view="home">Training</button>
@@ -33,7 +63,7 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261208s"></script>
+  <script type="module" src="app.js?v=20261209a"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
