@@ -15,11 +15,11 @@ export function gentle() {
 
 // How long each move of the descent is on the board. A long stretch of moves is
 // thinned out to at most MAX_FRAMES positions, always ending on the puzzle.
-const DROP_MS = 500, MAX_FRAMES = 12;
+const DROP_MS = 250, MAX_FRAMES = 8;
 export function pace(count) {
-  // The whole drop-in lasts half a second, however many moves it shows.
+  // The whole drop-in lasts a quarter of a second, however many moves it shows.
   if (!count) return { step: 0, total: DROP_MS };
-  return { step: (DROP_MS - 60) / count, total: DROP_MS };
+  return { step: (DROP_MS - 30) / count, total: DROP_MS };
 }
 
 /**
@@ -59,7 +59,7 @@ export function dropIn({ root, board, title, frames: all, show, forward = false 
         return;
       }
       if (fall) fall.finished.then(land, land);
-      else timer = setTimeout(land, 60);
+      else timer = setTimeout(land, 30);
     };
 
     function land() {
@@ -78,7 +78,7 @@ export function dropIn({ root, board, title, frames: all, show, forward = false 
         { transform: "translate(3px, -3px)" },
         { transform: "translate(-2px, -1px)" },
         { transform: "translate(0, 0)" },
-      ], { duration: 200, easing: "ease-out" });
+      ], { duration: 160, easing: "ease-out" });
       resolve();
     }
     function skip(event) {
