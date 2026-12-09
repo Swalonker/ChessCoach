@@ -13,11 +13,11 @@ export function gentle() {
 }
 
 // How long each move of the descent is on the board: a short stretch of moves
-// plays at a readable pace, a whole game is sped up to fit in about ten seconds.
+// plays at a readable pace, a whole game is sped up to fit in about three seconds.
 export function pace(count) {
-  if (!count) return { step: 0, total: 1800 };
-  const step = Math.max(80, Math.min(450, 3600 / count));
-  return { step, total: Math.max(1800, step * count + 300) };
+  if (!count) return { step: 0, total: 1350 };
+  const step = Math.max(60, Math.min(380, 2700 / count));
+  return { step, total: Math.max(1350, step * count + 250) };
 }
 
 /**
