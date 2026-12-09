@@ -15,9 +15,9 @@ export function gentle() {
 // How long each move of the descent is on the board: a short stretch of moves
 // plays at a readable pace, a whole game is sped up to fit in about ten seconds.
 export function pace(count) {
-  if (!count) return { step: 0, total: 2600 };
-  const step = Math.max(90, Math.min(500, 5000 / count));
-  return { step, total: Math.max(2600, step * count + 400) };
+  if (!count) return { step: 0, total: 1800 };
+  const step = Math.max(80, Math.min(450, 3600 / count));
+  return { step, total: Math.max(1800, step * count + 300) };
 }
 
 /**
@@ -38,11 +38,11 @@ export function dropIn({ root, board, title, frames, show }) {
     root.classList.add("dropping");
     document.body.append(label);
     if (!calm) {
-      // The whole page zooms in, smoothly, from a quarter of its size: one
+      // The whole page zooms in, smoothly, from about half its size: one
       // continuous transform, so the browser can draw it at its full frame rate.
       fall = root.animate([
-        { transform: "scale(0.28)", opacity: 0.6 },
-        { transform: "scale(0.5)", opacity: 1, offset: 0.35 },
+        { transform: "scale(0.55)", opacity: 0.7 },
+        { transform: "scale(0.72)", opacity: 1, offset: 0.35 },
         { transform: "scale(1)", opacity: 1 },
       ], { duration: total, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
     }
