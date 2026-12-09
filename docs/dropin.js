@@ -1,5 +1,6 @@
-// The drop-in: each stage of a drop-in run starts zoomed out and zooms
-// smoothly in while the game's moves play out, then the board
+// The drop-in: a drop-in run starts zoomed out and zooms smoothly into your
+// game while its moves play out. Later stages in the same game fast-forward
+// on the same board instead, so it feels like one game. Then the board
 // shakes as you land and the puzzle begins. Gentle mode (an option, and always
 // when the system asks for reduced motion) keeps the moves but not the zoom or
 // the shake.
@@ -14,11 +15,11 @@ export function gentle() {
 
 // How long each move of the descent is on the board. A long stretch of moves is
 // thinned out to at most MAX_FRAMES positions, always ending on the puzzle.
-const DROP_MS = 1000, MAX_FRAMES = 20;
+const DROP_MS = 500, MAX_FRAMES = 12;
 export function pace(count) {
-  // The whole drop-in lasts one second at most, however many moves it shows.
+  // The whole drop-in lasts half a second, however many moves it shows.
   if (!count) return { step: 0, total: DROP_MS };
-  return { step: (DROP_MS - 100) / count, total: DROP_MS };
+  return { step: (DROP_MS - 60) / count, total: DROP_MS };
 }
 
 /**
@@ -27,17 +28,17 @@ export function pace(count) {
  * `frames` are the positions shown on the way down, in order; `show(frame)` puts
  * one on the board. Resolves on landing. A click, a tap or a key skips to it.
  */
-export function dropIn({ root, board, title, frames: all, show }) {
-  const calm = gentle();
+export function dropIn({ root, board, title, frames: all, show, forward = false }) {
+  const calm = gentle() || forward;      // fast-forwarding stays on the same board: no zoom, no shake
   const frames = all.length <= MAX_FRAMES ? all
     : Array.from({ length: MAX_FRAMES }, (_, i) => all[Math.round(((i + 1) * all.length) / MAX_FRAMES) - 1]);
   const { step, total } = pace(frames.length);
   return new Promise((resolve) => {
     let index = 0, timer = null, landed = false, fall = null;
     const label = document.createElement("div");
-    label.className = `drop-label${calm ? " calm" : ""}`;
+    label.className = `drop-label${calm ? " calm" : ""}${forward ? " forward" : ""}`;
     label.setAttribute("role", "status");
-    label.innerHTML = `<span>${title}</span><small>Tap to land now</small>`;
+    label.innerHTML = `<span>${title}</span>`;
     root.classList.add("dropping");
     document.body.append(label);
     if (!calm) {
@@ -58,7 +59,7 @@ export function dropIn({ root, board, title, frames: all, show }) {
         return;
       }
       if (fall) fall.finished.then(land, land);
-      else timer = setTimeout(land, 150);
+      else timer = setTimeout(land, 60);
     };
 
     function land() {
@@ -77,7 +78,7 @@ export function dropIn({ root, board, title, frames: all, show }) {
         { transform: "translate(3px, -3px)" },
         { transform: "translate(-2px, -1px)" },
         { transform: "translate(0, 0)" },
-      ], { duration: 250, easing: "ease-out" });
+      ], { duration: 200, easing: "ease-out" });
       resolve();
     }
     function skip(event) {
