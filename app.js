@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09i";
+const VERSION = "2026.12.09j";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209i";
-import { openArchive } from "./store.js?v=20261209i";
-import { PIECES } from "./pieces.js?v=20261209i";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209i";
-import { playerProfile } from "./profile.js?v=20261209i";
-import { Chess } from "./chess.js?v=20261209i";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209i";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209i";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209i";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209i";
+import * as core from "./core.js?v=20261209j";
+import { openArchive } from "./store.js?v=20261209j";
+import { PIECES } from "./pieces.js?v=20261209j";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209j";
+import { playerProfile } from "./profile.js?v=20261209j";
+import { Chess } from "./chess.js?v=20261209j";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209j";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209j";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209j";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209j";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3347,8 +3347,9 @@ function descent(drop, key, plies, to) {
 
 async function runDescent({ drop, key, plies, to, title, subtitle, finalFen, last }) {
   const root = view.querySelector(".puzzle"), board = view.querySelector(".board-wrap");
-  // Later in the same game: no new drop, the board fast-forwards to the next stage.
-  const forward = Boolean(drop.stop && drop.stop.key === key && drop.stop.ply < to);
+  // Only the first stage drops in. Every later stage fast-forwards on the board,
+  // through the rest of the game (or through the next game, if it comes from another).
+  const forward = Boolean(drop.stop);
   const path = descent(drop, key, plies, to);
   if (path.start) Board.show({ fen: path.start, legal: [], interactive: false, last: null });
   await dropIn({
@@ -3422,14 +3423,14 @@ async function scanGame(engine, game, from, budget) {
 }
 
 // Mistakes already analysed whose engine line finishes the game: no search needed.
-function storedFinale(prefer, after = 0) {
+function storedFinale(prefer, limits = {}) {
   const found = [];
   for (const game of state.games) for (const m of game.mistakes) {
     const me = m.fen.split(" ")[1];
     const kind = (m.best_pv || []).length ? lineFinishes(m.fen, m.best_pv, me) : null;
     const ply = kind ? plyOf(game, m.fen) : -1;
     // In the game of the run the finish comes after the last stage, never before.
-    if (ply > 0 && !(game.key === prefer && ply <= after)) found.push({ fen: m.fen, me, kind, key: game.key, game, ply, last: squaresOf(m.last_move),
+    if (ply > 0 && ply > (limits[game.key] ?? 0)) found.push({ fen: m.fen, me, kind, key: game.key, game, ply, last: squaresOf(m.last_move),
       lastSan: m.last_san, source: "game", rank: (game.key === prefer ? 2 : 0) + (m.phase === "Endgame" ? 1 : 0) });
   }
   found.sort((a, b) => b.rank - a.rank);
@@ -3468,21 +3469,29 @@ const CLASSICS = [
 async function findFinale(plan, drop) {
   const scout = state.scout || (state.scout = new core.Engine());
   const budget = { left: SCOUT_LIMIT };
-  const game = plan.game;
-  const after = Math.max(...plan.stages.map((s) => {
+  // In every game a stage came from, the finish must come after that stage.
+  const limits = {};
+  let game = plan.game;
+  for (const s of plan.stages) {
     const f = findMistake(s.id);
-    return f && f.game === game ? plyOf(game, f.mistake.fen) : 0;
-  }), 0);
+    if (!f) continue;
+    limits[f.game.key] = Math.max(limits[f.game.key] ?? 0, plyOf(f.game, f.mistake.fen));
+    game = f.game;                       // the game of the last stage: the run carries on in it
+  }
+  const firsts = [...new Set([game, plan.game])];
   let found = null;
-  try { found = await scanGame(scout, game, after + 1, budget); } catch (err) { found = null; }
-  if (!found) found = storedFinale(game.key, after);
+  for (const g of firsts) {
+    if (found) break;
+    try { found = await scanGame(scout, g, (limits[g.key] ?? 0) + 1, budget); } catch (err) { found = null; }
+  }
+  if (!found) found = storedFinale(game.key, limits);
   if (!found) {
-    const others = state.games.filter((g) => g !== game && gamePlies(g).length >= 40)
+    const others = state.games.filter((g) => !firsts.includes(g) && gamePlies(g).length >= 40)
       .sort(() => Math.random() - 0.5).slice(0, 3);
     budget.left = SCOUT_LIMIT;
     for (const g of others) {
       if (budget.left <= 0 || found) break;
-      try { found = await scanGame(scout, g, 30, budget); } catch (err) { found = null; }
+      try { found = await scanGame(scout, g, Math.max(30, (limits[g.key] ?? 0) + 1), budget); } catch (err) { found = null; }
     }
   }
   if (!found) found = await lichessFinale();
