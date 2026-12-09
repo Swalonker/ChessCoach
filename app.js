@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09j";
+const VERSION = "2026.12.09k";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209j";
-import { openArchive } from "./store.js?v=20261209j";
-import { PIECES } from "./pieces.js?v=20261209j";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209j";
-import { playerProfile } from "./profile.js?v=20261209j";
-import { Chess } from "./chess.js?v=20261209j";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209j";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209j";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209j";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209j";
+import * as core from "./core.js?v=20261209k";
+import { openArchive } from "./store.js?v=20261209k";
+import { PIECES } from "./pieces.js?v=20261209k";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209k";
+import { playerProfile } from "./profile.js?v=20261209k";
+import { Chess } from "./chess.js?v=20261209k";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209k";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209k";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209k";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209k";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -165,6 +165,8 @@ function allMistakes() {
 }
 
 function findMistake(id) {
+  const drop = state.run && state.run.drop;
+  if (drop && drop.extra[id]) return { game: drop.game, mistake: drop.extra[id] };
   for (const game of state.games) {
     const mistake = game.mistakes.find((m) => m.id === id);
     if (mistake) return { game, mistake };
@@ -560,6 +562,15 @@ function showHome() {
   let html = "";
 
   const report = sinceLastTime(state.games, state.seenBefore);
+  // The drop-in run goes first, so it is never hidden behind "Show more".
+  if (state.games.length) {
+    html += `<div class="card drop-card"><p class="eyebrow">New · Drop-in run</p>
+      <h2>Opening, middlegame, endgame: one game</h2>
+      <p class="muted">Zoom down into one of your own games while its moves play out. Solve a puzzle in the opening,
+      the middlegame and the endgame, then finish with a mate or a big material win, and your opponent resigns.</p>
+      <button class="btn" id="drop-in">Drop in ⤓</button></div>`;
+  }
+
   html += progressCard(report);
   if (state.games.length) {
     const count = lessons(state.games).length;
@@ -621,14 +632,6 @@ function showHome() {
       <button class="btn ${saved ? "secondary" : ""} spaced" id="start">Start ${saved ? "a new " : ""}session</button>
       ${favButton}
     </div>`;
-  }
-
-  if (state.games.length) {
-    html += `<div class="card drop-card"><p class="eyebrow">New · Drop-in run</p>
-      <h2>Opening, middlegame, endgame: one game</h2>
-      <p class="muted">Zoom down into one of your own games while its moves play out. Solve a puzzle in the opening,
-      the middlegame and the endgame, then finish with a mate or a big material win, and your opponent resigns.</p>
-      <button class="btn" id="drop-in">Drop in ⤓</button></div>`;
   }
 
   const profile = playerProfile(state.games);
@@ -1851,14 +1854,14 @@ function showPuzzle(practice = false) {
 
   // Two blocks: the board, and everything said about it. Stacked on a phone,
   // side by side on a wide screen.
-  view.innerHTML = `<div class="puzzle"><div class="stage">
+  view.innerHTML = `<div class="puzzle${run.drop && run.pos > 0 ? " continued" : ""}"><div class="stage">
     ${run.drop ? stagesHtml(run.drop, run.pos) : `<div class="progress">
       <div class="track"><i style="width:${(100 * run.pos) / total}%; --from:${run.pos ? (run.pos - 1) / run.pos : 0}"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
     </div>`}
     <div class="category-line">
       <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
-      <button class="fav" id="fav" aria-pressed="false"></button>
+      ${mistake.moment ? "" : `<button class="fav" id="fav" aria-pressed="false"></button>`}
     </div>
     <div class="board-wrap">
       <div id="board"></div>
@@ -1871,7 +1874,7 @@ function showPuzzle(practice = false) {
       <h2>${esc(game.colour)} to move</h2>
       <p>Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
         <strong>${esc(mistake.played)}</strong> and lost <strong>${Math.round(mistake.drop)} points</strong>
-        of winning chances. Find a better move.</p>
+        of winning chances. Find a better move.${mistake.moment ? " (The engine picked this moment from the game for the run.)" : ""}</p>
       ${mistake.last_san ? `<p class="muted">Your opponent just played ${esc(mistake.last_san)}, shown in yellow.</p>` : ""}
       <p class="muted">After a good move your opponent replies and you play on, for up to ${LINE_MOVES} moves, until the idea is on the board.</p>
     </div>
@@ -1892,6 +1895,7 @@ function showPuzzle(practice = false) {
   if (drop) dropIntoPuzzle(state.puzzle);
   // The star: keep this puzzle in your favourites, to replay from the overview.
   const fav = document.getElementById("fav");
+  if (!fav) return;
   const paint = () => {
     fav.textContent = mistake.fav ? "★ Favourite" : "☆ Favourite";
     fav.classList.toggle("on", Boolean(mistake.fav));
@@ -1933,7 +1937,7 @@ function renderDock() {
   if (state.result) {
     const last = state.run.pos + 1 >= state.run.ids.length;
     const drop = state.run.drop;
-    const label = drop ? `Drop into the ${drop.phases[state.run.pos + 1].toLowerCase()} ⤓`
+    const label = drop ? `⏩ On to the ${drop.phases[state.run.pos + 1].toLowerCase()}`
       : last ? "Finish session" : "Next puzzle";
     // In a drop-in run the next stage starts by itself: a few seconds after a
     // solve, or once the solution has played through after a miss.
@@ -1947,7 +1951,7 @@ function renderDock() {
       state.run.pos += 1;
       saveRun();
       window.scrollTo(0, 0);
-      if (drop && state.run.pos >= state.run.ids.length) showFinale();
+      if (drop) enterStage();
       else showPuzzle();
     };
     document.getElementById("retry").onclick = () => {
@@ -1960,10 +1964,11 @@ function renderDock() {
     if (counting) {
       clearInterval(state.dropTimer);
       const p = state.puzzle, r = state.replay;
-      const wait = state.result.correct ? 4 : Math.ceil(((r ? r.moves.length : 1) * (calm() ? 2600 : 1900) + 3000) / 1000);
+      // Straight on after a solve; after a miss, once the solution has played through.
+      const wait = state.result.correct ? 2 : Math.ceil(((r ? r.moves.length : 1) * (calm() ? 2600 : 1900) + 1500) / 1000);
       let left = wait;
       const button = document.getElementById("next");
-      const paint = () => { button.textContent = `${label.replace(" ⤓", "")} in ${left}… ⤓`; };
+      const paint = () => { button.textContent = `${label} in ${left}…`; };
       paint();
       state.dropTimer = setInterval(() => {
         if (state.puzzle !== p || p.stayed || !document.body.contains(button)) return clearInterval(state.dropTimer);
@@ -3262,61 +3267,135 @@ const plyOf = (game, fen) => gamePlies(game).findIndex((m) => spot(m.before) ===
 const moveLabel = (m) => { const [, turn, , , , no] = m.before.split(" "); return `${no}${turn === "w" ? "." : "..."} ${m.san}`; };
 
 /** Which game to drop into, and the opening and middlegame puzzles from it. */
+const phaseAt = (fen) => {
+  const [placement, , , , , full] = fen.split(" ");
+  if (Number(full) <= 10) return "Opening";
+  return (placement.match(/[nbrq]/gi) || []).length <= 6 ? "Endgame" : "Middlegame";
+};
+
+/**
+ * One game for the whole run, so it plays like a single game that skips to the
+ * puzzle moments. The opening puzzle is one of your own from that game. The
+ * middlegame and endgame use your puzzles from the same game where it has them,
+ * and otherwise a moment the engine finds in that game.
+ */
 function planDrop() {
   const recent = readJson(DROPPED_KEY, []);
   const fresh = (m) => m.box < 5;
   const inPhase = (g, phase) => g.mistakes.filter((m) => m.phase === phase && plyOf(g, m.fen) >= 0);
   const choose = (list) => list.filter(fresh).length ? list.filter(fresh) : list;
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
-  const scored = state.games.filter((g) => gamePlies(g).length >= 12).map((g) => {
+  const reachesEnd = (g) => gamePlies(g).some((m) => phaseAt(m.before) === "Endgame");
+  const scored = state.games.filter((g) => gamePlies(g).length >= 30).map((g) => {
     const opening = inPhase(g, "Opening"), middle = inPhase(g, "Middlegame"), ending = inPhase(g, "Endgame");
-    const score = (opening.length ? 4 : 0) + (middle.length ? 4 : 0) + (ending.length ? 4 : 0)
-      + (opening.some(fresh) ? 1 : 0) + (middle.some(fresh) ? 1 : 0) + (ending.some(fresh) ? 1 : 0)
-      + Math.min(2, gamePlies(g).length / 50)            // long games reach an endgame
-      - (recent.includes(g.key) ? 3 : 0) + Math.random();
-    return { g, score, opening, middle, ending };
+    const score = (opening.length ? 6 : 0) + (reachesEnd(g) ? 5 : 0) + (middle.length ? 3 : 0) + (ending.length ? 3 : 0)
+      + (opening.some(fresh) ? 1 : 0) - (recent.includes(g.key) ? 3 : 0) + Math.random() * 2;
+    return { g, score };
   }).sort((a, b) => b.score - a.score);
   if (!scored.length) return null;
-  const { g, opening, middle, ending } = scored[0];
+  const { g } = scored[0];
   const stages = [];
+  let after = -1;
   // An ordinary endgame puzzle (pawn endings included) comes before the finish.
-  for (const [phase, own] of [["Opening", opening], ["Middlegame", middle], ["Endgame", ending]]) {
-    if (own.length) { stages.push({ phase, id: pick(choose(own)).id }); continue; }
-    // This game has no puzzle in this phase: borrow one from another game.
-    const other = state.games.filter((x) => x !== g).flatMap((x) => inPhase(x, phase));
-    if (other.length) stages.push({ phase, id: pick(choose(other)).id });
+  for (const phase of PHASES) {
+    const own = inPhase(g, phase).filter((m) => after < 0 || plyOf(g, m.fen) > after);
+    if (own.length && after >= -1 && !stages.some((x) => x.moment)) {
+      const m = pick(choose(own));
+      stages.push({ phase, id: m.id });
+      after = plyOf(g, m.fen);
+    } else {
+      stages.push({ phase, id: `${g.key}.moment.${phase}`, moment: true });
+      after = Number.MAX_SAFE_INTEGER;            // later stages are found by the engine, in order
+    }
   }
   writeJson(DROPPED_KEY, [g.key, ...recent.filter((k) => k !== g.key)].slice(0, 4));
   return { game: g, stages };
 }
 
-// A drop-in run can be played while new games are analysed. Meanwhile a small
-// note in the corner says how far the analysis is.
-const inDrop = () => Boolean(state.run && state.run.drop) && document.getElementById("app").dataset.view === "puzzle";
-function waitChip(text) {
-  let chip = document.getElementById("wait-chip");
-  if (!text) { if (chip) chip.remove(); return; }
-  if (!chip) {
-    chip = document.createElement("div");
-    chip.id = "wait-chip";
-    chip.className = "wait-chip";
-    chip.setAttribute("role", "status");
-    document.body.appendChild(chip);
+// A puzzle made on the spot: a move of yours in this phase of the game where the
+// engine found something clearly better. Built like an analysed mistake.
+async function findMoment(engine, game, from, phase) {
+  const me = game.colour === "White" ? "w" : "b", sign = me === "w" ? 1 : -1, plies = gamePlies(game);
+  let best = null, tried = 0;
+  for (let i = Math.max(1, from); i < plies.length && tried < 14; i++) {
+    const m = plies[i];
+    if (m.before.split(" ")[1] !== me || phaseAt(m.before) !== phase) continue;
+    tried += 1;
+    const before = await engine.evaluate(m.before, SCOUT_NODES);
+    if (!before.pv.length || before.pv[0] === m.uci) continue;
+    const after = await engine.evaluate(m.after, SCOUT_NODES);
+    const drop = core.winPct(sign * before.cp) - core.winPct(sign * after.cp);
+    if (drop < 3) continue;
+    if (!best || drop > best.drop) best = { i, before, after, drop };
+    if (drop >= 8) break;
   }
-  chip.textContent = text;
+  if (!best) return null;
+  const m = plies[best.i], prev = plies[best.i - 1];
+  const bestSan = core.sanOf(m.before, best.before.pv[0]);
+  return {
+    id: `${game.key}.moment.${phase}`, moment: true, ply: best.i,
+    move_no: Number(m.before.split(" ")[5]), fen: m.before, played: m.san, best: bestSan,
+    wp_before: Math.round(core.winPct(sign * best.before.cp) * 10) / 10,
+    drop: Math.round(best.drop * 10) / 10, severity: best.drop >= core.BLUNDER_DROP ? "Blunder" : "Mistake",
+    phase, tag: /[x+#]/.test(bestSan) ? "Missed tactic" : "Positional / other", clock: null,
+    last_move: prev.uci, last_san: prev.san,
+    best_pv: best.before.pv.slice(0, 4), refutation: best.after.pv.slice(0, 3), box: 1, due: core.today(),
+  };
 }
 
 function startDrop() {
   const plan = planDrop();
   if (!plan) return toast("Import a few games first: the drop-in run is built from them.");
-  state.run = {
+  const run = state.run = {
     ids: plan.stages.map((s) => s.id), pos: 0, results: [], label: "Drop-in run",
-    drop: { key: plan.game.key, phases: [...plan.stages.map((s) => s.phase), "Finish"],
-      stop: null, finale: null, outcome: [] },
+    drop: { key: plan.game.key, game: plan.game, phases: [...plan.stages.map((s) => s.phase), "Finish"],
+      stop: null, finale: null, outcome: [], extra: {}, waits: {} },
   };
-  const drop = state.run.drop;
-  drop.finding = findFinale(plan, drop).then((f) => { drop.finale = f; return f; }, () => null);
+  const drop = run.drop;
+  // The engine works through the game in order: each moment after the stage before it.
+  const scout = state.scout || (state.scout = new core.Engine());
+  const ready = {};
+  for (const st of plan.stages) if (st.moment) drop.waits[st.id] = new Promise((resolve) => { ready[st.id] = resolve; });
+  const chain = (async () => {
+    let after = 0;
+    for (const st of plan.stages) {
+      if (!st.moment) { after = plyOf(plan.game, findMistake(st.id).mistake.fen); continue; }
+      let m = null;
+      try { m = await findMoment(scout, plan.game, after + 1, st.phase); } catch (err) { m = null; }
+      if (m) { drop.extra[st.id] = m; after = m.ply; }
+      ready[st.id](m);
+    }
+    return after;
+  })();
+  drop.finding = chain.then((after) => findFinale(plan, after)).then((f) => { drop.finale = f; return f; }, () => null);
   track("drop-started");
+  enterStage();
+}
+
+// Go to the run's current stage, waiting for the engine if it is still looking.
+async function enterStage() {
+  const run = state.run, drop = run && run.drop;
+  if (!drop) return showHome();
+  const id = run.ids[run.pos];
+  if (id && drop.waits[id] && !drop.extra[id]) {
+    const note = document.getElementById("note"), dock = document.getElementById("dock");
+    if (note && dock) {
+      dock.innerHTML = "";
+      setNote(`⏩ Fast-forwarding to the ${drop.phases[run.pos].toLowerCase()}…`);
+    } else {
+      setNav(null);
+      view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run</p><h2>Finding the puzzles in your game…</h2>
+        <p class="muted">The engine is looking for the moments worth a puzzle.</p></div>`;
+    }
+    await drop.waits[id];
+    if (state.run !== run) return;
+    if (!drop.extra[id]) {                       // nothing worth a puzzle in this phase: skip it
+      run.ids.splice(run.pos, 1);
+      drop.phases.splice(run.pos, 1);
+      return enterStage();
+    }
+  }
+  if (run.pos >= run.ids.length) return showFinale();
   showPuzzle();
 }
 
@@ -3466,19 +3545,12 @@ const CLASSICS = [
   { fen: "q3k3/5ppp/8/1N6/8/8/P4PPP/3R2K1 w - - 0 40", kind: "material", name: "a knight fork" },
 ];
 
-async function findFinale(plan, drop) {
+async function findFinale(plan, after) {
   const scout = state.scout || (state.scout = new core.Engine());
   const budget = { left: SCOUT_LIMIT };
-  // In every game a stage came from, the finish must come after that stage.
-  const limits = {};
-  let game = plan.game;
-  for (const s of plan.stages) {
-    const f = findMistake(s.id);
-    if (!f) continue;
-    limits[f.game.key] = Math.max(limits[f.game.key] ?? 0, plyOf(f.game, f.mistake.fen));
-    game = f.game;                       // the game of the last stage: the run carries on in it
-  }
-  const firsts = [...new Set([game, plan.game])];
+  const game = plan.game;
+  const limits = { [game.key]: after };
+  const firsts = [game];
   let found = null;
   for (const g of firsts) {
     if (found) break;
@@ -3523,7 +3595,7 @@ async function showFinale() {
     ? `In your game against <strong>${esc(opponent)}</strong> you could finish it here, at move ${esc(f.fen.split(" ")[5])}.`
     : f.source === "lichess" ? "None of your games had a finish like this, so this one comes from a Lichess puzzle."
     : `None of your games had a finish like this, so here is a classic: ${esc(f.name)}.`;
-  view.innerHTML = `<div class="puzzle"><div class="stage">
+  view.innerHTML = `<div class="puzzle${at > 0 ? " continued" : ""}"><div class="stage">
     ${stagesHtml(drop, at)}
     <p class="category">Drop-in run · The finish · mate or win big</p>
     <div class="board-wrap">
