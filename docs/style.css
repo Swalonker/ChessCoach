@@ -642,3 +642,5 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .drop-label.forward span { font-family: var(--body); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
 /* Later stages of a drop-in run carry on in place: no entrance animation. */
 #view > .puzzle.continued, .puzzle.continued .side .card { animation: none; }
+.drop-phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.drop-phases .btn { padding-left: 6px; padding-right: 6px; }
