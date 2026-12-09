@@ -12,12 +12,13 @@ export function gentle() {
   return mode === "gentle" || prefersCalm();
 }
 
-// How long each move of the descent is on the board: a short stretch of moves
-// plays at a readable pace, a whole game is sped up to fit in about three seconds.
+// How long each move of the descent is on the board. A long stretch of moves is
+// thinned out to at most MAX_FRAMES positions, always ending on the puzzle.
+const DROP_MS = 1000, MAX_FRAMES = 20;
 export function pace(count) {
-  if (!count) return { step: 0, total: 1350 };
-  const step = Math.max(60, Math.min(380, 2700 / count));
-  return { step, total: Math.max(1350, step * count + 250) };
+  // The whole drop-in lasts one second at most, however many moves it shows.
+  if (!count) return { step: 0, total: DROP_MS };
+  return { step: (DROP_MS - 100) / count, total: DROP_MS };
 }
 
 /**
@@ -26,8 +27,10 @@ export function pace(count) {
  * `frames` are the positions shown on the way down, in order; `show(frame)` puts
  * one on the board. Resolves on landing. A click, a tap or a key skips to it.
  */
-export function dropIn({ root, board, title, frames, show }) {
+export function dropIn({ root, board, title, frames: all, show }) {
   const calm = gentle();
+  const frames = all.length <= MAX_FRAMES ? all
+    : Array.from({ length: MAX_FRAMES }, (_, i) => all[Math.round(((i + 1) * all.length) / MAX_FRAMES) - 1]);
   const { step, total } = pace(frames.length);
   return new Promise((resolve) => {
     let index = 0, timer = null, landed = false, fall = null;
@@ -55,7 +58,7 @@ export function dropIn({ root, board, title, frames, show }) {
         return;
       }
       if (fall) fall.finished.then(land, land);
-      else timer = setTimeout(land, 400);
+      else timer = setTimeout(land, 150);
     };
 
     function land() {
@@ -74,7 +77,7 @@ export function dropIn({ root, board, title, frames, show }) {
         { transform: "translate(3px, -3px)" },
         { transform: "translate(-2px, -1px)" },
         { transform: "translate(0, 0)" },
-      ], { duration: 320, easing: "ease-out" });
+      ], { duration: 250, easing: "ease-out" });
       resolve();
     }
     function skip(event) {
