@@ -14,16 +14,14 @@ export function gentle() {
 }
 
 // The zoom lasts half a second. The game's moves need not fit in it: they keep
-// playing on the board after the landing, at a quick but readable pace, and the
-// puzzle starts when they are done. A long stretch is thinned to MAX_FRAMES
-// positions, always ending on the puzzle. Between stages (fast-forward) there is
-// no zoom, and the moves run faster.
-const ZOOM_MS = 500, MAX_FRAMES = 24;
+// playing on the board after the landing, slowly enough to follow each one, and
+// the puzzle starts when they are done. A long stretch shows its last MAX_FRAMES
+// moves one by one (it jumps to the start of them), never skipping moves in
+// between. Between stages (fast-forward) there is no zoom.
+const ZOOM_MS = 500, MAX_FRAMES = 20;
 export function pace(count, forward = false) {
   if (!count) return { step: 0 };
-  // Fast-forward between stages is quicker: about a second at most.
-  return forward ? { step: Math.max(40, Math.min(150, 1100 / count)) }
-    : { step: Math.max(90, Math.min(300, 2400 / count)) };
+  return { step: forward ? 380 : 450 };
 }
 
 /**
@@ -35,8 +33,8 @@ export function pace(count, forward = false) {
  */
 export function dropIn({ root, board, title, frames: all, show, forward = false }) {
   const calm = gentle() || forward;      // fast-forwarding stays on the same board: no zoom, no shake
-  const frames = all.length <= MAX_FRAMES ? all
-    : Array.from({ length: MAX_FRAMES }, (_, i) => all[Math.round(((i + 1) * all.length) / MAX_FRAMES) - 1]);
+  const frames = all.slice(-MAX_FRAMES);
+  if (frames.length < all.length && frames[0].from) show(frames[0].from);    // jump to where the shown moves begin
   const { step } = pace(frames.length, forward);
   return new Promise((resolve) => {
     let index = 0, timer = null, done = false, fall = null;
