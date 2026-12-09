@@ -611,7 +611,7 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .puzzle.dropping { transform-origin: 50% 0; will-change: transform, opacity; }
 .drop-label { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40;
   text-align: center; cursor: pointer; color: var(--text); }
-.drop-label span { display: block; font-family: var(--display); font-size: 1.25rem; color: var(--accent); }
+.drop-label span { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-edge); font-family: var(--display); font-size: 1.25rem; color: var(--accent); }
 .drop-label small { color: var(--muted); }
 
 /* The three stages of a run, above the board. */
@@ -639,3 +639,4 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
   padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-edge);
   color: var(--muted); font-size: 0.8rem; pointer-events: none; }
 @media (max-width: 700px) { .wait-chip { bottom: 84px; } }
+.drop-label.forward span { font-family: var(--body); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
