@@ -1,8 +1,8 @@
-// The drop-in: each stage of a drop-in run starts high above the board. The
-// camera falls through the clouds towards it, the game's moves play out on the
-// board as it comes closer, and the board shakes when you land and the puzzle
-// begins. Gentle mode (an option, and always when the system asks for reduced
-// motion) keeps the moves but drops the zoom, the clouds and the shake.
+// The drop-in: each stage of a drop-in run starts high above the board and
+// zooms straight down into it while the game's moves play out, then the board
+// shakes as you land and the puzzle begins. Gentle mode (an option, and always
+// when the system asks for reduced motion) keeps the moves but not the zoom or
+// the shake.
 
 const prefersCalm = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 export const DROP_KEY = "chess-coach.dropin";
@@ -20,72 +20,44 @@ export function pace(count) {
   return { step, total: Math.max(2400, step * count + 500) };
 }
 
-const CLOUDS = 9, STREAKS = 14;
-
 /**
- * Play the drop-in. `frames` are the positions to show on the way down, in
- * order; `show(frame)` puts one on the board. `ticker(frame)` gives the text of
- * the move just played. Resolves when the player has landed. A click, a tap or
- * a key press skips straight to the landing.
+ * Play the drop-in: the board starts as a speck far below and grows until it
+ * fills its place, faster and faster, as if you were falling straight into it.
+ * `frames` are the positions shown on the way down, in order; `show(frame)` puts
+ * one on the board. Resolves on landing. A click, a tap or a key skips to it.
  */
-export function dropIn({ root, board, title, subtitle, frames, show, ticker }) {
+export function dropIn({ root, board, title, frames, show }) {
   const calm = gentle();
   const { step, total } = pace(frames.length);
   return new Promise((resolve) => {
-    let index = 0, timer = null, landed = false;
-    const anims = [];
-    const sky = document.createElement("div");
-    sky.className = `drop-sky${calm ? " calm" : ""}`;
-    sky.setAttribute("role", "status");
-    sky.innerHTML = `
-      ${calm ? "" : `<div class="drop-streaks">${"<i></i>".repeat(STREAKS)}</div>`}
-      <div class="drop-hud">
-        <p class="drop-stage">${title}</p>
-        <p class="drop-sub">${subtitle}</p>
-        ${calm ? "" : `<p class="drop-alt"><span>Altitude</span> <b>1200</b> m</p>`}
-        <p class="drop-ticker" aria-live="polite"></p>
-        <p class="drop-skip">Tap anywhere to land now</p>
-      </div>`;
-    const clouds = document.createElement("div");
-    clouds.className = "drop-clouds";
-    if (!calm) clouds.innerHTML = Array.from({ length: CLOUDS }, (_, i) => {
-      // Spread the clouds round the edges, so the board stays in view.
-      const angle = (i / CLOUDS) * Math.PI * 2 + Math.random() * 0.5;
-      const x = 50 + Math.cos(angle) * (28 + Math.random() * 14), y = 50 + Math.sin(angle) * (26 + Math.random() * 14);
-      return `<i style="left:${x}%;top:${y}%;--dx:${(x - 50) * 2.2}vw;--dy:${(y - 50) * 2.2}vh;--s:${0.7 + Math.random() * 0.8};animation-delay:${(i * total) / CLOUDS / 1.6}ms;animation-duration:${Math.max(1300, total / 2.2)}ms"></i>`;
-    }).join("");
+    let index = 0, timer = null, landed = false, fall = null;
+    const label = document.createElement("div");
+    label.className = `drop-label${calm ? " calm" : ""}`;
+    label.setAttribute("role", "status");
+    label.innerHTML = `<span>${title}</span><small>Tap to land now</small>`;
     root.classList.add("dropping");
-    if (calm) root.classList.add("calm-drop");
-    document.body.append(sky, clouds);
-    const alt = sky.querySelector(".drop-alt b"), tick = sky.querySelector(".drop-ticker");
-    const started = performance.now();
-
+    document.body.append(label);
     if (!calm) {
-      anims.push(board.animate([
-        { transform: "perspective(900px) translateY(-6%) rotateX(62deg) rotateZ(-14deg) scale(0.16)", filter: "blur(3px) saturate(0.6)", opacity: 0.2 },
-        { transform: "perspective(900px) translateY(-3%) rotateX(44deg) rotateZ(-8deg) scale(0.38)", filter: "blur(1px) saturate(0.8)", opacity: 0.85, offset: 0.35 },
-        { transform: "perspective(900px) rotateX(18deg) rotateZ(-2deg) scale(0.78)", filter: "blur(0) saturate(1)", opacity: 1, offset: 0.8 },
-        { transform: "none", filter: "none", opacity: 1 },
-      ], { duration: total, easing: "cubic-bezier(.25,.6,.35,1)", fill: "forwards" }));
-      const count = () => {
-        if (landed) return;
-        const f = Math.min(1, (performance.now() - started) / total);
-        alt.textContent = String(Math.round(1200 * (1 - f) ** 1.6));
-        requestAnimationFrame(count);
-      };
-      requestAnimationFrame(count);
+      // Seen from a falling camera the board grows exponentially: equal steps
+      // in time double its size, so the fall feels faster and faster.
+      const keys = [];
+      const from = 0.07, steps = 24;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, eased = 0.75 * t + 0.25 * t * t;        // a little faster towards the end
+        keys.push({ transform: `scale(${(from * (1 / from) ** eased).toFixed(4)})`, offset: t });
+      }
+      fall = board.animate(keys, { duration: total, easing: "linear", fill: "forwards" });
     }
-
     const next = () => {
       if (landed) return;
       if (index < frames.length) {
         show(frames[index]);
-        if (tick) tick.textContent = ticker(frames[index]);
         index += 1;
         timer = setTimeout(next, step);
         return;
       }
-      timer = setTimeout(land, Math.max(0, total - (performance.now() - started)));
+      if (fall) fall.finished.then(land, land);
+      else timer = setTimeout(land, 400);
     };
 
     function land() {
@@ -93,27 +65,20 @@ export function dropIn({ root, board, title, subtitle, frames, show, ticker }) {
       landed = true;
       clearTimeout(timer);
       removeEventListener("keydown", skip, true);
+      root.removeEventListener("click", skip, true);
       if (frames.length && index < frames.length) show(frames[frames.length - 1]);
-      for (const a of anims) a.cancel();
-      sky.classList.add("gone");
-      clouds.remove();
-      setTimeout(() => sky.remove(), 450);
-      root.classList.remove("dropping", "calm-drop");
-      if (!calm) {
-        board.animate([
-          { transform: "translate(0, 0) rotate(0)" },
-          { transform: "translate(-9px, 6px) rotate(-1.2deg)" },
-          { transform: "translate(8px, -7px) rotate(1deg)" },
-          { transform: "translate(-6px, -4px) rotate(-0.6deg)" },
-          { transform: "translate(5px, 5px) rotate(0.5deg)" },
-          { transform: "translate(-3px, 2px) rotate(-0.2deg)" },
-          { transform: "translate(0, 0) rotate(0)" },
-        ], { duration: 520, easing: "ease-out" });
-        const ring = document.createElement("div");
-        ring.className = "drop-ring";
-        board.appendChild(ring);
-        setTimeout(() => ring.remove(), 900);
-      }
+      if (fall) fall.cancel();
+      label.remove();
+      root.classList.remove("dropping");
+      if (!calm) board.animate([
+        { transform: "translate(0, 0)" },
+        { transform: "translate(-10px, 7px)" },
+        { transform: "translate(9px, -8px)" },
+        { transform: "translate(-7px, -5px)" },
+        { transform: "translate(5px, 5px)" },
+        { transform: "translate(-2px, 2px)" },
+        { transform: "translate(0, 0)" },
+      ], { duration: 480, easing: "ease-out" });
       resolve();
     }
     function skip(event) {
@@ -122,9 +87,8 @@ export function dropIn({ root, board, title, subtitle, frames, show, ticker }) {
       event.stopPropagation();
       land();
     }
-    sky.addEventListener("click", skip);
-    clouds.addEventListener("click", skip);
-    root.addEventListener("click", (e) => { if (!landed) skip(e); }, { capture: true, once: false });
+    label.addEventListener("click", skip);
+    root.addEventListener("click", skip, true);
     addEventListener("keydown", skip, true);
     next();
   });
