@@ -855,3 +855,36 @@ body.quake .app, body.quake #app { animation: quake 700ms cubic-bezier(.36,.07,.
 @media (prefers-reduced-motion: reduce) {
   .board-wrap.moment #board, .moment-banner { animation: none; }
 }
+
+/* Play the coach: crucial moments and visual aids */
+#aids { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+#aids text { font-family: system-ui, sans-serif; font-weight: 700; }
+.aid-pulse { animation: aidPulse 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes aidPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.86); } }
+.aid-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; }
+.aid-label { color: var(--muted, #a9a29a); font-size: 0.82rem; margin-right: 2px; }
+.aid-pill { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--text); border: 1px solid rgba(207, 168, 90, 0.45); }
+.aid-pill.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.crucial-overlay { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 18px; background: radial-gradient(circle, rgba(60, 0, 0, 0.55), rgba(0, 0, 0, 0.82));
+  animation: crucialFade 0.35s ease-out; cursor: pointer; transition: opacity 0.4s; }
+.crucial-overlay.chance { background: radial-gradient(circle, rgba(20, 60, 20, 0.55), rgba(0, 0, 0, 0.82)); }
+.crucial-overlay.out { opacity: 0; }
+@keyframes crucialFade { from { opacity: 0; } to { opacity: 1; } }
+.crucial-mark { font: 900 clamp(120px, 28vw, 220px)/1 Georgia, serif; color: #ff3b30;
+  text-shadow: 0 0 30px rgba(255, 59, 48, 0.8), 0 0 4px #000; animation: crucialSlam 0.7s cubic-bezier(.2,1.6,.4,1); }
+.crucial-overlay.chance .crucial-mark { color: #5ee07a; text-shadow: 0 0 30px rgba(94, 224, 122, 0.8), 0 0 4px #000; }
+.crucial-overlay.only_move .crucial-mark { color: #ffb300; text-shadow: 0 0 30px rgba(255, 179, 0, 0.8), 0 0 4px #000; }
+@keyframes crucialSlam { 0% { transform: scale(4) rotate(-12deg); opacity: 0; } 60% { transform: scale(0.9) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+.crucial-text { text-align: center; max-width: 520px; padding: 0 20px; color: #fff; display: grid; gap: 6px; }
+.crucial-text b { font-size: 1.6rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.crucial-text span { font-size: 1.05rem; }
+.walk h2 { margin: 2px 0 6px; }
+.walk-dots { display: flex; gap: 6px; margin: 10px 0; }
+.walk-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--accent); background: transparent; padding: 0; cursor: pointer; }
+.walk-dot.on { background: var(--accent); }
+.spaced { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .aid-pulse, .crucial-mark, .crucial-overlay { animation: none; }
+}
