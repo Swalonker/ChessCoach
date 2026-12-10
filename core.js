@@ -546,9 +546,8 @@ function whyBestWorks(fen, bestSan) {
 /** Everything the coach says after an answer, as separate paragraphs. */
 export function explain(puzzle, refutation, bestLine) {
   const theory = THEORY[puzzle.tag] || THEORY["Positional / other"];
-  // A Lichess puzzle has no move of yours from the game.
-  let game = puzzle.played ? `In the game you played **${puzzle.played}**. ` + whatItAllowed(puzzle.fen, puzzle.played, refutation.reply) : "";
-  if (puzzle.played && refutation.line) game += ` The line: ${refutation.line}.`;
+  let game = `In the game you played **${puzzle.played}**. ` + whatItAllowed(puzzle.fen, puzzle.played, refutation.reply);
+  if (refutation.line) game += ` The line: ${refutation.line}.`;
   let better = `The engine prefers **${puzzle.best}**. ` + whyBestWorks(puzzle.fen, puzzle.best);
   if (bestLine.line) better += ` A likely continuation: ${bestLine.line}.`;
   return {
@@ -693,15 +692,14 @@ export async function checkAnswer(engine, puzzle, uci, nodes) {
   if (answer === puzzle.played) { label = "Same as the game"; correct = false; }
   const [level, message] = verdict(puzzle, answer, loss, label);
   // The lines were stored when the game was analysed, so no further search is needed.
-  const played = puzzle.played ? play(puzzle.fen, puzzle.played) : null;
-  const playedUci = played ? played.uci : null;
+  const playedUci = play(puzzle.fen, puzzle.played).uci;
   const refutation = puzzle.refutation || [];
   return {
     answer, loss, correct, grade: label, level, message,
     answer_uci: made.uci,
     best_uci: play(puzzle.fen, puzzle.best).uci,
     coach: explain(puzzle,
-      { line: playedUci ? variationSan(puzzle.fen, [playedUci, ...refutation]) : "", reply: refutation[0] || null },
+      { line: variationSan(puzzle.fen, [playedUci, ...refutation]), reply: refutation[0] || null },
       { line: "" }),
   };
 }
