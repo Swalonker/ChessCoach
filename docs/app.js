@@ -1,23 +1,24 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10v";
+const VERSION = "2026.12.11a";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210v";
-import { openArchive } from "./store.js?v=20261210v";
-import { PIECES } from "./pieces.js?v=20261210v";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210v";
-import { playerProfile } from "./profile.js?v=20261210v";
-import { Chess } from "./chess.js?v=20261210v";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210v";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210v";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210v";
-import { showBots, mountBattle } from "./botsview.js?v=20261210v";
-import { buildBot } from "./bots.js?v=20261210v";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210v";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210v";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210v";
+import * as core from "./core.js?v=20261211a";
+import { openArchive } from "./store.js?v=20261211a";
+import { PIECES } from "./pieces.js?v=20261211a";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261211a";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211a";
+import { playerProfile } from "./profile.js?v=20261211a";
+import { Chess } from "./chess.js?v=20261211a";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211a";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211a";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211a";
+import { showBots, mountBattle } from "./botsview.js?v=20261211a";
+import { buildBot } from "./bots.js?v=20261211a";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211a";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211a";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211a";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -610,6 +611,54 @@ async function syncPuzzleAids(controlsOnly = false) {
     draw();
   } catch (err) { /* game over or engine not ready: no drawings for this position */ }
 }
+// ------------------------------------------------------ captured pieces
+// Like a chess site: the pieces each side has taken, next to that side, with
+// the material lead (+2). Worked out from the position alone.
+const START_COUNT = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+const PIECE_POINTS = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+function capturedFrom(fen) {
+  const have = { w: { p: 0, n: 0, b: 0, r: 0, q: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0 } };
+  for (const ch of fen.split(" ")[0]) {
+    const t = ch.toLowerCase();
+    if (!(t in START_COUNT)) continue;
+    have[ch === t ? "b" : "w"][t] += 1;
+  }
+  // took.w = black pieces White has taken (shown with White), and the other way round.
+  const took = { w: [], b: [] };
+  let points = 0;
+  for (const t of ["q", "r", "b", "n", "p"]) {
+    for (let i = have.b[t]; i < START_COUNT[t]; i++) took.w.push(t);
+    for (let i = have.w[t]; i < START_COUNT[t]; i++) took.b.push(t.toUpperCase());
+    points += (have.w[t] - have.b[t]) * PIECE_POINTS[t];
+  }
+  return { took, points };
+}
+function capturedStrip(list, lead) {
+  return `${list.map((ch) => `<i class="cap-pc${ch === ch.toLowerCase() ? " dark" : ""}">${PIECES[ch]}</i>`).join("")}${lead > 0 ? `<b class="cap-lead">+${lead}</b>` : ""}`;
+}
+function syncCaptured(fen, flipped) {
+  const board = document.getElementById("board");
+  const wrap = board && board.closest(".board-wrap");
+  const ok = wrap && fen && document.getElementById("app").dataset.view === "puzzle";
+  let top = document.getElementById("cap-top"), bottom = document.getElementById("cap-bottom");
+  if (!ok) { if (top) top.remove(); if (bottom) bottom.remove(); return; }
+  if (!top || top.nextElementSibling !== wrap) {
+    if (top) top.remove();
+    top = document.createElement("div"); top.id = "cap-top"; top.className = "captured cap-above";
+    wrap.insertAdjacentElement("beforebegin", top);
+  }
+  if (!bottom || bottom.previousElementSibling !== wrap) {
+    if (bottom) bottom.remove();
+    bottom = document.createElement("div"); bottom.id = "cap-bottom"; bottom.className = "captured cap-below";
+    wrap.insertAdjacentElement("afterend", bottom);
+  }
+  const { took, points } = capturedFrom(fen);
+  const low = flipped ? "b" : "w", high = flipped ? "w" : "b";
+  const lead = (c) => (c === "w" ? points : -points);
+  top.innerHTML = capturedStrip(took[high], lead(high));
+  bottom.innerHTML = capturedStrip(took[low], lead(low));
+}
+
 {
   const rawMount = Board.mount, rawShow = Board.show;
   Board.mount = (options) => {
@@ -618,10 +667,12 @@ async function syncPuzzleAids(controlsOnly = false) {
     puzzleAids.flipped = Boolean(options.flipped);
     puzzleAids.insight = null;
     setTimeout(() => syncPuzzleAids(), 0);
+    syncCaptured(puzzleAids.fen, puzzleAids.flipped);
   };
   Board.show = (options) => {
     rawShow(options);
     if (options.fen && options.fen !== puzzleAids.fen) { puzzleAids.fen = options.fen; puzzleAids.insight = null; }
+    syncCaptured(puzzleAids.fen, puzzleAids.flipped);
     setTimeout(() => syncPuzzleAids(Boolean(puzzleAids.insight)), 0);
   };
 }
@@ -657,11 +708,11 @@ function showHome() {
   // from your games on top, then your game history beside the drop-in run.
   if (!state.games.length) html += mainCard(plan, saved, favButton, mistakes);
   else {
-    html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${progressCard(report) || goodTiles()}</section>`;
-    html += `<section class="home-mid wide">${gameHistory()}
-      <div class="card drop-card"><p class="eyebrow">Drop-in run</p>
-      <h2>Opening, middlegame, endgame: one game</h2>
-      ${dropPreview()}
+    // First: your best move, the drop-in run and your weak spots, in one card.
+    html += `<div class="card wide combo-card">
+      <div class="combo-col best-col"><p class="eyebrow">Your best move</p><div id="best-move">${bestMoveHtml()}</div></div>
+      <div class="combo-col drop-card"><p class="eyebrow">Drop-in run</p>
+      <h2>Opening, middlegame, endgame</h2>
       <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
         : "Zoom into one of your games and solve a puzzle in each phase, then finish with a mate or a big material win, and your opponent resigns."}</p>
       ${useLichess() ? pickerHtml() : ""}
@@ -670,10 +721,15 @@ function showHome() {
         <button class="btn quiet" data-focus="Opening">Opening</button>
         <button class="btn quiet" data-focus="Middlegame">Middlegame</button>
         <button class="btn quiet" data-focus="Endgame">Endgame</button>
-      </div></div></section>`;
+      </div></div>
+      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">')}
+    </div>`;
+    html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${progressCard(report) || goodTiles()}</section>`;
+    html += `<section class="home-mid single wide">${gameHistory()}</section>`;
   }
 
   if (!state.games.length) html += progressCard(report);
+  if (!state.games.length) html += weakCard();
   if (state.games.length) {
     const count = lessons(state.games).length;
     const daily = state.daily && state.daily.boards.length;
@@ -701,18 +757,6 @@ function showHome() {
       <p class="muted">${set ? `${esc(set.label)}: ${esc(set.skill.toLowerCase())}. ${esc(set.why)}` : esc(profile.type.text)}</p>
       ${set ? `<button class="btn quiet" id="style-set">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} chosen for you</button>` : ""}
       <button class="btn secondary" id="to-profile">See your profile</button></div>`;
-  }
-
-  const recommended = recommendations(state.games);
-  if (recommended.length) {
-    html += `<div class="card"><h2>Recommended new puzzles</h2>
-      <p class="muted">Fresh puzzles of the kinds you get wrong, chosen from your mistakes. The percentage is the share of your lost winning chances that the theme relates to.
-      ${canFetch() ? "Tap one to play five of them here, on this board. The puzzles come from Lichess." : "They open on Lichess, which is free and needs no account."}</p>
-      <div class="recommends">${recommended.map((r) => `<a class="recommend" href="${esc(r.url)}" target="_blank" rel="noopener">
-        <span class="what">${esc(r.name)}</span>
-        ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
-        <span class="why">${esc(r.reason)}</span></a>`).join("")}</div>
-    </div>`;
   }
 
   if (state.games.length) {
@@ -771,6 +815,8 @@ function showHome() {
     const game = state.games.find((g) => g.key === b.dataset.review);
     if (game) reviewLoadedGame(game);
   };
+  wireWeakCard();
+  if (document.querySelector("#best-move .finding")) findBestMove();
   const styleSet = document.getElementById("style-set");
   if (styleSet) styleSet.onclick = () => startDrill(profile.sets[0].ids, profile.sets[0].title);
   const toProfile = document.getElementById("to-profile");
@@ -781,6 +827,180 @@ function showHome() {
     const action = canOpen ? state.desktop.install.open() : state.desktop.install.request();
     action.then(refreshInstall, () => toast("The app could not be installed from here."));
   };
+}
+
+
+// ------------------------------------------------------ your best move
+// The strongest move you played: one the engine also picks as best, that wins
+// material or keeps a big edge, and preferably not a mate. Found once and kept.
+const BEST_KEY = "chess-coach.best-move";
+const bestSig = () => state.games.length + ":" + (state.games.slice().sort(byNewest)[0] || {}).key;
+
+function bestMoveCandidates() {
+  const found = [];
+  for (const g of state.games.slice().sort(byNewest).slice(0, 40)) {
+    let plies;
+    try { plies = gamePlies(g); } catch (err) { continue; }
+    const me = g.colour === "White" ? "w" : "b";
+    const bad = new Set(g.mistakes.map((m) => plyOf(g, m.fen)));
+    plies.forEach((m, i) => {
+      if (i < 8 || m.before.split(" ")[1] !== me || bad.has(i) || /#/.test(m.san)) return;
+      const later = plies[Math.min(plies.length - 1, i + 3)];
+      const gain = materialLead(later.after, me) - materialLead(m.before, me);
+      const sacrifice = materialLead((plies[i + 1] || m).after, me) < materialLead(m.before, me) && gain >= 0;
+      // A quiet move or a sacrifice that still wins is the most impressive kind.
+      // Taking a loose piece is easy; material that only falls a few moves later
+      // (a fork, a pin, a quiet threat) is what stronger players find.
+      const now = materialLead(m.after, me) - materialLead(m.before, me), delayed = gain - Math.max(0, now);
+      const score = 0.5 * gain + delayed + (sacrifice ? 3 : 0) + (!/x/.test(m.san) && gain >= 2 ? 1.5 : 0)
+        + (/\+/.test(m.san) ? 0.3 : 0) - (m.san[0] === "K" ? 2 : 0);
+      if (gain >= 2 || sacrifice) found.push({ key: g.key, ply: i, score, gain, sacrifice });
+    });
+  }
+  return found.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+function bestMoveHtml() {
+  const saved = readJson(BEST_KEY, null);
+  if (saved && saved.sig === bestSig()) return bestMoveBody(saved);
+  const first = bestMoveCandidates()[0];
+  return `<div class="finding">${first ? bestMoveBody({ ...first, checking: true }) : `<p class="muted">Play a few games and your best move shows up here.</p>`}</div>`;
+}
+
+function bestMoveBody(b) {
+  const g = state.games.find((x) => x.key === b.key);
+  if (!g) return "";
+  const plies = gamePlies(g), m = plies[b.ply];
+  if (!m) return "";
+  const me = g.colour === "White" ? "w" : "b", no = Number(m.before.split(" ")[5]);
+  const what = b.sacrifice ? "A sacrifice that pays off" : b.gain >= 9 ? "Wins the queen" : b.gain >= 5 ? "Wins a rook" : b.gain >= 3 ? "Wins a piece" : "Wins material";
+  return `${stillBoard(m.after, me, squaresOf(m.uci))}
+    <p class="best-line"><strong>${no}${me === "w" ? "." : "…"} ${esc(m.san)}!</strong> against ${esc(g.opponent)}</p>
+    <p class="muted">${what}.${b.verified ? " The engine's own first choice: a move strong players find." : b.checking ? " Checking it with the engine…" : ""}</p>
+    <button class="btn quiet" data-game="${esc(g.key)}">Replay this game ▶</button>`;
+}
+
+async function findBestMove() {
+  const list = bestMoveCandidates();
+  if (!list.length || state.importing) return;
+  let pick = null;
+  try {
+    await state.engine.start();
+    for (const c of list) {
+      const g = state.games.find((x) => x.key === c.key), m = gamePlies(g)[c.ply];
+      const me = g.colour === "White" ? "w" : "b";
+      const r = await core.chancesFor(state.engine, m.before, me, DAILY_NODES);
+      if (r.best === m.uci) { pick = { ...c, verified: true }; break; }
+    }
+  } catch (err) { pick = null; }
+  pick = pick || list[0];
+  writeJson(BEST_KEY, { ...pick, sig: bestSig() });
+  const el = document.getElementById("best-move");
+  if (!el) return;
+  el.innerHTML = bestMoveBody(pick);
+  const b = el.querySelector("[data-game]");
+  if (b) b.onclick = () => { const g = state.games.find((x) => x.key === b.dataset.game); if (g) { window.scrollTo(0, 0); startWalk(g); } };
+}
+
+// ------------------------------------------------------- weak spots
+// Your mistakes by category: where you make the most, and how to practise each.
+const TREND = { better: "↓ fewer lately", worse: "↑ more lately", same: "→ about the same" };
+
+function weakRow(c, i) {
+  return `<div class="plan-row weak-row${i === 0 ? " first" : ""}">
+    <div class="line"><span>${c.icon} ${esc(c.name)}</span>
+      <span class="count">${c.count} mistake${c.count === 1 ? "" : "s"} · ${c.share}%${c.trend ? ` · <em class="trend ${c.trend}">${TREND[c.trend]}</em>` : ""}</span></div>
+    <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
+  </div>`;
+}
+
+function weakCard() {
+  const spots = state.games.length ? weakSpots(state.games) : null;
+  if (!spots || !spots.cats.length) return "";
+  const plan = weekPlan(spots);
+  const top = spots.cats[0];
+  return `<div class="card weak-card"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
+    <h2>Most of your points go on ${esc(top.name.toLowerCase())}</h2>
+    ${spots.cats.slice(0, 3).map(weakRow).join("")}
+    ${plan ? `<p class="weak-today">Today, day ${plan.today} of your plan: <strong>${esc(plan.focus.name)}</strong></p>` : ""}
+    ${plan ? `<button class="btn" id="weak-today">Practise ${esc(plan.focus.name.toLowerCase())}</button>` : ""}
+    <button class="btn quiet" id="weak-open">See all categories and your practice plan</button></div>`;
+}
+
+// Today's practice for one category: your own puzzles first, else fresh ones from Lichess.
+function practiseWeak(c) {
+  window.scrollTo(0, 0);
+  if (c.ids.length) startDrill(c.ids, `Weak spot · ${c.name}`);
+  else if (canFetch()) startTactics(c.theme, c.themeName);
+  else window.open("https://lichess.org/training/" + c.theme, "_blank", "noopener");
+}
+
+function wireWeakCard() {
+  const open = document.getElementById("weak-open");
+  if (open) open.onclick = () => { window.scrollTo(0, 0); showWeakSpots(); };
+  const today = document.getElementById("weak-today");
+  if (today) today.onclick = () => {
+    const plan = weekPlan(weakSpots(state.games));
+    if (plan) practiseWeak(plan.focus);
+  };
+}
+
+function showWeakSpots() {
+  state.puzzle = null;
+  state.replay = null;
+  setNav("home");
+  document.getElementById("app").dataset.view = "weak";
+  track("view-weak-spots");
+  const spots = weakSpots(state.games);
+  if (!spots) {
+    view.innerHTML = `<div class="card"><h2>No mistakes to sort yet</h2>
+      <p class="muted">Load your games first. Each mistake the engine finds goes into a category here.</p>
+      <button class="btn" id="weak-back">Back to Training</button></div>`;
+    document.getElementById("weak-back").onclick = showHome;
+    return;
+  }
+  const plan = weekPlan(spots);
+  const top = spots.cats.slice(0, 3);
+  const lichessLink = (c) => `<a class="recommend" href="https://lichess.org/training/${esc(c.theme)}" target="_blank" rel="noopener">
+      <span class="what">${esc(c.themeName)}</span><span class="why">5 fresh puzzles${canFetch() ? ", played here" : " on Lichess"}</span></a>`;
+
+  let html = `<div class="card wide weak-ranking"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
+      <h2>Where you make the most mistakes</h2>
+      <p class="muted">Each category's share of the winning chances you lost.</p>
+      ${spots.cats.map(weakRow).join("")}
+      <div class="weak-phases">${spots.phases.map((p) => `<span><strong>${p.share}%</strong> ${esc(p.name.toLowerCase())}</span>`).join("")}</div>
+    </div>`;
+
+  if (plan) {
+    html += `<div class="card wide weak-plan"><p class="eyebrow">How to get better · 7 days, about 15 minutes a day</p>
+      <h2>Your practice plan</h2>
+      <ol class="weak-days">${plan.days.map((d) => {
+        const now = plan.today >= d.from && plan.today <= d.to;
+        return `<li class="${now ? "now" : plan.today > d.to ? "done" : ""}"><b>Day${d.from === d.to ? "" : "s"} ${d.from}${d.from === d.to ? "" : `–${d.to}`}${now ? " · today" : ""}</b>
+          <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `${Math.min(5, d.cat.ids.length)} of your own puzzles, then ` : ""}5 fresh ${esc(d.cat.themeName.toLowerCase())} puzzles</small></span></li>`;
+      }).join("")}
+        <li><b>Day 8</b><span><strong>Load your new games</strong><small>See if the bars above got shorter, and a new plan starts.</small></span></li></ol>
+      <button class="btn" id="weak-go">Start today: ${esc(plan.focus.name.toLowerCase())}</button></div>`;
+  }
+
+  html += top.map((c, i) => `<div class="card weak-cat">
+      <p class="eyebrow">#${i + 1} weak spot · ${c.share}% of lost chances</p>
+      <h2>${c.icon} ${esc(c.name)}</h2>
+      <p class="muted">${esc(c.what)}</p>
+      <ol class="weak-steps">
+        <li>${c.ids.length ? `Replay your own ${c.ids.length} mistake${c.ids.length === 1 ? "" : "s"} of this kind as puzzles.` : "You have mastered your own puzzles of this kind."}</li>
+        <li>Solve fresh puzzles on the same theme:</li>
+      </ol>
+      <div class="recommends">${lichessLink(c)}</div>
+      <p class="weak-habit"><strong>In your games:</strong> ${esc(c.habit)}</p>
+      ${c.ids.length ? `<button class="btn ${i ? "quiet" : ""}" data-weak="${i}">Practise your ${c.ids.length} puzzle${c.ids.length === 1 ? "" : "s"}</button>` : ""}
+    </div>`).join("");
+  html += `<button class="btn secondary" id="weak-back">Back to Training</button>`;
+  view.innerHTML = html;
+  const go = document.getElementById("weak-go");
+  if (go) go.onclick = () => practiseWeak(plan.focus);
+  for (const b of view.querySelectorAll("[data-weak]")) b.onclick = () => practiseWeak(top[Number(b.dataset.weak)]);
+  document.getElementById("weak-back").onclick = () => { window.scrollTo(0, 0); showHome(); };
 }
 
 // ------------------------------------------------------- main feature
@@ -4397,33 +4617,25 @@ async function showNews() {
   const [main, ...rest] = news.events;
   const info = main.info;
   const facts = [info.players, info.format, info.location, info.tc].filter(Boolean);
-  const game = news.game && featuredGame(news.game.pgn);
-  let html = `<div class="card event">
+  // The first article is about the people at the board: who they are, how they
+  // stand, who plays whom today. The live game follows straight after.
+  let html = `<div class="card event players-article" id="players-article">
       ${safeUrl(main.image) ? `<img class="event-image" src="${esc(safeUrl(main.image))}" alt="" loading="lazy">` : ""}
-      <p class="eyebrow">${main.live ? `<span class="live">Live</span> ` : "On now · "}${esc(main.round)}</p>
-      <h2>${esc(main.name)}</h2>
-      ${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      <p class="eyebrow">${main.live ? `<span class="live">Live</span> ` : "On now · "}${esc([main.round, main.name].filter(Boolean).join(" · "))}</p>
+      <div id="players-body"><h2>Who is playing</h2><p class="muted">Looking up the players…</p></div>
+      ${facts.length ? `<p class="muted small event-facts">${esc(facts.join(" · "))}</p>` : ""}
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
-    </div>
-    <div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
-      <p class="muted">Finding who is playing…</p></div>`;
+    </div>`;
   if (main.live && main.roundId) {
     html += `<div class="card lesson live-game" id="live-game">
       <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
       <div id="live-body"><p class="muted">Fetching the moves…</p></div>
     </div>`;
   }
-  if (game) {
-    html += `<div class="card lesson news-game">
-      <p class="eyebrow">${esc(news.game.round)} · ${game.quiet ? "how it ended" : `the turning point · ${esc(game.moment)}`}</p>
-      <h2>${esc(game.title)}</h2>
-      <p class="muted">${esc(game.facts)}</p>
-      <div class="lesson-board" id="news-board"></div>
-      ${game.quiet ? "" : `<p class="habit">Try it yourself: cover the caption, pick a move for ${esc(game.hero)}, then step forward to compare.</p>`}
-      ${safeUrl(game.url) ? `<a class="btn quiet" href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">See the whole game ↗</a>` : ""}
-    </div>`;
-  }
+  // The live game first, then your bot against the top player's (in the place the last finished game had).
+  html += `<div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
+      <p class="muted">Finding who is playing…</p></div>`;
   if (rest.length) {
     html += `<div class="card"><h2>Also being played</h2>
       <div class="recommends">${rest.map((e) => `<a class="recommend" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">
@@ -4432,13 +4644,153 @@ async function showNews() {
         <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
     </div>`;
   }
-  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The turning point is the move where the engine's score changed most.</p>`;
+  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The bots learn from the players' own games.</p>`;
   view.innerHTML = html;
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
-  const el = document.getElementById("news-board");
-  if (el && game) miniBoard(el, game.board);
   if (main.live && main.roundId) followLive(main.roundId);
+  playersArticle(main, news);
   youVs(main, news);
+}
+
+// ------------------------------------------------------- who is playing
+// The round on now (or the last finished one) and every game of the event so far,
+// read once per event and shared by the players article and the You vs card.
+let eventPgnCache = null;   // { tourId, promise }
+function eventPgns(main, news) {
+  if (eventPgnCache && eventPgnCache.tourId === main.id) return eventPgnCache.promise;
+  const promise = (async () => {
+    let round = "";
+    if (main.live && main.roundId) {
+      try { round = await download(`${BROADCASTS}/round/${encodeURIComponent(main.roundId)}.pgn`); } catch (err) { /* use the finished round */ }
+    }
+    if (!round && news.game) round = news.game.pgn;
+    let tour = "";
+    try { tour = await download(`${BROADCASTS}/${encodeURIComponent(main.id)}.pgn`); } catch (err) { /* standings stay empty */ }
+    return { round, tour };
+  })();
+  eventPgnCache = { tourId: main.id, promise };
+  promise.catch(() => { eventPgnCache = null; });
+  return promise;
+}
+
+/** Just the tag pairs of every game in a PGN, games not started yet included. */
+function pgnHeads(text) {
+  return String(text || "").replace(/\r/g, "").split(/\n\s*\n(?=\[)/).map((chunk) => {
+    const head = {};
+    for (const m of chunk.matchAll(/^\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]/gm)) head[m[1]] = m[2].replace(/\\(.)/g, "$1");
+    return head;
+  }).filter((h) => h.White && h.Black);
+}
+
+/** "Carlsen, Magnus" → "Magnus Carlsen". */
+const fullName = (name) => {
+  const [last, first] = String(name || "").split(",").map((x) => x.trim());
+  return first ? `${first} ${last}` : last || "?";
+};
+const halves = (points) => `${Math.floor(points)}${points % 1 ? "½" : ""}`.replace(/^0½$/, "½");
+
+/** Everyone in the event: rating, title, points so far, and today's game. */
+function eventPlayers(roundPgn, tourPgn) {
+  const players = new Map();
+  const meet = (h, side) => {
+    const name = h[side];
+    if (!name || name === "?") return null;
+    const p = players.get(name) || { name, elo: 0, title: "", fed: "", fideId: "", points: 0, played: 0, today: null };
+    p.elo = Math.max(p.elo, Number(h[side + "Elo"]) || 0);
+    p.title = h[side + "Title"] || p.title;
+    p.fed = h[side + "Fed"] || h[side + "Federation"] || p.fed;
+    p.fideId = h[side + "FideId"] || p.fideId;
+    players.set(name, p);
+    return p;
+  };
+  for (const h of pgnHeads(tourPgn)) {
+    const score = { "1-0": [1, 0], "0-1": [0, 1], "1/2-1/2": [0.5, 0.5] }[h.Result];
+    const w = meet(h, "White"), b = meet(h, "Black");
+    if (score && w && b) { w.points += score[0]; b.points += score[1]; w.played++; b.played++; }
+  }
+  const round = pgnHeads(roundPgn);
+  round.forEach((h, board) => {
+    const w = meet(h, "White"), b = meet(h, "Black");
+    if (w && b) {
+      w.today = { against: b.name, colour: "White", board: board + 1, result: h.Result || "*" };
+      b.today = { against: w.name, colour: "Black", board: board + 1, result: h.Result || "*" };
+    }
+  });
+  const list = [...players.values()].sort((a, b) => b.points - a.points || b.elo - a.elo);
+  const top = round[0] ? [round[0].White, round[0].Black].map((n) => players.get(n)).filter(Boolean) : [];
+  return { list, top };
+}
+
+/** A one-line "who they are" from Wikipedia, only when the page is about a chess player. */
+const wikiCache = new Map();
+function whoIs(name) {
+  if (!wikiCache.has(name)) {
+    wikiCache.set(name, (async () => {
+      try {
+        const title = fullName(name).replace(/ /g, "_");
+        const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`);
+        if (!r.ok) return null;
+        const page = await r.json();
+        const about = `${page.description || ""} ${page.extract || ""}`;
+        if (page.type === "disambiguation" || !/chess/i.test(about)) return null;
+        return { line: page.description || "", photo: safeUrl(page.thumbnail && page.thumbnail.source),
+          url: safeUrl(page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page) };
+      } catch (err) { return null; }
+    })());
+  }
+  return wikiCache.get(name);
+}
+
+async function playersArticle(main, news) {
+  const body = () => document.getElementById("players-body");
+  let pgns = null;
+  try { pgns = await eventPgns(main, news); } catch (err) { /* shown below */ }
+  if (!body()) return;
+  const { list, top } = eventPlayers(pgns && pgns.round, pgns && pgns.tour);
+  if (!list.length) {
+    body().innerHTML = `<h2>${esc(main.name)}</h2><p class="muted">The players could not be read just now.</p>`;
+    return;
+  }
+  const played = Math.max(...list.map((p) => p.played));
+  const best = list[0].points, leaders = list.filter((p) => p.points === best);
+  const rated = [...list].sort((a, b) => b.elo - a.elo)[0];
+  const headline = !played ? `${fullName(rated.name)} heads the field`
+    : leaders.length === 1 ? `${fullName(leaders[0].name)} leads on ${halves(best)}/${leaders[0].played}`
+    : leaders.length === 2 ? `${fullName(leaders[0].name)} and ${fullName(leaders[1].name)} share the lead`
+    : `${leaders.length} players share the lead on ${halves(best)}`;
+  const gms = list.filter((p) => p.title === "GM").length;
+  const lead = [`${list.length} players${gms ? `, ${gms} grandmaster${gms === 1 ? "" : "s"}` : ""}`,
+    top.length === 2 ? `Top board${main.live ? " now" : ""}: ${fullName(top[0].name)} vs ${fullName(top[1].name)}` : ""].filter(Boolean).join(". ");
+  const tag = (p) => [p.title ? `<b class="title">${esc(p.title)}</b>` : "", p.fed ? esc(p.fed) : "", p.elo || ""].filter(Boolean).join(" ");
+  const todayText = (p) => !p.today ? "" : p.today.result !== "*"
+    ? `${p.today.result.replace("1/2-1/2", "½-½")} vs ${fideName(p.today.against)}`
+    : `${main.live ? "playing" : "next"} ${fideName(p.today.against)}`;
+  const row = (p, i) => `<li><span class="rank">${i + 1}</span>
+      <span class="who"><span class="name">${esc(fullName(p.name))}</span> <span class="tag">${tag(p)}</span></span>
+      <span class="pts">${played ? `${halves(p.points)}/${p.played}` : ""}</span>
+      <span class="today">${esc(todayText(p))}</span></li>`;
+  const shown = list.slice(0, 6), more = list.slice(6);
+  body().innerHTML = `<h2>${esc(headline)}</h2>
+    <p class="muted">${esc(lead)}.</p>
+    ${top.length ? `<div class="faces">${top.map((p) => `<div class="face" data-name="${esc(p.name)}">
+        <div class="photo">${esc(fullName(p.name).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</div>
+        <div><b>${esc(fullName(p.name))}</b><span class="tag"> ${tag(p)}</span>
+          <p class="muted small line">${p.today ? `${p.today.colour} on board ${p.today.board}` : ""}${played ? ` · ${halves(p.points)}/${p.played} so far` : ""}</p></div></div>`).join("")}</div>` : ""}
+    <ol class="standings">${shown.map(row).join("")}</ol>
+    ${more.length ? `<details class="more-players"><summary>All ${list.length} players</summary>
+      <ol class="standings" start="7">${more.map((p, i) => row(p, i + 6)).join("")}</ol></details>` : ""}`;
+  // Who they are, for the two on the top board, when Wikipedia knows them.
+  for (const el of body().querySelectorAll(".face")) {
+    whoIs(el.dataset.name).then((wiki) => {
+      if (!wiki || !el.isConnected) return;
+      if (wiki.photo) el.querySelector(".photo").innerHTML = `<img src="${esc(wiki.photo)}" alt="" loading="lazy">`;
+      if (wiki.line) {
+        const line = el.querySelector(".line");
+        line.textContent = wiki.line.charAt(0).toUpperCase() + wiki.line.slice(1) + (line.textContent ? ` · ${line.textContent.replace(/^ · /, "")}` : "");
+      }
+      if (wiki.url) el.querySelector("b").innerHTML = `<a href="${esc(wiki.url)}" target="_blank" rel="noopener">${esc(fullName(el.dataset.name))}</a>`;
+    });
+  }
 }
 
 // ------------------------------------------------------ you vs a top player
@@ -4450,11 +4802,7 @@ let topBotCache = null;   // { tourId, bot }
 async function topPlayerBot(main, news) {
   if (topBotCache && topBotCache.tourId === main.id) return topBotCache.bot;
   // Who is playing: today's round when it is live, otherwise the last finished one.
-  let roundPgn = "";
-  if (main.live && main.roundId) {
-    try { roundPgn = await download(`${BROADCASTS}/round/${encodeURIComponent(main.roundId)}.pgn`); } catch (err) { /* use the finished round */ }
-  }
-  if (!roundPgn && news.game) roundPgn = news.game.pgn;
+  const { round: roundPgn, tour: all } = await eventPgns(main, news);
   const seen = new Map();
   for (const g of core.readGames(roundPgn || "")) {
     for (const side of ["White", "Black"]) {
@@ -4463,9 +4811,8 @@ async function topPlayerBot(main, news) {
     }
   }
   const top = [...seen.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (!top) return null;
+  if (!top || !all) return null;
   // Their games: every round of this event so far.
-  const all = await download(`${BROADCASTS}/${encodeURIComponent(main.id)}.pgn`);
   const bot = buildBot(core.readGames(all), top[0], "broadcast");
   if (!bot) return null;
   bot.name = fideName(top[0]);
