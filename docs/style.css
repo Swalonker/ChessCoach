@@ -328,7 +328,7 @@ h3.section { font-family: var(--body); }
   #app[data-view="home"] .lessons-teaser .teaser-buttons .btn { margin: 0; }
 
   .puzzle { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
-  .puzzle .board-wrap { max-width: min(760px, calc(100dvh - 215px)); }
+  .puzzle .board-wrap, .puzzle .captured { max-width: min(760px, calc(100dvh - 215px)); }
   .puzzle .side {
     position: sticky; top: 16px; height: calc(100dvh - 130px); min-height: 420px;
     display: flex; flex-direction: column; gap: 12px;
@@ -978,3 +978,10 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .colour-swatch.w { background: #f3ead8; }
 .colour-swatch.b { background: #1c1610; }
 .colour-swatch.random { background: linear-gradient(90deg, #f3ead8 50%, #1c1610 50%); }
+
+/* Captured pieces next to each side, with the material lead */
+.captured { display: flex; align-items: center; min-height: 22px; gap: 0; padding: 2px 2px; width: calc(100% - 12px); max-width: 516px; margin: 0 auto; box-sizing: border-box; }
+.cap-pc { display: inline-block; width: 22px; height: 22px; margin-right: -6px; }
+.cap-pc svg { width: 100%; height: 100%; display: block; }
+.cap-lead { margin-left: 12px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+.cap-pc.dark svg { filter: drop-shadow(0 0 1px #efe3c8) drop-shadow(0 0 1px #efe3c8); }

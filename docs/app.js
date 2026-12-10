@@ -1,23 +1,23 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10x";
+const VERSION = "2026.12.10y";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210x";
-import { openArchive } from "./store.js?v=20261210x";
-import { PIECES } from "./pieces.js?v=20261210x";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210x";
-import { playerProfile } from "./profile.js?v=20261210x";
-import { Chess } from "./chess.js?v=20261210x";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210x";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210x";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210x";
-import { showBots, mountBattle } from "./botsview.js?v=20261210x";
-import { buildBot } from "./bots.js?v=20261210x";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210x";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210x";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210x";
+import * as core from "./core.js?v=20261210y";
+import { openArchive } from "./store.js?v=20261210y";
+import { PIECES } from "./pieces.js?v=20261210y";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210y";
+import { playerProfile } from "./profile.js?v=20261210y";
+import { Chess } from "./chess.js?v=20261210y";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210y";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210y";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210y";
+import { showBots, mountBattle } from "./botsview.js?v=20261210y";
+import { buildBot } from "./bots.js?v=20261210y";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210y";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210y";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210y";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -610,6 +610,54 @@ async function syncPuzzleAids(controlsOnly = false) {
     draw();
   } catch (err) { /* game over or engine not ready: no drawings for this position */ }
 }
+// ------------------------------------------------------ captured pieces
+// Like a chess site: the pieces each side has taken, next to that side, with
+// the material lead (+2). Worked out from the position alone.
+const START_COUNT = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+const PIECE_POINTS = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+function capturedFrom(fen) {
+  const have = { w: { p: 0, n: 0, b: 0, r: 0, q: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0 } };
+  for (const ch of fen.split(" ")[0]) {
+    const t = ch.toLowerCase();
+    if (!(t in START_COUNT)) continue;
+    have[ch === t ? "b" : "w"][t] += 1;
+  }
+  // took.w = black pieces White has taken (shown with White), and the other way round.
+  const took = { w: [], b: [] };
+  let points = 0;
+  for (const t of ["q", "r", "b", "n", "p"]) {
+    for (let i = have.b[t]; i < START_COUNT[t]; i++) took.w.push(t);
+    for (let i = have.w[t]; i < START_COUNT[t]; i++) took.b.push(t.toUpperCase());
+    points += (have.w[t] - have.b[t]) * PIECE_POINTS[t];
+  }
+  return { took, points };
+}
+function capturedStrip(list, lead) {
+  return `${list.map((ch) => `<i class="cap-pc${ch === ch.toLowerCase() ? " dark" : ""}">${PIECES[ch]}</i>`).join("")}${lead > 0 ? `<b class="cap-lead">+${lead}</b>` : ""}`;
+}
+function syncCaptured(fen, flipped) {
+  const board = document.getElementById("board");
+  const wrap = board && board.closest(".board-wrap");
+  const ok = wrap && fen && document.getElementById("app").dataset.view === "puzzle";
+  let top = document.getElementById("cap-top"), bottom = document.getElementById("cap-bottom");
+  if (!ok) { if (top) top.remove(); if (bottom) bottom.remove(); return; }
+  if (!top || top.nextElementSibling !== wrap) {
+    if (top) top.remove();
+    top = document.createElement("div"); top.id = "cap-top"; top.className = "captured cap-above";
+    wrap.insertAdjacentElement("beforebegin", top);
+  }
+  if (!bottom || bottom.previousElementSibling !== wrap) {
+    if (bottom) bottom.remove();
+    bottom = document.createElement("div"); bottom.id = "cap-bottom"; bottom.className = "captured cap-below";
+    wrap.insertAdjacentElement("afterend", bottom);
+  }
+  const { took, points } = capturedFrom(fen);
+  const low = flipped ? "b" : "w", high = flipped ? "w" : "b";
+  const lead = (c) => (c === "w" ? points : -points);
+  top.innerHTML = capturedStrip(took[high], lead(high));
+  bottom.innerHTML = capturedStrip(took[low], lead(low));
+}
+
 {
   const rawMount = Board.mount, rawShow = Board.show;
   Board.mount = (options) => {
@@ -618,10 +666,12 @@ async function syncPuzzleAids(controlsOnly = false) {
     puzzleAids.flipped = Boolean(options.flipped);
     puzzleAids.insight = null;
     setTimeout(() => syncPuzzleAids(), 0);
+    syncCaptured(puzzleAids.fen, puzzleAids.flipped);
   };
   Board.show = (options) => {
     rawShow(options);
     if (options.fen && options.fen !== puzzleAids.fen) { puzzleAids.fen = options.fen; puzzleAids.insight = null; }
+    syncCaptured(puzzleAids.fen, puzzleAids.flipped);
     setTimeout(() => syncPuzzleAids(Boolean(puzzleAids.insight)), 0);
   };
 }
