@@ -1,20 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10d";
+const VERSION = "2026.12.10e";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210d";
-import { openArchive } from "./store.js?v=20261210d";
-import { PIECES } from "./pieces.js?v=20261210d";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210d";
-import { playerProfile } from "./profile.js?v=20261210d";
-import { Chess } from "./chess.js?v=20261210d";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210d";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210d";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210d";
-import { showBots } from "./botsview.js?v=20261210d";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210d";
+import * as core from "./core.js?v=20261210e";
+import { openArchive } from "./store.js?v=20261210e";
+import { PIECES } from "./pieces.js?v=20261210e";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210e";
+import { playerProfile } from "./profile.js?v=20261210e";
+import { Chess } from "./chess.js?v=20261210e";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210e";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210e";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210e";
+import { showBots } from "./botsview.js?v=20261210e";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210e";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210e";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210e";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1330,6 +1332,15 @@ function showStrategy() {
   const ready = dueLines(lines);
   const troubles = lines.filter((l) => l.kind === "trouble").length;
   let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
+    <div class="card coach-card">
+      <p class="eyebrow">Play the coach</p>
+      <h2>A game at your level, level ${Math.round(loadCoach().next || buildProfile(state.games, [], "").rating)}</h2>
+      <p>The coach plays like a person of your strength, tests the ideas you tend to miss, and goes over your mistakes after the game.
+        When a position holds the idea of one of your puzzles, the board shakes and glows red: find the move to remember it for good.</p>
+      <div class="pair"><button class="btn" id="coach-play">Play the coach</button>
+        <button class="btn quiet" id="coach-white">Play as White</button>
+        <button class="btn quiet" id="coach-black">Play as Black</button></div>
+    </div>
     ${lines.length ? `<div class="card">
       <p class="eyebrow">Opening trainer</p>
       <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
@@ -1393,6 +1404,9 @@ function showStrategy() {
   view.innerHTML = html;
   mountBoards(view, advice, null);
   for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
+  document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+  document.getElementById("coach-white").onclick = () => { window.scrollTo(0, 0); showCoachGame("w"); };
+  document.getElementById("coach-black").onclick = () => { window.scrollTo(0, 0); showCoachGame("b"); };
   const ownEndgames = document.getElementById("own-endgames");
   if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
   const openingsButton = document.getElementById("openings");
@@ -3258,6 +3272,407 @@ function endgameDone(g, reached, how) {
       <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Strategy"}</button></div>`;
   document.getElementById("end-again").onclick = () => showEndgame(g.index);
   document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showStrategy(); };
+}
+
+// ------------------------------------------------------ play the coach
+// A whole game against e4c5, the coaching engine (coachgame.js). It plays at
+// your level and adjusts after every game. When the position holds the idea of
+// a puzzle you practised, the board shakes, glows red and announces a puzzle
+// moment; find the move and you get the reward. After the game it reviews your
+// mistakes and names the idea behind each one.
+const AIDS_KEY = "chess-coach.coach.aids";
+const CRUCIAL_TRIES = 3;
+
+function aidLayers() {
+  try { const v = JSON.parse(localStorage.getItem(AIDS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* default */ }
+  return [...DEFAULT_LAYERS];
+}
+
+async function showCoachGame(colour = null) {
+  state.puzzle = null;
+  state.replay = null;
+  state.endgame = null;
+  const saved = loadCoach();
+  const profile = buildProfile(state.games, allMistakes(), state.stats.player);
+  const me = colour || (saved.lastColour === "w" ? "b" : "w");
+  saveCoach({ ...saved, lastColour: me });
+  const elo = Math.round(saved.next || profile.rating);
+  const g = { me, elo, profile, chess: new Chess(), moves: [], last: null, moment: null,
+    found: 0, missed: 0, remembered: [], busy: false, over: false,
+    insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0 };
+  state.coachGame = g;
+  setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  view.innerHTML = `<div class="puzzle"><div class="stage">
+    <p class="category">Play the coach · level ${elo} · you are ${me === "w" ? "White" : "Black"}</p>
+    <div class="board-wrap" id="coach-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+      <div class="moment-banner" id="moment-banner" hidden></div>
+    </div>
+    <p class="board-note" id="note">Starting the coach…</p>
+    <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids"></div>
+    </div><div class="side"><div class="scroll">
+    <div id="walk"></div>
+    <div class="card prompt" id="prompt">
+      <p class="eyebrow">A game against the coach</p>
+      <h2>Level ${elo}</h2>
+      <p>The coach plays like a ${elo} player, so the game should be close. It makes human mistakes, not random ones,
+        and now and then it steers toward the kind of position you tend to get wrong.</p>
+      <p><strong>Crucial moments.</strong> When a move really matters (a chance for you, a threat against you, or only one
+        good move), the screen goes dark, shakes and a big <b>!</b> appears. Then the coach walks you through the position,
+        step by step on the board, and you get ${CRUCIAL_TRIES} tries to find a good move.</p>
+      <p><strong>Puzzle moments.</strong> When a position holds the idea of a puzzle you practised, the board glows red.
+        Find the move and it counts as remembered.</p>
+      <p><strong>Visual aids.</strong> The buttons under the board switch on what you want to see after every move.</p>
+      <p class="muted">${profile.puzzles.length} of your puzzles are in play.${(saved.remembered || []).length ? ` You have remembered ${saved.remembered.length} so far.` : ""}</p>
+    </div>
+    <div id="result"></div>
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  Board.mount({ fen: g.chess.fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: coachGameMove });
+  aidBar(g);
+  coachGameDock(g);
+  coachGameTurn(g);
+}
+
+const coachGameLive = (g) => state.coachGame === g && document.getElementById("note");
+
+// The row of visual-aid switches under the board.
+function aidBar(g) {
+  const bar = document.getElementById("aid-bar");
+  if (!bar) return;
+  bar.innerHTML = `<span class="aid-label">Show:</span>` + AID_LAYERS.map((l) =>
+    `<button class="aid-pill${g.layers.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${g.layers.includes(l.id)}">${esc(l.name)}</button>`).join("");
+  for (const b of bar.querySelectorAll("[data-aid]")) {
+    b.onclick = () => {
+      const id = b.dataset.aid;
+      g.layers = g.layers.includes(id) ? g.layers.filter((x) => x !== id) : [...g.layers, id];
+      try { localStorage.setItem(AIDS_KEY, JSON.stringify(g.layers)); } catch (err) { /* a convenience only */ }
+      aidBar(g);
+      if (!g.walk) redrawAids(g);
+    };
+  }
+}
+
+function redrawAids(g, layers = g.layers, extra = {}) {
+  const wrap = document.getElementById("coach-wrap");
+  if (!wrap) return;
+  if (!g.insight) { clearAids(wrap); return; }
+  drawAids(wrap, g.insight, g.me === "b", layers, extra);
+}
+
+function coachGameDock(g) {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  dock.innerHTML = `<div class="pair">
+      <button class="btn quiet" id="coach-resign">Resign</button>
+      <button class="btn quiet" id="coach-hint">Walk me through it</button></div>`;
+  document.getElementById("coach-resign").onclick = () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); };
+  document.getElementById("coach-hint").onclick = () => {
+    if (g.over || g.busy || !g.insight) return;
+    if (g.moment) setNote(g.moment.hint);
+    showWalk(g, 0);
+  };
+}
+
+function coachGameFinished(g) {
+  const c = g.chess;
+  if (!c.isGameOver()) return false;
+  const mated = c.isCheckmate();
+  const loser = c.turn();
+  if (mated) coachGameEnd(g, loser === g.me ? 0 : 1, loser === g.me ? "Checkmate. The coach wins." : "Checkmate. You win!");
+  else coachGameEnd(g, 0.5, c.isStalemate() ? "Stalemate: a draw." : "A draw.");
+  return true;
+}
+
+async function coachGameTurn(g) {
+  if (!coachGameLive(g) || g.over || coachGameFinished(g)) return;
+  const fen = g.chess.fen();
+  g.insight = null;
+  g.crucial = null;
+  closeWalk(g);
+  redrawAids(g);
+  if (g.chess.turn() !== g.me) {
+    Board.show({ fen, legal: [], interactive: false, last: g.last });
+    setNote("The coach is thinking…");
+    let reply;
+    try {
+      reply = await ask({ cmd: "coach_move", moves: g.moves, elo: g.elo, profile: g.profile, steer_rate: 0.35 });
+    } catch (err) {
+      if (coachGameLive(g)) setNote(`The coach engine could not start: ${err.message}`);
+      return;
+    }
+    if (!coachGameLive(g)) return;
+    await wait(250);
+    coachGamePlay(g, reply.mv);
+    Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+    if (coachGameFinished(g)) return;
+    setNote(`The coach played ${reply.san}. Looking at the position…`);
+    g.lastSan = reply.san;
+  }
+  // Your move: what is going on, and is this a puzzle moment or a crucial moment?
+  let moment = null, insight = null;
+  try {
+    [moment, insight] = await Promise.all([
+      ask({ cmd: "moment", moves: g.moves, profile: g.profile, depth: 4 }).catch(() => null),
+      ask({ cmd: "insight", moves: g.moves, depth: 4 }).catch(() => null),
+    ]);
+  } catch (err) { /* play on without aids */ }
+  if (!coachGameLive(g)) return;
+  g.insight = insight;
+  g.moment = moment || null;
+  redrawAids(g);
+  const legal = core.legalMoves(g.chess.fen());
+  if (g.moment) {
+    g.crucial = { answer: g.moment.solution, tries: 0, kind: "moment", headline: "Puzzle moment!" };
+    puzzleMoment(g);
+  } else if (insight && insight.crucial) {
+    g.crucial = { answer: insight.crucial.answer_uci, answerSan: insight.crucial.answer_san, tries: 0,
+      kind: insight.crucial.kind, headline: insight.crucial.headline };
+    g.crucials += 1;
+    await crucialAlarm(g);
+    if (!coachGameLive(g)) return;
+    showWalk(g, 0);
+  } else {
+    setNote(g.lastSan ? `The coach played ${g.lastSan}. Your move.` : "Your move.");
+  }
+  Board.show({ fen: g.chess.fen(), legal, interactive: true, last: g.last });
+  g.busy = false;
+}
+
+function coachGamePlay(g, uci) {
+  g.chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || undefined });
+  g.moves.push(uci);
+  g.last = squaresOf(uci);
+}
+
+// A crucial moment: the screen fades, shakes, and a big "!" lands on the board.
+function crucialAlarm(g) {
+  const kindText = { chance: "Crucial moment: your chance", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
+  const overlay = document.createElement("div");
+  overlay.className = `crucial-overlay ${g.crucial.kind}`;
+  overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">!</div>
+    <div class="crucial-text"><b>${esc(kindText)}</b><span>${esc(g.crucial.headline)}</span></div>`;
+  document.body.appendChild(overlay);
+  if (!calm()) {
+    document.body.classList.remove("quake");
+    document.body.getBoundingClientRect();
+    document.body.classList.add("quake");
+    setTimeout(() => document.body.classList.remove("quake"), 800);
+  }
+  const wrap = document.getElementById("coach-wrap");
+  if (wrap) wrap.classList.add("moment");
+  setNote(`Crucial moment! ${g.crucial.headline}`);
+  track(`coach-crucial-${g.crucial.kind}`);
+  return new Promise((resolve) => {
+    const done = () => { overlay.classList.add("out"); setTimeout(() => overlay.remove(), 400); resolve(); };
+    overlay.onclick = done;
+    setTimeout(done, calm() ? 1200 : 2300);
+  });
+}
+
+// The coach's step-by-step walkthrough, drawn on the board.
+function showWalk(g, index) {
+  const box = document.getElementById("walk");
+  if (!box || !g.insight) return;
+  const steps = walkthrough(g.insight, g.me);
+  g.walk = { steps, index: Math.max(0, Math.min(index, steps.length - 1)) };
+  const step = steps[g.walk.index];
+  const prompt = document.getElementById("prompt");
+  if (prompt) prompt.hidden = true;
+  const left = g.crucial ? CRUCIAL_TRIES - g.crucial.tries : null;
+  box.innerHTML = `<div class="card coach walk"><div class="avatar" aria-hidden="true">${PIECES.N}</div><div class="body">
+      <p class="eyebrow">${g.crucial ? "Crucial moment · coach" : "Coach"} · step ${g.walk.index + 1} of ${steps.length}</p>
+      <h2>${esc(step.title)}</h2>
+      <p>${esc(step.text)}</p>
+      ${g.crucial && g.walk.index === steps.length - 1 ? `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left. A wrong move is taken back.</p>` : ""}
+      <div class="walk-dots">${steps.map((s, i) => `<button class="walk-dot${i === g.walk.index ? " on" : ""}" data-step="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
+      <div class="pair">
+        <button class="btn quiet" id="walk-back" ${g.walk.index === 0 ? "disabled" : ""}>Back</button>
+        ${g.walk.index < steps.length - 1 ? `<button class="btn" id="walk-next">Next</button>`
+          : `<button class="btn" id="walk-close">I'm ready to move</button>`}
+      </div>
+      ${g.walk.index === steps.length - 1 && step.answer ? `<button class="btn secondary spaced" id="walk-answer">Show me the move</button>` : ""}
+    </div></div>`;
+  redrawAids(g, step.layers);
+  document.getElementById("walk-back").onclick = () => showWalk(g, g.walk.index - 1);
+  const next = document.getElementById("walk-next");
+  if (next) next.onclick = () => showWalk(g, g.walk.index + 1);
+  const close = document.getElementById("walk-close");
+  if (close) close.onclick = () => { closeWalk(g); redrawAids(g, [...new Set([...g.layers, ...step.layers])]); setNote("Your move. Take your time."); };
+  const answer = document.getElementById("walk-answer");
+  if (answer) answer.onclick = () => revealAnswer(g, "");
+  for (const d of box.querySelectorAll("[data-step]")) d.onclick = () => showWalk(g, Number(d.dataset.step));
+}
+
+function closeWalk(g) {
+  g.walk = null;
+  const box = document.getElementById("walk");
+  if (box) box.innerHTML = "";
+}
+
+function revealAnswer(g, lead) {
+  if (!g.crucial) return;
+  g.crucial.revealed = true;
+  const san = core.sanOf(g.chess.fen(), g.crucial.answer);
+  closeWalk(g);
+  redrawAids(g, g.layers, { answer: g.crucial.answer });
+  Board.show({ fen: g.chess.fen(), legal: [g.crucial.answer], interactive: true, last: g.last });
+  setNote(`${lead ? lead + " " : ""}The move is ${san} (green arrow). Play it to go on.`);
+}
+
+// The announcement: screen shake, a red glow round the board, a banner.
+function puzzleMoment(g) {
+  const wrap = document.getElementById("coach-wrap");
+  const banner = document.getElementById("moment-banner");
+  if (!wrap || !banner) return;
+  wrap.classList.add("moment");
+  if (!calm()) {
+    document.body.classList.remove("quake");
+    document.body.getBoundingClientRect();
+    document.body.classList.add("quake");
+    setTimeout(() => document.body.classList.remove("quake"), 800);
+  }
+  banner.className = "moment-banner";
+  banner.innerHTML = `<b>⚡ Puzzle moment!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move: ${CRUCIAL_TRIES} tries.</span>`;
+  banner.hidden = false;
+  // After the announcement, get out of the way of the pieces; the red glow stays.
+  const shown = g.moment;
+  setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
+  setNote(`⚡ Puzzle moment! Find the best move. You have ${CRUCIAL_TRIES} tries; "Walk me through it" helps.`);
+  track("coach-moment");
+}
+
+function momentOver(g, solved, san, kind) {
+  const wrap = document.getElementById("coach-wrap");
+  const banner = document.getElementById("moment-banner");
+  if (wrap) wrap.classList.remove("moment");
+  if (!banner) return;
+  const puzzle = kind === "moment";
+  if (solved) {
+    banner.className = "moment-banner won";
+    banner.innerHTML = puzzle ? `<b>★ Remembered!</b><span>${esc(san)}: you found the idea from your puzzle.</span>`
+      : `<b>★ Well spotted!</b><span>${esc(san)} handles the crucial moment.</span>`;
+    celebrate(wrap);
+    Board.react("good");
+  } else {
+    banner.className = "moment-banner lost";
+    banner.innerHTML = `<b>Missed it</b><span>The move was ${esc(san)}. It is in the review after the game.</span>`;
+  }
+  banner.hidden = false;
+  setTimeout(() => { if (banner.isConnected) banner.hidden = true; }, solved ? 3200 : 4200);
+}
+
+async function coachGameMove(uci) {
+  const g = state.coachGame;
+  if (!g || g.busy || g.over) return;
+  g.busy = true;
+  const before = g.chess.fen();
+  const crucial = g.crucial;
+  if (crucial && !crucial.revealed) {
+    // Check the move before it counts: a wrong one is taken back (three tries).
+    let good = uci === crucial.answer;
+    if (!good) {
+      Board.show({ fen: core.fenAfter(before, [uci]), legal: [], interactive: false, last: squaresOf(uci) });
+      setNote("Checking your move…");
+      try {
+        const r = await ask({ cmd: "check_moment", moves: g.moves, solution: crucial.answer, played: uci });
+        good = Boolean(r.solved);
+      } catch (err) { good = true; }
+      if (!coachGameLive(g)) return;
+    }
+    if (!good) {
+      crucial.tries += 1;
+      Board.react("bad");
+      const san = core.sanOf(before, uci);
+      if (crucial.tries >= CRUCIAL_TRIES) {
+        g.busy = false;
+        if (crucial.kind === "moment") g.missed += 1;
+        return revealAnswer(g, `${san} isn't it, and that was your last try.`);
+      }
+      const left = CRUCIAL_TRIES - crucial.tries;
+      await wait(450);
+      if (!coachGameLive(g)) return;
+      Board.show({ fen: before, legal: core.legalMoves(before), interactive: true, last: g.last });
+      setNote(`${san} doesn't work here. The move is taken back: ${left} ${left === 1 ? "try" : "tries"} left. "Walk me through it" shows what to look at.`);
+      g.busy = false;
+      return;
+    }
+    const firstTry = crucial.tries === 0;
+    if (crucial.kind === "moment") { g.found += 1; g.remembered.push(g.moment.puzzle_id); } else g.spotted += 1;
+    g.moment = null;
+    g.crucial = null;
+    coachGamePlay(g, uci);
+    Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+    momentOver(g, true, `${core.sanOf(before, uci)}${firstTry ? " on the first try" : ""}`, crucial.kind);
+    await wait(1200);
+    return coachGameTurn(g);
+  }
+  if (crucial && crucial.revealed) {
+    g.moment = null;
+    g.crucial = null;
+    momentOver(g, false, core.sanOf(before, uci), crucial.kind);
+  }
+  coachGamePlay(g, uci);
+  Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+  coachGameTurn(g);
+}
+
+async function coachGameEnd(g, score, how) {
+  if (g.over) return;
+  g.over = true;
+  g.busy = true;
+  Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+  const wrap = document.getElementById("coach-wrap");
+  if (wrap) wrap.classList.remove("moment");
+  if (score === 1) celebrate(wrap);
+  const prompt = document.getElementById("prompt");
+  if (prompt) prompt.remove();
+  setNote(how);
+  const result = document.getElementById("result");
+  result.innerHTML = `<div class="verdict ${score === 1 ? "success" : score === 0.5 ? "info" : "warning"}"><strong>${esc(how)}</strong>
+    ${g.found + g.missed ? ` Puzzle moments: ${g.found} found, ${g.missed} missed.` : ""}
+    ${g.crucials ? ` Crucial moments: ${g.spotted} of ${g.crucials} handled.` : ""}</div>
+    <p class="muted" id="review-wait">The coach is going over your moves…</p>`;
+  document.getElementById("dock").innerHTML = `<div class="pair">
+      <button class="btn quiet" id="coach-strategy">Back to Strategy</button>
+      <button class="btn" id="coach-again">Play again</button></div>`;
+  document.getElementById("coach-again").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+  document.getElementById("coach-strategy").onclick = () => { window.scrollTo(0, 0); showStrategy(); };
+  track(`coach-game-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
+
+  let profile = g.profile;
+  try {
+    const rec = await ask({ cmd: "record_game", profile, engine_elo: g.elo, score,
+      moments_found: g.found, moments_missed: g.missed, remembered: g.remembered });
+    profile = rec.profile;
+    saveCoach({ ...loadCoach(), next: rec.next_level });
+  } catch (err) { /* keep the old level */ }
+  let review = null;
+  if (g.moves.length >= 2) {
+    try {
+      review = await ask({ cmd: "review", moves: g.moves, color: g.me === "w" ? "white" : "black",
+        player: state.stats.player || "you", depth: 6, profile });
+      if (review.profile) profile = review.profile;
+    } catch (err) { review = null; }
+  }
+  rememberProfile(profile);
+  if (state.coachGame !== g) return;
+  const waitEl = document.getElementById("review-wait");
+  if (waitEl) waitEl.remove();
+  const next = loadCoach().next;
+  let html = next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
+  if (review) {
+    const key = review.key_moments.map((i) => review.moves[i]);
+    html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
+      <p>${esc(review.summary.replace(/^Accuracy [\d.]+%\.\s*/, ""))}</p>
+      ${key.length ? `<p><strong>Your key moments</strong></p><ol class="review-moments">${key.map((m) => `
+        <li><b>${esc(m.number)} ${esc(m.san)}</b> ${esc(m.explanation)}${m.best_line.length > 1
+          ? ` <span class="muted">Line: ${esc(m.best_line.slice(0, 4).join(" "))}</span>` : ""}</li>`).join("")}</ol>`
+        : "<p>No real mistakes in this game. Well played.</p>"}</div>`;
+  }
+  result.insertAdjacentHTML("beforeend", html);
+  state.coachGame = null;
 }
 
 // ------------------------------------------------------ tactics by theme
