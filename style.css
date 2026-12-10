@@ -932,3 +932,5 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .rv-now h2 small { font-size: 0.85rem; color: var(--c); font-weight: 700; margin-left: 4px; }
 .rv-badge { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 50%; background: var(--c);
   color: #17130f; font-size: 0.85rem; font-weight: 800; vertical-align: middle; }
+.puzzle-aids { justify-content: center; }
+.aids-toggle { font-weight: 700; padding: 6px 14px; font-size: 0.88rem; }
