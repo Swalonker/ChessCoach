@@ -5886,11 +5886,11 @@ function showQuest(level = null) {
     const who = c[kind], won = kind === "boss" ? cleared : miniWon;
     const unlocked = kind === "boss" ? quest.bossOpen(q, n) : quest.miniOpen(q, n);
     const isNext = next && next.kind === kind;
-    const why = kind === "boss" ? (miniWon ? `${quest.BOSS_AT} points` : "after the mini-boss") : `${quest.MINI_AT} points`;
+    const why = kind === "boss" ? (miniWon ? `opens at ${quest.BOSS_AT} points` : "after the mini-boss") : `opens at ${quest.MINI_AT} points`;
     return `<li><button class="q-row q-boss ${kind}${won ? " done" : ""}${isNext ? " next" : ""}" data-fight="${kind}" ${unlocked ? "" : "disabled"}>
         ${questFace(who)}
-        <span class="q-name"><b>${kind === "boss" ? "Boss" : "Mini-boss"} · ${esc(who.name)}</b><small>${who.elo} · no help</small></span>
-        <span class="q-pts">${won ? questMedal({ kind, level: n, id: who.id, name: who.name }, "small") : unlocked ? "⚔" : `<small>🔒 ${why}</small>`}</span>
+        <span class="q-name"><b>${esc(who.name)}</b><small>${kind === "boss" ? "Boss" : "Mini-boss"} · ${won || unlocked ? `${who.elo} · no help` : why}</small></span>
+        <span class="q-pts">${won ? questMedal({ kind, level: n, id: who.id, name: who.name }, "small") : unlocked ? "⚔" : "🔒"}</span>
       </button></li>`;
   };
   const won = quest.medals(q);
@@ -6056,7 +6056,7 @@ function questPuzzlesDone(run, results) {
       <p class="eyebrow">Quest · Level ${level} · ${esc(t.name)}</p>
       <h2>${clean} of ${results.length} solved first time</h2>
       <p class="q-gain">+${points} points${rec.before != null && rec.best > points ? ` <small>your best stays ${rec.best}</small>` : ""}</p>
-      <div class="q-vs">${questFace(who, "big")}<p><b>Now beat ${esc(who.name)}.</b> ${esc(who.name)} plays at about ${who.elo}. You get an alert when there is an attack to find or a danger to stop.</p></div>
+      <div class="q-vs">${questFace(who, "big")}<p><b>Now beat ${esc(who.name)}</b> (about ${who.elo}). You get an alert when there is an attack to find or a danger to stop.</p></div>
       <button class="btn" id="q-fight">Play ${esc(who.name)}</button>
       <button class="btn secondary" id="q-more">${quest.LESSON_PUZZLES} more puzzles</button>
       <button class="btn secondary" id="q-back">Back to level ${level}</button>
@@ -6103,8 +6103,8 @@ function questGameIntro(rival) {
       <div><p class="eyebrow">${kind === "boss" ? "Boss" : kind === "mini" ? "Mini-boss" : esc(t.name)} · Level ${level}</p>
         <h2>${esc(who.name)}</h2>
         <p>${kind === "character"
-          ? `Plays at about ${who.elo}. Watch for the alerts: they tell you when there is an attack to find or a danger to stop.`
-          : `Plays at about ${who.elo}. <b>No help:</b> no alerts, no hints, no take-backs. ${kind === "boss" ? "Win for a gold medal and the next level." : "Win for a silver medal and the rest of this level."}`}</p></div>
+          ? `About ${who.elo}. Alerts tell you when to attack and when to defend.`
+          : `About ${who.elo}. <b>No help at all.</b> ${kind === "boss" ? "Win for a gold medal and the next level." : "Win for a silver medal and the rest of this level."}`}</p></div>
     </div>`;
 }
 
@@ -6132,7 +6132,9 @@ async function questGameEnd(g, score, how) {
   const { level, kind, id, who } = g.quest;
   Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
   const wrap = document.getElementById("coach-wrap");
-  if (wrap) wrap.classList.remove("moment", "attack");
+  if (wrap) { wrap.classList.remove("moment", "attack"); clearAids(wrap); }
+  const bar = document.getElementById("aid-bar");
+  if (bar) bar.innerHTML = "";
   if (score === 1) celebrate(wrap);
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
