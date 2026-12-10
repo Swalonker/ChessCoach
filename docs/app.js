@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10k";
+const VERSION = "2026.12.10m";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210k";
-import { openArchive } from "./store.js?v=20261210k";
-import { PIECES } from "./pieces.js?v=20261210k";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210k";
-import { playerProfile } from "./profile.js?v=20261210k";
-import { Chess } from "./chess.js?v=20261210k";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210k";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210k";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210k";
-import { showBots } from "./botsview.js?v=20261210k";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210k";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210k";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210k";
+import * as core from "./core.js?v=20261210m";
+import { openArchive } from "./store.js?v=20261210m";
+import { PIECES } from "./pieces.js?v=20261210m";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210m";
+import { playerProfile } from "./profile.js?v=20261210m";
+import { Chess } from "./chess.js?v=20261210m";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210m";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210m";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210m";
+import { showBots } from "./botsview.js?v=20261210m";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210m";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210m";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210m";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -547,6 +547,83 @@ const Board = (() => {
 
   return { mount, show, react };
 })();
+
+// ------------------------------------------------- visual aids in puzzles
+// One switch under the board in every puzzle mode: draws what is hanging,
+// attackers against defenders, threats, pins, king safety and your forcing
+// moves on the position (the same drawings as crucial moments). Remembered.
+const PUZZLE_AIDS_KEY = "chess-coach.puzzle-aids";
+const PUZZLE_LAYERS_KEY = "chess-coach.puzzle-aids.layers";
+const puzzleAids = { fen: null, flipped: false, seq: 0, insight: null };
+const puzzleAidsOn = () => readJson(PUZZLE_AIDS_KEY, false) === true;
+const puzzleLayers = () => {
+  const saved = readJson(PUZZLE_LAYERS_KEY, null);
+  return Array.isArray(saved) ? saved : AID_LAYERS.map((l) => l.id).filter((id) => id !== "control");
+};
+function puzzleAidsWrap() {
+  if (document.getElementById("app").dataset.view !== "puzzle") return null;
+  if (state.coachGame || document.getElementById("rv-head")) return null;   // they have their own aids
+  const board = document.getElementById("board");
+  return board ? board.closest(".board-wrap") : null;
+}
+function puzzleAidsControls(wrap) {
+  let box = document.getElementById("puzzle-aids");
+  if (!box || box.parentNode !== wrap.parentNode) {
+    if (box) box.remove();
+    box = document.createElement("div");
+    box.id = "puzzle-aids";
+    box.className = "aid-bar puzzle-aids";
+    wrap.insertAdjacentElement("afterend", box);
+  }
+  const on = puzzleAidsOn(), layers = puzzleLayers();
+  const sig = `${on}|${layers.join(",")}`;
+  if (box.dataset.sig === sig) return;     // unchanged: keep the buttons, so a click is never lost
+  box.dataset.sig = sig;
+  box.innerHTML = `<button class="aid-pill aids-toggle${on ? " on" : ""}" id="puzzle-aids-toggle" aria-pressed="${on}">👁 Visual aids: ${on ? "on" : "off"}</button>`
+    + (on ? AID_LAYERS.filter((l) => l.id !== "moved").map((l) => `<button class="aid-pill${layers.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}">${esc(l.name)}</button>`).join("") : "");
+  document.getElementById("puzzle-aids-toggle").onclick = () => {
+    writeJson(PUZZLE_AIDS_KEY, !puzzleAidsOn());
+    track(puzzleAidsOn() ? "puzzle-aids-on" : "puzzle-aids-off");
+    syncPuzzleAids(true);
+  };
+  for (const b of box.querySelectorAll("[data-aid]")) b.onclick = () => {
+    const id = b.dataset.aid, now = puzzleLayers();
+    writeJson(PUZZLE_LAYERS_KEY, now.includes(id) ? now.filter((x) => x !== id) : [...now, id]);
+    syncPuzzleAids(true);
+  };
+}
+async function syncPuzzleAids(controlsOnly = false) {
+  const wrap = puzzleAidsWrap();
+  if (!wrap) { const box = document.getElementById("puzzle-aids"); if (box) box.remove(); return; }
+  puzzleAidsControls(wrap);
+  if (!puzzleAidsOn() || !puzzleAids.fen) { clearAids(wrap); return; }
+  const draw = () => drawAids(wrap, puzzleAids.insight, puzzleAids.flipped, puzzleLayers());
+  if (controlsOnly && puzzleAids.insight && puzzleAids.insight.fen === puzzleAids.fen) return draw();
+  const seq = ++puzzleAids.seq, fen = puzzleAids.fen;
+  clearAids(wrap);
+  try {
+    const insight = await ask({ cmd: "insight", fen, depth: 3 });
+    if (seq !== puzzleAids.seq || !wrap.isConnected) return;
+    insight.fen = fen;
+    puzzleAids.insight = insight;
+    draw();
+  } catch (err) { /* game over or engine not ready: no drawings for this position */ }
+}
+{
+  const rawMount = Board.mount, rawShow = Board.show;
+  Board.mount = (options) => {
+    rawMount(options);
+    puzzleAids.fen = options.fen || null;
+    puzzleAids.flipped = Boolean(options.flipped);
+    puzzleAids.insight = null;
+    setTimeout(() => syncPuzzleAids(), 0);
+  };
+  Board.show = (options) => {
+    rawShow(options);
+    if (options.fen && options.fen !== puzzleAids.fen) { puzzleAids.fen = options.fen; puzzleAids.insight = null; }
+    setTimeout(() => syncPuzzleAids(Boolean(puzzleAids.insight)), 0);
+  };
+}
 
 // ---------------------------------------------------------------- home
 const STORAGE_NOTE = {
@@ -1342,11 +1419,11 @@ function showStrategy() {
   const ready = dueLines(lines);
   const troubles = lines.filter((l) => l.kind === "trouble").length;
   let html = `    <div class="card coach-card">
-      <p class="eyebrow">Play the coach</p>
+      <p class="eyebrow">Coach</p>
       <h2>A game at your level</h2>
       <p>A bot at your level that stops you at the moves that matter.</p>
       ${levelPicker("strategy", coachLevel())}
-      <div class="pair"><button class="btn" id="coach-play">Play the coach</button>
+      <div class="pair"><button class="btn" id="coach-play">Play</button>
         <button class="btn quiet" id="coach-white">Play as White</button>
         <button class="btn quiet" id="coach-black">Play as Black</button></div>
     </div>
@@ -3319,7 +3396,7 @@ async function showCoachGame(colour = null) {
   setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle"><div class="stage">
-    <p class="category">Play the coach · level ${elo} · you are ${me === "w" ? "White" : "Black"}</p>
+    <p class="category">Coach · level ${elo} · you are ${me === "w" ? "White" : "Black"}</p>
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -3770,7 +3847,7 @@ async function coachGameEnd(g, score, how) {
   result.insertAdjacentHTML("beforeend", html);
   const full = document.getElementById("coach-full-review");
   if (full) full.onclick = () => { window.scrollTo(0, 0);
-    showGameReview({ moves: g.moves, me: g.me, title: `You vs the coach · level ${g.elo}`, review, back: () => showCoachGame(), backLabel: "Play the coach again" }); };
+    showGameReview({ moves: g.moves, me: g.me, title: `You vs the coach · level ${g.elo}`, review, back: () => showCoachGame(), backLabel: "Play again" }); };
   state.coachGame = null;
 }
 
@@ -5154,7 +5231,7 @@ function openBots() {
   });
 }
 
-// The logo: a little board that plays 1.e4 c5, over and over.
+// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played, over and over.
 (function logo() {
   const el = document.querySelector(".brand-logo");
   if (!el) return;
@@ -5167,7 +5244,7 @@ function openBots() {
     const mark = sq === "e2" || sq === "e4" ? " e-sq" : sq === "c7" || sq === "c5" ? " c-sq" : "";
     html += `<i class="${(row + col) % 2 ? "d" : "l"}${mark}">${ch ? `<b class="pc${mover}">${PIECES[ch]}</b>` : ""}</i>`;
   }
-  el.innerHTML = html;
+  el.innerHTML = `<div class="logo-grid">${html}</div>`;
 })();
 
 (async function boot() {
