@@ -941,6 +941,11 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 }
 .crucial-overlay.chance .crucial-mark { font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: clamp(100px, 22vw, 180px); }
 @media (prefers-reduced-motion: reduce) { .board-wrap.moment.attack #board { animation: none; } }
+.battle.flipped .eval { background: #1b1612; }
+.battle.flipped .eval > i { background: #f4ecdc; }
+.battle.embedded .eyebrow { display: none; }
+.battle.embedded .battle-end { background: transparent; }
+.you-vs { border-top: 2px solid var(--accent); }
 .coach-setup { max-width: 560px; margin: 0 auto; }
 .setup-label { font-weight: 600; margin: 14px 0 6px; }
 .colour-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
