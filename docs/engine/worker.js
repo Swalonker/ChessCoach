@@ -1,7 +1,7 @@
 // Runs the engine off the main thread. Post {id, request}; get {id, result|error}.
-import { loadEngine } from "./e4c5.js?v=20261210y";
+import { loadEngine } from "./e4c5.js?v=20261210z";
 
-const ready = loadEngine(new URL("./e4c5.wasm?v=20261210y", import.meta.url));
+const ready = loadEngine(new URL("./e4c5.wasm?v=20261210z", import.meta.url));
 
 self.onmessage = async (e) => {
   const { id, request } = e.data;
