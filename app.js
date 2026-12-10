@@ -1,20 +1,20 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10a";
+const VERSION = "2026.12.10b";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210a";
-import { openArchive } from "./store.js?v=20261210a";
-import { PIECES } from "./pieces.js?v=20261210a";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210a";
-import { playerProfile } from "./profile.js?v=20261210a";
-import { Chess } from "./chess.js?v=20261210a";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210a";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210a";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210a";
-import { showBots } from "./botsview.js?v=20261210a";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210a";
+import * as core from "./core.js?v=20261210b";
+import { openArchive } from "./store.js?v=20261210b";
+import { PIECES } from "./pieces.js?v=20261210b";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210b";
+import { playerProfile } from "./profile.js?v=20261210b";
+import { Chess } from "./chess.js?v=20261210b";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210b";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210b";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210b";
+import { showBots } from "./botsview.js?v=20261210b";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210b";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1907,8 +1907,15 @@ function countUp(root = view) {
 }
 
 // A small board that plays the opening this site is named after, on a loop.
-const DEMO_LINE = ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "a7a6"];
-const DEMO_SAN = ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"];
+// Famous games that opened 1.e4 c5: the demo board plays the first moves of
+// one, and the next one each time round.
+const FAMOUS = [
+  { name: "Spassky – Fischer, Reykjavik 1972 (game 11)", uci: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "a7a6", "c1g5", "e7e6", "f2f4", "d8b6", "d1d2", "b6b2", "d4b3", "b2a3", "g5f6", "g7f6"], san: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6", "Bg5", "e6", "f4", "Qb6", "Qd2", "Qxb2", "Nb3", "Qa3", "Bxf6", "gxf6"] },
+  { name: "Karpov – Kasparov, Moscow 1985 (game 16)", uci: ["e2e4", "c7c5", "g1f3", "e7e6", "d2d4", "c5d4", "f3d4", "b8c6", "d4b5", "d7d6", "c2c4", "g8f6", "b1c3", "a7a6", "b5a3", "d6d5", "c4d5", "e6d5", "e4d5", "c6b4"], san: ["e4", "c5", "Nf3", "e6", "d4", "cxd4", "Nxd4", "Nc6", "Nb5", "d6", "c4", "Nf6", "N1c3", "a6", "Na3", "d5", "cxd5", "exd5", "exd5", "Nb4"] },
+  { name: "Deep Blue – Kasparov, Philadelphia 1996 (game 1)", uci: ["e2e4", "c7c5", "c2c3", "d7d5", "e4d5", "d8d5", "d2d4", "g8f6", "g1f3", "c8g4", "f1e2", "e7e6", "h2h3", "g4h5", "e1g1", "b8c6", "c1e3", "c5d4", "c3d4", "f8b4"], san: ["e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4", "Nf6", "Nf3", "Bg4", "Be2", "e6", "h3", "Bh5", "O-O", "Nc6", "Be3", "cxd4", "cxd4", "Bb4"] },
+  { name: "Caruana – Carlsen, London 2018 (game 8)", uci: ["e2e4", "c7c5", "g1f3", "b8c6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "e7e5", "d4b5", "d7d6", "c3d5", "f6d5", "e4d5", "c6b8", "c2c4", "a7a6", "b5c3", "f8e7"], san: ["e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "e5", "Ndb5", "d6", "Nd5", "Nxd5", "exd5", "Nb8", "c4", "a6", "Nc3", "Be7"] },
+];
+const DEMO_KEY = "chess-coach.demo-game";
 function demoBoard(el) {
   const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
   const place = (piece, sq) => {
@@ -1917,15 +1924,26 @@ function demoBoard(el) {
   };
   const squares = Array.from({ length: 64 }, (_, i) =>
     `<i class="${(Math.floor(i / 8) + i) % 2 ? "dark" : "light"}"></i>`).join("");
-  el.innerHTML = `<div class="demo-board">${squares}<b class="demo-from"></b><b class="demo-to"></b></div>
-    <p class="demo-moves" aria-hidden="true">${DEMO_SAN.filter((m, i) => i % 2 === 0).map((m, k) =>
-      `<span class="pair"><span class="no">${k + 1}.</span> <span class="mv">${m}</span> <span class="mv">${DEMO_SAN[2 * k + 1]}</span></span>`).join(" ")}</p>`;
+  let which = (Number(readJson(DEMO_KEY, -1)) + 1) % FAMOUS.length;
+  let DEMO_LINE = [], DEMO_SAN = [], moves = [];
+  el.innerHTML = `<p class="demo-game"></p><div class="demo-board">${squares}<b class="demo-from"></b><b class="demo-to"></b></div>
+    <p class="demo-moves" aria-hidden="true"></p>`;
   const boardEl = el.querySelector(".demo-board");
-  const moves = el.querySelectorAll(".mv");
+  const pick = () => {
+    const g = FAMOUS[which];
+    writeJson(DEMO_KEY, which);
+    DEMO_LINE = g.uci; DEMO_SAN = g.san;
+    el.querySelector(".demo-game").textContent = g.name;
+    el.querySelector(".demo-moves").innerHTML = DEMO_SAN.filter((m, i) => i % 2 === 0).map((m, k) =>
+      `<span class="pair"><span class="no">${k + 1}.</span> <span class="mv">${m}</span> <span class="mv">${DEMO_SAN[2 * k + 1] || ""}</span></span>`).join(" ");
+    moves = el.querySelectorAll(".mv");
+    which = (which + 1) % FAMOUS.length;
+  };
   const hiFrom = el.querySelector(".demo-from"), hiTo = el.querySelector(".demo-to");
   let pieces = {}, step = 0;
 
   function reset() {
+    pick();
     for (const p of Object.values(pieces)) p.remove();
     pieces = {};
     START.split("/").forEach((row, r) => {
@@ -1936,6 +1954,7 @@ function demoBoard(el) {
         const piece = document.createElement("div");
         piece.className = "demo-piece";
         piece.innerHTML = PIECES[ch];
+        piece.dataset.p = ch;
         place(piece, sq);
         boardEl.appendChild(piece);
         pieces[sq] = piece;
@@ -1964,6 +1983,13 @@ function demoBoard(el) {
     pieces[to] = pieces[from];
     delete pieces[from];
     place(pieces[to], to);
+    // Castling: the rook moves too.
+    const rook = { e1g1: ["h1", "f1"], e1c1: ["a1", "d1"], e8g8: ["h8", "f8"], e8c8: ["a8", "d8"] }[uci];
+    if (rook && /^[Kk]$/.test(pieces[to].dataset.p || "") && pieces[rook[0]]) {
+      pieces[rook[1]] = pieces[rook[0]];
+      delete pieces[rook[0]];
+      place(pieces[rook[1]], rook[1]);
+    }
     place(hiFrom, from); place(hiTo, to);
     hiFrom.style.opacity = hiTo.style.opacity = 1;
     moves.forEach((m, i) => { m.classList.toggle("on", i === step); m.classList.toggle("done", i < step); });
