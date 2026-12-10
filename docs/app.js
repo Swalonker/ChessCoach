@@ -1,24 +1,24 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11b";
+const VERSION = "2026.12.11c";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211b";
-import { openArchive } from "./store.js?v=20261211b";
-import { PIECES } from "./pieces.js?v=20261211b";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211b";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211b";
-import { playerProfile } from "./profile.js?v=20261211b";
-import { Chess } from "./chess.js?v=20261211b";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211b";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211b";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211b";
-import { showBots, mountBattle } from "./botsview.js?v=20261211b";
-import { buildBot } from "./bots.js?v=20261211b";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211b";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211b";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211b";
+import * as core from "./core.js?v=20261211c";
+import { openArchive } from "./store.js?v=20261211c";
+import { PIECES } from "./pieces.js?v=20261211c";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211c";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211c";
+import { playerProfile } from "./profile.js?v=20261211c";
+import { Chess } from "./chess.js?v=20261211c";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211c";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211c";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211c";
+import { showBots, mountBattle } from "./botsview.js?v=20261211c";
+import { buildBot } from "./bots.js?v=20261211c";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211c";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211c";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211c";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4826,12 +4826,16 @@ async function playersArticle(main, news) {
   const played = Math.max(...list.map((p) => p.played));
   const best = list[0].points, leaders = list.filter((p) => p.points === best);
   const rated = [...list].sort((a, b) => b.elo - a.elo)[0];
-  const headline = !played ? `${fullName(rated.name)} heads the field`
+  const match = list.length === 2;
+  const headline = match && played ? (list[0].points === list[1].points
+      ? `${fullName(list[0].name)} and ${fullName(list[1].name)} are level at ${halves(list[0].points)}-${halves(list[1].points)}`
+      : `${fullName(list[0].name)} leads ${fullName(list[1].name)} ${halves(list[0].points)}-${halves(list[1].points)}`)
+    : !played ? `${fullName(rated.name)} heads the field`
     : leaders.length === 1 ? `${fullName(leaders[0].name)} leads on ${halves(best)}/${leaders[0].played}`
     : leaders.length === 2 ? `${fullName(leaders[0].name)} and ${fullName(leaders[1].name)} share the lead`
     : `${leaders.length} players share the lead on ${halves(best)}`;
   const gms = list.filter((p) => p.title === "GM").length;
-  const lead = [`${list.length} players${gms ? `, ${gms} grandmaster${gms === 1 ? "" : "s"}` : ""}`,
+  const lead = match ? (top.length === 2 ? `${fullName(top[0].name)} has White${main.round ? ` in ${main.round}` : ""}` : "A match") : [`${list.length} players${gms ? `, ${gms} grandmaster${gms === 1 ? "" : "s"}` : ""}`,
     top.length === 2 ? `Top board${main.live ? " now" : ""}: ${fullName(top[0].name)} vs ${fullName(top[1].name)}` : ""].filter(Boolean).join(". ");
   const tag = (p) => [p.title ? `<b class="title">${esc(p.title)}</b>` : "", p.fed ? esc(p.fed) : "", p.elo || ""].filter(Boolean).join(" ");
   const todayText = (p) => !p.today ? "" : p.today.result !== "*"
@@ -4848,7 +4852,7 @@ async function playersArticle(main, news) {
         <div class="photo">${esc(fullName(p.name).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</div>
         <div><b>${esc(fullName(p.name))}</b><span class="tag"> ${tag(p)}</span>
           <p class="muted small line">${p.today ? `${p.today.colour} on board ${p.today.board}` : ""}${played ? ` · ${halves(p.points)}/${p.played} so far` : ""}</p></div></div>`).join("")}</div>` : ""}
-    <ol class="standings">${shown.map(row).join("")}</ol>
+    ${match ? "" : `<ol class="standings">${shown.map(row).join("")}</ol>`}
     ${more.length ? `<details class="more-players"><summary>All ${list.length} players</summary>
       <ol class="standings" start="7">${more.map((p, i) => row(p, i + 6)).join("")}</ol></details>` : ""}`;
   // Who they are, for the two on the top board, when Wikipedia knows them.
