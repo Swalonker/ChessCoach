@@ -4,8 +4,8 @@
 //
 // Leave them empty to switch accounts off: the app then works from this
 // browser's own storage only, exactly as it did before accounts existed.
-export const SUPABASE_URL = "";
-export const SUPABASE_KEY = "";
+export const SUPABASE_URL = "https://zdsbrtotoalrmalstiej.supabase.co";
+export const SUPABASE_KEY = "sb_publishable_x7iedw07ZiGhmUkTDLY8QA_L9QiefNA";
 
 // Supabase's built-in mailer only delivers to the project owner's own address.
 // Set this to true once the project sends mail through its own SMTP service;
