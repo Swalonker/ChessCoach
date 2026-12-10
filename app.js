@@ -1,22 +1,23 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10r";
+const VERSION = "2026.12.10s";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210r";
-import { openArchive } from "./store.js?v=20261210r";
-import { PIECES } from "./pieces.js?v=20261210r";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210r";
-import { playerProfile } from "./profile.js?v=20261210r";
-import { Chess } from "./chess.js?v=20261210r";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210r";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210r";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210r";
-import { showBots } from "./botsview.js?v=20261210r";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210r";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210r";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210r";
+import * as core from "./core.js?v=20261210s";
+import { openArchive } from "./store.js?v=20261210s";
+import { PIECES } from "./pieces.js?v=20261210s";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210s";
+import { playerProfile } from "./profile.js?v=20261210s";
+import { Chess } from "./chess.js?v=20261210s";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210s";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210s";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210s";
+import { showBots, mountBattle } from "./botsview.js?v=20261210s";
+import { buildBot } from "./bots.js?v=20261210s";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210s";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210s";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210s";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4404,7 +4405,9 @@ async function showNews() {
       ${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
-    </div>`;
+    </div>
+    <div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
+      <p class="muted">Finding who is playing…</p></div>`;
   if (main.live && main.roundId) {
     html += `<div class="card lesson live-game" id="live-game">
       <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
@@ -4435,6 +4438,79 @@ async function showNews() {
   const el = document.getElementById("news-board");
   if (el && game) miniBoard(el, game.board);
   if (main.live && main.roundId) followLive(main.roundId);
+  youVs(main, news);
+}
+
+// ------------------------------------------------------ you vs a top player
+// Your bot (built from your games) plays a bot of the highest-rated player in
+// the event on now, built from their games in that event. See bots.js.
+const fideName = (name) => String(name || "?").split(",")[0].trim();
+let topBotCache = null;   // { tourId, bot }
+
+async function topPlayerBot(main, news) {
+  if (topBotCache && topBotCache.tourId === main.id) return topBotCache.bot;
+  // Who is playing: today's round when it is live, otherwise the last finished one.
+  let roundPgn = "";
+  if (main.live && main.roundId) {
+    try { roundPgn = await download(`${BROADCASTS}/round/${encodeURIComponent(main.roundId)}.pgn`); } catch (err) { /* use the finished round */ }
+  }
+  if (!roundPgn && news.game) roundPgn = news.game.pgn;
+  const seen = new Map();
+  for (const g of core.readGames(roundPgn || "")) {
+    for (const side of ["White", "Black"]) {
+      const name = g.headers[side], elo = Number(g.headers[side + "Elo"]) || 0;
+      if (name && (!seen.has(name) || seen.get(name) < elo)) seen.set(name, elo);
+    }
+  }
+  const top = [...seen.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (!top) return null;
+  // Their games: every round of this event so far.
+  const all = await download(`${BROADCASTS}/${encodeURIComponent(main.id)}.pgn`);
+  const bot = buildBot(core.readGames(all), top[0], "broadcast");
+  if (!bot) return null;
+  bot.name = fideName(top[0]);
+  if (top[1]) bot.rating = top[1];
+  bot.event = main.name;
+  topBotCache = { tourId: main.id, bot };
+  return bot;
+}
+
+function yourBot() {
+  const games = state.games.filter((g) => g.pgn);
+  const name = state.stats.player;
+  if (!games.length || !name) return null;
+  const bot = buildBot(core.readGames(games.map((g) => g.pgn).join("\n\n")), name, "mine");
+  if (bot) bot.name = "You";
+  return bot;
+}
+
+async function youVs(main, news) {
+  const card = () => document.getElementById("you-vs");
+  let rival = null;
+  try { rival = await topPlayerBot(main, news); } catch (err) { /* shown below */ }
+  if (!card()) return;
+  if (!rival) {
+    card().innerHTML = `<p class="eyebrow">You vs the top board</p><p class="muted">The players' games could not be read just now.</p>`;
+    return;
+  }
+  const you = yourBot();
+  if (!you) {
+    card().innerHTML = `<h2>You vs ${esc(rival.name)}</h2>
+      <p class="muted">Your bot plays ${esc(rival.name)}'s bot, move by move. Load your games first so your bot learns your openings and your level.</p>
+      <button class="btn" id="you-vs-load">Load my games</button>`;
+    document.getElementById("you-vs-load").onclick = () => go(showHome);
+    return;
+  }
+  // You play White and Black in turn, one per visit to the page.
+  const youWhite = (Number(sessionStorage.getItem("chess-coach.youvs") || 0) % 2) === 0;
+  try { sessionStorage.setItem("chess-coach.youvs", String(Number(sessionStorage.getItem("chess-coach.youvs") || 0) + 1)); } catch (err) { /* fine */ }
+  card().innerHTML = `<h2>You vs ${esc(rival.name)}</h2>
+    <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
+      (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
+    <div id="you-vs-board"></div>`;
+  mountBattle(document.getElementById("you-vs-board"),
+    youWhite ? you : rival, youWhite ? rival : you,
+    { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } });
 }
 
 // The game in progress: read its moves now, then again every half minute for as
