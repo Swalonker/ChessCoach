@@ -1,24 +1,31 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11c";
+const VERSION = "2026.12.11d";
+// The stylesheet carries the same version as the code, so a phone never pairs
+// new code with an old cached style.css.
+{
+  const sheet = document.querySelector('link[rel="stylesheet"][href^="style.css"]');
+  const want = `style.css?v=${VERSION.replace(/\./g, "")}`;
+  if (sheet && sheet.getAttribute("href") !== want) sheet.setAttribute("href", want);
+}
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211c";
-import { openArchive } from "./store.js?v=20261211c";
-import { PIECES } from "./pieces.js?v=20261211c";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211c";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211c";
-import { playerProfile } from "./profile.js?v=20261211c";
-import { Chess } from "./chess.js?v=20261211c";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211c";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211c";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211c";
-import { showBots, mountBattle } from "./botsview.js?v=20261211c";
-import { buildBot } from "./bots.js?v=20261211c";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211c";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211c";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211c";
+import * as core from "./core.js?v=20261211d";
+import { openArchive } from "./store.js?v=20261211d";
+import { PIECES } from "./pieces.js?v=20261211d";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211d";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211d";
+import { playerProfile } from "./profile.js?v=20261211d";
+import { Chess } from "./chess.js?v=20261211d";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211d";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211d";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211d";
+import { showBots, mountBattle } from "./botsview.js?v=20261211d";
+import { buildBot } from "./bots.js?v=20261211d";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211d";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211d";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211d";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -634,7 +641,7 @@ function capturedFrom(fen) {
   return { took, points };
 }
 function capturedStrip(list, lead) {
-  return `${list.map((ch) => `<i class="cap-pc${ch === ch.toLowerCase() ? " dark" : ""}">${PIECES[ch]}</i>`).join("")}${lead > 0 ? `<b class="cap-lead">+${lead}</b>` : ""}`;
+  return `${list.map((ch) => `<i class="cap-pc${ch === ch.toLowerCase() ? " dark" : ""}" style="display:inline-block;width:18px;height:18px;overflow:hidden">${PIECES[ch].replace("<svg", '<svg width="18" height="18"')}</i>`).join("")}${lead > 0 ? `<b class="cap-lead">+${lead}</b>` : ""}`;
 }
 function syncCaptured(fen, flipped) {
   const board = document.getElementById("board");
