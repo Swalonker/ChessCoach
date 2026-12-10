@@ -700,7 +700,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .home-mid { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; margin-top: 14px; }
 .home-mid > .card { margin: 0; }
 .drop-preview { margin: 6px 0 10px; }
-.history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px 20px; gap: 8px; align-items: center; }
+.history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px 64px; gap: 8px; align-items: center; }
 .history-head { font-size: 0.78rem; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--card-edge); }
 .history-row { width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--card-edge);
   padding: 10px; cursor: pointer; }
@@ -725,7 +725,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 @media (max-width: 600px) {
   .tiles { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .tiles .tile { scroll-snap-align: start; }
-  .history-head, .history-row { grid-template-columns: 28px minmax(0, 1fr) 60px 52px 18px; }
+  .history-head, .history-row { grid-template-columns: 28px minmax(0, 1fr) 60px 52px 58px; }
   .hide-small, .history .date { display: none; }
 }
 .drop-preview { max-width: 300px; margin-left: auto; margin-right: auto; }
@@ -903,3 +903,29 @@ body.quake .app, body.quake #app { animation: quake 900ms ease-in-out both; will
 .level-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
 .level-mode { margin-top: 6px !important; font-size: 0.85rem; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* Full game review */
+.review-btn { font: inherit; font-size: 0.78rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+  background: transparent; color: var(--accent); border: 1px solid rgba(207, 168, 90, 0.5); }
+.review-btn:hover, .review-btn:focus-visible { background: var(--accent); color: var(--accent-ink); }
+.history-row { cursor: pointer; }
+.review-steps { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.review-steps .btn { width: auto; min-width: 52px; padding: 8px 12px; }
+.rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
+.rv-who { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.rv-acc { font-size: 1.05rem; color: var(--accent); margin-right: 4px; }
+.rv-count { font-size: 0.8rem; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--c); color: var(--text); }
+.rv-graph-wrap { margin: 10px 0 4px; border-radius: 6px; overflow: hidden; }
+.rv-graph { display: block; width: 100%; height: 90px; cursor: pointer; }
+.small { font-size: 0.8rem; }
+.rv-moves { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 3px 6px; align-items: center; max-height: 340px; overflow: auto; }
+.rv-no { color: var(--muted); font-size: 0.82rem; text-align: right; }
+.rv-mv { font: inherit; font-size: 0.9rem; text-align: left; background: none; color: var(--text); border: 1px solid transparent;
+  border-radius: 5px; padding: 3px 6px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+.rv-mv i { font-style: normal; font-weight: 700; color: var(--c); min-width: 18px; font-size: 0.8rem; }
+.rv-mv.mine { font-weight: 600; }
+.rv-mv.current { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
+.rv-now { border-left: 4px solid var(--c); }
+.rv-now h2 small { font-size: 0.85rem; color: var(--c); font-weight: 700; margin-left: 4px; }
+.rv-badge { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 50%; background: var(--c);
+  color: #17130f; font-size: 0.85rem; font-weight: 800; vertical-align: middle; }
