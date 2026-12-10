@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11f";
+const VERSION = "2026.12.11g";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,21 +11,21 @@ const VERSION = "2026.12.11f";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211f";
-import { openArchive } from "./store.js?v=20261211f";
-import { PIECES } from "./pieces.js?v=20261211f";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211f";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211f";
-import { playerProfile } from "./profile.js?v=20261211f";
-import { Chess } from "./chess.js?v=20261211f";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211f";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211f";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211f";
-import { showBots, mountBattle } from "./botsview.js?v=20261211f";
-import { buildBot } from "./bots.js?v=20261211f";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211f";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211f";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211f";
+import * as core from "./core.js?v=20261211g";
+import { openArchive } from "./store.js?v=20261211g";
+import { PIECES } from "./pieces.js?v=20261211g";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211g";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211g";
+import { playerProfile } from "./profile.js?v=20261211g";
+import { Chess } from "./chess.js?v=20261211g";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211g";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211g";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211g";
+import { showBots, mountBattle } from "./botsview.js?v=20261211g";
+import { buildBot } from "./bots.js?v=20261211g";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211g";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211g";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211g";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -717,7 +717,7 @@ function showHome() {
   else {
     // First: your best move, the drop-in run and your weak spots, in one card.
     html += `<div class="card wide combo-card">
-      <div class="combo-col best-col"><p class="eyebrow">Your best move</p><div id="best-move">${bestMoveHtml()}</div></div>
+      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">').replace("Your weak spots ·", "Recommended puzzles ·")}
       <div class="combo-col drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame</h2>
       <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
@@ -729,7 +729,7 @@ function showHome() {
         <button class="btn quiet" data-focus="Middlegame">Middlegame</button>
         <button class="btn quiet" data-focus="Endgame">Endgame</button>
       </div></div>
-      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">')}
+      <div class="combo-col best-col"><p class="eyebrow">Your best move</p><div id="best-move">${bestMoveHtml()}</div></div>
     </div>`;
     html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${progressCard(report) || goodTiles()}</section>`;
     html += `<section class="home-mid single wide">${gameHistory()}</section>`;

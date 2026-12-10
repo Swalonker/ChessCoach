@@ -14,8 +14,8 @@
 //   3. Now and then it slips, about as often as players of that rating do: it
 //      plays a natural-looking move without checking it.
 
-import { Chess } from "./chess.js?v=20261211f";
-import { Engine, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261211f";
+import { Chess } from "./chess.js?v=20261211g";
+import { Engine, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261211g";
 
 export const BOT_VERSION = 1;
 const BOOK_PLIES = 30;            // the book covers the first 15 moves
