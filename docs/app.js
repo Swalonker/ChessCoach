@@ -1,19 +1,20 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09s";
+const VERSION = "2026.12.10a";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209s";
-import { openArchive } from "./store.js?v=20261209s";
-import { PIECES } from "./pieces.js?v=20261209s";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209s";
-import { playerProfile } from "./profile.js?v=20261209s";
-import { Chess } from "./chess.js?v=20261209s";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209s";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209s";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209s";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209s";
+import * as core from "./core.js?v=20261210a";
+import { openArchive } from "./store.js?v=20261210a";
+import { PIECES } from "./pieces.js?v=20261210a";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210a";
+import { playerProfile } from "./profile.js?v=20261210a";
+import { Chess } from "./chess.js?v=20261210a";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210a";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210a";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210a";
+import { showBots } from "./botsview.js?v=20261210a";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210a";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4351,6 +4352,20 @@ document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
+document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
+
+// The Bots page lives in botsview.js; it gets what it needs from here.
+function openBots() {
+  showBots({
+    view, setNav, download, canFetch, toast, PIECES,
+    // Your own games, for a bot of yourself.
+    myGames: () => {
+      const games = state.games.filter((g) => g.pgn);
+      const name = state.stats.player;
+      return games.length && name ? { pgn: games.map((g) => g.pgn).join("\n\n"), name, count: games.length } : null;
+    },
+  });
+}
 
 // The logo: a little board that plays 1.e4 c5, over and over.
 (function logo() {
