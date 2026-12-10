@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11k";
+const VERSION = "2026.12.11l";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,23 +11,25 @@ const VERSION = "2026.12.11k";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211k";
-import { openArchive } from "./store.js?v=20261211k";
-import { PIECES } from "./pieces.js?v=20261211k";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211k";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211k";
-import { playerProfile } from "./profile.js?v=20261211k";
-import { Chess } from "./chess.js?v=20261211k";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211k";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211k";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211k";
-import { showBots, mountBattle } from "./botsview.js?v=20261211k";
-import { buildBot } from "./bots.js?v=20261211k";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211k";
-import * as quest from "./quest.js?v=20261211k";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211k";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211k";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211k";
+import * as core from "./core.js?v=20261211l";
+import { openArchive } from "./store.js?v=20261211l";
+import { PIECES } from "./pieces.js?v=20261211l";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211l";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211l";
+import { playerProfile } from "./profile.js?v=20261211l";
+import { Chess } from "./chess.js?v=20261211l";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211l";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211l";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211l";
+import { showBots, mountBattle } from "./botsview.js?v=20261211l";
+import { buildBot } from "./bots.js?v=20261211l";
+import * as account from "./account.js?v=20261211l";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261211l";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211l";
+import * as quest from "./quest.js?v=20261211l";
+import { BotEngine, chooseMove } from "./bots.js?v=20261211l";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211l";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211l";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -690,6 +692,7 @@ function syncCaptured(fen, flipped) {
 const STORAGE_NOTE = {
   cloud: "Your archive is saved to your Claude account and follows you across devices.",
   local: "Your archive is saved in this browser only.",
+  account: "Your archive is saved to your account and follows you to every device you log in on.",
   memory: "Nothing can be saved here, so this visit is temporary.",
 };
 
@@ -6216,26 +6219,22 @@ function go(show) {
 document.getElementById("home-button").onclick = () => go(showHome);
 
 // The options menu, opened from the header.
+let fillOptions = () => {};
 {
   const button = document.getElementById("options-button"), menu = document.getElementById("options");
   if (button && menu) {
     const box = document.getElementById("option-autoplay");
-    box.checked = autoPlay();
     box.onchange = () => { writeJson("chess-coach.autoplay", box.checked); toast(box.checked ? "Moves you know are played for you." : "You play every move yourself."); };
     const lead = document.getElementById("option-lead");
-    lead.value = String(readJson("chess-coach.lead", "all"));
-    if (!lead.value) lead.value = "all";
     lead.onchange = () => { writeJson("chess-coach.lead", lead.value === "all" ? "all" : Number(lead.value));
       toast(lead.value === "all" ? "The whole line is shown before your turn." : lead.value === "0" ? "You start right at your move." : `The last ${lead.value} move${lead.value === "1" ? "" : "s"} are shown before your turn.`); };
     const motion = document.getElementById("option-drop");
     if (motion) {
-      motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
       motion.onchange = () => { writeJson(DROP_KEY, motion.value);
         toast(motion.value === "gentle" ? "Drop-ins are gentle: no zoom and no shake." : "Drop-ins fall from the sky and shake on landing."); };
     }
     const tries = document.getElementById("option-tries");
     if (tries) {
-      tries.value = String(crucialTries());
       tries.onchange = () => { writeJson(TRIES_KEY, Number(tries.value));
         toast(tries.value === "1" ? "One try at crucial moments: the game goes on." : "3 tries at crucial moments: a wrong move is taken back."); };
     }
@@ -6246,7 +6245,18 @@ document.getElementById("home-button").onclick = () => go(showHome);
         toast({ low: "Alerts only for mates and big wins or losses.", medium: "Alerts when it really matters.", high: "Alerts for every chance and threat." }[alerts.value]); };
     }
     const sync = () => { lead.disabled = !box.checked; };
-    box.addEventListener("change", sync); sync();
+    // The menu shows what is saved; an account can bring other choices from another device.
+    fillOptions = () => {
+      box.checked = autoPlay();
+      lead.value = String(readJson("chess-coach.lead", "all"));
+      if (!lead.value) lead.value = "all";
+      if (motion) motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
+      if (tries) tries.value = String(crucialTries());
+      if (alerts) alerts.value = alertLevel();
+      sync();
+    };
+    fillOptions();
+    box.addEventListener("change", sync);
     const close = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
     button.onclick = (event) => { event.stopPropagation(); menu.hidden = !menu.hidden; button.setAttribute("aria-expanded", String(!menu.hidden)); };
     menu.onclick = (event) => event.stopPropagation();
@@ -6261,6 +6271,14 @@ document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="coach"]').onclick = () => go(showCoachSetup);
 document.querySelector('#nav [data-view="quest"]').onclick = () => go(() => showQuest());
+
+// The account page lives in accountview.js. Accounts exist on the website only.
+function openAccount() {
+  state.puzzle = null;
+  track("view-account");
+  showAccount({ view, setNav, toast, gameCount: () => state.games.length });
+}
+mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
@@ -6300,9 +6318,22 @@ function openBots() {
   );
   setUpDesktop();
   const archive = await openArchive();
-  state.store = archive.store;
+  state.store = account.wrapStore(archive.store);
   state.games = archive.games;
   state.stats = archive.stats;
+  // Someone who is logged in gets what their other devices saved before the
+  // page opens, so nothing is downloaded or analysed twice.
+  account.init({
+    games: () => state.games,
+    stats: () => state.stats,
+    changed(what) {
+      if (what.reset) { state.run = null; state.seenBefore = null; }
+      fillOptions();
+      if (!state.puzzle && !state.importing && document.querySelector('#app[data-view="home"]')) showHome();
+    },
+    recovery: () => { if (window.chessCoachStarted) go(openAccount); },
+  });
+  await account.ready(3000);
   // Games from before today's first visit; anything else is new. The baseline is
   // kept for the whole day, so "what went well" stays on the overview all day.
   const day = core.today();
@@ -6312,6 +6343,8 @@ function openBots() {
   }
   state.seenBefore = Array.isArray(state.stats.seenBase) ? new Set(state.stats.seenBase) : null;
   window.chessCoachStarted = true;
-  if (!(await morning())) showHome();
+  // Someone who arrives through a password-reset link chooses the new password first.
+  if (account.snapshot().recovery) openAccount();
+  else if (!(await morning())) showHome();
   rememberSeenGames();
 })();

@@ -1170,3 +1170,47 @@ button.plan-chip.done { opacity: 0.7; }
 .q-cast { display: flex; justify-content: center; margin: 10px 0 14px; }
 .q-cast .q-face { margin-left: -10px; box-shadow: 0 0 0 2px var(--card); }
 .q-cast .q-face:first-child { margin-left: 0; }
+
+/* ------------------------------------------------------------- accounts */
+.account-button { display: inline-flex; align-items: center; gap: 7px; max-width: 46vw; }
+.account-button .acct-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14ch; }
+.account-button .acct-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.account-button .acct-dot.on { background: var(--good); border-color: var(--good); }
+.account-button .acct-dot.bad { background: var(--warn); border-color: var(--warn); }
+.account-button.attention { border-color: var(--accent); }
+@media (max-width: 480px) {
+  .top-right { gap: 8px; }
+  .account-button .acct-name { max-width: 12ch; }
+  /* With a name in the header there is no room for the engine's status line; a problem still shows. */
+  .top-right:has(.account-button) .engine:not(.missing) { display: none; }
+}
+.account .field input {
+  display: block; width: 100%; margin-top: 6px;
+  font: inherit; font-size: 1rem; color: var(--text); background: var(--bg);
+  border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 12px;
+}
+.account .field small { display: block; margin-top: 5px; font-size: 0.8rem; color: var(--muted); }
+.account .field strong { color: var(--text); }
+.account form .btn { margin-top: 6px; }
+.account form .btn + .btn { margin-top: 10px; }
+.acct-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 16px 0 4px; padding: 4px;
+  background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); }
+.acct-tabs button { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0;
+  border-radius: 4px; padding: 10px 6px; cursor: pointer; }
+.acct-tabs button[aria-selected="true"] { background: var(--card-edge); color: var(--text); }
+.form-error { color: var(--bad); font-size: 0.92rem; margin: 10px 0; }
+.form-error[hidden] { display: none; }
+.acct-note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius); font-size: 0.92rem;
+  background: rgba(116, 179, 125, 0.12); border: 1px solid rgba(116, 179, 125, 0.4); }
+.acct-sync { display: flex; align-items: baseline; gap: 9px; margin: 14px 0; font-size: 0.95rem; }
+.acct-sync i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--good); }
+.acct-sync.bad i { background: var(--warn); }
+.acct-sync.busy i { background: var(--accent); animation: acct-pulse 1s ease-in-out infinite; }
+@keyframes acct-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .acct-sync.busy i { animation: none; } }
+.account .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.account .pair .btn + .btn { margin-top: 0; }
+.account .card + .card, .account .card + details { margin-top: 12px; }
+details.acct-more summary { cursor: pointer; font-weight: 600; }
+details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--card-edge); }
+.btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
