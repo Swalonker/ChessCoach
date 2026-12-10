@@ -72,6 +72,8 @@ async function localStore() {
     },
     saveGame: (game) => request(tx("games", "readwrite").put(game)),
     saveStats: (stats) => request(tx("meta", "readwrite").put(stats, "stats")),
+    // Empties this browser's archive, for when a different account logs in here.
+    clear: () => Promise.all([request(tx("games", "readwrite").clear()), request(tx("meta", "readwrite").delete("stats"))]),
   };
 }
 
