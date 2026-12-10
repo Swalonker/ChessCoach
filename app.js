@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10m";
+const VERSION = "2026.12.10n";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210m";
-import { openArchive } from "./store.js?v=20261210m";
-import { PIECES } from "./pieces.js?v=20261210m";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210m";
-import { playerProfile } from "./profile.js?v=20261210m";
-import { Chess } from "./chess.js?v=20261210m";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210m";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210m";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210m";
-import { showBots } from "./botsview.js?v=20261210m";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210m";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210m";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210m";
+import * as core from "./core.js?v=20261210n";
+import { openArchive } from "./store.js?v=20261210n";
+import { PIECES } from "./pieces.js?v=20261210n";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210n";
+import { playerProfile } from "./profile.js?v=20261210n";
+import { Chess } from "./chess.js?v=20261210n";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210n";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210n";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210n";
+import { showBots } from "./botsview.js?v=20261210n";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210n";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210n";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210n";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3579,9 +3579,9 @@ async function coachGameTurn(g) {
       // Still inside a crucial stretch: no new alarm, just the red border
       // and the drawings. "Walk me through it" is there if you want it.
       const wrap = document.getElementById("coach-wrap");
-      if (wrap) wrap.classList.add("moment");
+      if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
       redrawAids(g);
-      setNote(`Still a crucial moment. ${g.crucial.headline}`);
+      setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance." : "Still a crucial moment."} ${g.crucial.headline}`);
     } else {
       await crucialAlarm(g);
       if (!coachGameLive(g)) return;
@@ -3591,7 +3591,7 @@ async function coachGameTurn(g) {
   } else {
     g.stretch = false;
     const calmWrap = document.getElementById("coach-wrap");
-    if (calmWrap) calmWrap.classList.remove("moment");
+    if (calmWrap) calmWrap.classList.remove("moment", "attack");
     redrawAids(g);
     setNote(g.lastSan ? `The coach played ${g.lastSan}. Your move.` : "Your move.");
   }
@@ -3607,10 +3607,10 @@ function coachGamePlay(g, uci) {
 
 // A crucial moment: the screen fades, shakes, and a big "!" lands on the board.
 function crucialAlarm(g) {
-  const kindText = { chance: "Crucial moment: your chance", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
+  const kindText = { chance: "Attacking chance!", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
   const overlay = document.createElement("div");
   overlay.className = `crucial-overlay ${g.crucial.kind}`;
-  overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">!</div>
+  overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">${g.crucial.kind === "chance" ? "⚔️" : "!"}</div>
     <div class="crucial-text"><b>${esc(kindText)}</b><span>${esc(g.crucial.headline)}</span></div>`;
   document.body.appendChild(overlay);
   if (!calm()) {
@@ -3620,8 +3620,8 @@ function crucialAlarm(g) {
     setTimeout(() => document.body.classList.remove("quake"), 950);
   }
   const wrap = document.getElementById("coach-wrap");
-  if (wrap) wrap.classList.add("moment");
-  setNote(`Crucial moment! ${g.crucial.headline}`);
+  if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
+  setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Crucial moment!"} ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
   return new Promise((resolve) => {
     let gone = false;
@@ -3706,7 +3706,7 @@ function puzzleMoment(g) {
 function momentOver(g, solved, san, kind) {
   const wrap = document.getElementById("coach-wrap");
   const banner = document.getElementById("moment-banner");
-  if (wrap) wrap.classList.remove("moment");
+  if (wrap) wrap.classList.remove("moment", "attack");
   if (!banner) return;
   const puzzle = kind === "moment";
   if (solved) {
@@ -3795,7 +3795,7 @@ async function coachGameEnd(g, score, how) {
   g.busy = true;
   Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
   const wrap = document.getElementById("coach-wrap");
-  if (wrap) wrap.classList.remove("moment");
+  if (wrap) wrap.classList.remove("moment", "attack");
   if (score === 1) celebrate(wrap);
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
