@@ -815,7 +815,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 @media (max-width: 420px) { .nav { gap: 3px; } .nav button { padding: 9px 2px; font-size: 0.9rem; } }
 .demo-game { text-align: center; font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; min-height: 1.2em; }
 .drop-pick { display: grid; gap: 8px; margin: 4px 0 12px; }
-.drop-pick label { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.drop-pick label { display: block; }
 .drop-pick select { width: 100%; min-width: 0; }
 
 /* Header logo: a small board playing 1.e4 c5 */
@@ -1091,6 +1091,85 @@ button.plan-chip.done { opacity: 0.7; }
   .home-top.solo .panel:has(#resume):has(#start) { display: block; }
 }
 @media (max-width: 600px) { .home-top .panel .main-load .btn { flex: 1 1 100%; width: 100%; } }
+
+/* ------------------------------------------------------------------ quest */
+.nav { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 480px) { .nav { gap: 2px; padding: 3px; } .nav button { padding: 9px 0; font-size: 0.8rem; letter-spacing: -0.01em; } }
+@media (min-width: 900px) { .nav { max-width: 660px; } }
+.quest-card { max-width: 560px; margin-left: auto; margin-right: auto; }
+.q-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 6px; text-align: center; }
+.q-head h2 { margin: 2px 0; }
+.q-head .muted { margin: 0; font-size: 0.88rem; }
+.q-turn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--card-edge); background: var(--bg);
+  color: var(--text); font-size: 1.4rem; line-height: 1; padding: 0 0 3px; }
+.q-turn:disabled { opacity: 0.25; }
+.q-bar { height: 10px; border-radius: 5px; background: var(--bg); border: 1px solid var(--card-edge); overflow: hidden; margin: 14px 0 4px; }
+.q-bar i { display: block; height: 100%; background: var(--accent); border-radius: 5px; transition: width 500ms ease; }
+.q-bar-label, .q-cleared, .q-locked { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 0 0 10px; }
+.q-cleared { color: var(--accent); font-weight: 700; margin-top: 12px; }
+.q-locked { margin-top: 12px; color: var(--text); }
+.q-rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.q-rows.shut { opacity: 0.55; }
+.q-row { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  text-align: left; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge);
+  border-radius: var(--radius); padding: 7px 12px 7px 8px; min-height: 58px; }
+.q-row:disabled { opacity: 0.5; }
+.q-row.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.q-row.done .q-pts { color: var(--good); }
+.q-row.q-boss { background: linear-gradient(90deg, #2c2115, var(--bg)); }
+.q-row.q-boss.boss { border-color: #6b5326; }
+.q-name { display: grid; min-width: 0; }
+.q-name b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-name small { color: var(--muted); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-pts { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.q-pts small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.q-face { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center;
+  background: var(--card-edge); border: 2px solid #6b5326; }
+.q-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.q-face.big { width: 72px; height: 72px; }
+.q-face.q-num { font-family: var(--display); font-weight: 700; color: var(--accent); border-color: var(--card-edge); }
+.q-row.q-boss .q-face { border-color: var(--accent); }
+.q-note { text-align: center; font-size: 0.88rem; }
+.q-foot { text-align: center; margin: 10px 0 0; font-size: 0.85rem; }
+.q-medals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-edge); }
+.q-medals .eyebrow { margin: 0 4px 0 0; }
+.q-start { margin: 12px 0; }
+.q-start select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge);
+  border-radius: var(--radius); padding: 10px; width: 100%; }
+.q-steps { display: grid; gap: 6px; margin: 14px 0 12px; }
+.quest-lesson .mini { max-width: 340px; }
+.q-gain { font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--accent); margin: 4px 0 12px; }
+.q-gain small { font-family: var(--body); font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.q-vs { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 12px; }
+.q-vs p { margin: 0; }
+.q-intro { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; }
+.q-intro > img { width: 104px; height: auto; display: block; border-radius: 6px; }
+.q-intro h2 { margin: 2px 0 6px; }
+.q-intro p { margin: 0; }
+.q-intro.boss, .q-intro.mini { border-color: #6b5326; background: linear-gradient(135deg, #2c2115, var(--card)); }
+.q-open { margin: 8px 2px; font-weight: 600; color: var(--accent); }
+.q-won { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px;
+  border: 1px solid var(--accent); border-radius: var(--radius); background: linear-gradient(135deg, #3a2c14, var(--card)); }
+.q-won b { display: block; font-family: var(--display); font-size: 1.25rem; color: var(--accent); }
+/* A medal: the beaten boss in a ring of gold (silver for a mini-boss), on a ribbon. */
+.medal { position: relative; display: inline-block; width: 56px; height: 56px; border-radius: 50%; flex: none;
+  background: var(--card-edge); border: 4px solid #d4a93f; box-shadow: 0 0 0 1px #7a5c16, inset 0 0 0 1px #7a5c16; margin-top: 8px; }
+.medal::before { content: ""; position: absolute; left: 50%; top: -11px; width: 22px; height: 12px; transform: translateX(-50%);
+  background: linear-gradient(90deg, #a33b34 0 33%, #efe6d5 33% 66%, #a33b34 66%); border-radius: 2px 2px 0 0; z-index: -1; }
+.medal img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.medal.silver { border-color: #b9bec6; box-shadow: 0 0 0 1px #6c727b, inset 0 0 0 1px #6c727b; }
+.medal.silver::before { background: linear-gradient(90deg, #35568a 0 33%, #efe6d5 33% 66%, #35568a 66%); }
+.medal.small { width: 34px; height: 34px; border-width: 3px; margin-top: 6px; }
+.medal.small::before { top: -8px; width: 14px; height: 8px; }
+.medal.big { width: 76px; height: 76px; border-width: 5px; }
+.medals-card .medal-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 8px; margin-top: 10px; isolation: isolate; }
+.medal-shelf figure { margin: 0; display: grid; justify-items: center; gap: 6px; text-align: center; }
+.medal-shelf figcaption { font-size: 0.78rem; line-height: 1.25; }
+.medal-shelf figcaption small { display: block; color: var(--muted); }
+.q-medals, .q-row, .q-won { isolation: isolate; }
+.q-cast { display: flex; justify-content: center; margin: 10px 0 14px; }
+.q-cast .q-face { margin-left: -10px; box-shadow: 0 0 0 2px var(--card); }
+.q-cast .q-face:first-child { margin-left: 0; }
 
 /* ------------------------------------------------------------- accounts */
 .account-button { display: inline-flex; align-items: center; gap: 7px; max-width: 46vw; }
