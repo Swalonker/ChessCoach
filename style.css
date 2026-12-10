@@ -1022,3 +1022,16 @@ button.plan-chip span { color: var(--accent); margin-left: 4px; }
 button.plan-chip.done { opacity: 0.7; }
 .plan-hint { background: color-mix(in srgb, var(--accent) 12%, transparent); border-left: 4px solid var(--accent);
   border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 1.05rem; margin: 6px 0 10px; }
+
+
+/* Top of Training: your best move, the drop-in run and your weak spots in one card */
+.combo-card { display: grid !important; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.combo-col { min-width: 0; }
+.combo-col + .combo-col { border-left: 1px solid var(--card-edge); padding-left: 24px; }
+.combo-card .best-col .mini-board { max-width: 300px; margin: 6px auto 10px; }
+.best-line { margin: 0 0 2px; }
+.home-mid.single { grid-template-columns: 1fr; }
+@media (max-width: 1000px) {
+  .combo-card { grid-template-columns: 1fr; }
+  .combo-col + .combo-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--card-edge); padding-top: 16px; }
+}
