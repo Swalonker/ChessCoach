@@ -1023,3 +1023,19 @@ button.plan-chip span { color: var(--accent); margin-left: 4px; }
 button.plan-chip.done { opacity: 0.7; }
 .plan-hint { background: color-mix(in srgb, var(--accent) 12%, transparent); border-left: 4px solid var(--accent);
   border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 1.05rem; margin: 6px 0 10px; }
+/* Phones: announcements are a slim strip above the board, never a card over the pieces. */
+@media (max-width: 720px) {
+  .moment-banner { top: auto; bottom: calc(100% + 3px); left: 0; transform: none; width: 100%; box-sizing: border-box;
+    display: block; padding: 5px 10px; font-size: 0.8rem; line-height: 1.25; border-width: 1px; border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); animation: bannerIn 220ms ease both; }
+  .moment-banner b { font-size: 1em; margin-right: 6px; }
+  .crucial-overlay { justify-content: flex-start; padding-top: 12px; gap: 6px; flex-direction: row; align-items: flex-start;
+    background: linear-gradient(180deg, rgba(60, 0, 0, 0.85), rgba(0, 0, 0, 0) 130px); backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; animation: phoneFade 0.3s ease both; }
+  .crucial-overlay.chance { background: linear-gradient(180deg, rgba(20, 60, 20, 0.9), rgba(0, 0, 0, 0) 130px); }
+  .crucial-mark, .crucial-overlay.chance .crucial-mark { font-size: 40px; margin-left: 14px; animation: crucialPop 0.4s ease both; }
+  .crucial-text { text-align: left; padding: 2px 14px 0 4px; gap: 2px; }
+  .crucial-text b { font-size: 0.95rem; }
+  .crucial-text span { font-size: 0.82rem; }
+}
+@keyframes bannerIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes phoneFade { from { opacity: 0; } to { opacity: 1; } }

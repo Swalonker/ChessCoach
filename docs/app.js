@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11d";
+const VERSION = "2026.12.11e";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,21 +11,21 @@ const VERSION = "2026.12.11d";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211d";
-import { openArchive } from "./store.js?v=20261211d";
-import { PIECES } from "./pieces.js?v=20261211d";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211d";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211d";
-import { playerProfile } from "./profile.js?v=20261211d";
-import { Chess } from "./chess.js?v=20261211d";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211d";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211d";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211d";
-import { showBots, mountBattle } from "./botsview.js?v=20261211d";
-import { buildBot } from "./bots.js?v=20261211d";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211d";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211d";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211d";
+import * as core from "./core.js?v=20261211e";
+import { openArchive } from "./store.js?v=20261211e";
+import { PIECES } from "./pieces.js?v=20261211e";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211e";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211e";
+import { playerProfile } from "./profile.js?v=20261211e";
+import { Chess } from "./chess.js?v=20261211e";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211e";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211e";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211e";
+import { showBots, mountBattle } from "./botsview.js?v=20261211e";
+import { buildBot } from "./bots.js?v=20261211e";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211e";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211e";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211e";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3901,7 +3901,10 @@ function crucialAlarm(g) {
     let gone = false;
     const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 700); resolve(); };
     overlay.onclick = done;
-    setTimeout(done, calm() ? 1400 : 2600);
+    // On a phone it is a slim strip at the top, and it does not hold up the game.
+    const phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
+    if (phone) setTimeout(resolve, 500);
+    setTimeout(done, phone ? 2200 : calm() ? 1400 : 2600);
   });
 }
 
@@ -4866,7 +4869,7 @@ async function playersArticle(main, news) {
   for (const el of body().querySelectorAll(".face")) {
     whoIs(el.dataset.name).then((wiki) => {
       if (!wiki || !el.isConnected) return;
-      if (wiki.photo) el.querySelector(".photo").innerHTML = `<img src="${esc(wiki.photo)}" alt="" loading="lazy">`;
+      if (wiki.photo) el.querySelector(".photo").innerHTML = `<img src="${esc(wiki.photo)}" alt="" width="52" height="52" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:50%">`;
       if (wiki.line) {
         const line = el.querySelector(".line");
         line.textContent = wiki.line.charAt(0).toUpperCase() + wiki.line.slice(1) + (line.textContent ? ` · ${line.textContent.replace(/^ · /, "")}` : "");
