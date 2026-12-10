@@ -1052,3 +1052,42 @@ button.plan-chip.done { opacity: 0.7; }
 }
 @keyframes bannerIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes phoneFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Training: the games panel on top; game history with the good-move cards on its right */
+.home-top.solo { grid-template-columns: 1fr; }
+.home-top.solo .panel .main-load { flex-direction: row; flex-wrap: wrap; }
+.home-top.solo .panel .main-load input[type="text"] { flex: 1 1 160px; width: auto; }
+.home-top.solo .panel .main-load select, .home-top.solo .panel .main-load .btn { width: auto; flex: 0 0 auto; }
+.home-top + .combo-card { margin-top: 14px; }
+.home-mid { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); }
+.tiles.side { grid-template-columns: 1fr; gap: 12px; align-content: start; }
+.tiles.side .tile { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; padding: 10px; margin: 0; }
+.tiles.side .tile .mini-board { grid-row: 1 / span 2; align-self: start; }
+.tiles.side .tile .btn { margin: 0; padding: 7px 8px; font-size: 0.85rem; }
+.tiles.side .tile .tile-text { grid-column: 2; }
+.tiles.side .tile-buttons, .tiles.side .tile > .btn { grid-column: 2; }
+@media (max-width: 1000px) { .home-mid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .tiles.side { grid-template-columns: 1fr; overflow: visible; } }
+/* Alignment: equal heights, buttons on one baseline */
+.home-top.solo .panel:has(#resume):has(#start) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.home-top.solo .panel:has(#resume):has(#start) > * { grid-column: 1 / -1; }
+.home-top.solo .panel:has(#resume):has(#start) > #resume, .home-top.solo .panel:has(#resume):has(#start) > #start { grid-column: auto; }
+.combo-card { align-items: stretch; }
+.combo-col { display: flex; flex-direction: column; }
+.combo-col > .btn, .combo-col .drop-phases { flex: none; }
+.combo-col.weak-card .weak-today { margin-top: auto; padding-top: 8px; }
+.combo-col.drop-card #drop-in { margin-top: auto; }
+.combo-col.best-col #best-move { display: flex; flex-direction: column; flex: 1; }
+.combo-col.best-col #best-move .finding { display: flex; flex-direction: column; flex: 1; }
+.combo-col.best-col #best-move .btn { margin-top: auto; }
+.combo-card .plan-row .line { flex-wrap: wrap; row-gap: 2px; }
+.combo-card .plan-row .line > span:first-child { white-space: nowrap; }
+.combo-card h2 { margin-top: 0; }
+.home-mid { align-items: stretch; }
+.tiles.side { grid-template-rows: repeat(3, 1fr); }
+.tiles.side .tile { align-content: center; }
+@media (max-width: 1000px) {
+  .tiles.side { grid-template-rows: none; }
+  .home-top.solo .panel:has(#resume):has(#start) { display: block; }
+}
+@media (max-width: 600px) { .home-top .panel .main-load .btn { flex: 1 1 100%; width: 100%; } }

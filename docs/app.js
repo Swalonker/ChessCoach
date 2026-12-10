@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11g";
+const VERSION = "2026.12.11h";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,21 +11,21 @@ const VERSION = "2026.12.11g";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211g";
-import { openArchive } from "./store.js?v=20261211g";
-import { PIECES } from "./pieces.js?v=20261211g";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211g";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211g";
-import { playerProfile } from "./profile.js?v=20261211g";
-import { Chess } from "./chess.js?v=20261211g";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211g";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211g";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211g";
-import { showBots, mountBattle } from "./botsview.js?v=20261211g";
-import { buildBot } from "./bots.js?v=20261211g";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211g";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211g";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211g";
+import * as core from "./core.js?v=20261211h";
+import { openArchive } from "./store.js?v=20261211h";
+import { PIECES } from "./pieces.js?v=20261211h";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211h";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211h";
+import { playerProfile } from "./profile.js?v=20261211h";
+import { Chess } from "./chess.js?v=20261211h";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211h";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211h";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211h";
+import { showBots, mountBattle } from "./botsview.js?v=20261211h";
+import { buildBot } from "./bots.js?v=20261211h";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211h";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211h";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211h";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -715,9 +715,13 @@ function showHome() {
   // from your games on top, then your game history beside the drop-in run.
   if (!state.games.length) html += mainCard(plan, saved, favButton, mistakes);
   else {
-    // First: your best move, the drop-in run and your weak spots, in one card.
+    // First: your games become puzzles (with what went well beside it, when there is news).
+    const went = progressCard(report), tiles = goodTiles();
+    html += `<section class="home-top wide${went ? "" : " solo"}">${mainCard(plan, saved, favButton, mistakes)}${went}</section>`;
+    // Then recommended puzzles, the drop-in run and your best move in one card;
+    // then your game history with your good moves beside it.
     html += `<div class="card wide combo-card">
-      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">').replace("Your weak spots ·", "Recommended puzzles ·")}
+      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">').replace(/Your weak spots · [^<]*/, "Recommended puzzles")}
       <div class="combo-col drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame</h2>
       <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
@@ -731,8 +735,7 @@ function showHome() {
       </div></div>
       <div class="combo-col best-col"><p class="eyebrow">Your best move</p><div id="best-move">${bestMoveHtml()}</div></div>
     </div>`;
-    html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${progressCard(report) || goodTiles()}</section>`;
-    html += `<section class="home-mid single wide">${gameHistory()}</section>`;
+    html += `<section class="home-mid wide${tiles ? "" : " single"}">${gameHistory()}${tiles.replace('<div class="tiles">', '<div class="tiles side">')}</section>`;
   }
 
   if (!state.games.length) html += progressCard(report);
