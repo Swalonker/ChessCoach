@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10n";
+const VERSION = "2026.12.10o";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210n";
-import { openArchive } from "./store.js?v=20261210n";
-import { PIECES } from "./pieces.js?v=20261210n";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210n";
-import { playerProfile } from "./profile.js?v=20261210n";
-import { Chess } from "./chess.js?v=20261210n";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210n";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210n";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210n";
-import { showBots } from "./botsview.js?v=20261210n";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210n";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210n";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210n";
+import * as core from "./core.js?v=20261210o";
+import { openArchive } from "./store.js?v=20261210o";
+import { PIECES } from "./pieces.js?v=20261210o";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210o";
+import { playerProfile } from "./profile.js?v=20261210o";
+import { Chess } from "./chess.js?v=20261210o";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210o";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210o";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210o";
+import { showBots } from "./botsview.js?v=20261210o";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210o";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210o";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210o";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3475,8 +3475,17 @@ function wireLevelPicker(prefix, onPick) {
 function aidBar(g) {
   const bar = document.getElementById("aid-bar");
   if (!bar) return;
-  bar.innerHTML = `<span class="aid-label">Show:</span>` + AID_LAYERS.map((l) =>
-    `<button class="aid-pill${g.layers.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${g.layers.includes(l.id)}">${esc(l.name)}</button>`).join("");
+  // The same switch as in puzzles: on, the drawings show after every move;
+  // off, only at crucial moments.
+  const on = puzzleAidsOn();
+  bar.innerHTML = `<button class="aid-pill aids-toggle${on ? " on" : ""}" id="coach-aids-toggle" aria-pressed="${on}">👁 Visual aids: ${on ? "on" : "crucial moments only"}</button>`
+    + (on || g.crucial ? AID_LAYERS.map((l) =>
+    `<button class="aid-pill${g.layers.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${g.layers.includes(l.id)}">${esc(l.name)}</button>`).join("") : "");
+  document.getElementById("coach-aids-toggle").onclick = () => {
+    writeJson(PUZZLE_AIDS_KEY, !puzzleAidsOn());
+    aidBar(g);
+    if (!g.walk) redrawAids(g);
+  };
   for (const b of bar.querySelectorAll("[data-aid]")) {
     b.onclick = () => {
       const id = b.dataset.aid;
@@ -3492,7 +3501,11 @@ function aidBar(g) {
 // moments only; the rest of the game is a clean board.
 function syncAidControls(g) {
   const bar = document.getElementById("aid-bar");
-  if (bar) bar.hidden = !g.crucial;
+  if (bar) {
+    bar.hidden = false;
+    const sig = `${puzzleAidsOn()}|${Boolean(g.crucial)}`;
+    if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; aidBar(g); }
+  }
   const hint = document.getElementById("coach-hint");
   if (hint) hint.hidden = !g.crucial;
 }
@@ -3501,7 +3514,7 @@ function redrawAids(g, layers = g.layers, extra = {}) {
   const wrap = document.getElementById("coach-wrap");
   if (!wrap) return;
   syncAidControls(g);
-  if (!g.insight || !g.crucial) { clearAids(wrap); return; }
+  if (!g.insight || !(g.crucial || puzzleAidsOn())) { clearAids(wrap); return; }
   drawAids(wrap, g.insight, g.me === "b", layers, extra);
 }
 
