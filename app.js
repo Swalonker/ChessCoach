@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10g";
+const VERSION = "2026.12.10h";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210g";
-import { openArchive } from "./store.js?v=20261210g";
-import { PIECES } from "./pieces.js?v=20261210g";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210g";
-import { playerProfile } from "./profile.js?v=20261210g";
-import { Chess } from "./chess.js?v=20261210g";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210g";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210g";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210g";
-import { showBots } from "./botsview.js?v=20261210g";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210g";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210g";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210g";
+import * as core from "./core.js?v=20261210h";
+import { openArchive } from "./store.js?v=20261210h";
+import { PIECES } from "./pieces.js?v=20261210h";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210h";
+import { playerProfile } from "./profile.js?v=20261210h";
+import { Chess } from "./chess.js?v=20261210h";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210h";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210h";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210h";
+import { showBots } from "./botsview.js?v=20261210h";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210h";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210h";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210h";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
