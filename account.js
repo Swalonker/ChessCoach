@@ -341,6 +341,8 @@ export async function deleteAccount() {
   if (error) fail(error);
   await c.auth.signOut({ scope: "local" }).catch(() => {});
   meta = null; saveMeta();
+  // The games in this browser no longer belong to any account: a new one may take them along.
+  try { store.remove.call(localStorage, OWNER_KEY); } catch (err) { /* asked again next time */ }
 }
 
 // ------------------------------------------------------------ the username
