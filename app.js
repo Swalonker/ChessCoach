@@ -1,23 +1,24 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10y";
+const VERSION = "2026.12.10z";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210y";
-import { openArchive } from "./store.js?v=20261210y";
-import { PIECES } from "./pieces.js?v=20261210y";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210y";
-import { playerProfile } from "./profile.js?v=20261210y";
-import { Chess } from "./chess.js?v=20261210y";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210y";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210y";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210y";
-import { showBots, mountBattle } from "./botsview.js?v=20261210y";
-import { buildBot } from "./bots.js?v=20261210y";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210y";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210y";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210y";
+import * as core from "./core.js?v=20261210z";
+import { openArchive } from "./store.js?v=20261210z";
+import { PIECES } from "./pieces.js?v=20261210z";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210z";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261210z";
+import { playerProfile } from "./profile.js?v=20261210z";
+import { Chess } from "./chess.js?v=20261210z";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210z";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210z";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210z";
+import { showBots, mountBattle } from "./botsview.js?v=20261210z";
+import { buildBot } from "./bots.js?v=20261210z";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210z";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210z";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210z";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -724,6 +725,7 @@ function showHome() {
   }
 
   if (!state.games.length) html += progressCard(report);
+  html += weakCard();
   if (state.games.length) {
     const count = lessons(state.games).length;
     const daily = state.daily && state.daily.boards.length;
@@ -751,18 +753,6 @@ function showHome() {
       <p class="muted">${set ? `${esc(set.label)}: ${esc(set.skill.toLowerCase())}. ${esc(set.why)}` : esc(profile.type.text)}</p>
       ${set ? `<button class="btn quiet" id="style-set">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} chosen for you</button>` : ""}
       <button class="btn secondary" id="to-profile">See your profile</button></div>`;
-  }
-
-  const recommended = recommendations(state.games);
-  if (recommended.length) {
-    html += `<div class="card"><h2>Recommended new puzzles</h2>
-      <p class="muted">Fresh puzzles of the kinds you get wrong, chosen from your mistakes. The percentage is the share of your lost winning chances that the theme relates to.
-      ${canFetch() ? "Tap one to play five of them here, on this board. The puzzles come from Lichess." : "They open on Lichess, which is free and needs no account."}</p>
-      <div class="recommends">${recommended.map((r) => `<a class="recommend" href="${esc(r.url)}" target="_blank" rel="noopener">
-        <span class="what">${esc(r.name)}</span>
-        ${r.share === null ? "" : `<span class="count">${r.share}% of losses</span>`}
-        <span class="why">${esc(r.reason)}</span></a>`).join("")}</div>
-    </div>`;
   }
 
   if (state.games.length) {
@@ -821,6 +811,7 @@ function showHome() {
     const game = state.games.find((g) => g.key === b.dataset.review);
     if (game) reviewLoadedGame(game);
   };
+  wireWeakCard();
   const styleSet = document.getElementById("style-set");
   if (styleSet) styleSet.onclick = () => startDrill(profile.sets[0].ids, profile.sets[0].title);
   const toProfile = document.getElementById("to-profile");
@@ -831,6 +822,107 @@ function showHome() {
     const action = canOpen ? state.desktop.install.open() : state.desktop.install.request();
     action.then(refreshInstall, () => toast("The app could not be installed from here."));
   };
+}
+
+// ------------------------------------------------------- weak spots
+// Your mistakes by category: where you make the most, and how to practise each.
+const TREND = { better: "↓ fewer lately", worse: "↑ more lately", same: "→ about the same" };
+
+function weakRow(c, i) {
+  return `<div class="plan-row weak-row${i === 0 ? " first" : ""}">
+    <div class="line"><span>${c.icon} ${esc(c.name)}</span>
+      <span class="count">${c.count} mistake${c.count === 1 ? "" : "s"} · ${c.share}%${c.trend ? ` · <em class="trend ${c.trend}">${TREND[c.trend]}</em>` : ""}</span></div>
+    <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
+  </div>`;
+}
+
+function weakCard() {
+  const spots = state.games.length ? weakSpots(state.games) : null;
+  if (!spots || !spots.cats.length) return "";
+  const plan = weekPlan(spots);
+  const top = spots.cats[0];
+  return `<div class="card weak-card"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
+    <h2>Most of your points go on ${esc(top.name.toLowerCase())}</h2>
+    ${spots.cats.slice(0, 3).map(weakRow).join("")}
+    ${plan ? `<p class="weak-today">Today, day ${plan.today} of your plan: <strong>${esc(plan.focus.name)}</strong></p>` : ""}
+    ${plan ? `<button class="btn" id="weak-today">Practise ${esc(plan.focus.name.toLowerCase())}</button>` : ""}
+    <button class="btn quiet" id="weak-open">See all categories and your practice plan</button></div>`;
+}
+
+// Today's practice for one category: your own puzzles first, else fresh ones from Lichess.
+function practiseWeak(c) {
+  window.scrollTo(0, 0);
+  if (c.ids.length) startDrill(c.ids, `Weak spot · ${c.name}`);
+  else if (canFetch()) startTactics(c.theme, c.themeName);
+  else window.open("https://lichess.org/training/" + c.theme, "_blank", "noopener");
+}
+
+function wireWeakCard() {
+  const open = document.getElementById("weak-open");
+  if (open) open.onclick = () => { window.scrollTo(0, 0); showWeakSpots(); };
+  const today = document.getElementById("weak-today");
+  if (today) today.onclick = () => {
+    const plan = weekPlan(weakSpots(state.games));
+    if (plan) practiseWeak(plan.focus);
+  };
+}
+
+function showWeakSpots() {
+  state.puzzle = null;
+  state.replay = null;
+  setNav("home");
+  document.getElementById("app").dataset.view = "weak";
+  track("view-weak-spots");
+  const spots = weakSpots(state.games);
+  if (!spots) {
+    view.innerHTML = `<div class="card"><h2>No mistakes to sort yet</h2>
+      <p class="muted">Load your games first. Each mistake the engine finds goes into a category here.</p>
+      <button class="btn" id="weak-back">Back to Training</button></div>`;
+    document.getElementById("weak-back").onclick = showHome;
+    return;
+  }
+  const plan = weekPlan(spots);
+  const top = spots.cats.slice(0, 3);
+  const lichessLink = (c) => `<a class="recommend" href="https://lichess.org/training/${esc(c.theme)}" target="_blank" rel="noopener">
+      <span class="what">${esc(c.themeName)}</span><span class="why">5 fresh puzzles${canFetch() ? ", played here" : " on Lichess"}</span></a>`;
+
+  let html = `<div class="card wide weak-ranking"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
+      <h2>Where you make the most mistakes</h2>
+      <p class="muted">Each category's share of the winning chances you lost.</p>
+      ${spots.cats.map(weakRow).join("")}
+      <div class="weak-phases">${spots.phases.map((p) => `<span><strong>${p.share}%</strong> ${esc(p.name.toLowerCase())}</span>`).join("")}</div>
+    </div>`;
+
+  if (plan) {
+    html += `<div class="card wide weak-plan"><p class="eyebrow">How to get better · 7 days, about 15 minutes a day</p>
+      <h2>Your practice plan</h2>
+      <ol class="weak-days">${plan.days.map((d) => {
+        const now = plan.today >= d.from && plan.today <= d.to;
+        return `<li class="${now ? "now" : plan.today > d.to ? "done" : ""}"><b>Day${d.from === d.to ? "" : "s"} ${d.from}${d.from === d.to ? "" : `–${d.to}`}${now ? " · today" : ""}</b>
+          <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `${Math.min(5, d.cat.ids.length)} of your own puzzles, then ` : ""}5 fresh ${esc(d.cat.themeName.toLowerCase())} puzzles</small></span></li>`;
+      }).join("")}
+        <li><b>Day 8</b><span><strong>Load your new games</strong><small>See if the bars above got shorter, and a new plan starts.</small></span></li></ol>
+      <button class="btn" id="weak-go">Start today: ${esc(plan.focus.name.toLowerCase())}</button></div>`;
+  }
+
+  html += top.map((c, i) => `<div class="card weak-cat">
+      <p class="eyebrow">#${i + 1} weak spot · ${c.share}% of lost chances</p>
+      <h2>${c.icon} ${esc(c.name)}</h2>
+      <p class="muted">${esc(c.what)}</p>
+      <ol class="weak-steps">
+        <li>${c.ids.length ? `Replay your own ${c.ids.length} mistake${c.ids.length === 1 ? "" : "s"} of this kind as puzzles.` : "You have mastered your own puzzles of this kind."}</li>
+        <li>Solve fresh puzzles on the same theme:</li>
+      </ol>
+      <div class="recommends">${lichessLink(c)}</div>
+      <p class="weak-habit"><strong>In your games:</strong> ${esc(c.habit)}</p>
+      ${c.ids.length ? `<button class="btn ${i ? "quiet" : ""}" data-weak="${i}">Practise your ${c.ids.length} puzzle${c.ids.length === 1 ? "" : "s"}</button>` : ""}
+    </div>`).join("");
+  html += `<button class="btn secondary" id="weak-back">Back to Training</button>`;
+  view.innerHTML = html;
+  const go = document.getElementById("weak-go");
+  if (go) go.onclick = () => practiseWeak(plan.focus);
+  for (const b of view.querySelectorAll("[data-weak]")) b.onclick = () => practiseWeak(top[Number(b.dataset.weak)]);
+  document.getElementById("weak-back").onclick = () => { window.scrollTo(0, 0); showHome(); };
 }
 
 // ------------------------------------------------------- main feature
