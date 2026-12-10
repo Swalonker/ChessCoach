@@ -934,3 +934,10 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
   color: #17130f; font-size: 0.85rem; font-weight: 800; vertical-align: middle; }
 .puzzle-aids { justify-content: center; }
 .aids-toggle { font-weight: 700; padding: 6px 14px; font-size: 0.88rem; }
+.board-wrap.moment.attack #board { animation: attackGlow 1.1s ease-in-out infinite; box-shadow: 0 0 0 4px #2e9e5b, 0 0 22px 6px rgba(94, 224, 122, 0.7); }
+@keyframes attackGlow {
+  0%, 100% { box-shadow: 0 0 0 4px #2e9e5b, 0 0 18px 4px rgba(94, 224, 122, 0.55); }
+  50% { box-shadow: 0 0 0 5px #5ee07a, 0 0 34px 12px rgba(94, 224, 122, 0.85); }
+}
+.crucial-overlay.chance .crucial-mark { font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: clamp(100px, 22vw, 180px); }
+@media (prefers-reduced-motion: reduce) { .board-wrap.moment.attack #board { animation: none; } }
