@@ -1,23 +1,23 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10s";
+const VERSION = "2026.12.10t";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210s";
-import { openArchive } from "./store.js?v=20261210s";
-import { PIECES } from "./pieces.js?v=20261210s";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210s";
-import { playerProfile } from "./profile.js?v=20261210s";
-import { Chess } from "./chess.js?v=20261210s";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210s";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210s";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210s";
-import { showBots, mountBattle } from "./botsview.js?v=20261210s";
-import { buildBot } from "./bots.js?v=20261210s";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210s";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210s";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210s";
+import * as core from "./core.js?v=20261210t";
+import { openArchive } from "./store.js?v=20261210t";
+import { PIECES } from "./pieces.js?v=20261210t";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210t";
+import { playerProfile } from "./profile.js?v=20261210t";
+import { Chess } from "./chess.js?v=20261210t";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210t";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210t";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210t";
+import { showBots, mountBattle } from "./botsview.js?v=20261210t";
+import { buildBot } from "./bots.js?v=20261210t";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210t";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210t";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210t";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3409,7 +3409,7 @@ async function showCoachGame(colour = null) {
     found: 0, missed: 0, remembered: [], busy: false, over: false,
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0 };
   state.coachGame = g;
-  setNav(null);
+  setNav("coach");          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle"><div class="stage">
     <p class="category">Coach · level ${elo} · you are ${me === "w" ? "White" : "Black"}</p>
@@ -3915,7 +3915,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
-  setNav(null);
+  setNav("");
   document.getElementById("app").dataset.view = "puzzle";
   const flipped = me === "b";
   view.innerHTML = `<div class="puzzle game-review"><div class="stage">
@@ -5295,6 +5295,10 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 
 function go(show) {
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
+  state.coachGame = null;   // leaving a coach game or a review stops it
+  state.review = null;
+  document.body.classList.remove("quake");
+  for (const o of document.querySelectorAll(".crucial-overlay")) o.remove();
   show();
 }
 document.getElementById("home-button").onclick = () => go(showHome);
