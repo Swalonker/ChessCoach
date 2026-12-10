@@ -7,7 +7,7 @@ const VERSION = "2026.12.11b";
 import * as core from "./core.js?v=20261211b";
 import { openArchive } from "./store.js?v=20261211b";
 import { PIECES } from "./pieces.js?v=20261211b";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261211b";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211b";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261211b";
 import { playerProfile } from "./profile.js?v=20261211b";
 import { Chess } from "./chess.js?v=20261211b";
@@ -1541,8 +1541,12 @@ function showStrategy() {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
       <p class="muted">Import your games first. This page then shows the openings you play,
       the standard plans for each, and the attacking chances you missed in them.</p>
-      <button class="btn" id="import">Import games</button></div>`;
+      <button class="btn" id="import">Import games</button></div>
+      <div class="card"><p class="eyebrow">Plan puzzles</p><h2>Play each opening's plan, move by move</h2>
+      <p>${PLAN_PUZZLES.length} engine-checked puzzles, a few for every opening family, each with a hint to start you off.</p>
+      <button class="btn secondary" id="plans-all">Play plan puzzles</button></div>`;
     document.getElementById("import").onclick = showImport;
+    document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
     return;
   }
 
@@ -1561,7 +1565,21 @@ function showStrategy() {
   const lines = repertoire(state.games);
   const ready = dueLines(lines);
   const troubles = lines.filter((l) => l.kind === "trouble").length;
+  const planDone = planProgress();
+  const planCats = planFamilies().map((f) => ({ ...f,
+    solved: PLAN_PUZZLES.filter((p) => p.family === f.name && planDone[p.id]).length }));
+  const planLeft = PLAN_PUZZLES.filter((p) => !planDone[p.id]).length;
   let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
+    <div class="card">
+      <p class="eyebrow">Plan puzzles</p>
+      <h2>Play each opening's plan, move by move</h2>
+      <p>Every opening family has its own puzzles. Each starts with a hint like
+        <em>"Think of your knight to start the attack"</em>; your opponent then replies and you play the follow-up.
+        All ${PLAN_PUZZLES.length} are checked by the engine.</p>
+      <div class="plan-chips">${planCats.map((f) => `<button class="plan-chip${f.solved >= f.count ? " done" : ""}" data-plans="${esc(f.name)}" title="${esc(f.name)} · ${esc(f.sides)}">
+        ${esc(f.name.replace(/ \(.*\)$/, ""))} <span>${f.solved >= f.count ? "✓" : f.solved ? `${f.solved}/${f.count}` : f.count}</span></button>`).join("")}</div>
+      <button class="btn secondary spaced" id="plans-all">${planLeft ? `Play the ${planLeft} unsolved in a row` : "Play them all again"}</button>
+    </div>
     ${lines.length ? `<div class="card">
       <p class="eyebrow">Opening trainer</p>
       <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
@@ -1616,6 +1634,7 @@ function showStrategy() {
           ? `, the first one around move ${group.firstMistake}` : ""}.</li>
         ${group.weakest.length ? `<li>Most costly: ${group.weakest.map((t) => esc(t.toLowerCase())).join(" and ")}.</li>` : ""}
       </ul>
+      ${PLAN_PUZZLES.some((p) => p.family === group.name) ? `<button class="btn" data-plans="${esc(group.name)}">Plan puzzles for this opening</button>` : ""}
       ${group.attackIds.length ? `<button class="btn" data-drill="attack" data-group="${i}">Practise ${group.attackIds.length} attack puzzle${group.attackIds.length === 1 ? "" : "s"} from this opening</button>` : ""}
       ${group.allIds.length ? `<button class="btn secondary" data-drill="all" data-group="${i}">Practise all ${group.allIds.length} mistake${group.allIds.length === 1 ? "" : "s"} from this opening</button>` : ""}
     </details>`;
@@ -1625,6 +1644,8 @@ function showStrategy() {
   view.innerHTML = html;
   mountBoards(view, advice, null);
   for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
+  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans);
+  document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
   const ownEndgames = document.getElementById("own-endgames");
   if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
   const openingsButton = document.getElementById("openings");
@@ -4397,6 +4418,37 @@ async function startTactics(angle, name) {
   showTactic();
 }
 
+// ------------------------------------------------------ plan puzzles
+// Hand-picked, engine-checked puzzles for each opening family on the Strategy
+// page. Each opens with a hint ("Think of your knight to start the attack"),
+// and the opponent replies so that you play the follow-up moves too.
+const PLAN_KEY = "chess-coach.plans";
+function planProgress() {
+  try { return JSON.parse(localStorage.getItem(PLAN_KEY)) || {}; } catch (err) { return {}; }
+}
+function planSolved(id, clean) {
+  const done = planProgress();
+  if (!done[id] || clean) done[id] = { clean, at: Date.now() };
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify(done)); } catch (err) { /* a convenience only */ }
+}
+function planPuzzle(p) {
+  return { id: p.id, fen: p.fen, me: p.fen.split(" ")[1], solution: p.sol, last: p.last || null,
+    lastSan: p.lastSan || "", hint: p.hint, steps: p.steps };
+}
+function startPlans(family, name) {
+  const list = PLAN_PUZZLES.filter((p) => family === null || p.family === family);
+  if (!list.length) return;
+  const done = planProgress();
+  // Unsolved ones first, so a second visit starts where you left off.
+  const fresh = list.filter((p) => !done[p.id]);
+  const order = family === null && fresh.length ? fresh : [...fresh, ...list.filter((p) => done[p.id])];
+  state.puzzle = null;
+  state.replay = null;
+  state.tactics = { angle: null, plan: true, name: name || family, puzzles: order.map(planPuzzle), pos: 0, results: [] };
+  window.scrollTo(0, 0);
+  showTactic();
+}
+
 function showTactic() {
   const run = state.tactics;
   if (!run || run.pos >= run.puzzles.length) return tacticSummary();
@@ -4410,7 +4462,7 @@ function showTactic() {
       <div class="track"><i style="width:${(100 * run.pos) / run.puzzles.length}%"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${run.puzzles.length}</span>
     </div>
-    <p class="category">Tactics · ${esc(run.name)}${puzzle.rating ? ` · rated ${puzzle.rating}` : ""}</p>
+    <p class="category">${run.plan ? "Plan puzzle" : "Tactics"} · ${esc(run.name)}${puzzle.rating ? ` · rated ${puzzle.rating}` : ""}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -4420,8 +4472,9 @@ function showTactic() {
     <div class="card prompt" id="prompt">
       <p class="eyebrow">${esc(run.name)}</p>
       <h2>${puzzle.me === "w" ? "White" : "Black"} to move</h2>
+      ${puzzle.hint ? `<p class="plan-hint">💡 ${esc(puzzle.hint)}</p>` : ""}
       <p>${puzzle.lastSan ? `Your opponent just played <strong>${esc(puzzle.lastSan)}</strong>, shown in yellow. ` : ""}Find the best move.
-        ${puzzle.solution.length > 2 ? "After it your opponent replies and you play on." : ""}</p>
+        ${puzzle.solution.length > 2 ? `After it your opponent replies and you play on${puzzle.hint ? ` (${Math.ceil(puzzle.solution.length / 2)} moves in all)` : ""}.` : ""}</p>
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
@@ -4489,7 +4542,8 @@ async function tacticMove(uci) {
   }
   const next = tacticFen(t);
   Board.show({ fen: next, legal: core.legalMoves(next), interactive: true, last: squaresOf(reply) });
-  setNote(`Your opponent replied ${replySan}. Find your next move.`);
+  const step = t.puzzle.steps && t.puzzle.steps[(t.at - 2) / 2];
+  setNote(`Your opponent replied ${replySan}. ${step ? `💡 ${step}` : "Find your next move."}`);
   tacticDock();
 }
 
@@ -4535,6 +4589,7 @@ function tacticDone() {
   run.results.push({ clean, slips: t.slips });
   run.current = null;
   if (clean) celebrate();
+  if (run.plan) planSolved(puzzle.id, clean);
   const first = puzzle.solution[0];
   const idea = ideas(puzzle.fen, first, puzzle.me);
   const line = core.lineMoves(puzzle.fen, puzzle.solution).map((m) => m.label).join(" ");
@@ -4547,7 +4602,7 @@ function tacticDone() {
       <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
       <p>${esc(describe(puzzle.fen, first, puzzle.me).replace(/^./, (c) => c.toUpperCase()))}.${idea.words ? ` <strong>Idea:</strong> ${esc(idea.words)}` : ""}</p>
       <p class="muted">The whole line: ${esc(line)}</p>
-      <p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>
+      ${run.plan ? "" : `<p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>`}
     </div>`;
   setNote("");
   document.getElementById("dock").innerHTML = `<div class="pair">
@@ -4567,10 +4622,11 @@ function tacticSummary() {
   view.innerHTML = `<div class="card"><p class="eyebrow">Tactics · ${esc(run ? run.name : "")}</p>
       <h2>${clean} of ${results.length} solved first time</h2>
       <p class="muted">${clean === results.length ? "A clean sweep." : "The ones with a wrong try are worth another look: the theme is still the same."}</p>
-      <button class="btn" id="more-tactics">Five more of this theme</button>
-      <button class="btn secondary" id="tactics-home">Back to Training</button></div>`;
-  document.getElementById("more-tactics").onclick = () => startTactics(run.angle, run.name);
-  document.getElementById("tactics-home").onclick = showHome;
+      ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
+      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? "Strategy" : "Training"}</button></div>`;
+  const more = document.getElementById("more-tactics");
+  if (more) more.onclick = () => startTactics(run.angle, run.name);
+  document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? showStrategy : showHome)(); };
 }
 
 // ----------------------------------------------------------------- news
