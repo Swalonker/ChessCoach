@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Chess Coach">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261211j">
+  <link rel="stylesheet" href="style.css?v=20261211k">
 </head>
 <body>
   <div id="app">
@@ -59,6 +59,15 @@
             <option value="1">1 try, the game goes on</option>
           </select>
         </label>
+        <label class="option stacked">
+          <span><strong>Alerts while playing</strong>
+            <small>How often the coach interrupts a game. Few: only a mate or about a rook or more at stake. Many: every chance and threat.</small></span>
+          <select id="option-alerts">
+            <option value="low">Few: mates and big swings</option>
+            <option value="medium">Normal: when it matters</option>
+            <option value="high">Many: every chance</option>
+          </select>
+        </label>
       </div>
     </header>
     <nav id="nav" class="nav" hidden>
@@ -73,7 +82,7 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261211j"></script>
+  <script type="module" src="app.js?v=20261211k"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
