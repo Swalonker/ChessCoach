@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11h";
+const VERSION = "2026.12.11i";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,21 +11,21 @@ const VERSION = "2026.12.11h";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211h";
-import { openArchive } from "./store.js?v=20261211h";
-import { PIECES } from "./pieces.js?v=20261211h";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211h";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211h";
-import { playerProfile } from "./profile.js?v=20261211h";
-import { Chess } from "./chess.js?v=20261211h";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211h";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211h";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211h";
-import { showBots, mountBattle } from "./botsview.js?v=20261211h";
-import { buildBot } from "./bots.js?v=20261211h";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211h";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211h";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211h";
+import * as core from "./core.js?v=20261211i";
+import { openArchive } from "./store.js?v=20261211i";
+import { PIECES } from "./pieces.js?v=20261211i";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211i";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211i";
+import { playerProfile } from "./profile.js?v=20261211i";
+import { Chess } from "./chess.js?v=20261211i";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211i";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211i";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211i";
+import { showBots, mountBattle } from "./botsview.js?v=20261211i";
+import { buildBot } from "./bots.js?v=20261211i";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211i";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211i";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211i";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -5237,11 +5237,11 @@ function pickerHtml() {
   const openings = [...mine, ...COMMON_OPENINGS.filter((n) => !mine.includes(n))];
   const option = ([v, label], chosen) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(label)}</option>`;
   return `<div class="drop-pick">
-    <label>Opening <select data-pick="Opening">${option(["", "Any opening"], pick.Opening)}
+    <label><select data-pick="Opening" aria-label="Opening">${option(["", "Any opening"], pick.Opening)}
       ${mine.length ? `<optgroup label="From your games">${mine.map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup>` : ""}
       <optgroup label="Popular">${openings.slice(mine.length).map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup></select></label>
-    <label>Middlegame <select data-pick="Middlegame">${MIDDLE_TYPES.map((t) => option(t, pick.Middlegame)).join("")}</select></label>
-    <label>Endgame <select data-pick="Endgame">${END_TYPES.map((t) => option(t, pick.Endgame)).join("")}</select></label>
+    <label><select data-pick="Middlegame" aria-label="Middlegame type">${MIDDLE_TYPES.map((t) => option(t, pick.Middlegame)).join("")}</select></label>
+    <label><select data-pick="Endgame" aria-label="Endgame type">${END_TYPES.map((t) => option(t, pick.Endgame)).join("")}</select></label>
   </div>`;
 }
 

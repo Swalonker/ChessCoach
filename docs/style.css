@@ -815,7 +815,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 @media (max-width: 420px) { .nav { gap: 3px; } .nav button { padding: 9px 2px; font-size: 0.9rem; } }
 .demo-game { text-align: center; font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; min-height: 1.2em; }
 .drop-pick { display: grid; gap: 8px; margin: 4px 0 12px; }
-.drop-pick label { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.drop-pick label { display: block; }
 .drop-pick select { width: 100%; min-width: 0; }
 
 /* Header logo: a small board playing 1.e4 c5 */
