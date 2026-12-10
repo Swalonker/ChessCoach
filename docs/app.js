@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11j";
+const VERSION = "2026.12.11k";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,23 +11,23 @@ const VERSION = "2026.12.11j";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211j";
-import { openArchive } from "./store.js?v=20261211j";
-import { PIECES } from "./pieces.js?v=20261211j";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211j";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211j";
-import { playerProfile } from "./profile.js?v=20261211j";
-import { Chess } from "./chess.js?v=20261211j";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211j";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211j";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211j";
-import { showBots, mountBattle } from "./botsview.js?v=20261211j";
-import { buildBot } from "./bots.js?v=20261211j";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211j";
-import * as quest from "./quest.js?v=20261211j";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211j";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211j";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211j";
+import * as core from "./core.js?v=20261211k";
+import { openArchive } from "./store.js?v=20261211k";
+import { PIECES } from "./pieces.js?v=20261211k";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211k";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211k";
+import { playerProfile } from "./profile.js?v=20261211k";
+import { Chess } from "./chess.js?v=20261211k";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211k";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211k";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211k";
+import { showBots, mountBattle } from "./botsview.js?v=20261211k";
+import { buildBot } from "./bots.js?v=20261211k";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211k";
+import * as quest from "./quest.js?v=20261211k";
+import { BotEngine, chooseMove } from "./bots.js?v=20261211k";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211k";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211k";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3616,6 +3616,12 @@ const AIDS_KEY = "chess-coach.coach.aids";
 // 1 try (the game goes on and the coach shows what was better).
 const TRIES_KEY = "chess-coach.coach.tries";
 const crucialTries = () => (readJson(TRIES_KEY, 3) === 1 ? 1 : 3);
+// How much must be at stake (centipawns; a mate is 10000) before a game is
+// interrupted with an alert. Shared by every mode that uses the coach's alerts.
+const ALERTS_KEY = "chess-coach.alerts";
+const ALERT_STAKE = { low: 700, medium: 400, high: 0 };
+const alertLevel = () => { const v = readJson(ALERTS_KEY, "medium"); return v in ALERT_STAKE ? v : "medium"; };
+const alertWorthy = (crucial) => Boolean(crucial) && (crucial.stake == null || crucial.stake >= ALERT_STAKE[alertLevel()]);
 
 function aidLayers() {
   try { const v = JSON.parse(localStorage.getItem(AIDS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* default */ }
@@ -3872,7 +3878,7 @@ async function coachGameTurn(g) {
     } else puzzleMoment(g);
     redrawAids(g);
     g.stretch = true;
-  } else if (insight && insight.crucial) {
+  } else if (insight && alertWorthy(insight.crucial)) {
     g.crucial = { answer: insight.crucial.answer_uci, answerSan: insight.crucial.answer_san, tries: 0,
       kind: insight.crucial.kind, headline: insight.crucial.headline };
     g.crucials += 1;
@@ -6232,6 +6238,12 @@ document.getElementById("home-button").onclick = () => go(showHome);
       tries.value = String(crucialTries());
       tries.onchange = () => { writeJson(TRIES_KEY, Number(tries.value));
         toast(tries.value === "1" ? "One try at crucial moments: the game goes on." : "3 tries at crucial moments: a wrong move is taken back."); };
+    }
+    const alerts = document.getElementById("option-alerts");
+    if (alerts) {
+      alerts.value = alertLevel();
+      alerts.onchange = () => { writeJson(ALERTS_KEY, alerts.value);
+        toast({ low: "Alerts only for mates and big wins or losses.", medium: "Alerts when it really matters.", high: "Alerts for every chance and threat." }[alerts.value]); };
     }
     const sync = () => { lead.disabled = !box.checked; };
     box.addEventListener("change", sync); sync();
