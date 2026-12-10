@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09p";
+const VERSION = "2026.12.09q";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209p";
-import { openArchive } from "./store.js?v=20261209p";
-import { PIECES } from "./pieces.js?v=20261209p";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209p";
-import { playerProfile } from "./profile.js?v=20261209p";
-import { Chess } from "./chess.js?v=20261209p";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209p";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209p";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209p";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209p";
+import * as core from "./core.js?v=20261209q";
+import { openArchive } from "./store.js?v=20261209q";
+import { PIECES } from "./pieces.js?v=20261209q";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209q";
+import { playerProfile } from "./profile.js?v=20261209q";
+import { Chess } from "./chess.js?v=20261209q";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209q";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209q";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209q";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209q";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -144,7 +144,7 @@ function toast(message) {
 }
 
 function saveRun() {
-  if (state.run && state.run.drop) return;    // a drop-in run is not resumed
+  if (state.run && (state.run.drop || state.run.walk)) return;    // a drop-in run or a game replay is not resumed
   try {
     if (state.run) localStorage.setItem("chess-coach.run", JSON.stringify(state.run));
     else localStorage.removeItem("chess-coach.run");
@@ -563,7 +563,7 @@ function showHome() {
 
   const report = sinceLastTime(state.games, state.seenBefore);
   state.finale = null;
-  const saved = state.run && !state.run.drop && state.run.pos < state.run.ids.length ? state.run : loadRun();
+  const saved = state.run && !state.run.drop && !state.run.walk && state.run.pos < state.run.ids.length ? state.run : loadRun();
   if (saved) state.run = saved;
   // Puzzles you starred, kept together so you can play them again any time.
   const favourites = mistakes.filter((m) => m.fav).map((m) => m.id);
@@ -672,6 +672,10 @@ function showHome() {
     if (button) button.onclick = showImport;
   }
   wireMain();
+  for (const b of view.querySelectorAll("[data-game]")) b.onclick = () => {
+    const game = state.games.find((g) => g.key === b.dataset.game);
+    if (game) { window.scrollTo(0, 0); startWalk(game); }
+  };
   const styleSet = document.getElementById("style-set");
   if (styleSet) styleSet.onclick = () => startDrill(profile.sets[0].ids, profile.sets[0].title);
   const toProfile = document.getElementById("to-profile");
@@ -737,7 +741,7 @@ function mainCard(plan, saved, favButton, mistakes) {
   practise += favButton;
   const body = `<p class="eyebrow">Your games become puzzles</p>
     <h2>${games ? "Train on the mistakes from your own games" : "Load your games. Practise your mistakes."}</h2>
-    ${flow}${freshPart}${loader}${practise}`;
+    ${flow}${freshPart}${loader}${gameList()}${practise}`;
   if (!games) {
     return `<div class="card hero main-card"><div id="demo" class="demo"></div>
       <div class="hero-text">${body}</div></div>`;
@@ -2055,7 +2059,7 @@ function showPuzzle(practice = false) {
   renderCoach();
   renderDock();
   if (drop) dropIntoPuzzle(state.puzzle);
-  else if (!practice && !mistake.moment) replayGame(state.puzzle);
+  else if (!practice && !mistake.moment) replayGame(state.puzzle, run.walk);
   // The star: keep this puzzle in your favourites, to replay from the overview.
   const fav = document.getElementById("fav");
   if (!fav) return;
@@ -2101,11 +2105,13 @@ function renderDock() {
     const last = state.run.pos + 1 >= state.run.ids.length;
     const drop = state.run.drop;
     const upcoming = drop && drop.phases[state.run.pos + 1];
+    const walk = state.run.walk;
     const label = drop ? (upcoming ? `⏩ On to ${drop.focus ? "" : "the "}${upcoming.toLowerCase()}` : "See how you did")
+      : walk ? (last ? "⏩ Play out the game" : "⏩ Play on")
       : last ? "Finish session" : "Next puzzle";
     // In a drop-in run the next stage starts by itself: a few seconds after a
     // solve, or once the solution has played through after a miss.
-    const counting = drop && !state.puzzle.practice && !state.puzzle.stayed;
+    const counting = (drop || walk) && !state.puzzle.practice && !state.puzzle.stayed;
     dock.innerHTML = `<div class="pair">
         <button class="btn quiet" id="retry">${counting ? "Stay on this puzzle" : "Retry this puzzle"}</button>
         <button class="btn" id="next">${label}</button>
@@ -2116,6 +2122,7 @@ function renderDock() {
       saveRun();
       window.scrollTo(0, 0);
       if (drop) enterStage();
+      else if (walk && state.run.pos >= state.run.ids.length) walkEnding();
       else showPuzzle();
     };
     document.getElementById("retry").onclick = () => {
@@ -2693,6 +2700,86 @@ function showSummary() {
     <div class="dock"><div><button class="btn" id="again">Back to overview</button></div></div>`;
   document.getElementById("again").onclick = showHome;
   if (passed) celebrate(view.querySelector(".card"));
+}
+
+
+// ------------------------------------------------------ replay a game
+// Your games, newest first. Pick one and it plays from the first move to the
+// last; at every big mistake you made it stops, and the mistake is a puzzle.
+const RESULT_MARK = { Win: "W", Loss: "L", Draw: "½" };
+function gameList() {
+  if (!state.games.length) return "";
+  const games = state.games.slice().sort((a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date)));
+  const row = (g) => {
+    const n = g.mistakes.length;
+    return `<button class="game-row" data-game="${esc(g.key)}">
+      <span class="mark ${esc(g.result.toLowerCase())}">${RESULT_MARK[g.result] || "?"}</span>
+      <span class="who"><strong>vs ${esc(g.opponent)}</strong><small>${esc(g.date || "")} · as ${esc(g.colour)}${g.opening ? ` · ${esc(g.opening)}` : ""}</small></span>
+      <span class="count">${n ? `${n} puzzle${n === 1 ? "" : "s"}` : "clean game"} ▶</span></button>`;
+  };
+  return `<div class="game-list"><p class="list-head"><strong>Replay one of your games.</strong>
+      Every move plays out, and at each big mistake you made it stops for a puzzle.</p>
+    ${games.slice(0, 5).map(row).join("")}
+    ${games.length > 5 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(5).map(row).join("")}</details>` : ""}
+  </div>`;
+}
+
+function startWalk(game) {
+  const ids = game.mistakes.slice()
+    .sort((a, b) => plyOf(game, a.fen) - plyOf(game, b.fen))
+    .map((m) => m.id);
+  state.puzzle = null;
+  state.run = { ids, pos: 0, results: [], label: `Your game vs ${game.opponent}`, walk: { key: game.key, stop: -1 } };
+  track("game-replay");
+  if (!ids.length) return walkEnding();
+  showPuzzle();
+}
+
+// After the last puzzle (or straight away in a clean game): the rest of the game.
+async function walkEnding() {
+  const run = state.run, walk = run && run.walk;
+  const game = walk && state.games.find((g) => g.key === walk.key);
+  if (!game) return showSummary();
+  const plies = gamePlies(game);
+  const from = Math.max(0, walk.stop);
+  state.puzzle = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  const word = { Win: "You won", Loss: "You lost", Draw: "A draw" }[game.result] || "Game over";
+  view.innerHTML = `<div class="puzzle${walk.stop >= 0 ? " continued" : ""}"><div class="stage">
+    <div class="category-line"><p class="category">${esc(run.label)} · the rest of the game</p></div>
+    <div class="board-wrap"><div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
+    </div><div class="side"><div class="scroll">
+    <div class="card prompt" id="prompt">
+      <h2>${run.ids.length ? "The game plays out" : "A clean game"}</h2>
+      <p>${run.ids.length ? `Watch how the game against <strong>${esc(game.opponent)}</strong> ended.`
+        : `No big mistakes in this game against <strong>${esc(game.opponent)}</strong>. Watch it play out.`}</p>
+    </div></div><div class="dock"><div id="dock"></div></div></div></div>`;
+  const start = plies[from] ? plies[from].before : (plies.length ? plies[plies.length - 1].after : new Chess().fen());
+  Board.mount({ fen: start, legal: [], flipped: game.colour === "Black", last: null, interactive: false, onMove: () => {} });
+  const frames = plies.slice(from).map((m) => ({ fen: m.after, last: squaresOf(m.uci), from: { fen: m.before, last: null } }));
+  if (frames.length) {
+    await dropIn({
+      root: view.querySelector(".puzzle"), board: view.querySelector(".board-wrap"),
+      forward: walk.stop >= 0, whole: true, frames,
+      title: `${walk.stop >= 0 ? "▶ The game goes on, to the end" : `⤓ Your game against ${esc(game.opponent)}`} · tap to skip`,
+      show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
+    });
+  }
+  if (state.run !== run) return;
+  walk.stop = plies.length;
+  const prompt = document.getElementById("prompt");
+  if (!prompt) return;
+  const solved = run.results.filter((r) => r.correct).length;
+  prompt.innerHTML = `<h2>${word}</h2>
+    <p>The game against <strong>${esc(game.opponent)}</strong> is over${plies.length ? ` after ${Math.ceil(plies.length / 2)} moves` : ""}.</p>
+    ${run.ids.length ? `<p>You found a better move at <strong>${solved} of ${run.ids.length}</strong> of your big mistakes.</p>` : ""}`;
+  document.getElementById("dock").innerHTML = `<div class="pair">
+    <button class="btn quiet" id="walk-again">Replay this game again</button>
+    <button class="btn" id="walk-done">${run.ids.length ? "See how you did" : "Back to Training"}</button></div>`;
+  document.getElementById("walk-again").onclick = () => { window.scrollTo(0, 0); startWalk(game); };
+  document.getElementById("walk-done").onclick = () => { window.scrollTo(0, 0); run.ids.length ? showSummary() : (state.run = null, showHome()); };
 }
 
 // ------------------------------------------------------- opening trainer
@@ -3656,21 +3743,26 @@ async function dropIntoPuzzle(p) {
 // Before a puzzle from your games: the game's moves play out on the board, from
 // the first move up to the puzzle, so you see how the position came about.
 // "Moves shown before my turn" in Options limits how many; a tap skips.
-async function replayGame(p) {
+async function replayGame(p, walk = null) {
   const { game, mistake } = p;
-  const lead = leadMoves();
+  const lead = walk ? Infinity : leadMoves();
   if (lead === 0) return;
   let plies, to;
   try { plies = gamePlies(game); to = plyOf(game, mistake.fen); } catch (err) { return; }
   if (!plies || to <= 0) return;
-  const from = lead === Infinity ? 0 : Math.max(0, to - 2 * lead);
+  // Replaying a whole game: play on from the last puzzle, every move.
+  const first = walk && walk.stop < 0;
+  const from = walk ? (walk.stop >= 0 && walk.stop <= to ? walk.stop : 0) : lead === Infinity ? 0 : Math.max(0, to - 2 * lead);
+  if (walk) walk.stop = to;
   const frames = plies.slice(from, to).map((m) => ({ fen: m.after, last: squaresOf(m.uci), from: { fen: m.before, last: null } }));
   if (!frames.length) return;
   const root = view.querySelector(".puzzle"), board = view.querySelector(".board-wrap");
   Board.show({ fen: plies[from].before, legal: [], interactive: false, last: null });
   await dropIn({
-    root, board, forward: true, whole: true, frames,
-    title: `▶ The game against ${esc(game.opponent)}, up to move ${mistake.move_no} · tap to skip`,
+    root, board, forward: !first, whole: true, frames,
+    title: first ? `⤓ Your game against ${esc(game.opponent)} · tap to skip`
+      : walk ? `▶ The game goes on, to move ${mistake.move_no} · tap to skip`
+      : `▶ The game against ${esc(game.opponent)}, up to move ${mistake.move_no} · tap to skip`,
     show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
   });
   if (state.puzzle !== p || p.line.length || state.result) return;   // moved on meanwhile

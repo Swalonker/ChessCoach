@@ -666,3 +666,16 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 @media (max-width: 560px) { .main-load .btn { flex: 1 1 100%; } }
 details.plan { margin-top: 10px; }
 details.plan summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.game-list { margin-top: 16px; }
+.game-list .list-head { font-size: 0.92rem; color: var(--muted); margin: 0 0 8px; }
+.game-list .list-head strong { color: var(--text); }
+.game-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--text);
+  background: rgba(127, 127, 127, 0.08); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px 12px; margin: 6px 0; cursor: pointer; }
+.game-row:hover, .game-row:focus-visible { border-color: var(--accent); }
+.game-row .mark { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; background: var(--card-edge); }
+.game-row .mark.win { background: rgba(116, 179, 125, 0.35); }
+.game-row .mark.loss { background: rgba(217, 105, 92, 0.35); }
+.game-row .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.game-row .who small { color: var(--muted); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game-row .count { flex: none; color: var(--accent); font-size: 0.85rem; }
+details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; margin: 6px 0; }
