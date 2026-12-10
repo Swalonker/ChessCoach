@@ -679,3 +679,53 @@ details.plan summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; 
 .game-row .who small { color: var(--muted); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .game-row .count { flex: none; color: var(--accent); font-size: 0.85rem; }
 details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; margin: 6px 0; }
+
+/* Training home, laid out like a chess site's home page */
+.home-top { display: grid; gap: 14px; grid-template-columns: minmax(260px, 1fr) minmax(0, 3fr); align-items: stretch; }
+.home-top .card { margin: 0; }
+.tiles { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-top .panel h2 { font-size: 1.15rem; }
+.home-top .panel .main-load { flex-direction: column; align-items: stretch; }
+.home-top .panel .main-load select, .home-top .panel .main-load input[type="text"], .home-top .panel .main-load .btn { width: 100%; flex: none; }
+.tile { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.tile .mini-board { box-shadow: 0 0 0 3px #4a3524; }
+.tile-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.tile-text strong { font-size: 1.05rem; }
+.tile-text small { color: var(--muted); font-size: 0.82rem; }
+.tile-badge { align-self: flex-start; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #10260f; background: #74b37d; border-radius: 4px; padding: 2px 6px; }
+.tile .btn { margin-top: auto; }
+.mini-board.still .sq { position: relative; }
+.mini-board.still .coord { display: none; }
+.home-mid { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; margin-top: 14px; }
+.home-mid > .card { margin: 0; }
+.drop-preview { margin: 6px 0 10px; }
+.history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px 20px; gap: 8px; align-items: center; }
+.history-head { font-size: 0.78rem; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--card-edge); }
+.history-row { width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--card-edge);
+  padding: 10px; cursor: pointer; }
+.history-row:hover, .history-row:focus-visible { background: rgba(127, 127, 127, 0.1); }
+.history-row .mark { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 0.82rem; background: var(--card-edge); }
+.history-row .mark.win { background: rgba(116, 179, 125, 0.35); }
+.history-row .mark.loss { background: rgba(217, 105, 92, 0.35); }
+.history-row .who { display: flex; flex-direction: column; font-size: 0.9rem; min-width: 0; }
+.history-row .who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #777; }
+.dot.w { background: #f3ead7; } .dot.b { background: #222; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.history .date { font-size: 0.82rem; color: var(--muted); }
+.history-row .go { color: var(--accent); }
+@media (max-width: 1000px) {
+  .home-top { grid-template-columns: 1fr; }
+  .home-top .panel .main-load { flex-direction: row; flex-wrap: wrap; }
+  .home-top .panel .main-load input[type="text"] { flex: 1 1 140px; width: auto; }
+  .home-top .panel .main-load select, .home-top .panel .main-load .btn { width: auto; }
+  .home-mid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .tiles { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .tiles .tile { scroll-snap-align: start; }
+  .history-head, .history-row { grid-template-columns: 28px minmax(0, 1fr) 60px 52px 18px; }
+  .hide-small, .history .date { display: none; }
+}
+.drop-preview { max-width: 300px; margin-left: auto; margin-right: auto; }

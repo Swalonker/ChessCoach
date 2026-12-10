@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09q";
+const VERSION = "2026.12.09r";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209q";
-import { openArchive } from "./store.js?v=20261209q";
-import { PIECES } from "./pieces.js?v=20261209q";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209q";
-import { playerProfile } from "./profile.js?v=20261209q";
-import { Chess } from "./chess.js?v=20261209q";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209q";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209q";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209q";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209q";
+import * as core from "./core.js?v=20261209r";
+import { openArchive } from "./store.js?v=20261209r";
+import { PIECES } from "./pieces.js?v=20261209r";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209r";
+import { playerProfile } from "./profile.js?v=20261209r";
+import { Chess } from "./chess.js?v=20261209r";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209r";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209r";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209r";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209r";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -572,21 +572,23 @@ function showHome() {
 
   // The main feature, always first: load your games, the engine analyses them,
   // and your mistakes become puzzles.
-  html += mainCard(plan, saved, favButton, mistakes);
-
-  // The drop-in run comes next, so it is never hidden behind "Show more".
-  if (state.games.length) {
-    html += `<div class="card drop-card"><p class="eyebrow">Drop-in run</p>
+  // Like a chess site's home page: your panel and three boards with good moves
+  // from your games on top, then your game history beside the drop-in run.
+  if (!state.games.length) html += mainCard(plan, saved, favButton, mistakes);
+  else {
+    html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${goodTiles()}</section>`;
+    html += `<section class="home-mid wide">${gameHistory()}
+      <div class="card drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame: one game</h2>
-      <p class="muted">Zoom down into one of your own games while its moves play out. Solve a puzzle in the opening,
-      the middlegame and the endgame, then finish with a mate or a big material win, and your opponent resigns.
-      Or practise one phase: three puzzles from three of your games.</p>
+      ${dropPreview()}
+      <p class="muted">Zoom into one of your games and solve a puzzle in each phase, then finish with a mate or a
+      big material win, and your opponent resigns.</p>
       <button class="btn" id="drop-in">Whole game ⤓</button>
       <div class="drop-phases">
         <button class="btn quiet" data-focus="Opening">Opening</button>
         <button class="btn quiet" data-focus="Middlegame">Middlegame</button>
         <button class="btn quiet" data-focus="Endgame">Endgame</button>
-      </div></div>`;
+      </div></div></section>`;
   }
 
   html += progressCard(report);
@@ -740,13 +742,13 @@ function mainCard(plan, saved, favButton, mistakes) {
   }
   practise += favButton;
   const body = `<p class="eyebrow">Your games become puzzles</p>
-    <h2>${games ? "Train on the mistakes from your own games" : "Load your games. Practise your mistakes."}</h2>
-    ${flow}${freshPart}${loader}${gameList()}${practise}`;
+    <h2>${games ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} from ${games} game${games === 1 ? "" : "s"}` : "Load your games. Practise your mistakes."}</h2>
+    ${games ? "" : flow}${freshPart}${loader}${practise}`;
   if (!games) {
     return `<div class="card hero main-card"><div id="demo" class="demo"></div>
       <div class="hero-text">${body}</div></div>`;
   }
-  return `<div class="card wide main-card">${body}</div>`;
+  return `<div class="card main-card panel">${body}</div>`;
 }
 
 function wireMain() {
@@ -2707,20 +2709,106 @@ function showSummary() {
 // Your games, newest first. Pick one and it plays from the first move to the
 // last; at every big mistake you made it stops, and the mistake is a puzzle.
 const RESULT_MARK = { Win: "W", Loss: "L", Draw: "½" };
-function gameList() {
-  if (!state.games.length) return "";
-  const games = state.games.slice().sort((a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date)));
+const byNewest = (a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date));
+
+// A small still board, for the tiles and the history.
+function stillBoard(fen, orientation, last = []) {
+  const flipped = orientation === "b";
+  const placement = {};
+  fen.split(" ")[0].split("/").forEach((row, r) => {
+    let file = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { file += Number(ch); continue; }
+      placement["abcdefgh"[file] + (8 - r)] = ch;
+      file += 1;
+    }
+  });
+  const marked = new Set(last || []);
+  let html = "";
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const sq = flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
+    html += `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${marked.has(sq) ? " last" : ""}">${placement[sq] ? `<div class="piece">${PIECES[placement[sq]]}</div>` : ""}</div>`;
+  }
+  return `<div class="mini-board still">${html}</div>`;
+}
+
+/**
+ * Your best move in a game, found from the game alone: the mate you gave, or
+ * the move that won the most material (counted after the reply). Never one of
+ * the moves the analysis called a mistake.
+ */
+function goodMoveIn(game) {
+  let plies;
+  try { plies = gamePlies(game); } catch (err) { return null; }
+  if (!plies || !plies.length) return null;
+  const me = game.colour === "White" ? "w" : "b";
+  const bad = new Set(game.mistakes.map((m) => plyOf(game, m.fen)));
+  let best = null;
+  plies.forEach((m, i) => {
+    if (m.before.split(" ")[1] !== me || bad.has(i)) return;
+    if (/#$/.test(m.san)) { best = { i, gain: 99, what: "Checkmate" }; return; }
+    if (best && best.gain === 99) return;
+    const after = plies[i + 1] ? plies[i + 1].after : m.after;
+    const gain = materialLead(after, me) - materialLead(m.before, me);
+    if (gain >= 2 && (!best || gain >= best.gain)) {
+      best = { i, gain, what: gain >= 9 ? "Won the queen" : gain >= 5 ? "Won a rook" : gain >= 3 ? "Won a piece" : "Won material" };
+    }
+  });
+  if (!best) return null;
+  const m = plies[best.i];
+  const no = Number(m.before.split(" ")[5]);
+  return { ...best, ply: m, label: `${no}${me === "w" ? "." : "…"} ${m.san}`, me };
+}
+
+// The three boards on top: good moves you played, from your best games.
+function goodTiles() {
+  const picks = state.games.slice().sort(byNewest).slice(0, 40)
+    .map((g) => ({ g, good: goodMoveIn(g) })).filter((x) => x.good)
+    .sort((a, b) => (b.good.gain >= 99) - (a.good.gain >= 99) || (b.g.result === "Win") - (a.g.result === "Win")
+      || b.good.gain - a.good.gain || byNewest(a.g, b.g))
+    .slice(0, 3);
+  if (!picks.length) return "";
+  return `<div class="tiles">` + picks.map(({ g, good }) => `<div class="card tile">
+      ${stillBoard(good.ply.after, good.me, squaresOf(good.ply.uci))}
+      <div class="tile-text"><span class="tile-badge">${esc(good.what)}</span>
+        <strong>${esc(good.label)}!</strong>
+        <small>vs ${esc(g.opponent)} · ${esc(g.result === "Win" ? "you won" : g.result === "Loss" ? "you lost" : "draw")}</small></div>
+      <button class="btn quiet" data-game="${esc(g.key)}">Replay this game ▶</button>
+    </div>`).join("") + `</div>`;
+}
+
+// The drop-in card shows a middlegame from your latest game.
+function dropPreview() {
+  const g = state.games.slice().sort(byNewest)[0];
+  let plies = [];
+  try { plies = gamePlies(g); } catch (err) { return ""; }
+  const m = plies[Math.min(plies.length - 1, 30)];
+  return m ? `<div class="drop-preview">${stillBoard(m.after, g.colour === "White" ? "w" : "b", squaresOf(m.uci))}</div>` : "";
+}
+
+// Accuracy from the winning chances lost per move (the usual curve).
+const accuracy = (g) => Math.max(0, Math.min(100, Math.round(103.17 * Math.exp(-0.0435 * (g.avg_loss || 0)) - 3.17)));
+
+function gameHistory() {
+  const games = state.games.slice().sort(byNewest);
   const row = (g) => {
     const n = g.mistakes.length;
-    return `<button class="game-row" data-game="${esc(g.key)}">
+    const you = g.colour === "White" ? "w" : "b";
+    return `<button class="history-row" data-game="${esc(g.key)}">
       <span class="mark ${esc(g.result.toLowerCase())}">${RESULT_MARK[g.result] || "?"}</span>
-      <span class="who"><strong>vs ${esc(g.opponent)}</strong><small>${esc(g.date || "")} · as ${esc(g.colour)}${g.opening ? ` · ${esc(g.opening)}` : ""}</small></span>
-      <span class="count">${n ? `${n} puzzle${n === 1 ? "" : "s"}` : "clean game"} ▶</span></button>`;
+      <span class="who"><span><i class="dot ${you}"></i>You</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></span>
+      <span class="num">${accuracy(g)}%</span>
+      <span class="num">${n || "–"}</span>
+      <span class="num hide-small">${g.moves || "–"}</span>
+      <span class="date">${esc(g.date || "")}</span>
+      <span class="go">▶</span></button>`;
   };
-  return `<div class="game-list"><p class="list-head"><strong>Replay one of your games.</strong>
-      Every move plays out, and at each big mistake you made it stops for a puzzle.</p>
-    ${games.slice(0, 5).map(row).join("")}
-    ${games.length > 5 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(5).map(row).join("")}</details>` : ""}
+  return `<div class="card history"><h2>Game history</h2>
+    <p class="muted">Tap a game to replay it move by move. At each big mistake it stops for a puzzle.</p>
+    <div class="history-head"><span></span><span>Players</span><span class="num">Accuracy</span><span class="num">Puzzles</span>
+      <span class="num hide-small">Moves</span><span class="date">Date</span><span></span></div>
+    ${games.slice(0, 8).map(row).join("")}
+    ${games.length > 8 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(8).map(row).join("")}</details>` : ""}
   </div>`;
 }
 
