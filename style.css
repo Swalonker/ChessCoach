@@ -563,6 +563,28 @@ details[open] > :not(summary) { animation: fade 300ms ease backwards; }
 .live-game .clock { font-family: var(--body); font-size: 0.8rem; font-weight: 600; color: var(--muted); border: 1px solid var(--card-edge);
   border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
 .muted.small { font-size: 0.8rem; }
+/* The first news article: the people at the board. */
+.players-article .event-facts { margin: 10px 0 14px; }
+.players-article .tag { color: var(--muted); font-size: 0.82rem; font-weight: 400; white-space: nowrap; }
+.players-article .tag .title { color: var(--accent); font-weight: 700; }
+.faces { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.face { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--card-edge); border-radius: 8px; padding: 8px; }
+.face .photo { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: var(--card-edge); color: var(--accent); font-weight: 700; }
+.face .photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.face a { color: inherit; }
+.face .line { margin: 3px 0 0; }
+ol.standings { list-style: none; margin: 8px 0 4px; padding: 0; }
+ol.standings li { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 0 8px; align-items: baseline; padding: 5px 0;
+  border-top: 1px solid var(--card-edge); }
+ol.standings .rank { color: var(--muted); font-size: 0.85rem; }
+ol.standings .name { font-weight: 600; }
+ol.standings .pts { font-weight: 700; font-variant-numeric: tabular-nums; }
+ol.standings .today { grid-column: 2 / -1; color: var(--muted); font-size: 0.8rem; }
+ol.standings .today:empty { display: none; }
+.more-players summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; margin: 6px 0; }
+@media (max-width: 420px) { .faces { grid-template-columns: 1fr; } }
+
 .dock .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .dock .trio .btn { margin-top: 0; padding-left: 8px; padding-right: 8px; font-size: 0.9rem; }
 

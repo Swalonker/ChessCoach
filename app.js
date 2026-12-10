@@ -1,23 +1,23 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10x";
+const VERSION = "2026.12.10y";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210x";
-import { openArchive } from "./store.js?v=20261210x";
-import { PIECES } from "./pieces.js?v=20261210x";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210x";
-import { playerProfile } from "./profile.js?v=20261210x";
-import { Chess } from "./chess.js?v=20261210x";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210x";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210x";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210x";
-import { showBots, mountBattle } from "./botsview.js?v=20261210x";
-import { buildBot } from "./bots.js?v=20261210x";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210x";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210x";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210x";
+import * as core from "./core.js?v=20261210y";
+import { openArchive } from "./store.js?v=20261210y";
+import { PIECES } from "./pieces.js?v=20261210y";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210y";
+import { playerProfile } from "./profile.js?v=20261210y";
+import { Chess } from "./chess.js?v=20261210y";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210y";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210y";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210y";
+import { showBots, mountBattle } from "./botsview.js?v=20261210y";
+import { buildBot } from "./bots.js?v=20261210y";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210y";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210y";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210y";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4447,33 +4447,25 @@ async function showNews() {
   const [main, ...rest] = news.events;
   const info = main.info;
   const facts = [info.players, info.format, info.location, info.tc].filter(Boolean);
-  const game = news.game && featuredGame(news.game.pgn);
-  let html = `<div class="card event">
+  // The first article is about the people at the board: who they are, how they
+  // stand, who plays whom today. The live game follows straight after.
+  let html = `<div class="card event players-article" id="players-article">
       ${safeUrl(main.image) ? `<img class="event-image" src="${esc(safeUrl(main.image))}" alt="" loading="lazy">` : ""}
-      <p class="eyebrow">${main.live ? `<span class="live">Live</span> ` : "On now · "}${esc(main.round)}</p>
-      <h2>${esc(main.name)}</h2>
-      ${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      <p class="eyebrow">${main.live ? `<span class="live">Live</span> ` : "On now · "}${esc([main.round, main.name].filter(Boolean).join(" · "))}</p>
+      <div id="players-body"><h2>Who is playing</h2><p class="muted">Looking up the players…</p></div>
+      ${facts.length ? `<p class="muted small event-facts">${esc(facts.join(" · "))}</p>` : ""}
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
-    </div>
-    <div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
-      <p class="muted">Finding who is playing…</p></div>`;
+    </div>`;
   if (main.live && main.roundId) {
     html += `<div class="card lesson live-game" id="live-game">
       <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
       <div id="live-body"><p class="muted">Fetching the moves…</p></div>
     </div>`;
   }
-  if (game) {
-    html += `<div class="card lesson news-game">
-      <p class="eyebrow">${esc(news.game.round)} · ${game.quiet ? "how it ended" : `the turning point · ${esc(game.moment)}`}</p>
-      <h2>${esc(game.title)}</h2>
-      <p class="muted">${esc(game.facts)}</p>
-      <div class="lesson-board" id="news-board"></div>
-      ${game.quiet ? "" : `<p class="habit">Try it yourself: cover the caption, pick a move for ${esc(game.hero)}, then step forward to compare.</p>`}
-      ${safeUrl(game.url) ? `<a class="btn quiet" href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">See the whole game ↗</a>` : ""}
-    </div>`;
-  }
+  // The live game first, then your bot against the top player's (in the place the last finished game had).
+  html += `<div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
+      <p class="muted">Finding who is playing…</p></div>`;
   if (rest.length) {
     html += `<div class="card"><h2>Also being played</h2>
       <div class="recommends">${rest.map((e) => `<a class="recommend" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">
@@ -4482,13 +4474,153 @@ async function showNews() {
         <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
     </div>`;
   }
-  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The turning point is the move where the engine's score changed most.</p>`;
+  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The bots learn from the players' own games.</p>`;
   view.innerHTML = html;
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
-  const el = document.getElementById("news-board");
-  if (el && game) miniBoard(el, game.board);
   if (main.live && main.roundId) followLive(main.roundId);
+  playersArticle(main, news);
   youVs(main, news);
+}
+
+// ------------------------------------------------------- who is playing
+// The round on now (or the last finished one) and every game of the event so far,
+// read once per event and shared by the players article and the You vs card.
+let eventPgnCache = null;   // { tourId, promise }
+function eventPgns(main, news) {
+  if (eventPgnCache && eventPgnCache.tourId === main.id) return eventPgnCache.promise;
+  const promise = (async () => {
+    let round = "";
+    if (main.live && main.roundId) {
+      try { round = await download(`${BROADCASTS}/round/${encodeURIComponent(main.roundId)}.pgn`); } catch (err) { /* use the finished round */ }
+    }
+    if (!round && news.game) round = news.game.pgn;
+    let tour = "";
+    try { tour = await download(`${BROADCASTS}/${encodeURIComponent(main.id)}.pgn`); } catch (err) { /* standings stay empty */ }
+    return { round, tour };
+  })();
+  eventPgnCache = { tourId: main.id, promise };
+  promise.catch(() => { eventPgnCache = null; });
+  return promise;
+}
+
+/** Just the tag pairs of every game in a PGN, games not started yet included. */
+function pgnHeads(text) {
+  return String(text || "").replace(/\r/g, "").split(/\n\s*\n(?=\[)/).map((chunk) => {
+    const head = {};
+    for (const m of chunk.matchAll(/^\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]/gm)) head[m[1]] = m[2].replace(/\\(.)/g, "$1");
+    return head;
+  }).filter((h) => h.White && h.Black);
+}
+
+/** "Carlsen, Magnus" → "Magnus Carlsen". */
+const fullName = (name) => {
+  const [last, first] = String(name || "").split(",").map((x) => x.trim());
+  return first ? `${first} ${last}` : last || "?";
+};
+const halves = (points) => `${Math.floor(points)}${points % 1 ? "½" : ""}`.replace(/^0½$/, "½");
+
+/** Everyone in the event: rating, title, points so far, and today's game. */
+function eventPlayers(roundPgn, tourPgn) {
+  const players = new Map();
+  const meet = (h, side) => {
+    const name = h[side];
+    if (!name || name === "?") return null;
+    const p = players.get(name) || { name, elo: 0, title: "", fed: "", fideId: "", points: 0, played: 0, today: null };
+    p.elo = Math.max(p.elo, Number(h[side + "Elo"]) || 0);
+    p.title = h[side + "Title"] || p.title;
+    p.fed = h[side + "Fed"] || h[side + "Federation"] || p.fed;
+    p.fideId = h[side + "FideId"] || p.fideId;
+    players.set(name, p);
+    return p;
+  };
+  for (const h of pgnHeads(tourPgn)) {
+    const score = { "1-0": [1, 0], "0-1": [0, 1], "1/2-1/2": [0.5, 0.5] }[h.Result];
+    const w = meet(h, "White"), b = meet(h, "Black");
+    if (score && w && b) { w.points += score[0]; b.points += score[1]; w.played++; b.played++; }
+  }
+  const round = pgnHeads(roundPgn);
+  round.forEach((h, board) => {
+    const w = meet(h, "White"), b = meet(h, "Black");
+    if (w && b) {
+      w.today = { against: b.name, colour: "White", board: board + 1, result: h.Result || "*" };
+      b.today = { against: w.name, colour: "Black", board: board + 1, result: h.Result || "*" };
+    }
+  });
+  const list = [...players.values()].sort((a, b) => b.points - a.points || b.elo - a.elo);
+  const top = round[0] ? [round[0].White, round[0].Black].map((n) => players.get(n)).filter(Boolean) : [];
+  return { list, top };
+}
+
+/** A one-line "who they are" from Wikipedia, only when the page is about a chess player. */
+const wikiCache = new Map();
+function whoIs(name) {
+  if (!wikiCache.has(name)) {
+    wikiCache.set(name, (async () => {
+      try {
+        const title = fullName(name).replace(/ /g, "_");
+        const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`);
+        if (!r.ok) return null;
+        const page = await r.json();
+        const about = `${page.description || ""} ${page.extract || ""}`;
+        if (page.type === "disambiguation" || !/chess/i.test(about)) return null;
+        return { line: page.description || "", photo: safeUrl(page.thumbnail && page.thumbnail.source),
+          url: safeUrl(page.content_urls && page.content_urls.desktop && page.content_urls.desktop.page) };
+      } catch (err) { return null; }
+    })());
+  }
+  return wikiCache.get(name);
+}
+
+async function playersArticle(main, news) {
+  const body = () => document.getElementById("players-body");
+  let pgns = null;
+  try { pgns = await eventPgns(main, news); } catch (err) { /* shown below */ }
+  if (!body()) return;
+  const { list, top } = eventPlayers(pgns && pgns.round, pgns && pgns.tour);
+  if (!list.length) {
+    body().innerHTML = `<h2>${esc(main.name)}</h2><p class="muted">The players could not be read just now.</p>`;
+    return;
+  }
+  const played = Math.max(...list.map((p) => p.played));
+  const best = list[0].points, leaders = list.filter((p) => p.points === best);
+  const rated = [...list].sort((a, b) => b.elo - a.elo)[0];
+  const headline = !played ? `${fullName(rated.name)} heads the field`
+    : leaders.length === 1 ? `${fullName(leaders[0].name)} leads on ${halves(best)}/${leaders[0].played}`
+    : leaders.length === 2 ? `${fullName(leaders[0].name)} and ${fullName(leaders[1].name)} share the lead`
+    : `${leaders.length} players share the lead on ${halves(best)}`;
+  const gms = list.filter((p) => p.title === "GM").length;
+  const lead = [`${list.length} players${gms ? `, ${gms} grandmaster${gms === 1 ? "" : "s"}` : ""}`,
+    top.length === 2 ? `Top board${main.live ? " now" : ""}: ${fullName(top[0].name)} vs ${fullName(top[1].name)}` : ""].filter(Boolean).join(". ");
+  const tag = (p) => [p.title ? `<b class="title">${esc(p.title)}</b>` : "", p.fed ? esc(p.fed) : "", p.elo || ""].filter(Boolean).join(" ");
+  const todayText = (p) => !p.today ? "" : p.today.result !== "*"
+    ? `${p.today.result.replace("1/2-1/2", "½-½")} vs ${fideName(p.today.against)}`
+    : `${main.live ? "playing" : "next"} ${fideName(p.today.against)}`;
+  const row = (p, i) => `<li><span class="rank">${i + 1}</span>
+      <span class="who"><span class="name">${esc(fullName(p.name))}</span> <span class="tag">${tag(p)}</span></span>
+      <span class="pts">${played ? `${halves(p.points)}/${p.played}` : ""}</span>
+      <span class="today">${esc(todayText(p))}</span></li>`;
+  const shown = list.slice(0, 6), more = list.slice(6);
+  body().innerHTML = `<h2>${esc(headline)}</h2>
+    <p class="muted">${esc(lead)}.</p>
+    ${top.length ? `<div class="faces">${top.map((p) => `<div class="face" data-name="${esc(p.name)}">
+        <div class="photo">${esc(fullName(p.name).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</div>
+        <div><b>${esc(fullName(p.name))}</b><span class="tag"> ${tag(p)}</span>
+          <p class="muted small line">${p.today ? `${p.today.colour} on board ${p.today.board}` : ""}${played ? ` · ${halves(p.points)}/${p.played} so far` : ""}</p></div></div>`).join("")}</div>` : ""}
+    <ol class="standings">${shown.map(row).join("")}</ol>
+    ${more.length ? `<details class="more-players"><summary>All ${list.length} players</summary>
+      <ol class="standings" start="7">${more.map((p, i) => row(p, i + 6)).join("")}</ol></details>` : ""}`;
+  // Who they are, for the two on the top board, when Wikipedia knows them.
+  for (const el of body().querySelectorAll(".face")) {
+    whoIs(el.dataset.name).then((wiki) => {
+      if (!wiki || !el.isConnected) return;
+      if (wiki.photo) el.querySelector(".photo").innerHTML = `<img src="${esc(wiki.photo)}" alt="" loading="lazy">`;
+      if (wiki.line) {
+        const line = el.querySelector(".line");
+        line.textContent = wiki.line.charAt(0).toUpperCase() + wiki.line.slice(1) + (line.textContent ? ` · ${line.textContent.replace(/^ · /, "")}` : "");
+      }
+      if (wiki.url) el.querySelector("b").innerHTML = `<a href="${esc(wiki.url)}" target="_blank" rel="noopener">${esc(fullName(el.dataset.name))}</a>`;
+    });
+  }
 }
 
 // ------------------------------------------------------ you vs a top player
@@ -4500,11 +4632,7 @@ let topBotCache = null;   // { tourId, bot }
 async function topPlayerBot(main, news) {
   if (topBotCache && topBotCache.tourId === main.id) return topBotCache.bot;
   // Who is playing: today's round when it is live, otherwise the last finished one.
-  let roundPgn = "";
-  if (main.live && main.roundId) {
-    try { roundPgn = await download(`${BROADCASTS}/round/${encodeURIComponent(main.roundId)}.pgn`); } catch (err) { /* use the finished round */ }
-  }
-  if (!roundPgn && news.game) roundPgn = news.game.pgn;
+  const { round: roundPgn, tour: all } = await eventPgns(main, news);
   const seen = new Map();
   for (const g of core.readGames(roundPgn || "")) {
     for (const side of ["White", "Black"]) {
@@ -4513,9 +4641,8 @@ async function topPlayerBot(main, news) {
     }
   }
   const top = [...seen.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (!top) return null;
+  if (!top || !all) return null;
   // Their games: every round of this event so far.
-  const all = await download(`${BROADCASTS}/${encodeURIComponent(main.id)}.pgn`);
   const bot = buildBot(core.readGames(all), top[0], "broadcast");
   if (!bot) return null;
   bot.name = fideName(top[0]);
