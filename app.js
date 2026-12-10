@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10k";
+const VERSION = "2026.12.10l";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210k";
-import { openArchive } from "./store.js?v=20261210k";
-import { PIECES } from "./pieces.js?v=20261210k";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210k";
-import { playerProfile } from "./profile.js?v=20261210k";
-import { Chess } from "./chess.js?v=20261210k";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210k";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210k";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210k";
-import { showBots } from "./botsview.js?v=20261210k";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210k";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210k";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210k";
+import * as core from "./core.js?v=20261210l";
+import { openArchive } from "./store.js?v=20261210l";
+import { PIECES } from "./pieces.js?v=20261210l";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210l";
+import { playerProfile } from "./profile.js?v=20261210l";
+import { Chess } from "./chess.js?v=20261210l";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210l";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210l";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210l";
+import { showBots } from "./botsview.js?v=20261210l";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210l";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210l";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210l";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -5154,7 +5154,7 @@ function openBots() {
   });
 }
 
-// The logo: a little board that plays 1.e4 c5, over and over.
+// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played, over and over.
 (function logo() {
   const el = document.querySelector(".brand-logo");
   if (!el) return;
@@ -5167,7 +5167,7 @@ function openBots() {
     const mark = sq === "e2" || sq === "e4" ? " e-sq" : sq === "c7" || sq === "c5" ? " c-sq" : "";
     html += `<i class="${(row + col) % 2 ? "d" : "l"}${mark}">${ch ? `<b class="pc${mover}">${PIECES[ch]}</b>` : ""}</i>`;
   }
-  el.innerHTML = html;
+  el.innerHTML = `<div class="logo-grid">${html}</div>`;
 })();
 
 (async function boot() {

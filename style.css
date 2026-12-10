@@ -797,8 +797,11 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .drop-pick select { width: 100%; min-width: 0; }
 
 /* Header logo: a small board playing 1.e4 c5 */
-.brand-logo { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); width: 52px; height: 52px; flex: none;
+.brand-logo { position: relative; display: block; width: 52px; height: 52px; flex: none;
   border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 2px #4a3524, 0 0 0 3px var(--accent); }
+/* The full board at twice the size, shifted so only c3-f6 shows. */
+.brand-logo .logo-grid { position: absolute; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  width: 200%; height: 200%; left: -50%; top: -50%; }
 .brand-logo i { position: relative; display: block; background: var(--sq-light, #ead9b5); }
 .brand-logo i.d { background: var(--sq-dark, #a97c50); }
 .brand-logo .pc { position: absolute; inset: 0; z-index: 1; }
