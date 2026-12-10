@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10f";
+const VERSION = "2026.12.10g";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210f";
-import { openArchive } from "./store.js?v=20261210f";
-import { PIECES } from "./pieces.js?v=20261210f";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210f";
-import { playerProfile } from "./profile.js?v=20261210f";
-import { Chess } from "./chess.js?v=20261210f";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210f";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210f";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210f";
-import { showBots } from "./botsview.js?v=20261210f";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210f";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210f";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210f";
+import * as core from "./core.js?v=20261210g";
+import { openArchive } from "./store.js?v=20261210g";
+import { PIECES } from "./pieces.js?v=20261210g";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210g";
+import { playerProfile } from "./profile.js?v=20261210g";
+import { Chess } from "./chess.js?v=20261210g";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210g";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210g";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210g";
+import { showBots } from "./botsview.js?v=20261210g";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210g";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210g";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210g";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1333,9 +1333,10 @@ function showStrategy() {
   const troubles = lines.filter((l) => l.kind === "trouble").length;
   let html = `    <div class="card coach-card">
       <p class="eyebrow">Play the coach</p>
-      <h2>A game at your level, level ${Math.round(loadCoach().next || buildProfile(state.games, [], "").rating)}</h2>
+      <h2>A game at your level</h2>
       <p>The coach plays like a person of your strength, tests the ideas you tend to miss, and goes over your mistakes after the game.
-        At every crucial moment the screen shakes, a big "!" appears and the coach walks you through the position on the board. You get 3 tries.</p>
+        At every crucial moment the screen shakes, a big "!" appears and the coach walks you through the position on the board. ${crucialTries() > 1 ? `You get ${crucialTries()} tries.` : "You get 1 try, then the game goes on."}</p>
+      ${levelPicker("strategy", coachLevel())}
       <div class="pair"><button class="btn" id="coach-play">Play the coach</button>
         <button class="btn quiet" id="coach-white">Play as White</button>
         <button class="btn quiet" id="coach-black">Play as Black</button></div>
@@ -1405,6 +1406,7 @@ function showStrategy() {
   mountBoards(view, advice, null);
   for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
   document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+  wireLevelPicker("strategy", () => showStrategy());
   document.getElementById("coach-white").onclick = () => { window.scrollTo(0, 0); showCoachGame("w"); };
   document.getElementById("coach-black").onclick = () => { window.scrollTo(0, 0); showCoachGame("b"); };
   const ownEndgames = document.getElementById("own-endgames");
@@ -3281,7 +3283,10 @@ function endgameDone(g, reached, how) {
 // moment; find the move and you get the reward. After the game it reviews your
 // mistakes and names the idea behind each one.
 const AIDS_KEY = "chess-coach.coach.aids";
-const CRUCIAL_TRIES = 3;
+// Options: 3 tries at a crucial moment (a wrong move is taken back), or
+// 1 try (the game goes on and the coach shows what was better).
+const TRIES_KEY = "chess-coach.coach.tries";
+const crucialTries = () => (readJson(TRIES_KEY, 3) === 1 ? 1 : 3);
 
 function aidLayers() {
   try { const v = JSON.parse(localStorage.getItem(AIDS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* default */ }
@@ -3296,7 +3301,7 @@ async function showCoachGame(colour = null) {
   const profile = buildProfile(state.games, allMistakes(), state.stats.player);
   const me = colour || (saved.lastColour === "w" ? "b" : "w");
   saveCoach({ ...saved, lastColour: me });
-  const elo = Math.round(saved.next || profile.rating);
+  const elo = coachLevel(profile);
   const g = { me, elo, profile, chess: new Chess(), moves: [], last: null, moment: null,
     found: 0, missed: 0, remembered: [], busy: false, over: false,
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0 };
@@ -3317,11 +3322,12 @@ async function showCoachGame(colour = null) {
     <div class="card prompt" id="prompt">
       <p class="eyebrow">A game against the coach</p>
       <h2>Level ${elo}</h2>
+      ${levelPicker("game", elo)}
       <p>The coach plays like a ${elo} player, so the game should be close. It makes human mistakes, not random ones,
         and now and then it steers toward the kind of position you tend to get wrong.</p>
       <p><strong>Crucial moments.</strong> When a move really matters (a chance for you, a threat against you, or only one
         good move), the screen goes dark, shakes and a big <b>!</b> appears. Then the coach walks you through the position,
-        step by step on the board, and you get ${CRUCIAL_TRIES} tries to find a good move.</p>
+        step by step on the board, and you ${crucialTries() > 1 ? `get ${crucialTries()} tries to find a good move (switch to 1 try in Options)` : "get 1 try: the game goes on whatever you play (Options switches tries back on)"}.</p>
       <p><strong>Puzzle moments.</strong> When a position holds the idea of a puzzle you practised, the board glows red.
         Find the move and it counts as remembered.</p>
       <p><strong>Visual aids.</strong> Only at a crucial moment the board fills with drawings: what just moved, threats, loose pieces, pins and more. The buttons under the board pick which ones you see.</p>
@@ -3331,11 +3337,60 @@ async function showCoachGame(colour = null) {
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: g.chess.fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: coachGameMove });
   aidBar(g);
+  wireLevelPicker("game", () => {
+    // Before your first move the game simply restarts at the new level;
+    // later on, it applies from the next game.
+    if (g.moves.filter((_, i) => (i % 2 === 0) === (g.me === "w")).length === 0) return showCoachGame(g.me);
+    const mode = document.getElementById("game-level-mode");
+    if (mode) mode.innerHTML = `Saved: the next game is at ${coachLevel()} Elo. <button class="link" id="game-level-now">Start it now</button>`;
+    const now = document.getElementById("game-level-now");
+    if (now) now.onclick = () => showCoachGame(g.me);
+  });
   coachGameDock(g);
   coachGameTurn(g);
 }
 
 const coachGameLive = (g) => state.coachGame === g && document.getElementById("note");
+
+// The coach's level: one you set yourself (saved.fixed), or the one that
+// follows your results (saved.next, moved after every game).
+const LEVEL_MIN = 600, LEVEL_MAX = 2200, LEVEL_STEP = 50;
+function coachLevel(profile) {
+  const saved = loadCoach();
+  return Math.round(saved.fixed || saved.next || (profile || buildProfile(state.games, [], "")).rating);
+}
+function levelPicker(prefix, elo) {
+  const fixed = Boolean(loadCoach().fixed);
+  const v = Math.max(LEVEL_MIN, Math.min(LEVEL_MAX, Math.round(elo / LEVEL_STEP) * LEVEL_STEP));
+  return `<div class="level-pick">
+      <label for="${prefix}-level"><span>Coach strength</span> <b id="${prefix}-level-out">${v} Elo</b></label>
+      <input type="range" id="${prefix}-level" min="${LEVEL_MIN}" max="${LEVEL_MAX}" step="${LEVEL_STEP}" value="${v}">
+      <div class="level-ends"><span>${LEVEL_MIN} beginner</span><span>${LEVEL_MAX} expert</span></div>
+      <p class="muted level-mode" id="${prefix}-level-mode">${fixed
+        ? `You set this level, so it stays put. <button class="link" id="${prefix}-level-auto">Let it follow my results</button>`
+        : "It follows your results: a little stronger after a win, a little easier after a loss. Move the slider to pick your own."}</p>
+    </div>`;
+}
+// Wires a picker; onPick(elo) runs when a level is chosen.
+function wireLevelPicker(prefix, onPick) {
+  const input = document.getElementById(`${prefix}-level`);
+  const out = document.getElementById(`${prefix}-level-out`);
+  if (!input) return;
+  input.oninput = () => { out.textContent = `${input.value} Elo`; };
+  input.onchange = () => {
+    const elo = Number(input.value);
+    saveCoach({ ...loadCoach(), fixed: elo });
+    track("coach-level-set");
+    onPick(elo);
+  };
+  const auto = document.getElementById(`${prefix}-level-auto`);
+  if (auto) auto.onclick = () => {
+    const saved = loadCoach();
+    delete saved.fixed;
+    saveCoach(saved);
+    onPick(null);
+  };
+}
 
 // The row of visual-aid switches under the board.
 function aidBar(g) {
@@ -3492,12 +3547,12 @@ function showWalk(g, index) {
   const step = steps[g.walk.index];
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.hidden = true;
-  const left = g.crucial ? CRUCIAL_TRIES - g.crucial.tries : null;
+  const left = g.crucial ? crucialTries() - g.crucial.tries : null;
   box.innerHTML = `<div class="card coach walk"><div class="avatar" aria-hidden="true">${PIECES.N}</div><div class="body">
       <p class="eyebrow">${g.crucial ? "Crucial moment · coach" : "Coach"} · step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2>
       <p>${esc(step.text)}</p>
-      ${g.crucial && g.walk.index === steps.length - 1 ? `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left. A wrong move is taken back.</p>` : ""}
+      ${g.crucial && g.walk.index === steps.length - 1 ? (crucialTries() === 1 ? `<p class="muted">One try: the game goes on after your move.</p>` : `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left. A wrong move is taken back.</p>`) : ""}
       <div class="walk-dots">${steps.map((s, i) => `<button class="walk-dot${i === g.walk.index ? " on" : ""}" data-step="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
       <div class="pair">
         <button class="btn quiet" id="walk-back" ${g.walk.index === 0 ? "disabled" : ""}>Back</button>
@@ -3546,12 +3601,12 @@ function puzzleMoment(g) {
     setTimeout(() => document.body.classList.remove("quake"), 950);
   }
   banner.className = "moment-banner";
-  banner.innerHTML = `<b>⚡ Puzzle moment!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move: ${CRUCIAL_TRIES} tries.</span>`;
+  banner.innerHTML = `<b>⚡ Puzzle moment!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
   banner.hidden = false;
   // After the announcement, get out of the way of the pieces; the red glow stays.
   const shown = g.moment;
   setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
-  setNote(`⚡ Puzzle moment! Find the best move. You have ${CRUCIAL_TRIES} tries; "Walk me through it" helps.`);
+  setNote(`⚡ Puzzle moment! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Walk me through it" helps.`);
   track("coach-moment");
 }
 
@@ -3597,12 +3652,23 @@ async function coachGameMove(uci) {
       crucial.tries += 1;
       Board.react("bad");
       const san = core.sanOf(before, uci);
-      if (crucial.tries >= CRUCIAL_TRIES) {
+      if (crucialTries() === 1) {
+        // One try: the move stands, and the coach shows what was better.
+        if (crucial.kind === "moment") g.missed += 1;
+        g.moment = null;
+        g.crucial = null;
+        coachGamePlay(g, uci);
+        Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+        momentOver(g, false, core.sanOf(before, crucial.answer), crucial.kind);
+        await wait(1600);
+        return coachGameTurn(g);
+      }
+      if (crucial.tries >= crucialTries()) {
         g.busy = false;
         if (crucial.kind === "moment") g.missed += 1;
         return revealAnswer(g, `${san} isn't it, and that was your last try.`);
       }
-      const left = CRUCIAL_TRIES - crucial.tries;
+      const left = crucialTries() - crucial.tries;
       await wait(450);
       if (!coachGameLive(g)) return;
       Board.show({ fen: before, legal: core.legalMoves(before), interactive: true, last: g.last });
@@ -3672,8 +3738,9 @@ async function coachGameEnd(g, score, how) {
   if (state.coachGame !== g) return;
   const waitEl = document.getElementById("review-wait");
   if (waitEl) waitEl.remove();
-  const next = loadCoach().next;
-  let html = next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
+  const fixedLevel = loadCoach().fixed;
+  const next = fixedLevel ? null : loadCoach().next;
+  let html = fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}, the level you set. Change it with the slider at the start of a game.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
   if (review) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
@@ -4791,6 +4858,12 @@ document.getElementById("home-button").onclick = () => go(showHome);
       motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
       motion.onchange = () => { writeJson(DROP_KEY, motion.value);
         toast(motion.value === "gentle" ? "Drop-ins are gentle: no zoom and no shake." : "Drop-ins fall from the sky and shake on landing."); };
+    }
+    const tries = document.getElementById("option-tries");
+    if (tries) {
+      tries.value = String(crucialTries());
+      tries.onchange = () => { writeJson(TRIES_KEY, Number(tries.value));
+        toast(tries.value === "1" ? "One try at crucial moments: the game goes on." : "3 tries at crucial moments: a wrong move is taken back."); };
     }
     const sync = () => { lead.disabled = !box.checked; };
     box.addEventListener("change", sync); sync();

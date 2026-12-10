@@ -896,3 +896,10 @@ body.quake .app, body.quake #app { animation: quake 900ms ease-in-out both; will
 @media (prefers-reduced-motion: reduce) {
   .aid-pulse, .crucial-mark, .crucial-overlay, .crucial-text { animation: none; }
 }
+.level-pick { margin: 10px 0 12px; }
+.level-pick label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
+.level-pick label b { color: var(--accent); font-size: 1.15rem; }
+.level-pick input[type=range] { width: 100%; accent-color: var(--accent); margin: 6px 0 2px; }
+.level-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+.level-mode { margin-top: 6px !important; font-size: 0.85rem; }
+button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
