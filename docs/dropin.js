@@ -18,7 +18,7 @@ export function gentle() {
 // the puzzle starts when they are done. A long stretch shows its last MAX_FRAMES
 // moves one by one (it jumps to the start of them), never skipping moves in
 // between. Between stages (fast-forward) there is no zoom.
-const ZOOM_MS = 500, MAX_FRAMES = 20;
+const ZOOM_MS = 500, MAX_FRAMES = 20, QUICK_MS = 160;
 export function pace(count, forward = false) {
   if (!count) return { step: 0 };
   return { step: forward ? 380 : 450 };
@@ -31,9 +31,11 @@ export function pace(count, forward = false) {
  * `show(frame)` puts one on the board. Resolves when the last move is on the
  * board. A click, a tap or a key skips to the end.
  */
-export function dropIn({ root, board, title, frames: all, show, forward = false }) {
+export function dropIn({ root, board, title, frames: all, show, forward = false, whole = false }) {
   const calm = gentle() || forward;      // fast-forwarding stays on the same board: no zoom, no shake
-  const frames = all.slice(-MAX_FRAMES);
+  // `whole`: every move from the start, the early ones quicker, the last MAX_FRAMES at the normal pace.
+  const frames = whole ? all : all.slice(-MAX_FRAMES);
+  const quick = Math.max(0, frames.length - MAX_FRAMES);
   if (frames.length < all.length && frames[0].from) show(frames[0].from);    // jump to where the shown moves begin
   const { step } = pace(frames.length, forward);
   return new Promise((resolve) => {
@@ -66,7 +68,7 @@ export function dropIn({ root, board, title, frames: all, show, forward = false 
       if (index < frames.length) {
         show(frames[index]);
         index += 1;
-        timer = setTimeout(next, step);
+        timer = setTimeout(next, index < quick ? QUICK_MS : step);
         return;
       }
       // The moves are done: start once the zoom has landed too.
