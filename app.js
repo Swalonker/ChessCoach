@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09o";
+const VERSION = "2026.12.09p";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209o";
-import { openArchive } from "./store.js?v=20261209o";
-import { PIECES } from "./pieces.js?v=20261209o";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209o";
-import { playerProfile } from "./profile.js?v=20261209o";
-import { Chess } from "./chess.js?v=20261209o";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209o";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209o";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209o";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209o";
+import * as core from "./core.js?v=20261209p";
+import { openArchive } from "./store.js?v=20261209p";
+import { PIECES } from "./pieces.js?v=20261209p";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209p";
+import { playerProfile } from "./profile.js?v=20261209p";
+import { Chess } from "./chess.js?v=20261209p";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209p";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209p";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209p";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209p";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -2055,6 +2055,7 @@ function showPuzzle(practice = false) {
   renderCoach();
   renderDock();
   if (drop) dropIntoPuzzle(state.puzzle);
+  else if (!practice && !mistake.moment) replayGame(state.puzzle);
   // The star: keep this puzzle in your favourites, to replay from the overview.
   const fav = document.getElementById("fav");
   if (!fav) return;
@@ -3650,6 +3651,30 @@ async function dropIntoPuzzle(p) {
   await runDescent({ drop, key: game.key, plies, to: Math.max(0, to),
     title: `Stage ${run.pos + 1} · ${esc(mistake.phase)}`, subtitle,
     finalFen: mistake.fen, last: lastSquares() });
+}
+
+// Before a puzzle from your games: the game's moves play out on the board, from
+// the first move up to the puzzle, so you see how the position came about.
+// "Moves shown before my turn" in Options limits how many; a tap skips.
+async function replayGame(p) {
+  const { game, mistake } = p;
+  const lead = leadMoves();
+  if (lead === 0) return;
+  let plies, to;
+  try { plies = gamePlies(game); to = plyOf(game, mistake.fen); } catch (err) { return; }
+  if (!plies || to <= 0) return;
+  const from = lead === Infinity ? 0 : Math.max(0, to - 2 * lead);
+  const frames = plies.slice(from, to).map((m) => ({ fen: m.after, last: squaresOf(m.uci), from: { fen: m.before, last: null } }));
+  if (!frames.length) return;
+  const root = view.querySelector(".puzzle"), board = view.querySelector(".board-wrap");
+  Board.show({ fen: plies[from].before, legal: [], interactive: false, last: null });
+  await dropIn({
+    root, board, forward: true, whole: true, frames,
+    title: `▶ The game against ${esc(game.opponent)}, up to move ${mistake.move_no} · tap to skip`,
+    show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
+  });
+  if (state.puzzle !== p || p.line.length || state.result) return;   // moved on meanwhile
+  Board.show({ fen: mistake.fen, legal: core.legalMoves(mistake.fen), interactive: true, last: lastSquares() });
 }
 
 // ------------------------------------------------------ finding the finish
