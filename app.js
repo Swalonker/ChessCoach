@@ -1,24 +1,24 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11b";
+const VERSION = "2026.12.10zb";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211b";
-import { openArchive } from "./store.js?v=20261211b";
-import { PIECES } from "./pieces.js?v=20261211b";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211b";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211b";
-import { playerProfile } from "./profile.js?v=20261211b";
-import { Chess } from "./chess.js?v=20261211b";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211b";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211b";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211b";
-import { showBots, mountBattle } from "./botsview.js?v=20261211b";
-import { buildBot } from "./bots.js?v=20261211b";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211b";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211b";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211b";
+import * as core from "./core.js?v=20261210zb";
+import { openArchive } from "./store.js?v=20261210zb";
+import { PIECES } from "./pieces.js?v=20261210zb";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261210zb";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261210zb";
+import { playerProfile } from "./profile.js?v=20261210zb";
+import { Chess } from "./chess.js?v=20261210zb";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210zb";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210zb";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210zb";
+import { showBots, mountBattle } from "./botsview.js?v=20261210zb";
+import { buildBot } from "./bots.js?v=20261210zb";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210zb";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210zb";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210zb";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3592,7 +3592,6 @@ async function showCoachGame(colour = null) {
       <p>When a move really matters, watch for the <b>!</b>: the coach shows you what to look at.</p>
     </div>
     <div id="result"></div>
-    <div id="coach-moves"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: g.chess.fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: coachGameMove });
   aidBar(g);
@@ -3694,7 +3693,7 @@ function redrawAids(g, layers = g.layers, extra = {}) {
   const wrap = document.getElementById("coach-wrap");
   if (!wrap) return;
   syncAidControls(g);
-  if (g.view != null || !g.insight || !(g.crucial || puzzleAidsOn())) { clearAids(wrap); return; }
+  if (!g.insight || !(g.crucial || puzzleAidsOn())) { clearAids(wrap); return; }
   drawAids(wrap, g.insight, g.me === "b", layers, extra);
 }
 
@@ -3806,71 +3805,10 @@ async function coachGameTurn(g) {
 }
 
 function coachGamePlay(g, uci) {
-  if (g.view != null) coachView(g, null);
   g.chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || undefined });
   g.moves.push(uci);
   g.last = squaresOf(uci);
-  coachMovesList(g);
 }
-
-// The moves so far, beside the board. Tap one (or use ◀ ▶ and the arrow keys)
-// to look at that position; "Back to the game" returns to play.
-function coachMovesList(g) {
-  const box = document.getElementById("coach-moves");
-  if (!box || state.coachGame !== g) return;
-  const sans = g.chess.history();
-  if (!sans.length) { box.innerHTML = ""; return; }
-  const at = g.view ?? sans.length;
-  let rows = "";
-  for (let i = 0; i < sans.length; i += 2) {
-    rows += `<span class="cm-no">${i / 2 + 1}.</span>` + [i, i + 1].map((j) => (j < sans.length
-      ? `<button class="cm-mv${j + 1 === at ? " on" : ""}" data-ply="${j + 1}">${esc(sans[j])}</button>` : "<span></span>")).join("");
-  }
-  box.innerHTML = `<div class="card coach-moves"><p class="eyebrow">Moves</p>
-    <div class="cm-grid" id="cm-grid">${rows}</div>
-    <div class="cm-nav"><button class="btn quiet" data-step="-1" aria-label="Previous move">◀</button>
-      <button class="btn quiet" data-step="1" aria-label="Next move">▶</button>
-      ${g.view != null ? '<button class="btn" id="cm-live">Back to the game</button>' : ""}</div></div>`;
-  for (const b of box.querySelectorAll("[data-ply]")) b.onclick = () => coachView(g, Number(b.dataset.ply));
-  for (const b of box.querySelectorAll("[data-step]")) b.onclick = () => coachView(g, (g.view ?? g.moves.length) + Number(b.dataset.step));
-  const live = document.getElementById("cm-live");
-  if (live) live.onclick = () => coachView(g, null);
-  const grid = document.getElementById("cm-grid");
-  const on = grid.querySelector(".on");
-  if (on && g.view != null) on.scrollIntoView({ block: "nearest" });
-  else grid.scrollTop = grid.scrollHeight;
-}
-
-function coachView(g, ply) {
-  if (state.coachGame !== g) return;
-  const wrap = document.getElementById("coach-wrap");
-  const note = document.getElementById("note");
-  if (ply == null || ply >= g.moves.length) {
-    if (g.view == null) return;
-    g.view = null;
-    const fen = g.chess.fen(), mine = !g.over && !g.busy && g.chess.turn() === g.me;
-    Board.show({ fen, legal: mine ? core.legalMoves(fen) : [], interactive: mine, last: g.last });
-    if (note && g.liveNote != null) note.innerHTML = g.liveNote;
-    redrawAids(g);
-  } else {
-    if (g.view == null && note) g.liveNote = note.innerHTML;
-    g.view = Math.max(0, ply);
-    const fen = core.fenAfter(new Chess().fen(), g.moves.slice(0, g.view));
-    Board.show({ fen, legal: [], interactive: false, last: g.view ? squaresOf(g.moves[g.view - 1]) : null });
-    if (wrap) clearAids(wrap);
-    setNote(g.view ? `Looking back at move ${Math.ceil(g.view / 2)}${g.view % 2 ? "" : "…"}. Press "Back to the game" to play on.` : "The start position. Press \"Back to the game\" to play on.");
-  }
-  coachMovesList(g);
-}
-
-document.addEventListener("keydown", (e) => {
-  const g = state.coachGame;
-  if (!g || !document.getElementById("coach-moves") || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  if (!g.moves.length) return;
-  e.preventDefault();
-  coachView(g, (g.view ?? g.moves.length) + (e.key === "ArrowLeft" ? -1 : 1));
-});
 
 // A crucial moment: the screen fades, shakes, and a big "!" lands on the board.
 function crucialAlarm(g) {
@@ -4046,8 +3984,7 @@ async function coachGameMove(uci) {
     g.streak = g.streak || [];
     g.streak.push({ san: core.sanOf(before, uci), firstTry, kind: crucial.kind });
     Board.react("good");
-    setNote(uci === crucial.answer || !crucial.answerSan ? `${core.sanOf(before, uci)}: good.`
-      : `${core.sanOf(before, uci)}: good, that works too. ${crucial.answerSan} was even stronger.`);
+    setNote(`${core.sanOf(before, uci)}: good.`);
     await wait(900);
     return coachGameTurn(g);
   }
@@ -4500,14 +4437,7 @@ async function tacticMove(uci) {
   // Any mate ends the puzzle, as on Lichess.
   let mates = false;
   try { const b = new Chess(fen); b.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); mates = b.isCheckmate(); } catch (err) { mates = false; }
-  // A different move that wins just as clearly counts too.
-  let also = false;
   if (uci !== solution[t.at] && !mates) {
-    setNote("Checking your move…");
-    also = await tacticAlternative(fen, uci, solution[t.at], t.puzzle.me);
-    if (state.tactics !== run || run.current !== t) return;
-  }
-  if (uci !== solution[t.at] && !mates && !also) {
     t.tries += 1;
     t.slips += 1;
     Board.react("bad");
@@ -4518,11 +4448,7 @@ async function tacticMove(uci) {
     return;
   }
   Board.react("good");
-  if ((mates || also) && uci !== solution[t.at]) {
-    if (also) t.also = { san, best: core.sanOf(fen, solution[t.at]) };
-    t.mate = uci;
-    t.at = solution.length;
-  }
+  if (mates && uci !== solution[t.at]) { t.mate = uci; t.at = solution.length; }
   else t.at += 1;
   t.tries = 0;
   document.getElementById("dock").innerHTML = "";
@@ -4545,26 +4471,6 @@ async function tacticMove(uci) {
   const step = t.puzzle.steps && t.puzzle.steps[(t.at - 2) / 2];
   setNote(`Your opponent replied ${replySan}. ${step ? `💡 ${step}` : "Find your next move."}`);
   tacticDock();
-}
-
-const ALT_NODES = 80000;
-/**
- * Does `uci` win as clearly as the puzzle's move? It must keep you at least
- * 3 pawns up and keep at least half of what the puzzle's move wins (a fork
- * that wins a rook when the queen was there to take). A mate needs a mate.
- */
-async function tacticAlternative(fen, uci, best, me) {
-  try {
-    const [mine, theirs] = await Promise.all([
-      state.engine.evaluate(core.fenAfter(fen, [uci]), ALT_NODES),
-      state.engine.evaluate(core.fenAfter(fen, [best]), ALT_NODES)]);
-    if (userMate(theirs, me)) return userMate(mine, me);
-    const value = (ev) => (userMate(ev, me) ? 1000 : ev.mate ? -1000 : Math.min(userCp(ev, me), 1000));
-    const got = value(mine), want = value(theirs);
-    return got >= 300 && got >= want - Math.max(200, want / 2);
-  } catch (err) {
-    return false;
-  }
 }
 
 // Show the move with an arrow. It is then played for you, unless that option is off.
@@ -4596,7 +4502,7 @@ function tacticDone() {
   const last = run.pos + 1 >= run.puzzles.length;
   document.getElementById("prompt").remove();
   document.getElementById("result").innerHTML = `
-    <div class="verdict ${clean ? "success" : "warning"}"><strong>${t.also && clean ? `Solved. ${esc(t.also.san)} wins too; the puzzle's move was ${esc(t.also.best)}.` : clean ? "Solved." : t.shown ? "Solved with the move shown." : `Solved, after ${t.slips} wrong ${t.slips === 1 ? "try" : "tries"}.`}</strong></div>
+    <div class="verdict ${clean ? "success" : "warning"}"><strong>${clean ? "Solved." : t.shown ? "Solved with the move shown." : `Solved, after ${t.slips} wrong ${t.slips === 1 ? "try" : "tries"}.`}</strong></div>
     <div class="card idea">
       <p class="eyebrow">The idea · ${esc(run.name)}</p>
       <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
@@ -4826,12 +4732,16 @@ async function playersArticle(main, news) {
   const played = Math.max(...list.map((p) => p.played));
   const best = list[0].points, leaders = list.filter((p) => p.points === best);
   const rated = [...list].sort((a, b) => b.elo - a.elo)[0];
-  const headline = !played ? `${fullName(rated.name)} heads the field`
+  const match = list.length === 2;
+  const headline = match && played ? (list[0].points === list[1].points
+      ? `${fullName(list[0].name)} and ${fullName(list[1].name)} are level at ${halves(list[0].points)}-${halves(list[1].points)}`
+      : `${fullName(list[0].name)} leads ${fullName(list[1].name)} ${halves(list[0].points)}-${halves(list[1].points)}`)
+    : !played ? `${fullName(rated.name)} heads the field`
     : leaders.length === 1 ? `${fullName(leaders[0].name)} leads on ${halves(best)}/${leaders[0].played}`
     : leaders.length === 2 ? `${fullName(leaders[0].name)} and ${fullName(leaders[1].name)} share the lead`
     : `${leaders.length} players share the lead on ${halves(best)}`;
   const gms = list.filter((p) => p.title === "GM").length;
-  const lead = [`${list.length} players${gms ? `, ${gms} grandmaster${gms === 1 ? "" : "s"}` : ""}`,
+  const lead = match ? (top.length === 2 ? `${fullName(top[0].name)} has White${main.round ? ` in ${main.round}` : ""}` : "A match") : [`${list.length} players${gms ? `, ${gms} grandmaster${gms === 1 ? "" : "s"}` : ""}`,
     top.length === 2 ? `Top board${main.live ? " now" : ""}: ${fullName(top[0].name)} vs ${fullName(top[1].name)}` : ""].filter(Boolean).join(". ");
   const tag = (p) => [p.title ? `<b class="title">${esc(p.title)}</b>` : "", p.fed ? esc(p.fed) : "", p.elo || ""].filter(Boolean).join(" ");
   const todayText = (p) => !p.today ? "" : p.today.result !== "*"
@@ -4848,7 +4758,7 @@ async function playersArticle(main, news) {
         <div class="photo">${esc(fullName(p.name).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</div>
         <div><b>${esc(fullName(p.name))}</b><span class="tag"> ${tag(p)}</span>
           <p class="muted small line">${p.today ? `${p.today.colour} on board ${p.today.board}` : ""}${played ? ` · ${halves(p.points)}/${p.played} so far` : ""}</p></div></div>`).join("")}</div>` : ""}
-    <ol class="standings">${shown.map(row).join("")}</ol>
+    ${match ? "" : `<ol class="standings">${shown.map(row).join("")}</ol>`}
     ${more.length ? `<details class="more-players"><summary>All ${list.length} players</summary>
       <ol class="standings" start="7">${more.map((p, i) => row(p, i + 6)).join("")}</ol></details>` : ""}`;
   // Who they are, for the two on the top board, when Wikipedia knows them.
