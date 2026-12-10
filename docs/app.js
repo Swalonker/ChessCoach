@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10h";
+const VERSION = "2026.12.10i";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210h";
-import { openArchive } from "./store.js?v=20261210h";
-import { PIECES } from "./pieces.js?v=20261210h";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210h";
-import { playerProfile } from "./profile.js?v=20261210h";
-import { Chess } from "./chess.js?v=20261210h";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210h";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210h";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210h";
-import { showBots } from "./botsview.js?v=20261210h";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210h";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210h";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210h";
+import * as core from "./core.js?v=20261210i";
+import { openArchive } from "./store.js?v=20261210i";
+import { PIECES } from "./pieces.js?v=20261210i";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210i";
+import { playerProfile } from "./profile.js?v=20261210i";
+import { Chess } from "./chess.js?v=20261210i";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210i";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210i";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210i";
+import { showBots } from "./botsview.js?v=20261210i";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210i";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210i";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210i";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1334,8 +1334,7 @@ function showStrategy() {
   let html = `    <div class="card coach-card">
       <p class="eyebrow">Play the coach</p>
       <h2>A game at your level</h2>
-      <p>The coach plays like a person of your strength, tests the ideas you tend to miss, and goes over your mistakes after the game.
-        At every crucial moment the screen shakes, a big "!" appears and the coach walks you through the position on the board. ${crucialTries() > 1 ? `You get ${crucialTries()} tries.` : "You get 1 try, then the game goes on."}</p>
+      <p>A bot at your level that stops you at the moves that matter.</p>
       ${levelPicker("strategy", coachLevel())}
       <div class="pair"><button class="btn" id="coach-play">Play the coach</button>
         <button class="btn quiet" id="coach-white">Play as White</button>
@@ -3323,15 +3322,7 @@ async function showCoachGame(colour = null) {
       <p class="eyebrow">A game against the coach</p>
       <h2>Level ${elo}</h2>
       ${levelPicker("game", elo)}
-      <p>The coach plays like a ${elo} player, so the game should be close. It makes human mistakes, not random ones,
-        and now and then it steers toward the kind of position you tend to get wrong.</p>
-      <p><strong>Crucial moments.</strong> When a move really matters (a chance for you, a threat against you, or only one
-        good move), the screen goes dark, shakes and a big <b>!</b> appears. Then the coach walks you through the position,
-        step by step on the board, and you ${crucialTries() > 1 ? `get ${crucialTries()} tries to find a good move (switch to 1 try in Options)` : "get 1 try: the game goes on whatever you play (Options switches tries back on)"}.</p>
-      <p><strong>Puzzle moments.</strong> When a position holds the idea of a puzzle you practised, the board glows red.
-        Find the move and it counts as remembered.</p>
-      <p><strong>Visual aids.</strong> Only at a crucial moment the board fills with drawings: what just moved, threats, loose pieces, pins and more. The buttons under the board pick which ones you see.</p>
-      <p class="muted">${profile.puzzles.length} of your puzzles are in play.${(saved.remembered || []).length ? ` You have remembered ${saved.remembered.length} so far.` : ""}</p>
+      <p>When a move really matters, watch for the <b>!</b>: the coach shows you what to look at.</p>
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
@@ -3367,8 +3358,8 @@ function levelPicker(prefix, elo) {
       <input type="range" id="${prefix}-level" min="${LEVEL_MIN}" max="${LEVEL_MAX}" step="${LEVEL_STEP}" value="${v}">
       <div class="level-ends"><span>${LEVEL_MIN} beginner</span><span>${LEVEL_MAX} expert</span></div>
       <p class="muted level-mode" id="${prefix}-level-mode">${fixed
-        ? `You set this level, so it stays put. <button class="link" id="${prefix}-level-auto">Let it follow my results</button>`
-        : "It follows your results: a little stronger after a win, a little easier after a loss. Move the slider to pick your own."}</p>
+        ? `<button class="link" id="${prefix}-level-auto">Back to automatic</button>`
+        : "Adjusts to your results."}</p>
     </div>`;
 }
 // Wires a picker; onPick(elo) runs when a level is chosen.
