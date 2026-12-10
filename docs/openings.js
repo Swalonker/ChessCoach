@@ -11,8 +11,8 @@
 // How well you know each line is kept in this browser, and decides when it
 // comes back: a clean run waits longer each time, a slip brings it back tomorrow.
 
-import { Chess } from "./chess.js?v=20261210i";
-import { openingOf } from "./strategy.js?v=20261210i";
+import { Chess } from "./chess.js?v=20261210j";
+import { openingOf } from "./strategy.js?v=20261210j";
 
 const EARLY = 15;          // a mistake up to this move counts as an opening mistake
 const DEPTH = 20;          // main lines are followed for at most this many half-moves
