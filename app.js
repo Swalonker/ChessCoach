@@ -1,20 +1,20 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10b";
+const VERSION = "2026.12.10c";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210b";
-import { openArchive } from "./store.js?v=20261210b";
-import { PIECES } from "./pieces.js?v=20261210b";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210b";
-import { playerProfile } from "./profile.js?v=20261210b";
-import { Chess } from "./chess.js?v=20261210b";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210b";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210b";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210b";
-import { showBots } from "./botsview.js?v=20261210b";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210b";
+import * as core from "./core.js?v=20261210c";
+import { openArchive } from "./store.js?v=20261210c";
+import { PIECES } from "./pieces.js?v=20261210c";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210c";
+import { playerProfile } from "./profile.js?v=20261210c";
+import { Chess } from "./chess.js?v=20261210c";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210c";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210c";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210c";
+import { showBots } from "./botsview.js?v=20261210c";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210c";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -167,7 +167,7 @@ function allMistakes() {
 
 function findMistake(id) {
   const drop = state.run && state.run.drop;
-  if (drop && drop.extra[id]) return { game: drop.game, mistake: drop.extra[id] };
+  if (drop && drop.extra[id]) return { game: (drop.games && drop.games[id]) || drop.game, mistake: drop.extra[id] };
   for (const game of state.games) {
     const mistake = game.mistakes.find((m) => m.id === id);
     if (mistake) return { game, mistake };
@@ -577,13 +577,14 @@ function showHome() {
   // from your games on top, then your game history beside the drop-in run.
   if (!state.games.length) html += mainCard(plan, saved, favButton, mistakes);
   else {
-    html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${goodTiles()}</section>`;
+    html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${progressCard(report) || goodTiles()}</section>`;
     html += `<section class="home-mid wide">${gameHistory()}
       <div class="card drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame: one game</h2>
       ${dropPreview()}
-      <p class="muted">Zoom into one of your games and solve a puzzle in each phase, then finish with a mate or a
-      big material win, and your opponent resigns.</p>
+      <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
+        : "Zoom into one of your games and solve a puzzle in each phase, then finish with a mate or a big material win, and your opponent resigns."}</p>
+      ${useLichess() ? pickerHtml() : ""}
       <button class="btn" id="drop-in">Whole game ⤓</button>
       <div class="drop-phases">
         <button class="btn quiet" data-focus="Opening">Opening</button>
@@ -592,7 +593,7 @@ function showHome() {
       </div></div></section>`;
   }
 
-  html += progressCard(report);
+  if (!state.games.length) html += progressCard(report);
   if (state.games.length) {
     const count = lessons(state.games).length;
     const daily = state.daily && state.daily.boards.length;
@@ -658,6 +659,7 @@ function showHome() {
 
   const dropButton = document.getElementById("drop-in");
   if (dropButton) dropButton.onclick = () => { window.scrollTo(0, 0); startDrop(); };
+  for (const sel of view.querySelectorAll("[data-pick]")) sel.onchange = () => writeJson(PICK_KEY, { ...dropPick(), [sel.dataset.pick]: sel.value });
   for (const b of view.querySelectorAll("[data-focus]")) b.onclick = () => { window.scrollTo(0, 0); startDrop(b.dataset.focus); };
   const resume = document.getElementById("resume");
   if (resume) resume.onclick = () => showPuzzle();
@@ -2055,7 +2057,7 @@ function showPuzzle(practice = false) {
       <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
     </div>`}
     <div class="category-line">
-      <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5</p>
+      <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${mistake.lichess ? `${esc(mistake.phase)} · Lichess puzzle${mistake.rating ? ` · rated ${mistake.rating}` : ""}` : `${esc(core.categoryOf(mistake))} · review box ${mistake.box} of 5`}</p>
       ${mistake.moment ? "" : `<button class="fav" id="fav" aria-pressed="false"></button>`}
     </div>
     <div class="board-wrap">
@@ -2067,9 +2069,10 @@ function showPuzzle(practice = false) {
     </div><div class="side"><div class="scroll">
     <div class="card prompt" id="prompt">
       <h2>${esc(game.colour)} to move</h2>
-      <p>Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
+      <p>${mistake.lichess ? `A puzzle from a real game on Lichess, move ${mistake.move_no}. Find the best move.`
+        : `Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
         <strong>${esc(mistake.played)}</strong> and lost <strong>${Math.round(mistake.drop)} points</strong>
-        of winning chances. Find a better move.${mistake.moment ? " (The engine picked this moment from the game for the run.)" : ""}</p>
+        of winning chances. Find a better move.${mistake.moment ? " (The engine picked this moment from the game for the run.)" : ""}`}</p>
       ${mistake.last_san ? `<p class="muted">Your opponent just played ${esc(mistake.last_san)}, shown in yellow.</p>` : ""}
       <p class="muted">After a good move your opponent replies and you play on, for up to ${LINE_MOVES} moves, until the idea is on the board.</p>
     </div>
@@ -2398,8 +2401,8 @@ async function finish() {
     state.stats.attempts += 1;
     state.stats.correct += result.correct ? 1 : 0;
   }
-  persist(() => state.store.saveGame(game))
-    .then((ok) => ok && (p.practice || persist(() => state.store.saveStats(state.stats))))
+  (game.lichess ? Promise.resolve(true) : persist(() => state.store.saveGame(game)))
+    .then((ok) => ok && (game.lichess || p.practice || persist(() => state.store.saveStats(state.stats))))
     .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved."); });
 
   // A wrong first move: show the engine's whole line instead of yours.
@@ -3743,7 +3746,125 @@ function waitChip(text) {
   chip.textContent = text;
 }
 
+// ------------------------------------------------- drop-in from Lichess
+// The drop-in run is built from Lichess puzzles, each from a real game. Three
+// puzzles from three games can't be one game, so each next puzzle plays its
+// game on the same board, without a new zoom, so the run flows like one.
+const PICK_KEY = "chess-coach.dropin-pick", LICHESS_SEEN = "chess-coach.lichess-seen";
+const MIDDLE_TYPES = [["", "Any middlegame tactic"], ["fork", "Fork"], ["pin", "Pin"], ["skewer", "Skewer"],
+  ["discoveredAttack", "Discovered attack"], ["sacrifice", "Sacrifice"], ["kingsideAttack", "Kingside attack"],
+  ["hangingPiece", "Hanging piece"], ["deflection", "Deflection"], ["quietMove", "Quiet move"], ["attraction", "Attraction"]];
+const END_TYPES = [["", "Any endgame"], ["pawnEndgame", "Pawn endgame"], ["rookEndgame", "Rook endgame"],
+  ["bishopEndgame", "Bishop endgame"], ["knightEndgame", "Knight endgame"], ["queenEndgame", "Queen endgame"],
+  ["queenRookEndgame", "Queen and rook endgame"], ["promotion", "Promotion"]];
+const COMMON_OPENINGS = ["Sicilian Defense", "French Defense", "Caro-Kann Defense", "Italian Game", "Ruy Lopez",
+  "Scandinavian Defense", "Queen's Gambit Declined", "Queen's Pawn Game", "King's Indian Defense", "English Opening",
+  "Scotch Game", "Pirc Defense", "Slav Defense", "Nimzo-Indian Defense", "Dutch Defense", "Vienna Game"];
+// Lichess names an opening family with underscores and no apostrophes.
+const openingKey = (name) => String(name).split(":")[0].trim().replace(/'/g, "").replace(/[^A-Za-z0-9-]+/g, "_");
+const dropPick = () => ({ Opening: "", Middlegame: "", Endgame: "", ...readJson(PICK_KEY, {}) });
+const useLichess = () => canFetch();
+
+function pickerHtml() {
+  const pick = dropPick();
+  const mine = [...new Set(state.games.map((g) => String(g.opening || "").split(":")[0].trim()).filter((n) => n && !/^[A-E]\d\d$/.test(n)))];
+  const openings = [...mine, ...COMMON_OPENINGS.filter((n) => !mine.includes(n))];
+  const option = ([v, label], chosen) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(label)}</option>`;
+  return `<div class="drop-pick">
+    <label>Opening <select data-pick="Opening">${option(["", "Any opening"], pick.Opening)}
+      ${mine.length ? `<optgroup label="From your games">${mine.map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup>` : ""}
+      <optgroup label="Popular">${openings.slice(mine.length).map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup></select></label>
+    <label>Middlegame <select data-pick="Middlegame">${MIDDLE_TYPES.map((t) => option(t, pick.Middlegame)).join("")}</select></label>
+    <label>Endgame <select data-pick="Endgame">${END_TYPES.map((t) => option(t, pick.Endgame)).join("")}</select></label>
+  </div>`;
+}
+
+async function lichessBatch(angle, nb) {
+  const got = JSON.parse(await download(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(angle)}?nb=${nb}`));
+  return got.puzzles || [];
+}
+
+// A Lichess puzzle as a game and a puzzle the run can play, like one of yours.
+function lichessStage(item, phase) {
+  const t = readTactic(item);
+  if (!t) return null;
+  const game = { key: `lichess-${t.id}`, id: `lichess-${t.id}`, lichess: true, pgn: String(item.game.pgn),
+    colour: t.me === "w" ? "White" : "Black", opponent: "a Lichess player", date: "", mistakes: [] };
+  const best = core.sanOf(t.fen, t.solution[0]);
+  if (!best) return null;
+  const mistake = {
+    id: `lichess-${t.id}`, lichess: true, moment: true, move_no: Number(t.fen.split(" ")[5]), fen: t.fen,
+    played: null, best, best_pv: t.solution.slice(0, 6), refutation: [], drop: 0, wp_before: 50,
+    severity: "Mistake", phase, tag: /[x+#]/.test(best) ? "Missed tactic" : "Positional / other", clock: null,
+    last_move: t.last, last_san: t.lastSan, rating: t.rating, box: 1, due: core.today(),
+  };
+  return { game, mistake };
+}
+
+async function planLichess(focus) {
+  const pick = dropPick();
+  const phases = focus ? [focus, focus, focus] : PHASES;
+  const seen = new Set(readJson(LICHESS_SEEN, []));
+  const angles = [...new Set(phases)].map((ph) => [ph, pick[ph] || ph.toLowerCase()]);
+  const pools = {};
+  await Promise.all(angles.map(async ([ph, angle]) => {
+    let items = [];
+    try { items = await lichessBatch(angle, focus ? 15 : 10); } catch (err) { items = []; }
+    if (!items.length && angle !== ph.toLowerCase()) {
+      try { items = await lichessBatch(ph.toLowerCase(), 10); } catch (err) { items = []; }
+    }
+    // Puzzles Lichess files under this phase first, then any you have not had yet.
+    const tag = ph.toLowerCase();
+    items.sort((a, b) => Number((b.puzzle.themes || []).includes(tag)) - Number((a.puzzle.themes || []).includes(tag))
+      || Number(seen.has(String(a.puzzle.id))) - Number(seen.has(String(b.puzzle.id))));
+    pools[ph] = items;
+  }));
+  const stages = [];
+  for (const ph of phases) {
+    const item = (pools[ph] || []).shift();
+    const st = item && lichessStage(item, ph);
+    if (st) stages.push({ phase: ph, ...st });
+  }
+  if (!stages.length) return null;
+  writeJson(LICHESS_SEEN, [...stages.map((st) => st.mistake.id.replace("lichess-", "")), ...seen].slice(0, 300));
+  return stages;
+}
+
+async function startLichessDrop(focus) {
+  state.puzzle = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run</p><h2>Fetching puzzles from Lichess…</h2>
+    <p class="muted">Each one comes from a real game.</p></div>`;
+  const stages = await planLichess(focus);
+  if (!stages) {
+    toast("Lichess puzzles could not be loaded just now, so this run uses your own games.");
+    return startOwnDrop(focus);
+  }
+  const finish = !focus || focus === "Endgame";
+  const run = state.run = {
+    ids: stages.map((st) => st.mistake.id), pos: 0, results: [], label: "Drop-in run",
+    drop: { key: stages[0].game.key, game: stages[0].game, lichess: true,
+      phases: [...stages.map((st, i) => focus ? `${focus} ${i + 1}` : st.phase), ...(finish ? ["Finish"] : [])],
+      stop: null, finale: null, outcome: [], extra: {}, games: {}, waits: {}, focus, finish },
+  };
+  const drop = run.drop;
+  for (const st of stages) { drop.extra[st.mistake.id] = st.mistake; drop.games[st.mistake.id] = st.game; }
+  drop.finding = finish ? lichessFinale().then((f) => {
+    if (!f) { const c = CLASSICS[Math.floor(Math.random() * CLASSICS.length)];
+      f = { ...c, me: c.fen.split(" ")[1], key: "classic", plies: [], ply: 0, last: null, lastSan: "", source: "classic" }; }
+    drop.finale = f; return f;
+  }, () => null) : Promise.resolve(null);
+  track("drop-started");
+  enterStage();
+}
+
 function startDrop(focus = null) {
+  if (useLichess()) return startLichessDrop(focus);
+  return startOwnDrop(focus);
+}
+
+function startOwnDrop(focus = null) {
   const plan = focus ? planFocus(focus) : planDrop();
   if (!plan) return toast(focus ? `None of your games has a ${focus.toLowerCase()} puzzle yet.` : "Import a few games first: the drop-in run is built from them.");
   // A whole game ends with the finish; so does endgame practice.
@@ -3831,12 +3952,13 @@ async function runDescent({ drop, key, plies, to, title, subtitle, finalFen, las
   const root = view.querySelector(".puzzle"), board = view.querySelector(".board-wrap");
   // Only the first stage drops in. Every later stage fast-forwards on the board,
   // through the rest of the game (or through the next game, if it comes from another).
-  const forward = Boolean(drop.stop && drop.stop.key === key);
+  const forward = Boolean(drop.stop && (drop.stop.key === key || drop.lichess));
   const path = descent(drop, key, plies, to);
   if (path.start) Board.show({ fen: path.start, legal: [], interactive: false, last: null });
   await dropIn({
-    root, board, forward, frames: path.frames,
-    title: forward ? `⏩ Fast-forward to move ${esc(finalFen.split(" ")[5])} · ${title.replace(/^Stage \d+ · /, "")}` : title,
+    root, board, forward, frames: path.frames, whole: Boolean(drop.lichess),
+    title: forward && drop.lichess && drop.stop.key !== key ? `⏩ Next game, to move ${esc(finalFen.split(" ")[5])} · ${title.replace(/^Stage \d+ · /, "")}`
+      : forward ? `⏩ Fast-forward to move ${esc(finalFen.split(" ")[5])} · ${title.replace(/^Stage \d+ · /, "")}` : title,
     show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
   });
   Board.show({ fen: finalFen, legal: core.legalMoves(finalFen), interactive: true, last });
@@ -3847,7 +3969,7 @@ async function dropIntoPuzzle(p) {
   const run = state.run, drop = run.drop, { game, mistake } = p;
   const plies = gamePlies(game), to = plyOf(game, mistake.fen);
   const same = drop.stop && drop.stop.key === game.key;
-  const subtitle = same
+  const subtitle = game.lichess ? `A Lichess game · move ${mistake.move_no}` : same
     ? `The game goes on, to move ${mistake.move_no}`
     : `Your game against ${esc(game.opponent)}${game.date ? `, ${esc(game.date)}` : ""} · move ${mistake.move_no}`;
   await runDescent({ drop, key: game.key, plies, to: Math.max(0, to),
@@ -4041,7 +4163,7 @@ async function showFinale() {
   const opponent = f.game ? f.game.opponent : "your opponent";
   const where = f.source === "game"
     ? `In your game against <strong>${esc(opponent)}</strong> you could finish it here, at move ${esc(f.fen.split(" ")[5])}.`
-    : f.source === "lichess" ? "None of your games had a finish like this, so this one comes from a Lichess puzzle."
+    : f.source === "lichess" ? (drop.lichess ? "The last puzzle, from a Lichess game." : "None of your games had a finish like this, so this one comes from a Lichess puzzle.")
     : `None of your games had a finish like this, so here is a classic: ${esc(f.name)}.`;
   view.innerHTML = `<div class="puzzle${at > 0 ? " continued" : ""}"><div class="stage">
     ${stagesHtml(drop, at)}
@@ -4271,7 +4393,21 @@ function openBots() {
   });
 }
 
-document.querySelector(".brand-mark").innerHTML = PIECES.N;
+// The logo: a little board that plays 1.e4 c5, over and over.
+(function logo() {
+  const el = document.querySelector(".brand-logo");
+  if (!el) return;
+  const start = "rnbqkbnrpppppppp" + " ".repeat(32) + "PPPPPPPPRNBQKBNR";
+  let html = "";
+  for (let i = 0; i < 64; i++) {
+    const row = Math.floor(i / 8), col = i % 8, ch = start[i].trim();
+    const sq = "abcdefgh"[col] + (8 - row);
+    const mover = sq === "e2" ? " e-pawn" : sq === "c7" ? " c-pawn" : "";
+    const mark = sq === "e2" || sq === "e4" ? " e-sq" : sq === "c7" || sq === "c5" ? " c-sq" : "";
+    html += `<i class="${(row + col) % 2 ? "d" : "l"}${mark}">${ch ? `<b class="pc${mover}">${PIECES[ch]}</b>` : ""}</i>`;
+  }
+  el.innerHTML = html;
+})();
 
 (async function boot() {
   view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
