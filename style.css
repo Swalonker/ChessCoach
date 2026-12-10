@@ -644,3 +644,25 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 #view > .puzzle.continued, .puzzle.continued .side .card { animation: none; }
 .drop-phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .drop-phases .btn { padding-left: 6px; padding-right: 6px; margin: 0; }
+
+/* Main feature: your games -> analysis -> puzzles from your mistakes */
+.main-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.main-card .btn { margin-top: 10px; }
+.flow { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); counter-reset: none; }
+.flow li { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: var(--radius); background: rgba(127, 127, 127, 0.08); position: relative; }
+.flow li b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem;
+  border: 2px solid var(--accent); color: var(--accent); }
+.flow li.done b { background: var(--accent); color: var(--bg, #1b1b1b); }
+.flow li span { display: flex; flex-direction: column; font-size: 0.9rem; line-height: 1.25; }
+.flow li small { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+@media (max-width: 560px) { .flow { grid-template-columns: 1fr; } }
+.main-load { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.main-load select { flex: 0 0 auto; }
+.main-load input[type="text"] { flex: 1 1 140px; min-width: 0; margin: 0; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px 12px; }
+.main-load .btn { margin-top: 0; width: auto; flex: 0 0 auto; padding-left: 20px; padding-right: 20px; }
+#main-busy:not([hidden]) { display: flex; gap: 8px; flex-wrap: wrap; }
+#main-busy .btn { margin-top: 0; width: auto; flex: 1 1 200px; }
+@media (max-width: 560px) { .main-load .btn { flex: 1 1 100%; } }
+details.plan { margin-top: 10px; }
+details.plan summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
