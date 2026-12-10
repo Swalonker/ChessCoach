@@ -5255,11 +5255,11 @@ function pickerHtml() {
   const openings = [...mine, ...COMMON_OPENINGS.filter((n) => !mine.includes(n))];
   const option = ([v, label], chosen) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(label)}</option>`;
   return `<div class="drop-pick">
-    <label>Opening <select data-pick="Opening">${option(["", "Any opening"], pick.Opening)}
+    <label><select data-pick="Opening" aria-label="Opening">${option(["", "Any opening"], pick.Opening)}
       ${mine.length ? `<optgroup label="From your games">${mine.map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup>` : ""}
       <optgroup label="Popular">${openings.slice(mine.length).map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup></select></label>
-    <label>Middlegame <select data-pick="Middlegame">${MIDDLE_TYPES.map((t) => option(t, pick.Middlegame)).join("")}</select></label>
-    <label>Endgame <select data-pick="Endgame">${END_TYPES.map((t) => option(t, pick.Endgame)).join("")}</select></label>
+    <label><select data-pick="Middlegame" aria-label="Middlegame type">${MIDDLE_TYPES.map((t) => option(t, pick.Middlegame)).join("")}</select></label>
+    <label><select data-pick="Endgame" aria-label="Endgame type">${END_TYPES.map((t) => option(t, pick.Endgame)).join("")}</select></label>
   </div>`;
 }
 
