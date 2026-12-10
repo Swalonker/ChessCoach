@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10o";
+const VERSION = "2026.12.10p";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210o";
-import { openArchive } from "./store.js?v=20261210o";
-import { PIECES } from "./pieces.js?v=20261210o";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210o";
-import { playerProfile } from "./profile.js?v=20261210o";
-import { Chess } from "./chess.js?v=20261210o";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210o";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210o";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210o";
-import { showBots } from "./botsview.js?v=20261210o";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210o";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210o";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210o";
+import * as core from "./core.js?v=20261210p";
+import { openArchive } from "./store.js?v=20261210p";
+import { PIECES } from "./pieces.js?v=20261210p";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210p";
+import { playerProfile } from "./profile.js?v=20261210p";
+import { Chess } from "./chess.js?v=20261210p";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210p";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210p";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210p";
+import { showBots } from "./botsview.js?v=20261210p";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210p";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210p";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210p";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3580,8 +3580,13 @@ async function coachGameTurn(g) {
   g.moment = moment || null;
   const legal = core.legalMoves(g.chess.fen());
   if (g.moment) {
-    g.crucial = { answer: g.moment.solution, tries: 0, kind: "moment", headline: "Puzzle moment!" };
-    puzzleMoment(g);
+    g.crucial = { answer: g.moment.solution, tries: 0, kind: "moment", headline: "ALERT!" };
+    if (g.stretch) {
+      // Still inside an alert stretch: keep the red border, no new banner.
+      const wrap = document.getElementById("coach-wrap");
+      if (wrap) wrap.classList.add("moment");
+      setNote(`Still on alert: find the best move. "Walk me through it" helps.`);
+    } else puzzleMoment(g);
     redrawAids(g);
     g.stretch = true;
   } else if (insight && insight.crucial) {
@@ -3707,12 +3712,12 @@ function puzzleMoment(g) {
     setTimeout(() => document.body.classList.remove("quake"), 950);
   }
   banner.className = "moment-banner";
-  banner.innerHTML = `<b>⚡ Puzzle moment!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
+  banner.innerHTML = `<b>⚠ ALERT!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
   banner.hidden = false;
   // After the announcement, get out of the way of the pieces; the red glow stays.
   const shown = g.moment;
   setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
-  setNote(`⚡ Puzzle moment! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Walk me through it" helps.`);
+  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Walk me through it" helps.`);
   track("coach-moment");
 }
 
@@ -3815,7 +3820,7 @@ async function coachGameEnd(g, score, how) {
   setNote(how);
   const result = document.getElementById("result");
   result.innerHTML = `<div class="verdict ${score === 1 ? "success" : score === 0.5 ? "info" : "warning"}"><strong>${esc(how)}</strong>
-    ${g.found + g.missed ? ` Puzzle moments: ${g.found} found, ${g.missed} missed.` : ""}
+    ${g.found + g.missed ? ` Alerts: ${g.found} found, ${g.missed} missed.` : ""}
     ${g.crucials ? ` Crucial moments: ${g.spotted} of ${g.crucials} handled.` : ""}</div>
     <p class="muted" id="review-wait">The coach is going over your moves…</p>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
