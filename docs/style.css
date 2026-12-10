@@ -981,7 +981,8 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 
 /* Captured pieces next to each side, with the material lead */
 .captured { display: flex; align-items: center; min-height: 22px; gap: 0; padding: 2px 2px; width: calc(100% - 12px); max-width: 516px; margin: 0 auto; box-sizing: border-box; }
-.cap-pc { display: inline-block; width: 22px; height: 22px; margin-right: -6px; }
+.cap-pc { display: inline-block; width: 20px !important; height: 20px !important; margin-right: -6px; }
+@media (max-width: 720px) { .captured { min-height: 18px; padding: 1px 2px; } .cap-pc { width: 16px !important; height: 16px !important; margin-right: -5px; } .cap-lead { font-size: 0.75rem; margin-left: 9px; } }
 .cap-pc svg { width: 100%; height: 100%; display: block; }
 .cap-lead { margin-left: 12px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
 .cap-pc.dark svg { filter: drop-shadow(0 0 1px #efe3c8) drop-shadow(0 0 1px #efe3c8); }
@@ -1025,7 +1026,7 @@ button.plan-chip.done { opacity: 0.7; }
 
 
 /* Top of Training: your best move, the drop-in run and your weak spots in one card */
-.combo-card { display: grid !important; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.combo-card { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; }
 .combo-col { min-width: 0; }
 .combo-col + .combo-col { border-left: 1px solid var(--card-edge); padding-left: 24px; }
 .combo-card .best-col .mini-board { max-width: 300px; margin: 6px auto 10px; }
@@ -1035,3 +1036,19 @@ button.plan-chip.done { opacity: 0.7; }
   .combo-card { grid-template-columns: 1fr; }
   .combo-col + .combo-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--card-edge); padding-top: 16px; }
 }
+/* Phones: announcements are a slim strip above the board, never a card over the pieces. */
+@media (max-width: 720px) {
+  .moment-banner { top: auto; bottom: calc(100% + 3px); left: 0; transform: none; width: 100%; box-sizing: border-box;
+    display: block; padding: 5px 10px; font-size: 0.8rem; line-height: 1.25; border-width: 1px; border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); animation: bannerIn 220ms ease both; }
+  .moment-banner b { font-size: 1em; margin-right: 6px; }
+  .crucial-overlay { justify-content: flex-start; padding-top: 12px; gap: 6px; flex-direction: row; align-items: flex-start;
+    background: linear-gradient(180deg, rgba(60, 0, 0, 0.85), rgba(0, 0, 0, 0) 130px); backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; animation: phoneFade 0.3s ease both; }
+  .crucial-overlay.chance { background: linear-gradient(180deg, rgba(20, 60, 20, 0.9), rgba(0, 0, 0, 0) 130px); }
+  .crucial-mark, .crucial-overlay.chance .crucial-mark { font-size: 40px; margin-left: 14px; animation: crucialPop 0.4s ease both; }
+  .crucial-text { text-align: left; padding: 2px 14px 0 4px; gap: 2px; }
+  .crucial-text b { font-size: 0.95rem; }
+  .crucial-text span { font-size: 0.82rem; }
+}
+@keyframes bannerIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes phoneFade { from { opacity: 0; } to { opacity: 1; } }

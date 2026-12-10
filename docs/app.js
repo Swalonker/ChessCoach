@@ -1,24 +1,31 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11e";
+const VERSION = "2026.12.11g";
+// The stylesheet carries the same version as the code, so a phone never pairs
+// new code with an old cached style.css.
+{
+  const sheet = document.querySelector('link[rel="stylesheet"][href^="style.css"]');
+  const want = `style.css?v=${VERSION.replace(/\./g, "")}`;
+  if (sheet && sheet.getAttribute("href") !== want) sheet.setAttribute("href", want);
+}
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211e";
-import { openArchive } from "./store.js?v=20261211e";
-import { PIECES } from "./pieces.js?v=20261211e";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211e";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211e";
-import { playerProfile } from "./profile.js?v=20261211e";
-import { Chess } from "./chess.js?v=20261211e";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211e";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211e";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211e";
-import { showBots, mountBattle } from "./botsview.js?v=20261211e";
-import { buildBot } from "./bots.js?v=20261211e";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211e";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211e";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211e";
+import * as core from "./core.js?v=20261211g";
+import { openArchive } from "./store.js?v=20261211g";
+import { PIECES } from "./pieces.js?v=20261211g";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211g";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211g";
+import { playerProfile } from "./profile.js?v=20261211g";
+import { Chess } from "./chess.js?v=20261211g";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211g";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211g";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211g";
+import { showBots, mountBattle } from "./botsview.js?v=20261211g";
+import { buildBot } from "./bots.js?v=20261211g";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211g";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211g";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211g";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -634,7 +641,7 @@ function capturedFrom(fen) {
   return { took, points };
 }
 function capturedStrip(list, lead) {
-  return `${list.map((ch) => `<i class="cap-pc${ch === ch.toLowerCase() ? " dark" : ""}">${PIECES[ch]}</i>`).join("")}${lead > 0 ? `<b class="cap-lead">+${lead}</b>` : ""}`;
+  return `${list.map((ch) => `<i class="cap-pc${ch === ch.toLowerCase() ? " dark" : ""}" style="display:inline-block;width:18px;height:18px;overflow:hidden">${PIECES[ch].replace("<svg", '<svg width="18" height="18"')}</i>`).join("")}${lead > 0 ? `<b class="cap-lead">+${lead}</b>` : ""}`;
 }
 function syncCaptured(fen, flipped) {
   const board = document.getElementById("board");
@@ -710,7 +717,7 @@ function showHome() {
   else {
     // First: your best move, the drop-in run and your weak spots, in one card.
     html += `<div class="card wide combo-card">
-      <div class="combo-col best-col"><p class="eyebrow">Your best move</p><div id="best-move">${bestMoveHtml()}</div></div>
+      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">').replace("Your weak spots ·", "Recommended puzzles ·")}
       <div class="combo-col drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame</h2>
       <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
@@ -722,7 +729,7 @@ function showHome() {
         <button class="btn quiet" data-focus="Middlegame">Middlegame</button>
         <button class="btn quiet" data-focus="Endgame">Endgame</button>
       </div></div>
-      ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">')}
+      <div class="combo-col best-col"><p class="eyebrow">Your best move</p><div id="best-move">${bestMoveHtml()}</div></div>
     </div>`;
     html += `<section class="home-top wide">${mainCard(plan, saved, favButton, mistakes)}${progressCard(report) || goodTiles()}</section>`;
     html += `<section class="home-mid single wide">${gameHistory()}</section>`;
@@ -3972,7 +3979,10 @@ function crucialAlarm(g) {
     let gone = false;
     const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 700); resolve(); };
     overlay.onclick = done;
-    setTimeout(done, calm() ? 1400 : 2600);
+    // On a phone it is a slim strip at the top, and it does not hold up the game.
+    const phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
+    if (phone) setTimeout(resolve, 500);
+    setTimeout(done, phone ? 2200 : calm() ? 1400 : 2600);
   });
 }
 
