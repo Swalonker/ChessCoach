@@ -932,3 +932,27 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .rv-now h2 small { font-size: 0.85rem; color: var(--c); font-weight: 700; margin-left: 4px; }
 .rv-badge { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 50%; background: var(--c);
   color: #17130f; font-size: 0.85rem; font-weight: 800; vertical-align: middle; }
+.puzzle-aids { justify-content: center; }
+.aids-toggle { font-weight: 700; padding: 6px 14px; font-size: 0.88rem; }
+.board-wrap.moment.attack #board { animation: attackGlow 1.1s ease-in-out infinite; box-shadow: 0 0 0 4px #2e9e5b, 0 0 22px 6px rgba(94, 224, 122, 0.7); }
+@keyframes attackGlow {
+  0%, 100% { box-shadow: 0 0 0 4px #2e9e5b, 0 0 18px 4px rgba(94, 224, 122, 0.55); }
+  50% { box-shadow: 0 0 0 5px #5ee07a, 0 0 34px 12px rgba(94, 224, 122, 0.85); }
+}
+.crucial-overlay.chance .crucial-mark { font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: clamp(100px, 22vw, 180px); }
+@media (prefers-reduced-motion: reduce) { .board-wrap.moment.attack #board { animation: none; } }
+.battle.flipped .eval { background: #1b1612; }
+.battle.flipped .eval > i { background: #f4ecdc; }
+.battle.embedded .eyebrow { display: none; }
+.battle.embedded .battle-end { background: transparent; }
+.you-vs { border-top: 2px solid var(--accent); }
+.coach-setup { max-width: 560px; margin: 0 auto; }
+.setup-label { font-weight: 600; margin: 14px 0 6px; }
+.colour-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.colour-pick { font: inherit; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px;
+  border-radius: 8px; cursor: pointer; background: transparent; color: var(--text); border: 1px solid var(--card-edge); }
+.colour-pick.on { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
+.colour-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent); }
+.colour-swatch.w { background: #f3ead8; }
+.colour-swatch.b { background: #1c1610; }
+.colour-swatch.random { background: linear-gradient(90deg, #f3ead8 50%, #1c1610 50%); }

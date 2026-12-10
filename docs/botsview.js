@@ -4,14 +4,14 @@
 // app.js hands in what this page needs (see showBots), so this file has no other
 // ties to the rest of the app.
 
-import { Chess } from "./chess.js?v=20261210l";
-import { readGames, winPct } from "./core.js?v=20261210l";
-import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261210l";
+import { Chess } from "./chess.js?v=20261210v";
+import { readGames, winPct } from "./core.js?v=20261210v";
+import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261210v";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
 const SPEEDS = { slow: 1500, normal: 850, fast: 350 };
-const SITE_NAME = { lichess: "Lichess", chesscom: "Chess.com", mine: "your games" };
+const SITE_NAME = { lichess: "Lichess", chesscom: "Chess.com", mine: "your games", broadcast: "official games" };
 const ME = "#2e9e5b", THEM = "#d9a441";
 
 let app = null;          // what app.js hands in
@@ -229,20 +229,31 @@ function plate(bot, colour) {
 }
 
 function showBattle(white, black, seed = Date.now()) {
+  app.setNav("bots");
+  mountBattle(app.view, white, black, { full: true, seed });
+}
+
+/**
+ * A battle inside `root`: the Bots page fills the whole view with it, the News
+ * page puts one in a card. opts: { full, seed, flip (Black at the bottom),
+ * eyebrow, deps (when this page was never opened) }.
+ */
+export function mountBattle(root, white, black, opts = {}) {
+  if (opts.deps) app = opts.deps;
   stopBattle();
-  const state = { white, black, seed, frames: [{ fen: new Chess().fen(), last: null }], at: 0, done: null,
+  const seed = opts.seed || Date.now(), flip = Boolean(opts.flip);
+  const state = { root, opts, flip, white, black, seed, frames: [{ fen: new Chess().fen(), last: null }], at: 0, done: null,
     stopped: false, paused: false, speed: remembered("bots.speed", "normal"), stats: { w: { book: 0, slip: 0, mistakes: 0 }, b: { book: 0, slip: 0, mistakes: 0 } } };
   live = state;
-  app.setNav("bots");
-  app.view.innerHTML = `
-    <div class="battle">
-      <p class="eyebrow">Bot battle</p>
-      ${plate(black, "b")}
+  root.innerHTML = `
+    <div class="battle${opts.full ? "" : " embedded"}${flip ? " flipped" : ""}">
+      <p class="eyebrow">${esc(opts.eyebrow || "Bot battle")}</p>
+      ${flip ? plate(white, "w") : plate(black, "b")}
       <div class="battle-board-row">
         <div class="eval" aria-hidden="true"><i></i></div>
         <div class="battle-board"><div class="mini-board" id="bb"></div><svg class="mini-arrows" id="ba" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
       </div>
-      ${plate(white, "w")}
+      ${flip ? plate(black, "b") : plate(white, "w")}
       <p class="battle-caption" id="bcap">The bots shake hands…</p>
       <div class="battle-moves" id="bmoves"></div>
       <div class="battle-controls">
@@ -254,11 +265,11 @@ function showBattle(white, black, seed = Date.now()) {
         </select>
       </div>
       <div id="bend"></div>
-      <button class="btn secondary" id="bback">Back to the bots</button>
+      ${opts.full ? `<button class="btn secondary" id="bback">Back to the bots</button>` : ""}
     </div>`;
   document.getElementById("bspeed").value = state.speed;
   document.getElementById("bspeed").onchange = (e) => { state.speed = e.target.value; remember("bots.speed", state.speed); };
-  document.getElementById("bback").onclick = () => showBots(app);
+  if (opts.full) document.getElementById("bback").onclick = () => showBots(app);
   document.getElementById("bplay").onclick = () => { state.paused = !state.paused; if (!state.paused && state.at >= state.frames.length - 1 && state.done) state.at = 0; controls(state); pump(state); };
   document.getElementById("bprev").onclick = () => { state.paused = true; show(state, state.at - 1); };
   document.getElementById("bnext").onclick = () => { state.paused = true; show(state, state.at + 1); };
@@ -267,7 +278,7 @@ function showBattle(white, black, seed = Date.now()) {
 
   if (!engine) engine = new BotEngine();
   const thinking = (side) => {
-    for (const el of app.view.querySelectorAll("[data-thinking]")) el.hidden = !(side && el.dataset.thinking === side && state.at >= state.frames.length - 1);
+    for (const el of root.querySelectorAll("[data-thinking]")) el.hidden = !(side && el.dataset.thinking === side && state.at >= state.frames.length - 1);
   };
   thinking("w");
   battle(white, black, engine, {
@@ -353,12 +364,13 @@ function draw(state, previous) {
   const pieces = placement(f.fen), last = new Set(f.last || []);
   let html = "";
   for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
-    const sq = "abcdefgh"[col] + (8 - row);
+    const sq = state.flip ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
     const coords = (row === 7 ? `<span class="coord file">${sq[0]}</span>` : "") + (col === 0 ? `<span class="coord rank">${sq[1]}</span>` : "");
     html += `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${last.has(sq) ? " last" : ""}" data-sq="${sq}">${coords}${pieces[sq] ? `<div class="piece">${app.PIECES[pieces[sq]]}</div>` : ""}</div>`;
   }
   boardEl.innerHTML = html;
-  const centre = (sq) => ["abcdefgh".indexOf(sq[0]) + 0.5, 8.5 - Number(sq[1])];
+  const centre = (sq) => state.flip ? [7.5 - "abcdefgh".indexOf(sq[0]), Number(sq[1]) - 0.5]
+    : ["abcdefgh".indexOf(sq[0]) + 0.5, 8.5 - Number(sq[1])];
   // One step forward: slide the piece in from where it was.
   const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (previous === state.at - 1 && f.last && !calm) {
@@ -389,8 +401,9 @@ function draw(state, previous) {
     if (mv.after !== undefined) { cp = mv.color === "w" ? mv.after : -mv.after; break; }
     if (mv.eval !== undefined) { cp = mv.color === "w" ? mv.eval : -mv.eval; break; }
   }
-  const bar = app.view.querySelector(".eval > i");
-  if (bar) bar.style.height = `${100 - winPct(cp)}%`;
+  const bar = state.root.querySelector(".eval > i");
+  // The bar fills from the bottom player's side.
+  if (bar) bar.style.height = `${state.flip ? winPct(cp) : 100 - winPct(cp)}%`;
 
   // Tallies: book moves and slips so far.
   for (const side of ["w", "b"]) {
@@ -402,7 +415,7 @@ function draw(state, previous) {
       if (mv.kind === "slip") slips++;
       if (mv.grade) errors++;
     }
-    const el = app.view.querySelector(`[data-tally="${side}"]`);
+    const el = state.root.querySelector(`[data-tally="${side}"]`);
     if (el) el.innerHTML = `<span title="Moves from their own games">📖 ${book}</span><span title="Mistakes and blunders">⚠ ${errors}</span>`;
   }
 
@@ -440,8 +453,9 @@ function finish(state) {
     <button class="btn quiet" id="bagain">Same bots, new game ▶</button>
     <button class="btn quiet" id="bpgn">Copy the game (PGN)</button>
   </div>`;
-  document.getElementById("brematch").onclick = () => showBattle(black, white);
-  document.getElementById("bagain").onclick = () => showBattle(white, black);
+  const again = (w, b, flip) => (state.opts.full ? showBattle(w, b) : mountBattle(state.root, w, b, { ...state.opts, seed: 0, flip }));
+  document.getElementById("brematch").onclick = () => again(black, white, !state.flip);
+  document.getElementById("bagain").onclick = () => again(white, black, state.flip);
   document.getElementById("bpgn").onclick = async () => {
     try { await navigator.clipboard.writeText(battlePgn(white, black, game)); app.toast("Copied. Paste it into Lichess or Chess.com to study it."); }
     catch (err) { app.toast("Copying is not allowed here."); }

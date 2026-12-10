@@ -14,12 +14,13 @@
 //   3. Now and then it slips, about as often as players of that rating do: it
 //      plays a natural-looking move without checking it.
 
-import { Chess } from "./chess.js?v=20261210l";
-import { Engine, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261210l";
+import { Chess } from "./chess.js?v=20261210v";
+import { Engine, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261210v";
 
 export const BOT_VERSION = 1;
 const BOOK_PLIES = 30;            // the book covers the first 15 moves
 const MAX_PLIES = 240;            // a battle longer than this is called a draw
+const JUDGE_NODES = 40000;        // the neutral look that grades every move
 const STORE_KEY = "chess-coach.bots";
 const MAX_BOTS = 24;
 
@@ -316,6 +317,9 @@ export async function battle(white, black, engine, { seed = Date.now(), onMove =
   const board = new Chess();
   const moves = [];
   const behind = { w: 0, b: 0 };
+  let judge = 20;   // the start position, from White's side
+  // At least as deep as the stronger bot looks, so its own moves are judged fairly.
+  const judgeNodes = Math.max(JUDGE_NODES, strength(white.rating).nodes, strength(black.rating).nodes);
   let result = null;
   while (!result) {
     if (shouldStop()) return { result: "*", reason: "stopped", moves };
@@ -324,16 +328,6 @@ export async function battle(white, black, engine, { seed = Date.now(), onMove =
     const choice = await chooseMove(bot, fen, engine, rnd, { ply });
     if (shouldStop()) return { result: "*", reason: "stopped", moves };
     if (!choice) break;
-    // How the previous move turned out, now that the engine has looked from here.
-    const prev = moves[ply - 1];
-    if (prev && choice.eval !== undefined && prev.before !== undefined) {
-      prev.after = -choice.eval;
-      prev.loss = Math.max(0, prev.before - prev.after);
-      // Judged like the coach judges your games: by winning chances lost.
-      prev.chances = [Math.round(winPct(prev.before)), Math.round(winPct(prev.after))];
-      const drop = prev.chances[0] - prev.chances[1];
-      prev.grade = drop >= BLUNDER_DROP ? "blunder" : drop >= MISTAKE_DROP ? "mistake" : null;
-    }
     // Resigning: well behind for two of its own moves in a row, after move 20.
     if (choice.eval !== undefined) {
       const st = strength(bot.rating);
@@ -347,7 +341,7 @@ export async function battle(white, black, engine, { seed = Date.now(), onMove =
     const move = {
       ...choice, uci: made.from + made.to + (made.promotion || ""), san: made.san, color: turn,
       fen: board.fen(), last: [made.from, made.to], no: Math.floor(ply / 2) + 1,
-      before: choice.eval, loss: null, grade: null,
+      loss: null, grade: null,
     };
     moves.push(move);
     if (board.isCheckmate()) result = { result: turn === "w" ? "1-0" : "0-1", reason: "checkmate", loser: turn === "w" ? "b" : "w" };
@@ -356,6 +350,18 @@ export async function battle(white, black, engine, { seed = Date.now(), onMove =
     else if (board.isThreefoldRepetition()) result = { result: "1/2-1/2", reason: "repetition" };
     else if (board.isDraw()) result = { result: "1/2-1/2", reason: "the 50-move rule" };
     else if (moves.length >= MAX_PLIES) result = { result: "1/2-1/2", reason: "a very long game, agreed drawn" };
+    // A neutral judge looks at every position with the same budget, so a weak bot's
+    // shallow search never makes the strong bot's moves look bad. Scores from the mover's side.
+    const judged = board.isCheckmate() ? -10000 : board.isGameOver() ? 0
+      : ((await engine.candidates(board.fen(), judgeNodes, 1))[0] || { cp: 0 }).cp;
+    move.before = judge;
+    move.after = -judged;
+    move.loss = Math.max(0, move.before - move.after);
+    // Graded like the coach grades your games: by winning chances lost.
+    move.chances = [Math.round(winPct(move.before)), Math.round(winPct(move.after))];
+    const drop = move.chances[0] - move.chances[1];
+    move.grade = drop >= BLUNDER_DROP ? "blunder" : drop >= MISTAKE_DROP ? "mistake" : null;
+    judge = judged;
     await onMove(move, moves);
   }
   return { ...(result || { result: "1/2-1/2", reason: "no moves" }), moves };
