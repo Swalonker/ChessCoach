@@ -1,23 +1,23 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10s";
+const VERSION = "2026.12.10u";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210s";
-import { openArchive } from "./store.js?v=20261210s";
-import { PIECES } from "./pieces.js?v=20261210s";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210s";
-import { playerProfile } from "./profile.js?v=20261210s";
-import { Chess } from "./chess.js?v=20261210s";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210s";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210s";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210s";
-import { showBots, mountBattle } from "./botsview.js?v=20261210s";
-import { buildBot } from "./bots.js?v=20261210s";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210s";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210s";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210s";
+import * as core from "./core.js?v=20261210u";
+import { openArchive } from "./store.js?v=20261210u";
+import { PIECES } from "./pieces.js?v=20261210u";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210u";
+import { playerProfile } from "./profile.js?v=20261210u";
+import { Chess } from "./chess.js?v=20261210u";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210u";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210u";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210u";
+import { showBots, mountBattle } from "./botsview.js?v=20261210u";
+import { buildBot } from "./bots.js?v=20261210u";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210u";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210u";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210u";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4397,7 +4397,6 @@ async function showNews() {
   const [main, ...rest] = news.events;
   const info = main.info;
   const facts = [info.players, info.format, info.location, info.tc].filter(Boolean);
-  const game = news.game && featuredGame(news.game.pgn);
   let html = `<div class="card event">
       ${safeUrl(main.image) ? `<img class="event-image" src="${esc(safeUrl(main.image))}" alt="" loading="lazy">` : ""}
       <p class="eyebrow">${main.live ? `<span class="live">Live</span> ` : "On now · "}${esc(main.round)}</p>
@@ -4405,25 +4404,16 @@ async function showNews() {
       ${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
-    </div>
-    <div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
-      <p class="muted">Finding who is playing…</p></div>`;
+    </div>`;
   if (main.live && main.roundId) {
     html += `<div class="card lesson live-game" id="live-game">
       <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
       <div id="live-body"><p class="muted">Fetching the moves…</p></div>
     </div>`;
   }
-  if (game) {
-    html += `<div class="card lesson news-game">
-      <p class="eyebrow">${esc(news.game.round)} · ${game.quiet ? "how it ended" : `the turning point · ${esc(game.moment)}`}</p>
-      <h2>${esc(game.title)}</h2>
-      <p class="muted">${esc(game.facts)}</p>
-      <div class="lesson-board" id="news-board"></div>
-      ${game.quiet ? "" : `<p class="habit">Try it yourself: cover the caption, pick a move for ${esc(game.hero)}, then step forward to compare.</p>`}
-      ${safeUrl(game.url) ? `<a class="btn quiet" href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">See the whole game ↗</a>` : ""}
-    </div>`;
-  }
+  // The live game first, then your bot against the top player's (in the place the last finished game had).
+  html += `<div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
+      <p class="muted">Finding who is playing…</p></div>`;
   if (rest.length) {
     html += `<div class="card"><h2>Also being played</h2>
       <div class="recommends">${rest.map((e) => `<a class="recommend" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">
@@ -4432,11 +4422,9 @@ async function showNews() {
         <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
     </div>`;
   }
-  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The turning point is the move where the engine's score changed most.</p>`;
+  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The bots learn from the players' own games.</p>`;
   view.innerHTML = html;
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
-  const el = document.getElementById("news-board");
-  if (el && game) miniBoard(el, game.board);
   if (main.live && main.roundId) followLive(main.roundId);
   youVs(main, news);
 }
