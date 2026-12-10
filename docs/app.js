@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10p";
+const VERSION = "2026.12.10r";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210p";
-import { openArchive } from "./store.js?v=20261210p";
-import { PIECES } from "./pieces.js?v=20261210p";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210p";
-import { playerProfile } from "./profile.js?v=20261210p";
-import { Chess } from "./chess.js?v=20261210p";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210p";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210p";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210p";
-import { showBots } from "./botsview.js?v=20261210p";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210p";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210p";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210p";
+import * as core from "./core.js?v=20261210r";
+import { openArchive } from "./store.js?v=20261210r";
+import { PIECES } from "./pieces.js?v=20261210r";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210r";
+import { playerProfile } from "./profile.js?v=20261210r";
+import { Chess } from "./chess.js?v=20261210r";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210r";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210r";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210r";
+import { showBots } from "./botsview.js?v=20261210r";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210r";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210r";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210r";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1418,16 +1418,7 @@ function showStrategy() {
   const lines = repertoire(state.games);
   const ready = dueLines(lines);
   const troubles = lines.filter((l) => l.kind === "trouble").length;
-  let html = `    <div class="card coach-card">
-      <p class="eyebrow">Coach</p>
-      <h2>A game at your level</h2>
-      <p>A bot at your level that stops you at the moves that matter.</p>
-      ${levelPicker("strategy", coachLevel())}
-      <div class="pair"><button class="btn" id="coach-play">Play</button>
-        <button class="btn quiet" id="coach-white">Play as White</button>
-        <button class="btn quiet" id="coach-black">Play as Black</button></div>
-    </div>
-    ` + lessonCards(advice) + `<h3 class="section">Practice</h3>
+  let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
     ${lines.length ? `<div class="card">
       <p class="eyebrow">Opening trainer</p>
       <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
@@ -1491,10 +1482,6 @@ function showStrategy() {
   view.innerHTML = html;
   mountBoards(view, advice, null);
   for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
-  document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
-  wireLevelPicker("strategy", () => showStrategy());
-  document.getElementById("coach-white").onclick = () => { window.scrollTo(0, 0); showCoachGame("w"); };
-  document.getElementById("coach-black").onclick = () => { window.scrollTo(0, 0); showCoachGame("b"); };
   const ownEndgames = document.getElementById("own-endgames");
   if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
   const openingsButton = document.getElementById("openings");
@@ -3380,13 +3367,41 @@ function aidLayers() {
   return [...DEFAULT_LAYERS];
 }
 
+// The Coach tab: strength, colour, play.
+function showCoachSetup() {
+  state.puzzle = null;
+  state.replay = null;
+  state.coachGame = null;
+  setNav("coach");
+  const saved = loadCoach();
+  const pref = saved.colour || "w";
+  const pick = (v, label) => `<button class="colour-pick${pref === v ? " on" : ""}" data-colour="${v}" aria-pressed="${pref === v}">
+      <span class="colour-swatch ${v}"></span>${label}</button>`;
+  view.innerHTML = `<div class="card coach-card coach-setup">
+      <p class="eyebrow">Coach</p>
+      <h2>A game at your level</h2>
+      <p>A bot at your level that stops you at the moves that matter.</p>
+      ${levelPicker("setup", coachLevel())}
+      <p class="setup-label">Play as</p>
+      <div class="colour-picks">${pick("w", "White")}${pick("b", "Black")}${pick("random", "Random")}</div>
+      <button class="btn" id="coach-play">Play</button>
+    </div>`;
+  wireLevelPicker("setup", () => showCoachSetup());
+  for (const b of view.querySelectorAll("[data-colour]")) b.onclick = () => {
+    saveCoach({ ...loadCoach(), colour: b.dataset.colour });
+    showCoachSetup();
+  };
+  document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+}
+
 async function showCoachGame(colour = null) {
   state.puzzle = null;
   state.replay = null;
   state.endgame = null;
   const saved = loadCoach();
   const profile = buildProfile(state.games, allMistakes(), state.stats.player);
-  const me = colour || (saved.lastColour === "w" ? "b" : "w");
+  const pref = saved.colour || "w";
+  const me = colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
   saveCoach({ ...saved, lastColour: me });
   const elo = coachLevel(profile);
   const g = { me, elo, profile, chess: new Chess(), moves: [], last: null, moment: null,
@@ -3607,6 +3622,14 @@ async function coachGameTurn(g) {
     }
     g.stretch = true;
   } else {
+    if (g.stretch && g.streak && g.streak.length) {
+      const moves = g.streak.map((x) => x.san);
+      const list = moves.length === 1 ? moves[0] : `${moves.slice(0, -1).join(", ")} and ${moves[moves.length - 1]}`;
+      const allFirst = g.streak.every((x) => x.firstTry);
+      momentOver(g, true, `${list}${allFirst ? (moves.length > 1 ? ", all on the first try," : " on the first try") : ""}`,
+        g.streak.some((x) => x.kind === "moment") ? "moment" : g.streak[0].kind, moves.length > 1);
+    }
+    g.streak = [];
     g.stretch = false;
     const calmWrap = document.getElementById("coach-wrap");
     if (calmWrap) calmWrap.classList.remove("moment", "attack");
@@ -3721,7 +3744,7 @@ function puzzleMoment(g) {
   track("coach-moment");
 }
 
-function momentOver(g, solved, san, kind) {
+function momentOver(g, solved, san, kind, many = false) {
   const wrap = document.getElementById("coach-wrap");
   const banner = document.getElementById("moment-banner");
   if (wrap) wrap.classList.remove("moment", "attack");
@@ -3730,7 +3753,7 @@ function momentOver(g, solved, san, kind) {
   if (solved) {
     banner.className = "moment-banner won";
     banner.innerHTML = puzzle ? `<b>★ Remembered!</b><span>${esc(san)}: you found the idea from your puzzle.</span>`
-      : `<b>★ Well spotted!</b><span>${esc(san)} handles the crucial moment.</span>`;
+      : `<b>★ Well spotted!</b><span>${esc(san)} ${many ? "got you through the whole sequence" : "handles the crucial moment"}.</span>`;
     celebrate(wrap);
     Board.react("good");
   } else {
@@ -3793,8 +3816,12 @@ async function coachGameMove(uci) {
     g.crucial = null;
     coachGamePlay(g, uci);
     Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
-    momentOver(g, true, `${core.sanOf(before, uci)}${firstTry ? " on the first try" : ""}`, crucial.kind);
-    await wait(1200);
+    // In a stretch of alerts the praise waits for the end of the sequence.
+    g.streak = g.streak || [];
+    g.streak.push({ san: core.sanOf(before, uci), firstTry, kind: crucial.kind });
+    Board.react("good");
+    setNote(`${core.sanOf(before, uci)}: good.`);
+    await wait(900);
     return coachGameTurn(g);
   }
   if (crucial && crucial.revealed) {
@@ -3824,10 +3851,10 @@ async function coachGameEnd(g, score, how) {
     ${g.crucials ? ` Crucial moments: ${g.spotted} of ${g.crucials} handled.` : ""}</div>
     <p class="muted" id="review-wait">The coach is going over your moves…</p>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
-      <button class="btn quiet" id="coach-strategy">Back to Strategy</button>
+      <button class="btn quiet" id="coach-strategy">Coach menu</button>
       <button class="btn" id="coach-again">Play again</button></div>`;
   document.getElementById("coach-again").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
-  document.getElementById("coach-strategy").onclick = () => { window.scrollTo(0, 0); showStrategy(); };
+  document.getElementById("coach-strategy").onclick = () => { window.scrollTo(0, 0); showCoachSetup(); };
   track(`coach-game-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
 
   let profile = g.profile;
@@ -5234,7 +5261,7 @@ document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStr
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
-document.querySelector('#nav [data-view="coach"]').onclick = () => go(() => showCoachGame());
+document.querySelector('#nav [data-view="coach"]').onclick = () => go(showCoachSetup);
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
