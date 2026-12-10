@@ -1,20 +1,20 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10c";
+const VERSION = "2026.12.10d";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210c";
-import { openArchive } from "./store.js?v=20261210c";
-import { PIECES } from "./pieces.js?v=20261210c";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210c";
-import { playerProfile } from "./profile.js?v=20261210c";
-import { Chess } from "./chess.js?v=20261210c";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210c";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210c";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210c";
-import { showBots } from "./botsview.js?v=20261210c";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210c";
+import * as core from "./core.js?v=20261210d";
+import { openArchive } from "./store.js?v=20261210d";
+import { PIECES } from "./pieces.js?v=20261210d";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210d";
+import { playerProfile } from "./profile.js?v=20261210d";
+import { Chess } from "./chess.js?v=20261210d";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210d";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210d";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210d";
+import { showBots } from "./botsview.js?v=20261210d";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210d";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3757,17 +3757,17 @@ const MIDDLE_TYPES = [["", "Any middlegame tactic"], ["fork", "Fork"], ["pin", "
 const END_TYPES = [["", "Any endgame"], ["pawnEndgame", "Pawn endgame"], ["rookEndgame", "Rook endgame"],
   ["bishopEndgame", "Bishop endgame"], ["knightEndgame", "Knight endgame"], ["queenEndgame", "Queen endgame"],
   ["queenRookEndgame", "Queen and rook endgame"], ["promotion", "Promotion"]];
-const COMMON_OPENINGS = ["Sicilian Defense", "French Defense", "Caro-Kann Defense", "Italian Game", "Ruy Lopez",
-  "Scandinavian Defense", "Queen's Gambit Declined", "Queen's Pawn Game", "King's Indian Defense", "English Opening",
-  "Scotch Game", "Pirc Defense", "Slav Defense", "Nimzo-Indian Defense", "Dutch Defense", "Vienna Game"];
+const COMMON_OPENINGS = ["Alekhine Defense", "Benko Gambit", "Benoni Defense", "Bird Opening", "Bishop's Opening", "Blackmar-Diemer Gambit", "Bogo-Indian Defense", "Caro-Kann Defense", "Catalan Opening", "Center Game", "Dutch Defense", "English Opening", "Englund Gambit", "Four Knights Game", "French Defense", "Grünfeld Defense", "Italian Game", "King's Gambit Accepted", "King's Gambit Declined", "King's Indian Attack", "King's Indian Defense", "London System", "Modern Defense", "Nimzo-Indian Defense", "Petrov's Defense", "Philidor Defense", "Pirc Defense", "Ponziani Opening", "Queen's Gambit Accepted", "Queen's Gambit Declined", "Queen's Indian Defense", "Queen's Pawn Game", "Réti Opening", "Ruy Lopez", "Scandinavian Defense", "Scotch Game", "Semi-Slav Defense", "Sicilian Defense", "Slav Defense", "Torre Attack", "Trompowsky Attack", "Vienna Game"];
 // Lichess names an opening family with underscores and no apostrophes.
-const openingKey = (name) => String(name).split(":")[0].trim().replace(/'/g, "").replace(/[^A-Za-z0-9-]+/g, "_");
+// The London System is its own family there, though games often name it as a variation.
+const openingFamily = (name) => (/London System/.test(name) ? "London System" : String(name).split(":")[0].trim());
+const openingKey = (name) => openingFamily(name).normalize("NFD").replace(/[\u0300-\u036f']/g, "").replace(/[^A-Za-z0-9-]+/g, "_");
 const dropPick = () => ({ Opening: "", Middlegame: "", Endgame: "", ...readJson(PICK_KEY, {}) });
 const useLichess = () => canFetch();
 
 function pickerHtml() {
   const pick = dropPick();
-  const mine = [...new Set(state.games.map((g) => String(g.opening || "").split(":")[0].trim()).filter((n) => n && !/^[A-E]\d\d$/.test(n)))];
+  const mine = [...new Set(state.games.map((g) => openingFamily(g.opening || "")).filter((n) => n && !/^[A-E]\d\d$/.test(n)))];
   const openings = [...mine, ...COMMON_OPENINGS.filter((n) => !mine.includes(n))];
   const option = ([v, label], chosen) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(label)}</option>`;
   return `<div class="drop-pick">
