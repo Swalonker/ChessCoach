@@ -1,19 +1,19 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.09n";
+const VERSION = "2026.12.09o";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261209n";
-import { openArchive } from "./store.js?v=20261209n";
-import { PIECES } from "./pieces.js?v=20261209n";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209n";
-import { playerProfile } from "./profile.js?v=20261209n";
-import { Chess } from "./chess.js?v=20261209n";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209n";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209n";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209n";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209n";
+import * as core from "./core.js?v=20261209o";
+import { openArchive } from "./store.js?v=20261209o";
+import { PIECES } from "./pieces.js?v=20261209o";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261209o";
+import { playerProfile } from "./profile.js?v=20261209o";
+import { Chess } from "./chess.js?v=20261209o";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261209o";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261209o";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261209o";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261209o";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -562,9 +562,21 @@ function showHome() {
   let html = "";
 
   const report = sinceLastTime(state.games, state.seenBefore);
-  // The drop-in run goes first, so it is never hidden behind "Show more".
+  state.finale = null;
+  const saved = state.run && !state.run.drop && state.run.pos < state.run.ids.length ? state.run : loadRun();
+  if (saved) state.run = saved;
+  // Puzzles you starred, kept together so you can play them again any time.
+  const favourites = mistakes.filter((m) => m.fav).map((m) => m.id);
+  const favButton = favourites.length
+    ? `<button class="btn secondary" id="favourites">★ Practise your ${favourites.length === 1 ? "favourite puzzle" : `${favourites.length} favourite puzzles`}</button>` : "";
+
+  // The main feature, always first: load your games, the engine analyses them,
+  // and your mistakes become puzzles.
+  html += mainCard(plan, saved, favButton, mistakes);
+
+  // The drop-in run comes next, so it is never hidden behind "Show more".
   if (state.games.length) {
-    html += `<div class="card drop-card"><p class="eyebrow">New · Drop-in run</p>
+    html += `<div class="card drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame: one game</h2>
       <p class="muted">Zoom down into one of your own games while its moves play out. Solve a puzzle in the opening,
       the middlegame and the endgame, then finish with a mate or a big material win, and your opponent resigns.
@@ -597,49 +609,6 @@ function showHome() {
       Analysis and answer checking are unavailable.</div>`;
   }
 
-  state.finale = null;
-  const saved = state.run && !state.run.drop && state.run.pos < state.run.ids.length ? state.run : loadRun();
-  if (saved) {
-    state.run = saved;
-    html += `<div class="card wide"><h2>Session in progress</h2>
-      <p class="muted">You stopped at puzzle ${saved.pos + 1} of ${saved.ids.length}.</p>
-      <button class="btn" id="resume">Continue session</button></div>`;
-  }
-
-  // Puzzles you starred, kept together so you can play them again any time.
-  const favourites = mistakes.filter((m) => m.fav).map((m) => m.id);
-  const favButton = favourites.length
-    ? `<button class="btn secondary" id="favourites">★ Practise your ${favourites.length === 1 ? "favourite puzzle" : `${favourites.length} favourite puzzles`}</button>` : "";
-
-  if (!state.games.length) {
-    html += `<div class="card hero">
-      <div id="demo" class="demo"></div>
-      <div class="hero-text">
-        <p class="eyebrow">On the board: the Sicilian Najdorf</p>
-        <h2>Start by importing your games</h2>
-        <p class="muted">Chess Coach finds the moves where you threw away winning chances and
-        turns them into puzzles. It only analyses finished games.</p>
-        <button class="btn" id="import">Import games</button>
-      </div></div>`;
-  } else if (!plan.ids.length) {
-    html += `<div class="card"><h2>No puzzles to train on</h2>
-      <p class="muted">Every puzzle is mastered, or your games had no mistakes. Import more games.</p>${favButton}</div>`;
-  } else {
-    const rows = plan.categories.filter((c) => c.chosen > 0).map((c) => `
-      <div class="plan-row">
-        <div class="line"><span>${esc(c.name)}</span>
-          <span class="count">${c.chosen} puzzle${c.chosen === 1 ? "" : "s"} · ${c.share}%</span></div>
-        <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
-      </div>`).join("");
-    html += `<div class="card"><h2>${saved ? "Or start fresh" : "Your next session"}: ${plan.ids.length} puzzles</h2>
-      <p class="muted">Each category gets puzzles in proportion to the winning chances it costs
-      you. The percentages are each category's share of your losses.</p>
-      ${rows}
-      <button class="btn ${saved ? "secondary" : ""} spaced" id="start">Start ${saved ? "a new " : ""}session</button>
-      ${favButton}
-    </div>`;
-  }
-
   const profile = playerProfile(state.games);
   if (profile && profile.enough) {
     const set = profile.sets[0];
@@ -663,7 +632,7 @@ function showHome() {
   }
 
   if (state.games.length) {
-    html += `<button class="btn secondary" id="import">Import more games</button>`;
+    html += `<button class="btn secondary" id="import">Import a PGN file or older games</button>`;
   }
   const canOpen = state.install === "installed" && state.desktop && state.desktop.install.open;
   if (state.install === "available" || canOpen) {
@@ -698,8 +667,11 @@ function showHome() {
     track("session-started");
     showPuzzle();
   };
-  const importButton = document.getElementById("import");
-  if (importButton) importButton.onclick = showImport;
+  for (const id of ["import", "main-import"]) {
+    const button = document.getElementById(id);
+    if (button) button.onclick = showImport;
+  }
+  wireMain();
   const styleSet = document.getElementById("style-set");
   if (styleSet) styleSet.onclick = () => startDrill(profile.sets[0].ids, profile.sets[0].title);
   const toProfile = document.getElementById("to-profile");
@@ -710,6 +682,187 @@ function showHome() {
     const action = canOpen ? state.desktop.install.open() : state.desktop.install.request();
     action.then(refreshInstall, () => toast("The app could not be installed from here."));
   };
+}
+
+// ------------------------------------------------------- main feature
+// Load your games, let the engine analyse them, practise your mistakes as puzzles.
+function mainCard(plan, saved, favButton, mistakes) {
+  const games = state.games.length, puzzles = mistakes.length;
+  const fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
+  const site = remembered("site", "chesscom"), username = remembered("username", "");
+  const step = (n, title, note, done) => `<li class="${done ? "done" : ""}"><b>${done ? "✓" : n}</b>
+    <span><strong>${title}</strong><small>${note}</small></span></li>`;
+  const flow = `<ol class="flow">
+    ${step(1, "Load your games", games ? `${games} game${games === 1 ? "" : "s"} loaded` : "From Chess.com or Lichess", games > 0)}
+    ${step(2, "The engine analyses them", games ? "Every move checked" : "Stockfish, in your browser", games > 0)}
+    ${step(3, "Your mistakes become puzzles", puzzles ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} made` : "Then you practise them", puzzles > 0)}
+  </ol>`;
+  const loader = canFetch() ? `<div class="main-load">
+      <select id="main-site" aria-label="Site">
+        <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
+        <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
+      </select>
+      <input type="text" id="main-user" value="${esc(username)}" placeholder="Your username" aria-label="Username"
+             autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+      <button class="btn ${puzzles ? "secondary" : ""}" id="main-load">${games ? "Load my new games" : "Load my games"}</button>
+    </div>
+    <div id="main-progress" hidden><div class="bar tall"><i id="main-bar" style="width:3%"></i></div></div>
+    <p class="muted" id="main-status" role="status">${games ? "Downloads your latest games, analyses the new ones and turns your mistakes into puzzles." : "Type your username: your public games are downloaded, analysed and turned into puzzles. No password needed."}</p>
+    <div id="main-busy" hidden>
+      ${puzzles ? `<button class="btn quiet" id="main-wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
+      <button class="btn secondary" id="main-stop">Stop</button>
+    </div>`
+    : `<button class="btn ${puzzles ? "secondary" : ""}" id="main-import">${games ? "Import new games" : "Import your games"}</button>`;
+  const freshPart = fresh ? `<div class="verdict success"><strong>${fresh.ids.length} new puzzle${fresh.ids.length === 1 ? "" : "s"}</strong>
+      from your mistakes in ${fresh.games} new game${fresh.games === 1 ? "" : "s"}.
+      <button class="btn spaced" id="main-fresh">Practise the new puzzles</button></div>` : "";
+  let practise = "";
+  if (saved) {
+    practise += `<button class="btn" id="resume">Continue session: puzzle ${saved.pos + 1} of ${saved.ids.length}</button>`;
+  }
+  if (plan.ids.length) {
+    const rows = plan.categories.filter((c) => c.chosen > 0).map((c) => `
+      <div class="plan-row">
+        <div class="line"><span>${esc(c.name)}</span>
+          <span class="count">${c.chosen} puzzle${c.chosen === 1 ? "" : "s"} · ${c.share}%</span></div>
+        <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
+      </div>`).join("");
+    practise += `<button class="btn ${saved || fresh ? "secondary" : ""}" id="start">Practise ${plan.ids.length} puzzles from your mistakes</button>
+      <details class="plan"><summary>What is in this session</summary>
+        <p class="muted">Each category gets puzzles in proportion to the winning chances it costs you.
+        The percentages are each category's share of your losses.</p>${rows}</details>`;
+  } else if (games) {
+    practise += `<p class="muted">${puzzles ? "Every puzzle is mastered for now." : "No mistakes found in your games yet."} Load new games for more.</p>`;
+  }
+  practise += favButton;
+  const body = `<p class="eyebrow">Your games become puzzles</p>
+    <h2>${games ? "Train on the mistakes from your own games" : "Load your games. Practise your mistakes."}</h2>
+    ${flow}${freshPart}${loader}${practise}`;
+  if (!games) {
+    return `<div class="card hero main-card"><div id="demo" class="demo"></div>
+      <div class="hero-text">${body}</div></div>`;
+  }
+  return `<div class="card wide main-card">${body}</div>`;
+}
+
+function wireMain() {
+  const load = document.getElementById("main-load");
+  if (!load) return wireFresh();
+  const site = document.getElementById("main-site"), user = document.getElementById("main-user");
+  site.onchange = () => remember("site", site.value);
+  load.onclick = quickLoad;
+  user.onkeydown = (event) => { if (event.key === "Enter") quickLoad(); };
+  const waitDrop = document.getElementById("main-wait-drop");
+  if (waitDrop) waitDrop.onclick = () => { window.scrollTo(0, 0); startDrop(); };
+  if (state.importing) {
+    // An analysis is already running (for example the morning check).
+    load.disabled = true;
+    document.getElementById("main-status").textContent = "Your games are being analysed…";
+  }
+  wireFresh();
+}
+
+function wireFresh() {
+  const button = document.getElementById("main-fresh");
+  if (button) button.onclick = () => {
+    const ids = state.fresh.ids;
+    state.fresh = null;
+    window.scrollTo(0, 0);
+    startDrill(ids, "From your new games");
+  };
+}
+
+// The whole flow from one click: download, analyse, make puzzles.
+async function quickLoad() {
+  const status = document.getElementById("main-status");
+  const button = document.getElementById("main-load");
+  const site = document.getElementById("main-site").value;
+  const username = document.getElementById("main-user").value.trim();
+  const say = (text, pct) => {
+    if (status.isConnected) {
+      status.textContent = text;
+      if (pct !== undefined) {
+        document.getElementById("main-progress").hidden = false;
+        document.getElementById("main-bar").style.width = pct + "%";
+      }
+    } else if (state.importing) waitChip(text);
+  };
+  if (!USERNAME.test(username)) { say("Type your username first."); document.getElementById("main-user").focus(); return; }
+  if (state.importing) { say("Your games are already being analysed."); return; }
+  remember("site", site);
+  remember("username", username);
+  button.disabled = true;
+  const controller = new AbortController();
+  let busy = false;
+  try {
+    const granted = WEB ? { "full-access": "granted" } : await state.desktop.permissions.request(["full-access"]);
+    if (granted["full-access"] !== "granted") {
+      say("Without that permission the app cannot download for you. Use “Import a PGN file” below.");
+      return;
+    }
+    const first = !state.games.length;
+    say(`Looking for your games on ${site === "lichess" ? "Lichess" : "Chess.com"}…`, 5);
+    const text = await fetchGames(site, username, first ? 3 : 1, (t) => say(t));
+    const finished = core.readGames(text).filter(core.isFinished);
+    const name = core.playerNames(finished).find((n) => n.toLowerCase() === username.toLowerCase());
+    if (!name) {
+      say(finished.length ? `None of these games were played by ${username}.` : "No finished games found for the last month. Try “Import a PGN file or older games” below.");
+      document.getElementById("main-progress").hidden = true;
+      return;
+    }
+    const have = new Set(state.games.map((g) => g.id));
+    const fresh = finished.filter((g) => !have.has(core.gameId(g)))
+      .filter((g) => [g.headers.White, g.headers.Black].includes(name))
+      .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a))).slice(0, first ? 25 : 10);
+    if (!fresh.length) {
+      say("No new games since last time: you are up to date.", 100);
+      return;
+    }
+    busy = true;
+    state.importing = controller;
+    document.getElementById("main-busy").hidden = false;
+    document.getElementById("main-stop").onclick = () => controller.abort();
+    const progress = new Array(fresh.length).fill(0);
+    say(`Analysing ${fresh.length} game${fresh.length === 1 ? "" : "s"}…`, 10);
+    let records = [], stopped = false;
+    try {
+      ({ records } = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, (i, f) => {
+        progress[i] = f;
+        const done = progress.reduce((x, y) => x + y, 0);
+        say(`Analysing your games: ${progress.filter((x) => x >= 1).length} of ${fresh.length} done`, 10 + (88 * done) / fresh.length);
+      }));
+    } catch (err) {
+      if (err && err.name === "AbortError") stopped = true; else throw err;
+      records = state.games.filter((g) => !have.has(g.id));
+    }
+    state.stats.player = name;
+    await persist(() => state.store.saveStats(state.stats));
+    rememberSeenGames();
+    const ids = records.flatMap((g) => g.mistakes.map((m) => m.id));
+    state.fresh = { games: records.length, ids };
+    track(ids.length ? "import-finished" : "import-no-mistakes");
+    state.importing = null;
+    waitChip(null);
+    const summary = `${stopped ? "Stopped. " : ""}${records.length} game${records.length === 1 ? "" : "s"} analysed: ${ids.length} new puzzle${ids.length === 1 ? "" : "s"} from your mistakes.`;
+    if (inDrop()) { toast(summary + " Find them on Training after the run."); return; }
+    if (!status.isConnected) { toast(summary + " Find them on Training."); return; }
+    showHome();
+    if (!ids.length) {
+      const after = document.getElementById("main-status");
+      if (after) after.textContent = records.length ? `${summary} Well played!` : summary;
+    }
+  } catch (err) {
+    const message = err && err.message ? err.message : "";
+    say(message === "not found" ? `No player called "${username}" was found.`
+      : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
+  } finally {
+    if (busy) { state.importing = null; waitChip(null); }
+    if (button.isConnected) {
+      button.disabled = false;
+      const busyBox = document.getElementById("main-busy");
+      if (busyBox) busyBox.hidden = true;
+    }
+  }
 }
 
 // --------------------------------------------------------- desktop app
@@ -1028,6 +1181,7 @@ async function morning() {
           say(`Analysing your new games: ${progress.filter((x) => x >= 1).length} of ${fresh.length} done`, 15 + (65 * done) / fresh.length);
         });
         fresh = outcome.records;
+        state.fresh = { games: fresh.length, ids: fresh.flatMap((g) => g.mistakes.map((m) => m.id)) };
         state.stats.player = name;
         persist(() => state.store.saveStats(state.stats));
       } else {
@@ -1668,6 +1822,7 @@ async function runImport(games, player, nodes) {
   try {
     const outcome = await analyseGames(games, player, nodes, controller.signal, (i, f) => { progress[i] = f; report(); });
     ({ archived, found, unsaved } = outcome);
+    state.fresh = { games: outcome.records.length, ids: outcome.records.flatMap((g) => g.mistakes.map((m) => m.id)) };
   } catch (err) {
     if (err && err.name === "AbortError") stopped = true;
     else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"));
@@ -3367,6 +3522,22 @@ async function findMoment(engine, game, from, phase) {
     last_move: prev.uci, last_san: prev.san,
     best_pv: best.before.pv.slice(0, 4), refutation: best.after.pv.slice(0, 3), box: 1, due: core.today(),
   };
+}
+
+// A drop-in run can be played while new games are analysed. Meanwhile a small
+// note in the corner says how far the analysis is.
+const inDrop = () => Boolean(state.run && state.run.drop) && document.getElementById("app").dataset.view === "puzzle";
+function waitChip(text) {
+  let chip = document.getElementById("wait-chip");
+  if (!text) { if (chip) chip.remove(); return; }
+  if (!chip) {
+    chip = document.createElement("div");
+    chip.id = "wait-chip";
+    chip.className = "wait-chip";
+    chip.setAttribute("role", "status");
+    document.body.appendChild(chip);
+  }
+  chip.textContent = text;
 }
 
 function startDrop(focus = null) {
