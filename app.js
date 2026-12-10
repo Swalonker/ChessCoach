@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10i";
+const VERSION = "2026.12.10j";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210i";
-import { openArchive } from "./store.js?v=20261210i";
-import { PIECES } from "./pieces.js?v=20261210i";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210i";
-import { playerProfile } from "./profile.js?v=20261210i";
-import { Chess } from "./chess.js?v=20261210i";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210i";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210i";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210i";
-import { showBots } from "./botsview.js?v=20261210i";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210i";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210i";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210i";
+import * as core from "./core.js?v=20261210j";
+import { openArchive } from "./store.js?v=20261210j";
+import { PIECES } from "./pieces.js?v=20261210j";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210j";
+import { playerProfile } from "./profile.js?v=20261210j";
+import { Chess } from "./chess.js?v=20261210j";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210j";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210j";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210j";
+import { showBots } from "./botsview.js?v=20261210j";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210j";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210j";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210j";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3482,14 +3482,28 @@ async function coachGameTurn(g) {
     g.crucial = { answer: g.moment.solution, tries: 0, kind: "moment", headline: "Puzzle moment!" };
     puzzleMoment(g);
     redrawAids(g);
+    g.stretch = true;
   } else if (insight && insight.crucial) {
     g.crucial = { answer: insight.crucial.answer_uci, answerSan: insight.crucial.answer_san, tries: 0,
       kind: insight.crucial.kind, headline: insight.crucial.headline };
     g.crucials += 1;
-    await crucialAlarm(g);
-    if (!coachGameLive(g)) return;
-    showWalk(g, 0);
+    if (g.stretch) {
+      // Still inside a crucial stretch: no new alarm, just the red border
+      // and the drawings. "Walk me through it" is there if you want it.
+      const wrap = document.getElementById("coach-wrap");
+      if (wrap) wrap.classList.add("moment");
+      redrawAids(g);
+      setNote(`Still a crucial moment. ${g.crucial.headline}`);
+    } else {
+      await crucialAlarm(g);
+      if (!coachGameLive(g)) return;
+      showWalk(g, 0);
+    }
+    g.stretch = true;
   } else {
+    g.stretch = false;
+    const calmWrap = document.getElementById("coach-wrap");
+    if (calmWrap) calmWrap.classList.remove("moment");
     redrawAids(g);
     setNote(g.lastSan ? `The coach played ${g.lastSan}. Your move.` : "Your move.");
   }
