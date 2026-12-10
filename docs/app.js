@@ -1,22 +1,22 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10e";
+const VERSION = "2026.12.10f";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210e";
-import { openArchive } from "./store.js?v=20261210e";
-import { PIECES } from "./pieces.js?v=20261210e";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210e";
-import { playerProfile } from "./profile.js?v=20261210e";
-import { Chess } from "./chess.js?v=20261210e";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210e";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210e";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210e";
-import { showBots } from "./botsview.js?v=20261210e";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210e";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210e";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210e";
+import * as core from "./core.js?v=20261210f";
+import { openArchive } from "./store.js?v=20261210f";
+import { PIECES } from "./pieces.js?v=20261210f";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210f";
+import { playerProfile } from "./profile.js?v=20261210f";
+import { Chess } from "./chess.js?v=20261210f";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210f";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210f";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210f";
+import { showBots } from "./botsview.js?v=20261210f";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210f";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210f";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1331,16 +1331,16 @@ function showStrategy() {
   const lines = repertoire(state.games);
   const ready = dueLines(lines);
   const troubles = lines.filter((l) => l.kind === "trouble").length;
-  let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
-    <div class="card coach-card">
+  let html = `    <div class="card coach-card">
       <p class="eyebrow">Play the coach</p>
       <h2>A game at your level, level ${Math.round(loadCoach().next || buildProfile(state.games, [], "").rating)}</h2>
       <p>The coach plays like a person of your strength, tests the ideas you tend to miss, and goes over your mistakes after the game.
-        When a position holds the idea of one of your puzzles, the board shakes and glows red: find the move to remember it for good.</p>
+        At every crucial moment the screen shakes, a big "!" appears and the coach walks you through the position on the board. You get 3 tries.</p>
       <div class="pair"><button class="btn" id="coach-play">Play the coach</button>
         <button class="btn quiet" id="coach-white">Play as White</button>
         <button class="btn quiet" id="coach-black">Play as Black</button></div>
     </div>
+    ` + lessonCards(advice) + `<h3 class="section">Practice</h3>
     ${lines.length ? `<div class="card">
       <p class="eyebrow">Opening trainer</p>
       <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
@@ -3311,7 +3311,7 @@ async function showCoachGame(colour = null) {
       <div class="moment-banner" id="moment-banner" hidden></div>
     </div>
     <p class="board-note" id="note">Starting the coach…</p>
-    <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids"></div>
+    <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids" hidden></div>
     </div><div class="side"><div class="scroll">
     <div id="walk"></div>
     <div class="card prompt" id="prompt">
@@ -3324,7 +3324,7 @@ async function showCoachGame(colour = null) {
         step by step on the board, and you get ${CRUCIAL_TRIES} tries to find a good move.</p>
       <p><strong>Puzzle moments.</strong> When a position holds the idea of a puzzle you practised, the board glows red.
         Find the move and it counts as remembered.</p>
-      <p><strong>Visual aids.</strong> The buttons under the board switch on what you want to see after every move.</p>
+      <p><strong>Visual aids.</strong> Only at a crucial moment the board fills with drawings: what just moved, threats, loose pieces, pins and more. The buttons under the board pick which ones you see.</p>
       <p class="muted">${profile.puzzles.length} of your puzzles are in play.${(saved.remembered || []).length ? ` You have remembered ${saved.remembered.length} so far.` : ""}</p>
     </div>
     <div id="result"></div>
@@ -3354,10 +3354,20 @@ function aidBar(g) {
   }
 }
 
+// The aids, the "Show:" buttons and "Walk me through it" belong to crucial
+// moments only; the rest of the game is a clean board.
+function syncAidControls(g) {
+  const bar = document.getElementById("aid-bar");
+  if (bar) bar.hidden = !g.crucial;
+  const hint = document.getElementById("coach-hint");
+  if (hint) hint.hidden = !g.crucial;
+}
+
 function redrawAids(g, layers = g.layers, extra = {}) {
   const wrap = document.getElementById("coach-wrap");
   if (!wrap) return;
-  if (!g.insight) { clearAids(wrap); return; }
+  syncAidControls(g);
+  if (!g.insight || !g.crucial) { clearAids(wrap); return; }
   drawAids(wrap, g.insight, g.me === "b", layers, extra);
 }
 
@@ -3366,7 +3376,7 @@ function coachGameDock(g) {
   if (!dock) return;
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="coach-resign">Resign</button>
-      <button class="btn quiet" id="coach-hint">Walk me through it</button></div>`;
+      <button class="btn quiet" id="coach-hint" hidden>Walk me through it</button></div>`;
   document.getElementById("coach-resign").onclick = () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); };
   document.getElementById("coach-hint").onclick = () => {
     if (g.over || g.busy || !g.insight) return;
@@ -3421,11 +3431,11 @@ async function coachGameTurn(g) {
   if (!coachGameLive(g)) return;
   g.insight = insight;
   g.moment = moment || null;
-  redrawAids(g);
   const legal = core.legalMoves(g.chess.fen());
   if (g.moment) {
     g.crucial = { answer: g.moment.solution, tries: 0, kind: "moment", headline: "Puzzle moment!" };
     puzzleMoment(g);
+    redrawAids(g);
   } else if (insight && insight.crucial) {
     g.crucial = { answer: insight.crucial.answer_uci, answerSan: insight.crucial.answer_san, tries: 0,
       kind: insight.crucial.kind, headline: insight.crucial.headline };
@@ -3434,6 +3444,7 @@ async function coachGameTurn(g) {
     if (!coachGameLive(g)) return;
     showWalk(g, 0);
   } else {
+    redrawAids(g);
     setNote(g.lastSan ? `The coach played ${g.lastSan}. Your move.` : "Your move.");
   }
   Board.show({ fen: g.chess.fen(), legal, interactive: true, last: g.last });
@@ -3458,16 +3469,17 @@ function crucialAlarm(g) {
     document.body.classList.remove("quake");
     document.body.getBoundingClientRect();
     document.body.classList.add("quake");
-    setTimeout(() => document.body.classList.remove("quake"), 800);
+    setTimeout(() => document.body.classList.remove("quake"), 950);
   }
   const wrap = document.getElementById("coach-wrap");
   if (wrap) wrap.classList.add("moment");
   setNote(`Crucial moment! ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
   return new Promise((resolve) => {
-    const done = () => { overlay.classList.add("out"); setTimeout(() => overlay.remove(), 400); resolve(); };
+    let gone = false;
+    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 700); resolve(); };
     overlay.onclick = done;
-    setTimeout(done, calm() ? 1200 : 2300);
+    setTimeout(done, calm() ? 1400 : 2600);
   });
 }
 
@@ -3531,7 +3543,7 @@ function puzzleMoment(g) {
     document.body.classList.remove("quake");
     document.body.getBoundingClientRect();
     document.body.classList.add("quake");
-    setTimeout(() => document.body.classList.remove("quake"), 800);
+    setTimeout(() => document.body.classList.remove("quake"), 950);
   }
   banner.className = "moment-banner";
   banner.innerHTML = `<b>⚡ Puzzle moment!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move: ${CRUCIAL_TRIES} tries.</span>`;
@@ -4794,6 +4806,7 @@ document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStr
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
+document.querySelector('#nav [data-view="coach"]').onclick = () => go(() => showCoachGame());
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
