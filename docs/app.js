@@ -1,23 +1,23 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.10u";
+const VERSION = "2026.12.10w";
 
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261210u";
-import { openArchive } from "./store.js?v=20261210u";
-import { PIECES } from "./pieces.js?v=20261210u";
-import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210u";
-import { playerProfile } from "./profile.js?v=20261210u";
-import { Chess } from "./chess.js?v=20261210u";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210u";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210u";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210u";
-import { showBots, mountBattle } from "./botsview.js?v=20261210u";
-import { buildBot } from "./bots.js?v=20261210u";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210u";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210u";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210u";
+import * as core from "./core.js?v=20261210w";
+import { openArchive } from "./store.js?v=20261210w";
+import { PIECES } from "./pieces.js?v=20261210w";
+import { isAttack, openingReport, drillIds, recommendations } from "./strategy.js?v=20261210w";
+import { playerProfile } from "./profile.js?v=20261210w";
+import { Chess } from "./chess.js?v=20261210w";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261210w";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261210w";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261210w";
+import { showBots, mountBattle } from "./botsview.js?v=20261210w";
+import { buildBot } from "./bots.js?v=20261210w";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261210w";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261210w";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261210w";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4907,7 +4907,10 @@ async function runDescent({ drop, key, plies, to, title, subtitle, finalFen, las
 // The drop-in before an opening or middlegame puzzle.
 async function dropIntoPuzzle(p) {
   const run = state.run, drop = run.drop, { game, mistake } = p;
-  const plies = gamePlies(game), to = plyOf(game, mistake.fen);
+  const plies = gamePlies(game);
+  // A Lichess puzzle starts after the last move of its game's moves: play them all.
+  let to = plyOf(game, mistake.fen);
+  if (to < 0 && plies.length && spot(plies[plies.length - 1].after) === spot(mistake.fen)) to = plies.length;
   const same = drop.stop && drop.stop.key === game.key;
   const subtitle = game.lichess ? `A Lichess game · move ${mistake.move_no}` : same
     ? `The game goes on, to move ${mistake.move_no}`
