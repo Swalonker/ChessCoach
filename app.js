@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11s";
+const VERSION = "2026.12.11t";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,27 +11,27 @@ const VERSION = "2026.12.11s";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211s";
-import { openArchive } from "./store.js?v=20261211s";
-import { PIECES } from "./pieces.js?v=20261211s";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211s";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211s";
-import { playerProfile } from "./profile.js?v=20261211s";
-import { Chess } from "./chess.js?v=20261211s";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211s";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211s";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211s";
-import { showBots, mountBattle } from "./botsview.js?v=20261211s";
-import { buildBot } from "./bots.js?v=20261211s";
-import * as account from "./account.js?v=20261211s";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261211s";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211s";
-import * as quest from "./quest.js?v=20261211s";
-import * as aiCoach from "./aicoach.js?v=20261211s";
-import * as own from "./mypuzzles.js?v=20261211s";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211s";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211s";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211s";
+import * as core from "./core.js?v=20261211t";
+import { openArchive } from "./store.js?v=20261211t";
+import { PIECES } from "./pieces.js?v=20261211t";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211t";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211t";
+import { playerProfile } from "./profile.js?v=20261211t";
+import { Chess } from "./chess.js?v=20261211t";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211t";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211t";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211t";
+import { showBots, mountBattle } from "./botsview.js?v=20261211t";
+import { buildBot } from "./bots.js?v=20261211t";
+import * as account from "./account.js?v=20261211t";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261211t";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211t";
+import * as quest from "./quest.js?v=20261211t";
+import * as aiCoach from "./aicoach.js?v=20261211t";
+import * as own from "./mypuzzles.js?v=20261211t";
+import { BotEngine, chooseMove } from "./bots.js?v=20261211t";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211t";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211t";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3717,7 +3717,7 @@ function showCoachSetup() {
 }
 
 // `rival` is a Quest opponent ({ level, kind, id, who, puzzles }): a character
-// (alerts on), or a mini-boss or boss (no help at all). Without it, the coach.
+// (alerts on), a mini-boss (alerts only) or a boss (no help at all). Without it, the coach.
 async function showCoachGame(colour = null, rival = null) {
   state.puzzle = null;
   state.replay = null;
@@ -3732,7 +3732,8 @@ async function showCoachGame(colour = null, rival = null) {
   const g = { me, elo, profile, chess: new Chess(), moves: [], last: null, moment: null,
     found: 0, missed: 0, remembered: [], busy: false, over: false,
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0,
-    quest: rival, who: rival ? rival.who.name : "The coach", noHelp: Boolean(rival && rival.kind !== "character") };
+    quest: rival, who: rival ? rival.who.name : "The coach", noHelp: Boolean(rival && rival.kind !== "character"),
+    alertOnly: Boolean(rival && rival.kind === "mini") };
   state.coachGame = g;
   setNav(rival ? "quest" : "coach");          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
@@ -3919,7 +3920,36 @@ async function coachGameTurn(g) {
     setNote(`${g.who} played ${reply.san}.${g.noHelp ? "" : " Looking at the position…"}`);
     g.lastSan = reply.san;
   }
-  // A mini-boss or boss: no alerts, no drawings, nothing. Just your move.
+  // A mini-boss: an alert says that something is there, and that is all. No
+  // drawings, no hint, and whatever you play stands.
+  if (g.alertOnly) {
+    let seen = null;
+    try { seen = await ask({ cmd: "insight", moves: g.moves, depth: 4 }); } catch (err) { seen = null; }
+    if (!coachGameLive(g)) return;
+    const wrap = document.getElementById("coach-wrap");
+    const your = g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.";
+    if (seen && alertWorthy(seen.crucial)) {
+      const c = seen.crucial;
+      if (g.stretch) {
+        if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", c.kind === "chance"); }
+        setNote(`${c.kind === "chance" ? "⚔️ Attacking chance." : "Still a crucial moment."} ${c.headline}`);
+      } else {
+        g.crucial = { kind: c.kind, headline: c.headline };
+        await crucialAlarm(g);
+        g.crucial = null;
+        if (!coachGameLive(g)) return;
+      }
+      g.stretch = true;
+    } else {
+      g.stretch = false;
+      if (wrap) wrap.classList.remove("moment", "attack");
+      setNote(your);
+    }
+    Board.show({ fen: g.chess.fen(), legal: core.legalMoves(g.chess.fen()), interactive: true, last: g.last });
+    g.busy = false;
+    return;
+  }
+  // A boss: no alerts, no drawings, nothing. Just your move.
   if (g.noHelp) {
     Board.show({ fen: g.chess.fen(), legal: core.legalMoves(g.chess.fen()), interactive: true, last: g.last });
     setNote(g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.");
@@ -4781,8 +4811,10 @@ function showTactic() {
   const lead = puzzle.lead && puzzle.lead.moves && puzzle.lead.moves.length && run.ledIn !== run.pos ? puzzle.lead : null;
   run.ledIn = run.pos;
   if (lead) {
-    Board.mount({ fen: lead.fen, legal: [], flipped: puzzle.me === "b", last: null, interactive: false, onMove: tacticMove });
-    return tacticLeadIn(run, t, lead);
+    // The game's moves from the pack first (positions only), then the opponent's last move.
+    const frames = lead.frames && lead.frames.length ? lead.frames : [{ fen: lead.fen, last: null }];
+    Board.mount({ fen: frames[0].fen, legal: [], flipped: puzzle.me === "b", last: null, interactive: false, onMove: tacticMove });
+    return tacticLeadIn(run, t, frames, lead.moves);
   }
   Board.mount({ fen: puzzle.fen, legal: core.legalMoves(puzzle.fen), flipped: puzzle.me === "b",
     last: puzzle.last ? squaresOf(puzzle.last) : null, interactive: true, onMove: tacticMove });
@@ -4792,11 +4824,16 @@ function showTactic() {
 const LEAD_MS = 650, AFTER_MS = 750, AFTER_PLIES = 4, AFTER_NODES = 60000, AFTER_WAIT_MS = 3000;
 
 // The moves before the puzzle, one after another, then the board is yours.
-async function tacticLeadIn(run, t, lead) {
+async function tacticLeadIn(run, t, frames, moves) {
   const live = () => state.tactics === run && run.current === t && document.getElementById("board");
-  let fen = lead.fen;
   await wait(450);
-  for (const uci of lead.moves) {
+  for (const frame of frames.slice(1)) {
+    if (!live()) return;
+    Board.show({ fen: frame.fen, legal: [], interactive: false, last: frame.last ? squaresOf(frame.last) : null });
+    await wait(LEAD_MS);
+  }
+  let fen = frames[frames.length - 1].fen;
+  for (const uci of moves) {
     if (!live()) return;
     const next = core.fenAfter(fen, [uci]);
     if (next === fen) break;                       // not a legal move: show the puzzle as it is
@@ -6263,7 +6300,7 @@ function showQuest(level = null) {
     const why = kind === "boss" ? (miniWon ? `opens at ${quest.BOSS_AT} points` : "after the mini-boss") : `opens at ${quest.MINI_AT} points`;
     return `<li><button class="q-row q-boss ${kind}${won ? " done" : ""}${isNext ? " next" : ""}" data-fight="${kind}" ${unlocked ? "" : "disabled"}>
         ${questFace(who)}
-        <span class="q-name"><b>${esc(who.name)}</b><small>${kind === "boss" ? "Boss" : "Mini-boss"} · ${won || unlocked ? `${who.elo} · no help` : why}</small></span>
+        <span class="q-name"><b>${esc(who.name)}</b><small>${kind === "boss" ? "Boss" : "Mini-boss"} · ${won || unlocked ? `${who.elo} · ${kind === "boss" ? "no help" : "alerts only"}` : why}</small></span>
         <span class="q-pts">${won ? questMedal({ kind, level: n, id: who.id, name: who.name }, "small") : unlocked ? "⚔" : "🔒"}</span>
       </button></li>`;
   };
@@ -6412,7 +6449,7 @@ async function questPuzzles(level, id) {
       const board = new Chess(p.fen), first = p.moves[0];
       const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
       return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating, themes: p.themes,
-        lead: { fen: p.fen, moves: [...(p.before || []), first] } };
+        lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
     });
   } catch (err) { puzzles = []; }
   if (document.getElementById("app").dataset.view !== "quest") return;   // you went elsewhere meanwhile
@@ -6492,7 +6529,7 @@ function questGameIntro(rival) {
         <h2>${esc(who.name)}</h2>
         <p>${kind === "character"
           ? `About ${who.elo}. Alerts tell you when to attack and when to defend.`
-          : `About ${who.elo}. <b>No help at all.</b> ${kind === "boss" ? "Win for a gold medal and the next level." : "Win for a silver medal and the rest of this level."}`}</p></div>
+          : `About ${who.elo}. <b>${kind === "boss" ? "No help at all." : "Alerts only: no hints, no retries."}</b> ${kind === "boss" ? "Win for a gold medal and the next level." : "Win for a silver medal and the rest of this level."}`}</p></div>
     </div>`;
 }
 
@@ -6544,7 +6581,7 @@ async function questGameEnd(g, score, how) {
     html = score === 1
       ? `<div class="q-won ${kind}">${questMedal({ kind, level, id: who.id, name: who.name }, "big")}
           <div><b>${kind === "boss" ? "Gold" : "Silver"} medal${rec.first ? " won" : ""}</b>
-          <span>You beat ${esc(who.name)} with no help. ${kind === "mini" ? "The rest of the level is open."
+          <span>You beat ${esc(who.name)}${kind === "mini" ? "" : " with no help"}. ${kind === "mini" ? "The rest of the level is open."
             : level < quest.LEVELS ? `Level ${level + 1} is open.` : "That was the last boss. The quest is yours."}</span></div></div>`
       : `<div class="verdict warning"><strong>${esc(how)}</strong> ${score === 0.5 ? "A draw is not enough here" : `${esc(who.name)} stays in your way`}: only a win counts.</div>`;
   }

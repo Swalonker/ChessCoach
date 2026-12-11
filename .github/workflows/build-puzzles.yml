@@ -10,10 +10,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Download the database and build the packs
         run: |
+          # The "chess" package replays each puzzle's source game (fetched from Lichess,
+          # about half an hour) to store the moves before the puzzle's position.
+          pip install --quiet chess
           curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | python3 tools/build_puzzles.py puzzles ${{ github.ref_name == 'claude/project-thread-igy7x4' && 'hangingPiece,mateIn2,defensiveMove,quietMove,opening,endgame' || '' }}
           cat puzzles/index.json
       - name: Commit the packs
