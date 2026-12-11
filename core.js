@@ -1,7 +1,7 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261211q";
+import { Chess } from "./chess.js?v=20261211r";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -83,14 +83,29 @@ export class Engine {
     });
   }
 
-  /** Evaluate a position with a fixed node budget; the score is from White's point of view. */
-  evaluate(fen, nodes) {
+  /**
+   * Evaluate a position with a fixed node budget; the score is from White's point of view.
+   * A search that never reports back would hold up every later one, so each has
+   * a time limit (`maxMs`, or one that grows with the budget): the engine is then
+   * told to stop and its answer so far is used. If it still says nothing it is
+   * taken to have died: the call fails and the next one starts a fresh engine.
+   */
+  evaluate(fen, nodes, maxMs = 0) {
     const run = async () => {
       await this.start();
       const sign = toMove(fen) === "w" ? 1 : -1;
-      return new Promise((resolve) => {
-        let exact = null, any = null;
-        this.listener = (line) => {
+      const worker = this.worker;
+      return new Promise((resolve, reject) => {
+        let exact = null, any = null, kill = null;
+        const nudge = setTimeout(() => {
+          try { worker.postMessage("stop"); } catch (err) { /* the worker is gone */ }
+          kill = setTimeout(() => {
+            if (this.listener === listener) this.listener = null;
+            if (this.worker === worker) this.stop();
+            reject(new Error("the engine did not answer"));
+          }, 2500);
+        }, maxMs || Math.max(15000, nodes / 10));
+        const listener = (line) => {
           if (line.startsWith("info") && line.includes(" score ")) {
             const score = line.match(/ score (cp|mate) (-?\d+)/);
             const pv = line.match(/ pv (.+)$/);
@@ -106,12 +121,15 @@ export class Engine {
             if (!/ (lower|upper)bound/.test(line)) exact = parsed;
           } else if (line.startsWith("bestmove")) {
             const best = line.split(/\s+/)[1];
+            clearTimeout(nudge);
+            clearTimeout(kill);
             this.listener = null;
             resolve(exact || any || { cp: 0, mate: null, pv: best && best !== "(none)" ? [best] : [] });
           }
         };
-        this.worker.postMessage("position fen " + fen);
-        this.worker.postMessage("go nodes " + nodes);
+        this.listener = listener;
+        worker.postMessage("position fen " + fen);
+        worker.postMessage("go nodes " + nodes);
       });
     };
     const result = this.queue.then(run, run);
