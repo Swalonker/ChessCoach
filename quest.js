@@ -15,7 +15,7 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261211q";
+const V = "20261211r";
 
 export const LEVELS = 12;
 export const LESSON_PUZZLES = 6;
@@ -294,6 +294,30 @@ export async function stagePuzzles(level, id, count = LESSON_PUZZLES) {
   if ((index.packs[`mixed-${String(level).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", level, count);
   const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, level, Math.ceil(count / TACTICS.length))));
   return sets.flat().sort(() => Math.random() - 0.5).slice(0, count).sort((a, b) => a.rating - b.rating);
+}
+
+// A round of puzzles in progress is kept per stage (on this device), so a
+// reload or a closed tab picks it up at the puzzle you were on.
+const RUN_KEY = "chess-coach.quest-run";
+const RUN_DAYS = 14;
+function runs() {
+  try { const v = JSON.parse(localStorage.getItem(RUN_KEY)); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (err) { return {}; }
+}
+/** The saved round of a stage, or null: { puzzles, pos, results }. */
+export function savedRun(level, id) {
+  const r = runs()[`${level}.${id}`];
+  if (!r || !Array.isArray(r.puzzles) || !r.puzzles.length || !Array.isArray(r.results)) return null;
+  if (Date.now() - (r.at || 0) > RUN_DAYS * 86400000) return null;
+  const pos = Math.max(0, Math.min(Number(r.pos) || 0, r.puzzles.length));
+  return { puzzles: r.puzzles, pos, results: r.results.slice(0, pos) };
+}
+/** Save a round after each puzzle; `null` forgets it (the round is finished). */
+export function saveRun(level, id, run) {
+  const all = runs();
+  for (const k of Object.keys(all)) if (Date.now() - ((all[k] && all[k].at) || 0) > RUN_DAYS * 86400000) delete all[k];
+  if (run) all[`${level}.${id}`] = { puzzles: run.puzzles, pos: run.pos, results: run.results, at: Date.now() };
+  else delete all[`${level}.${id}`];
+  try { localStorage.setItem(RUN_KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
 }
 
 /** Remember that these puzzles were shown, so the next set is new. */

@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11q";
+const VERSION = "2026.12.11r";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,27 +11,27 @@ const VERSION = "2026.12.11q";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211q";
-import { openArchive } from "./store.js?v=20261211q";
-import { PIECES } from "./pieces.js?v=20261211q";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211q";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211q";
-import { playerProfile } from "./profile.js?v=20261211q";
-import { Chess } from "./chess.js?v=20261211q";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211q";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211q";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211q";
-import { showBots, mountBattle } from "./botsview.js?v=20261211q";
-import { buildBot } from "./bots.js?v=20261211q";
-import * as account from "./account.js?v=20261211q";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261211q";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211q";
-import * as quest from "./quest.js?v=20261211q";
-import * as aiCoach from "./aicoach.js?v=20261211q";
-import * as own from "./mypuzzles.js?v=20261211q";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211q";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211q";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211q";
+import * as core from "./core.js?v=20261211r";
+import { openArchive } from "./store.js?v=20261211r";
+import { PIECES } from "./pieces.js?v=20261211r";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211r";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211r";
+import { playerProfile } from "./profile.js?v=20261211r";
+import { Chess } from "./chess.js?v=20261211r";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211r";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211r";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211r";
+import { showBots, mountBattle } from "./botsview.js?v=20261211r";
+import { buildBot } from "./bots.js?v=20261211r";
+import * as account from "./account.js?v=20261211r";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261211r";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211r";
+import * as quest from "./quest.js?v=20261211r";
+import * as aiCoach from "./aicoach.js?v=20261211r";
+import * as own from "./mypuzzles.js?v=20261211r";
+import { BotEngine, chooseMove } from "./bots.js?v=20261211r";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211r";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211r";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4740,14 +4740,72 @@ function showTactic() {
       <p class="eyebrow">${esc(run.name)}</p>
       <h2>${puzzle.me === "w" ? "White" : "Black"} to move</h2>
       ${puzzle.hint ? `<p class="plan-hint">💡 ${esc(puzzle.hint)}</p>` : ""}
-      ${run.own ? `<p>Move ${puzzle.move} · ${puzzle.solution.length > 2 ? `${Math.ceil(puzzle.solution.length / 2)} moves` : "one move"} to find</p>` : `<p>${puzzle.lastSan ? `Your opponent just played <strong>${esc(puzzle.lastSan)}</strong>, shown in yellow. ` : ""}Find the best move.
-        ${puzzle.solution.length > 2 ? `After it your opponent replies and you play on${puzzle.hint ? ` (${Math.ceil(puzzle.solution.length / 2)} moves in all)` : ""}.` : ""}</p>`}
+      ${run.own ? `<p>Move ${puzzle.move} · ${puzzle.solution.length > 2 ? `${Math.ceil(puzzle.solution.length / 2)} moves` : "one move"} to find</p>`
+        : puzzle.lastSan || (puzzle.hint && puzzle.solution.length > 2) ? `<p>${puzzle.lastSan ? `Opponent played <strong>${esc(puzzle.lastSan)}</strong>.` : ""}${puzzle.hint && puzzle.solution.length > 2 ? ` ${Math.ceil(puzzle.solution.length / 2)} moves to find.` : ""}</p>` : ""}
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  // The first time a puzzle comes up, the moves that led to it are played on the board.
+  const lead = puzzle.lead && puzzle.lead.moves && puzzle.lead.moves.length && run.ledIn !== run.pos ? puzzle.lead : null;
+  run.ledIn = run.pos;
+  if (lead) {
+    Board.mount({ fen: lead.fen, legal: [], flipped: puzzle.me === "b", last: null, interactive: false, onMove: tacticMove });
+    return tacticLeadIn(run, t, lead);
+  }
   Board.mount({ fen: puzzle.fen, legal: core.legalMoves(puzzle.fen), flipped: puzzle.me === "b",
     last: puzzle.last ? squaresOf(puzzle.last) : null, interactive: true, onMove: tacticMove });
   tacticDock();
+}
+
+const LEAD_MS = 650, AFTER_MS = 750, AFTER_PLIES = 4, AFTER_NODES = 60000, AFTER_WAIT_MS = 3000;
+
+// The moves before the puzzle, one after another, then the board is yours.
+async function tacticLeadIn(run, t, lead) {
+  const live = () => state.tactics === run && run.current === t && document.getElementById("board");
+  let fen = lead.fen;
+  await wait(450);
+  for (const uci of lead.moves) {
+    if (!live()) return;
+    const next = core.fenAfter(fen, [uci]);
+    if (next === fen) break;                       // not a legal move: show the puzzle as it is
+    fen = next;
+    Board.show({ fen, legal: [], interactive: false, last: squaresOf(uci) });
+    await wait(LEAD_MS);
+  }
+  if (!live()) return;
+  const { puzzle } = t;
+  Board.show({ fen: puzzle.fen, legal: core.legalMoves(puzzle.fen), interactive: true, last: puzzle.last ? squaresOf(puzzle.last) : null });
+  tacticDock();
+}
+
+// After the solution the game goes on for a couple of moves (the engine's best
+// play for both sides), so you see what the idea brought. "Next puzzle" does not wait for it.
+async function tacticPlayOn(run, pos, fen) {
+  const live = () => state.tactics === run && run.pos === pos && !run.current && document.getElementById("next-tactic");
+  let pv = [];
+  try {
+    const board = new Chess(fen);
+    if (board.isGameOver()) return;
+    pv = (await state.engine.evaluate(fen, AFTER_NODES, AFTER_WAIT_MS)).pv || [];
+  } catch (err) { return; }
+  const moves = [];
+  let at = fen;
+  for (const uci of pv.slice(0, AFTER_PLIES)) {
+    const next = core.fenAfter(at, [uci]);
+    if (next === at) break;
+    moves.push(uci);
+    at = next;
+  }
+  if (!moves.length || !live()) return;
+  const line = document.getElementById("after-line");
+  if (line) { line.textContent = `Then: ${core.lineMoves(fen, moves).map((m) => m.label).join(" ")}`; line.hidden = false; }
+  at = fen;
+  for (const uci of moves) {
+    await wait(AFTER_MS);
+    if (!live()) return;
+    at = core.fenAfter(at, [uci]);
+    Board.show({ fen: at, legal: [], interactive: false, last: squaresOf(uci) });
+  }
 }
 
 const tacticFen = (t) => core.fenAfter(t.puzzle.fen, t.puzzle.solution.slice(0, t.at));
@@ -4771,8 +4829,17 @@ async function tacticMove(uci) {
   let also = false;
   if (uci !== solution[t.at] && !mates) {
     setNote("Checking your move…");
-    also = await tacticAlternative(fen, uci, solution[t.at], t.puzzle.me, Boolean(run.own));
+    // The check may not hold up the puzzle: without an answer in time the move
+    // is handed back, and it does not count as a wrong try.
+    also = await Promise.race([tacticAlternative(fen, uci, solution[t.at], t.puzzle.me, Boolean(run.own)),
+      wait(CHECK_MS).then(() => null)]);
     if (state.tactics !== run || run.current !== t) return;
+    if (also === null) {
+      track("tactic-check-failed");
+      Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: tacticLast(t) });
+      setNote(`${san} could not be checked just now. It is not the puzzle's move: try again.`);
+      return;
+    }
   }
   if (uci !== solution[t.at] && !mates && !also) {
     t.tries += 1;
@@ -4788,6 +4855,7 @@ async function tacticMove(uci) {
   if ((mates || also) && uci !== solution[t.at]) {
     if (also) t.also = { san, best: core.sanOf(fen, solution[t.at]) };
     t.mate = uci;
+    t.mateFen = core.fenAfter(fen, [uci]);
     t.at = solution.length;
   }
   else t.at += 1;
@@ -4815,17 +4883,20 @@ async function tacticMove(uci) {
 }
 
 const ALT_NODES = 80000;
+const ALT_MS = 4000;      // per position: the engine answers with what it has by then
+const CHECK_MS = 10000;   // the whole check, waiting for a busy engine included
 /**
  * Does `uci` win as clearly as the puzzle's move? It must keep you at least
  * 3 pawns up and keep at least half of what the puzzle's move wins (a fork
  * that wins a rook when the queen was there to take). A mate needs a mate.
  * With `asGood` (your own puzzles) it only has to be as good as `best`.
+ * Resolves to null when the engine could not say.
  */
 async function tacticAlternative(fen, uci, best, me, asGood = false) {
   try {
     const [mine, theirs] = await Promise.all([
-      state.engine.evaluate(core.fenAfter(fen, [uci]), ALT_NODES),
-      state.engine.evaluate(core.fenAfter(fen, [best]), ALT_NODES)]);
+      state.engine.evaluate(core.fenAfter(fen, [uci]), ALT_NODES, ALT_MS),
+      state.engine.evaluate(core.fenAfter(fen, [best]), ALT_NODES, ALT_MS)]);
     if (userMate(theirs, me)) return userMate(mine, me);
     const value = (ev) => (userMate(ev, me) ? 1000 : ev.mate ? -1000 : Math.min(userCp(ev, me), 1000));
     const got = value(mine), want = value(theirs);
@@ -4833,7 +4904,7 @@ async function tacticAlternative(fen, uci, best, me, asGood = false) {
     if (asGood) return got >= want - 30;
     return got >= 300 && got >= want - Math.max(200, want / 2);
   } catch (err) {
-    return false;
+    return null;      // the engine failed: nobody knows, so the try is not counted
   }
 }
 
@@ -4859,6 +4930,9 @@ function tacticDone() {
   // A retried puzzle keeps its first result in the Quest: the first attempt is the one that scores.
   if (run.results.length <= run.pos) run.results.push({ clean, slips: t.slips });
   run.current = null;
+  // A Quest round is saved after every puzzle: a reload goes on with the next one.
+  if (run.quest) quest.saveRun(run.quest.level, run.quest.id, { puzzles: run.puzzles, pos: run.pos + 1, results: run.results });
+  const endFen = t.mateFen || core.fenAfter(puzzle.fen, puzzle.solution);
   if (clean) celebrate();
   if (run.plan) planSolved(puzzle.id, clean);
   if (run.own) own.puzzleSolved(puzzle.id, clean);
@@ -4874,6 +4948,7 @@ function tacticDone() {
       <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
       <p>${esc(describe(puzzle.fen, first, puzzle.me).replace(/^./, (c) => c.toUpperCase()))}.${idea.words ? ` <strong>Idea:</strong> ${esc(idea.words)}` : ""}</p>
       <p class="muted">The whole line: ${esc(line)}</p>
+      <p class="muted" id="after-line" hidden></p>
       ${run.plan || run.own ? "" : `<p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>`}
     </div>`;
   setNote("");
@@ -4882,6 +4957,7 @@ function tacticDone() {
       <button class="btn" id="next-tactic">${last ? "Finish" : "Next puzzle"}</button></div>`;
   document.getElementById("again").onclick = () => { if (!run.quest) run.results.pop(); showTactic(); };
   document.getElementById("next-tactic").onclick = () => { run.pos += 1; window.scrollTo(0, 0); showTactic(); };
+  if (!run.own) tacticPlayOn(run, run.pos, endFen);
 }
 
 function tacticSummary() {
@@ -6288,13 +6364,23 @@ async function questPuzzles(level, id) {
   const t = quest.tactic(id);
   const stage = quest.stageName(level, id);
   const head = `<p class="eyebrow">Quest · Level ${level}</p><h2>${esc(stage)}</h2>`;
+  const name = quest.isBasics(level) ? `${t.name} · Level ${level}` : `Level ${level} · ${stage}`;
+  // A round you were in the middle of goes on where you left it.
+  const saved = quest.savedRun(level, id);
+  if (saved) {
+    state.questPuzzles = { key: `${level}.${id}`, list: saved.puzzles };
+    state.tactics = { angle: t.theme, name, puzzles: saved.puzzles, pos: saved.pos, results: saved.results, quest: { level, id } };
+    window.scrollTo(0, 0);
+    return showTactic();
+  }
   view.innerHTML = `<div class="card">${head}<p class="muted">Getting your puzzles…</p></div>`;
   let puzzles = [];
   try {
     puzzles = (await quest.stagePuzzles(level, id)).map((p) => {
       const board = new Chess(p.fen), first = p.moves[0];
       const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
-      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating, themes: p.themes };
+      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating, themes: p.themes,
+        lead: { fen: p.fen, moves: [...(p.before || []), first] } };
     });
   } catch (err) { puzzles = []; }
   if (document.getElementById("app").dataset.view !== "quest") return;   // you went elsewhere meanwhile
@@ -6307,7 +6393,8 @@ async function questPuzzles(level, id) {
   }
   quest.markSeen(puzzles.map((p) => p.id));
   state.questPuzzles = { key: `${level}.${id}`, list: puzzles };
-  state.tactics = { angle: t.theme, name: quest.isBasics(level) ? `${t.name} · Level ${level}` : `Level ${level} · ${stage}`, puzzles, pos: 0, results: [], quest: { level, id } };
+  state.tactics = { angle: t.theme, name, puzzles, pos: 0, results: [], quest: { level, id } };
+  quest.saveRun(level, id, { puzzles, pos: 0, results: [] });
   track("quest-puzzles");
   window.scrollTo(0, 0);
   showTactic();
@@ -6317,6 +6404,7 @@ async function questPuzzles(level, id) {
 function questPuzzlesDone(run, results) {
   questReset();
   const { level, id } = run.quest, t = quest.tactic(id);
+  quest.saveRun(level, id, null);
   const who = quest.cast(level).lessons[quest.TACTICS.indexOf(t)];
   const points = quest.puzzlePoints(results), clean = results.filter((r) => r.clean).length;
   const rec = quest.recordLesson(level, id, "p", points);
