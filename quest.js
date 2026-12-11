@@ -15,7 +15,7 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261211n";
+const V = "20261211o";
 
 export const LEVELS = 12;
 export const LESSON_PUZZLES = 6;
@@ -56,7 +56,7 @@ const G = "#2e9e5b", R = "#c94f4f";     // the move, what it hits
 export const TACTICS = [
   {
     id: "fork", name: "Fork", theme: "fork", motif: "fork",
-    who: [{ id: "trickster", name: "The Trickster" }, { id: "gambit-rogue", name: "The Gambit Rogue" }, { id: "quiet-scholar", name: "The Quiet Scholar" }],
+    who: [{ id: "trickster", name: "The Trickster" }, { id: "gambit-rogue", name: "The Gambit Rogue" }, { id: "silent-calculator", name: "The Silent Calculator" }],
     idea: "One piece attacks two things at once. Your opponent can only save one.",
     frames: [
       { fen: "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1", label: "Start", caption: "The knight can reach a square that hits the king **and** the rook.",
@@ -88,7 +88,7 @@ export const TACTICS = [
   },
   {
     id: "skewer", name: "Skewer", theme: "skewer", motif: "skewer",
-    who: [{ id: "lightning-prodigy", name: "The Lightning Prodigy" }, { id: "phoenix-prodigy", name: "The Phoenix Prodigy" }, { id: "emerald-rook", name: "The Emerald Rook" }],
+    who: [{ id: "lightning-prodigy", name: "The Lightning Prodigy" }, { id: "phoenix-prodigy", name: "The Phoenix Prodigy" }, { id: "desert-oracle", name: "The Desert Oracle" }],
     idea: "A pin turned around: the valuable piece stands in front. It has to step aside, and the piece behind it falls.",
     frames: [
       { fen: "r7/8/8/3k4/8/8/8/5BK1 w - - 0 1", label: "Start", caption: "King and rook stand on the same diagonal.",
@@ -102,7 +102,7 @@ export const TACTICS = [
   },
   {
     id: "discovered", name: "Discovered attack", theme: "discoveredAttack", motif: "discoveredAttack",
-    who: [{ id: "stealth-maestro", name: "The Stealth Maestro" }, { id: "red-knight", name: "The Red Knight" }, { id: "detective", name: "The Detective" }],
+    who: [{ id: "stealth-maestro", name: "The Stealth Maestro" }, { id: "bullet-ace", name: "The Bullet Ace" }, { id: "rook-general", name: "The Rook General" }],
     idea: "Move one piece away and the piece behind it attacks. The piece that moved gets a free move: use it for a second threat.",
     frames: [
       { fen: "4k3/1rp2ppp/8/8/4N3/8/5PPP/4R1K1 w - - 0 1", label: "Start", caption: "The rook looks at the king, but its own knight is in the way.",
@@ -116,7 +116,7 @@ export const TACTICS = [
   },
   {
     id: "backrank", name: "Back-rank mate", theme: "backRankMate", motif: "backRankMate",
-    who: [{ id: "counterstriker", name: "The Counterstriker" }, { id: "clock-tamer", name: "The Clock Tamer" }, { id: "iron-defender", name: "The Iron Defender" }],
+    who: [{ id: "counterstriker", name: "The Counterstriker" }, { id: "knight-prodigy", name: "The Knight Prodigy" }, { id: "iron-defender", name: "The Iron Defender" }],
     idea: "A king shut in behind its own pawns has no way out. A rook or queen on the back rank is mate.",
     frames: [
       { fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", label: "Start", caption: "The king's own pawns take away every escape square.",
@@ -127,7 +127,7 @@ export const TACTICS = [
   },
   {
     id: "trapped", name: "Trapped piece", theme: "trappedPiece", motif: "trappedPiece",
-    who: [{ id: "unbreakable-wall", name: "The Unbreakable Wall" }, { id: "pawn-juggler", name: "The Pawn Juggler" }, { id: "grand-dame", name: "The Grand Dame" }],
+    who: [{ id: "unbreakable-wall", name: "The Unbreakable Wall" }, { id: "sacrifice-artist", name: "The Sacrifice Artist" }, { id: "endgame-empress", name: "The Endgame Empress" }],
     idea: "A piece with no safe square to go to is lost as soon as you attack it.",
     frames: [
       { fen: "6k1/1p3ppp/2p5/n7/8/8/PP2BPPP/6K1 w - - 0 1", label: "Start", caption: "The knight on the edge has no safe square: its own pawns and your pieces cover them all.",
@@ -144,7 +144,7 @@ export const TACTICS = [
 export const tactic = (id) => TACTICS.find((t) => t.id === id) || null;
 
 /** The coach who explains each lesson, and the champion who hands out the medals. */
-export const GUIDE = { id: "coach", name: "The Coach" };
+export const GUIDE = { id: "theory-professor", name: "The Theory Professor" };
 export const HOST = { id: "old-champion", name: "The Old Champion" };
 // Portraits not in the cast yet: speed-racer (a second card named "The Speed Demon"), old-guard.
 
