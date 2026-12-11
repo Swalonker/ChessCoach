@@ -17,12 +17,19 @@ access to lichess.org; without either the field is left out). Each is a move in
 UCI form that can be taken back without knowing the game: ":<piece>" names a
 captured piece and a trailing "e" marks en passant, e.g. "e4d5:p", "e5d6:pe".
 
+The weak-spot practice on Training uses packs of further themes (EXTRA): a
+puzzle goes into each of those it is tagged with. Give a second argument, a
+comma-separated list of themes, to write only those packs and leave the rest
+(and their counts in index.json) as they are.
+
 Level n (1..12) holds puzzles rated within 100 points of 600 + 200 * (n - 1).
 For each tactic and level the best-liked, most-played puzzles are kept.
 """
 import csv, heapq, json, os, re, sys, time, urllib.error, urllib.request
 
 THEMES = ["fork", "pin", "skewer", "discoveredAttack", "backRankMate", "trappedPiece"]
+# Themes for the weak spots on Training (weakspots.js), beside the Quest tactics above.
+EXTRA = ["hangingPiece", "mateIn2", "defensiveMove", "quietMove", "opening", "endgame"]
 LEVELS = 12
 PER_PACK = 300
 MIXED = "mixed"
@@ -95,20 +102,21 @@ def moves_before(sans, fen, count=BEFORE):
         board.push(move)
     return None
 
-def add_before(heaps):
-    """Give every kept puzzle its sixth field. Returns how many got one."""
+def add_before(heaps, only=None):
+    """Give every kept puzzle (of the packs being written) its sixth field. Returns how many got one."""
     try:
         import chess  # noqa: F401
     except ImportError:
         print("no python chess package: packs are written without the moves before", file=sys.stderr)
         return 0
-    ids = {gid for heap in heaps.values() for _, _, gid in heap if gid}
+    written = {key: heap for key, heap in heaps.items() if not only or key[0] in only}
+    ids = {gid for heap in written.values() for _, _, gid in heap if gid}
     print(f"games to fetch: {len(ids)}", file=sys.stderr)
     if os.environ.get("QUEST_GAMES_LIMIT"):
         ids = set(sorted(ids)[:int(os.environ["QUEST_GAMES_LIMIT"])])
     games = fetch_games(ids) if os.environ.get("QUEST_NO_GAMES") != "1" else {}
     done = 0
-    for (theme, _), heap in heaps.items():
+    for (theme, _), heap in written.items():
         for i, (key, text, gid) in enumerate(heap):
             sans = games.get(gid)
             before = moves_before(sans, text.split("|")[1]) if sans else None
@@ -128,9 +136,9 @@ def keep(heap, size, key, text, gid=None):
     elif key > heap[0][0]:
         heapq.heapreplace(heap, (key, text, gid))
 
-def main(out):
+def main(out, only=None):
     os.makedirs(out, exist_ok=True)
-    heaps = {(t, n): [] for t in THEMES + [MIXED] for n in range(1, LEVELS + 1)}
+    heaps = {(t, n): [] for t in THEMES + EXTRA + [MIXED] for n in range(1, LEVELS + 1)}
     rows = 0
     for row in csv.DictReader(sys.stdin):
         rows += 1
@@ -155,9 +163,20 @@ def main(out):
         mine = [t for t in themes if t in THEMES]
         if len(mine) == 1:              # one tactic per puzzle keeps the lesson clear
             keep(heaps[(mine[0], n)], PER_PACK, key, text, gid)
-    with_before = add_before(heaps)
+        for t in themes:
+            if t in EXTRA:
+                keep(heaps[(t, n)], PER_PACK, key, text, gid)
+    with_before = add_before(heaps, only)
     index = {"v": 3, "source": "Lichess open puzzle database, CC0 (database.lichess.org)", "levels": LEVELS, "packs": {}}
+    if only:
+        try:
+            with open(os.path.join(out, "index.json")) as f:
+                index["packs"] = json.load(f).get("packs", {})
+        except (OSError, ValueError):
+            pass
     for (theme, n), heap in sorted(heaps.items()):
+        if only and theme not in only:
+            continue
         pack = [text for _, text, _ in sorted(heap, key=lambda x: int(x[1].split("|")[3]))]
         with open(os.path.join(out, f"{theme}-{n:02d}.json"), "w") as f:
             json.dump(pack, f, separators=(",", ":"))
@@ -168,4 +187,5 @@ def main(out):
     print(f"read {rows} puzzles, kept {sum(index['packs'].values())}, {with_before} with the moves before", file=sys.stderr)
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "puzzles")
+    main(sys.argv[1] if len(sys.argv) > 1 else "puzzles",
+         set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None)
