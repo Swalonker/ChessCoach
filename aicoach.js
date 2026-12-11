@@ -20,7 +20,8 @@ import { ask as engineAsk } from "./coachgame.js?v=20261211n";
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
 const ACCESS_KEY = "chess-coach.ai-access";            // this device's memory of who may use the coach
-const ACCESS_MS = 12 * 60 * 60 * 1000;
+const ACCESS_MS = 12 * 60 * 60 * 1000;                // a yes is remembered this long
+const NO_ACCESS_MS = 5 * 60 * 1000;                    // a no only briefly, so a changed allow list shows soon
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
 // How sparse the coach's own tips are: at most `max` per game, `gap` half-moves apart.
@@ -77,7 +78,7 @@ let asking = null;
 function remembered(email) {
   try {
     const v = JSON.parse(localStorage.getItem(ACCESS_KEY));
-    if (v && v.email === email && Date.now() - v.t < ACCESS_MS) return v;
+    if (v && v.email === email && Date.now() - v.t < (v.allowed ? ACCESS_MS : NO_ACCESS_MS)) return v;
   } catch (err) { /* ask again */ }
   return null;
 }
@@ -86,12 +87,12 @@ function remembered(email) {
 export function access() {
   const snap = account.snapshot();
   if (!snap.enabled || !snap.signedIn) { known = null; return Promise.resolve({ allowed: false, signedIn: false }); }
-  if (known && known.email === snap.email) return Promise.resolve({ ...known, signedIn: true });
+  if (known && known.email === snap.email && (known.allowed || Date.now() - known.t < NO_ACCESS_MS)) return Promise.resolve({ ...known, signedIn: true });
   const saved = remembered(snap.email);
-  if (saved) { known = { email: snap.email, allowed: saved.allowed, left: null }; return Promise.resolve({ ...known, signedIn: true }); }
+  if (saved) { known = { email: snap.email, allowed: saved.allowed, left: null, t: saved.t }; return Promise.resolve({ ...known, signedIn: true }); }
   if (!asking) {
     asking = call({ op: "status" }).then((r) => {
-      known = { email: snap.email, allowed: Boolean(r.allowed), left: r.left ?? null };
+      known = { email: snap.email, allowed: Boolean(r.allowed), left: r.left ?? null, t: Date.now() };
       try { localStorage.setItem(ACCESS_KEY, JSON.stringify({ email: snap.email, allowed: known.allowed, t: Date.now() })); } catch (err) { /* a convenience only */ }
       return { ...known, signedIn: true };
     }).catch(() => ({ allowed: false, signedIn: true })).finally(() => { asking = null; });
