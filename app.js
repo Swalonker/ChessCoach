@@ -27,6 +27,7 @@ import * as account from "./account.js?v=20261211l";
 import { showAccount, mountAccountButton } from "./accountview.js?v=20261211l";
 import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211l";
 import * as quest from "./quest.js?v=20261211l";
+import * as aiCoach from "./aicoach.js?v=20261211l";
 import { BotEngine, chooseMove } from "./bots.js?v=20261211l";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211l";
 import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211l";
@@ -3689,6 +3690,7 @@ async function showCoachGame(colour = null, rival = null) {
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids" hidden></div>
     </div><div class="side"><div class="scroll">
     <div id="walk"></div>
+    <div id="ai-coach"></div>
     ${rival ? questGameIntro(rival) : `<div class="card prompt" id="prompt">
       <p class="eyebrow">A game against the coach</p>
       <h2>Level ${elo}</h2>
@@ -3700,6 +3702,9 @@ async function showCoachGame(colour = null, rival = null) {
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: g.chess.fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: coachGameMove });
   if (!g.noHelp) aidBar(g);
+  // The AI coach answers questions during the game (signed-in accounts it is open for;
+  // never against a mini-boss or boss, where there is no help at all).
+  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption });
   if (!rival) wireLevelPicker("game", () => {
     // Before your first move the game simply restarts at the new level;
     // later on, it applies from the next game.
@@ -3912,6 +3917,7 @@ async function coachGameTurn(g) {
     if (calmWrap) calmWrap.classList.remove("moment", "attack");
     redrawAids(g);
     setNote(g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.");
+    aiCoach.maybeTip(g, insight);
   }
   Board.show({ fen: g.chess.fen(), legal, interactive: true, last: g.last });
   g.busy = false;
@@ -4180,6 +4186,7 @@ async function coachGameEnd(g, score, how) {
   if (g.over) return;
   g.over = true;
   g.busy = true;
+  aiCoach.finish(g);
   if (g.quest) return questGameEnd(g, score, how);
   Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
   const wrap = document.getElementById("coach-wrap");
@@ -6244,6 +6251,12 @@ let fillOptions = () => {};
       alerts.onchange = () => { writeJson(ALERTS_KEY, alerts.value);
         toast({ low: "Alerts only for mates and big wins or losses.", medium: "Alerts when it really matters.", high: "Alerts for every chance and threat." }[alerts.value]); };
     }
+    const tips = document.getElementById("option-ai-tips");
+    if (tips) {
+      tips.value = aiCoach.tipLevel();
+      tips.onchange = () => { writeJson(aiCoach.TIPS_KEY, tips.value);
+        toast({ off: "The AI coach only speaks when you ask.", few: "The AI coach gives a tip now and then.", more: "The AI coach gives tips more often." }[tips.value]); };
+    }
     const sync = () => { lead.disabled = !box.checked; };
     // The menu shows what is saved; an account can bring other choices from another device.
     fillOptions = () => {
@@ -6253,6 +6266,7 @@ let fillOptions = () => {};
       if (motion) motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
       if (tries) tries.value = String(crucialTries());
       if (alerts) alerts.value = alertLevel();
+      if (tips) tips.value = aiCoach.tipLevel();
       sync();
     };
     fillOptions();
@@ -6263,6 +6277,22 @@ let fillOptions = () => {};
     document.addEventListener("click", close);
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
   }
+}
+// The AI coach's entry in the Options menu appears once this account may use it.
+function showAiOption(on = true) {
+  const row = document.getElementById("option-ai-row");
+  if (row) row.hidden = !on;
+}
+// Logging in or out decides again whether it is there.
+{
+  let who = null;
+  account.subscribe((snap) => {
+    const now = snap.signedIn ? snap.email : "";
+    if (now === who) return;
+    who = now;
+    showAiOption(false);
+    if (now) aiCoach.access().then((a) => { if (a.allowed && who === now) showAiOption(); });
+  });
 }
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
