@@ -5888,7 +5888,7 @@ function showQuest(level = null) {
     return `<li><button class="q-row${done ? " done" : ""}${isNext ? " next" : ""}" data-lesson="${t.id}" ${unlocked ? "" : "disabled"}>
         ${questFace(c.lessons[i])}
         <span class="q-name">${basics ? `<b>${esc(t.name)}</b><small>${esc(c.lessons[i].name)} · ${c.lessons[i].elo}</small>`
-          : `<b>${esc(c.lessons[i].name)}</b><small>Round ${i + 1} · puzzles and a game</small>`}</span>
+          : `<b>${esc(c.lessons[i].name)}</b><small>Round ${i + 1} · ${c.lessons[i].elo}</small>`}</span>
         <span class="q-pts">${unlocked ? (cell.p != null || cell.g != null ? `${pts}<small>/${quest.LESSON_MAX}</small>` : "▶") : "🔒"}</span>
       </button></li>`;
   };
