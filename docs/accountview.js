@@ -1,0 +1,269 @@
+// The account page: create an account, log in, choose a username, and see what
+// is saved. All the work is in account.js; this file only draws.
+//
+// showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
+// keeps it up to date while it is showing.
+
+import * as account from "./account.js?v=20261211n";
+
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+let stop = null;       // stops listening when another page is shown
+let mode = "login";    // login | create | reset
+let note = "";         // a line shown once above the form, such as "Check your email"
+
+const field = (id, label, attrs, hint = "") => `<label class="field" for="${id}">${label}
+    <input id="${id}" ${attrs}>${hint ? `<small>${hint}</small>` : ""}</label>`;
+
+const NAME = `type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required`;
+const EMAIL = `type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required`;
+const pass = (kind) => `type="password" autocomplete="${kind}" minlength="${account.MIN_PASSWORD}" required`;
+
+function ago(ms) {
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  return new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+/** Run a form's action with its button showing that it is busy; errors go under the form. */
+function submit(form, busy, action) {
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button[type=submit]"), error = form.querySelector(".form-error");
+    const label = button.textContent;
+    button.disabled = true; button.textContent = busy;
+    error.hidden = true;
+    try {
+      await action(Object.fromEntries([...form.querySelectorAll("input")].map((i) => [i.id.replace("acct-", ""), i.value])));
+    } catch (err) {
+      error.textContent = err && err.message ? err.message : "Something went wrong. Try again.";
+      error.hidden = false;
+    }
+    if (button.isConnected) { button.disabled = false; button.textContent = label; }
+  };
+}
+
+export function showAccount(deps) {
+  const { view, setNav, toast, gameCount } = deps;
+  if (stop) stop();
+  setNav("account");
+  note = "";
+  const page = document.createElement("div");
+  page.className = "account";
+  view.innerHTML = "";
+  view.appendChild(page);
+
+  let drawn = "";
+  const draw = (snap) => {
+    if (!page.isConnected) { if (stop) stop(); stop = null; return; }
+    // Typing is never interrupted: the page is redrawn only when what it shows changes.
+    const key = JSON.stringify([snap.signedIn, snap.needsUsername, snap.username, snap.recovery, snap.waiting,
+      snap.sync, snap.syncError, snap.lastSync, mode, note]);
+    if (key === drawn) return;
+    drawn = key;
+    if (snap.signedIn) mode = "login";     // after logging out, the page offers to log in again
+    if (snap.waiting) page.innerHTML = `<div class="card"><p class="muted">Loading your account…</p></div>`;
+    else if (snap.signedIn && snap.recovery) newPassword(page, toast);
+    else if (snap.signedIn && snap.needsUsername) chooseName(page, snap, toast);
+    else if (snap.signedIn) signedIn(page, snap, toast, gameCount, () => { drawn = ""; draw(account.snapshot()); });
+    else signedOut(page, gameCount, () => { drawn = ""; draw(account.snapshot()); });
+  };
+  stop = account.subscribe(draw);
+  draw(account.snapshot());
+}
+
+// ------------------------------------------------------------ not signed in
+function signedOut(page, gameCount, redraw) {
+  const games = gameCount();
+  const keep = games && account.keepsLocalGames()
+    ? `The ${games} game${games === 1 ? "" : "s"} and the progress in this browser go into your new account.`
+    : games
+      ? "A new account starts empty. The games in this browser belong to the account that was logged in here before."
+      : "Your games, puzzles and progress are saved to it and follow you to your phone and your computer.";
+  const tabs = `<div class="acct-tabs" role="tablist">
+      <button type="button" role="tab" data-mode="login" aria-selected="${mode !== "create"}">Log in</button>
+      <button type="button" role="tab" data-mode="create" aria-selected="${mode === "create"}">Create account</button>
+    </div>`;
+  const noteLine = note ? `<p class="acct-note" role="status">${esc(note)}</p>` : "";
+
+  if (mode === "reset") {
+    page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+      <h2>Forgot your password?</h2>
+      <p class="muted">Type the email of your account. You get a link to choose a new password.</p>
+      <form novalidate>${noteLine}
+        ${field("acct-email", "Email", EMAIL)}
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Send the link</button>
+        <button class="btn secondary" type="button" id="acct-back">Back to log in</button>
+      </form></div>`;
+    document.getElementById("acct-back").onclick = () => { mode = "login"; note = ""; redraw(); };
+    submit(page.querySelector("form"), "Sending…", async ({ email }) => {
+      await account.sendReset(email.trim());
+      mode = "login"; note = "If that email has an account, a link is on its way. Open it on this device.";
+      redraw();
+    });
+    return;
+  }
+
+  if (mode === "create") {
+    page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+      <h2>Create your account</h2>
+      <p class="muted">${esc(keep)}</p>
+      ${tabs}
+      <form novalidate>${noteLine}
+        ${field("acct-username", "Username", NAME, "3 to 20 letters, digits, _ or -. Other players see this name.")}
+        ${field("acct-email", "Email", EMAIL, "Only used to log in. Nobody else sees it.")}
+        ${field("acct-password", "Password", pass("new-password"), `At least ${account.MIN_PASSWORD} characters.`)}
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Create account</button>
+      </form></div>`;
+    submit(page.querySelector("form"), "Creating your account…", async ({ username, email, password }) => {
+      const made = await account.signUp(email.trim(), password, username.trim());
+      if (made.confirm) {
+        mode = "login"; note = "Almost there: open the link in the email you were just sent, then log in here.";
+        redraw();
+      }
+    });
+  } else {
+    page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+      <h2>Log in</h2>
+      <p class="muted">Your games, puzzles and progress follow you to every device you log in on.</p>
+      ${tabs}
+      <form novalidate>${noteLine}
+        ${field("acct-email", "Email", EMAIL)}
+        ${field("acct-password", "Password", pass("current-password"))}
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Log in</button>
+        ${account.canResetPassword ? `<button class="btn secondary" type="button" id="acct-forgot">Forgot your password?</button>` : ""}
+      </form></div>`;
+    submit(page.querySelector("form"), "Logging in…", async ({ email, password }) => {
+      await account.signIn(email.trim(), password);
+    });
+    const forgot = document.getElementById("acct-forgot");
+    if (forgot) forgot.onclick = () => { mode = "reset"; note = ""; redraw(); };
+  }
+  for (const tab of page.querySelectorAll(".acct-tabs button")) {
+    tab.onclick = () => { mode = tab.dataset.mode; note = ""; redraw(); };
+  }
+}
+
+// ------------------------------------------------------------ signed in
+function chooseName(page, snap, toast) {
+  page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+    <h2>Choose your username</h2>
+    <p class="muted">You are logged in as ${esc(snap.email)}. Pick the name other players will see.</p>
+    <form novalidate>
+      ${field("acct-username", "Username", NAME, "3 to 20 letters, digits, _ or -.")}
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn" type="submit">Save username</button>
+    </form></div>`;
+  submit(page.querySelector("form"), "Saving…", async ({ username }) => {
+    await account.setUsername(username.trim());
+    toast(`You are ${username.trim()} now.`);
+  });
+}
+
+function newPassword(page, toast) {
+  page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+    <h2>Choose a new password</h2>
+    <form novalidate>
+      ${field("acct-password", "New password", pass("new-password"), `At least ${account.MIN_PASSWORD} characters.`)}
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn" type="submit">Save password</button>
+    </form></div>`;
+  submit(page.querySelector("form"), "Saving…", async ({ password }) => {
+    await account.changePassword(password);
+    toast("Your new password is saved.");
+  });
+}
+
+function signedIn(page, snap, toast, gameCount, redraw) {
+  const games = gameCount();
+  let status;
+  if (snap.sync === "syncing") status = `<p class="acct-sync busy" role="status"><i></i>Saving to your account…</p>`;
+  else if (snap.sync === "error") status = `<p class="acct-sync bad" role="status"><i></i>Not saved to your account yet. ${esc(snap.syncError)}</p>`;
+  else status = `<p class="acct-sync ok" role="status"><i></i>Everything is saved to your account${snap.lastSync ? ` · checked ${esc(ago(snap.lastSync))}` : ""}.</p>`;
+
+  page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+      <h2>${esc(snap.username || "Your account")}</h2>
+      <p class="muted">Logged in as ${esc(snap.email)}.</p>
+      ${status}
+      <p class="muted">${games ? `${games} game${games === 1 ? "" : "s"} with ${games === 1 ? "its" : "their"} puzzles,` : "Your games and puzzles,"}
+        your progress, your bots and your options follow you to every device you log in on.</p>
+      <div class="pair">
+        <button class="btn quiet" id="acct-sync">Check now</button>
+        <button class="btn secondary" id="acct-out">Log out</button>
+      </div>
+    </div>
+    <details class="card acct-more"><summary>Change username or password</summary>
+      <form novalidate id="acct-name-form">
+        ${field("acct-username", "Username", `${NAME} value="${esc(snap.username)}"`, "3 to 20 letters, digits, _ or -.")}
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn quiet" type="submit">Save username</button>
+      </form>
+      <form novalidate id="acct-pass-form">
+        ${field("acct-password", "New password", pass("new-password"), `At least ${account.MIN_PASSWORD} characters.`)}
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn quiet" type="submit">Save password</button>
+      </form>
+    </details>
+    <details class="card acct-more"><summary>Delete my account</summary>
+      <p class="muted">This removes your login, your username and everything saved to the account. It cannot be undone.
+        The games in this browser stay here.</p>
+      <form novalidate id="acct-delete-form">
+        ${field("acct-confirm", `Type <strong>${esc(snap.username || "delete")}</strong> to confirm`, `type="text" autocomplete="off" autocapitalize="none" spellcheck="false"`)}
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn danger" type="submit">Delete my account for good</button>
+      </form>
+    </details>`;
+
+  document.getElementById("acct-sync").onclick = async (event) => {
+    event.currentTarget.disabled = true;
+    await account.sync();
+    redraw();
+  };
+  document.getElementById("acct-out").onclick = async (event) => {
+    event.currentTarget.disabled = true;
+    try { await account.signOut(); toast("You are logged out. Your games stay in this browser."); }
+    catch (err) { toast(err.message); redraw(); }
+  };
+  submit(document.getElementById("acct-name-form"), "Saving…", async ({ username }) => {
+    await account.setUsername(username.trim());
+    toast(`You are ${username.trim()} now.`);
+  });
+  submit(document.getElementById("acct-pass-form"), "Saving…", async ({ password }) => {
+    await account.changePassword(password);
+    page.querySelector("#acct-pass-form input").value = "";
+    toast("Your new password is saved.");
+  });
+  submit(document.getElementById("acct-delete-form"), "Deleting…", async ({ confirm }) => {
+    if (confirm.trim().toLowerCase() !== (snap.username || "delete").toLowerCase()) throw new Error("That is not the same. Nothing was deleted.");
+    await account.deleteAccount();
+    toast("Your account is deleted.");
+  });
+}
+
+// ------------------------------------------------------------ the button in the header
+/** Put the account button beside Options and keep its label up to date. */
+export function mountAccountButton(open) {
+  if (!account.enabled) return;
+  const options = document.getElementById("options-button");
+  if (!options || document.getElementById("account-button")) return;
+  const button = document.createElement("button");
+  button.id = "account-button";
+  button.className = "options-button account-button";
+  button.onclick = open;
+  options.parentNode.insertBefore(button, options);
+  const label = (snap) => {
+    const name = snap.signedIn ? (snap.username || "Account") : "Log in";
+    button.innerHTML = `<span class="acct-dot${snap.signedIn ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;
+    button.setAttribute("aria-label", snap.signedIn ? `Your account: ${name}` : "Log in or create an account");
+    button.classList.toggle("attention", snap.signedIn && snap.needsUsername);
+  };
+  account.subscribe(label);
+  label(account.snapshot());
+}

@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Chess Coach">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261211n">
 </head>
 <body>
   <div id="app">
@@ -59,10 +59,29 @@
             <option value="1">1 try, the game goes on</option>
           </select>
         </label>
+        <label class="option stacked">
+          <span><strong>Alerts while playing</strong>
+            <small>When the coach interrupts a game. Tactics only: a fork, a pin, a mate or another combination is on, for you or against you.</small></span>
+          <select id="option-alerts">
+            <option value="tactics">Tactics only: forks, pins, mates</option>
+            <option value="medium">More: also a piece that can be taken</option>
+            <option value="high">Many: every chance and threat</option>
+          </select>
+        </label>
+        <label class="option stacked" id="option-ai-row" hidden>
+          <span><strong>AI coach tips</strong>
+            <small>In a game against the coach, the AI coach can say on its own what to watch. You can always ask it yourself.</small></span>
+          <select id="option-ai-tips">
+            <option value="off">Off: only when I ask</option>
+            <option value="few">A few: about 3 a game</option>
+            <option value="more">More: up to 8 a game</option>
+          </select>
+        </label>
       </div>
     </header>
     <nav id="nav" class="nav" hidden>
       <button data-view="home">Training</button>
+      <button data-view="quest">Quest</button>
       <button data-view="coach">Coach</button>
       <button data-view="strategy">Strategy</button>
       <button data-view="profile">Profile</button>
@@ -72,7 +91,7 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261210w"></script>
+  <script type="module" src="app.js?v=20261211n"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

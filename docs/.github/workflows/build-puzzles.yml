@@ -1,0 +1,25 @@
+# Builds the Quest puzzle packs (puzzles/*.json) from the Lichess open puzzle
+# database and commits them to this branch. Runs only when the build script changes.
+name: Build Quest puzzle packs
+on:
+  push:
+    branches: ["claude/project-thread-v9h8r8"]
+    paths: ["tools/build_puzzles.py", ".github/workflows/build-puzzles.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the database and build the packs
+        run: |
+          curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | python3 tools/build_puzzles.py puzzles
+          cat puzzles/index.json
+      - name: Commit the packs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add puzzles
+          git diff --cached --quiet || git commit -m "Quest puzzle packs from the Lichess open puzzle database"
+          git push
