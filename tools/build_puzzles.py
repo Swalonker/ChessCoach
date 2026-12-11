@@ -20,7 +20,7 @@ captured piece and a trailing "e" marks en passant, e.g. "e4d5:p", "e5d6:pe".
 Level n (1..12) holds puzzles rated within 100 points of 600 + 200 * (n - 1).
 For each tactic and level the best-liked, most-played puzzles are kept.
 """
-import csv, heapq, json, os, sys, time, urllib.error, urllib.request
+import csv, heapq, json, os, re, sys, time, urllib.error, urllib.request
 
 THEMES = ["fork", "pin", "skewer", "discoveredAttack", "backRankMate", "trappedPiece"]
 LEVELS = 12
@@ -37,9 +37,8 @@ GAMES_PER_REQUEST = 300
 
 def game_id(url):
     """The game behind a puzzle: "https://lichess.org/787zsVup/black#48" -> "787zsVup"."""
-    tail = url.split("lichess.org/", 1)[-1]
-    gid = tail.split("/", 1)[0].split("#", 1)[0][:8]
-    return gid if len(gid) == 8 and gid.isalnum() else None
+    found = re.search(r"lichess\.org/([A-Za-z0-9]{8})", url or "")
+    return found.group(1) if found else None
 
 def fetch_games(ids):
     """The moves (SAN) of standard games by id, {id: [san, ...]}. Stops quietly when Lichess cannot be reached."""
@@ -104,6 +103,7 @@ def add_before(heaps):
         print("no python chess package: packs are written without the moves before", file=sys.stderr)
         return 0
     ids = {gid for heap in heaps.values() for _, _, gid in heap if gid}
+    print(f"games to fetch: {len(ids)}", file=sys.stderr)
     if os.environ.get("QUEST_GAMES_LIMIT"):
         ids = set(sorted(ids)[:int(os.environ["QUEST_GAMES_LIMIT"])])
     games = fetch_games(ids) if os.environ.get("QUEST_NO_GAMES") != "1" else {}
@@ -134,6 +134,8 @@ def main(out):
     rows = 0
     for row in csv.DictReader(sys.stdin):
         rows += 1
+        if rows == 1:
+            print(f"columns: {list(row)}; game: {row.get('GameUrl')!r}", file=sys.stderr)
         try:
             rating, dev = int(row["Rating"]), int(row["RatingDeviation"])
             liked, plays = int(row["Popularity"]), int(row["NbPlays"])
