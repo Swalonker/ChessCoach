@@ -13,14 +13,13 @@
   <meta name="apple-mobile-web-app-title" content="Chess Coach">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261211i">
 </head>
 <body>
   <div id="app">
     <header class="top">
-      <button id="home-button" class="brand" aria-label="Overview">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>Chess Coach</span>
+      <button id="home-button" class="brand" aria-label="e4c5: overview">
+        <span class="brand-logo" aria-hidden="true"></span>
       </button>
       <span class="top-right">
         <span id="engine" class="engine" hidden></span>
@@ -35,7 +34,7 @@
         </label>
         <label class="option stacked">
           <span><strong>Moves shown before my turn</strong>
-            <small>How much of an opening line is played for you before the move you need to find.</small></span>
+            <small>How much of the game plays out on the board before a puzzle from your games, a drop-in, or the move to find in an opening line.</small></span>
           <select id="option-lead">
             <option value="all">The whole line</option>
             <option value="5">The last 5 moves</option>
@@ -44,18 +43,36 @@
             <option value="0">None, start at my move</option>
           </select>
         </label>
+        <label class="option stacked">
+          <span><strong>Drop-in animation</strong>
+            <small>How a drop-in run starts each stage. Gentle keeps the moves but leaves out the fall, the clouds and the shake.</small></span>
+          <select id="option-drop">
+            <option value="full">Full: fall from the sky, shake on landing</option>
+            <option value="gentle">Gentle: no zoom, no shake</option>
+          </select>
+        </label>
+        <label class="option stacked">
+          <span><strong>Tries at a crucial moment</strong>
+            <small>In a game against the coach. With 3 tries a wrong move is taken back; with 1 try the game goes on and the coach shows what was better.</small></span>
+          <select id="option-tries">
+            <option value="3">3 tries, a wrong move is taken back</option>
+            <option value="1">1 try, the game goes on</option>
+          </select>
+        </label>
       </div>
     </header>
     <nav id="nav" class="nav" hidden>
       <button data-view="home">Training</button>
+      <button data-view="coach">Coach</button>
       <button data-view="strategy">Strategy</button>
       <button data-view="profile">Profile</button>
       <button data-view="news">News</button>
+      <button data-view="bots" hidden>Bots</button>
     </nav>
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261208t"></script>
+  <script type="module" src="app.js?v=20261211i"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
