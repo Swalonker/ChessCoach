@@ -11,11 +11,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261211n";
-import * as account from "./account.js?v=20261211n";
-import { Engine } from "./core.js?v=20261211n";
-import { Chess } from "./chess.js?v=20261211n";
-import { ask as engineAsk } from "./coachgame.js?v=20261211n";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261211o";
+import * as account from "./account.js?v=20261211o";
+import { Engine } from "./core.js?v=20261211o";
+import { Chess } from "./chess.js?v=20261211o";
+import { ask as engineAsk } from "./coachgame.js?v=20261211o";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
