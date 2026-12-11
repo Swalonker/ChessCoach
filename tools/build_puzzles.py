@@ -36,8 +36,8 @@ GAMES_URL = "https://lichess.org/api/games/export/_ids?moves=true&tags=false&clo
 GAMES_PER_REQUEST = 300
 
 def game_id(url):
-    """The game behind a puzzle: "https://lichess.org/787zsVup/black#48" -> "787zsVup"."""
-    found = re.search(r"lichess\.org/([A-Za-z0-9]{8})", url or "")
+    """The game behind a puzzle: "https://lichess.org/game/787zsVup/black#48" (or without "game/") -> "787zsVup"."""
+    found = re.search(r"lichess\.org/(?:game/)?([A-Za-z0-9]{8})(?![A-Za-z0-9])", url or "")
     return found.group(1) if found else None
 
 def fetch_games(ids):
