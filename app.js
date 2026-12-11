@@ -3819,6 +3819,8 @@ function redrawAids(g, layers = g.layers, extra = {}) {
   if (!wrap) return;
   syncAidControls(g);
   if (g.view != null || !g.insight || !(g.crucial || puzzleAidsOn())) { clearAids(wrap); return; }
+  // Once you asked for help at a crucial moment, the piece to move stays marked.
+  if (g.crucial && g.crucial.hinted && !extra.answer) extra = { ...extra, piece: g.crucial.answer.slice(0, 2) };
   drawAids(wrap, g.insight, g.me === "b", layers, extra);
 }
 
@@ -3832,6 +3834,7 @@ function coachGameDock(g) {
   document.getElementById("coach-hint").onclick = () => {
     if (g.over || g.busy || !g.insight) return;
     if (g.moment) setNote(g.moment.hint);
+    if (g.crucial) g.crucial.hinted = true;
     showWalk(g, 0);
   };
 }
@@ -4139,6 +4142,25 @@ async function coachGameMove(uci) {
   if (crucial && !crucial.revealed) {
     // Check the move before it counts: a wrong one is taken back (three tries).
     let good = uci === crucial.answer;
+    if (!good && crucial.rejected && crucial.rejected.includes(uci)) {
+      // Played a second time: it is your game, so the move stands.
+      if (crucial.kind === "moment") g.missed += 1;
+      g.moment = null;
+      g.crucial = null;
+      g.streak = [];
+      closeWalk(g);
+      const wrap = document.getElementById("coach-wrap");
+      if (wrap) wrap.classList.remove("moment", "attack");
+      const banner = document.getElementById("moment-banner");
+      if (banner) banner.hidden = true;
+      coachGamePlay(g, uci);
+      Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+      redrawAids(g);
+      setNote(`${core.sanOf(before, uci)} it is. The coach would have played ${core.sanOf(before, crucial.answer)}.`);
+      track("coach-insist");
+      await wait(900);
+      return coachGameTurn(g);
+    }
     if (!good) {
       Board.show({ fen: core.fenAfter(before, [uci]), legal: [], interactive: false, last: squaresOf(uci) });
       setNote("Checking your move…");
@@ -4172,7 +4194,8 @@ async function coachGameMove(uci) {
       await wait(450);
       if (!coachGameLive(g)) return;
       Board.show({ fen: before, legal: core.legalMoves(before), interactive: true, last: g.last });
-      setNote(`${san} doesn't work here. The move is taken back: ${left} ${left === 1 ? "try" : "tries"} left. "Walk me through it" shows what to look at.`);
+      crucial.rejected = [...(crucial.rejected || []), uci];
+      setNote(`${san} doesn't work here and is taken back: ${left} ${left === 1 ? "try" : "tries"} left. Play it again to keep it.`);
       g.busy = false;
       return;
     }
