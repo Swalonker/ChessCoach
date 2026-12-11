@@ -3643,6 +3643,23 @@ function alertWorthy(crucial) {
   return ALERT_TACTICS.has(crucial.motif) && stake >= TACTIC_STAKE;
 }
 
+// The drawings in play: your own switches, plus what a hint added for this moment.
+const activeLayers = (g) => [...new Set([...g.layers, ...((g.crucial && g.crucial.hintLayers) || [])])];
+// A hint is visual: the piece to move is marked, and the board shows what you
+// need to see the idea. Not only arrows: who controls the squares, what is
+// loose or pinned, and the king when it is about the king.
+function hintLayers(g) {
+  const ins = g.insight, c = g.crucial, out = ["control", "loose"];
+  if (!ins || !c) return out;
+  const motif = c.motif || (g.moment && g.moment.motif) || "";
+  const forcing = [...(ins.checks || []), ...(ins.captures || [])].some((m) => m.uci === c.answer);
+  if (c.kind === "danger" || c.kind === "only_move") out.push("moved", "threat");
+  if ((ins.pins || []).length) out.push("pins");
+  if (forcing) out.push("forcing");
+  if (/mate/.test(motif) || (ins.last_move && ins.last_move.gives_check) || (ins.checks || []).some((m) => m.uci === c.answer)) out.push("kings");
+  return out;
+}
+
 function aidLayers() {
   try { const v = JSON.parse(localStorage.getItem(AIDS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* default */ }
   return [...DEFAULT_LAYERS];
@@ -3781,10 +3798,10 @@ function aidBar(g) {
   if (!bar) return;
   // The same switch as in puzzles: on, the drawings show after every move;
   // off, only at crucial moments.
-  const on = puzzleAidsOn();
+  const on = puzzleAidsOn(), shown = activeLayers(g);
   bar.innerHTML = `<button class="aid-pill aids-toggle${on ? " on" : ""}" id="coach-aids-toggle" aria-pressed="${on}">👁 Visual aids: ${on ? "on" : "crucial moments only"}</button>`
     + (on || g.crucial ? AID_LAYERS.map((l) =>
-    `<button class="aid-pill${g.layers.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${g.layers.includes(l.id)}">${esc(l.name)}</button>`).join("") : "");
+    `<button class="aid-pill${shown.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${shown.includes(l.id)}">${esc(l.name)}</button>`).join("") : "");
   document.getElementById("coach-aids-toggle").onclick = () => {
     writeJson(PUZZLE_AIDS_KEY, !puzzleAidsOn());
     aidBar(g);
@@ -3793,7 +3810,10 @@ function aidBar(g) {
   for (const b of bar.querySelectorAll("[data-aid]")) {
     b.onclick = () => {
       const id = b.dataset.aid;
-      g.layers = g.layers.includes(id) ? g.layers.filter((x) => x !== id) : [...g.layers, id];
+      if (activeLayers(g).includes(id)) {
+        g.layers = g.layers.filter((x) => x !== id);
+        if (g.crucial && g.crucial.hintLayers) g.crucial.hintLayers = g.crucial.hintLayers.filter((x) => x !== id);
+      } else g.layers = [...g.layers, id];
       try { localStorage.setItem(AIDS_KEY, JSON.stringify(g.layers)); } catch (err) { /* a convenience only */ }
       aidBar(g);
       if (!g.walk) redrawAids(g);
@@ -3801,20 +3821,20 @@ function aidBar(g) {
   }
 }
 
-// The aids, the "Show:" buttons and "Walk me through it" belong to crucial
+// The aids, the "Show:" buttons and "Give a hint" belong to crucial
 // moments only; the rest of the game is a clean board.
 function syncAidControls(g) {
   const bar = document.getElementById("aid-bar");
   if (bar) {
     bar.hidden = false;
-    const sig = `${puzzleAidsOn()}|${Boolean(g.crucial)}`;
+    const sig = `${puzzleAidsOn()}|${Boolean(g.crucial)}|${activeLayers(g).join()}`;
     if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; aidBar(g); }
   }
   const hint = document.getElementById("coach-hint");
   if (hint) hint.hidden = !g.crucial;
 }
 
-function redrawAids(g, layers = g.layers, extra = {}) {
+function redrawAids(g, layers = activeLayers(g), extra = {}) {
   const wrap = document.getElementById("coach-wrap");
   if (!wrap) return;
   syncAidControls(g);
@@ -3829,13 +3849,13 @@ function coachGameDock(g) {
   if (!dock) return;
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="coach-resign">Resign</button>
-      <button class="btn quiet" id="coach-hint" hidden>Walk me through it</button></div>`;
+      <button class="btn quiet" id="coach-hint" hidden>Give a hint</button></div>`;
   document.getElementById("coach-resign").onclick = () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); };
   document.getElementById("coach-hint").onclick = () => {
     if (g.over || g.busy || !g.insight) return;
     if (g.moment) setNote(g.moment.hint);
-    if (g.crucial) g.crucial.hinted = true;
-    showWalk(g, 0);
+    if (g.crucial) { g.crucial.hinted = true; g.crucial.hintLayers = hintLayers(g); }
+    showWalk(g, 0, true);
   };
 }
 
@@ -3900,7 +3920,7 @@ async function coachGameTurn(g) {
       // Still inside an alert stretch: keep the red border, no new banner.
       const wrap = document.getElementById("coach-wrap");
       if (wrap) wrap.classList.add("moment");
-      setNote(`Still on alert: find the best move. "Walk me through it" helps.`);
+      setNote(`Still on alert: find the best move. "Give a hint" helps.`);
     } else puzzleMoment(g);
     redrawAids(g);
     g.stretch = true;
@@ -3910,7 +3930,7 @@ async function coachGameTurn(g) {
     g.crucials += 1;
     if (g.stretch) {
       // Still inside a crucial stretch: no new alarm, just the red border
-      // and the drawings. "Walk me through it" is there if you want it.
+      // and the drawings. "Give a hint" is there if you want it.
       const wrap = document.getElementById("coach-wrap");
       if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
       redrawAids(g);
@@ -4042,7 +4062,7 @@ function crucialAlarm(g) {
 }
 
 // The coach's step-by-step walkthrough, drawn on the board.
-function showWalk(g, index) {
+function showWalk(g, index, hint = false) {
   const box = document.getElementById("walk");
   if (!box || !g.insight) return;
   const steps = walkthrough(g.insight, g.me);
@@ -4064,12 +4084,14 @@ function showWalk(g, index) {
       </div>
       ${g.walk.index === steps.length - 1 && step.answer ? `<button class="btn secondary spaced" id="walk-answer">Show me the move</button>` : ""}
     </div></div>`;
-  redrawAids(g, step.layers);
+  // Opened by "Give a hint": the board shows the whole hint first; stepping
+  // through the card then shows one thing at a time.
+  redrawAids(g, hint ? [...new Set([...activeLayers(g), ...step.layers])] : step.layers);
   document.getElementById("walk-back").onclick = () => showWalk(g, g.walk.index - 1);
   const next = document.getElementById("walk-next");
   if (next) next.onclick = () => showWalk(g, g.walk.index + 1);
   const close = document.getElementById("walk-close");
-  if (close) close.onclick = () => { closeWalk(g); redrawAids(g, [...new Set([...g.layers, ...step.layers])]); setNote("Your move. Take your time."); };
+  if (close) close.onclick = () => { closeWalk(g); redrawAids(g, [...new Set([...activeLayers(g), ...step.layers])]); setNote("Your move. Take your time."); };
   const answer = document.getElementById("walk-answer");
   if (answer) answer.onclick = () => revealAnswer(g, "");
   for (const d of box.querySelectorAll("[data-step]")) d.onclick = () => showWalk(g, Number(d.dataset.step));
@@ -4086,7 +4108,7 @@ function revealAnswer(g, lead) {
   g.crucial.revealed = true;
   const san = core.sanOf(g.chess.fen(), g.crucial.answer);
   closeWalk(g);
-  redrawAids(g, g.layers, { answer: g.crucial.answer });
+  redrawAids(g, activeLayers(g), { answer: g.crucial.answer });
   Board.show({ fen: g.chess.fen(), legal: [g.crucial.answer], interactive: true, last: g.last });
   setNote(`${lead ? lead + " " : ""}The move is ${san} (green arrow). Play it to go on.`);
 }
@@ -4109,7 +4131,7 @@ function puzzleMoment(g) {
   // After the announcement, get out of the way of the pieces; the red glow stays.
   const shown = g.moment;
   setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
-  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Walk me through it" helps.`);
+  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Give a hint" helps.`);
   track("coach-moment");
 }
 
