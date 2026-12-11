@@ -3708,7 +3708,6 @@ async function showCoachGame(colour = null, rival = null) {
       <p class="eyebrow">A game against the coach</p>
       <h2>Level ${elo}</h2>
       ${levelPicker("game", elo)}
-      <p>When a move really matters, watch for the <b>!</b>: the coach shows you what to look at.</p>
     </div>`}
     <div id="result"></div>
     <div id="coach-moves"></div>
