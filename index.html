@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Chess Coach">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261211o">
+  <link rel="stylesheet" href="style.css?v=20261211p">
 </head>
 <body>
   <div id="app">
@@ -30,11 +30,11 @@
         <label class="option">
           <input type="checkbox" id="option-autoplay" checked>
           <span><strong>Play the moves I know for me</strong>
-            <small>Opening lines run by themselves up to the move you need to find, and a move that is shown to you is played for you. Switch off to play every move yourself.</small></span>
+            <small>Switch off to play every move yourself.</small></span>
         </label>
         <label class="option stacked">
           <span><strong>Moves shown before my turn</strong>
-            <small>How much of the game plays out on the board before a puzzle from your games, a drop-in, or the move to find in an opening line.</small></span>
+            <small>Before a puzzle, a drop-in or an opening line.</small></span>
           <select id="option-lead">
             <option value="all">The whole line</option>
             <option value="5">The last 5 moves</option>
@@ -44,24 +44,21 @@
           </select>
         </label>
         <label class="option stacked">
-          <span><strong>Drop-in animation</strong>
-            <small>How a drop-in run starts each stage. Gentle keeps the moves but leaves out the fall, the clouds and the shake.</small></span>
+          <span><strong>Drop-in animation</strong></span>
           <select id="option-drop">
             <option value="full">Full: fall from the sky, shake on landing</option>
             <option value="gentle">Gentle: no zoom, no shake</option>
           </select>
         </label>
         <label class="option stacked">
-          <span><strong>Tries at a crucial moment</strong>
-            <small>In a game against the coach. With 3 tries a wrong move is taken back; with 1 try the game goes on and the coach shows what was better.</small></span>
+          <span><strong>Tries at a crucial moment</strong></span>
           <select id="option-tries">
             <option value="3">3 tries, a wrong move is taken back</option>
             <option value="1">1 try, the game goes on</option>
           </select>
         </label>
         <label class="option stacked">
-          <span><strong>Alerts while playing</strong>
-            <small>When the coach interrupts a game. Tactics only: a fork, a pin, a mate or another combination is on, for you or against you.</small></span>
+          <span><strong>Alerts while playing</strong></span>
           <select id="option-alerts">
             <option value="tactics">Tactics only: forks, pins, mates</option>
             <option value="medium">More: also a piece that can be taken</option>
@@ -91,7 +88,7 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261211o"></script>
+  <script type="module" src="app.js?v=20261211p"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
