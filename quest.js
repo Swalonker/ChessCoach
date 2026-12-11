@@ -15,7 +15,7 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261211l";
+const V = "20261211n";
 
 export const LEVELS = 12;
 export const LESSON_PUZZLES = 6;
@@ -23,6 +23,7 @@ export const PUZZLE_CLEAN = 10, PUZZLE_HELPED = 5;      // points per puzzle
 export const GAME_WIN = 40, GAME_DRAW = 20, GAME_LOSS = 5, ALERT_BONUS = 5;
 export const LESSON_MAX = LESSON_PUZZLES * PUZZLE_CLEAN + GAME_WIN;   // 100
 export const MINI_AT = 200, BOSS_AT = 400;              // points that open them
+export const BASICS = 1;                                // the level that teaches the tactics one by one
 export const HALF = 3;                                  // lessons before the mini-boss
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -30,7 +31,7 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 /** The rating a level is built around: its puzzles and its opponents. */
 export const levelRating = (n) => 600 + 200 * (n - 1);
 
-export const LEVEL_NAMES = ["Beginner", "Novice", "Learner", "Improver", "Club player", "Strong club player",
+export const LEVEL_NAMES = ["Basics", "Novice", "Learner", "Improver", "Club player", "Strong club player",
   "Tournament player", "Expert", "Candidate master", "Master", "Grandmaster", "Legend"];
 
 // The cast is Sebastian's: his portraits and the names on their banners.
@@ -261,8 +262,8 @@ export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
   const name = `${theme}-${String(n).padStart(2, "0")}`;
   if (!packs.has(name)) packs.set(name, await json(`${name}.json`));
   const all = packs.get(name).map((line) => {
-    const [id, fen, moves, rating] = line.split("|");
-    return { id, fen, moves: moves.split(" "), rating: Number(rating) };
+    const [id, fen, moves, rating, themes] = line.split("|");
+    return { id, fen, moves: moves.split(" "), rating: Number(rating), themes: themes ? themes.split(" ") : [theme] };
   });
   const seen = new Set(seenIds());
   let pool = all.filter((p) => !seen.has(p.id));
@@ -270,6 +271,29 @@ export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
   const picked = [];
   while (picked.length < count && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return picked.sort((a, b) => a.rating - b.rating);
+}
+
+/** Is this the level that teaches the tactics one by one? Later levels mix every kind of puzzle. */
+export const isBasics = (level) => level <= BASICS;
+
+/** What a stage of a level is called: the tactic in the basics, a round after that. */
+export function stageName(level, id) {
+  const i = TACTICS.findIndex((t) => t.id === id);
+  return isBasics(level) ? TACTICS[i].name : `Round ${i + 1}`;
+}
+
+/**
+ * The puzzles of one stage. In the basics they are all of the stage's tactic.
+ * After that they are of every kind, rated for the level, so nothing tells you
+ * what to look for. Without a mixed pack for the level, one puzzle of each
+ * tactic stands in.
+ */
+export async function stagePuzzles(level, id, count = LESSON_PUZZLES) {
+  if (isBasics(level)) return lessonPuzzles(tactic(id).theme, level, count);
+  if (!index) index = await json("index.json");
+  if ((index.packs[`mixed-${String(level).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", level, count);
+  const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, level, Math.ceil(count / TACTICS.length))));
+  return sets.flat().sort(() => Math.random() - 0.5).slice(0, count).sort((a, b) => a.rating - b.rating);
 }
 
 /** Remember that these puzzles were shown, so the next set is new. */

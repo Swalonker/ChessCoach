@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Chess Coach">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261211l">
+  <link rel="stylesheet" href="style.css?v=20261211n">
 </head>
 <body>
   <div id="app">
@@ -61,11 +61,11 @@
         </label>
         <label class="option stacked">
           <span><strong>Alerts while playing</strong>
-            <small>How often the coach interrupts a game. Few: only a mate or about a rook or more at stake. Many: every chance and threat.</small></span>
+            <small>When the coach interrupts a game. Tactics only: a fork, a pin, a mate or another combination is on, for you or against you.</small></span>
           <select id="option-alerts">
-            <option value="low">Few: mates and big swings</option>
-            <option value="medium">Normal: when it matters</option>
-            <option value="high">Many: every chance</option>
+            <option value="tactics">Tactics only: forks, pins, mates</option>
+            <option value="medium">More: also a piece that can be taken</option>
+            <option value="high">Many: every chance and threat</option>
           </select>
         </label>
         <label class="option stacked" id="option-ai-row" hidden>
@@ -91,7 +91,7 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261211l"></script>
+  <script type="module" src="app.js?v=20261211n"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
