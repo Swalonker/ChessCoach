@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261211m";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261211n";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -25,7 +25,7 @@ const SDK = "vendor/supabase.js?v=2.120.0";
 const SESSION_KEY = "e4c5.auth", META_KEY = "e4c5.sync", OWNER_KEY = "e4c5.owner";
 const PREFIX = "chess-coach.";
 // Entries that belong to this device or are only a cache: never sent to the account.
-const DEVICE_ONLY = new Set(["run", "news", "daily", "daily-shown", "demo-game", "best-move", "dropped", "youvs", "quest-seen"]
+const DEVICE_ONLY = new Set(["run", "news", "daily", "daily-shown", "demo-game", "best-move", "dropped", "youvs", "quest-seen", "ai-access"]
   .map((k) => PREFIX + k));
 const MAX_VALUE = 900000;          // characters of JSON; anything larger stays on the device
 const FLUSH_MS = 2500;             // a save is sent this long after the last change
@@ -308,6 +308,16 @@ export async function signIn(email, password) {
 }
 
 /** Log out on this device. The games and progress stay in this browser. */
+/** The signed-in person's access token, for the site's own server functions (the AI coach). */
+export async function accessToken() {
+  if (!enabled || !acct.user) return "";
+  try {
+    const c = await client();
+    const { data } = await c.auth.getSession();
+    return data && data.session ? data.session.access_token : "";
+  } catch (err) { return ""; }
+}
+
 export async function signOut() {
   const c = await client().catch(fail);
   await flush().catch(() => {});

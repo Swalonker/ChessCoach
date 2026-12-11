@@ -11,3 +11,9 @@ export const SUPABASE_KEY = "sb_publishable_x7iedw07ZiGhmUkTDLY8QA_L9QiefNA";
 // Set this to true once the project sends mail through its own SMTP service;
 // the "Forgot your password?" link then appears on the login form.
 export const PASSWORD_EMAILS = false;
+
+// The AI coach (aicoach.js, supabase/functions/coach) answers only the accounts
+// listed in the function's COACH_ALLOW secret. While that list is short, keep
+// this false: people who are not logged in then see nothing of it. Set it to
+// true once COACH_ALLOW is "*", and they get a "Log in to ask the coach" note.
+export const AI_COACH_PUBLIC = false;
