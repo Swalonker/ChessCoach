@@ -3619,12 +3619,25 @@ const AIDS_KEY = "chess-coach.coach.aids";
 // 1 try (the game goes on and the coach shows what was better).
 const TRIES_KEY = "chess-coach.coach.tries";
 const crucialTries = () => (readJson(TRIES_KEY, 3) === 1 ? 1 : 3);
-// How much must be at stake (centipawns; a mate is 10000) before a game is
-// interrupted with an alert. Shared by every mode that uses the coach's alerts.
+// When a game is interrupted with an alert. Shared by every mode that uses the
+// coach's alerts. "tactics" (the default): only when a real tactic is on, for
+// you or against you: a fork, a pin, a skewer, a discovered attack, a trapped
+// piece, a promotion or a mate, worth more than a pawn or so. A piece that can
+// simply be taken, a trade, or a position with one good move is no alert.
+// "medium" also alerts for anything with a piece or more at stake, "high" for
+// every chance and threat. (Stakes are centipawns; a mate is 10000.)
 const ALERTS_KEY = "chess-coach.alerts";
-const ALERT_STAKE = { low: 700, medium: 400, high: 0 };
-const alertLevel = () => { const v = readJson(ALERTS_KEY, "medium"); return v in ALERT_STAKE ? v : "medium"; };
-const alertWorthy = (crucial) => Boolean(crucial) && (crucial.stake == null || crucial.stake >= ALERT_STAKE[alertLevel()]);
+const ALERT_LEVELS = ["tactics", "medium", "high"];
+const ALERT_TACTICS = new Set(["mate", "back_rank_mate", "fork", "pin", "skewer", "discovered_attack", "trapped_piece", "promotion"]);
+const TACTIC_STAKE = 200, MEDIUM_STAKE = 400;
+const alertLevel = () => { const v = readJson(ALERTS_KEY, "tactics"); return ALERT_LEVELS.includes(v) ? v : "tactics"; };
+function alertWorthy(crucial) {
+  if (!crucial) return false;
+  const level = alertLevel(), stake = crucial.stake == null ? Infinity : crucial.stake;
+  if (level === "high") return true;
+  if (level === "medium" && stake >= MEDIUM_STAKE) return true;
+  return ALERT_TACTICS.has(crucial.motif) && stake >= TACTIC_STAKE;
+}
 
 function aidLayers() {
   try { const v = JSON.parse(localStorage.getItem(AIDS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* default */ }
@@ -6247,7 +6260,7 @@ let fillOptions = () => {};
     if (alerts) {
       alerts.value = alertLevel();
       alerts.onchange = () => { writeJson(ALERTS_KEY, alerts.value);
-        toast({ low: "Alerts only for mates and big wins or losses.", medium: "Alerts when it really matters.", high: "Alerts for every chance and threat." }[alerts.value]); };
+        toast({ tactics: "Alerts only when a tactic is on: a fork, a pin, a mate.", medium: "Alerts for tactics and when a piece can be won or lost.", high: "Alerts for every chance and threat." }[alerts.value]); };
     }
     const sync = () => { lead.disabled = !box.checked; };
     // The menu shows what is saved; an account can bring other choices from another device.
