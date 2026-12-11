@@ -1,5 +1,5 @@
 {
- "v": 2,
+ "v": 3,
  "source": "Lichess open puzzle database, CC0 (database.lichess.org)",
  "levels": 12,
  "packs": {
@@ -87,5 +87,6 @@
   "trappedPiece-10": 300,
   "trappedPiece-11": 300,
   "trappedPiece-12": 126
- }
+ },
+ "before": 0
 }
