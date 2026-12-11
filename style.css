@@ -1248,3 +1248,22 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 #ai-coach:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .ai-msg.waiting i { animation: none; opacity: 0.6; } }
 .side .ai-coach.card { animation: none; }
+
+/* Your own puzzles: cutting a stretch out of a game review, and the lists on the Coach menu */
+.dock .pair.one { grid-template-columns: 1fr; }
+.pick-range { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: 0.95rem; }
+.pick-range > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-range .muted { margin-left: 6px; font-size: 0.85rem; }
+.rv-mv.picked { background: rgba(116, 179, 125, 0.22); }
+.rv-mv.picked.current { background: rgba(116, 179, 125, 0.34); }
+.game-review.picking .scroll { padding-bottom: 44px; }
+.coach-setup.own-list { margin-top: 12px; }
+.own-list h2 { margin-bottom: 8px; }
+.own-list .btn { margin-bottom: 6px; }
+.own-row { display: flex; align-items: stretch; gap: 6px; }
+.own-row .game-row { flex: 1; min-width: 0; }
+.own-x { flex: none; min-width: 40px; margin: 6px 0; padding: 0 10px; font: inherit; font-size: 0.85rem; color: var(--muted); background: none;
+  border: 1px solid var(--card-edge); border-radius: var(--radius); cursor: pointer; }
+.own-x.sure { color: var(--bad); border-color: var(--bad); }
+@media (max-width: 959px) { .dock:has(.pick-range) { background: var(--bg); border-top: 1px solid var(--card-edge); } .game-review.picking .scroll { padding-bottom: 60px; } }
+.game-review.picking #rv-head { display: none; }
