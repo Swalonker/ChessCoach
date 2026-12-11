@@ -10,10 +10,17 @@ strings: the position before the opponent's last move, that move, then the
 solution (as in the database). A mixed pack adds a fifth field, the puzzle's
 themes separated by spaces.
 
+A sixth field holds the game's moves just before that position, oldest first,
+so the app can show how the position came about. They come from the puzzle's
+source game (Lichess game export, needs the python "chess" package and network
+access to lichess.org; without either the field is left out). Each is a move in
+UCI form that can be taken back without knowing the game: ":<piece>" names a
+captured piece and a trailing "e" marks en passant, e.g. "e4d5:p", "e5d6:pe".
+
 Level n (1..12) holds puzzles rated within 100 points of 600 + 200 * (n - 1).
 For each tactic and level the best-liked, most-played puzzles are kept.
 """
-import csv, heapq, json, os, sys
+import csv, heapq, json, os, sys, time, urllib.error, urllib.request
 
 THEMES = ["fork", "pin", "skewer", "discoveredAttack", "backRankMate", "trappedPiece"]
 LEVELS = 12
@@ -24,17 +31,102 @@ PER_MIXED = 720
 PLAIN = {"short", "long", "veryLong", "oneMove", "opening", "middlegame", "endgame", "master", "masterVsMaster",
          "superGM", "crushing", "advantage", "equality", "mate"}
 MAX_MOVES = 10          # the opponent's move and up to five moves of yours, replies included
+BEFORE = 5              # moves of the game kept before each puzzle's position
+GAMES_URL = "https://lichess.org/api/games/export/_ids?moves=true&tags=false&clocks=false&evals=false&opening=false"
+GAMES_PER_REQUEST = 300
+
+def game_id(url):
+    """The game behind a puzzle: "https://lichess.org/787zsVup/black#48" -> "787zsVup"."""
+    tail = url.split("lichess.org/", 1)[-1]
+    gid = tail.split("/", 1)[0].split("#", 1)[0][:8]
+    return gid if len(gid) == 8 and gid.isalnum() else None
+
+def fetch_games(ids):
+    """The moves (SAN) of standard games by id, {id: [san, ...]}. Stops quietly when Lichess cannot be reached."""
+    games, ids = {}, sorted(ids)
+    for start in range(0, len(ids), GAMES_PER_REQUEST):
+        chunk = ids[start:start + GAMES_PER_REQUEST]
+        req = urllib.request.Request(GAMES_URL, data=",".join(chunk).encode(), method="POST", headers={
+            "Accept": "application/x-ndjson", "Content-Type": "text/plain", "User-Agent": "quest-puzzle-pack-builder"})
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=300) as res:
+                    for line in res:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        g = json.loads(line)
+                        if g.get("variant", "standard") == "standard" and not g.get("initialFen") and g.get("moves"):
+                            games[g["id"]] = g["moves"].split()
+                break
+            except urllib.error.HTTPError as err:
+                print(f"games {start}: HTTP {err.code}", file=sys.stderr)
+                time.sleep(70 if err.code == 429 else 15)
+            except Exception as err:          # network trouble: try again, then give up
+                print(f"games {start}: {err}", file=sys.stderr)
+                time.sleep(15)
+        else:
+            print(f"gave up on the games after {len(games)}", file=sys.stderr)
+            return games
+        if start % 3000 == 0:
+            print(f"games: {len(games)} of {len(ids)}", file=sys.stderr)
+        time.sleep(1)
+    return games
+
+def moves_before(sans, fen, count=BEFORE):
+    """The last `count` moves of a game before it reaches `fen`, as take-back tokens, or None."""
+    import chess
+    placement, turn = fen.split()[:2]
+    board, tokens = chess.Board(), []
+    for san in sans + [None]:
+        if board.board_fen() == placement and ("w" if board.turn else "b") == turn:
+            return tokens[-count:] if tokens else None
+        if san is None:
+            return None
+        try:
+            move = board.parse_san(san)
+        except ValueError:
+            return None
+        token = move.uci()
+        if board.is_en_passant(move):
+            token += ":pe"
+        elif board.piece_at(move.to_square):
+            token += ":" + board.piece_at(move.to_square).symbol().lower()
+        tokens.append(token)
+        board.push(move)
+    return None
+
+def add_before(heaps):
+    """Give every kept puzzle its sixth field. Returns how many got one."""
+    try:
+        import chess  # noqa: F401
+    except ImportError:
+        print("no python chess package: packs are written without the moves before", file=sys.stderr)
+        return 0
+    ids = {gid for heap in heaps.values() for _, _, gid in heap if gid}
+    if os.environ.get("QUEST_GAMES_LIMIT"):
+        ids = set(sorted(ids)[:int(os.environ["QUEST_GAMES_LIMIT"])])
+    games = fetch_games(ids) if os.environ.get("QUEST_NO_GAMES") != "1" else {}
+    done = 0
+    for (theme, _), heap in heaps.items():
+        for i, (key, text, gid) in enumerate(heap):
+            sans = games.get(gid)
+            before = moves_before(sans, text.split("|")[1]) if sans else None
+            if before:
+                heap[i] = (key, text + ("|" if theme == MIXED else "||") + " ".join(before), gid)
+                done += 1
+    return done
 
 def level_of(rating):
     n = (rating - 500) // 200 + 1
     return n if 1 <= n <= LEVELS else None
 
-def keep(heap, size, key, text):
+def keep(heap, size, key, text, gid=None):
     """Keep the `size` best-liked puzzles in `heap`."""
     if len(heap) < size:
-        heapq.heappush(heap, (key, text))
+        heapq.heappush(heap, (key, text, gid))
     elif key > heap[0][0]:
-        heapq.heapreplace(heap, (key, text))
+        heapq.heapreplace(heap, (key, text, gid))
 
 def main(out):
     os.makedirs(out, exist_ok=True)
@@ -56,19 +148,22 @@ def main(out):
         key = (liked, plays, row["PuzzleId"])
         text = f'{row["PuzzleId"]}|{row["FEN"]}|{" ".join(moves)}|{rating}'
         themes = row["Themes"].split()
-        keep(heaps[(MIXED, n)], PER_MIXED, key, text + "|" + " ".join(t for t in themes if t not in PLAIN))
+        gid = game_id(row.get("GameUrl") or "")
+        keep(heaps[(MIXED, n)], PER_MIXED, key, text + "|" + " ".join(t for t in themes if t not in PLAIN), gid)
         mine = [t for t in themes if t in THEMES]
         if len(mine) == 1:              # one tactic per puzzle keeps the lesson clear
-            keep(heaps[(mine[0], n)], PER_PACK, key, text)
-    index = {"v": 2, "source": "Lichess open puzzle database, CC0 (database.lichess.org)", "levels": LEVELS, "packs": {}}
+            keep(heaps[(mine[0], n)], PER_PACK, key, text, gid)
+    with_before = add_before(heaps)
+    index = {"v": 3, "source": "Lichess open puzzle database, CC0 (database.lichess.org)", "levels": LEVELS, "packs": {}}
     for (theme, n), heap in sorted(heaps.items()):
-        pack = [text for _, text in sorted(heap, key=lambda x: int(x[1].split("|")[3]))]
+        pack = [text for _, text, _ in sorted(heap, key=lambda x: int(x[1].split("|")[3]))]
         with open(os.path.join(out, f"{theme}-{n:02d}.json"), "w") as f:
             json.dump(pack, f, separators=(",", ":"))
         index["packs"][f"{theme}-{n:02d}"] = len(pack)
+    index["before"] = with_before
     with open(os.path.join(out, "index.json"), "w") as f:
         json.dump(index, f, indent=1)
-    print(f"read {rows} puzzles, kept {sum(index['packs'].values())}", file=sys.stderr)
+    print(f"read {rows} puzzles, kept {sum(index['packs'].values())}, {with_before} with the moves before", file=sys.stderr)
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "puzzles")

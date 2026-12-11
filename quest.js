@@ -5,8 +5,9 @@
 // the first three lessons and a boss at the end. Lessons earn points; points
 // open the mini-boss and the boss; beating the boss opens the next level.
 //
-// Characters give you the coach's alerts (attack chances, danger). Mini-bosses
-// and bosses give no help at all: no alerts, no hints, no take-backs.
+// Characters give you the coach's alerts (attack chances, danger) with hints
+// and retries. A mini-boss gives the alert alone: no hint, and your move
+// stands. A boss gives no help at all.
 //
 // This module is the data and the bookkeeping (localStorage chess-coach.quest,
 // which the account sync picks up like every chess-coach.* key). The pages are
@@ -15,7 +16,7 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261211r";
+const V = "20261211s";
 
 export const LEVELS = 12;
 export const LESSON_PUZZLES = 6;
@@ -262,8 +263,9 @@ export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
   const name = `${theme}-${String(n).padStart(2, "0")}`;
   if (!packs.has(name)) packs.set(name, await json(`${name}.json`));
   const all = packs.get(name).map((line) => {
-    const [id, fen, moves, rating, themes] = line.split("|");
-    return { id, fen, moves: moves.split(" "), rating: Number(rating), themes: themes ? themes.split(" ") : [theme] };
+    const [id, fen, moves, rating, themes, before] = line.split("|");
+    return { id, fen, moves: moves.split(" "), rating: Number(rating), themes: themes ? themes.split(" ") : [theme],
+      before: before ? before.split(" ") : [] };
   });
   const seen = new Set(seenIds());
   let pool = all.filter((p) => !seen.has(p.id));
@@ -271,6 +273,78 @@ export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
   const picked = [];
   while (picked.length < count && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return picked.sort((a, b) => a.rating - b.rating);
+}
+
+// ------------------------------------------------- the moves before a puzzle
+// A pack can hold the game's last moves before a puzzle's position, written so
+// that each can be taken back on the board alone: "e4d5:p" took a pawn,
+// "e5d6:pe" took it en passant, "e7e8q" promoted, "e1g1" castled.
+export const LEAD_PLIES = 3;        // of those, how many are shown (then the opponent's move: two moves each)
+
+const placementOf = (fen) => {
+  const out = {};
+  fen.split(" ")[0].split("/").forEach((row, r) => {
+    let file = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { file += Number(ch); continue; }
+      out["abcdefgh"[file] + (8 - r)] = ch;
+      file += 1;
+    }
+  });
+  return out;
+};
+const fenOf = (board, turn) => {
+  const rows = [];
+  for (let r = 8; r >= 1; r--) {
+    let row = "", gap = 0;
+    for (const f of "abcdefgh") {
+      const piece = board[f + r];
+      if (!piece) { gap += 1; continue; }
+      row += (gap || "") + piece;
+      gap = 0;
+    }
+    rows.push(row + (gap || ""));
+  }
+  return `${rows.join("/")} ${turn} - - 0 1`;
+};
+/** Take one move back on a board ({ square: piece }); false when the token does not fit the position. */
+function takeBack(board, token) {
+  const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?(?::([pnbrq])(e)?)?$/.exec(token);
+  if (!m) return false;
+  const [, from, to, promo, taken, ep] = m;
+  let piece = board[to];
+  if (!piece || board[from]) return false;
+  const white = piece === piece.toUpperCase();
+  if (promo) piece = white ? "P" : "p";
+  delete board[to];
+  board[from] = piece;
+  if (taken) board[ep ? to[0] + from[1] : to] = white ? taken : taken.toUpperCase();
+  if (piece.toLowerCase() === "k" && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2) {
+    const rank = from[1], [rookNow, rookWas] = to[0] === "g" ? ["f", "h"] : ["d", "a"];
+    if (!board[rookNow + rank] || board[rookWas + rank]) return false;
+    board[rookWas + rank] = board[rookNow + rank];
+    delete board[rookNow + rank];
+  }
+  return true;
+}
+/**
+ * The positions to show before a puzzle, oldest first: [{ fen, last }], where
+ * `last` is the move (UCI) that led to it, null for the first. `fen` is the
+ * pack's position (before the opponent's last move), `before` the pack's
+ * take-back moves. Only for display: the FENs carry no castling rights.
+ */
+export function leadFrames(fen, before = [], plies = LEAD_PLIES) {
+  const turn = fen.split(" ")[1];
+  const board = placementOf(fen), frames = [{ fen, last: null }];
+  const moves = before.slice(-plies);
+  let side = turn;
+  for (let i = moves.length - 1; i >= 0; i--) {
+    if (!takeBack(board, moves[i])) break;
+    side = side === "w" ? "b" : "w";
+    frames[0].last = moves[i].slice(0, 4);
+    frames.unshift({ fen: fenOf(board, side), last: null });
+  }
+  return frames;
 }
 
 /** Is this the level that teaches the tactics one by one? Later levels mix every kind of puzzle. */
