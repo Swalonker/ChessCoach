@@ -15,7 +15,7 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261211r";
+const V = "20261211s";
 
 export const LEVELS = 12;
 export const LESSON_PUZZLES = 6;
