@@ -3631,6 +3631,9 @@ const ALERTS_KEY = "chess-coach.alerts";
 const ALERT_LEVELS = ["tactics", "medium", "high"];
 const ALERT_TACTICS = new Set(["mate", "back_rank_mate", "fork", "pin", "skewer", "discovered_attack", "trapped_piece", "promotion"]);
 const TACTIC_STAKE = 200, MEDIUM_STAKE = 400;
+// Tactics that take several moves to play out: only these (or a run of
+// several alerted moves) earn the "Well spotted!" banner afterwards.
+const PRAISE_TACTICS = new Set(["back_rank_mate", "fork", "pin", "skewer", "discovered_attack", "trapped_piece"]);
 const alertLevel = () => { const v = readJson(ALERTS_KEY, "tactics"); return ALERT_LEVELS.includes(v) ? v : "tactics"; };
 function alertWorthy(crucial) {
   if (!crucial) return false;
@@ -3900,7 +3903,7 @@ async function coachGameTurn(g) {
     g.stretch = true;
   } else if (insight && alertWorthy(insight.crucial)) {
     g.crucial = { answer: insight.crucial.answer_uci, answerSan: insight.crucial.answer_san, tries: 0,
-      kind: insight.crucial.kind, headline: insight.crucial.headline };
+      kind: insight.crucial.kind, headline: insight.crucial.headline, motif: insight.crucial.motif };
     g.crucials += 1;
     if (g.stretch) {
       // Still inside a crucial stretch: no new alarm, just the red border
@@ -3916,7 +3919,11 @@ async function coachGameTurn(g) {
     }
     g.stretch = true;
   } else {
-    if (g.stretch && g.streak && g.streak.length) {
+    // Praise only what took several steps: a run of alerted moves, a tactic
+    // that plays out over several moves, or an idea remembered from a puzzle.
+    const earned = g.streak && (g.streak.length > 1
+      || g.streak.some((x) => x.kind === "moment" || PRAISE_TACTICS.has(x.motif)));
+    if (g.stretch && earned) {
       const moves = g.streak.map((x) => x.san);
       const list = moves.length === 1 ? moves[0] : `${moves.slice(0, -1).join(", ")} and ${moves[moves.length - 1]}`;
       const allFirst = g.streak.every((x) => x.firstTry);
@@ -4177,7 +4184,7 @@ async function coachGameMove(uci) {
     Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
     // In a stretch of alerts the praise waits for the end of the sequence.
     g.streak = g.streak || [];
-    g.streak.push({ san: core.sanOf(before, uci), firstTry, kind: crucial.kind });
+    g.streak.push({ san: core.sanOf(before, uci), firstTry, kind: crucial.kind, motif: crucial.motif });
     Board.react("good");
     setNote(uci === crucial.answer || !crucial.answerSan ? `${core.sanOf(before, uci)}: good.`
       : `${core.sanOf(before, uci)}: good, that works too. ${crucial.answerSan} was even stronger.`);
