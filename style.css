@@ -927,6 +927,7 @@ body.quake .app, body.quake #app { animation: quake 900ms ease-in-out both; will
 .level-pick input[type=range] { width: 100%; accent-color: var(--accent); margin: 6px 0 2px; }
 .level-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
 .level-mode { margin-top: 6px !important; font-size: 0.85rem; }
+.level-mode:empty, #main-status:empty { display: none; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 
 /* Full game review */

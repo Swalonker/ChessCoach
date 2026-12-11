@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11n";
+const VERSION = "2026.12.11p";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,27 +11,27 @@ const VERSION = "2026.12.11n";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211n";
-import { openArchive } from "./store.js?v=20261211n";
-import { PIECES } from "./pieces.js?v=20261211n";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211n";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211n";
-import { playerProfile } from "./profile.js?v=20261211n";
-import { Chess } from "./chess.js?v=20261211n";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211n";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211n";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211n";
-import { showBots, mountBattle } from "./botsview.js?v=20261211n";
-import { buildBot } from "./bots.js?v=20261211n";
-import * as account from "./account.js?v=20261211n";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261211n";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211n";
-import * as quest from "./quest.js?v=20261211n";
-import * as aiCoach from "./aicoach.js?v=20261211n";
-import * as own from "./mypuzzles.js?v=20261211n";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211n";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211n";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211n";
+import * as core from "./core.js?v=20261211p";
+import { openArchive } from "./store.js?v=20261211p";
+import { PIECES } from "./pieces.js?v=20261211p";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211p";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261211p";
+import { playerProfile } from "./profile.js?v=20261211p";
+import { Chess } from "./chess.js?v=20261211p";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211p";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211p";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211p";
+import { showBots, mountBattle } from "./botsview.js?v=20261211p";
+import { buildBot } from "./bots.js?v=20261211p";
+import * as account from "./account.js?v=20261211p";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261211p";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211p";
+import * as quest from "./quest.js?v=20261211p";
+import * as aiCoach from "./aicoach.js?v=20261211p";
+import * as own from "./mypuzzles.js?v=20261211p";
+import { BotEngine, chooseMove } from "./bots.js?v=20261211p";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211p";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211p";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -735,8 +735,6 @@ function showHome() {
       ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">').replace(/Your weak spots · [^<]*/, "Recommended puzzles")}
       <div class="combo-col drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame</h2>
-      <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
-        : "Zoom into one of your games and solve a puzzle in each phase, then finish with a mate or a big material win, and your opponent resigns."}</p>
       ${useLichess() ? pickerHtml() : ""}
       <button class="btn" id="drop-in">Whole game ⤓</button>
       <div class="drop-phases">
@@ -756,8 +754,7 @@ function showHome() {
     const daily = state.daily && state.daily.boards.length;
     if (count || daily) {
       html += `<div class="card lessons-teaser"><div class="teaser-text"><p class="eyebrow">On the board</p>
-        <h2>${count ? `${count} lesson${count === 1 ? "" : "s"} from your games` : "Today's good moves"}</h2>
-        <p class="muted">Arrows, highlights and step-through lines, all from positions you had.</p></div>
+        <h2>${count ? `${count} lesson${count === 1 ? "" : "s"} from your games` : "Today's good moves"}</h2></div>
         <div class="teaser-buttons">
         ${count ? `<button class="btn quiet" id="to-lessons">See the lessons</button>` : ""}
         ${daily ? `<button class="btn secondary" id="to-daily">See today's good moves again</button>` : ""}
@@ -1002,7 +999,7 @@ function showWeakSpots() {
         return `<li class="${now ? "now" : plan.today > d.to ? "done" : ""}"><b>Day${d.from === d.to ? "" : "s"} ${d.from}${d.from === d.to ? "" : `–${d.to}`}${now ? " · today" : ""}</b>
           <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `${Math.min(5, d.cat.ids.length)} of your own puzzles, then ` : ""}5 fresh ${esc(d.cat.themeName.toLowerCase())} puzzles</small></span></li>`;
       }).join("")}
-        <li><b>Day 8</b><span><strong>Load your new games</strong><small>See if the bars above got shorter, and a new plan starts.</small></span></li></ol>
+        <li><b>Day 8</b><span><strong>Load your new games</strong></span></li></ol>
       <button class="btn" id="weak-go">Start today: ${esc(plan.focus.name.toLowerCase())}</button></div>`;
   }
 
@@ -1033,11 +1030,11 @@ function mainCard(plan, saved, favButton, mistakes) {
   const fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
   const site = remembered("site", "chesscom"), username = remembered("username", "");
   const step = (n, title, note, done) => `<li class="${done ? "done" : ""}"><b>${done ? "✓" : n}</b>
-    <span><strong>${title}</strong><small>${note}</small></span></li>`;
+    <span><strong>${title}</strong>${note ? `<small>${note}</small>` : ""}</span></li>`;
   const flow = `<ol class="flow">
-    ${step(1, "Load your games", games ? `${games} game${games === 1 ? "" : "s"} loaded` : "From Chess.com or Lichess", games > 0)}
-    ${step(2, "The engine analyses them", games ? "Every move checked" : "Stockfish, in your browser", games > 0)}
-    ${step(3, "Your mistakes become puzzles", puzzles ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} made` : "Then you practise them", puzzles > 0)}
+    ${step(1, "Load your games", games ? `${games} game${games === 1 ? "" : "s"} loaded` : "", games > 0)}
+    ${step(2, "The engine analyses them", games ? "Every move checked" : "", games > 0)}
+    ${step(3, "Your mistakes become puzzles", puzzles ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} made` : "", puzzles > 0)}
   </ol>`;
   const loader = canFetch() ? `<div class="main-load">
       <select id="main-site" aria-label="Site">
@@ -1049,7 +1046,7 @@ function mainCard(plan, saved, favButton, mistakes) {
       <button class="btn ${puzzles ? "secondary" : ""}" id="main-load">${games ? "Load my new games" : "Load my games"}</button>
     </div>
     <div id="main-progress" hidden><div class="bar tall"><i id="main-bar" style="width:3%"></i></div></div>
-    <p class="muted" id="main-status" role="status">${games ? "Downloads your latest games, analyses the new ones and turns your mistakes into puzzles." : "Type your username: your public games are downloaded, analysed and turned into puzzles. No password needed."}</p>
+    <p class="muted" id="main-status" role="status">${games ? "" : "No password needed."}</p>
     <div id="main-busy" hidden>
       ${puzzles ? `<button class="btn quiet" id="main-wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
       <button class="btn secondary" id="main-stop">Stop</button>
@@ -1674,9 +1671,6 @@ function showStrategy() {
     <div class="card">
       <p class="eyebrow">Plan puzzles</p>
       <h2>Play each opening's plan, move by move</h2>
-      <p>Every opening family has its own puzzles. Each starts with a hint like
-        <em>"Think of your knight to start the attack"</em>; your opponent then replies and you play the follow-up.
-        All ${PLAN_PUZZLES.length} are checked by the engine.</p>
       <div class="plan-chips">${planCats.map((f) => `<button class="plan-chip${f.solved >= f.count ? " done" : ""}" data-plans="${esc(f.name)}" title="${esc(f.name)} · ${esc(f.sides)}">
         ${esc(f.name.replace(/ \(.*\)$/, ""))} <span>${f.solved >= f.count ? "✓" : f.solved ? `${f.solved}/${f.count}` : f.count}</span></button>`).join("")}</div>
       <button class="btn secondary spaced" id="plans-all">${planLeft ? `Play the ${planLeft} unsolved in a row` : "Play them all again"}</button>
@@ -1684,10 +1678,6 @@ function showStrategy() {
     ${lines.length ? `<div class="card">
       <p class="eyebrow">Opening trainer</p>
       <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
-      <p>Play your openings from memory, move by move. ${troubles
-        ? `<strong>${troubles}</strong> of them end${troubles === 1 ? "s" : ""} at an early move where you lost points, and there you look for the better move.`
-        : "These are the lines you play most often."}
-        A line you know comes back later and later; one you slip on comes back tomorrow.</p>
       <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
         : "Every line is resting today. You can still run through them."}</p>
       <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
@@ -1695,8 +1685,7 @@ function showStrategy() {
     <div class="card">
       <p class="eyebrow">Endgame practice</p>
       <h2>${SCENARIOS.length} endgames every player needs</h2>
-      <p>Play each one out against the engine until the job is done: a mate, a pawn queened, or a draw held.
-        ${endShare ? `Endgames are <strong>${endShare}%</strong> of the winning chances you lose, so this pays off.` : ""}</p>
+      ${endShare ? `<p>Endgames are <strong>${endShare}%</strong> of the winning chances you lose.</p>` : ""}
       <div class="scenarios">${SCENARIOS.map((sc, i) => `<button class="scenario" data-scenario="${i}">
         <span class="what">${esc(sc.name)}</span>
         <span class="count">${endDone[sc.id] ? (endDone[sc.id].clean ? "✓ Done" : "✓ Done with help") : sc.goal === "win" ? "Win" : "Draw"}</span>
@@ -1805,7 +1794,7 @@ function showProfile() {
   if (profile.blind) {
     html += `<div class="card">
       <h2>Where your points go</h2>
-      <p class="muted">Each skill's share of the winning chances you lost. The engine found these; the style above is read from your moves.</p>
+      <p class="muted">Each skill's share of the winning chances you lost.</p>
       ${profile.skills.filter((sk) => sk.count).map((sk) => `
         <div class="plan-row">
           <div class="line"><span>${esc(sk.name)}</span>
@@ -1831,9 +1820,7 @@ function showProfile() {
       <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
         <span class="what">${esc(t.name)}</span>
         <span class="why">${esc(t.reason)}</span></a>`).join("")}</div>
-    </div>
-    <p class="footnote">The style is a reading of your moves, not a verdict: it compares how often you
-      check, capture, advance and simplify with the players you faced.</p>`;
+    </div>`;
   view.innerHTML = html;
   for (const button of view.querySelectorAll("button[data-set]")) {
     const set = profile.sets[Number(button.dataset.set)];
@@ -2359,9 +2346,9 @@ function demoBoard(el) {
 }
 
 // -------------------------------------------------------------- puzzle
-const MOVE_NOTE = "Drag a piece, or tap it and then tap a square.";
+const MOVE_NOTE = "";
 const ARROW_NOTE = window.matchMedia && window.matchMedia("(hover: hover)").matches
-  ? " Right-click and drag to draw arrows." : "";
+  ? "Right-click and drag to draw arrows." : "";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const squaresOf = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 
@@ -2428,8 +2415,7 @@ function showPuzzle(practice = false) {
         : `Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
         <strong>${esc(mistake.played)}</strong> and lost <strong>${Math.round(mistake.drop)} points</strong>
         of winning chances. Find a better move.${mistake.moment ? " (The engine picked this moment from the game for the run.)" : ""}`}</p>
-      ${mistake.last_san ? `<p class="muted">Your opponent just played ${esc(mistake.last_san)}, shown in yellow.</p>` : ""}
-      <p class="muted">After a good move your opponent replies and you play on, for up to ${LINE_MOVES} moves, until the idea is on the board.</p>
+      ${mistake.last_san ? `<p class="muted">Opponent played ${esc(mistake.last_san)}.</p>` : ""}
     </div>
     <div id="result"></div>
     <div id="coach"></div>
@@ -3190,7 +3176,6 @@ function gameHistory() {
       <button class="review-btn" data-review="${esc(g.key)}" title="Full analysis: every move labelled, evaluation graph, visual aids">Review</button></div>`;
   };
   return `<div class="card history"><h2>Game history</h2>
-    <p class="muted">Tap a game to replay it with puzzles at your mistakes, or "Review" for the full analysis.</p>
     <div class="history-head"><span></span><span>Players</span><span class="num">Accuracy</span><span class="num">Puzzles</span>
       <span class="num hide-small">Moves</span><span class="date">Date</span><span></span></div>
     ${games.slice(0, 8).map(row).join("")}
@@ -3665,7 +3650,6 @@ function showCoachSetup() {
   view.innerHTML = `<div class="card coach-card coach-setup">
       <p class="eyebrow">Coach</p>
       <h2>A game at your level</h2>
-      <p>A bot at your level that stops you at the moves that matter.</p>
       ${levelPicker("setup", coachLevel())}
       <p class="setup-label">Play as</p>
       <div class="colour-picks">${pick("w", "White")}${pick("b", "Black")}${pick("random", "Random")}</div>
@@ -3757,7 +3741,7 @@ function levelPicker(prefix, elo) {
       <div class="level-ends"><span>${LEVEL_MIN} beginner</span><span>${LEVEL_MAX} expert</span></div>
       <p class="muted level-mode" id="${prefix}-level-mode">${fixed
         ? `<button class="link" id="${prefix}-level-auto">Back to automatic</button>`
-        : "Adjusts to your results."}</p>
+        : ""}</p>
     </div>`;
 }
 // Wires a picker; onPick(elo) runs when a level is chosen.
@@ -4054,7 +4038,7 @@ function showWalk(g, index) {
       <p class="eyebrow">${g.crucial ? "Crucial moment · coach" : "Coach"} · step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2>
       <p>${esc(step.text)}</p>
-      ${g.crucial && g.walk.index === steps.length - 1 ? (crucialTries() === 1 ? `<p class="muted">One try: the game goes on after your move.</p>` : `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left. A wrong move is taken back.</p>`) : ""}
+      ${g.crucial && g.walk.index === steps.length - 1 ? (crucialTries() === 1 ? `<p class="muted">One try: the game goes on after your move.</p>` : `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left.</p>`) : ""}
       <div class="walk-dots">${steps.map((s, i) => `<button class="walk-dot${i === g.walk.index ? " on" : ""}" data-step="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
       <div class="pair">
         <button class="btn quiet" id="walk-back" ${g.walk.index === 0 ? "disabled" : ""}>Back</button>
@@ -4251,7 +4235,7 @@ async function coachGameEnd(g, score, how) {
   if (waitEl) waitEl.remove();
   const fixedLevel = loadCoach().fixed;
   const next = fixedLevel ? null : loadCoach().next;
-  let html = fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}, the level you set. Change it with the slider at the start of a game.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
+  let html = fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
   if (review) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
@@ -4471,7 +4455,7 @@ function reviewHead(r) {
     <h2>Your accuracy ${acc[mine] != null ? acc[mine] : rv.accuracy}%</h2>
     ${row("You", mine)}${row("Opponent", theirs)}
     <div class="rv-graph-wrap">${evalGraph(r)}</div>
-    <p class="muted small">The graph is the evaluation after every move: up is good for White. Tap it to jump there.</p>`;
+    <p class="muted small">Tap the graph to jump to a move.</p>`;
   const svg = document.getElementById("rv-graph");
   svg.onclick = (e) => {
     const box = svg.getBoundingClientRect();
@@ -4542,7 +4526,7 @@ async function renderReviewMove(r) {
   const box = document.getElementById("rv-move");
   if (i === 0) {
     Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
-    box.innerHTML = `<div class="card"><p class="eyebrow">Start</p><h2>The starting position</h2><p>Step through with ▶ or the arrow keys.</p></div>`;
+    box.innerHTML = `<div class="card"><p class="eyebrow">Start</p><h2>The starting position</h2></div>`;
     r.insight = null; drawReviewAids(r); reviewAidBar(r);
     return;
   }
@@ -5057,7 +5041,7 @@ async function showNews() {
         <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
     </div>`;
   }
-  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The bots learn from the players' own games.</p>`;
+  html += `<p class="footnote">Source: Lichess broadcasts.</p>`;
   view.innerHTML = html;
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
   if (main.live && main.roundId) followLive(main.roundId);
@@ -5298,8 +5282,7 @@ function followLive(roundId) {
       <p class="muted">${esc([game.opening, game.result ? `Finished: ${game.result}` : game.board
         ? `Move ${game.move} · ${game.toMove === "w" ? game.white : game.black} to move` : "Not started yet"].filter(Boolean).join(" · "))}</p>
       ${game.board ? `<div class="lesson-board" id="live-board"></div>` : ""}
-      <p class="muted small">${game.result ? "The game is over." : "Updates by itself every half minute."}
-        ${safeUrl(game.url) ? `<a href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">Follow move by move on Lichess ↗</a>` : ""}</p>`;
+      ${game.result || safeUrl(game.url) ? `<p class="muted small">${game.result ? "The game is over. " : ""}${safeUrl(game.url) ? `<a href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">Follow move by move on Lichess ↗</a>` : ""}</p>` : ""}`;
     if (game.board) miniBoard(document.getElementById("live-board"), { ...game.board, start: game.board.frames.length - 1 });
     if (fresh) toast("A new move was played.");
     if (game.result) clearInterval(liveTimer);
@@ -5896,9 +5879,8 @@ async function showFinale() {
     <div class="card prompt" id="prompt">
       <p class="eyebrow">The finish</p>
       <h2>${f.me === "w" ? "White" : "Black"} to move: end the game</h2>
-      <p>${where}${f.lastSan ? ` Your opponent just played <strong>${esc(f.lastSan)}</strong>, shown in yellow.` : ""}</p>
+      <p>${where}${f.lastSan ? ` Opponent played <strong>${esc(f.lastSan)}</strong>.` : ""}</p>
       <p>Play for <strong>checkmate</strong>, or win enough material to be <strong>${RESIGN_LEAD} points up</strong>: then your opponent resigns.</p>
-      <p class="muted">Your opponent defends with the engine's best replies.</p>
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
@@ -6131,8 +6113,7 @@ function showQuest(level = null) {
       <div class="q-head">
         <button class="q-turn" id="q-prev" aria-label="Previous level" ${n > 1 ? "" : "disabled"}>‹</button>
         <div><p class="eyebrow">Quest · Level ${n} of ${quest.LEVELS}</p>
-          <h2>${esc(quest.LEVEL_NAMES[n - 1])}</h2>
-          <p class="muted">${basics ? "The tactics every player needs, one by one" : `Mixed puzzles and opponents around ${quest.levelRating(n)}`}</p></div>
+          <h2>${esc(quest.LEVEL_NAMES[n - 1])}</h2></div>
         <button class="q-turn" id="q-next" aria-label="Next level" ${n < quest.LEVELS ? "" : "disabled"}>›</button>
       </div>
       ${open ? (goal ? `<div class="q-bar"><i style="width:${Math.min(100, (100 * goal.have) / goal.need)}%"></i></div>
@@ -6202,9 +6183,8 @@ function questPlacement(q) {
       <p class="eyebrow">Quest</p>
       <h2>Solve puzzles, beat the characters, face the boss</h2>
       <p class="q-cast">${[quest.cast(1).lessons[0], quest.cast(5).mini, quest.GUIDE, quest.cast(8).boss, quest.cast(12).boss].map((w) => questFace(w, "big")).join("")}</p>
-      <p>Level 1 teaches the tactics: fork, pin, skewer and more. From level 2 on you get mixed puzzles at your rating and six characters to beat. Points open the mini-boss and the boss. Bosses give no help, and beating one wins a medal.</p>
-      <label class="option stacked q-start"><span><strong>Where do you start?</strong>
-        <small>${rating && !q.start ? `Suggested from your rating (about ${rating}).` : "Pick what fits you. Every level below it stays open."}</small></span>
+      <label class="option stacked q-start"><span><strong>Where do you start?</strong>${rating && !q.start ? `
+        <small>Suggested from your rating (about ${rating}).</small>` : ""}</span>
         <select id="q-start">${quest.LEVEL_NAMES.map((name, i) => `<option value="${i + 1}" ${i + 1 === pick ? "selected" : ""}>Level ${i + 1} · ${esc(name)} · about ${quest.levelRating(i + 1)}</option>`).join("")}</select>
       </label>
       <button class="btn" id="q-go">${q.start ? "Save" : "Start the quest"}</button>
