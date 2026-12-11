@@ -3748,7 +3748,7 @@ function levelPicker(prefix, elo) {
       <div class="level-ends"><span>${LEVEL_MIN} beginner</span><span>${LEVEL_MAX} expert</span></div>
       <p class="muted level-mode" id="${prefix}-level-mode">${fixed
         ? `<button class="link" id="${prefix}-level-auto">Back to automatic</button>`
-        : "Adjusts to your results."}</p>
+        : ""}</p>
     </div>`;
 }
 // Wires a picker; onPick(elo) runs when a level is chosen.
