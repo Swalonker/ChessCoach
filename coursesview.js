@@ -4,9 +4,10 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261212q";
-import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212q";
+import * as core from "./core.js?v=20261212r";
+import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212r";
 
+const V = "20261212r";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -167,7 +168,7 @@ function showLine() {
   if (run.pos >= run.lines.length) return summary();
   const { course } = run, line = run.lines[run.pos];
   const chapter = course.chapters[line.chapter];
-  const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "watch" : "play", prefix: knownPrefix(course, line) };
+  const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "step" : "play", prefix: knownPrefix(course, line) };
   run.current = o;
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
@@ -186,21 +187,37 @@ function showLine() {
     <div class="card prompt" id="prompt">
       <p class="eyebrow" id="phase"></p>
       <h2>${esc(line.name)}</h2>
-      <p class="course-say" id="say"></p>
+      <div class="course-coach" id="coach" hidden>
+        <div class="course-who"><span class="q-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
+        <p class="walk-say" id="say"></p>
+      </div>
       <p class="muted" id="so-far"></p>
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
-  if (o.phase === "watch") watch(o); else play(o);
+  if (o.phase === "step") step(o); else play(o);
 }
 
 const still = (o) => run && run.current === o && document.getElementById("so-far");
 
-function say(text) {
-  const el = document.getElementById("say");
-  if (el) el.textContent = text || "";
+// The coach's words under the board: which move, and what it is about.
+function coach(move, text) {
+  const box = document.getElementById("coach");
+  if (!box) return;
+  box.hidden = !move && !text;
+  document.getElementById("coach-move").textContent = move || "";
+  const say = document.getElementById("say");
+  say.textContent = text || "";
+  say.hidden = !text;
+  // On a phone the words can end under the buttons: bring them up, no animation.
+  const dockEl = document.querySelector(".course-board .dock");
+  if (text && dockEl) {
+    const over = say.getBoundingClientRect().bottom + 8 - dockEl.getBoundingClientRect().top;
+    if (over > 0 && getComputedStyle(dockEl).position === "fixed") window.scrollBy(0, over);
+  }
 }
+const say = (text) => coach("", text);
 
 function dock(html, handlers = {}) {
   const el = document.getElementById("dock");
@@ -214,49 +231,107 @@ function setPhase(text) {
   if (el) el.textContent = text;
 }
 
-// ---- Learn, part one: the line is played for you, stopping at each note.
-async function watch(o) {
+// "Your move · 2...c6", "Their move · 3.Nf3"
+function moveLabel(line, at) {
+  const black = fenAt(line, at).split(" ")[1] === "b";
+  const no = Number(fenAt(line, at).split(" ")[5]) || 1;
+  return `${mineAt(line, at) ? "Your move" : "Their move"} · ${no}${black ? "..." : "."}${line.moves[at].san}`;
+}
+
+// What the coach says about a move.
+const noteFor = (line, at) => line.moves[at].note || "";
+
+// ---- Learn, part one: step through the line, one move at a time, with the
+// coach's note under the board. The start you already know from other lines
+// is played at once.
+function step(o) {
   const { line } = o;
-  setPhase("Watch the line");
-  dock(`<div class="pair"><button class="btn quiet" id="watch-skip">Skip</button><button class="btn" id="watch-next" disabled>Next</button></div>`,
-    { "watch-skip": () => { o.skip = true; if (o.resume) o.resume(); } });
-  while (o.at < line.moves.length) {
-    const m = line.moves[o.at], quick = o.at < o.prefix || o.skip;
-    await wait(o.skip ? 0 : o.at === 0 ? 500 : quick ? 260 : 650);
-    if (!still(o)) return;
-    o.at += 1;
-    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
+  setPhase("Learn");
+  o.at = o.prefix;
+  if (o.at) {
+    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(line.moves[o.at - 1].uci) });
     document.getElementById("so-far").textContent = written(line, o.at);
-    if (m.note && !quick) {
-      say(m.note);
-      const next = document.getElementById("watch-next");
-      next.disabled = false;
-      await new Promise((resolve) => { o.resume = resolve; next.onclick = resolve; });
-      o.resume = null;
-      if (!still(o)) return;
-      next.disabled = true;
-    } else if (!quick) say("");
   }
-  if (!still(o)) return;
-  o.phase = "play";
-  o.at = 0;
-  say("");
-  await wait(o.skip ? 200 : 700);
-  if (!still(o)) return;
-  app.Board.show({ fen: line.start, legal: [], interactive: false, last: null });
+  const show = (animate) => {
+    if (!still(o)) return;
+    const k = o.at;                         // moves played so far
+    const last = k ? line.moves[k - 1] : null;
+    if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
+    else app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: last ? squares(last.uci) : null });
+    document.getElementById("so-far").textContent = written(line, k);
+    if (k > o.prefix) coach(moveLabel(line, k - 1), noteFor(line, k - 1));
+    else coach("", "");
+    const end = k >= line.moves.length;
+    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${k <= o.prefix ? "disabled" : ""}>Back</button>
+      <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
+      "step-back": () => { if (o.at > o.prefix) { o.at -= 1; show(false); } },
+      "step-next": () => { if (end) return drill(o); o.at += 1; show(true); },
+    });
+  };
+  // The first move comes straight away, so the coach has something to say.
+  setTimeout(() => { if (!still(o)) return; o.at += 1; show(true); }, o.at ? 300 : 450);
+}
+
+// ---- Learn, part two: start at a random point of the line and play the next
+// few moves of yours. DRILL_RIGHT parts right in a row and the line is learned.
+const DRILL_RIGHT = 3, PART_MOVES = 3;
+
+function drill(o) {
+  o.phase = "drill";
+  o.streak = 0;
+  o.lastFrom = -1;
+  coach("", "");
+  nextPart(o);
+}
+
+function drillLabel(o) {
+  setPhase(`Practise · ${"●".repeat(o.streak)}${"○".repeat(DRILL_RIGHT - o.streak)}`);
+}
+
+async function nextPart(o) {
+  const { line } = o;
+  const mine = line.moves.map((m, i) => i).filter((i) => mineAt(line, i));
+  if (!mine.length) return finish(o);
+  const choices = mine.length > 1 ? mine.filter((i) => i !== o.lastFrom) : mine;
+  const own = choices[Math.floor(Math.random() * choices.length)];
+  // Start on the opponent's move before it, when there is one, so you see what you answer.
+  const from = own > 0 && !mineAt(line, own - 1) ? own - 1 : own;
+  const after = mine.filter((i) => i >= own).slice(0, PART_MOVES);
+  o.lastFrom = own;
+  o.from = from;
+  o.to = after[after.length - 1] + 1;
+  o.at = from;
+  o.tries = 0;
+  o.partSlips = 0;
+  drillLabel(o);
+  dock("");
+  app.setNote("");
+  app.Board.mount({ fen: fenAt(line, from), legal: [], flipped: line.me === "b",
+    last: from ? squares(line.moves[from - 1].uci) : null, interactive: false, onMove: played });
+  document.getElementById("so-far").textContent = written(line, from);
   play(o);
+}
+
+function partDone(o) {
+  const clean = o.partSlips === 0;
+  o.streak = clean ? o.streak + 1 : 0;
+  drillLabel(o);
+  if (o.streak >= DRILL_RIGHT) return finish(o);
+  app.setNote(clean ? "Right." : "Again from somewhere else.");
+  const part = o.from;
+  setTimeout(() => { if (still(o) && o.from === part) nextPart(o); }, clean ? 700 : 1300);
 }
 
 // ---- Play the line from memory. Your opponent's moves are played for you.
 async function play(o) {
   const { line } = o;
-  setPhase(run.mode === "learn" && !run.again ? "Now from memory" : "From memory");
-  dock("");
-  // Moves you already know are played for you when that option is on: in Learn,
-  // the start that this line shares with lines you know; in any session, a move
-  // you already found earlier in it.
-  const auto = (at) => !run.again && app.autoPlay() && ((run.mode === "learn" && at < o.prefix) || run.seen.has(keyAt(line, at)));
-  while (o.at < line.moves.length && (!mineAt(line, o.at) || auto(o.at))) {
+  const drilling = o.phase === "drill";
+  const end = drilling ? o.to : line.moves.length;
+  if (!drilling) { setPhase("From memory"); dock(""); }
+  // In a review, a move you already found earlier in the session is played for
+  // you when that option is on.
+  const auto = (at) => !drilling && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
+  while (o.at < end && (!mineAt(line, o.at) || auto(o.at))) {
     await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
@@ -265,7 +340,7 @@ async function play(o) {
     document.getElementById("so-far").textContent = written(line, o.at);
   }
   if (!still(o)) return;
-  if (o.at >= line.moves.length) return finish(o);
+  if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
   app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null });
@@ -273,24 +348,30 @@ async function play(o) {
   dock(`<div><button class="btn quiet" id="show-move">Show me</button></div>`, { "show-move": () => reveal(o) });
 }
 
+function slip(o) {
+  o.slips += 1;
+  if (o.phase === "drill") o.partSlips += 1;
+}
+
 function played(uci) {
   const o = run && run.current;
-  if (!o || o.phase !== "play") return;
+  if (!o || (o.phase !== "play" && o.phase !== "drill")) return;
   const { line } = o, m = line.moves[o.at], fen = fenAt(line, o.at);
+  if (!m) return;
   const san = core.sanOf(fen, uci);
   if (uci === m.uci || (m.also || []).includes(uci)) {
-    if (!o.tries) run.seen.add(keyAt(line, o.at));
+    if (!o.tries && o.phase === "play") run.seen.add(keyAt(line, o.at));
     app.Board.react("good");
     o.at += 1;
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
     document.getElementById("so-far").textContent = written(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
-    say(run.mode === "review" && m.note ? m.note : "");
+    if (run.mode === "review" && m.note) say(m.note);
     dock("");
     return play(o);
   }
   o.tries += 1;
-  if (o.tries === 1) o.slips += 1;
+  if (o.tries === 1) slip(o);
   app.Board.react("bad");
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
   app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null });
@@ -300,7 +381,7 @@ function played(uci) {
 // Show the move with an arrow; you play it to go on.
 function reveal(o, lead = "") {
   const { line } = o, m = line.moves[o.at], fen = fenAt(line, o.at);
-  if (!o.tries) o.slips += 1;
+  if (!o.tries) slip(o);
   o.tries = TRIES;
   app.Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
     arrows: [{ uci: m.uci, color: app.MINE }] });
@@ -311,7 +392,8 @@ function reveal(o, lead = "") {
 
 function finish(o) {
   const { line } = o;
-  const clean = o.slips === 0;
+  const learning = run.mode === "learn" && !run.again;
+  const clean = learning || o.slips === 0;
   run.current = null;
   let after = "";
   if (run.again) after = "";
@@ -320,12 +402,12 @@ function finish(o) {
     const r = reviewed(line.id, clean);
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
-  run.results.push({ name: line.name, clean, slips: o.slips });
+  run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
   const last = run.pos + 1 >= run.lines.length;
   document.getElementById("prompt").remove();
   app.setNote("");
   document.getElementById("result").innerHTML = `
-    <div class="verdict ${clean ? "success" : "warning"}"><strong>${clean ? "Played from memory." : `${plural(o.slips, "slip")}.`}</strong> ${after}</div>
+    <div class="verdict ${clean ? "success" : "warning"}"><strong>${learning ? "Learned." : clean ? "Played from memory." : `${plural(o.slips, "slip")}.`}</strong> ${after}</div>
     <div class="card">
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
