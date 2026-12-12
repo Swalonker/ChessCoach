@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261212d";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261212e";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -25,7 +25,7 @@ const SDK = "vendor/supabase.js?v=2.120.0";
 const SESSION_KEY = "e4c5.auth", META_KEY = "e4c5.sync", OWNER_KEY = "e4c5.owner";
 const PREFIX = "chess-coach.";
 // Entries that belong to this device or are only a cache: never sent to the account.
-const DEVICE_ONLY = new Set(["run", "news", "daily", "daily-shown", "demo-game", "best-move", "dropped", "youvs", "quest-seen", "quest-run", "ai-access"]
+const DEVICE_ONLY = new Set(["run", "news", "daily", "daily-shown", "demo-game", "best-move", "dropped", "youvs", "quest-seen", "quest-run", "ai-access", "ai-explained"]
   .map((k) => PREFIX + k));
 const MAX_VALUE = 900000;          // characters of JSON; anything larger stays on the device
 const FLUSH_MS = 2500;             // a save is sent this long after the last change

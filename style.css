@@ -1249,6 +1249,10 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 #ai-coach:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .ai-msg.waiting i { animation: none; opacity: 0.6; } }
 .side .ai-coach.card { animation: none; }
+/* In a game review the coach sits under the move it talks about. */
+.ai-chips .ai-next { margin-left: auto; border-color: rgba(207, 168, 90, 0.55); color: var(--accent); }
+.game-review.picking #ai-coach { display: none; }
+.game-review .ai-log { max-height: 340px; }
 
 /* Your own puzzles: cutting a stretch out of a game review, and the lists on the Coach menu */
 .dock .pair.one { grid-template-columns: 1fr; }
