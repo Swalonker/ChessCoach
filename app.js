@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12i";
+const VERSION = "2026.12.12j";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,28 @@ const VERSION = "2026.12.12i";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212i";
-import { openArchive } from "./store.js?v=20261212i";
-import { PIECES } from "./pieces.js?v=20261212i";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212i";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212i";
-import { playerProfile } from "./profile.js?v=20261212i";
-import { Chess } from "./chess.js?v=20261212i";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212i";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212i";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212i";
-import { showBots, mountBattle } from "./botsview.js?v=20261212i";
-import { buildBot } from "./bots.js?v=20261212i";
-import * as account from "./account.js?v=20261212i";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212i";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212i";
-import * as quest from "./quest.js?v=20261212i";
-import * as aiCoach from "./aicoach.js?v=20261212i";
-import * as own from "./mypuzzles.js?v=20261212i";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212i";
-import { showScout } from "./scoutview.js?v=20261212i";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212i";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212i";
+import * as core from "./core.js?v=20261212j";
+import { openArchive } from "./store.js?v=20261212j";
+import { PIECES } from "./pieces.js?v=20261212j";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212j";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212j";
+import { playerProfile } from "./profile.js?v=20261212j";
+import { Chess } from "./chess.js?v=20261212j";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212j";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212j";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212j";
+import { showBots, mountBattle } from "./botsview.js?v=20261212j";
+import { buildBot } from "./bots.js?v=20261212j";
+import * as account from "./account.js?v=20261212j";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212j";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212j";
+import * as quest from "./quest.js?v=20261212j";
+import * as aiCoach from "./aicoach.js?v=20261212j";
+import * as own from "./mypuzzles.js?v=20261212j";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212j";
+import { showScout } from "./scoutview.js?v=20261212j";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212j";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212j";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;

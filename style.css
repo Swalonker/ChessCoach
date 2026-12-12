@@ -1107,11 +1107,10 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 /* ---------------------------------------------------------- AI coach
    The chat beside the board in a game against the coach (aicoach.js). */
 .ai-coach { padding-top: 14px; padding-bottom: 14px; }
-.ai-coach .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.ai-face { width: 40px; height: 40px; margin-right: 2px; }
-.ai-tag { font-size: 0.62rem; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 999px;
-  border: 1px solid rgba(207, 168, 90, 0.55); color: var(--accent); }
-.ai-intro { margin: 0 0 10px; font-size: 0.9rem; }
+.ai-top { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.ai-face { width: 112px; height: 112px; }
+.ai-top .ai-chips { flex: 1 1 auto; min-width: 0; margin: 0; }
+.ai-intro { margin: 0; font-size: 0.9rem; }
 .ai-log { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; margin: 0 0 10px;
   overscroll-behavior: contain; }
 .ai-msg { margin: 0; padding: 7px 11px; border-radius: 12px; font-size: 0.92rem; line-height: 1.4; max-width: 92%;

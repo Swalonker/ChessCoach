@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212i";
-import * as account from "./account.js?v=20261212i";
-import { Engine } from "./core.js?v=20261212i";
-import { Chess } from "./chess.js?v=20261212i";
-import { ask as engineAsk } from "./coachgame.js?v=20261212i";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212j";
+import * as account from "./account.js?v=20261212j";
+import { Engine } from "./core.js?v=20261212j";
+import { Chess } from "./chess.js?v=20261212j";
+import { ask as engineAsk } from "./coachgame.js?v=20261212j";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -288,14 +288,13 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
 const begun = (g) => g.ai.review || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach-s.webp?v=20261212i" alt=""></span>`;
-const head = () => `<p class="eyebrow">${FACE}Coach <span class="ai-tag">AI</span></p>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212j" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
   if (!live(g)) return;
   if (!begun(g)) { ai.host.innerHTML = ""; return; }
-  if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach">${head()}<p class="muted ai-intro">${MESSAGES.login}</p></div>`; return; }
+  if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<p class="muted ai-intro">${MESSAGES.login}</p></div></div>`; return; }
   if (!ai.ready) return;
   const bubbles = thread(g).slice(-8).map((m) =>
     `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
@@ -306,11 +305,12 @@ function render(g) {
   const hadFocus = ai.input && document.activeElement === ai.input;
   const quick = ai.review ? reviewQuick(g) : QUICK.map(([label, text]) => ({ label, run: () => question(g, text) }));
   const placeholder = ai.review ? "Ask about this move…" : "Ask about this position…";
-  ai.host.innerHTML = `<div class="card ai-coach">
-      ${head()}
+  const closed = !ai.review && g.over;      // a finished game keeps its conversation, nothing else
+  if (closed && !bubbles) { ai.host.innerHTML = ""; return; }
+  ai.host.innerHTML = `<div class="card ai-coach" role="group" aria-label="Coach">
+      <div class="ai-top">${FACE}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
       ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>` : ""}
-      ${!ai.review && g.over ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>
-      <form class="ai-form" id="ai-form">
+      ${closed ? "" : `<form class="ai-form" id="ai-form">
         <input id="ai-input" type="text" maxlength="${MAX_QUESTION}" placeholder="${placeholder}" autocomplete="off" enterkeyhint="send" aria-label="Your question for the coach">
         <button class="btn" type="submit" aria-label="Send">➤</button>
       </form>${left}`}
