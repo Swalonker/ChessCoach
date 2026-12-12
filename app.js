@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12f";
+const VERSION = "2026.12.12g";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,28 @@ const VERSION = "2026.12.12f";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212f";
-import { openArchive } from "./store.js?v=20261212f";
-import { PIECES } from "./pieces.js?v=20261212f";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212f";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212f";
-import { playerProfile } from "./profile.js?v=20261212f";
-import { Chess } from "./chess.js?v=20261212f";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212f";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212f";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212f";
-import { showBots, mountBattle } from "./botsview.js?v=20261212f";
-import { buildBot } from "./bots.js?v=20261212f";
-import * as account from "./account.js?v=20261212f";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212f";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212f";
-import * as quest from "./quest.js?v=20261212f";
-import * as aiCoach from "./aicoach.js?v=20261212f";
-import * as own from "./mypuzzles.js?v=20261212f";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212f";
-import { showScout } from "./scoutview.js?v=20261212f";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212f";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212f";
+import * as core from "./core.js?v=20261212g";
+import { openArchive } from "./store.js?v=20261212g";
+import { PIECES } from "./pieces.js?v=20261212g";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212g";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212g";
+import { playerProfile } from "./profile.js?v=20261212g";
+import { Chess } from "./chess.js?v=20261212g";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212g";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212g";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212g";
+import { showBots, mountBattle } from "./botsview.js?v=20261212g";
+import { buildBot } from "./bots.js?v=20261212g";
+import * as account from "./account.js?v=20261212g";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212g";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212g";
+import * as quest from "./quest.js?v=20261212g";
+import * as aiCoach from "./aicoach.js?v=20261212g";
+import * as own from "./mypuzzles.js?v=20261212g";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212g";
+import { showScout } from "./scoutview.js?v=20261212g";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212g";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212g";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -367,14 +367,14 @@ const Board = (() => {
     }
   }
 
-  // A short reaction of the whole board: "good" glows, "bad" shakes.
+  // A short reaction of the board's edge: "good" glows softly once, "bad" shows red once.
   function react(kind) {
     const wrap = boardEl && boardEl.parentElement;
     if (!wrap || calm()) return;
     wrap.classList.remove("good", "bad");
     wrap.getBoundingClientRect();
     wrap.classList.add(kind);
-    setTimeout(() => wrap.classList.remove(kind), 900);
+    setTimeout(() => wrap.classList.remove(kind), 650);
   }
 
   function squareAt(x, y) {
@@ -799,7 +799,6 @@ function showHome() {
       Rules: chess.js. Piece drawings: python-chess. Version ${VERSION}.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
   view.innerHTML = html;
-  countUp();
   mountBoards(view, [], report);
   const toLessons = document.getElementById("to-lessons");
   if (toLessons) toLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
@@ -1643,7 +1642,6 @@ function showMorning(boards, fresh) {
   state.daily = { boards, fresh };
   mountBoards(view, [], null);
   document.getElementById("to-training").onclick = () => { window.scrollTo(0, 0); showHome(); };
-  if (boards.length) celebrate(view.querySelector(".card.greeting"));
 }
 
 // The games you had at your last visit, so the next visit can say what is new.
@@ -2259,47 +2257,9 @@ async function runImport(games, player, nodes) {
   if (allLessons) allLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
 }
 
-// ----------------------------------------------------------- motion
-// Board-square confetti from the middle of the board, for a solved puzzle.
-function celebrate(target = document.querySelector(".board-wrap")) {
-  if (!target || calm()) return;
-  if (getComputedStyle(target).position === "static") target.style.position = "relative";
-  const colours = ["var(--accent)", "#fbf1da", "var(--good)", "#f0c04a"];
-  for (let i = 0; i < 36; i += 1) {
-    const bit = document.createElement("i");
-    bit.className = "confetti";
-    const angle = Math.random() * Math.PI * 2, reach = 90 + Math.random() * 140;
-    bit.style.setProperty("--dx", `${Math.cos(angle) * reach}px`);
-    bit.style.setProperty("--dy", `${Math.sin(angle) * reach - 60}px`);
-    bit.style.setProperty("--spin", `${Math.round(Math.random() * 720 - 360)}deg`);
-    bit.style.background = colours[i % colours.length];
-    const delay = `${Math.round(Math.random() * 80)}ms`;
-    bit.style.animationDelay = `${delay}, ${delay}`;
-    target.appendChild(bit);
-    setTimeout(() => bit.remove(), 1400);
-  }
-}
-
-// Numbers in stat tiles count up from zero when a page opens.
-function countUp(root = view) {
-  if (calm()) return;
-  for (const el of root.querySelectorAll(".stat b")) {
-    const match = /^(\d+)(%?)$/.exec(el.textContent.trim());
-    if (!match || match[1] === "0") continue;
-    const end = Number(match[1]), unit = match[2], t0 = performance.now(), span = 700;
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / span), eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(end * eased) + unit;
-      if (k < 1 && el.isConnected) requestAnimationFrame(tick);
-    };
-    el.textContent = "0" + unit;
-    requestAnimationFrame(tick);
-  }
-}
-
-// A small board that plays the opening this site is named after, on a loop.
+// A small board that plays the opening this site is named after, once.
 // Famous games that opened 1.e4 c5: the demo board plays the first moves of
-// one, and the next one each time round.
+// one, and the next one on the next visit.
 const FAMOUS = [
   { name: "Spassky – Fischer, Reykjavik 1972 (game 11)", uci: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "a7a6", "c1g5", "e7e6", "f2f4", "d8b6", "d1d2", "b6b2", "d4b3", "b2a3", "g5f6", "g7f6"], san: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6", "Bg5", "e6", "f4", "Qb6", "Qd2", "Qxb2", "Nb3", "Qa3", "Bxf6", "gxf6"] },
   { name: "Karpov – Kasparov, Moscow 1985 (game 16)", uci: ["e2e4", "c7c5", "g1f3", "e7e6", "d2d4", "c5d4", "f3d4", "b8c6", "d4b5", "d7d6", "c2c4", "g8f6", "b1c3", "a7a6", "b5a3", "d6d5", "c4d5", "e6d5", "e4d5", "c6b4"], san: ["e4", "c5", "Nf3", "e6", "d4", "cxd4", "Nxd4", "Nc6", "Nb5", "d6", "c4", "Nf6", "N1c3", "a6", "Na3", "d5", "cxd5", "exd5", "exd5", "Nb4"] },
@@ -2354,17 +2314,12 @@ function demoBoard(el) {
     });
     hiFrom.style.opacity = hiTo.style.opacity = 0;
     moves.forEach((m) => m.classList.remove("on", "done"));
-    boardEl.classList.remove("fading");
     step = 0;
   }
 
   function next() {
     if (!el.isConnected) return;                 // the page changed: stop
-    if (step >= DEMO_LINE.length) {
-      boardEl.classList.add("fading");
-      setTimeout(() => { if (el.isConnected) { reset(); setTimeout(next, 900); } }, 2600);
-      return;
-    }
+    if (step >= DEMO_LINE.length) return;         // played once: the position stays, no loop
     const uci = DEMO_LINE[step], from = uci.slice(0, 2), to = uci.slice(2, 4);
     if (pieces[to]) {
       const taken = pieces[to];
@@ -2385,7 +2340,7 @@ function demoBoard(el) {
     hiFrom.style.opacity = hiTo.style.opacity = 1;
     moves.forEach((m, i) => { m.classList.toggle("on", i === step); m.classList.toggle("done", i < step); });
     step += 1;
-    setTimeout(next, calm() ? 1600 : 1100);
+    setTimeout(next, 1400);
   }
 
   reset();
@@ -2795,8 +2750,7 @@ async function finish() {
 
   // A wrong first move: show the engine's whole line instead of yours.
   let line = p.line;
-  if (result.correct) celebrate();
-  else Board.react("bad");
+  if (!result.correct) Board.react("bad");
   if (!result.correct) {
     setNote("Working out the line…");
     try { line = await core.solutionLine(state.engine, mistake, ANSWER_NODES, LINE_MOVES); } catch (err) { line = []; }
@@ -3122,7 +3076,6 @@ function showSummary() {
       <button class="btn ${weak ? "secondary" : ""}" id="again">Back to overview</button></div></div>`;
   document.getElementById("again").onclick = showHome;
   if (weak) document.getElementById("weak-next").onclick = () => weakTactics(weak);
-  if (passed) celebrate(view.querySelector(".card"));
 }
 
 
@@ -3446,7 +3399,6 @@ function openingDone() {
   const kept = recordLine(line.id, clean);
   run.results.push({ name: line.name, clean, slips: o.slips });
   run.current = null;
-  if (clean) celebrate();
   const keyMove = line.moves.find((m) => m.key);
   const keyAt = line.moves.indexOf(keyMove);
   const idea = keyMove ? ideas(core.fenAfter(new Chess().fen(), line.moves.slice(0, keyAt).map((m) => m.uci)), keyMove.uci, line.colour) : null;
@@ -3635,7 +3587,6 @@ function endgameDone(g, reached, how) {
   const clean = reached && g.slips === 0;
   if (reached) recordEndgame(sc.id, clean);
   state.endgame = null;
-  if (clean) celebrate();
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote("");
@@ -4104,7 +4055,7 @@ document.addEventListener("keydown", (e) => {
   coachView(g, (g.view ?? g.moves.length) + (e.key === "ArrowLeft" ? -1 : 1));
 });
 
-// A crucial moment: the screen fades, shakes, and a big "!" lands on the board.
+// A crucial moment: a light dim fades in with a small mark and one line, then fades out.
 function crucialAlarm(g) {
   const kindText = { chance: "Attacking chance!", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
   const overlay = document.createElement("div");
@@ -4112,24 +4063,18 @@ function crucialAlarm(g) {
   overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">${g.crucial.kind === "chance" ? "⚔️" : "!"}</div>
     <div class="crucial-text"><b>${esc(kindText)}</b><span>${esc(g.crucial.headline)}</span></div>`;
   document.body.appendChild(overlay);
-  if (!calm()) {
-    document.body.classList.remove("quake");
-    document.body.getBoundingClientRect();
-    document.body.classList.add("quake");
-    setTimeout(() => document.body.classList.remove("quake"), 950);
-  }
   const wrap = document.getElementById("coach-wrap");
   if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
   setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Crucial moment!"} ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
   return new Promise((resolve) => {
     let gone = false;
-    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 700); resolve(); };
+    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 250); resolve(); };
     overlay.onclick = done;
     // On a phone it is a slim strip at the top, and it does not hold up the game.
     const phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
     if (phone) setTimeout(resolve, 500);
-    setTimeout(done, phone ? 2200 : calm() ? 1400 : 2600);
+    setTimeout(done, phone ? 2200 : 1400);
   });
 }
 
@@ -4185,18 +4130,12 @@ function revealAnswer(g, lead) {
   setNote(`${lead ? lead + " " : ""}The move is ${san} (green arrow). Play it to go on.`);
 }
 
-// The announcement: screen shake, a red glow round the board, a banner.
+// The announcement: a red edge round the board and a banner.
 function puzzleMoment(g) {
   const wrap = document.getElementById("coach-wrap");
   const banner = document.getElementById("moment-banner");
   if (!wrap || !banner) return;
   wrap.classList.add("moment");
-  if (!calm()) {
-    document.body.classList.remove("quake");
-    document.body.getBoundingClientRect();
-    document.body.classList.add("quake");
-    setTimeout(() => document.body.classList.remove("quake"), 950);
-  }
   banner.className = "moment-banner";
   banner.innerHTML = `<b>⚠ ALERT!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
   banner.hidden = false;
@@ -4217,7 +4156,6 @@ function momentOver(g, solved, san, kind, many = false) {
     banner.className = "moment-banner won";
     banner.innerHTML = puzzle ? `<b>★ Remembered!</b><span>${esc(san)}: you found the idea from your puzzle.</span>`
       : `<b>★ Well spotted!</b><span>${esc(san)} ${many ? "got you through the whole sequence" : "handles the crucial moment"}.</span>`;
-    celebrate(wrap);
     Board.react("good");
   } else {
     banner.className = "moment-banner lost";
@@ -4329,7 +4267,6 @@ async function coachGameEnd(g, score, how) {
   Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
   const wrap = document.getElementById("coach-wrap");
   if (wrap) wrap.classList.remove("moment", "attack");
-  if (score === 1) celebrate(wrap);
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote(how);
@@ -5026,7 +4963,6 @@ function tacticDone() {
   // A Quest round is saved after every puzzle: a reload goes on with the next one.
   if (run.quest) quest.saveRun(run.quest.level, run.quest.id, { puzzles: run.puzzles, pos: run.pos + 1, results: run.results });
   const endFen = t.mateFen || core.fenAfter(puzzle.fen, puzzle.solution);
-  if (clean) celebrate();
   if (run.plan) planSolved(puzzle.id, clean);
   if (run.own) own.puzzleSolved(puzzle.id, clean);
   const first = puzzle.solution[0];
@@ -6061,7 +5997,6 @@ function dropSummary() {
       ${drop.phases.map((p, i) => `<div class="result-row"><span>${esc(p)}</span><span>${drop.outcome[i] ? "✓ solved" : "✗ with help"}</span></div>`).join("")}
       <button class="btn spaced" id="drop-again">Three more ${esc(drop.focus.toLowerCase())} puzzles ⤓</button>
       <button class="btn secondary" id="drop-home">Back to Training</button></div>`;
-  if (solved) celebrate(view.querySelector(".card"));
   document.getElementById("drop-again").onclick = () => { window.scrollTo(0, 0); startDrop(drop.focus); };
   document.getElementById("drop-home").onclick = () => { state.run = null; showHome(); };
 }
@@ -6237,7 +6172,6 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
   finaleBanner(document.querySelector(".board-wrap"), { headline, line, king: PIECES[loser] });
   const stages = view.querySelector(".stages");
   if (stages) stages.outerHTML = stagesHtml(drop, drop.phases.length);
-  if (how !== "stalemate") celebrate();
   setNote("");
   const results = drop.phases.map((phase, i) => {
     const won = drop.outcome[i];
@@ -6510,7 +6444,6 @@ function questPuzzlesDone(run, results) {
       <button class="btn secondary" id="q-more">${quest.LESSON_PUZZLES} more puzzles</button>
       <button class="btn secondary" id="q-back">Back to level ${level}</button>
     </div>`;
-  if (clean === results.length) celebrate(view.querySelector(".quest-card"));
   document.getElementById("q-fight").onclick = () => questFight(level, "character", id);
   document.getElementById("q-more").onclick = () => questPuzzles(level, id);
   document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(level); };
@@ -6584,7 +6517,6 @@ async function questGameEnd(g, score, how) {
   if (wrap) { wrap.classList.remove("moment", "attack"); clearAids(wrap); }
   const bar = document.getElementById("aid-bar");
   if (bar) bar.innerHTML = "";
-  if (score === 1) celebrate(wrap);
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote(how);
@@ -6675,7 +6607,6 @@ function go(show) {
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
-  document.body.classList.remove("quake");
   for (const o of document.querySelectorAll(".crucial-overlay")) o.remove();
   show();
 }
@@ -6799,7 +6730,7 @@ function openScout() {
   });
 }
 
-// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played, over and over.
+// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
 (function logo() {
   const el = document.querySelector(".brand-logo");
   if (!el) return;
