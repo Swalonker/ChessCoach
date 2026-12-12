@@ -1271,11 +1271,13 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 
 /* ---------------------------------------------------------------- scout
    The player you are about to face: their openings and their mistakes. */
-.nav { grid-template-columns: repeat(7, 1fr); }
-/* Seven tabs on a phone: each as wide as its word needs. */
-@media (max-width: 480px) { .nav { display: flex; } .nav button { flex: 1 1 auto; padding: 9px 1px; }
+/* One more tab: the row takes however many tabs there are, and on a phone
+   each is as wide as its word needs. */
+.nav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+@media (max-width: 720px) { .nav { display: flex; } .nav > button { flex: 1 1 auto; padding-left: 2px; padding-right: 2px; }
   .nav[hidden] { display: none; } }
-@media (max-width: 370px) { .nav button { font-size: 0.74rem; } }
+@media (max-width: 480px) { .nav > button { padding-left: 1px; padding-right: 1px; } }
+@media (max-width: 370px) { .nav > button { font-size: 0.74rem; } }
 @media (min-width: 900px) { .nav { max-width: 760px; } }
 .scout-find .bot-form input { font-size: 16px; }
 .scout-recent { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
