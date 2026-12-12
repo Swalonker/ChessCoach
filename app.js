@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12c";
+const VERSION = "2026.12.12d";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,28 @@ const VERSION = "2026.12.12c";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212c";
-import { openArchive } from "./store.js?v=20261212c";
-import { PIECES } from "./pieces.js?v=20261212c";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212c";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212c";
-import { playerProfile } from "./profile.js?v=20261212c";
-import { Chess } from "./chess.js?v=20261212c";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212c";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212c";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212c";
-import { showBots, mountBattle } from "./botsview.js?v=20261212c";
-import { buildBot } from "./bots.js?v=20261212c";
-import * as account from "./account.js?v=20261212c";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212c";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212c";
-import * as quest from "./quest.js?v=20261212c";
-import * as aiCoach from "./aicoach.js?v=20261212c";
-import * as own from "./mypuzzles.js?v=20261212c";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212c";
-import { showScout } from "./scoutview.js?v=20261212c";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212c";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212c";
+import * as core from "./core.js?v=20261212d";
+import { openArchive } from "./store.js?v=20261212d";
+import { PIECES } from "./pieces.js?v=20261212d";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212d";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212d";
+import { playerProfile } from "./profile.js?v=20261212d";
+import { Chess } from "./chess.js?v=20261212d";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212d";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212d";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212d";
+import { showBots, mountBattle } from "./botsview.js?v=20261212d";
+import { buildBot } from "./bots.js?v=20261212d";
+import * as account from "./account.js?v=20261212d";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212d";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212d";
+import * as quest from "./quest.js?v=20261212d";
+import * as aiCoach from "./aicoach.js?v=20261212d";
+import * as own from "./mypuzzles.js?v=20261212d";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212d";
+import { showScout } from "./scoutview.js?v=20261212d";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212d";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212d";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -208,6 +208,14 @@ function showEngine() {
   engineEl.hidden = false;
   engineEl.textContent = labels[state.engineState];
   engineEl.classList.toggle("missing", state.engineState === "failed");
+  const name = document.getElementById("engine-name");
+  if (name) name.textContent = engineName();
+}
+
+/** The engine in use: Stockfish 19, or Stockfish 10 in a browser too old for it. */
+function engineName() {
+  const name = state.engine.name;
+  return !name || name.includes("Stockfish 19") ? "Stockfish 19" : "Stockfish 10";
 }
 
 // ------------------------------------------------------------ overlay
@@ -786,7 +794,7 @@ function showHome() {
     html += `<button class="btn secondary" id="install">${canOpen ? "Open the desktop app" : "Install as a desktop app"}</button>`;
   }
   html += `<p class="footnote">${esc(STORAGE_NOTE[state.store.kind])}</p>
-    <p class="footnote">Engine: Stockfish 10 via
+    <p class="footnote">Engine: <span id="engine-name">${engineName()}</span> via
       <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a> (GPLv3).
       Rules: chess.js. Piece drawings: python-chess. Version ${VERSION}.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
