@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12l";
+const VERSION = "2026.12.12m";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,28 @@ const VERSION = "2026.12.12l";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212l";
-import { openArchive } from "./store.js?v=20261212l";
-import { PIECES } from "./pieces.js?v=20261212l";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212l";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212l";
-import { playerProfile } from "./profile.js?v=20261212l";
-import { Chess } from "./chess.js?v=20261212l";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212l";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212l";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212l";
-import { showBots, mountBattle } from "./botsview.js?v=20261212l";
-import { buildBot } from "./bots.js?v=20261212l";
-import * as account from "./account.js?v=20261212l";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212l";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212l";
-import * as quest from "./quest.js?v=20261212l";
-import * as aiCoach from "./aicoach.js?v=20261212l";
-import * as own from "./mypuzzles.js?v=20261212l";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212l";
-import { showScout } from "./scoutview.js?v=20261212l";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212l";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212l";
+import * as core from "./core.js?v=20261212m";
+import { openArchive } from "./store.js?v=20261212m";
+import { PIECES } from "./pieces.js?v=20261212m";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212m";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212m";
+import { playerProfile } from "./profile.js?v=20261212m";
+import { Chess } from "./chess.js?v=20261212m";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212m";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212m";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212m";
+import { showBots, mountBattle } from "./botsview.js?v=20261212m";
+import { buildBot } from "./bots.js?v=20261212m";
+import * as account from "./account.js?v=20261212m";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212m";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212m";
+import * as quest from "./quest.js?v=20261212m";
+import * as aiCoach from "./aicoach.js?v=20261212m";
+import * as own from "./mypuzzles.js?v=20261212m";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212m";
+import { showScout } from "./scoutview.js?v=20261212m";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212m";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212m";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -278,6 +278,7 @@ const Board = (() => {
   let position = {}, targets = {}, selected = null, dragging = false, locked = false;
   let touch = false, hover = null;      // finger or mouse; the square under the pointer
   let coachArrows = [];                 // drawn by the app: the engine's move, your move
+  let coachMarks = [];                  // drawn by the AI coach for what it just said; go with the position
   let marks = [];                       // drawn by the player: {from, to, color}; from === to is a circle
   let sketch = null;                    // a right-button drag in progress
 
@@ -516,7 +517,7 @@ const Board = (() => {
 
   function renderArrows() {
     const drawn = marks.concat(sketch ? [sketch] : []);
-    const list = coachArrows.map((a) => (a.badge ? a : a.square
+    const list = coachArrows.concat(coachMarks).map((a) => (a.badge ? a : a.square
       ? { from: a.square, to: a.square, color: a.color, opacity: 0.95 }
       : { ...a, from: a.uci.slice(0, 2), to: a.uci.slice(2, 4), opacity: a.opacity || 0.9 }))
       .concat(drawn.map((m) => ({ ...m, opacity: 0.75 })));
@@ -539,7 +540,7 @@ const Board = (() => {
     config = Object.assign({ last: null, interactive: true, onMove() {} }, options);
     position = parseFen(config.fen);
     selected = null; dragging = false; locked = false;
-    coachArrows = []; marks = []; sketch = null;
+    coachArrows = []; coachMarks = []; marks = []; sketch = null;
     index(config.legal);
     boardEl.addEventListener("pointerdown", onDown);
     boardEl.addEventListener("pointermove", onMovePointer);
@@ -554,7 +555,7 @@ const Board = (() => {
   // with arrows on it. The player's own arrows go when the position changes.
   function show({ fen, legal, interactive, last, arrows, lane }) {
     config.lane = lane || null;
-    if (fen && fen !== config.fen) marks = [];
+    if (fen && fen !== config.fen) { marks = []; coachMarks = []; }
     if (fen) config.fen = fen;
     if (legal) { config.legal = legal; index(legal); }
     const before = position;
@@ -569,7 +570,16 @@ const Board = (() => {
     renderArrows();
   }
 
-  return { mount, show, react };
+  // The AI coach's arrows and circles, on top of whatever the page draws. They
+  // belong to this position: the next one clears them. Only for `fen`, if given.
+  function mark(list, fen) {
+    if (!arrowsEl || !config || (fen && fen !== config.fen)) return false;
+    coachMarks = list || [];
+    renderArrows();
+    return true;
+  }
+
+  return { mount, show, react, mark };
 })();
 
 // ------------------------------------------------- visual aids in puzzles
@@ -3732,7 +3742,7 @@ async function showCoachGame(colour = null, rival = null) {
   if (!g.noHelp) aidBar(g);
   // The AI coach answers questions during the game (signed-in accounts it is open for;
   // never against a mini-boss or boss, where there is no help at all).
-  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption });
+  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen) });
   if (!rival) wireLevelPicker("game", () => {
     // Before your first move the game simply restarts at the new level;
     // later on, it applies from the next game.
@@ -4096,10 +4106,13 @@ function showWalk(g, index, hint = false) {
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.hidden = true;
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
-  box.innerHTML = `<div class="card coach walk"><div class="avatar" aria-hidden="true">${PIECES.N}</div><div class="body">
-      <p class="eyebrow">${g.crucial ? "Crucial moment · coach" : "Coach"} · step ${g.walk.index + 1} of ${steps.length}</p>
-      <h2>${esc(step.title)}</h2>
-      <p>${esc(step.text)}</p>
+  // The coach says each step himself: his portrait, his words in a speech bubble.
+  box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261212m" alt="Coach"></span>
+      <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
+      <h2>${esc(step.title)}</h2></div></div>
+      <div class="body">
+      <p class="walk-say">${esc(step.text)}</p>
       ${g.crucial && g.walk.index === steps.length - 1 ? (crucialTries() === 1 ? `<p class="muted">One try: the game goes on after your move.</p>` : `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left.</p>`) : ""}
       <div class="walk-dots">${steps.map((s, i) => `<button class="walk-dot${i === g.walk.index ? " on" : ""}" data-step="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
       <div class="pair">
@@ -4421,7 +4434,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   r.go = go;
   // The AI coach explains the important moves and answers questions (accounts it is open for).
   const rating = buildProfile(state.games, allMistakes(), state.stats.player).rating;
-  aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption });
+  aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen) });
   // Start at your first real mistake, if there is one.
   const first = review.moves.findIndex((m) => m.mine && ["mistake", "blunder"].includes(m.class));
   go(first >= 0 ? first + 1 : 1);
