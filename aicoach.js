@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212l";
-import * as account from "./account.js?v=20261212l";
-import { Engine } from "./core.js?v=20261212l";
-import { Chess } from "./chess.js?v=20261212l";
-import { ask as engineAsk } from "./coachgame.js?v=20261212l";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212m";
+import * as account from "./account.js?v=20261212m";
+import { Engine } from "./core.js?v=20261212m";
+import { Chess } from "./chess.js?v=20261212m";
+import { ask as engineAsk } from "./coachgame.js?v=20261212m";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -46,6 +46,24 @@ const REVIEW_QUICK = [
 
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// What the coach draws for what it says: arrows for ideas (blue), the
+// opponent's threats (red) and squares that matter (yellow rings).
+const MARK = { idea: "#4a8fd6", danger: "#d1524b", square: "#e0b93a" };
+const SQ = /^[a-h][1-8]$/;
+function marksOf(draw) {
+  if (!draw || typeof draw !== "object") return [];
+  const pair = (a) => Array.isArray(a) && SQ.test(a[0]) && SQ.test(a[1]) && a[0] !== a[1];
+  const arrows = (list, color) => (Array.isArray(list) ? list : []).filter(pair).slice(0, 3).map((a) => ({ uci: a[0] + a[1], color }));
+  const rings = (Array.isArray(draw.squares) ? draw.squares : []).filter((x) => SQ.test(x)).slice(0, 3).map((square) => ({ square, color: MARK.square }));
+  return [...arrows(draw.arrows, MARK.idea), ...arrows(draw.danger, MARK.danger), ...rings];
+}
+
+/** Puts a coach message's drawings on the board, if the board still shows its position. */
+function showMarks(ai, m) {
+  if (!m || !m.marks || !m.marks.length || !ai.hooks.mark) return false;
+  return ai.hooks.mark(m.marks, m.fen);
+}
 
 export function tipLevel() {
   let v = "few";
@@ -229,6 +247,28 @@ function addInsight(facts, insight, board, withOpp) {
   }
 }
 
+/**
+ * Is the best move one the player can find without help? A recapture, taking
+ * a piece that is simply left hanging, or a mate in one: then the coach says
+ * so instead of naming it.
+ */
+function easyMove(g, best, insight) {
+  if (!best || !best.pv || !best.pv.length) return null;
+  const board = new Chess(g.chess.fen());
+  let mv = null;
+  try { mv = board.move({ from: best.pv[0].slice(0, 2), to: best.pv[0].slice(2, 4), promotion: best.pv[0][4] || undefined }); } catch (err) { return null; }
+  if (!mv) return null;
+  const hist = g.chess.history({ verbose: true });
+  const theirs = hist[hist.length - 1];
+  const out = (why) => ({ san: mv.san, uci: best.pv[0].slice(0, 4) + (best.pv[0][4] || ""), why });
+  if (mv.san.endsWith("#")) return out("mate");
+  if (mv.captured && theirs && theirs.captured && theirs.to === mv.to) return out("recapture");
+  const mine = g.me === "w" ? "white" : "black";
+  const loose = (insight && insight.loose) || [];
+  if (mv.captured && loose.some((l) => l.square === mv.to && l.color !== mine && l.hanging)) return out("free");
+  return null;
+}
+
 /** Everything the coach is told about the position of game `g` right now. */
 export async function gatherFacts(g) {
   const ai = g.ai;
@@ -281,7 +321,10 @@ export async function gatherFacts(g) {
   }
   // An alert the player is still solving: the coach must not give the answer away.
   if (g.crucial && !g.crucial.revealed && g.crucial.answer) {
-    facts.alert = { kind: g.crucial.kind, answer: toSan(fen, [g.crucial.answer], 1)[0] || "" };
+    facts.alert = { kind: g.crucial.kind, answer: toSan(fen, [g.crucial.answer], 1)[0] || "", uci: g.crucial.answer };
+  } else if (toMove === g.me) {
+    const easy = easyMove(g, now.lines[0], insight);
+    if (easy) facts.easy = easy;
   }
   return facts;
 }
@@ -295,7 +338,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
 const begun = (g) => g.ai.review || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212l" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212m" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -303,8 +346,9 @@ function render(g) {
   if (!begun(g)) { ai.host.innerHTML = ""; return; }
   if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<p class="muted ai-intro">${MESSAGES.login}</p></div></div>`; return; }
   if (!ai.ready) return;
-  const bubbles = thread(g).slice(-8).map((m) =>
-    `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
+  const shown = thread(g).slice(-8);
+  const bubbles = shown.map((m, k) =>
+    `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}${m.marks && m.marks.length ? " has-marks" : ""}" data-msg="${k}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
   const waiting = waitingFor(g) ? '<p class="ai-msg from-coach waiting" aria-label="The coach is thinking"><i></i><i></i><i></i></p>' : "";
   const left = ai.left != null && ai.left <= 10
     ? `<p class="muted ai-left">${ai.left === 0 ? "No questions left today." : `${ai.left} question${ai.left === 1 ? "" : "s"} left today.`}</p>` : "";
@@ -323,7 +367,11 @@ function render(g) {
       </form>${left}`}
     </div>`;
   const log = document.getElementById("ai-log");
-  if (log) log.scrollTop = log.scrollHeight;
+  if (log) {
+    log.scrollTop = log.scrollHeight;
+    // Tapping an answer puts its arrows back on the board.
+    for (const b of log.querySelectorAll(".has-marks")) b.onclick = () => showMarks(ai, shown[Number(b.dataset.msg)]);
+  }
   ai.input = document.getElementById("ai-input");
   if (!ai.input) return;
   ai.input.value = typed;
@@ -365,7 +413,9 @@ async function question(g, text) {
   try {
     const facts = ai.review ? await reviewFacts(g, at) : await gatherFacts(g);
     const r = await call({ kind: "question", question: text, facts, history: earlier });
-    log.push({ role: "coach", text: r.text });
+    const said = { role: "coach", text: r.text, marks: marksOf(r.draw), fen: facts.fen };
+    log.push(said);
+    showMarks(ai, said);
     if (r.left != null) ai.left = r.left;
     ai.hooks.track(ai.review ? "ai-coach-review-question" : "ai-coach-question");
   } catch (err) {
@@ -436,10 +486,10 @@ function explainedStore() {
   try { const v = JSON.parse(localStorage.getItem(EXPLAINED_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* start again */ }
   return [];
 }
-function remember(key, text) {
+function remember(key, text, marks) {
   try {
     const all = explainedStore().filter((e) => e[0] !== key);
-    all.push([key, text]);
+    all.push(marks && marks.length ? [key, text, marks] : [key, text]);
     localStorage.setItem(EXPLAINED_KEY, JSON.stringify(all.slice(-EXPLAINED_MAX)));
   } catch (err) { /* a convenience only */ }
 }
@@ -511,8 +561,10 @@ async function explain(r, i) {
   try {
     const facts = await reviewFacts(r, i);
     const res = await call({ kind: "explain", facts });
-    log.unshift({ role: "coach", text: res.text, explains: true });
-    remember(explainedKey(r, i), res.text);
+    const said = { role: "coach", text: res.text, explains: true, marks: marksOf(res.draw), fen: facts.fen };
+    log.unshift(said);
+    remember(explainedKey(r, i), res.text, said.marks);
+    if (r.index === i) showMarks(ai, said);
     if (res.left != null) ai.left = res.left;
     ai.hooks.track("ai-coach-explain");
   } catch (err) {
@@ -553,11 +605,13 @@ export function reviewMove(r) {
   if (i > 0 && !log.some((m) => m.explains)) {
     const key = explainedKey(r, i);
     const saved = explainedStore().find((e) => e[0] === key);
-    if (saved) log.unshift({ role: "coach", text: saved[1], explains: true });
+    if (saved) log.unshift({ role: "coach", text: saved[1], explains: true, marks: Array.isArray(saved[2]) ? saved[2] : [], fen: i ? r.plies[i - 1].after : null });
     else if (important(r, i) && tipLevel() !== "off" && !log.length) {
       ai.timer = setTimeout(() => { if (live(r) && r.index === i) explain(r, i); }, EXPLAIN_WAIT_MS);
     }
   }
+  // Back on a move the coach talked about: its arrows come back with it.
+  showMarks(ai, log.find((m) => m.explains));
   render(r);
 }
 
@@ -605,7 +659,9 @@ export async function maybeTip(g, insight) {
     const r = await call({ kind: "tip", facts, history: history(ai.log) });
     if (r.left != null) ai.left = r.left;
     if (!still()) return;
-    ai.log.push({ role: "coach", text: r.text, tip: true });
+    const said = { role: "coach", text: r.text, tip: true, marks: marksOf(r.draw), fen: facts.fen };
+    ai.log.push(said);
+    if (g.view == null) showMarks(ai, said);
     if (g.view == null) ai.hooks.setNote(`💡 ${r.text}`);
     ai.hooks.track("ai-coach-tip");
   } catch (err) {

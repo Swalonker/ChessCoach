@@ -1141,6 +1141,14 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .ai-chips .ai-next { margin-left: auto; border-color: rgba(207, 168, 90, 0.55); color: var(--accent); }
 .game-review.picking #ai-coach { display: none; }
 .game-review .ai-log { max-height: 340px; }
+/* An answer with drawings: tap it to put its arrows back on the board. */
+.ai-msg.has-marks { cursor: pointer; border-left: 3px solid #4a8fd6; }
+/* The crucial-moment walkthrough, said by the coach. */
+.walk-top { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; }
+.walk-face { width: 72px; height: 72px; }
+.walk-head { min-width: 0; }
+.walk-head h2 { margin: 2px 0 0; }
+.walk-say { margin: 0; padding: 9px 13px; border-radius: 12px; border-top-left-radius: 4px; background: rgba(255, 255, 255, 0.07); line-height: 1.45; }
 
 /* Your own puzzles: cutting a stretch out of a game review, and the lists on the Coach menu */
 .dock .pair.one { grid-template-columns: 1fr; }
@@ -1237,3 +1245,5 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .drop-pick .drop-level { margin: 4px 0 0; }
 .drop-pick .drop-level label { display: flex; font-size: 0.95rem; }
 .drop-pick .drop-level label b { font-size: 1rem; }
+/* While the coach talks you through a moment, the chat below needs no second portrait. */
+#walk:not(:empty) + #ai-coach .ai-face { display: none; }
