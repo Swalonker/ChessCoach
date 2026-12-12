@@ -1108,6 +1108,7 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
    The chat beside the board in a game against the coach (aicoach.js). */
 .ai-coach { padding-top: 14px; padding-bottom: 14px; }
 .ai-coach .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ai-face { width: 40px; height: 40px; margin-right: 2px; }
 .ai-tag { font-size: 0.62rem; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 999px;
   border: 1px solid rgba(207, 168, 90, 0.55); color: var(--accent); }
 .ai-intro { margin: 0 0 10px; font-size: 0.9rem; }
