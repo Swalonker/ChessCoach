@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11t";
+const VERSION = "2026.12.12b";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,27 +11,28 @@ const VERSION = "2026.12.11t";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211t";
-import { openArchive } from "./store.js?v=20261211t";
-import { PIECES } from "./pieces.js?v=20261211t";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211t";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211t";
-import { playerProfile } from "./profile.js?v=20261211t";
-import { Chess } from "./chess.js?v=20261211t";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211t";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211t";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211t";
-import { showBots, mountBattle } from "./botsview.js?v=20261211t";
-import { buildBot } from "./bots.js?v=20261211t";
-import * as account from "./account.js?v=20261211t";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261211t";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211t";
-import * as quest from "./quest.js?v=20261211t";
-import * as aiCoach from "./aicoach.js?v=20261211t";
-import * as own from "./mypuzzles.js?v=20261211t";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211t";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211t";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211t";
+import * as core from "./core.js?v=20261212b";
+import { openArchive } from "./store.js?v=20261212b";
+import { PIECES } from "./pieces.js?v=20261212b";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212b";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212b";
+import { playerProfile } from "./profile.js?v=20261212b";
+import { Chess } from "./chess.js?v=20261212b";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212b";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212b";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212b";
+import { showBots, mountBattle } from "./botsview.js?v=20261212b";
+import { buildBot } from "./bots.js?v=20261212b";
+import * as account from "./account.js?v=20261212b";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212b";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212b";
+import * as quest from "./quest.js?v=20261212b";
+import * as aiCoach from "./aicoach.js?v=20261212b";
+import * as own from "./mypuzzles.js?v=20261212b";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212b";
+import { showScout } from "./scoutview.js?v=20261212b";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212b";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212b";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -6741,6 +6742,7 @@ document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStr
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
+document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
 document.querySelector('#nav [data-view="coach"]').onclick = () => go(showCoachSetup);
 document.querySelector('#nav [data-view="quest"]').onclick = () => go(() => showQuest());
 
@@ -6761,6 +6763,24 @@ function openBots() {
       const games = state.games.filter((g) => g.pgn);
       const name = state.stats.player;
       return games.length && name ? { pgn: games.map((g) => g.pgn).join("\n\n"), name, count: games.length } : null;
+    },
+  });
+}
+
+// The Scout page lives in scoutview.js: the openings and mistakes of the player you are about to face.
+function openScout() {
+  state.puzzle = null;
+  track("view-scout");
+  showScout({
+    view, setNav, download, canFetch, toast, miniBoard, INK, track,
+    // The engines an import uses: the coach's own and one per spare core.
+    async engines(count) {
+      await state.engine.start();
+      const extra = Math.min(WORKERS, count) - 1;
+      while (state.pool.length < extra) state.pool.push(new core.Engine());
+      const list = [state.engine];
+      for (const e of state.pool.slice(0, extra)) if (await e.start().then(() => true, () => false)) list.push(e);
+      return list;
     },
   });
 }
