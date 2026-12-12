@@ -159,6 +159,12 @@ export function drawAids(wrap, insight, flipped, layers, extra = {}) {
     arrow(t, insight.threat.uci, flipped, "threat", 0.18, 0.9);
     badge(t, insight.threat.uci.slice(2, 4), flipped, "threat!", "#fff", "#c62828", "tl");
   }
+  if (extra.piece) {
+    // A hint: the piece to move, without saying where it goes.
+    const h = g("aid-piece");
+    tint(h, extra.piece, flipped, "rgba(46, 158, 91, 0.45)", { stroke: COLORS.answer, "stroke-width": 0.07 });
+    ring(h, extra.piece, flipped, "#ffffff", "aid-pulse");
+  }
   if (extra.answer) arrow(g("aid-answer"), extra.answer, flipped, "answer", 0.2, 0.95);
 }
 

@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11i";
+const VERSION = "2026.12.12i";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,21 +11,28 @@ const VERSION = "2026.12.11i";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211i";
-import { openArchive } from "./store.js?v=20261211i";
-import { PIECES } from "./pieces.js?v=20261211i";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211i";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211i";
-import { playerProfile } from "./profile.js?v=20261211i";
-import { Chess } from "./chess.js?v=20261211i";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211i";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211i";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211i";
-import { showBots, mountBattle } from "./botsview.js?v=20261211i";
-import { buildBot } from "./bots.js?v=20261211i";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, MOTIF } from "./coachgame.js?v=20261211i";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211i";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211i";
+import * as core from "./core.js?v=20261212i";
+import { openArchive } from "./store.js?v=20261212i";
+import { PIECES } from "./pieces.js?v=20261212i";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212i";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212i";
+import { playerProfile } from "./profile.js?v=20261212i";
+import { Chess } from "./chess.js?v=20261212i";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212i";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212i";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212i";
+import { showBots, mountBattle } from "./botsview.js?v=20261212i";
+import { buildBot } from "./bots.js?v=20261212i";
+import * as account from "./account.js?v=20261212i";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212i";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212i";
+import * as quest from "./quest.js?v=20261212i";
+import * as aiCoach from "./aicoach.js?v=20261212i";
+import * as own from "./mypuzzles.js?v=20261212i";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212i";
+import { showScout } from "./scoutview.js?v=20261212i";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212i";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212i";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -57,7 +64,7 @@ function trim() {
   if (old) old.remove();
   for (const el of view.children) el.classList.remove("extra");
   if (!OVERVIEWS.includes(page)) return;
-  // The Strategy page keeps its practice card and openings in view, so there
+  // The Strategy page keeps its openings in view, so there
   // the limit falls on the lessons: the two that cost the most stay.
   const lessonsOnly = page === "strategy";
   const limit = lessonsOnly ? 2 : SHOWN;
@@ -201,6 +208,14 @@ function showEngine() {
   engineEl.hidden = false;
   engineEl.textContent = labels[state.engineState];
   engineEl.classList.toggle("missing", state.engineState === "failed");
+  const name = document.getElementById("engine-name");
+  if (name) name.textContent = engineName();
+}
+
+/** The engine in use: Stockfish 19, or Stockfish 10 in a browser too old for it. */
+function engineName() {
+  const name = state.engine.name;
+  return !name || name.includes("Stockfish 19") ? "Stockfish 19" : "Stockfish 10";
 }
 
 // ------------------------------------------------------------ overlay
@@ -352,14 +367,14 @@ const Board = (() => {
     }
   }
 
-  // A short reaction of the whole board: "good" glows, "bad" shakes.
+  // A short reaction of the board's edge: "good" glows softly once, "bad" shows red once.
   function react(kind) {
     const wrap = boardEl && boardEl.parentElement;
     if (!wrap || calm()) return;
     wrap.classList.remove("good", "bad");
     wrap.getBoundingClientRect();
     wrap.classList.add(kind);
-    setTimeout(() => wrap.classList.remove(kind), 900);
+    setTimeout(() => wrap.classList.remove(kind), 650);
   }
 
   function squareAt(x, y) {
@@ -688,6 +703,7 @@ function syncCaptured(fen, flipped) {
 const STORAGE_NOTE = {
   cloud: "Your archive is saved to your Claude account and follows you across devices.",
   local: "Your archive is saved in this browser only.",
+  account: "Your archive is saved to your account and follows you to every device you log in on.",
   memory: "Nothing can be saved here, so this visit is temporary.",
 };
 
@@ -709,23 +725,25 @@ function showHome() {
   const favButton = favourites.length
     ? `<button class="btn secondary" id="favourites">★ Practise your ${favourites.length === 1 ? "favourite puzzle" : `${favourites.length} favourite puzzles`}</button>` : "";
 
+  const ownCount = own.myPuzzles().length;
+  const ownButton = ownCount
+    ? `<button class="btn secondary" id="own-puzzles">✂ Practise your ${ownCount === 1 ? "own puzzle" : `${ownCount} own puzzles`}</button>` : "";
+
   // The main feature, always first: load your games, the engine analyses them,
   // and your mistakes become puzzles.
   // Like a chess site's home page: your panel and three boards with good moves
   // from your games on top, then your game history beside the drop-in run.
-  if (!state.games.length) html += mainCard(plan, saved, favButton, mistakes);
+  if (!state.games.length) html += mainCard(plan, saved, favButton + ownButton, mistakes);
   else {
     // First: your games become puzzles (with what went well beside it, when there is news).
     const went = progressCard(report), tiles = goodTiles();
-    html += `<section class="home-top wide${went ? "" : " solo"}">${mainCard(plan, saved, favButton, mistakes)}${went}</section>`;
+    html += `<section class="home-top wide${went ? "" : " solo"}">${mainCard(plan, saved, favButton + ownButton, mistakes)}${went}</section>`;
     // Then recommended puzzles, the drop-in run and your best move in one card;
     // then your game history with your good moves beside it.
     html += `<div class="card wide combo-card">
       ${weakCard().replace('<div class="card weak-card">', '<div class="combo-col weak-card">').replace(/Your weak spots · [^<]*/, "Recommended puzzles")}
       <div class="combo-col drop-card"><p class="eyebrow">Drop-in run</p>
       <h2>Opening, middlegame, endgame</h2>
-      <p class="muted">${useLichess() ? "Lichess puzzles from real games, one per phase, flowing into each other on one board. Pick what to play:"
-        : "Zoom into one of your games and solve a puzzle in each phase, then finish with a mate or a big material win, and your opponent resigns."}</p>
       ${useLichess() ? pickerHtml() : ""}
       <button class="btn" id="drop-in">Whole game ⤓</button>
       <div class="drop-phases">
@@ -745,8 +763,7 @@ function showHome() {
     const daily = state.daily && state.daily.boards.length;
     if (count || daily) {
       html += `<div class="card lessons-teaser"><div class="teaser-text"><p class="eyebrow">On the board</p>
-        <h2>${count ? `${count} lesson${count === 1 ? "" : "s"} from your games` : "Today's good moves"}</h2>
-        <p class="muted">Arrows, highlights and step-through lines, all from positions you had.</p></div>
+        <h2>${count ? `${count} lesson${count === 1 ? "" : "s"} from your games` : "Today's good moves"}</h2></div>
         <div class="teaser-buttons">
         ${count ? `<button class="btn quiet" id="to-lessons">See the lessons</button>` : ""}
         ${daily ? `<button class="btn secondary" id="to-daily">See today's good moves again</button>` : ""}
@@ -777,12 +794,11 @@ function showHome() {
     html += `<button class="btn secondary" id="install">${canOpen ? "Open the desktop app" : "Install as a desktop app"}</button>`;
   }
   html += `<p class="footnote">${esc(STORAGE_NOTE[state.store.kind])}</p>
-    <p class="footnote">Engine: Stockfish 10 via
+    <p class="footnote">Engine: <span id="engine-name">${engineName()}</span> via
       <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a> (GPLv3).
       Rules: chess.js. Piece drawings: python-chess. Version ${VERSION}.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
   view.innerHTML = html;
-  countUp();
   mountBoards(view, [], report);
   const toLessons = document.getElementById("to-lessons");
   if (toLessons) toLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
@@ -794,11 +810,15 @@ function showHome() {
   const dropButton = document.getElementById("drop-in");
   if (dropButton) dropButton.onclick = () => { window.scrollTo(0, 0); startDrop(); };
   for (const sel of view.querySelectorAll("[data-pick]")) sel.onchange = () => writeJson(PICK_KEY, { ...dropPick(), [sel.dataset.pick]: sel.value });
+  const dropLevel = document.getElementById("drop-rating");
+  if (dropLevel) dropLevel.oninput = () => { document.getElementById("drop-rating-out").textContent = `${dropLevel.value} Elo`; };
   for (const b of view.querySelectorAll("[data-focus]")) b.onclick = () => { window.scrollTo(0, 0); startDrop(b.dataset.focus); };
   const resume = document.getElementById("resume");
   if (resume) resume.onclick = () => showPuzzle();
   const favs = document.getElementById("favourites");
   if (favs) favs.onclick = () => startDrill(favourites, "Favourites");
+  const ownPlay = document.getElementById("own-puzzles");
+  if (ownPlay) ownPlay.onclick = () => startOwnPuzzles(null, showHome);
   const start = document.getElementById("start");
   if (start) start.onclick = () => {
     state.run = { ids: plan.ids, pos: 0, results: [] };
@@ -937,12 +957,46 @@ function weakCard() {
     <button class="btn quiet" id="weak-open">See all categories and your practice plan</button></div>`;
 }
 
-// Today's practice for one category: your own puzzles first, else fresh ones from Lichess.
+// Practice for one category: up to five of your own puzzles, then five Lichess
+// puzzles of the same theme at your rating. Without own puzzles, Lichess only.
+const WEAK_OWN = 5, WEAK_LICHESS = 5;
 function practiseWeak(c) {
   window.scrollTo(0, 0);
-  if (c.ids.length) startDrill(c.ids, `Weak spot · ${c.name}`);
-  else if (canFetch()) startTactics(c.theme, c.themeName);
-  else window.open("https://lichess.org/training/" + c.theme, "_blank", "noopener");
+  if (!c.ids.length) return weakTactics(c);
+  startDrill(c.ids.slice(0, WEAK_OWN), `Weak spot · ${c.name}`);
+  state.run.weak = { theme: c.theme, themeName: c.themeName };
+  saveRun();
+}
+
+/** The puzzle pack level that fits your rating (level n is rated about 600 + 200 * (n - 1)). */
+function weakLevel() {
+  const rating = questRating();
+  return rating ? Math.max(1, Math.min(quest.LEVELS, Math.round((rating - 600) / 200) + 1)) : 4;
+}
+
+// Lichess puzzles of a weak spot's theme, from the packs that ship with the site
+// (the Lichess open puzzle database), so nothing depends on Lichess answering.
+async function weakTactics(c) {
+  state.puzzle = null;
+  state.replay = null;
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  window.scrollTo(0, 0);
+  view.innerHTML = `<div class="card"><p class="eyebrow">Lichess puzzles</p><h2>${esc(c.themeName)}</h2><p class="muted">Getting your puzzles…</p></div>`;
+  let puzzles = [];
+  try {
+    puzzles = (await quest.lessonPuzzles(c.theme, weakLevel(), WEAK_LICHESS)).map((p) => {
+      const board = new Chess(p.fen), first = p.moves[0];
+      const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating,
+        lead: { fen: p.fen, moves: [first] } };
+    });
+  } catch (err) { puzzles = []; }
+  if (!puzzles.length) return startTactics(c.theme, c.themeName);     // no pack: ask Lichess itself
+  quest.markSeen(puzzles.map((p) => p.id));
+  state.tactics = { angle: c.theme, name: c.themeName, puzzles, pos: 0, results: [], weak: { theme: c.theme, themeName: c.themeName } };
+  track("weak-lichess");
+  showTactic();
 }
 
 function wireWeakCard() {
@@ -971,8 +1025,6 @@ function showWeakSpots() {
   }
   const plan = weekPlan(spots);
   const top = spots.cats.slice(0, 3);
-  const lichessLink = (c) => `<a class="recommend" href="https://lichess.org/training/${esc(c.theme)}" target="_blank" rel="noopener">
-      <span class="what">${esc(c.themeName)}</span><span class="why">5 fresh puzzles${canFetch() ? ", played here" : " on Lichess"}</span></a>`;
 
   let html = `<div class="card wide weak-ranking"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
       <h2>Where you make the most mistakes</h2>
@@ -987,9 +1039,9 @@ function showWeakSpots() {
       <ol class="weak-days">${plan.days.map((d) => {
         const now = plan.today >= d.from && plan.today <= d.to;
         return `<li class="${now ? "now" : plan.today > d.to ? "done" : ""}"><b>Day${d.from === d.to ? "" : "s"} ${d.from}${d.from === d.to ? "" : `–${d.to}`}${now ? " · today" : ""}</b>
-          <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `${Math.min(5, d.cat.ids.length)} of your own puzzles, then ` : ""}5 fresh ${esc(d.cat.themeName.toLowerCase())} puzzles</small></span></li>`;
+          <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `${Math.min(WEAK_OWN, d.cat.ids.length)} of your own, ` : ""}${WEAK_LICHESS} from Lichess</small></span></li>`;
       }).join("")}
-        <li><b>Day 8</b><span><strong>Load your new games</strong><small>See if the bars above got shorter, and a new plan starts.</small></span></li></ol>
+        <li><b>Day 8</b><span><strong>Load your new games</strong></span></li></ol>
       <button class="btn" id="weak-go">Start today: ${esc(plan.focus.name.toLowerCase())}</button></div>`;
   }
 
@@ -997,19 +1049,16 @@ function showWeakSpots() {
       <p class="eyebrow">#${i + 1} weak spot · ${c.share}% of lost chances</p>
       <h2>${c.icon} ${esc(c.name)}</h2>
       <p class="muted">${esc(c.what)}</p>
-      <ol class="weak-steps">
-        <li>${c.ids.length ? `Replay your own ${c.ids.length} mistake${c.ids.length === 1 ? "" : "s"} of this kind as puzzles.` : "You have mastered your own puzzles of this kind."}</li>
-        <li>Solve fresh puzzles on the same theme:</li>
-      </ol>
-      <div class="recommends">${lichessLink(c)}</div>
       <p class="weak-habit"><strong>In your games:</strong> ${esc(c.habit)}</p>
-      ${c.ids.length ? `<button class="btn ${i ? "quiet" : ""}" data-weak="${i}">Practise your ${c.ids.length} puzzle${c.ids.length === 1 ? "" : "s"}</button>` : ""}
+      <button class="btn ${i ? "quiet" : ""}" data-weak="${i}">Practise: ${c.ids.length ? `${Math.min(WEAK_OWN, c.ids.length)} of your own + ` : ""}${WEAK_LICHESS} from Lichess</button>
+      ${c.ids.length ? `<button class="btn secondary" data-weak-lichess="${i}">Lichess puzzles only</button>` : ""}
     </div>`).join("");
   html += `<button class="btn secondary" id="weak-back">Back to Training</button>`;
   view.innerHTML = html;
   const go = document.getElementById("weak-go");
   if (go) go.onclick = () => practiseWeak(plan.focus);
   for (const b of view.querySelectorAll("[data-weak]")) b.onclick = () => practiseWeak(top[Number(b.dataset.weak)]);
+  for (const b of view.querySelectorAll("[data-weak-lichess]")) b.onclick = () => weakTactics(top[Number(b.dataset.weakLichess)]);
   document.getElementById("weak-back").onclick = () => { window.scrollTo(0, 0); showHome(); };
 }
 
@@ -1020,11 +1069,11 @@ function mainCard(plan, saved, favButton, mistakes) {
   const fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
   const site = remembered("site", "chesscom"), username = remembered("username", "");
   const step = (n, title, note, done) => `<li class="${done ? "done" : ""}"><b>${done ? "✓" : n}</b>
-    <span><strong>${title}</strong><small>${note}</small></span></li>`;
+    <span><strong>${title}</strong>${note ? `<small>${note}</small>` : ""}</span></li>`;
   const flow = `<ol class="flow">
-    ${step(1, "Load your games", games ? `${games} game${games === 1 ? "" : "s"} loaded` : "From Chess.com or Lichess", games > 0)}
-    ${step(2, "The engine analyses them", games ? "Every move checked" : "Stockfish, in your browser", games > 0)}
-    ${step(3, "Your mistakes become puzzles", puzzles ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} made` : "Then you practise them", puzzles > 0)}
+    ${step(1, "Load your games", games ? `${games} game${games === 1 ? "" : "s"} loaded` : "", games > 0)}
+    ${step(2, "The engine analyses them", games ? "Every move checked" : "", games > 0)}
+    ${step(3, "Your mistakes become puzzles", puzzles ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} made` : "", puzzles > 0)}
   </ol>`;
   const loader = canFetch() ? `<div class="main-load">
       <select id="main-site" aria-label="Site">
@@ -1036,7 +1085,7 @@ function mainCard(plan, saved, favButton, mistakes) {
       <button class="btn ${puzzles ? "secondary" : ""}" id="main-load">${games ? "Load my new games" : "Load my games"}</button>
     </div>
     <div id="main-progress" hidden><div class="bar tall"><i id="main-bar" style="width:3%"></i></div></div>
-    <p class="muted" id="main-status" role="status">${games ? "Downloads your latest games, analyses the new ones and turns your mistakes into puzzles." : "Type your username: your public games are downloaded, analysed and turned into puzzles. No password needed."}</p>
+    <p class="muted" id="main-status" role="status">${games ? "" : "No password needed."}</p>
     <div id="main-busy" hidden>
       ${puzzles ? `<button class="btn quiet" id="main-wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
       <button class="btn secondary" id="main-stop">Stop</button>
@@ -1595,7 +1644,6 @@ function showMorning(boards, fresh) {
   state.daily = { boards, fresh };
   mountBoards(view, [], null);
   document.getElementById("to-training").onclick = () => { window.scrollTo(0, 0); showHome(); };
-  if (boards.length) celebrate(view.querySelector(".card.greeting"));
 }
 
 // The games you had at your last visit, so the next visit can say what is new.
@@ -1605,10 +1653,15 @@ function rememberSeenGames() {
 }
 
 // ------------------------------------------------------------ strategy
+// Training, Practice and Coach share one tab: it opens a menu with the three.
+const TRAIN = ["home", "practice", "coach"];
 function setNav(current) {
-  for (const button of document.querySelectorAll("#nav button")) {
+  for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
   }
+  const tab = document.getElementById("train-tab");
+  if (tab) tab.classList.toggle("current", TRAIN.includes(current));
+  closeTrainMenu();
   document.getElementById("nav").hidden = current === null;
   // The wide-screen layout depends on which page is showing.
   document.getElementById("app").dataset.view = current || "";
@@ -1629,77 +1682,14 @@ function showStrategy() {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
       <p class="muted">Import your games first. This page then shows the openings you play,
       the standard plans for each, and the attacking chances you missed in them.</p>
-      <button class="btn" id="import">Import games</button></div>
-      <div class="card"><p class="eyebrow">Plan puzzles</p><h2>Play each opening's plan, move by move</h2>
-      <p>${PLAN_PUZZLES.length} engine-checked puzzles, a few for every opening family, each with a hint to start you off.</p>
-      <button class="btn secondary" id="plans-all">Play plan puzzles</button></div>`;
+      <button class="btn" id="import">Import games</button></div>`;
     document.getElementById("import").onclick = showImport;
-    document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
     return;
   }
 
-  const attacks = allMistakes().filter(isAttack);
-  const attackIds = drillIds(attacks);
-  const cost = Math.round(attacks.reduce((sum, m) => sum + m.drop, 0));
   const report = openingReport(state.games);
   const advice = lessons(state.games);
-
-  const everything = allMistakes();
-  const endings = everything.filter((m) => m.phase === "Endgame");
-  const endIds = drillIds(endings);
-  const lostAll = everything.reduce((sum, m) => sum + m.drop, 0);
-  const endShare = lostAll ? Math.round((100 * endings.reduce((sum, m) => sum + m.drop, 0)) / lostAll) : 0;
-  const endDone = endgameProgress();
-  const lines = repertoire(state.games);
-  const ready = dueLines(lines);
-  const troubles = lines.filter((l) => l.kind === "trouble").length;
-  const planDone = planProgress();
-  const planCats = planFamilies().map((f) => ({ ...f,
-    solved: PLAN_PUZZLES.filter((p) => p.family === f.name && planDone[p.id]).length }));
-  const planLeft = PLAN_PUZZLES.filter((p) => !planDone[p.id]).length;
-  let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
-    <div class="card">
-      <p class="eyebrow">Plan puzzles</p>
-      <h2>Play each opening's plan, move by move</h2>
-      <p>Every opening family has its own puzzles. Each starts with a hint like
-        <em>"Think of your knight to start the attack"</em>; your opponent then replies and you play the follow-up.
-        All ${PLAN_PUZZLES.length} are checked by the engine.</p>
-      <div class="plan-chips">${planCats.map((f) => `<button class="plan-chip${f.solved >= f.count ? " done" : ""}" data-plans="${esc(f.name)}" title="${esc(f.name)} · ${esc(f.sides)}">
-        ${esc(f.name.replace(/ \(.*\)$/, ""))} <span>${f.solved >= f.count ? "✓" : f.solved ? `${f.solved}/${f.count}` : f.count}</span></button>`).join("")}</div>
-      <button class="btn secondary spaced" id="plans-all">${planLeft ? `Play the ${planLeft} unsolved in a row` : "Play them all again"}</button>
-    </div>
-    ${lines.length ? `<div class="card">
-      <p class="eyebrow">Opening trainer</p>
-      <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
-      <p>Play your openings from memory, move by move. ${troubles
-        ? `<strong>${troubles}</strong> of them end${troubles === 1 ? "s" : ""} at an early move where you lost points, and there you look for the better move.`
-        : "These are the lines you play most often."}
-        A line you know comes back later and later; one you slip on comes back tomorrow.</p>
-      <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
-        : "Every line is resting today. You can still run through them."}</p>
-      <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
-    </div>` : ""}
-    <div class="card">
-      <p class="eyebrow">Endgame practice</p>
-      <h2>${SCENARIOS.length} endgames every player needs</h2>
-      <p>Play each one out against the engine until the job is done: a mate, a pawn queened, or a draw held.
-        ${endShare ? `Endgames are <strong>${endShare}%</strong> of the winning chances you lose, so this pays off.` : ""}</p>
-      <div class="scenarios">${SCENARIOS.map((sc, i) => `<button class="scenario" data-scenario="${i}">
-        <span class="what">${esc(sc.name)}</span>
-        <span class="count">${endDone[sc.id] ? (endDone[sc.id].clean ? "✓ Done" : "✓ Done with help") : sc.goal === "win" ? "Win" : "Draw"}</span>
-        <span class="why">${esc(sc.task)}</span></button>`).join("")}</div>
-      ${endIds.length ? `<button class="btn secondary spaced" id="own-endgames">Practise ${endIds.length} endgame mistake${endIds.length === 1 ? "" : "s"} from your games</button>` : ""}
-    </div>
-    <div class="card">
-      <h2>Attack practice</h2>
-      <p>${attacks.length
-        ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
-           in your games: moves where a check, a capture, a mate or a pawn break was the right choice. Together
-           they cost you <strong>${cost} points</strong> of winning chances.`
-        : "No missed attacking chances in your archive yet."}</p>
-      ${attackIds.length ? `<button class="btn" id="attack-all">Practise ${attackIds.length} attack puzzle${attackIds.length === 1 ? "" : "s"}</button>` : ""}
-    </div>
-    <h3 class="section">Your openings</h3>`;
+  let html = lessonCards(advice) + `<h3 class="section">Your openings</h3>`;
 
   report.forEach((group, i) => {
     const facts = [
@@ -1731,16 +1721,7 @@ function showStrategy() {
     study. They are not engine analysis; the puzzles from your own games are.</p>`;
   view.innerHTML = html;
   mountBoards(view, advice, null);
-  for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
-  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans);
-  document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
-  const ownEndgames = document.getElementById("own-endgames");
-  if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
-  const openingsButton = document.getElementById("openings");
-  if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
-
-  const all = document.getElementById("attack-all");
-  if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
+  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans, null, "strategy");
   for (const button of view.querySelectorAll("button[data-drill]")) {
     button.onclick = () => {
       const group = report[Number(button.dataset.group)];
@@ -1749,6 +1730,74 @@ function showStrategy() {
                  (attack ? "Attack practice · " : "") + group.name);
     };
   }
+}
+
+// ------------------------------------------------------------ practice
+// Plan puzzles, the opening trainer, endgames and attack puzzles: one page
+// under the Train tab. Plan puzzles and endgames need no games of your own.
+function showPractice() {
+  state.puzzle = null;
+  setNav("practice");
+  track("view-practice");
+  const attacks = allMistakes().filter(isAttack);
+  const attackIds = drillIds(attacks);
+  const cost = Math.round(attacks.reduce((sum, m) => sum + m.drop, 0));
+
+  const everything = allMistakes();
+  const endings = everything.filter((m) => m.phase === "Endgame");
+  const endIds = drillIds(endings);
+  const lostAll = everything.reduce((sum, m) => sum + m.drop, 0);
+  const endShare = lostAll ? Math.round((100 * endings.reduce((sum, m) => sum + m.drop, 0)) / lostAll) : 0;
+  const endDone = endgameProgress();
+  const lines = repertoire(state.games);
+  const ready = dueLines(lines);
+  const troubles = lines.filter((l) => l.kind === "trouble").length;
+  const planDone = planProgress();
+  const planCats = planFamilies().map((f) => ({ ...f,
+    solved: PLAN_PUZZLES.filter((p) => p.family === f.name && planDone[p.id]).length }));
+  const planLeft = PLAN_PUZZLES.filter((p) => !planDone[p.id]).length;
+  view.innerHTML = `<div class="card">
+      <p class="eyebrow">Plan puzzles</p>
+      <h2>Play each opening's plan, move by move</h2>
+      <div class="plan-chips">${planCats.map((f) => `<button class="plan-chip${f.solved >= f.count ? " done" : ""}" data-plans="${esc(f.name)}" title="${esc(f.name)} · ${esc(f.sides)}">
+        ${esc(f.name.replace(/ \(.*\)$/, ""))} <span>${f.solved >= f.count ? "✓" : f.solved ? `${f.solved}/${f.count}` : f.count}</span></button>`).join("")}</div>
+      <button class="btn secondary spaced" id="plans-all">${planLeft ? `Play the ${planLeft} unsolved in a row` : "Play them all again"}</button>
+    </div>
+    ${lines.length ? `<div class="card">
+      <p class="eyebrow">Opening trainer</p>
+      <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
+      <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
+        : "Every line is resting today. You can still run through them."}</p>
+      <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
+    </div>` : ""}
+    <div class="card">
+      <p class="eyebrow">Endgame practice</p>
+      <h2>${SCENARIOS.length} endgames every player needs</h2>
+      ${endShare ? `<p>Endgames are <strong>${endShare}%</strong> of the winning chances you lose.</p>` : ""}
+      <div class="scenarios">${SCENARIOS.map((sc, i) => `<button class="scenario" data-scenario="${i}">
+        <span class="what">${esc(sc.name)}</span>
+        <span class="count">${endDone[sc.id] ? (endDone[sc.id].clean ? "✓ Done" : "✓ Done with help") : sc.goal === "win" ? "Win" : "Draw"}</span>
+        <span class="why">${esc(sc.task)}</span></button>`).join("")}</div>
+      ${endIds.length ? `<button class="btn secondary spaced" id="own-endgames">Practise ${endIds.length} endgame mistake${endIds.length === 1 ? "" : "s"} from your games</button>` : ""}
+    </div>
+${state.games.length ? `<div class="card">
+      <h2>Attack practice</h2>
+      <p>${attacks.length
+        ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
+           in your games: moves where a check, a capture, a mate or a pawn break was the right choice. Together
+           they cost you <strong>${cost} points</strong> of winning chances.`
+        : "No missed attacking chances in your archive yet."}</p>
+      ${attackIds.length ? `<button class="btn" id="attack-all">Practise ${attackIds.length} attack puzzle${attackIds.length === 1 ? "" : "s"}</button>` : ""}
+    </div>` : ""}`;
+  for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
+  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans);
+  document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
+  const ownEndgames = document.getElementById("own-endgames");
+  if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
+  const openingsButton = document.getElementById("openings");
+  if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
+  const all = document.getElementById("attack-all");
+  if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
 }
 
 // ------------------------------------------------------------- profile
@@ -1761,7 +1810,7 @@ function showProfile() {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
       <p class="muted">Import your games first. This page then shows what kind of player you
       are, where your points go, and puzzle sets chosen to fit.</p>
-      <button class="btn" id="import">Import games</button></div>`;
+      <button class="btn" id="import">Import games</button></div>${medalsCard()}`;
     document.getElementById("import").onclick = showImport;
     return;
   }
@@ -1787,11 +1836,12 @@ function showProfile() {
         <p class="muted">Counted from move 8 on, and compared with your opponents in the same games.</p>
       </details>` : ""}
     </div>`;
+  html += medalsCard();
 
   if (profile.blind) {
     html += `<div class="card">
       <h2>Where your points go</h2>
-      <p class="muted">Each skill's share of the winning chances you lost. The engine found these; the style above is read from your moves.</p>
+      <p class="muted">Each skill's share of the winning chances you lost.</p>
       ${profile.skills.filter((sk) => sk.count).map((sk) => `
         <div class="plan-row">
           <div class="line"><span>${esc(sk.name)}</span>
@@ -1817,9 +1867,7 @@ function showProfile() {
       <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
         <span class="what">${esc(t.name)}</span>
         <span class="why">${esc(t.reason)}</span></a>`).join("")}</div>
-    </div>
-    <p class="footnote">The style is a reading of your moves, not a verdict: it compares how often you
-      check, capture, advance and simplify with the players you faced.</p>`;
+    </div>`;
   view.innerHTML = html;
   for (const button of view.querySelectorAll("button[data-set]")) {
     const set = profile.sets[Number(button.dataset.set)];
@@ -2211,47 +2259,9 @@ async function runImport(games, player, nodes) {
   if (allLessons) allLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
 }
 
-// ----------------------------------------------------------- motion
-// Board-square confetti from the middle of the board, for a solved puzzle.
-function celebrate(target = document.querySelector(".board-wrap")) {
-  if (!target || calm()) return;
-  if (getComputedStyle(target).position === "static") target.style.position = "relative";
-  const colours = ["var(--accent)", "#fbf1da", "var(--good)", "#f0c04a"];
-  for (let i = 0; i < 36; i += 1) {
-    const bit = document.createElement("i");
-    bit.className = "confetti";
-    const angle = Math.random() * Math.PI * 2, reach = 90 + Math.random() * 140;
-    bit.style.setProperty("--dx", `${Math.cos(angle) * reach}px`);
-    bit.style.setProperty("--dy", `${Math.sin(angle) * reach - 60}px`);
-    bit.style.setProperty("--spin", `${Math.round(Math.random() * 720 - 360)}deg`);
-    bit.style.background = colours[i % colours.length];
-    const delay = `${Math.round(Math.random() * 80)}ms`;
-    bit.style.animationDelay = `${delay}, ${delay}`;
-    target.appendChild(bit);
-    setTimeout(() => bit.remove(), 1400);
-  }
-}
-
-// Numbers in stat tiles count up from zero when a page opens.
-function countUp(root = view) {
-  if (calm()) return;
-  for (const el of root.querySelectorAll(".stat b")) {
-    const match = /^(\d+)(%?)$/.exec(el.textContent.trim());
-    if (!match || match[1] === "0") continue;
-    const end = Number(match[1]), unit = match[2], t0 = performance.now(), span = 700;
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / span), eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(end * eased) + unit;
-      if (k < 1 && el.isConnected) requestAnimationFrame(tick);
-    };
-    el.textContent = "0" + unit;
-    requestAnimationFrame(tick);
-  }
-}
-
-// A small board that plays the opening this site is named after, on a loop.
+// A small board that plays the opening this site is named after, once.
 // Famous games that opened 1.e4 c5: the demo board plays the first moves of
-// one, and the next one each time round.
+// one, and the next one on the next visit.
 const FAMOUS = [
   { name: "Spassky – Fischer, Reykjavik 1972 (game 11)", uci: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "a7a6", "c1g5", "e7e6", "f2f4", "d8b6", "d1d2", "b6b2", "d4b3", "b2a3", "g5f6", "g7f6"], san: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6", "Bg5", "e6", "f4", "Qb6", "Qd2", "Qxb2", "Nb3", "Qa3", "Bxf6", "gxf6"] },
   { name: "Karpov – Kasparov, Moscow 1985 (game 16)", uci: ["e2e4", "c7c5", "g1f3", "e7e6", "d2d4", "c5d4", "f3d4", "b8c6", "d4b5", "d7d6", "c2c4", "g8f6", "b1c3", "a7a6", "b5a3", "d6d5", "c4d5", "e6d5", "e4d5", "c6b4"], san: ["e4", "c5", "Nf3", "e6", "d4", "cxd4", "Nxd4", "Nc6", "Nb5", "d6", "c4", "Nf6", "N1c3", "a6", "Na3", "d5", "cxd5", "exd5", "exd5", "Nb4"] },
@@ -2306,17 +2316,12 @@ function demoBoard(el) {
     });
     hiFrom.style.opacity = hiTo.style.opacity = 0;
     moves.forEach((m) => m.classList.remove("on", "done"));
-    boardEl.classList.remove("fading");
     step = 0;
   }
 
   function next() {
     if (!el.isConnected) return;                 // the page changed: stop
-    if (step >= DEMO_LINE.length) {
-      boardEl.classList.add("fading");
-      setTimeout(() => { if (el.isConnected) { reset(); setTimeout(next, 900); } }, 2600);
-      return;
-    }
+    if (step >= DEMO_LINE.length) return;         // played once: the position stays, no loop
     const uci = DEMO_LINE[step], from = uci.slice(0, 2), to = uci.slice(2, 4);
     if (pieces[to]) {
       const taken = pieces[to];
@@ -2337,7 +2342,7 @@ function demoBoard(el) {
     hiFrom.style.opacity = hiTo.style.opacity = 1;
     moves.forEach((m, i) => { m.classList.toggle("on", i === step); m.classList.toggle("done", i < step); });
     step += 1;
-    setTimeout(next, calm() ? 1600 : 1100);
+    setTimeout(next, 1400);
   }
 
   reset();
@@ -2345,9 +2350,9 @@ function demoBoard(el) {
 }
 
 // -------------------------------------------------------------- puzzle
-const MOVE_NOTE = "Drag a piece, or tap it and then tap a square.";
+const MOVE_NOTE = "";
 const ARROW_NOTE = window.matchMedia && window.matchMedia("(hover: hover)").matches
-  ? " Right-click and drag to draw arrows." : "";
+  ? "Right-click and drag to draw arrows." : "";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const squaresOf = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 
@@ -2414,8 +2419,7 @@ function showPuzzle(practice = false) {
         : `Against <strong>${esc(game.opponent)}</strong>, move ${mistake.move_no}, you played
         <strong>${esc(mistake.played)}</strong> and lost <strong>${Math.round(mistake.drop)} points</strong>
         of winning chances. Find a better move.${mistake.moment ? " (The engine picked this moment from the game for the run.)" : ""}`}</p>
-      ${mistake.last_san ? `<p class="muted">Your opponent just played ${esc(mistake.last_san)}, shown in yellow.</p>` : ""}
-      <p class="muted">After a good move your opponent replies and you play on, for up to ${LINE_MOVES} moves, until the idea is on the board.</p>
+      ${mistake.last_san ? `<p class="muted">Opponent played ${esc(mistake.last_san)}.</p>` : ""}
     </div>
     <div id="result"></div>
     <div id="coach"></div>
@@ -2748,8 +2752,7 @@ async function finish() {
 
   // A wrong first move: show the engine's whole line instead of yours.
   let line = p.line;
-  if (result.correct) celebrate();
-  else Board.react("bad");
+  if (!result.correct) Board.react("bad");
   if (!result.correct) {
     setNote("Working out the line…");
     try { line = await core.solutionLine(state.engine, mistake, ANSWER_NODES, LINE_MOVES); } catch (err) { line = []; }
@@ -3062,17 +3065,19 @@ function showSummary() {
   }
   const rows = Object.entries(groups).map(([name, g]) => `
     <div class="result-row"><span>${esc(name)}</span><span>${g.passed} of ${g.total}</span></div>`).join("");
+  const weak = state.run && state.run.weak;
   state.run = null;
   saveRun();
   track("session-finished");
   view.innerHTML = `
-    <div class="card"><h2>Session complete: ${passed} of ${results.length} passed</h2>
+    <div class="card"><h2>${weak ? "Your own puzzles" : "Session complete"}: ${passed} of ${results.length} passed</h2>
       ${rows}
       <p class="muted">Puzzles you missed stay due and get priority in your next session.</p>
     </div>
-    <div class="dock"><div><button class="btn" id="again">Back to overview</button></div></div>`;
+    <div class="dock"><div>${weak ? `<button class="btn" id="weak-next">Next: ${WEAK_LICHESS} Lichess puzzles · ${esc(weak.themeName)}</button>` : ""}
+      <button class="btn ${weak ? "secondary" : ""}" id="again">Back to overview</button></div></div>`;
   document.getElementById("again").onclick = showHome;
-  if (passed) celebrate(view.querySelector(".card"));
+  if (weak) document.getElementById("weak-next").onclick = () => weakTactics(weak);
 }
 
 
@@ -3176,7 +3181,6 @@ function gameHistory() {
       <button class="review-btn" data-review="${esc(g.key)}" title="Full analysis: every move labelled, evaluation graph, visual aids">Review</button></div>`;
   };
   return `<div class="card history"><h2>Game history</h2>
-    <p class="muted">Tap a game to replay it with puzzles at your mistakes, or "Review" for the full analysis.</p>
     <div class="history-head"><span></span><span>Players</span><span class="num">Accuracy</span><span class="num">Puzzles</span>
       <span class="num hide-small">Moves</span><span class="date">Date</span><span></span></div>
     ${games.slice(0, 8).map(row).join("")}
@@ -3397,7 +3401,6 @@ function openingDone() {
   const kept = recordLine(line.id, clean);
   run.results.push({ name: line.name, clean, slips: o.slips });
   run.current = null;
-  if (clean) celebrate();
   const keyMove = line.moves.find((m) => m.key);
   const keyAt = line.moves.indexOf(keyMove);
   const idea = keyMove ? ideas(core.fenAfter(new Chess().fen(), line.moves.slice(0, keyAt).map((m) => m.uci)), keyMove.uci, line.colour) : null;
@@ -3429,8 +3432,8 @@ function openingSummary() {
   view.innerHTML = `<div class="card"><p class="eyebrow">Opening trainer</p>
       <h2>${clean} of ${results.length} line${results.length === 1 ? "" : "s"} from memory</h2>
       <ul>${results.map((r) => `<li>${esc(r.name)}: ${r.clean ? "clean" : `${r.slips} slip${r.slips === 1 ? "" : "s"}, back tomorrow`}</li>`).join("")}</ul>
-      <button class="btn" id="to-strategy">Back to Strategy</button></div>`;
-  document.getElementById("to-strategy").onclick = showStrategy;
+      <button class="btn" id="to-practice">Back to Practice</button></div>`;
+  document.getElementById("to-practice").onclick = showPractice;
 }
 
 // ------------------------------------------------------ endgame scenarios
@@ -3442,7 +3445,7 @@ const ENDGAME_NODES = 60000, ENDGAME_DROP = 15, ENDGAME_TRIES = 3;
 
 async function showEndgame(index) {
   const sc = SCENARIOS[index];
-  if (!sc) return showStrategy();
+  if (!sc) return showPractice();
   state.puzzle = null;
   state.replay = null;
   const me = sc.fen.split(" ")[1];
@@ -3586,7 +3589,6 @@ function endgameDone(g, reached, how) {
   const clean = reached && g.slips === 0;
   if (reached) recordEndgame(sc.id, clean);
   state.endgame = null;
-  if (clean) celebrate();
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote("");
@@ -3597,9 +3599,9 @@ function endgameDone(g, reached, how) {
         : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-again">Play it again</button>
-      <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Strategy"}</button></div>`;
+      <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Practice"}</button></div>`;
   document.getElementById("end-again").onclick = () => showEndgame(g.index);
-  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showStrategy(); };
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showPractice(); };
 }
 
 // ------------------------------------------------------ play the coach
@@ -3613,6 +3615,45 @@ const AIDS_KEY = "chess-coach.coach.aids";
 // 1 try (the game goes on and the coach shows what was better).
 const TRIES_KEY = "chess-coach.coach.tries";
 const crucialTries = () => (readJson(TRIES_KEY, 3) === 1 ? 1 : 3);
+// When a game is interrupted with an alert. Shared by every mode that uses the
+// coach's alerts. "tactics" (the default): only when a real tactic is on, for
+// you or against you: a fork, a pin, a skewer, a discovered attack, a trapped
+// piece, a promotion or a mate, worth more than a pawn or so. A piece that can
+// simply be taken, a trade, or a position with one good move is no alert.
+// "medium" also alerts for anything with a piece or more at stake, "high" for
+// every chance and threat. (Stakes are centipawns; a mate is 10000.)
+const ALERTS_KEY = "chess-coach.alerts";
+const ALERT_LEVELS = ["tactics", "medium", "high"];
+const ALERT_TACTICS = new Set(["mate", "back_rank_mate", "fork", "pin", "skewer", "discovered_attack", "trapped_piece", "promotion"]);
+const TACTIC_STAKE = 200, MEDIUM_STAKE = 400;
+// Tactics that take several moves to play out: only these (or a run of
+// several alerted moves) earn the "Well spotted!" banner afterwards.
+const PRAISE_TACTICS = new Set(["back_rank_mate", "fork", "pin", "skewer", "discovered_attack", "trapped_piece"]);
+const alertLevel = () => { const v = readJson(ALERTS_KEY, "tactics"); return ALERT_LEVELS.includes(v) ? v : "tactics"; };
+function alertWorthy(crucial) {
+  if (!crucial) return false;
+  const level = alertLevel(), stake = crucial.stake == null ? Infinity : crucial.stake;
+  if (level === "high") return true;
+  if (level === "medium" && stake >= MEDIUM_STAKE) return true;
+  return ALERT_TACTICS.has(crucial.motif) && stake >= TACTIC_STAKE;
+}
+
+// The drawings in play: your own switches, plus what a hint added for this moment.
+const activeLayers = (g) => [...new Set([...g.layers, ...((g.crucial && g.crucial.hintLayers) || [])])];
+// A hint is visual: the piece to move is marked, and the board shows what you
+// need to see the idea. Not only arrows: who controls the squares, what is
+// loose or pinned, and the king when it is about the king.
+function hintLayers(g) {
+  const ins = g.insight, c = g.crucial, out = ["control", "loose"];
+  if (!ins || !c) return out;
+  const motif = c.motif || (g.moment && g.moment.motif) || "";
+  const forcing = [...(ins.checks || []), ...(ins.captures || [])].some((m) => m.uci === c.answer);
+  if (c.kind === "danger" || c.kind === "only_move") out.push("moved", "threat");
+  if ((ins.pins || []).length) out.push("pins");
+  if (forcing) out.push("forcing");
+  if (/mate/.test(motif) || (ins.last_move && ins.last_move.gives_check) || (ins.checks || []).some((m) => m.uci === c.answer)) out.push("kings");
+  return out;
+}
 
 function aidLayers() {
   try { const v = JSON.parse(localStorage.getItem(AIDS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* default */ }
@@ -3632,12 +3673,12 @@ function showCoachSetup() {
   view.innerHTML = `<div class="card coach-card coach-setup">
       <p class="eyebrow">Coach</p>
       <h2>A game at your level</h2>
-      <p>A bot at your level that stops you at the moves that matter.</p>
       ${levelPicker("setup", coachLevel())}
       <p class="setup-label">Play as</p>
       <div class="colour-picks">${pick("w", "White")}${pick("b", "Black")}${pick("random", "Random")}</div>
       <button class="btn" id="coach-play">Play</button>
-    </div>`;
+    </div>${ownPuzzlesCard()}${coachGamesCard()}`;
+  wireOwnLists(showCoachSetup, "Coach menu");
   wireLevelPicker("setup", () => showCoachSetup());
   for (const b of view.querySelectorAll("[data-colour]")) b.onclick = () => {
     saveCoach({ ...loadCoach(), colour: b.dataset.colour });
@@ -3646,24 +3687,29 @@ function showCoachSetup() {
   document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
 }
 
-async function showCoachGame(colour = null) {
+// `rival` is a Quest opponent ({ level, kind, id, who, puzzles }): a character
+// (alerts on), a mini-boss (alerts only) or a boss (no help at all). Without it, the coach.
+async function showCoachGame(colour = null, rival = null) {
   state.puzzle = null;
   state.replay = null;
   state.endgame = null;
+  state.tactics = null;
   const saved = loadCoach();
-  const profile = buildProfile(state.games, allMistakes(), state.stats.player);
+  const profile = rival ? questProfile(rival) : buildProfile(state.games, allMistakes(), state.stats.player);
   const pref = saved.colour || "w";
   const me = colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
-  saveCoach({ ...saved, lastColour: me });
-  const elo = coachLevel(profile);
+  if (!rival) saveCoach({ ...saved, lastColour: me });
+  const elo = rival ? rival.who.elo : coachLevel(profile);
   const g = { me, elo, profile, chess: new Chess(), moves: [], last: null, moment: null,
     found: 0, missed: 0, remembered: [], busy: false, over: false,
-    insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0 };
+    insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0,
+    quest: rival, who: rival ? rival.who.name : "The coach", noHelp: Boolean(rival && rival.kind !== "character"),
+    alertOnly: Boolean(rival && rival.kind === "mini") };
   state.coachGame = g;
-  setNav("coach");          // the tabs stay, so you can leave the game any time
+  setNav(rival ? "quest" : "coach");          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle"><div class="stage">
-    <p class="category">Coach · level ${elo} · you are ${me === "w" ? "White" : "Black"}</p>
+    <p class="category">${rival ? `Quest · ${esc(rival.who.name)} · ${elo}` : `Coach · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -3673,18 +3719,21 @@ async function showCoachGame(colour = null) {
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids" hidden></div>
     </div><div class="side"><div class="scroll">
     <div id="walk"></div>
-    <div class="card prompt" id="prompt">
+    <div id="ai-coach"></div>
+    ${rival ? questGameIntro(rival) : `<div class="card prompt" id="prompt">
       <p class="eyebrow">A game against the coach</p>
       <h2>Level ${elo}</h2>
       ${levelPicker("game", elo)}
-      <p>When a move really matters, watch for the <b>!</b>: the coach shows you what to look at.</p>
-    </div>
+    </div>`}
     <div id="result"></div>
     <div id="coach-moves"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: g.chess.fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: coachGameMove });
-  aidBar(g);
-  wireLevelPicker("game", () => {
+  if (!g.noHelp) aidBar(g);
+  // The AI coach answers questions during the game (signed-in accounts it is open for;
+  // never against a mini-boss or boss, where there is no help at all).
+  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption });
+  if (!rival) wireLevelPicker("game", () => {
     // Before your first move the game simply restarts at the new level;
     // later on, it applies from the next game.
     if (g.moves.filter((_, i) => (i % 2 === 0) === (g.me === "w")).length === 0) return showCoachGame(g.me);
@@ -3715,7 +3764,7 @@ function levelPicker(prefix, elo) {
       <div class="level-ends"><span>${LEVEL_MIN} beginner</span><span>${LEVEL_MAX} expert</span></div>
       <p class="muted level-mode" id="${prefix}-level-mode">${fixed
         ? `<button class="link" id="${prefix}-level-auto">Back to automatic</button>`
-        : "Adjusts to your results."}</p>
+        : ""}</p>
     </div>`;
 }
 // Wires a picker; onPick(elo) runs when a level is chosen.
@@ -3745,10 +3794,10 @@ function aidBar(g) {
   if (!bar) return;
   // The same switch as in puzzles: on, the drawings show after every move;
   // off, only at crucial moments.
-  const on = puzzleAidsOn();
+  const on = puzzleAidsOn(), shown = activeLayers(g);
   bar.innerHTML = `<button class="aid-pill aids-toggle${on ? " on" : ""}" id="coach-aids-toggle" aria-pressed="${on}">👁 Visual aids: ${on ? "on" : "crucial moments only"}</button>`
     + (on || g.crucial ? AID_LAYERS.map((l) =>
-    `<button class="aid-pill${g.layers.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${g.layers.includes(l.id)}">${esc(l.name)}</button>`).join("") : "");
+    `<button class="aid-pill${shown.includes(l.id) ? " on" : ""}" data-aid="${l.id}" title="${esc(l.tip)}" aria-pressed="${shown.includes(l.id)}">${esc(l.name)}</button>`).join("") : "");
   document.getElementById("coach-aids-toggle").onclick = () => {
     writeJson(PUZZLE_AIDS_KEY, !puzzleAidsOn());
     aidBar(g);
@@ -3757,7 +3806,10 @@ function aidBar(g) {
   for (const b of bar.querySelectorAll("[data-aid]")) {
     b.onclick = () => {
       const id = b.dataset.aid;
-      g.layers = g.layers.includes(id) ? g.layers.filter((x) => x !== id) : [...g.layers, id];
+      if (activeLayers(g).includes(id)) {
+        g.layers = g.layers.filter((x) => x !== id);
+        if (g.crucial && g.crucial.hintLayers) g.crucial.hintLayers = g.crucial.hintLayers.filter((x) => x !== id);
+      } else g.layers = [...g.layers, id];
       try { localStorage.setItem(AIDS_KEY, JSON.stringify(g.layers)); } catch (err) { /* a convenience only */ }
       aidBar(g);
       if (!g.walk) redrawAids(g);
@@ -3765,24 +3817,26 @@ function aidBar(g) {
   }
 }
 
-// The aids, the "Show:" buttons and "Walk me through it" belong to crucial
+// The aids, the "Show:" buttons and "Give a hint" belong to crucial
 // moments only; the rest of the game is a clean board.
 function syncAidControls(g) {
   const bar = document.getElementById("aid-bar");
   if (bar) {
     bar.hidden = false;
-    const sig = `${puzzleAidsOn()}|${Boolean(g.crucial)}`;
+    const sig = `${puzzleAidsOn()}|${Boolean(g.crucial)}|${activeLayers(g).join()}`;
     if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; aidBar(g); }
   }
   const hint = document.getElementById("coach-hint");
   if (hint) hint.hidden = !g.crucial;
 }
 
-function redrawAids(g, layers = g.layers, extra = {}) {
+function redrawAids(g, layers = activeLayers(g), extra = {}) {
   const wrap = document.getElementById("coach-wrap");
   if (!wrap) return;
   syncAidControls(g);
   if (g.view != null || !g.insight || !(g.crucial || puzzleAidsOn())) { clearAids(wrap); return; }
+  // Once you asked for help at a crucial moment, the piece to move stays marked.
+  if (g.crucial && g.crucial.hinted && !extra.answer) extra = { ...extra, piece: g.crucial.answer.slice(0, 2) };
   drawAids(wrap, g.insight, g.me === "b", layers, extra);
 }
 
@@ -3791,12 +3845,13 @@ function coachGameDock(g) {
   if (!dock) return;
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="coach-resign">Resign</button>
-      <button class="btn quiet" id="coach-hint" hidden>Walk me through it</button></div>`;
+      <button class="btn quiet" id="coach-hint" hidden>Give a hint</button></div>`;
   document.getElementById("coach-resign").onclick = () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); };
   document.getElementById("coach-hint").onclick = () => {
     if (g.over || g.busy || !g.insight) return;
     if (g.moment) setNote(g.moment.hint);
-    showWalk(g, 0);
+    if (g.crucial) { g.crucial.hinted = true; g.crucial.hintLayers = hintLayers(g); }
+    showWalk(g, 0, true);
   };
 }
 
@@ -3805,7 +3860,7 @@ function coachGameFinished(g) {
   if (!c.isGameOver()) return false;
   const mated = c.isCheckmate();
   const loser = c.turn();
-  if (mated) coachGameEnd(g, loser === g.me ? 0 : 1, loser === g.me ? "Checkmate. The coach wins." : "Checkmate. You win!");
+  if (mated) coachGameEnd(g, loser === g.me ? 0 : 1, loser === g.me ? `Checkmate. ${g.who} wins.` : "Checkmate. You win!");
   else coachGameEnd(g, 0.5, c.isStalemate() ? "Stalemate: a draw." : "A draw.");
   return true;
 }
@@ -3816,15 +3871,16 @@ async function coachGameTurn(g) {
   g.insight = null;
   g.crucial = null;
   closeWalk(g);
-  redrawAids(g);
+  if (!g.noHelp) redrawAids(g);
   if (g.chess.turn() !== g.me) {
     Board.show({ fen, legal: [], interactive: false, last: g.last });
-    setNote("The coach is thinking…");
+    setNote(`${g.who} is thinking…`);
     let reply;
     try {
-      reply = await ask({ cmd: "coach_move", moves: g.moves, elo: g.elo, profile: g.profile, steer_rate: 0.35 });
+      reply = g.quest ? await questMove(g)
+        : await ask({ cmd: "coach_move", moves: g.moves, elo: g.elo, profile: g.profile, steer_rate: 0.35 });
     } catch (err) {
-      if (coachGameLive(g)) setNote(`The coach engine could not start: ${err.message}`);
+      if (coachGameLive(g)) setNote(`The engine could not start: ${err.message}`);
       return;
     }
     if (!coachGameLive(g)) return;
@@ -3832,8 +3888,44 @@ async function coachGameTurn(g) {
     coachGamePlay(g, reply.mv);
     Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
     if (coachGameFinished(g)) return;
-    setNote(`The coach played ${reply.san}. Looking at the position…`);
+    setNote(`${g.who} played ${reply.san}.${g.noHelp ? "" : " Looking at the position…"}`);
     g.lastSan = reply.san;
+  }
+  // A mini-boss: an alert says that something is there, and that is all. No
+  // drawings, no hint, and whatever you play stands.
+  if (g.alertOnly) {
+    let seen = null;
+    try { seen = await ask({ cmd: "insight", moves: g.moves, depth: 4 }); } catch (err) { seen = null; }
+    if (!coachGameLive(g)) return;
+    const wrap = document.getElementById("coach-wrap");
+    const your = g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.";
+    if (seen && alertWorthy(seen.crucial)) {
+      const c = seen.crucial;
+      if (g.stretch) {
+        if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", c.kind === "chance"); }
+        setNote(`${c.kind === "chance" ? "⚔️ Attacking chance." : "Still a crucial moment."} ${c.headline}`);
+      } else {
+        g.crucial = { kind: c.kind, headline: c.headline };
+        await crucialAlarm(g);
+        g.crucial = null;
+        if (!coachGameLive(g)) return;
+      }
+      g.stretch = true;
+    } else {
+      g.stretch = false;
+      if (wrap) wrap.classList.remove("moment", "attack");
+      setNote(your);
+    }
+    Board.show({ fen: g.chess.fen(), legal: core.legalMoves(g.chess.fen()), interactive: true, last: g.last });
+    g.busy = false;
+    return;
+  }
+  // A boss: no alerts, no drawings, nothing. Just your move.
+  if (g.noHelp) {
+    Board.show({ fen: g.chess.fen(), legal: core.legalMoves(g.chess.fen()), interactive: true, last: g.last });
+    setNote(g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.");
+    g.busy = false;
+    return;
   }
   // Your move: what is going on, and is this a puzzle moment or a crucial moment?
   let moment = null, insight = null;
@@ -3853,17 +3945,17 @@ async function coachGameTurn(g) {
       // Still inside an alert stretch: keep the red border, no new banner.
       const wrap = document.getElementById("coach-wrap");
       if (wrap) wrap.classList.add("moment");
-      setNote(`Still on alert: find the best move. "Walk me through it" helps.`);
+      setNote(`Still on alert: find the best move. "Give a hint" helps.`);
     } else puzzleMoment(g);
     redrawAids(g);
     g.stretch = true;
-  } else if (insight && insight.crucial) {
+  } else if (insight && alertWorthy(insight.crucial)) {
     g.crucial = { answer: insight.crucial.answer_uci, answerSan: insight.crucial.answer_san, tries: 0,
-      kind: insight.crucial.kind, headline: insight.crucial.headline };
+      kind: insight.crucial.kind, headline: insight.crucial.headline, motif: insight.crucial.motif };
     g.crucials += 1;
     if (g.stretch) {
       // Still inside a crucial stretch: no new alarm, just the red border
-      // and the drawings. "Walk me through it" is there if you want it.
+      // and the drawings. "Give a hint" is there if you want it.
       const wrap = document.getElementById("coach-wrap");
       if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
       redrawAids(g);
@@ -3875,7 +3967,11 @@ async function coachGameTurn(g) {
     }
     g.stretch = true;
   } else {
-    if (g.stretch && g.streak && g.streak.length) {
+    // Praise only what took several steps: a run of alerted moves, a tactic
+    // that plays out over several moves, or an idea remembered from a puzzle.
+    const earned = g.streak && (g.streak.length > 1
+      || g.streak.some((x) => x.kind === "moment" || PRAISE_TACTICS.has(x.motif)));
+    if (g.stretch && earned) {
       const moves = g.streak.map((x) => x.san);
       const list = moves.length === 1 ? moves[0] : `${moves.slice(0, -1).join(", ")} and ${moves[moves.length - 1]}`;
       const allFirst = g.streak.every((x) => x.firstTry);
@@ -3887,7 +3983,8 @@ async function coachGameTurn(g) {
     const calmWrap = document.getElementById("coach-wrap");
     if (calmWrap) calmWrap.classList.remove("moment", "attack");
     redrawAids(g);
-    setNote(g.lastSan ? `The coach played ${g.lastSan}. Your move.` : "Your move.");
+    setNote(g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.");
+    aiCoach.maybeTip(g, insight);
   }
   Board.show({ fen: g.chess.fen(), legal, interactive: true, last: g.last });
   g.busy = false;
@@ -3899,6 +3996,7 @@ function coachGamePlay(g, uci) {
   g.moves.push(uci);
   g.last = squaresOf(uci);
   coachMovesList(g);
+  aiCoach.moved(g);
 }
 
 // The moves so far, beside the board. Tap one (or use ◀ ▶ and the arrow keys)
@@ -3960,7 +4058,7 @@ document.addEventListener("keydown", (e) => {
   coachView(g, (g.view ?? g.moves.length) + (e.key === "ArrowLeft" ? -1 : 1));
 });
 
-// A crucial moment: the screen fades, shakes, and a big "!" lands on the board.
+// A crucial moment: a light dim fades in with a small mark and one line, then fades out.
 function crucialAlarm(g) {
   const kindText = { chance: "Attacking chance!", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
   const overlay = document.createElement("div");
@@ -3968,29 +4066,23 @@ function crucialAlarm(g) {
   overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">${g.crucial.kind === "chance" ? "⚔️" : "!"}</div>
     <div class="crucial-text"><b>${esc(kindText)}</b><span>${esc(g.crucial.headline)}</span></div>`;
   document.body.appendChild(overlay);
-  if (!calm()) {
-    document.body.classList.remove("quake");
-    document.body.getBoundingClientRect();
-    document.body.classList.add("quake");
-    setTimeout(() => document.body.classList.remove("quake"), 950);
-  }
   const wrap = document.getElementById("coach-wrap");
   if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
   setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Crucial moment!"} ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
   return new Promise((resolve) => {
     let gone = false;
-    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 700); resolve(); };
+    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 250); resolve(); };
     overlay.onclick = done;
     // On a phone it is a slim strip at the top, and it does not hold up the game.
     const phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
     if (phone) setTimeout(resolve, 500);
-    setTimeout(done, phone ? 2200 : calm() ? 1400 : 2600);
+    setTimeout(done, phone ? 2200 : 1400);
   });
 }
 
 // The coach's step-by-step walkthrough, drawn on the board.
-function showWalk(g, index) {
+function showWalk(g, index, hint = false) {
   const box = document.getElementById("walk");
   if (!box || !g.insight) return;
   const steps = walkthrough(g.insight, g.me);
@@ -4003,7 +4095,7 @@ function showWalk(g, index) {
       <p class="eyebrow">${g.crucial ? "Crucial moment · coach" : "Coach"} · step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2>
       <p>${esc(step.text)}</p>
-      ${g.crucial && g.walk.index === steps.length - 1 ? (crucialTries() === 1 ? `<p class="muted">One try: the game goes on after your move.</p>` : `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left. A wrong move is taken back.</p>`) : ""}
+      ${g.crucial && g.walk.index === steps.length - 1 ? (crucialTries() === 1 ? `<p class="muted">One try: the game goes on after your move.</p>` : `<p class="muted">${left} ${left === 1 ? "try" : "tries"} left.</p>`) : ""}
       <div class="walk-dots">${steps.map((s, i) => `<button class="walk-dot${i === g.walk.index ? " on" : ""}" data-step="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</div>
       <div class="pair">
         <button class="btn quiet" id="walk-back" ${g.walk.index === 0 ? "disabled" : ""}>Back</button>
@@ -4012,12 +4104,14 @@ function showWalk(g, index) {
       </div>
       ${g.walk.index === steps.length - 1 && step.answer ? `<button class="btn secondary spaced" id="walk-answer">Show me the move</button>` : ""}
     </div></div>`;
-  redrawAids(g, step.layers);
+  // Opened by "Give a hint": the board shows the whole hint first; stepping
+  // through the card then shows one thing at a time.
+  redrawAids(g, hint ? [...new Set([...activeLayers(g), ...step.layers])] : step.layers);
   document.getElementById("walk-back").onclick = () => showWalk(g, g.walk.index - 1);
   const next = document.getElementById("walk-next");
   if (next) next.onclick = () => showWalk(g, g.walk.index + 1);
   const close = document.getElementById("walk-close");
-  if (close) close.onclick = () => { closeWalk(g); redrawAids(g, [...new Set([...g.layers, ...step.layers])]); setNote("Your move. Take your time."); };
+  if (close) close.onclick = () => { closeWalk(g); redrawAids(g, [...new Set([...activeLayers(g), ...step.layers])]); setNote("Your move. Take your time."); };
   const answer = document.getElementById("walk-answer");
   if (answer) answer.onclick = () => revealAnswer(g, "");
   for (const d of box.querySelectorAll("[data-step]")) d.onclick = () => showWalk(g, Number(d.dataset.step));
@@ -4034,30 +4128,24 @@ function revealAnswer(g, lead) {
   g.crucial.revealed = true;
   const san = core.sanOf(g.chess.fen(), g.crucial.answer);
   closeWalk(g);
-  redrawAids(g, g.layers, { answer: g.crucial.answer });
+  redrawAids(g, activeLayers(g), { answer: g.crucial.answer });
   Board.show({ fen: g.chess.fen(), legal: [g.crucial.answer], interactive: true, last: g.last });
   setNote(`${lead ? lead + " " : ""}The move is ${san} (green arrow). Play it to go on.`);
 }
 
-// The announcement: screen shake, a red glow round the board, a banner.
+// The announcement: a red edge round the board and a banner.
 function puzzleMoment(g) {
   const wrap = document.getElementById("coach-wrap");
   const banner = document.getElementById("moment-banner");
   if (!wrap || !banner) return;
   wrap.classList.add("moment");
-  if (!calm()) {
-    document.body.classList.remove("quake");
-    document.body.getBoundingClientRect();
-    document.body.classList.add("quake");
-    setTimeout(() => document.body.classList.remove("quake"), 950);
-  }
   banner.className = "moment-banner";
   banner.innerHTML = `<b>⚠ ALERT!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
   banner.hidden = false;
   // After the announcement, get out of the way of the pieces; the red glow stays.
   const shown = g.moment;
   setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
-  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Walk me through it" helps.`);
+  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Give a hint" helps.`);
   track("coach-moment");
 }
 
@@ -4071,7 +4159,6 @@ function momentOver(g, solved, san, kind, many = false) {
     banner.className = "moment-banner won";
     banner.innerHTML = puzzle ? `<b>★ Remembered!</b><span>${esc(san)}: you found the idea from your puzzle.</span>`
       : `<b>★ Well spotted!</b><span>${esc(san)} ${many ? "got you through the whole sequence" : "handles the crucial moment"}.</span>`;
-    celebrate(wrap);
     Board.react("good");
   } else {
     banner.className = "moment-banner lost";
@@ -4090,6 +4177,25 @@ async function coachGameMove(uci) {
   if (crucial && !crucial.revealed) {
     // Check the move before it counts: a wrong one is taken back (three tries).
     let good = uci === crucial.answer;
+    if (!good && crucial.rejected && crucial.rejected.includes(uci)) {
+      // Played a second time: it is your game, so the move stands.
+      if (crucial.kind === "moment") g.missed += 1;
+      g.moment = null;
+      g.crucial = null;
+      g.streak = [];
+      closeWalk(g);
+      const wrap = document.getElementById("coach-wrap");
+      if (wrap) wrap.classList.remove("moment", "attack");
+      const banner = document.getElementById("moment-banner");
+      if (banner) banner.hidden = true;
+      coachGamePlay(g, uci);
+      Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+      redrawAids(g);
+      setNote(`${core.sanOf(before, uci)} it is. The coach would have played ${core.sanOf(before, crucial.answer)}.`);
+      track("coach-insist");
+      await wait(900);
+      return coachGameTurn(g);
+    }
     if (!good) {
       Board.show({ fen: core.fenAfter(before, [uci]), legal: [], interactive: false, last: squaresOf(uci) });
       setNote("Checking your move…");
@@ -4123,7 +4229,8 @@ async function coachGameMove(uci) {
       await wait(450);
       if (!coachGameLive(g)) return;
       Board.show({ fen: before, legal: core.legalMoves(before), interactive: true, last: g.last });
-      setNote(`${san} doesn't work here. The move is taken back: ${left} ${left === 1 ? "try" : "tries"} left. "Walk me through it" shows what to look at.`);
+      crucial.rejected = [...(crucial.rejected || []), uci];
+      setNote(`${san} doesn't work here and is taken back: ${left} ${left === 1 ? "try" : "tries"} left. Play it again to keep it.`);
       g.busy = false;
       return;
     }
@@ -4135,7 +4242,7 @@ async function coachGameMove(uci) {
     Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
     // In a stretch of alerts the praise waits for the end of the sequence.
     g.streak = g.streak || [];
-    g.streak.push({ san: core.sanOf(before, uci), firstTry, kind: crucial.kind });
+    g.streak.push({ san: core.sanOf(before, uci), firstTry, kind: crucial.kind, motif: crucial.motif });
     Board.react("good");
     setNote(uci === crucial.answer || !crucial.answerSan ? `${core.sanOf(before, uci)}: good.`
       : `${core.sanOf(before, uci)}: good, that works too. ${crucial.answerSan} was even stronger.`);
@@ -4156,10 +4263,13 @@ async function coachGameEnd(g, score, how) {
   if (g.over) return;
   g.over = true;
   g.busy = true;
+  aiCoach.finish(g);
+  // Kept in "Your games" on the Coach menu, to review and to cut puzzles from.
+  const kept = own.saveCoachGame({ me: g.me, elo: g.elo, score, moves: g.moves, who: g.quest ? g.quest.who.name : "" });
+  if (g.quest) return questGameEnd(g, score, how);
   Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
   const wrap = document.getElementById("coach-wrap");
   if (wrap) wrap.classList.remove("moment", "attack");
-  if (score === 1) celebrate(wrap);
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote(how);
@@ -4196,7 +4306,7 @@ async function coachGameEnd(g, score, how) {
   if (waitEl) waitEl.remove();
   const fixedLevel = loadCoach().fixed;
   const next = fixedLevel ? null : loadCoach().next;
-  let html = fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}, the level you set. Change it with the slider at the start of a game.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
+  let html = fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
   if (review) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
@@ -4205,12 +4315,17 @@ async function coachGameEnd(g, score, how) {
         <li><b>${esc(m.number)} ${esc(m.san)}</b> ${esc(m.explanation)}${m.best_line.length > 1
           ? ` <span class="muted">Line: ${esc(m.best_line.slice(0, 4).join(" "))}</span>` : ""}</li>`).join("")}</ol>`
         : "<p>No real mistakes in this game. Well played.</p>"}
-      <button class="btn" id="coach-full-review">Full game review ▶</button></div>`;
-  }
+      <button class="btn" id="coach-full-review">Full game review ▶</button>
+      <button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button></div>`;
+  } else if (g.moves.length >= 2) html += `<button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button>`;
   result.insertAdjacentHTML("beforeend", html);
+  const open = (pick) => { window.scrollTo(0, 0);
+    showGameReview({ moves: g.moves, me: g.me, title: `You vs the coach · level ${g.elo}`, review, back: () => showCoachGame(), backLabel: "Play again",
+      pick, source: `Coach · level ${g.elo}`, gameId: kept ? kept.id : null }); };
   const full = document.getElementById("coach-full-review");
-  if (full) full.onclick = () => { window.scrollTo(0, 0);
-    showGameReview({ moves: g.moves, me: g.me, title: `You vs the coach · level ${g.elo}`, review, back: () => showCoachGame(), backLabel: "Play again" }); };
+  if (full) full.onclick = () => open(false);
+  const make = document.getElementById("coach-make-puzzle");
+  if (make) make.onclick = () => open(true);
   state.coachGame = null;
 }
 
@@ -4228,7 +4343,8 @@ const CLASS_INFO = {
 const REVIEW_DEPTH = 8;
 
 // Opens the review: moves are UCI or SAN from the starting position; me is "w" or "b".
-async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back" }) {
+// `pick` opens it ready to cut a puzzle; `source` and `gameId` say where its puzzles are from.
+async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null }) {
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
@@ -4249,15 +4365,13 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     </div>
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids"></div>
     </div><div class="side"><div class="scroll">
+    <div id="rv-move"></div>
+    <div id="ai-coach"></div>
     <div class="card" id="rv-head"><p class="eyebrow">Game review</p><h2>Analysing the game…</h2>
       <p class="muted">The coach engine looks at every move of both sides. This takes a few seconds.</p></div>
-    <div id="rv-move"></div>
     <div id="rv-list"></div>
-    </div><div class="dock"><div class="pair">
-      <button class="btn quiet" id="rv-back">${back ? esc(backLabel) : "Back to Training"}</button>
-    </div></div></div></div>`;
+    </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: new Chess().fen(), legal: [], flipped, last: null, interactive: false, onMove: () => {} });
-  document.getElementById("rv-back").onclick = () => { window.scrollTo(0, 0); state.review = null; (back || showHome)(); };
   track("game-review");
 
   // Positions and UCI moves, whatever notation came in.
@@ -4274,8 +4388,11 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     plies.push({ uci: done.from + done.to + (done.promotion || ""), san: done.san, before: done.before, after: done.after });
   }
   const r = { plies, me, flipped, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
-    layers: aidLayers() };
+    layers: aidLayers(), pick: null, source: source || title, gameId,
+    back: back || showHome, backLabel: back ? backLabel : "Back to Training",
+    reopen: () => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId }) };
   state.review = r;
+  reviewDock(r);
   if (!review || !review.evals || review.moves.length !== plies.length) {
     try {
       review = await ask({ cmd: "review", moves: plies.map((p) => p.uci), color: me === "w" ? "white" : "black",
@@ -4284,6 +4401,8 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
       if (state.review !== r) return;
       document.getElementById("rv-head").innerHTML = `<p class="eyebrow">Game review</p><h2>The review could not run</h2>
         <p class="muted">${esc(err.message || String(err))}</p>`;
+      r.failed = true;
+      reviewDock(r);
       return;
     }
   }
@@ -4297,9 +4416,89 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   document.getElementById("rv-next").onclick = () => go(r.index + 1);
   document.getElementById("rv-last").onclick = () => go(plies.length);
   r.go = go;
+  // The AI coach explains the important moves and answers questions (accounts it is open for).
+  const rating = buildProfile(state.games, allMistakes(), state.stats.player).rating;
+  aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption });
   // Start at your first real mistake, if there is one.
   const first = review.moves.findIndex((m) => m.mine && ["mistake", "blunder"].includes(m.class));
   go(first >= 0 ? first + 1 : 1);
+  reviewDock(r);
+  if (pick) startPick(r);
+}
+
+// The buttons under a review: back, and cutting a puzzle out of the game.
+function reviewDock(r) {
+  const dock = document.getElementById("dock");
+  if (!dock || state.review !== r) return;
+  const p = r.pick;
+  const label = (range) => {
+    const a = moveLabel(r.plies[range.from - 1]), b = moveLabel(r.plies[range.to - 1]);
+    const n = Math.ceil((range.to - range.from + 1) / 2);
+    return `<b>${esc(a)}${range.to > range.from ? ` → ${esc(b)}` : ""}</b> <span class="muted">${n} ${n === 1 ? "move" : "moves"}</span>`;
+  };
+  if (!p) {
+    const can = r.review && r.plies.some((x) => x.before.split(" ")[1] === r.me);
+    dock.innerHTML = `<div class="pair${can ? "" : " one"}">
+      <button class="btn quiet" id="rv-back">${esc(r.backLabel)}</button>
+      ${can ? `<button class="btn" id="rv-make">✂ Make a puzzle</button>` : ""}</div>`;
+    const make = document.getElementById("rv-make");
+    if (make) make.onclick = () => startPick(r);
+  } else if (p.saved) {
+    dock.innerHTML = `<p class="pick-range"><span>${p.already ? "Already saved" : "Saved"} · ${label(p.range)}</span></p>
+      <div class="pair"><button class="btn quiet" id="pick-done">Done</button>
+      <button class="btn" id="pick-play">Play it</button></div>`;
+    document.getElementById("pick-done").onclick = () => { r.pick = null; reviewPicked(r); reviewDock(r); };
+    document.getElementById("pick-play").onclick = () => { state.review = null; startOwnPuzzles([p.saved.id], r.reopen); };
+  } else {
+    dock.innerHTML = `<p class="pick-range"><span>${p.range ? label(p.range) : "<b>Go to a move of yours</b>"}</span>
+        <button class="link" id="pick-cancel">Cancel</button></p>
+      <div class="trio"><button class="btn quiet" id="pick-from">Start here</button>
+      <button class="btn quiet" id="pick-to">End here</button>
+      <button class="btn" id="pick-save" ${p.range ? "" : "disabled"}>Save</button></div>`;
+    document.getElementById("pick-cancel").onclick = () => { r.pick = null; reviewPicked(r); reviewDock(r); };
+    const set = (from, to) => {
+      const range = own.snapRange(r.plies, r.me, Math.max(1, from), Math.max(1, to));
+      if (!range) return toast("There is no move of yours from here.");
+      p.range = range;
+      reviewPicked(r);
+      reviewDock(r);
+    };
+    // The start pulls the end along and the other way round, so the stretch always runs forward.
+    document.getElementById("pick-from").onclick = () => set(r.index, p.range ? Math.max(p.range.to, r.index) : r.index);
+    document.getElementById("pick-to").onclick = () => set(p.range ? Math.min(p.range.from, r.index) : r.index, r.index);
+    document.getElementById("pick-save").onclick = () => {
+      if (!p.range) return;
+      const first = r.plies[p.range.from - 1];
+      const sol = r.plies.slice(p.range.from - 1, p.range.to).map((x) => x.uci);
+      const had = own.findPuzzle(first.before, sol);
+      p.saved = had || own.savePuzzle(r.plies, r.me, p.range, r.source, r.gameId);
+      p.already = Boolean(had);
+      if (!had) track("own-puzzle-saved");
+      reviewDock(r);
+    };
+  }
+  const backButton = document.getElementById("rv-back");
+  if (backButton) backButton.onclick = () => { window.scrollTo(0, 0); state.review = null; r.back(); };
+}
+
+// Cutting a puzzle: it starts as the move on the board, and grows with "End here".
+function startPick(r) {
+  if (!r.review) return;
+  const at = Math.max(1, r.index);
+  r.pick = { range: own.snapRange(r.plies, r.me, at, at) || own.snapRange(r.plies, r.me, at - 1, at - 1), saved: null };
+  reviewPicked(r);
+  reviewDock(r);
+}
+
+// The picked stretch, marked in the list of moves.
+function reviewPicked(r) {
+  const range = r.pick && r.pick.range;
+  const root = view.querySelector(".game-review");
+  if (root) root.classList.toggle("picking", Boolean(r.pick));
+  for (const b of document.querySelectorAll(".rv-mv")) {
+    const k = Number(b.dataset.ply);
+    b.classList.toggle("picked", Boolean(range && k >= range.from && k <= range.to));
+  }
 }
 
 document.addEventListener("keydown", (e) => {
@@ -4331,7 +4530,7 @@ function reviewHead(r) {
     <h2>Your accuracy ${acc[mine] != null ? acc[mine] : rv.accuracy}%</h2>
     ${row("You", mine)}${row("Opponent", theirs)}
     <div class="rv-graph-wrap">${evalGraph(r)}</div>
-    <p class="muted small">The graph is the evaluation after every move: up is good for White. Tap it to jump there.</p>`;
+    <p class="muted small">Tap the graph to jump to a move.</p>`;
   const svg = document.getElementById("rv-graph");
   svg.onclick = (e) => {
     const box = svg.getBoundingClientRect();
@@ -4402,8 +4601,9 @@ async function renderReviewMove(r) {
   const box = document.getElementById("rv-move");
   if (i === 0) {
     Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
-    box.innerHTML = `<div class="card"><p class="eyebrow">Start</p><h2>The starting position</h2><p>Step through with ▶ or the arrow keys.</p></div>`;
+    box.innerHTML = `<div class="card"><p class="eyebrow">Start</p><h2>The starting position</h2></div>`;
     r.insight = null; drawReviewAids(r); reviewAidBar(r);
+    aiCoach.reviewMove(r);
     return;
   }
   const p = plies[i - 1], m = r.review.moves[i - 1];
@@ -4431,6 +4631,7 @@ async function renderReviewMove(r) {
   r.insight = null;
   reviewAidBar(r);
   drawReviewAids(r);
+  aiCoach.reviewMove(r);
   const at = i;
   try {
     const ins = await ask({ cmd: "insight", moves: plies.slice(0, i).map((x) => x.uci), depth: 3 });
@@ -4510,7 +4711,7 @@ async function startTactics(angle, name) {
 }
 
 // ------------------------------------------------------ plan puzzles
-// Hand-picked, engine-checked puzzles for each opening family on the Strategy
+// Hand-picked, engine-checked puzzles for each opening family on the Practice
 // page. Each opens with a hint ("Think of your knight to start the attack"),
 // and the opponent replies so that you play the follow-up moves too.
 const PLAN_KEY = "chess-coach.plans";
@@ -4526,7 +4727,7 @@ function planPuzzle(p) {
   return { id: p.id, fen: p.fen, me: p.fen.split(" ")[1], solution: p.sol, last: p.last || null,
     lastSan: p.lastSan || "", hint: p.hint, steps: p.steps };
 }
-function startPlans(family, name) {
+function startPlans(family, name, back = "practice") {
   const list = PLAN_PUZZLES.filter((p) => family === null || p.family === family);
   if (!list.length) return;
   const done = planProgress();
@@ -4535,7 +4736,7 @@ function startPlans(family, name) {
   const order = family === null && fresh.length ? fresh : [...fresh, ...list.filter((p) => done[p.id])];
   state.puzzle = null;
   state.replay = null;
-  state.tactics = { angle: null, plan: true, name: name || family, puzzles: order.map(planPuzzle), pos: 0, results: [] };
+  state.tactics = { angle: null, plan: true, back, name: name || family, puzzles: order.map(planPuzzle), pos: 0, results: [] };
   window.scrollTo(0, 0);
   showTactic();
 }
@@ -4553,7 +4754,8 @@ function showTactic() {
       <div class="track"><i style="width:${(100 * run.pos) / run.puzzles.length}%"></i></div>
       <span class="label">Puzzle ${run.pos + 1} of ${run.puzzles.length}</span>
     </div>
-    <p class="category">${run.plan ? "Plan puzzle" : "Tactics"} · ${esc(run.name)}${puzzle.rating ? ` · rated ${puzzle.rating}` : ""}</p>
+    <p class="category">${run.own ? `Your own puzzle${puzzle.source ? ` · ${esc(puzzle.source)}` : ""}`
+      : `${run.plan ? "Plan puzzle" : run.quest ? "Quest" : run.weak ? "Lichess" : "Tactics"} · ${esc(run.name)}${puzzle.rating ? ` · rated ${puzzle.rating}` : ""}`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -4564,14 +4766,79 @@ function showTactic() {
       <p class="eyebrow">${esc(run.name)}</p>
       <h2>${puzzle.me === "w" ? "White" : "Black"} to move</h2>
       ${puzzle.hint ? `<p class="plan-hint">💡 ${esc(puzzle.hint)}</p>` : ""}
-      <p>${puzzle.lastSan ? `Your opponent just played <strong>${esc(puzzle.lastSan)}</strong>, shown in yellow. ` : ""}Find the best move.
-        ${puzzle.solution.length > 2 ? `After it your opponent replies and you play on${puzzle.hint ? ` (${Math.ceil(puzzle.solution.length / 2)} moves in all)` : ""}.` : ""}</p>
+      ${run.own ? `<p>Move ${puzzle.move} · ${puzzle.solution.length > 2 ? `${Math.ceil(puzzle.solution.length / 2)} moves` : "one move"} to find</p>`
+        : puzzle.lastSan || (puzzle.hint && puzzle.solution.length > 2) ? `<p>${puzzle.lastSan ? `Opponent played <strong>${esc(puzzle.lastSan)}</strong>.` : ""}${puzzle.hint && puzzle.solution.length > 2 ? ` ${Math.ceil(puzzle.solution.length / 2)} moves to find.` : ""}</p>` : ""}
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  // The first time a puzzle comes up, the moves that led to it are played on the board.
+  const lead = puzzle.lead && puzzle.lead.moves && puzzle.lead.moves.length && run.ledIn !== run.pos ? puzzle.lead : null;
+  run.ledIn = run.pos;
+  if (lead) {
+    // The game's moves from the pack first (positions only), then the opponent's last move.
+    const frames = lead.frames && lead.frames.length ? lead.frames : [{ fen: lead.fen, last: null }];
+    Board.mount({ fen: frames[0].fen, legal: [], flipped: puzzle.me === "b", last: null, interactive: false, onMove: tacticMove });
+    return tacticLeadIn(run, t, frames, lead.moves);
+  }
   Board.mount({ fen: puzzle.fen, legal: core.legalMoves(puzzle.fen), flipped: puzzle.me === "b",
     last: puzzle.last ? squaresOf(puzzle.last) : null, interactive: true, onMove: tacticMove });
   tacticDock();
+}
+
+const LEAD_MS = 650, AFTER_MS = 750, AFTER_PLIES = 4, AFTER_NODES = 60000, AFTER_WAIT_MS = 3000;
+
+// The moves before the puzzle, one after another, then the board is yours.
+async function tacticLeadIn(run, t, frames, moves) {
+  const live = () => state.tactics === run && run.current === t && document.getElementById("board");
+  await wait(450);
+  for (const frame of frames.slice(1)) {
+    if (!live()) return;
+    Board.show({ fen: frame.fen, legal: [], interactive: false, last: frame.last ? squaresOf(frame.last) : null });
+    await wait(LEAD_MS);
+  }
+  let fen = frames[frames.length - 1].fen;
+  for (const uci of moves) {
+    if (!live()) return;
+    const next = core.fenAfter(fen, [uci]);
+    if (next === fen) break;                       // not a legal move: show the puzzle as it is
+    fen = next;
+    Board.show({ fen, legal: [], interactive: false, last: squaresOf(uci) });
+    await wait(LEAD_MS);
+  }
+  if (!live()) return;
+  const { puzzle } = t;
+  Board.show({ fen: puzzle.fen, legal: core.legalMoves(puzzle.fen), interactive: true, last: puzzle.last ? squaresOf(puzzle.last) : null });
+  tacticDock();
+}
+
+// After the solution the game goes on for a couple of moves (the engine's best
+// play for both sides), so you see what the idea brought. "Next puzzle" does not wait for it.
+async function tacticPlayOn(run, pos, fen) {
+  const live = () => state.tactics === run && run.pos === pos && !run.current && document.getElementById("next-tactic");
+  let pv = [];
+  try {
+    const board = new Chess(fen);
+    if (board.isGameOver()) return;
+    pv = (await state.engine.evaluate(fen, AFTER_NODES, AFTER_WAIT_MS)).pv || [];
+  } catch (err) { return; }
+  const moves = [];
+  let at = fen;
+  for (const uci of pv.slice(0, AFTER_PLIES)) {
+    const next = core.fenAfter(at, [uci]);
+    if (next === at) break;
+    moves.push(uci);
+    at = next;
+  }
+  if (!moves.length || !live()) return;
+  const line = document.getElementById("after-line");
+  if (line) { line.textContent = `Then: ${core.lineMoves(fen, moves).map((m) => m.label).join(" ")}`; line.hidden = false; }
+  at = fen;
+  for (const uci of moves) {
+    await wait(AFTER_MS);
+    if (!live()) return;
+    at = core.fenAfter(at, [uci]);
+    Board.show({ fen: at, legal: [], interactive: false, last: squaresOf(uci) });
+  }
 }
 
 const tacticFen = (t) => core.fenAfter(t.puzzle.fen, t.puzzle.solution.slice(0, t.at));
@@ -4595,8 +4862,17 @@ async function tacticMove(uci) {
   let also = false;
   if (uci !== solution[t.at] && !mates) {
     setNote("Checking your move…");
-    also = await tacticAlternative(fen, uci, solution[t.at], t.puzzle.me);
+    // The check may not hold up the puzzle: without an answer in time the move
+    // is handed back, and it does not count as a wrong try.
+    also = await Promise.race([tacticAlternative(fen, uci, solution[t.at], t.puzzle.me, Boolean(run.own)),
+      wait(CHECK_MS).then(() => null)]);
     if (state.tactics !== run || run.current !== t) return;
+    if (also === null) {
+      track("tactic-check-failed");
+      Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: tacticLast(t) });
+      setNote(`${san} could not be checked just now. It is not the puzzle's move: try again.`);
+      return;
+    }
   }
   if (uci !== solution[t.at] && !mates && !also) {
     t.tries += 1;
@@ -4612,6 +4888,7 @@ async function tacticMove(uci) {
   if ((mates || also) && uci !== solution[t.at]) {
     if (also) t.also = { san, best: core.sanOf(fen, solution[t.at]) };
     t.mate = uci;
+    t.mateFen = core.fenAfter(fen, [uci]);
     t.at = solution.length;
   }
   else t.at += 1;
@@ -4639,22 +4916,28 @@ async function tacticMove(uci) {
 }
 
 const ALT_NODES = 80000;
+const ALT_MS = 4000;      // per position: the engine answers with what it has by then
+const CHECK_MS = 10000;   // the whole check, waiting for a busy engine included
 /**
  * Does `uci` win as clearly as the puzzle's move? It must keep you at least
  * 3 pawns up and keep at least half of what the puzzle's move wins (a fork
  * that wins a rook when the queen was there to take). A mate needs a mate.
+ * With `asGood` (your own puzzles) it only has to be as good as `best`.
+ * Resolves to null when the engine could not say.
  */
-async function tacticAlternative(fen, uci, best, me) {
+async function tacticAlternative(fen, uci, best, me, asGood = false) {
   try {
     const [mine, theirs] = await Promise.all([
-      state.engine.evaluate(core.fenAfter(fen, [uci]), ALT_NODES),
-      state.engine.evaluate(core.fenAfter(fen, [best]), ALT_NODES)]);
+      state.engine.evaluate(core.fenAfter(fen, [uci]), ALT_NODES, ALT_MS),
+      state.engine.evaluate(core.fenAfter(fen, [best]), ALT_NODES, ALT_MS)]);
     if (userMate(theirs, me)) return userMate(mine, me);
     const value = (ev) => (userMate(ev, me) ? 1000 : ev.mate ? -1000 : Math.min(userCp(ev, me), 1000));
     const got = value(mine), want = value(theirs);
+    // A puzzle of your own: its move is the one you played, so a move at least as good counts.
+    if (asGood) return got >= want - 30;
     return got >= 300 && got >= want - Math.max(200, want / 2);
   } catch (err) {
-    return false;
+    return null;      // the engine failed: nobody knows, so the try is not counted
   }
 }
 
@@ -4677,36 +4960,44 @@ async function tacticReveal(lead) {
 function tacticDone() {
   const run = state.tactics, t = run.current, { puzzle } = t;
   const clean = t.slips === 0;
-  run.results.push({ clean, slips: t.slips });
+  // A retried puzzle keeps its first result in the Quest: the first attempt is the one that scores.
+  if (run.results.length <= run.pos) run.results.push({ clean, slips: t.slips });
   run.current = null;
-  if (clean) celebrate();
+  // A Quest round is saved after every puzzle: a reload goes on with the next one.
+  if (run.quest) quest.saveRun(run.quest.level, run.quest.id, { puzzles: run.puzzles, pos: run.pos + 1, results: run.results });
+  const endFen = t.mateFen || core.fenAfter(puzzle.fen, puzzle.solution);
   if (run.plan) planSolved(puzzle.id, clean);
+  if (run.own) own.puzzleSolved(puzzle.id, clean);
   const first = puzzle.solution[0];
   const idea = ideas(puzzle.fen, first, puzzle.me);
   const line = core.lineMoves(puzzle.fen, puzzle.solution).map((m) => m.label).join(" ");
   const last = run.pos + 1 >= run.puzzles.length;
   document.getElementById("prompt").remove();
   document.getElementById("result").innerHTML = `
-    <div class="verdict ${clean ? "success" : "warning"}"><strong>${t.also && clean ? `Solved. ${esc(t.also.san)} wins too; the puzzle's move was ${esc(t.also.best)}.` : clean ? "Solved." : t.shown ? "Solved with the move shown." : `Solved, after ${t.slips} wrong ${t.slips === 1 ? "try" : "tries"}.`}</strong></div>
+    <div class="verdict ${clean ? "success" : "warning"}"><strong>${t.also && clean ? (run.own ? `Solved. ${esc(t.also.san)} is just as good; you played ${esc(t.also.best)}.` : `Solved. ${esc(t.also.san)} wins too; the puzzle's move was ${esc(t.also.best)}.`) : clean ? "Solved." : t.shown ? "Solved with the move shown." : `Solved, after ${t.slips} wrong ${t.slips === 1 ? "try" : "tries"}.`}</strong></div>
     <div class="card idea">
       <p class="eyebrow">The idea · ${esc(run.name)}</p>
       <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
       <p>${esc(describe(puzzle.fen, first, puzzle.me).replace(/^./, (c) => c.toUpperCase()))}.${idea.words ? ` <strong>Idea:</strong> ${esc(idea.words)}` : ""}</p>
       <p class="muted">The whole line: ${esc(line)}</p>
-      ${run.plan ? "" : `<p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>`}
+      <p class="muted" id="after-line" hidden></p>
+      ${run.plan || run.own ? "" : `<p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>`}
     </div>`;
   setNote("");
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="again">Retry this puzzle</button>
       <button class="btn" id="next-tactic">${last ? "Finish" : "Next puzzle"}</button></div>`;
-  document.getElementById("again").onclick = () => { run.results.pop(); showTactic(); };
+  document.getElementById("again").onclick = () => { if (!run.quest) run.results.pop(); showTactic(); };
   document.getElementById("next-tactic").onclick = () => { run.pos += 1; window.scrollTo(0, 0); showTactic(); };
+  if (!run.own) tacticPlayOn(run, run.pos, endFen);
 }
 
 function tacticSummary() {
   const run = state.tactics;
   const results = (run && run.results) || [];
   state.tactics = null;
+  if (run && run.quest) return questPuzzlesDone(run, results);
+  if (run && run.own) return ownPuzzlesDone(run, results);
   setNav(null);
   document.getElementById("app").dataset.view = "";
   const clean = results.filter((r) => r.clean).length;
@@ -4714,10 +5005,112 @@ function tacticSummary() {
       <h2>${clean} of ${results.length} solved first time</h2>
       <p class="muted">${clean === results.length ? "A clean sweep." : "The ones with a wrong try are worth another look: the theme is still the same."}</p>
       ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
-      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? "Strategy" : "Training"}</button></div>`;
+      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? (run.back === "strategy" ? "Strategy" : "Practice") : "Training"}</button></div>`;
   const more = document.getElementById("more-tactics");
-  if (more) more.onclick = () => startTactics(run.angle, run.name);
-  document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? showStrategy : showHome)(); };
+  if (more) more.onclick = () => (run.weak ? weakTactics(run.weak) : startTactics(run.angle, run.name));
+  document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? (run.back === "strategy" ? showStrategy : showPractice) : showHome)(); };
+}
+
+// ------------------------------------------------------ your own puzzles
+// A stretch of moves you picked from one of your games (mypuzzles.js), played
+// in the tactics runner: you find your moves, the replies are the game's.
+const ownPuzzle = (p) => ({ id: p.id, fen: p.fen, me: p.fen.split(" ")[1], solution: p.sol, last: p.last || null,
+  lastSan: p.lastSan || "", source: p.source || "", move: p.move || Number(p.fen.split(" ")[5]) || 1 });
+
+function startOwnPuzzles(ids = null, back = showCoachSetup) {
+  const all = own.myPuzzles();
+  // Played all together: the ones not solved cleanly yet come first.
+  const list = ids ? ids.map((id) => all.find((p) => p.id === id)).filter(Boolean)
+    : [...all.filter((p) => !p.clean), ...all.filter((p) => p.clean)];
+  if (!list.length) return back();
+  state.puzzle = null;
+  state.replay = null;
+  state.coachGame = null;
+  state.tactics = { angle: null, own: true, name: "Your own puzzles", puzzles: list.map(ownPuzzle), pos: 0, results: [], back };
+  window.scrollTo(0, 0);
+  track("own-puzzles");
+  showTactic();
+}
+
+function ownPuzzlesDone(run, results) {
+  window.scrollTo(0, 0);
+  if (results.length < 2) return run.back();
+  setNav(null);
+  document.getElementById("app").dataset.view = "";
+  const clean = results.filter((r) => r.clean).length;
+  view.innerHTML = `<div class="card"><p class="eyebrow">Your own puzzles</p>
+      <h2>${clean} of ${results.length} solved first time</h2>
+      <button class="btn" id="own-back">Back</button></div>`;
+  document.getElementById("own-back").onclick = () => { window.scrollTo(0, 0); run.back(); };
+}
+
+const shortDate = (ms) => { try { return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" }); } catch (err) { return ""; } };
+
+// Your own puzzles as a card: play them all, play one, or remove one.
+function ownPuzzlesCard() {
+  const list = own.myPuzzles();
+  if (!list.length) return "";
+  const row = (p) => {
+    const n = own.puzzleLength(p);
+    let first = "";
+    try { first = core.sanOf(p.fen, p.sol[0]); } catch (err) { first = ""; }
+    return `<div class="own-row"><button class="game-row" data-own="${esc(p.id)}">
+        <span class="mark${p.clean ? " win" : ""}">${p.clean ? "✓" : "✂"}</span>
+        <span class="who"><span>Move ${p.move} · ${n} ${n === 1 ? "move" : "moves"}</span><small>${esc(p.source)}</small></span>
+      </button><button class="own-x" data-own-remove="${esc(p.id)}" aria-label="Remove this puzzle">✕</button></div>`;
+  };
+  return `<div class="card coach-setup own-list"><h2>Your own puzzles</h2>
+    <button class="btn" id="own-play">Play ${list.length === 1 ? "it" : `all ${list.length}`}</button>
+    ${list.slice(0, 4).map(row).join("")}
+    ${list.length > 4 ? `<details class="more-games"><summary>All ${list.length}</summary>${list.slice(4).map(row).join("")}</details>` : ""}
+  </div>`;
+}
+
+// Your finished games against the coach: tap one to review it and cut puzzles from it.
+function coachGamesCard() {
+  const games = own.coachGames();
+  if (!games.length) return "";
+  const made = new Map();
+  for (const p of own.myPuzzles()) if (p.game) made.set(p.game, (made.get(p.game) || 0) + 1);
+  const row = (g) => {
+    const res = g.score === 1 ? "Win" : g.score === 0 ? "Loss" : "Draw";
+    const n = Math.ceil(own.gameMoves(g).length / 2), cut = made.get(g.id) || 0;
+    return `<button class="game-row" data-coach-game="${esc(g.id)}">
+      <span class="mark ${res.toLowerCase()}">${RESULT_MARK[res]}</span>
+      <span class="who"><span>${esc(g.who || "Coach")} · ${g.elo}</span>
+        <small>${g.me === "w" ? "White" : "Black"} · ${n} moves · ${esc(shortDate(g.at))}</small></span>
+      <span class="count">${cut ? `✂ ${cut}` : "›"}</span></button>`;
+  };
+  return `<div class="card coach-setup own-list"><h2>Your games</h2>
+    ${games.slice(0, 5).map(row).join("")}
+    ${games.length > 5 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(5).map(row).join("")}</details>` : ""}
+  </div>`;
+}
+
+// Wires both cards wherever they are shown; `again` redraws that page.
+function wireOwnLists(again, backLabel) {
+  const play = document.getElementById("own-play");
+  if (play) play.onclick = () => startOwnPuzzles(null, again);
+  for (const b of view.querySelectorAll("[data-own]")) b.onclick = () => startOwnPuzzles([b.dataset.own], again);
+  for (const b of view.querySelectorAll("[data-own-remove]")) b.onclick = () => {
+    if (!b.classList.contains("sure")) {
+      // Two taps: the first one asks.
+      b.classList.add("sure");
+      b.textContent = "Remove?";
+      setTimeout(() => { if (b.isConnected) { b.classList.remove("sure"); b.textContent = "✕"; } }, 3000);
+      return;
+    }
+    own.removePuzzle(b.dataset.ownRemove);
+    again();
+  };
+  for (const b of view.querySelectorAll("[data-coach-game]")) b.onclick = () => {
+    const g = own.coachGames().find((x) => x.id === b.dataset.coachGame);
+    if (!g) return;
+    window.scrollTo(0, 0);
+    const name = g.who || "the coach";
+    showGameReview({ moves: own.gameMoves(g), me: g.me, title: `You vs ${name} · level ${g.elo}`, back: again, backLabel,
+      source: `${g.who || "Coach"} · level ${g.elo}`, gameId: g.id });
+  };
 }
 
 // ----------------------------------------------------------------- news
@@ -4807,7 +5200,7 @@ async function showNews() {
         <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
     </div>`;
   }
-  html += `<p class="footnote">Events and games come from Lichess broadcasts, refreshed every ten minutes. The bots learn from the players' own games.</p>`;
+  html += `<p class="footnote">Source: Lichess broadcasts.</p>`;
   view.innerHTML = html;
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
   if (main.live && main.roundId) followLive(main.roundId);
@@ -5048,8 +5441,7 @@ function followLive(roundId) {
       <p class="muted">${esc([game.opening, game.result ? `Finished: ${game.result}` : game.board
         ? `Move ${game.move} · ${game.toMove === "w" ? game.white : game.black} to move` : "Not started yet"].filter(Boolean).join(" · "))}</p>
       ${game.board ? `<div class="lesson-board" id="live-board"></div>` : ""}
-      <p class="muted small">${game.result ? "The game is over." : "Updates by itself every half minute."}
-        ${safeUrl(game.url) ? `<a href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">Follow move by move on Lichess ↗</a>` : ""}</p>`;
+      ${game.result || safeUrl(game.url) ? `<p class="muted small">${game.result ? "The game is over. " : ""}${safeUrl(game.url) ? `<a href="${esc(safeUrl(game.url))}" target="_blank" rel="noopener">Follow move by move on Lichess ↗</a>` : ""}</p>` : ""}`;
     if (game.board) miniBoard(document.getElementById("live-board"), { ...game.board, start: game.board.frames.length - 1 });
     if (fresh) toast("A new move was played.");
     if (game.result) clearInterval(liveTimer);
@@ -5230,6 +5622,11 @@ const openingFamily = (name) => (/London System/.test(name) ? "London System" : 
 const openingKey = (name) => openingFamily(name).normalize("NFD").replace(/[\u0300-\u036f']/g, "").replace(/[^A-Za-z0-9-]+/g, "_");
 const dropPick = () => ({ Opening: "", Middlegame: "", Endgame: "", ...readJson(PICK_KEY, {}) });
 const useLichess = () => canFetch();
+// The puzzle level you chose on the card. Lichess serves anonymous visitors
+// around 1500 and offers five steps of 300 around that, so the slider spans those.
+const DROP_MIN = 900, DROP_MAX = 2100, DROP_BASE = 1500;
+const dropRating = () => Math.max(DROP_MIN, Math.min(DROP_MAX, Math.round((Number(dropPick().rating) || DROP_BASE) / 50) * 50));
+const dropDifficulty = (elo) => ["easiest", "easier", "normal", "harder", "hardest"][Math.max(0, Math.min(4, Math.round((elo - DROP_BASE) / 300) + 2))];
 
 function pickerHtml() {
   const pick = dropPick();
@@ -5242,11 +5639,15 @@ function pickerHtml() {
       <optgroup label="Popular">${openings.slice(mine.length).map((n) => option([openingKey(n), n], pick.Opening)).join("")}</optgroup></select></label>
     <label><select data-pick="Middlegame" aria-label="Middlegame type">${MIDDLE_TYPES.map((t) => option(t, pick.Middlegame)).join("")}</select></label>
     <label><select data-pick="Endgame" aria-label="Endgame type">${END_TYPES.map((t) => option(t, pick.Endgame)).join("")}</select></label>
+    <div class="level-pick drop-level">
+      <label for="drop-rating"><span>Puzzle level</span> <b id="drop-rating-out">${dropRating()} Elo</b></label>
+      <input type="range" id="drop-rating" data-pick="rating" min="${DROP_MIN}" max="${DROP_MAX}" step="50" value="${dropRating()}">
+    </div>
   </div>`;
 }
 
-async function lichessBatch(angle, nb) {
-  const got = JSON.parse(await download(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(angle)}?nb=${nb}`));
+async function lichessBatch(angle, nb, difficulty) {
+  const got = JSON.parse(await download(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(angle)}?nb=${nb}${difficulty ? `&difficulty=${difficulty}` : ""}`));
   return got.puzzles || [];
 }
 
@@ -5269,20 +5670,24 @@ function lichessStage(item, phase) {
 
 async function planLichess(focus) {
   const pick = dropPick();
+  const level = dropRating(), difficulty = dropDifficulty(level);
+  const off = (item) => Math.abs((Number(item.puzzle.rating) || level) - level);
   const phases = focus ? [focus, focus, focus] : PHASES;
   const seen = new Set(readJson(LICHESS_SEEN, []));
   const angles = [...new Set(phases)].map((ph) => [ph, pick[ph] || ph.toLowerCase()]);
   const pools = {};
   await Promise.all(angles.map(async ([ph, angle]) => {
     let items = [];
-    try { items = await lichessBatch(angle, focus ? 15 : 10); } catch (err) { items = []; }
+    try { items = await lichessBatch(angle, 25, difficulty); } catch (err) { items = []; }
     if (!items.length && angle !== ph.toLowerCase()) {
-      try { items = await lichessBatch(ph.toLowerCase(), 10); } catch (err) { items = []; }
+      try { items = await lichessBatch(ph.toLowerCase(), 25, difficulty); } catch (err) { items = []; }
     }
-    // Puzzles Lichess files under this phase first, then any you have not had yet.
+    // Puzzles Lichess files under this phase first, then any you have not had yet,
+    // then the ones nearest the level you picked.
     const tag = ph.toLowerCase();
     items.sort((a, b) => Number((b.puzzle.themes || []).includes(tag)) - Number((a.puzzle.themes || []).includes(tag))
-      || Number(seen.has(String(a.puzzle.id))) - Number(seen.has(String(b.puzzle.id))));
+      || Number(seen.has(String(a.puzzle.id))) - Number(seen.has(String(b.puzzle.id)))
+      || off(a) - off(b));
     pools[ph] = items;
   }));
   const stages = [];
@@ -5608,7 +6013,6 @@ function dropSummary() {
       ${drop.phases.map((p, i) => `<div class="result-row"><span>${esc(p)}</span><span>${drop.outcome[i] ? "✓ solved" : "✗ with help"}</span></div>`).join("")}
       <button class="btn spaced" id="drop-again">Three more ${esc(drop.focus.toLowerCase())} puzzles ⤓</button>
       <button class="btn secondary" id="drop-home">Back to Training</button></div>`;
-  if (solved) celebrate(view.querySelector(".card"));
   document.getElementById("drop-again").onclick = () => { window.scrollTo(0, 0); startDrop(drop.focus); };
   document.getElementById("drop-home").onclick = () => { state.run = null; showHome(); };
 }
@@ -5646,9 +6050,8 @@ async function showFinale() {
     <div class="card prompt" id="prompt">
       <p class="eyebrow">The finish</p>
       <h2>${f.me === "w" ? "White" : "Black"} to move: end the game</h2>
-      <p>${where}${f.lastSan ? ` Your opponent just played <strong>${esc(f.lastSan)}</strong>, shown in yellow.` : ""}</p>
+      <p>${where}${f.lastSan ? ` Opponent played <strong>${esc(f.lastSan)}</strong>.` : ""}</p>
       <p>Play for <strong>checkmate</strong>, or win enough material to be <strong>${RESIGN_LEAD} points up</strong>: then your opponent resigns.</p>
-      <p class="muted">Your opponent defends with the engine's best replies.</p>
     </div>
     <div id="result"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
@@ -5785,7 +6188,6 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
   finaleBanner(document.querySelector(".board-wrap"), { headline, line, king: PIECES[loser] });
   const stages = view.querySelector(".stages");
   if (stages) stages.outerHTML = stagesHtml(drop, drop.phases.length);
-  if (how !== "stalemate") celebrate();
   setNote("");
   const results = drop.phases.map((phase, i) => {
     const won = drop.outcome[i];
@@ -5810,42 +6212,468 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
   document.getElementById("drop-again").onclick = () => { window.scrollTo(0, 0); startDrop(drop.focus); };
 }
 
+// ------------------------------------------------------------------ quest
+// The campaign (quest.js has the levels, the cast and the bookkeeping). A level
+// page lists six lessons, the mini-boss and the boss. A lesson is the idea on a
+// board, six puzzles rated for the level (the tactics runner), then a game
+// against that tactic's character (the coach game, with alerts). Mini-bosses
+// and bosses are the same game with every kind of help switched off.
+const ART_V = VERSION.replace(/\./g, "");
+const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
+const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
+const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
+// A portrait that is not there yet leaves its frame empty.
+view.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img && img.tagName === "IMG" && img.closest(".q-face, .medal, .q-intro")) img.remove();
+}, true);
+
+/** Your playing strength as far as the app knows it, or null. */
+function questRating() {
+  const saved = loadCoach();
+  if (saved.next || saved.fixed) return Math.round(saved.next || saved.fixed);
+  return state.games.some((g) => g.pgn) ? guessRating(state.games, state.stats.player) : null;
+}
+
+function questReset() {
+  state.puzzle = null;
+  state.replay = null;
+  state.tactics = null;
+  state.coachGame = null;
+  setNav("quest");
+}
+
+function showQuest(level = null) {
+  questReset();
+  const q = quest.loadQuest();
+  if (!q.start) return questPlacement(q);
+  const n = Math.max(1, Math.min(quest.LEVELS, level || state.questLevel || quest.frontier(q)));
+  state.questLevel = n;
+  const open = quest.levelOpen(q, n), c = quest.cast(n), basics = quest.isBasics(n);
+  const next = questNext(q, n);
+  const total = quest.levelPoints(q, n), half = quest.firstHalfPoints(q, n);
+  const cleared = quest.bossBeaten(q, n), miniWon = quest.miniBeaten(q, n);
+  const goal = cleared ? null : miniWon ? { have: total, need: quest.BOSS_AT, what: "the boss" }
+    : { have: half, need: quest.MINI_AT, what: "the mini-boss" };
+
+  const lessonRow = (t, i) => {
+    const cell = quest.cellOf(q, n, t.id), unlocked = quest.lessonOpen(q, n, i);
+    const pts = quest.lessonPoints(q, n, t.id), done = cell.p != null && cell.g != null;
+    const isNext = next && next.kind === "lesson" && next.id === t.id;
+    return `<li><button class="q-row${done ? " done" : ""}${isNext ? " next" : ""}" data-lesson="${t.id}" ${unlocked ? "" : "disabled"}>
+        ${questFace(c.lessons[i])}
+        <span class="q-name">${basics ? `<b>${esc(t.name)}</b><small>${esc(c.lessons[i].name)} · ${c.lessons[i].elo}</small>`
+          : `<b>${esc(c.lessons[i].name)}</b><small>Round ${i + 1} · ${c.lessons[i].elo}</small>`}</span>
+        <span class="q-pts">${unlocked ? (cell.p != null || cell.g != null ? `${pts}<small>/${quest.LESSON_MAX}</small>` : "▶") : "🔒"}</span>
+      </button></li>`;
+  };
+  const bossRow = (kind) => {
+    const who = c[kind], won = kind === "boss" ? cleared : miniWon;
+    const unlocked = kind === "boss" ? quest.bossOpen(q, n) : quest.miniOpen(q, n);
+    const isNext = next && next.kind === kind;
+    const why = kind === "boss" ? (miniWon ? `opens at ${quest.BOSS_AT} points` : "after the mini-boss") : `opens at ${quest.MINI_AT} points`;
+    return `<li><button class="q-row q-boss ${kind}${won ? " done" : ""}${isNext ? " next" : ""}" data-fight="${kind}" ${unlocked ? "" : "disabled"}>
+        ${questFace(who)}
+        <span class="q-name"><b>${esc(who.name)}</b><small>${kind === "boss" ? "Boss" : "Mini-boss"} · ${won || unlocked ? `${who.elo} · ${kind === "boss" ? "no help" : "alerts only"}` : why}</small></span>
+        <span class="q-pts">${won ? questMedal({ kind, level: n, id: who.id, name: who.name }, "small") : unlocked ? "⚔" : "🔒"}</span>
+      </button></li>`;
+  };
+  const won = quest.medals(q);
+  view.innerHTML = `<div class="card quest-card">
+      <div class="q-head">
+        <button class="q-turn" id="q-prev" aria-label="Previous level" ${n > 1 ? "" : "disabled"}>‹</button>
+        <div><p class="eyebrow">Quest · Level ${n} of ${quest.LEVELS}</p>
+          <h2>${esc(quest.LEVEL_NAMES[n - 1])}</h2></div>
+        <button class="q-turn" id="q-next" aria-label="Next level" ${n < quest.LEVELS ? "" : "disabled"}>›</button>
+      </div>
+      ${open ? (goal ? `<div class="q-bar"><i style="width:${Math.min(100, (100 * goal.have) / goal.need)}%"></i></div>
+        <p class="q-bar-label">${Math.min(goal.have, goal.need)} of ${goal.need} points to open ${goal.what}</p>`
+        : `<p class="q-cleared">★ Level cleared</p>`)
+        : `<p class="q-locked">🔒 Beat ${esc(quest.cast(n - 1).boss.name)}, the boss of level ${n - 1}, to open this level.</p>`}
+      <ol class="q-rows${open ? "" : " shut"}">
+        ${quest.TACTICS.slice(0, quest.HALF).map((t, i) => lessonRow(t, i)).join("")}
+        ${bossRow("mini")}
+        ${quest.TACTICS.slice(quest.HALF).map((t, i) => lessonRow(t, i + quest.HALF)).join("")}
+        ${bossRow("boss")}
+      </ol>
+      ${next && next.label ? `<button class="btn" id="q-continue">${esc(next.label)}</button>` : ""}
+      ${next && next.note ? `<p class="muted q-note">${esc(next.note)}</p>` : ""}
+      ${won.length ? `<div class="q-medals"><span class="eyebrow">Your medals</span>${won.map((m) => questMedal(m, "small")).join("")}</div>` : ""}
+      <p class="q-foot"><button class="link" id="q-restart">Change my starting level</button></p>
+    </div>`;
+  document.getElementById("q-prev").onclick = () => showQuest(n - 1);
+  document.getElementById("q-next").onclick = () => showQuest(n + 1);
+  document.getElementById("q-restart").onclick = () => questPlacement(q);
+  for (const b of view.querySelectorAll("[data-lesson]")) b.onclick = () => { window.scrollTo(0, 0); questLesson(n, b.dataset.lesson); };
+  for (const b of view.querySelectorAll("[data-fight]")) b.onclick = () => questFight(n, b.dataset.fight);
+  const go = document.getElementById("q-continue");
+  if (go) go.onclick = () => questStep(next, n);
+}
+
+/** The next thing to do in a level: { kind, label } or { note }. */
+function questNext(q, n) {
+  if (!quest.levelOpen(q, n)) return null;
+  const c = quest.cast(n);
+  const lesson = (from, to) => {
+    for (let i = from; i < to; i++) {
+      const t = quest.TACTICS[i], cell = quest.cellOf(q, n, t.id);
+      if (cell.p == null || cell.g == null) return { kind: "lesson", id: t.id, label: quest.isBasics(n) ? `${cell.p == null ? "Start" : "Continue"}: ${t.name}`
+        : cell.p == null ? `Start round ${i + 1}` : `Round ${i + 1}: play ${c.lessons[i].name}` };
+    }
+    return null;
+  };
+  const short = (have, need, what) => ({ note: `${need - have} more points open ${what}. Replay a ${quest.isBasics(n) ? "lesson" : "round"} for a better score.` });
+  const first = lesson(0, quest.HALF);
+  if (!quest.miniBeaten(q, n)) {
+    if (quest.miniOpen(q, n) && !first) return { kind: "mini", label: `Fight the mini-boss: ${c.mini.name}` };
+    return first || short(quest.firstHalfPoints(q, n), quest.MINI_AT, "the mini-boss");
+  }
+  const second = lesson(quest.HALF, quest.TACTICS.length);
+  if (!quest.bossBeaten(q, n)) {
+    if (quest.bossOpen(q, n) && !second) return { kind: "boss", label: `Fight the boss: ${c.boss.name}` };
+    return second || short(quest.levelPoints(q, n), quest.BOSS_AT, "the boss");
+  }
+  return n < quest.LEVELS ? { kind: "level", level: n + 1, label: `On to level ${n + 1}: ${quest.LEVEL_NAMES[n]}` } : null;
+}
+
+function questStep(step, level) {
+  window.scrollTo(0, 0);
+  if (!step || !step.kind) return showQuest(level);
+  if (step.kind === "lesson") return questLesson(level, step.id);
+  if (step.kind === "level") return showQuest(step.level);
+  return questFight(level, step.kind);
+}
+
+// The first visit: where do you start? Levels below your start stay open.
+function questPlacement(q) {
+  questReset();
+  const rating = questRating();
+  const pick = q.start || quest.suggestLevel(rating);
+  view.innerHTML = `<div class="card quest-card">
+      <p class="eyebrow">Quest</p>
+      <h2>Solve puzzles, beat the characters, face the boss</h2>
+      <p class="q-cast">${[quest.cast(1).lessons[0], quest.cast(5).mini, quest.GUIDE, quest.cast(8).boss, quest.cast(12).boss].map((w) => questFace(w, "big")).join("")}</p>
+      <label class="option stacked q-start"><span><strong>Where do you start?</strong>${rating && !q.start ? `
+        <small>Suggested from your rating (about ${rating}).</small>` : ""}</span>
+        <select id="q-start">${quest.LEVEL_NAMES.map((name, i) => `<option value="${i + 1}" ${i + 1 === pick ? "selected" : ""}>Level ${i + 1} · ${esc(name)} · about ${quest.levelRating(i + 1)}</option>`).join("")}</select>
+      </label>
+      <button class="btn" id="q-go">${q.start ? "Save" : "Start the quest"}</button>
+    </div>`;
+  document.getElementById("q-go").onclick = () => {
+    const fresh = quest.loadQuest();
+    fresh.start = Number(document.getElementById("q-start").value) || 1;
+    quest.saveQuest(fresh);
+    track("quest-start");
+    state.questLevel = null;
+    window.scrollTo(0, 0);
+    showQuest();
+  };
+}
+
+function questLesson(level, id) {
+  questReset();
+  const t = quest.tactic(id), q = quest.loadQuest();
+  const index = quest.TACTICS.indexOf(t), who = quest.cast(level).lessons[index];
+  const cell = quest.cellOf(q, level, id), fresh = cell.p == null;
+  const basics = quest.isBasics(level);
+  view.innerHTML = `<div class="card quest-card quest-lesson">
+      <p class="eyebrow">Quest · Level ${level} · ${basics ? "Lesson" : "Round"} ${index + 1} of ${quest.TACTICS.length}</p>
+      <h2>${esc(basics ? t.name : who.name)}</h2>
+      ${basics ? `<div class="q-vs">${questFace(quest.GUIDE, "big")}<p>${esc(t.idea)}</p></div>
+      <div id="q-example"></div>`
+      : `<div class="q-vs">${questFace(who, "big")}<p>${quest.LESSON_PUZZLES} puzzles of every kind, rated around ${quest.levelRating(level)}. Nobody tells you what to look for. Then you play ${esc(who.name)}.</p></div>`}
+      <div class="q-steps">
+        <button class="q-row${fresh ? " next" : " done"}" id="q-puzzles">
+          <span class="q-face q-num">1</span>
+          <span class="q-name"><b>${quest.LESSON_PUZZLES} puzzles</b><small>${basics ? "" : "mixed, "}rated around ${quest.levelRating(level)}${fresh ? "" : " · new ones every time"}</small></span>
+          <span class="q-pts">${fresh ? "▶" : `${cell.p}<small>/${quest.LESSON_PUZZLES * quest.PUZZLE_CLEAN}</small>`}</span>
+        </button>
+        <button class="q-row${fresh ? "" : cell.g == null ? " next" : " done"}" id="q-game" ${fresh ? "disabled" : ""}>
+          ${questFace(who)}
+          <span class="q-name"><b>Beat ${esc(who.name)}</b><small>${who.elo} · alerts on</small></span>
+          <span class="q-pts">${fresh ? "🔒" : cell.g == null ? "▶" : `${cell.g}<small>/${quest.GAME_WIN}</small>`}</span>
+        </button>
+      </div>
+      <button class="btn secondary" id="q-back">Back to level ${level}</button>
+    </div>`;
+  if (basics) miniBoard(document.getElementById("q-example"), { orientation: "w", frames: t.frames });
+  document.getElementById("q-puzzles").onclick = () => questPuzzles(level, id);
+  document.getElementById("q-game").onclick = () => questFight(level, "character", id);
+  document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(level); };
+}
+
+async function questPuzzles(level, id) {
+  questReset();
+  const t = quest.tactic(id);
+  const stage = quest.stageName(level, id);
+  const head = `<p class="eyebrow">Quest · Level ${level}</p><h2>${esc(stage)}</h2>`;
+  const name = quest.isBasics(level) ? `${t.name} · Level ${level}` : `Level ${level} · ${stage}`;
+  // A round you were in the middle of goes on where you left it.
+  const saved = quest.savedRun(level, id);
+  if (saved) {
+    state.questPuzzles = { key: `${level}.${id}`, list: saved.puzzles };
+    state.tactics = { angle: t.theme, name, puzzles: saved.puzzles, pos: saved.pos, results: saved.results, quest: { level, id } };
+    window.scrollTo(0, 0);
+    return showTactic();
+  }
+  view.innerHTML = `<div class="card">${head}<p class="muted">Getting your puzzles…</p></div>`;
+  let puzzles = [];
+  try {
+    puzzles = (await quest.stagePuzzles(level, id)).map((p) => {
+      const board = new Chess(p.fen), first = p.moves[0];
+      const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating, themes: p.themes,
+        lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
+    });
+  } catch (err) { puzzles = []; }
+  if (document.getElementById("app").dataset.view !== "quest") return;   // you went elsewhere meanwhile
+  if (!puzzles.length) {
+    view.innerHTML = `<div class="card">${head}<p class="muted">The puzzles could not be loaded just now. Check your connection and try again.</p>
+      <button class="btn" id="q-retry">Try again</button><button class="btn secondary" id="q-back">Back</button></div>`;
+    document.getElementById("q-retry").onclick = () => questPuzzles(level, id);
+    document.getElementById("q-back").onclick = () => questLesson(level, id);
+    return;
+  }
+  quest.markSeen(puzzles.map((p) => p.id));
+  state.questPuzzles = { key: `${level}.${id}`, list: puzzles };
+  state.tactics = { angle: t.theme, name, puzzles, pos: 0, results: [], quest: { level, id } };
+  quest.saveRun(level, id, { puzzles, pos: 0, results: [] });
+  track("quest-puzzles");
+  window.scrollTo(0, 0);
+  showTactic();
+}
+
+// After the last puzzle: the points, then on to the character.
+function questPuzzlesDone(run, results) {
+  questReset();
+  const { level, id } = run.quest, t = quest.tactic(id);
+  quest.saveRun(level, id, null);
+  const who = quest.cast(level).lessons[quest.TACTICS.indexOf(t)];
+  const points = quest.puzzlePoints(results), clean = results.filter((r) => r.clean).length;
+  const rec = quest.recordLesson(level, id, "p", points);
+  view.innerHTML = `<div class="card quest-card">
+      <p class="eyebrow">Quest · Level ${level} · ${esc(quest.stageName(level, id))}</p>
+      <h2>${clean} of ${results.length} solved first time</h2>
+      <p class="q-gain">+${points} points${rec.before != null && rec.best > points ? ` <small>your best stays ${rec.best}</small>` : ""}</p>
+      <div class="q-vs">${questFace(who, "big")}<p><b>Now beat ${esc(who.name)}</b> (about ${who.elo}). You get an alert when there is an attack to find or a danger to stop.</p></div>
+      <button class="btn" id="q-fight">Play ${esc(who.name)}</button>
+      <button class="btn secondary" id="q-more">${quest.LESSON_PUZZLES} more puzzles</button>
+      <button class="btn secondary" id="q-back">Back to level ${level}</button>
+    </div>`;
+  document.getElementById("q-fight").onclick = () => questFight(level, "character", id);
+  document.getElementById("q-more").onclick = () => questPuzzles(level, id);
+  document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(level); };
+}
+
+function questFight(level, kind, id = null, colour = null) {
+  const c = quest.cast(level);
+  const index = kind === "character" ? quest.TACTICS.findIndex((t) => t.id === id) : 0;
+  const who = kind === "character" ? c.lessons[index] : c[kind];
+  // Characters alternate colours down the level; a boss tosses for it.
+  const me = colour || (kind === "character" ? (index % 2 ? "b" : "w") : Math.random() < 0.5 ? "w" : "b");
+  track(`quest-${kind}`);
+  window.scrollTo(0, 0);
+  showCoachGame(me, { level, kind, id, who });
+}
+
+// What the coaching engine is told about you for a Quest game. Against a
+// character it knows the puzzles you just solved: it tends to allow that tactic
+// and the alert fires when it is on. A boss knows nothing kind: it aims the
+// level's tactics at you.
+function questProfile(rival) {
+  const rating = questRating() || quest.levelRating(rival.level);
+  const base = { name: state.stats.player || "you", rating, games: [], remembered: [] };
+  if (rival.kind !== "character") {
+    return { ...base, weaknesses: Object.fromEntries(quest.TACTICS.map((t) => [t.motif, 1])), puzzles: [] };
+  }
+  const t = quest.tactic(rival.id);
+  const solved = state.questPuzzles && state.questPuzzles.key === `${rival.level}.${rival.id}` ? state.questPuzzles.list : [];
+  const puzzles = solved.map((p) => ({ id: p.id, fen: p.fen, moves: p.solution.slice(0, 3), themes: p.themes && p.themes.length ? p.themes : [t.theme] }));
+  if (quest.isBasics(rival.level)) puzzles.push({ id: `quest-${t.id}`, fen: t.frames[0].fen, moves: [t.frames[1].last.join("")], themes: [t.theme] });
+  return { ...base, weaknesses: {}, puzzles };
+}
+
+function questGameIntro(rival) {
+  const { kind, level, who } = rival;
+  const t = kind === "character" ? quest.tactic(rival.id) : null;
+  return `<div class="card prompt q-intro ${kind}" id="prompt">
+      <img src="art/${esc(who.id)}.webp?v=${ART_V}" alt="">
+      <div><p class="eyebrow">${kind === "boss" ? "Boss" : kind === "mini" ? "Mini-boss" : esc(quest.stageName(level, rival.id))} · Level ${level}</p>
+        <h2>${esc(who.name)}</h2>
+        <p>${kind === "character"
+          ? `About ${who.elo}. Alerts tell you when to attack and when to defend.`
+          : `About ${who.elo}. <b>${kind === "boss" ? "No help at all." : "Alerts only: no hints, no retries."}</b> ${kind === "boss" ? "Win for a gold medal and the next level." : "Win for a silver medal and the rest of this level."}`}</p></div>
+    </div>`;
+}
+
+// The opponent's move. Up to 2200 the coaching engine plays (and steers toward
+// the lesson's tactic); above that Stockfish does, at full strength at the top.
+async function questMove(g) {
+  if (g.elo <= COACH_TOP) {
+    return ask({ cmd: "coach_move", moves: g.moves, elo: g.elo, profile: g.profile, steer_rate: g.noHelp ? 0.5 : 0.7 });
+  }
+  if (!state.questEngine) state.questEngine = new BotEngine();
+  const fen = g.chess.fen(), ply = g.moves.length;
+  let uci = null;
+  if (g.elo >= 2900 && ply >= 12) {
+    const list = await state.questEngine.candidates(fen, 400000, 1);
+    uci = list[0] ? list[0].uci : null;
+  } else {
+    const pick = await chooseMove({ rating: g.elo, book: {}, style: { captures: 0.19, checks: 0.055 } }, fen, state.questEngine, Math.random, { ply });
+    uci = pick ? pick.uci : null;
+  }
+  if (!uci) throw new Error("no move found");
+  return { mv: uci, san: core.sanOf(fen, uci) };
+}
+
+async function questGameEnd(g, score, how) {
+  const { level, kind, id, who } = g.quest;
+  Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+  const wrap = document.getElementById("coach-wrap");
+  if (wrap) { wrap.classList.remove("moment", "attack"); clearAids(wrap); }
+  const bar = document.getElementById("aid-bar");
+  if (bar) bar.innerHTML = "";
+  const prompt = document.getElementById("prompt");
+  if (prompt) prompt.remove();
+  setNote(how);
+  track(`quest-${kind}-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
+
+  const before = quest.loadQuest();
+  const was = { mini: quest.miniOpen(before, level), boss: quest.bossOpen(before, level) };
+  let html = "";
+  if (kind === "character") {
+    const alerts = g.found + g.spotted;
+    const points = quest.gamePoints(score, alerts);
+    const rec = quest.recordLesson(level, id, "g", points, score === 1);
+    html = `<div class="verdict ${score === 1 ? "success" : score === 0.5 ? "info" : "warning"}"><strong>${esc(how)} +${points} points.</strong>
+      ${score !== 1 && alerts ? ` ${alerts} alert${alerts === 1 ? "" : "s"} handled.` : ""}
+      ${rec.before != null && rec.best > points ? ` Your best against ${esc(who.name)} stays ${rec.best}.` : ""}</div>`;
+  } else {
+    const rec = quest.recordBoss(level, kind, score === 1);
+    html = score === 1
+      ? `<div class="q-won ${kind}">${questMedal({ kind, level, id: who.id, name: who.name }, "big")}
+          <div><b>${kind === "boss" ? "Gold" : "Silver"} medal${rec.first ? " won" : ""}</b>
+          <span>You beat ${esc(who.name)}${kind === "mini" ? "" : " with no help"}. ${kind === "mini" ? "The rest of the level is open."
+            : level < quest.LEVELS ? `Level ${level + 1} is open.` : "That was the last boss. The quest is yours."}</span></div></div>`
+      : `<div class="verdict warning"><strong>${esc(how)}</strong> ${score === 0.5 ? "A draw is not enough here" : `${esc(who.name)} stays in your way`}: only a win counts.</div>`;
+  }
+  const q = quest.loadQuest(), next = questNext(q, level);
+  if (kind === "character") {
+    if (!was.mini && quest.miniOpen(q, level)) html += `<p class="q-open">🔓 The mini-boss is open: ${esc(quest.cast(level).mini.name)}.</p>`;
+    if (!was.boss && quest.bossOpen(q, level)) html += `<p class="q-open">🔓 The boss is open: ${esc(quest.cast(level).boss.name)}.</p>`;
+  }
+  document.getElementById("result").innerHTML = html + `<div id="q-review"></div>`;
+  const forward = next && next.kind && !(score !== 1 && kind !== "character");
+  document.getElementById("dock").innerHTML = `<div class="pair">
+      <button class="btn quiet" id="q-rematch">${score === 1 ? "Play again" : "Rematch"}</button>
+      <button class="btn" id="q-on">${forward ? esc(next.label) : `Back to level ${level}`}</button></div>`;
+  document.getElementById("q-rematch").onclick = () => questFight(level, kind, id);
+  document.getElementById("q-on").onclick = () => (forward ? questStep(next, level) : (window.scrollTo(0, 0), showQuest(level)));
+
+  // The game review is there for the asking, as after a game with the coach.
+  if (g.moves.length < 2) return;
+  let review = null;
+  try {
+    review = await ask({ cmd: "review", moves: g.moves, color: g.me === "w" ? "white" : "black",
+      player: state.stats.player || "you", depth: REVIEW_DEPTH, all_moves: true });
+  } catch (err) { review = null; }
+  const slot = document.getElementById("q-review");
+  if (!review || state.coachGame !== g || !slot) return;
+  slot.innerHTML = `<button class="btn secondary" id="q-full-review">Review the game · accuracy ${review.accuracy}%</button>`;
+  document.getElementById("q-full-review").onclick = () => { window.scrollTo(0, 0);
+    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: `Level ${level}` }); };
+}
+
+/** The medals card for the Profile page ("" while you have none). */
+function medalsCard() {
+  const won = quest.medals();
+  if (!won.length) return "";
+  const gold = won.filter((m) => m.kind === "boss").length;
+  return `<div class="card medals-card">
+      <p class="eyebrow">Quest medals</p>
+      <h2>${gold ? `${gold} gold` : ""}${gold && won.length > gold ? ", " : ""}${won.length > gold ? `${won.length - gold} silver` : ""}</h2>
+      <div class="medal-shelf">${won.map((m) => `<figure>${questMedal(m)}<figcaption>${esc(m.name)}<small>Level ${m.level}</small></figcaption></figure>`).join("")}</div>
+    </div>`;
+}
+
+function closeTrainMenu() {
+  const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
+  if (!tab || !menu) return;
+  menu.hidden = true;
+  tab.setAttribute("aria-expanded", "false");
+}
+{
+  const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
+  tab.onclick = (event) => {
+    event.stopPropagation();
+    const open = menu.hidden;
+    document.dispatchEvent(new Event("click"));   // closes the Options menu, and this one
+    menu.hidden = !open;
+    tab.setAttribute("aria-expanded", String(open));
+  };
+  menu.onclick = (event) => event.stopPropagation();
+  document.addEventListener("click", closeTrainMenu);
+  const options = document.getElementById("options-button");
+  if (options) options.addEventListener("click", closeTrainMenu);
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeTrainMenu(); });
+}
+
 function go(show) {
+  closeTrainMenu();
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
-  document.body.classList.remove("quake");
   for (const o of document.querySelectorAll(".crucial-overlay")) o.remove();
   show();
 }
 document.getElementById("home-button").onclick = () => go(showHome);
 
 // The options menu, opened from the header.
+let fillOptions = () => {};
 {
   const button = document.getElementById("options-button"), menu = document.getElementById("options");
   if (button && menu) {
     const box = document.getElementById("option-autoplay");
-    box.checked = autoPlay();
     box.onchange = () => { writeJson("chess-coach.autoplay", box.checked); toast(box.checked ? "Moves you know are played for you." : "You play every move yourself."); };
     const lead = document.getElementById("option-lead");
-    lead.value = String(readJson("chess-coach.lead", "all"));
-    if (!lead.value) lead.value = "all";
     lead.onchange = () => { writeJson("chess-coach.lead", lead.value === "all" ? "all" : Number(lead.value));
       toast(lead.value === "all" ? "The whole line is shown before your turn." : lead.value === "0" ? "You start right at your move." : `The last ${lead.value} move${lead.value === "1" ? "" : "s"} are shown before your turn.`); };
     const motion = document.getElementById("option-drop");
     if (motion) {
-      motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
       motion.onchange = () => { writeJson(DROP_KEY, motion.value);
         toast(motion.value === "gentle" ? "Drop-ins are gentle: no zoom and no shake." : "Drop-ins fall from the sky and shake on landing."); };
     }
     const tries = document.getElementById("option-tries");
     if (tries) {
-      tries.value = String(crucialTries());
       tries.onchange = () => { writeJson(TRIES_KEY, Number(tries.value));
         toast(tries.value === "1" ? "One try at crucial moments: the game goes on." : "3 tries at crucial moments: a wrong move is taken back."); };
     }
+    const alerts = document.getElementById("option-alerts");
+    if (alerts) {
+      alerts.value = alertLevel();
+      alerts.onchange = () => { writeJson(ALERTS_KEY, alerts.value);
+        toast({ tactics: "Alerts only when a tactic is on: a fork, a pin, a mate.", medium: "Alerts for tactics and when a piece can be won or lost.", high: "Alerts for every chance and threat." }[alerts.value]); };
+    }
+    const tips = document.getElementById("option-ai-tips");
+    if (tips) {
+      tips.value = aiCoach.tipLevel();
+      tips.onchange = () => { writeJson(aiCoach.TIPS_KEY, tips.value);
+        toast({ off: "The AI coach only speaks when you ask.", few: "The AI coach gives a tip now and then.", more: "The AI coach gives tips more often." }[tips.value]); };
+    }
     const sync = () => { lead.disabled = !box.checked; };
-    box.addEventListener("change", sync); sync();
+    // The menu shows what is saved; an account can bring other choices from another device.
+    fillOptions = () => {
+      box.checked = autoPlay();
+      lead.value = String(readJson("chess-coach.lead", "all"));
+      if (!lead.value) lead.value = "all";
+      if (motion) motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
+      if (tries) tries.value = String(crucialTries());
+      if (alerts) alerts.value = alertLevel();
+      if (tips) tips.value = aiCoach.tipLevel();
+      sync();
+    };
+    fillOptions();
+    box.addEventListener("change", sync);
     const close = () => { menu.hidden = true; button.setAttribute("aria-expanded", "false"); };
     button.onclick = (event) => { event.stopPropagation(); menu.hidden = !menu.hidden; button.setAttribute("aria-expanded", String(!menu.hidden)); };
     menu.onclick = (event) => event.stopPropagation();
@@ -5853,12 +6681,39 @@ document.getElementById("home-button").onclick = () => go(showHome);
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
   }
 }
+// The AI coach's entry in the Options menu appears once this account may use it.
+function showAiOption(on = true) {
+  const row = document.getElementById("option-ai-row");
+  if (row) row.hidden = !on;
+}
+// Logging in or out decides again whether it is there.
+{
+  let who = null;
+  account.subscribe((snap) => {
+    const now = snap.signedIn ? snap.email : "";
+    if (now === who) return;
+    who = now;
+    showAiOption(false);
+    if (now) aiCoach.access().then((a) => { if (a.allowed && who === now) showAiOption(); });
+  });
+}
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
+document.querySelector('#nav [data-view="practice"]').onclick = () => go(showPractice);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
+document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
 document.querySelector('#nav [data-view="coach"]').onclick = () => go(showCoachSetup);
+document.querySelector('#nav [data-view="quest"]').onclick = () => go(() => showQuest());
+
+// The account page lives in accountview.js. Accounts exist on the website only.
+function openAccount() {
+  state.puzzle = null;
+  track("view-account");
+  showAccount({ view, setNav, toast, gameCount: () => state.games.length });
+}
+mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
@@ -5873,7 +6728,25 @@ function openBots() {
   });
 }
 
-// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played, over and over.
+// The Scout page lives in scoutview.js: the openings and mistakes of the player you are about to face.
+function openScout() {
+  state.puzzle = null;
+  track("view-scout");
+  showScout({
+    view, setNav, download, canFetch, toast, miniBoard, INK, track,
+    // The engines an import uses: the coach's own and one per spare core.
+    async engines(count) {
+      await state.engine.start();
+      const extra = Math.min(WORKERS, count) - 1;
+      while (state.pool.length < extra) state.pool.push(new core.Engine());
+      const list = [state.engine];
+      for (const e of state.pool.slice(0, extra)) if (await e.start().then(() => true, () => false)) list.push(e);
+      return list;
+    },
+  });
+}
+
+// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
 (function logo() {
   const el = document.querySelector(".brand-logo");
   if (!el) return;
@@ -5898,9 +6771,22 @@ function openBots() {
   );
   setUpDesktop();
   const archive = await openArchive();
-  state.store = archive.store;
+  state.store = account.wrapStore(archive.store);
   state.games = archive.games;
   state.stats = archive.stats;
+  // Someone who is logged in gets what their other devices saved before the
+  // page opens, so nothing is downloaded or analysed twice.
+  account.init({
+    games: () => state.games,
+    stats: () => state.stats,
+    changed(what) {
+      if (what.reset) { state.run = null; state.seenBefore = null; }
+      fillOptions();
+      if (!state.puzzle && !state.importing && document.querySelector('#app[data-view="home"]')) showHome();
+    },
+    recovery: () => { if (window.chessCoachStarted) go(openAccount); },
+  });
+  await account.ready(3000);
   // Games from before today's first visit; anything else is new. The baseline is
   // kept for the whole day, so "what went well" stays on the overview all day.
   const day = core.today();
@@ -5910,6 +6796,8 @@ function openBots() {
   }
   state.seenBefore = Array.isArray(state.stats.seenBase) ? new Set(state.stats.seenBase) : null;
   window.chessCoachStarted = true;
-  if (!(await morning())) showHome();
+  // Someone who arrives through a password-reset link chooses the new password first.
+  if (account.snapshot().recovery) openAccount();
+  else if (!(await morning())) showHome();
   rememberSeenGames();
 })();
