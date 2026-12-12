@@ -1,7 +1,7 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261211u";
+import { Chess } from "./chess.js?v=20261212f";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -30,14 +30,33 @@ function play(fen, move) {
 }
 
 // ---------------------------------------------------------------- engine
-// Stockfish 10 compiled to JavaScript, loaded from a public script CDN inside a
-// Web Worker. Searches are limited by node count, not depth or time, so a
-// position gets the same verdict on a fast PC and on a phone.
+// Stockfish 19 as WebAssembly: the "lite, single-threaded" build of stockfish.js
+// (npm stockfish 19.0.1), served from vendor/ beside this file and run inside a
+// Web Worker. It needs no special server headers, so it also works on a plain
+// static host. A browser too old for it falls back on Stockfish 10 compiled to
+// JavaScript from a public script CDN. Searches are limited by node count, not
+// depth or time, so a position gets the same verdict on a fast PC and on a phone.
+const STOCKFISH = "19.0.1";      // the engine files in vendor/; change it when they change
 const ENGINE_SOURCES = [
-  "https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js",
-  "https://unpkg.com/stockfish.js@10.0.2/stockfish.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js",
+  { local: "./engine/stockfish.js", wasm: "./vendor/stockfish-19-lite-single.wasm" },
+  { remote: "https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js" },
+  { remote: "https://unpkg.com/stockfish.js@10.0.2/stockfish.js" },
+  { remote: "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js" },
 ];
+
+/** A worker for one engine source, and what to tidy up once it has started or failed. */
+function engineWorker(source) {
+  if (source.local) {
+    // The engine reads the address of its .wasm file from the worker's own "#...".
+    const wasm = new URL(`${source.wasm}?v=${STOCKFISH}`, import.meta.url).href;
+    const script = new URL(`${source.local}?v=${STOCKFISH}`, import.meta.url);
+    script.hash = encodeURIComponent(wasm);
+    return { worker: new Worker(script), tidy: () => {} };
+  }
+  const blobUrl = URL.createObjectURL(
+    new Blob([`importScripts(${JSON.stringify(source.remote)});`], { type: "text/javascript" }));
+  return { worker: new Worker(blobUrl), tidy: () => URL.revokeObjectURL(blobUrl) };
+}
 
 export class Engine {
   constructor() {
@@ -45,38 +64,42 @@ export class Engine {
     this.listener = null;
     this.queue = Promise.resolve();
     this.starting = null;
+    this.name = "";             // what the engine calls itself, once it has started
   }
 
   start() {
     if (!this.starting) {
       this.starting = ENGINE_SOURCES.reduce(
-        (attempt, url) => attempt.catch(() => this.spawn(url, 25000)),
+        (attempt, source) => attempt.catch(() => this.spawn(source, 25000)),
         Promise.reject(new Error("no engine source tried")));
       this.starting.catch(() => {});
     }
     return this.starting;
   }
 
-  spawn(url, timeoutMs) {
+  spawn(source, timeoutMs) {
     return new Promise((resolve, reject) => {
-      let worker, blobUrl;
+      let worker, tidy;
       try {
-        blobUrl = URL.createObjectURL(
-          new Blob([`importScripts(${JSON.stringify(url)});`], { type: "text/javascript" }));
-        worker = new Worker(blobUrl);
+        ({ worker, tidy } = engineWorker(source));
       } catch (err) {
         return reject(err);
       }
-      const done = () => { clearTimeout(timer); URL.revokeObjectURL(blobUrl); };
+      let name = "";
+      const done = () => { clearTimeout(timer); tidy(); };
       const fail = (err) => { done(); worker.terminate(); reject(err); };
       const timer = setTimeout(() => fail(new Error("engine start timed out")), timeoutMs);
       worker.onerror = (event) => fail(new Error(event.message || "engine failed to load"));
       worker.onmessage = (event) => {
-        if (String(event.data).trim() !== "uciok") return;
+        const line = String(event.data).trim();
+        if (line.startsWith("id name ")) name = line.slice(8);
+        if (line.startsWith("engine failed")) return fail(new Error(line));
+        if (line !== "uciok") return;
         done();
         worker.onerror = null;
         worker.onmessage = (ev) => { if (this.listener) this.listener(String(ev.data)); };
         this.worker = worker;
+        this.name = name;
         resolve();
       };
       worker.postMessage("uci");

@@ -7,7 +7,7 @@
 
 export const SCENARIOS = [
   { id: "queen-mate", name: "Mate with the queen", goal: "win", cap: 25,
-    fen: "8/8/8/4k3/8/8/1Q6/4K3 w - - 0 1",
+    fen: "8/8/8/4k3/8/8/Q7/4K3 w - - 0 1",
     task: "Checkmate the lone king with king and queen.",
     ideas: [
       "Use the queen to shrink the box the king can move in. A knight's move away from the king is the ideal distance.",

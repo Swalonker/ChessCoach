@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.11u";
+const VERSION = "2026.12.12f";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,27 +11,28 @@ const VERSION = "2026.12.11u";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261211u";
-import { openArchive } from "./store.js?v=20261211u";
-import { PIECES } from "./pieces.js?v=20261211u";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261211u";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261211u";
-import { playerProfile } from "./profile.js?v=20261211u";
-import { Chess } from "./chess.js?v=20261211u";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261211u";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261211u";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261211u";
-import { showBots, mountBattle } from "./botsview.js?v=20261211u";
-import { buildBot } from "./bots.js?v=20261211u";
-import * as account from "./account.js?v=20261211u";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261211u";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261211u";
-import * as quest from "./quest.js?v=20261211u";
-import * as aiCoach from "./aicoach.js?v=20261211u";
-import * as own from "./mypuzzles.js?v=20261211u";
-import { BotEngine, chooseMove } from "./bots.js?v=20261211u";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261211u";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261211u";
+import * as core from "./core.js?v=20261212f";
+import { openArchive } from "./store.js?v=20261212f";
+import { PIECES } from "./pieces.js?v=20261212f";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212f";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212f";
+import { playerProfile } from "./profile.js?v=20261212f";
+import { Chess } from "./chess.js?v=20261212f";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212f";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212f";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212f";
+import { showBots, mountBattle } from "./botsview.js?v=20261212f";
+import { buildBot } from "./bots.js?v=20261212f";
+import * as account from "./account.js?v=20261212f";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212f";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212f";
+import * as quest from "./quest.js?v=20261212f";
+import * as aiCoach from "./aicoach.js?v=20261212f";
+import * as own from "./mypuzzles.js?v=20261212f";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212f";
+import { showScout } from "./scoutview.js?v=20261212f";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212f";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -63,7 +64,7 @@ function trim() {
   if (old) old.remove();
   for (const el of view.children) el.classList.remove("extra");
   if (!OVERVIEWS.includes(page)) return;
-  // The Strategy page keeps its practice card and openings in view, so there
+  // The Strategy page keeps its openings in view, so there
   // the limit falls on the lessons: the two that cost the most stay.
   const lessonsOnly = page === "strategy";
   const limit = lessonsOnly ? 2 : SHOWN;
@@ -207,6 +208,14 @@ function showEngine() {
   engineEl.hidden = false;
   engineEl.textContent = labels[state.engineState];
   engineEl.classList.toggle("missing", state.engineState === "failed");
+  const name = document.getElementById("engine-name");
+  if (name) name.textContent = engineName();
+}
+
+/** The engine in use: Stockfish 19, or Stockfish 10 in a browser too old for it. */
+function engineName() {
+  const name = state.engine.name;
+  return !name || name.includes("Stockfish 19") ? "Stockfish 19" : "Stockfish 10";
 }
 
 // ------------------------------------------------------------ overlay
@@ -785,7 +794,7 @@ function showHome() {
     html += `<button class="btn secondary" id="install">${canOpen ? "Open the desktop app" : "Install as a desktop app"}</button>`;
   }
   html += `<p class="footnote">${esc(STORAGE_NOTE[state.store.kind])}</p>
-    <p class="footnote">Engine: Stockfish 10 via
+    <p class="footnote">Engine: <span id="engine-name">${engineName()}</span> via
       <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a> (GPLv3).
       Rules: chess.js. Piece drawings: python-chess. Version ${VERSION}.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.` : ""}</p>`;
@@ -1644,10 +1653,15 @@ function rememberSeenGames() {
 }
 
 // ------------------------------------------------------------ strategy
+// Training, Practice and Coach share one tab: it opens a menu with the three.
+const TRAIN = ["home", "practice", "coach"];
 function setNav(current) {
-  for (const button of document.querySelectorAll("#nav button")) {
+  for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
   }
+  const tab = document.getElementById("train-tab");
+  if (tab) tab.classList.toggle("current", TRAIN.includes(current));
+  closeTrainMenu();
   document.getElementById("nav").hidden = current === null;
   // The wide-screen layout depends on which page is showing.
   document.getElementById("app").dataset.view = current || "";
@@ -1668,69 +1682,14 @@ function showStrategy() {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
       <p class="muted">Import your games first. This page then shows the openings you play,
       the standard plans for each, and the attacking chances you missed in them.</p>
-      <button class="btn" id="import">Import games</button></div>
-      <div class="card"><p class="eyebrow">Plan puzzles</p><h2>Play each opening's plan, move by move</h2>
-      <p>${PLAN_PUZZLES.length} engine-checked puzzles, a few for every opening family, each with a hint to start you off.</p>
-      <button class="btn secondary" id="plans-all">Play plan puzzles</button></div>`;
+      <button class="btn" id="import">Import games</button></div>`;
     document.getElementById("import").onclick = showImport;
-    document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
     return;
   }
 
-  const attacks = allMistakes().filter(isAttack);
-  const attackIds = drillIds(attacks);
-  const cost = Math.round(attacks.reduce((sum, m) => sum + m.drop, 0));
   const report = openingReport(state.games);
   const advice = lessons(state.games);
-
-  const everything = allMistakes();
-  const endings = everything.filter((m) => m.phase === "Endgame");
-  const endIds = drillIds(endings);
-  const lostAll = everything.reduce((sum, m) => sum + m.drop, 0);
-  const endShare = lostAll ? Math.round((100 * endings.reduce((sum, m) => sum + m.drop, 0)) / lostAll) : 0;
-  const endDone = endgameProgress();
-  const lines = repertoire(state.games);
-  const ready = dueLines(lines);
-  const troubles = lines.filter((l) => l.kind === "trouble").length;
-  const planDone = planProgress();
-  const planCats = planFamilies().map((f) => ({ ...f,
-    solved: PLAN_PUZZLES.filter((p) => p.family === f.name && planDone[p.id]).length }));
-  const planLeft = PLAN_PUZZLES.filter((p) => !planDone[p.id]).length;
-  let html = lessonCards(advice) + `<h3 class="section">Practice</h3>
-    <div class="card">
-      <p class="eyebrow">Plan puzzles</p>
-      <h2>Play each opening's plan, move by move</h2>
-      <div class="plan-chips">${planCats.map((f) => `<button class="plan-chip${f.solved >= f.count ? " done" : ""}" data-plans="${esc(f.name)}" title="${esc(f.name)} · ${esc(f.sides)}">
-        ${esc(f.name.replace(/ \(.*\)$/, ""))} <span>${f.solved >= f.count ? "✓" : f.solved ? `${f.solved}/${f.count}` : f.count}</span></button>`).join("")}</div>
-      <button class="btn secondary spaced" id="plans-all">${planLeft ? `Play the ${planLeft} unsolved in a row` : "Play them all again"}</button>
-    </div>
-    ${lines.length ? `<div class="card">
-      <p class="eyebrow">Opening trainer</p>
-      <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
-      <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
-        : "Every line is resting today. You can still run through them."}</p>
-      <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
-    </div>` : ""}
-    <div class="card">
-      <p class="eyebrow">Endgame practice</p>
-      <h2>${SCENARIOS.length} endgames every player needs</h2>
-      ${endShare ? `<p>Endgames are <strong>${endShare}%</strong> of the winning chances you lose.</p>` : ""}
-      <div class="scenarios">${SCENARIOS.map((sc, i) => `<button class="scenario" data-scenario="${i}">
-        <span class="what">${esc(sc.name)}</span>
-        <span class="count">${endDone[sc.id] ? (endDone[sc.id].clean ? "✓ Done" : "✓ Done with help") : sc.goal === "win" ? "Win" : "Draw"}</span>
-        <span class="why">${esc(sc.task)}</span></button>`).join("")}</div>
-      ${endIds.length ? `<button class="btn secondary spaced" id="own-endgames">Practise ${endIds.length} endgame mistake${endIds.length === 1 ? "" : "s"} from your games</button>` : ""}
-    </div>
-    <div class="card">
-      <h2>Attack practice</h2>
-      <p>${attacks.length
-        ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
-           in your games: moves where a check, a capture, a mate or a pawn break was the right choice. Together
-           they cost you <strong>${cost} points</strong> of winning chances.`
-        : "No missed attacking chances in your archive yet."}</p>
-      ${attackIds.length ? `<button class="btn" id="attack-all">Practise ${attackIds.length} attack puzzle${attackIds.length === 1 ? "" : "s"}</button>` : ""}
-    </div>
-    <h3 class="section">Your openings</h3>`;
+  let html = lessonCards(advice) + `<h3 class="section">Your openings</h3>`;
 
   report.forEach((group, i) => {
     const facts = [
@@ -1762,16 +1721,7 @@ function showStrategy() {
     study. They are not engine analysis; the puzzles from your own games are.</p>`;
   view.innerHTML = html;
   mountBoards(view, advice, null);
-  for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
-  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans);
-  document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
-  const ownEndgames = document.getElementById("own-endgames");
-  if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
-  const openingsButton = document.getElementById("openings");
-  if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
-
-  const all = document.getElementById("attack-all");
-  if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
+  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans, null, "strategy");
   for (const button of view.querySelectorAll("button[data-drill]")) {
     button.onclick = () => {
       const group = report[Number(button.dataset.group)];
@@ -1780,6 +1730,74 @@ function showStrategy() {
                  (attack ? "Attack practice · " : "") + group.name);
     };
   }
+}
+
+// ------------------------------------------------------------ practice
+// Plan puzzles, the opening trainer, endgames and attack puzzles: one page
+// under the Train tab. Plan puzzles and endgames need no games of your own.
+function showPractice() {
+  state.puzzle = null;
+  setNav("practice");
+  track("view-practice");
+  const attacks = allMistakes().filter(isAttack);
+  const attackIds = drillIds(attacks);
+  const cost = Math.round(attacks.reduce((sum, m) => sum + m.drop, 0));
+
+  const everything = allMistakes();
+  const endings = everything.filter((m) => m.phase === "Endgame");
+  const endIds = drillIds(endings);
+  const lostAll = everything.reduce((sum, m) => sum + m.drop, 0);
+  const endShare = lostAll ? Math.round((100 * endings.reduce((sum, m) => sum + m.drop, 0)) / lostAll) : 0;
+  const endDone = endgameProgress();
+  const lines = repertoire(state.games);
+  const ready = dueLines(lines);
+  const troubles = lines.filter((l) => l.kind === "trouble").length;
+  const planDone = planProgress();
+  const planCats = planFamilies().map((f) => ({ ...f,
+    solved: PLAN_PUZZLES.filter((p) => p.family === f.name && planDone[p.id]).length }));
+  const planLeft = PLAN_PUZZLES.filter((p) => !planDone[p.id]).length;
+  view.innerHTML = `<div class="card">
+      <p class="eyebrow">Plan puzzles</p>
+      <h2>Play each opening's plan, move by move</h2>
+      <div class="plan-chips">${planCats.map((f) => `<button class="plan-chip${f.solved >= f.count ? " done" : ""}" data-plans="${esc(f.name)}" title="${esc(f.name)} · ${esc(f.sides)}">
+        ${esc(f.name.replace(/ \(.*\)$/, ""))} <span>${f.solved >= f.count ? "✓" : f.solved ? `${f.solved}/${f.count}` : f.count}</span></button>`).join("")}</div>
+      <button class="btn secondary spaced" id="plans-all">${planLeft ? `Play the ${planLeft} unsolved in a row` : "Play them all again"}</button>
+    </div>
+    ${lines.length ? `<div class="card">
+      <p class="eyebrow">Opening trainer</p>
+      <h2>${lines.length} opening line${lines.length === 1 ? "" : "s"} from your games</h2>
+      <p class="muted">${ready.due.length ? `${ready.due.length} to train now${ready.waiting ? `, ${ready.waiting} resting` : ""}.`
+        : "Every line is resting today. You can still run through them."}</p>
+      <button class="btn" id="openings">${ready.due.length ? `Train ${ready.due.length} opening line${ready.due.length === 1 ? "" : "s"}` : "Practise them anyway"}</button>
+    </div>` : ""}
+    <div class="card">
+      <p class="eyebrow">Endgame practice</p>
+      <h2>${SCENARIOS.length} endgames every player needs</h2>
+      ${endShare ? `<p>Endgames are <strong>${endShare}%</strong> of the winning chances you lose.</p>` : ""}
+      <div class="scenarios">${SCENARIOS.map((sc, i) => `<button class="scenario" data-scenario="${i}">
+        <span class="what">${esc(sc.name)}</span>
+        <span class="count">${endDone[sc.id] ? (endDone[sc.id].clean ? "✓ Done" : "✓ Done with help") : sc.goal === "win" ? "Win" : "Draw"}</span>
+        <span class="why">${esc(sc.task)}</span></button>`).join("")}</div>
+      ${endIds.length ? `<button class="btn secondary spaced" id="own-endgames">Practise ${endIds.length} endgame mistake${endIds.length === 1 ? "" : "s"} from your games</button>` : ""}
+    </div>
+${state.games.length ? `<div class="card">
+      <h2>Attack practice</h2>
+      <p>${attacks.length
+        ? `You missed <strong>${attacks.length}</strong> attacking chance${attacks.length === 1 ? "" : "s"}
+           in your games: moves where a check, a capture, a mate or a pawn break was the right choice. Together
+           they cost you <strong>${cost} points</strong> of winning chances.`
+        : "No missed attacking chances in your archive yet."}</p>
+      ${attackIds.length ? `<button class="btn" id="attack-all">Practise ${attackIds.length} attack puzzle${attackIds.length === 1 ? "" : "s"}</button>` : ""}
+    </div>` : ""}`;
+  for (const row of view.querySelectorAll("[data-scenario]")) row.onclick = () => showEndgame(Number(row.dataset.scenario));
+  for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans);
+  document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
+  const ownEndgames = document.getElementById("own-endgames");
+  if (ownEndgames) ownEndgames.onclick = () => startDrill(endIds, "Endgames from your games");
+  const openingsButton = document.getElementById("openings");
+  if (openingsButton) openingsButton.onclick = () => startOpenings(ready.due.length ? ready.due : lines.slice(0, 6));
+  const all = document.getElementById("attack-all");
+  if (all) all.onclick = () => startDrill(attackIds, "Attack practice");
 }
 
 // ------------------------------------------------------------- profile
@@ -3460,8 +3478,8 @@ function openingSummary() {
   view.innerHTML = `<div class="card"><p class="eyebrow">Opening trainer</p>
       <h2>${clean} of ${results.length} line${results.length === 1 ? "" : "s"} from memory</h2>
       <ul>${results.map((r) => `<li>${esc(r.name)}: ${r.clean ? "clean" : `${r.slips} slip${r.slips === 1 ? "" : "s"}, back tomorrow`}</li>`).join("")}</ul>
-      <button class="btn" id="to-strategy">Back to Strategy</button></div>`;
-  document.getElementById("to-strategy").onclick = showStrategy;
+      <button class="btn" id="to-practice">Back to Practice</button></div>`;
+  document.getElementById("to-practice").onclick = showPractice;
 }
 
 // ------------------------------------------------------ endgame scenarios
@@ -3473,7 +3491,7 @@ const ENDGAME_NODES = 60000, ENDGAME_DROP = 15, ENDGAME_TRIES = 3;
 
 async function showEndgame(index) {
   const sc = SCENARIOS[index];
-  if (!sc) return showStrategy();
+  if (!sc) return showPractice();
   state.puzzle = null;
   state.replay = null;
   const me = sc.fen.split(" ")[1];
@@ -3628,9 +3646,9 @@ function endgameDone(g, reached, how) {
         : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-again">Play it again</button>
-      <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Strategy"}</button></div>`;
+      <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Practice"}</button></div>`;
   document.getElementById("end-again").onclick = () => showEndgame(g.index);
-  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showStrategy(); };
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showPractice(); };
 }
 
 // ------------------------------------------------------ play the coach
@@ -4407,9 +4425,10 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     </div>
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids"></div>
     </div><div class="side"><div class="scroll">
+    <div id="rv-move"></div>
+    <div id="ai-coach"></div>
     <div class="card" id="rv-head"><p class="eyebrow">Game review</p><h2>Analysing the game…</h2>
       <p class="muted">The coach engine looks at every move of both sides. This takes a few seconds.</p></div>
-    <div id="rv-move"></div>
     <div id="rv-list"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: new Chess().fen(), legal: [], flipped, last: null, interactive: false, onMove: () => {} });
@@ -4457,6 +4476,9 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   document.getElementById("rv-next").onclick = () => go(r.index + 1);
   document.getElementById("rv-last").onclick = () => go(plies.length);
   r.go = go;
+  // The AI coach explains the important moves and answers questions (accounts it is open for).
+  const rating = buildProfile(state.games, allMistakes(), state.stats.player).rating;
+  aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption });
   // Start at your first real mistake, if there is one.
   const first = review.moves.findIndex((m) => m.mine && ["mistake", "blunder"].includes(m.class));
   go(first >= 0 ? first + 1 : 1);
@@ -4641,6 +4663,7 @@ async function renderReviewMove(r) {
     Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
     box.innerHTML = `<div class="card"><p class="eyebrow">Start</p><h2>The starting position</h2></div>`;
     r.insight = null; drawReviewAids(r); reviewAidBar(r);
+    aiCoach.reviewMove(r);
     return;
   }
   const p = plies[i - 1], m = r.review.moves[i - 1];
@@ -4668,6 +4691,7 @@ async function renderReviewMove(r) {
   r.insight = null;
   reviewAidBar(r);
   drawReviewAids(r);
+  aiCoach.reviewMove(r);
   const at = i;
   try {
     const ins = await ask({ cmd: "insight", moves: plies.slice(0, i).map((x) => x.uci), depth: 3 });
@@ -4747,7 +4771,7 @@ async function startTactics(angle, name) {
 }
 
 // ------------------------------------------------------ plan puzzles
-// Hand-picked, engine-checked puzzles for each opening family on the Strategy
+// Hand-picked, engine-checked puzzles for each opening family on the Practice
 // page. Each opens with a hint ("Think of your knight to start the attack"),
 // and the opponent replies so that you play the follow-up moves too.
 const PLAN_KEY = "chess-coach.plans";
@@ -4763,7 +4787,7 @@ function planPuzzle(p) {
   return { id: p.id, fen: p.fen, me: p.fen.split(" ")[1], solution: p.sol, last: p.last || null,
     lastSan: p.lastSan || "", hint: p.hint, steps: p.steps };
 }
-function startPlans(family, name) {
+function startPlans(family, name, back = "practice") {
   const list = PLAN_PUZZLES.filter((p) => family === null || p.family === family);
   if (!list.length) return;
   const done = planProgress();
@@ -4772,7 +4796,7 @@ function startPlans(family, name) {
   const order = family === null && fresh.length ? fresh : [...fresh, ...list.filter((p) => done[p.id])];
   state.puzzle = null;
   state.replay = null;
-  state.tactics = { angle: null, plan: true, name: name || family, puzzles: order.map(planPuzzle), pos: 0, results: [] };
+  state.tactics = { angle: null, plan: true, back, name: name || family, puzzles: order.map(planPuzzle), pos: 0, results: [] };
   window.scrollTo(0, 0);
   showTactic();
 }
@@ -5042,10 +5066,10 @@ function tacticSummary() {
       <h2>${clean} of ${results.length} solved first time</h2>
       <p class="muted">${clean === results.length ? "A clean sweep." : "The ones with a wrong try are worth another look: the theme is still the same."}</p>
       ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
-      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? "Strategy" : "Training"}</button></div>`;
+      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? (run.back === "strategy" ? "Strategy" : "Practice") : "Training"}</button></div>`;
   const more = document.getElementById("more-tactics");
   if (more) more.onclick = () => (run.weak ? weakTactics(run.weak) : startTactics(run.angle, run.name));
-  document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? showStrategy : showHome)(); };
+  document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? (run.back === "strategy" ? showStrategy : showPractice) : showHome)(); };
 }
 
 // ------------------------------------------------------ your own puzzles
@@ -6624,7 +6648,30 @@ function medalsCard() {
     </div>`;
 }
 
+function closeTrainMenu() {
+  const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
+  if (!tab || !menu) return;
+  menu.hidden = true;
+  tab.setAttribute("aria-expanded", "false");
+}
+{
+  const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
+  tab.onclick = (event) => {
+    event.stopPropagation();
+    const open = menu.hidden;
+    document.dispatchEvent(new Event("click"));   // closes the Options menu, and this one
+    menu.hidden = !open;
+    tab.setAttribute("aria-expanded", String(open));
+  };
+  menu.onclick = (event) => event.stopPropagation();
+  document.addEventListener("click", closeTrainMenu);
+  const options = document.getElementById("options-button");
+  if (options) options.addEventListener("click", closeTrainMenu);
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeTrainMenu(); });
+}
+
 function go(show) {
+  closeTrainMenu();
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
@@ -6704,10 +6751,12 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
+document.querySelector('#nav [data-view="practice"]').onclick = () => go(showPractice);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
+document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
 document.querySelector('#nav [data-view="coach"]').onclick = () => go(showCoachSetup);
 document.querySelector('#nav [data-view="quest"]').onclick = () => go(() => showQuest());
 
@@ -6728,6 +6777,24 @@ function openBots() {
       const games = state.games.filter((g) => g.pgn);
       const name = state.stats.player;
       return games.length && name ? { pgn: games.map((g) => g.pgn).join("\n\n"), name, count: games.length } : null;
+    },
+  });
+}
+
+// The Scout page lives in scoutview.js: the openings and mistakes of the player you are about to face.
+function openScout() {
+  state.puzzle = null;
+  track("view-scout");
+  showScout({
+    view, setNav, download, canFetch, toast, miniBoard, INK, track,
+    // The engines an import uses: the coach's own and one per spare core.
+    async engines(count) {
+      await state.engine.start();
+      const extra = Math.min(WORKERS, count) - 1;
+      while (state.pool.length < extra) state.pool.push(new core.Engine());
+      const list = [state.engine];
+      for (const e of state.pool.slice(0, extra)) if (await e.start().then(() => true, () => false)) list.push(e);
+      return list;
     },
   });
 }
