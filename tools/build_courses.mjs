@@ -96,6 +96,8 @@ function build(course) {
         let made;
         try { made = board.move(san); } catch (e) { made = null; }
         if (!made) throw new Error(`${course.id}: illegal ${san} in "${src.title || src.text.slice(0, 60)}"`);
+        if (san.endsWith("#") && !board.isCheckmate()) throw new Error(`${course.id}: ${san} is not mate in "${src.title}"`);
+        if (san.endsWith("+") && !board.inCheck()) throw new Error(`${course.id}: ${san} is not check in "${src.title}"`);
         moves.push({ san: made.san, uci: made.from + made.to + (made.promotion || "") });
         Object.defineProperty(moves[moves.length - 1], "fen", { value: made.before, enumerable: false });
       }
@@ -115,6 +117,10 @@ function build(course) {
       return line;
     });
   }
+  // A move written about once is explained the same way in every line that reaches it.
+  const said = new Map(), at = (m) => m.fen.split(" ").slice(0, 4).join(" ") + m.uci;
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (m.note && !said.has(at(m))) said.set(at(m), m.note);
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (!m.note && said.has(at(m))) m.note = said.get(at(m));
   return course;
 }
 

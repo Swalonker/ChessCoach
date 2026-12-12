@@ -1269,6 +1269,9 @@ button.course-top { display: flex; align-items: center; gap: 14px; width: 100%; 
 .course-card .progress, .course-head .progress { margin: 4px 0 14px; }
 button.scenario .count.new { color: var(--muted); }
 button.scenario .count.done { color: #74b37d; }
-.course-say { min-height: 1.4em; }
-.course-say:empty { display: none; }
 .train-menu button.current .menu-due { background: var(--accent-ink); color: var(--accent); }
+.course-coach { margin: 10px 0 8px; }
+.course-coach[hidden] { display: none; }
+.course-who { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.course-move { margin: 0; font-weight: 700; color: var(--accent); }
+.course-coach .walk-say[hidden] { display: none; }
