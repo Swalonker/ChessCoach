@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212k";
-import * as account from "./account.js?v=20261212k";
-import { Engine } from "./core.js?v=20261212k";
-import { Chess } from "./chess.js?v=20261212k";
-import { ask as engineAsk } from "./coachgame.js?v=20261212k";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212l";
+import * as account from "./account.js?v=20261212l";
+import { Engine } from "./core.js?v=20261212l";
+import { Chess } from "./chess.js?v=20261212l";
+import { ask as engineAsk } from "./coachgame.js?v=20261212l";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -63,7 +63,10 @@ const MESSAGES = {
   not_set_up: "The AI coach is not set up yet.",
   busy: "The coach is busy right now. Try again in a moment.",
 };
-const friendly = (code) => MESSAGES[code] || "The coach could not answer just now. Try again.";
+// A failure without a message of its own shows its code while the coach is still
+// closed to the public: the one account using it is the one that can fix it.
+const friendly = (err) => MESSAGES[err.message]
+  || `The coach could not answer just now. Try again.${AI_COACH_PUBLIC ? "" : ` (${err.code || err.message})`}`;
 
 async function call(body) {
   const token = await account.accessToken();
@@ -77,7 +80,11 @@ async function call(body) {
     });
   } catch (err) { throw new Error("offline"); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `http_${res.status}`);
+  if (!res.ok) {
+    const err = new Error(data.error || `http_${res.status}`);
+    err.code = `${data.error || "http"} ${data.status || res.status}`;      // e.g. "ai_error 400": what Anthropic answered
+    throw err;
+  }
   return data;
 }
 
@@ -288,7 +295,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
 const begun = (g) => g.ai.review || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212k" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212l" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -343,7 +350,7 @@ const history = (log) => log.filter((m) => !m.error).slice(-6).map((m) => ({ rol
 function failed(ai, err) {
   if (err.message === "limit") ai.left = 0;
   if (err.message === "not_allowed" || err.message === "login") { known = null; try { localStorage.removeItem(ACCESS_KEY); } catch (e) { /* nothing to forget */ } }
-  return { role: "coach", text: friendly(err.message), error: true };
+  return { role: "coach", text: friendly(err), error: true };
 }
 
 async function question(g, text) {

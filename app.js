@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12k";
+const VERSION = "2026.12.12l";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,28 @@ const VERSION = "2026.12.12k";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212k";
-import { openArchive } from "./store.js?v=20261212k";
-import { PIECES } from "./pieces.js?v=20261212k";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212k";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212k";
-import { playerProfile } from "./profile.js?v=20261212k";
-import { Chess } from "./chess.js?v=20261212k";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212k";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212k";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212k";
-import { showBots, mountBattle } from "./botsview.js?v=20261212k";
-import { buildBot } from "./bots.js?v=20261212k";
-import * as account from "./account.js?v=20261212k";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212k";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212k";
-import * as quest from "./quest.js?v=20261212k";
-import * as aiCoach from "./aicoach.js?v=20261212k";
-import * as own from "./mypuzzles.js?v=20261212k";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212k";
-import { showScout } from "./scoutview.js?v=20261212k";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212k";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212k";
+import * as core from "./core.js?v=20261212l";
+import { openArchive } from "./store.js?v=20261212l";
+import { PIECES } from "./pieces.js?v=20261212l";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212l";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212l";
+import { playerProfile } from "./profile.js?v=20261212l";
+import { Chess } from "./chess.js?v=20261212l";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212l";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212l";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212l";
+import { showBots, mountBattle } from "./botsview.js?v=20261212l";
+import { buildBot } from "./bots.js?v=20261212l";
+import * as account from "./account.js?v=20261212l";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212l";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212l";
+import * as quest from "./quest.js?v=20261212l";
+import * as aiCoach from "./aicoach.js?v=20261212l";
+import * as own from "./mypuzzles.js?v=20261212l";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212l";
+import { showScout } from "./scoutview.js?v=20261212l";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212l";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212l";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3996,6 +3996,11 @@ function coachGamePlay(g, uci) {
   g.moves.push(uci);
   g.last = squaresOf(uci);
   coachMovesList(g);
+  // The level card belongs to the start of the game: it goes with your first move.
+  if (!g.quest && g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"))) {
+    const prompt = document.getElementById("prompt");
+    if (prompt) prompt.remove();
+  }
   aiCoach.moved(g);
 }
 
