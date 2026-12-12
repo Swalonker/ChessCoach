@@ -1268,3 +1268,62 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .own-x.sure { color: var(--bad); border-color: var(--bad); }
 @media (max-width: 959px) { .dock:has(.pick-range) { background: var(--bg); border-top: 1px solid var(--card-edge); } .game-review.picking .scroll { padding-bottom: 60px; } }
 .game-review.picking #rv-head { display: none; }
+
+/* ---------------------------------------------------------------- scout
+   The player you are about to face: their openings and their mistakes. */
+.nav { grid-template-columns: repeat(7, 1fr); }
+/* Seven tabs on a phone: each as wide as its word needs. */
+@media (max-width: 480px) { .nav { display: flex; } .nav button { flex: 1 1 auto; padding: 9px 1px; }
+  .nav[hidden] { display: none; } }
+@media (max-width: 370px) { .nav button { font-size: 0.74rem; } }
+@media (min-width: 900px) { .nav { max-width: 760px; } }
+.scout-find .bot-form input { font-size: 16px; }
+.scout-recent { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.scout-chip { display: inline-flex; border: 1px solid var(--card-edge); border-radius: var(--radius); overflow: hidden; }
+.scout-chip button { font: inherit; font-size: 0.9rem; color: var(--text); background: rgba(0, 0, 0, 0.12); border: 0; padding: 9px 10px; }
+.scout-chip small { color: var(--muted); }
+.scout-chip .x { color: var(--muted); border-left: 1px solid var(--card-edge); padding: 9px 11px; }
+.scout-top { display: flex; justify-content: space-between; margin: -4px 0 10px; }
+.scout-back { font: inherit; font-size: 0.9rem; color: var(--muted); background: none; border: 0; padding: 6px 2px; }
+.scout-name { font-family: var(--display); font-size: 1.25rem; }
+.scout-record { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 0.88rem; color: var(--muted); }
+.scout-record .wdl { flex: 1; height: 8px; }
+.scout-record span:last-child { white-space: nowrap; }
+.wdl { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--card-edge); margin-top: 5px; }
+.scout-record .wdl { margin-top: 0; }
+.wdl i { display: block; min-width: 0; }
+.wdl .w { background: var(--good); } .wdl .d { background: #8d8173; } .wdl .l { background: var(--bad); }
+.scout-plan { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+.scout-plan:empty { display: none; }
+.scout-plan li { display: flex; gap: 10px; align-items: baseline; font-size: 0.95rem; line-height: 1.4; }
+.scout-plan li i { flex: none; width: 20px; text-align: center; font-style: normal; color: var(--accent); }
+.scout-sub { color: var(--muted); font-size: 0.88rem; margin: 0 0 8px; }
+.scout-firsts { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 4px; }
+.scout-firsts span { font-size: 0.9rem; padding: 5px 9px; border-radius: 4px; background: rgba(127, 127, 127, 0.1); color: var(--muted); font-variant-numeric: tabular-nums; }
+.scout-firsts strong { color: var(--text); }
+.scout-op, .scout-cat { border-top: 1px solid var(--card-edge); margin-top: 10px; }
+.scout-op-head, .scout-cat-head { display: block; width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; padding: 11px 0 3px; }
+.scout-op-head .line, .scout-cat-head .line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; }
+.scout-op-head .line span:first-child::before, .scout-cat-head .line span:first-child::before { content: "▸"; display: inline-block; width: 16px; color: var(--muted); }
+.scout-op-head[aria-expanded="true"] .line span:first-child::before, .scout-cat-head[aria-expanded="true"] .line span:first-child::before { content: "▾"; }
+.scout-op-head[aria-expanded="true"] .line span:first-child, .scout-cat.on .line span:first-child { font-weight: 700; }
+.scout-op-head .count, .scout-cat-head .count { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scout-op.worst .count { color: var(--bad); }
+.scout-op-board .mini, #scout-example .mini { max-width: 360px; }
+.scout-op-board .replay-caption { min-height: 1.5em; }
+.scout-cat-head .bar { display: block; }
+.scout-cat:first-of-type .bar > i { background: var(--bad); }
+.scout-tip { font-size: 0.92rem; margin: 10px 0 8px; }
+.scout-examples { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+.scout-examples .chip { font: inherit; font-size: 0.85rem; color: var(--text); background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; padding: 7px 11px; }
+.scout-examples .chip.current { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.scout-game { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
+.scout-progress { margin: 4px 0 8px; }
+.scout-wrong .btn { margin-top: 14px; }
+@media (min-width: 960px) {
+  #app[data-view="scout"] { max-width: 1080px; }
+  #app[data-view="scout"] #view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 12px; }
+  #app[data-view="scout"] #view > * { margin: 0; }
+  #app[data-view="scout"] #view > .scout-find { max-width: 640px; width: 100%; justify-self: center; }
+  #app[data-view="scout"] #view > .scout-wrong .scout-cat-body { max-width: 560px; margin: 0 auto; }
+}
