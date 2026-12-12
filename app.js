@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12m";
+const VERSION = "2026.12.12n";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,30 @@ const VERSION = "2026.12.12m";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212m";
-import { openArchive } from "./store.js?v=20261212m";
-import { PIECES } from "./pieces.js?v=20261212m";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212m";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212m";
-import { playerProfile } from "./profile.js?v=20261212m";
-import { Chess } from "./chess.js?v=20261212m";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212m";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212m";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212m";
-import { showBots, mountBattle } from "./botsview.js?v=20261212m";
-import { buildBot } from "./bots.js?v=20261212m";
-import * as account from "./account.js?v=20261212m";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212m";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212m";
-import * as quest from "./quest.js?v=20261212m";
-import * as aiCoach from "./aicoach.js?v=20261212m";
-import * as own from "./mypuzzles.js?v=20261212m";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212m";
-import { showScout } from "./scoutview.js?v=20261212m";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212m";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212m";
+import * as core from "./core.js?v=20261212n";
+import { openArchive } from "./store.js?v=20261212n";
+import { PIECES } from "./pieces.js?v=20261212n";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212n";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212n";
+import { playerProfile } from "./profile.js?v=20261212n";
+import { Chess } from "./chess.js?v=20261212n";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212n";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212n";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212n";
+import { showBots, mountBattle } from "./botsview.js?v=20261212n";
+import { buildBot } from "./bots.js?v=20261212n";
+import * as account from "./account.js?v=20261212n";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212n";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212n";
+import * as quest from "./quest.js?v=20261212n";
+import * as aiCoach from "./aicoach.js?v=20261212n";
+import * as own from "./mypuzzles.js?v=20261212n";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212n";
+import { showScout } from "./scoutview.js?v=20261212n";
+import { showCourses } from "./coursesview.js?v=20261212n";
+import { dueCount } from "./courses.js?v=20261212n";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212n";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212n";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1663,8 +1665,8 @@ function rememberSeenGames() {
 }
 
 // ------------------------------------------------------------ strategy
-// Training, Practice and Coach share one tab: it opens a menu with the three.
-const TRAIN = ["home", "practice", "coach"];
+// Training, Practice, Courses and Coach share one tab: it opens a menu with them.
+const TRAIN = ["home", "practice", "courses", "coach"];
 function setNav(current) {
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
@@ -1672,6 +1674,8 @@ function setNav(current) {
   const tab = document.getElementById("train-tab");
   if (tab) tab.classList.toggle("current", TRAIN.includes(current));
   closeTrainMenu();
+  const due = document.getElementById("courses-due");
+  if (due) { const n = dueCount(); due.textContent = n ? String(n) : ""; due.hidden = !n; }
   document.getElementById("nav").hidden = current === null;
   // The wide-screen layout depends on which page is showing.
   document.getElementById("app").dataset.view = current || "";
@@ -4108,7 +4112,7 @@ function showWalk(g, index, hint = false) {
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261212m" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261212n" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -6715,6 +6719,7 @@ function showAiOption(on = true) {
 }
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="practice"]').onclick = () => go(showPractice);
+document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
@@ -6742,6 +6747,14 @@ function openBots() {
       return games.length && name ? { pgn: games.map((g) => g.pgn).join("\n\n"), name, count: games.length } : null;
     },
   });
+}
+
+// The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
+function openCourses() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  showCourses({ view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard });
 }
 
 // The Scout page lives in scoutview.js: the openings and mistakes of the player you are about to face.

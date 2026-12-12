@@ -1247,3 +1247,22 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .drop-pick .drop-level label b { font-size: 1rem; }
 /* While the coach talks you through a moment, the chat below needs no second portrait. */
 #walk:not(:empty) + #ai-coach .ai-face { display: none; }
+
+/* courses */
+.menu-due { display: inline-block; min-width: 1.4em; padding: 0 6px; margin-left: 6px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; font-weight: 700; text-align: center; line-height: 1.5; }
+.menu-due[hidden] { display: none; }
+button.course-top { display: flex; align-items: center; gap: 14px; width: 100%; padding: 0; margin: 0 0 12px;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.course-cover { flex: 0 0 84px; }
+.course-cover .mini-board { box-shadow: 0 0 0 3px #4a3524; }
+.course-name { flex: 1; min-width: 0; }
+.course-name .eyebrow { display: block; }
+.course-name h2 { margin: 0; }
+.course-go { color: var(--accent); font-size: 1.5rem; line-height: 1; }
+.course-card .progress, .course-head .progress { margin: 4px 0 14px; }
+button.scenario .count.new { color: var(--muted); }
+button.scenario .count.done { color: #74b37d; }
+.course-say { min-height: 1.4em; }
+.course-say:empty { display: none; }
+.train-menu button.current .menu-due { background: var(--accent-ink); color: var(--accent); }

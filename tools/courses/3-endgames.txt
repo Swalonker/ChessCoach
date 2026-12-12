@@ -1,0 +1,44 @@
+id: endgame-essentials
+title: Endgame Essentials
+side: w
+level: All levels
+cover: 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+blurb: The endings every player meets, drilled until they are automatic.
+
+# King and pawn
+## Catch the pawn: the square
+fen: 8/5k2/8/8/1P6/8/8/6K1 b - - 0 1
+as: b
+1... Ke6 {Step into the pawn's square: the king catches it.} 2. b5 Kd6 3. b6 Kc6 4. b7 Kxb7
+
+## Hold the draw: straight back
+fen: 8/8/4k3/8/4PK2/8/8/8 b - - 0 1
+as: b
+1... Kf6 {Take the opposition: face the white king with one square between.} 2. e5+ Ke6 3. Ke4 Ke7 {Step straight back.} (Kf7 Kd7) 4. Kf5 Kf7 {Take the opposition again.} 5. e6+ Ke7 6. Ke5 Ke8 {Straight back, not to the side.} 7. Kd6 Kd8 8. e7+ Ke8 9. Ke6 {Stalemate: a draw.}
+
+## Win with the king in front
+fen: 3k4/8/3K4/3P4/8/8/8/8 w - - 0 1
+1. Kc6 {King on the 6th rank, in front of its pawn: this always wins.} (Ke6) 1... Kc8 2. d6 {Push the pawn: the black king has to step aside.} 2... Kd8 3. d7 Ke7 4. Kc7 {The king guards the queening square.}
+
+# Rook endings
+## The bridge: winning with the rook
+fen: 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+1. Rd1+ {Drive the black king one more file away.} 1... Ke7 2. Rd4 {The bridge: the rook goes to the 4th rank to block checks later.} 2... Ra1 3. Kc7 Rc1+ 4. Kb6 Rb1+ 5. Kc6 Rc1+ 6. Kb5 Rb1+ 7. Rb4 {The checks are over and the pawn queens.}
+
+## The third-rank defence
+fen: 4k3/R7/7r/3KP3/8/8/8/8 w - - 0 1
+as: b
+1. Ra8+ Ke7 2. Ra7+ Ke8 3. Rb7 Rg6 {Wait on your third rank: the white king cannot come forward.} (Ra6) 4. e6 Rg1 {The pawn has moved up, so the king has no cover: check from behind.} 5. Kd6 Rd1+ 6. Ke5 Re1+ 7. Kd6 Rd1+
+
+# Mates and the queen
+## Rook mate: the last steps
+fen: 2k5/8/3K4/8/8/8/8/7R w - - 0 1
+1. Rh7 {Take away the 7th rank. The king can only shuffle on the edge.} 1... Kb8 2. Kc6 Ka8 3. Kb6 Kb8 4. Rh8#
+
+## Two rooks: the ladder
+fen: 8/8/8/4k3/8/8/6K1/R6R w - - 0 1
+1. Rh4 {One rook cuts the king off a rank.} 1... Kd5 2. Ra5+ {The other gives check: the king has to step back.} 2... Kc6 3. Rh6+ Kb7 4. Rg6 {The king came close: move the rook away to the far side.} 4... Kc7 5. Ra7+ Kb8 6. Rh7 {Same again, one rank further.} 6... Kc8 7. Rg8#
+
+## Queen against a pawn on the 7th
+fen: 8/8/8/1K6/8/8/3pk3/6Q1 w - - 0 1
+1. Qg2+ {Check, pin or attack the pawn: the king must end up in front of it.} 1... Ke1 2. Qe4+ Kf2 3. Qd3 {Attack the pawn: the king has to protect it.} 3... Ke1 4. Qe3+ Kd1 {The king blocks its own pawn.} 5. Kc4 {Now there is a free move: bring the king closer.} 5... Kc2 6. Qc3+ {Check again until the king blocks the pawn.} 6... Kd1 7. Kd3 {The king is close: the pawn falls, then it is mate.} 7... Ke1 8. Qxd2+ Kf1 9. Qh2 Ke1 10. Qh1#

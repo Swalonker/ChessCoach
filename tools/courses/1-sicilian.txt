@@ -1,0 +1,85 @@
+id: sicilian-dragon
+title: The Accelerated Dragon
+side: b
+level: Club
+cover: 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7
+blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
+
+# The Open Sicilian
+## Main line: 7.Bc4
+1. e4 c5 {Black takes on the d4 square from the side and keeps the centre unbalanced.} 2. Nf3 Nc6 3. d4 cxd4 {A wing pawn for a centre pawn: Black gets the half-open c-file.} 4. Nxd4 g6 {The bishop goes to g7, where it bites along the long diagonal.} 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O {Castle before ...d6: the king is safe and ...d5 stays possible.} 8. Bb3 d6 9. f3 Bd7 10. Qd2 Nxd4 {Trade the knight first, then hit the d4 bishop with ...b5 ideas.} 11. Bxd4 b5 {Pawns forward on the queenside, where Black attacks.}
+
+## White plays f3 too early
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. f3 O-O 8. Qd2 d5 {This is the point of the Accelerated Dragon: ...d5 in one step.} 9. exd5 Nxd5 10. Nxc6 bxc6 11. Bd4 e5 {Gain time on the bishop and take the centre.} 12. Bc5 Re8 {The rook protects e5 and the e-pawn can keep going.}
+
+## The quiet 7.Be2
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Be2 O-O 8. O-O d5 {Against a quiet setup the freeing break comes at once.} 9. exd5 Nxd5 10. Nxd5 Qxd5 11. Bf3 Qc4 {The queen is safe here and eyes c2.}
+
+## The knight retreats to b3
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Nb3 Nf6 7. Be2 O-O 8. O-O d6 {With the knight on b3 there is no d4 target: develop quietly.} 9. Bg5 a6 {Prepares ...b5 to gain space.}
+
+## White takes on c6 a move later
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Nxc6 bxc6 {Take towards the centre: the b-file opens for the rook.} 7. Bc4 Nf6 8. O-O O-O 9. e5 Ne8 {Step back now, and hit the e5 pawn next.} 10. Bf4 d5 {Attack the bishop and break up the pawn on e5.} 11. exd6 exd6
+
+# The exchange on c6
+## 6.Qd4, the sharp try
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nxc6 bxc6 6. Qd4 Nf6 7. e5 Nd5 {Forward, not back: the knight is safe on d5.} 8. e6 f6 {Keep lines closed. The e6 pawn will fall.} 9. exd7+ Bxd7 10. Bc4 Qa5+ 11. Nd2 e5 {The bishops and the centre make up for the broken pawns.}
+
+## 6.Bd3
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nxc6 bxc6 6. Bd3 Bg7 7. O-O Nf6 8. Nc3 O-O {...d6 and ...Rb8 next, with pressure on b2.}
+
+# The Maroczy Bind
+## Main line: the bind
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 {White's pawns on c4 and e4 hold back ...d5 and ...b5.} 5... Nf6 6. Nc3 d6 7. Be2 Nxd4 {Trading pieces helps the side with less space.} 8. Qxd4 Bg7 9. Be3 O-O 10. Qd2 Be6 {The bishop hits c4 and prepares ...Qa5 and ...Rfc8.} 11. O-O Qa5 12. Rac1 Rfc8 13. b3 a6 {...b5 is the break to aim for.}
+
+## 7.Be3 runs into ...Ng4
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Be3 Ng4 {Hit the bishop on e3. Qxg4 would lose the queen to ...Bxg4.} 8. Nxc6 bxc6 9. Bf4 Bg7 10. Qd2 O-O {Black has the two bishops and play on the b-file.}
+
+## 7.f3
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. f3 Nxd4 8. Qxd4 Bg7 9. Be3 O-O 10. Qd2 Be6 11. Rc1 Qa5 {Same plan against the f3 setup: pressure on c4 and a2.}
+
+## 7.Nc2 avoids the trade
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Nc2 Bg7 8. Be2 Nd7 {The knight heads for c5, where it hits e4.} 9. Bd2 Nc5 10. O-O O-O
+
+# The Rossolimo
+## 5.Re1
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 {The same fianchetto: the g7 bishop makes Bxc6 less attractive.} 4. O-O Bg7 5. Re1 e5 {Stop e5 for good and keep the knight on c6.} 6. b4 Nxb4 7. Bb2 a6 8. Bf1 d6
+
+## 4.Bxc6
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. Bxc6 dxc6 {Take towards the open d-file: the bishops will be strong.} 5. d3 Bg7 6. h3 Nf6 7. Nc3 O-O 8. Be3 b6 {Protect c5, then ...e5 or ...Nd7 fix the centre.}
+
+## 5.c3 and d4
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. O-O Bg7 5. c3 Nf6 6. Re1 O-O 7. d4 cxd4 8. cxd4 d5 {Hit the centre before White builds it up.} 9. e5 Ne4 10. Nc3 Bf5
+
+# The Alapin (2.c3)
+## 3.e5 Nd5 4.d4
+1. e4 c5 2. c3 Nf6 {Attack e4 at once: c3 took that square from the knight.} 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 {Challenge the strong knight on e5.} 10. Nxd7 Qxd7 11. Nc3 e6
+
+## 4.Nf3 and Bc4
+1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. Nf3 Nc6 5. Bc4 Nb6 {Gain time on the bishop.} 6. Bb3 d5 {Black hits the centre before White can support it.} 7. exd6 Qxd6
+
+## 3.d3, the quiet setup
+1. e4 c5 2. c3 Nf6 3. d3 Nc6 4. Nf3 g6 {White's quiet setup: the fianchetto fits well.} 5. Be2 Bg7 6. O-O O-O
+
+# The Smith-Morra Gambit
+## 5.cxd4
+1. e4 c5 2. d4 cxd4 3. c3 Nf6 {Decline the gambit: the e4 pawn is the target.} 4. e5 Nd5 5. cxd4 d6 {Strike at e5 before White develops.} 6. Nf3 Nc6 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 {The same idea as against 2.c3.}
+
+## 5.Qxd4
+1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Qxd4 e6 {Calm: ...Nc6 next gains time on the queen.} 6. Nf3 Nc6 7. Qe4 f5 {Gain more time on the queen. The pawn on e5 is fixed.}
+
+## 4.cxd4
+1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. cxd4 Nxe4 {White gave up e4: take it.} 5. d5 Qa5+ {The check collects the e4 knight's protection.} 6. Nd2 Qxd5 {Take the pawn: the e4 knight is protected again.} 7. Ngf3 e6 8. Bc4 Qa5 {The d2 knight is pinned, so e4 stays safe.}
+
+# The Closed Sicilian and the Grand Prix
+## The Closed Sicilian
+1. e4 c5 2. Nc3 Nc6 3. g3 g6 {Mirror White: fianchetto, then play on the queenside.} 4. Bg2 Bg7 5. d3 d6 6. f4 e6 7. Nf3 Nge7 {The knight on e7 lets the f-pawn and the g7 bishop work.} 8. O-O O-O 9. Be3 Nd4 {The d4 outpost: Black plans ...b5-b4.}
+
+## Grand Prix: 5.Bb5
+1. e4 c5 2. Nc3 Nc6 3. f4 g6 {Close the long diagonal before White's attack starts.} 4. Nf3 Bg7 5. Bb5 Nd4 {Chase the bishop with the knight from the centre.} 6. O-O Nxb5 7. Nxb5 d6
+
+## Grand Prix: 5.Bc4
+1. e4 c5 2. Nc3 Nc6 3. f4 g6 4. Nf3 Bg7 5. Bc4 e6 {Blunt the bishop on c4: f5 runs into ...exf5.} 6. f5 Nge7 7. fxe6 dxe6 8. d3 O-O
+
+## 2.Nf3 and 3.Nc3
+1. e4 c5 2. Nf3 Nc6 3. Nc3 g6 4. d4 cxd4 5. Nxd4 Bg7 {Back in the Open Sicilian with the bishop out already.} 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 d6 9. f3 Bd7 10. Qd2 Nxd4 11. Bxd4 b5
