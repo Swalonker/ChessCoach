@@ -5,8 +5,8 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { Chess } from "./chess.js?v=20261212n";
-import { drillIds } from "./strategy.js?v=20261212n";
+import { Chess } from "./chess.js?v=20261212o";
+import { drillIds } from "./strategy.js?v=20261212o";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
 const cache = new Map();
@@ -107,6 +107,27 @@ const TYPES = {
   },
 };
 
+// The nine Quest grandmasters, placed on the three style meters
+// (initiative, sharpness, simplifying) and given the style they stand for.
+const GMS = [
+  { id: "sacrifice-artist", name: "The Sacrifice Artist", at: [85, 80, 25], type: "attacker" },
+  { id: "gambit-duchess-2", name: "The Gambit Duchess", at: [80, 62, 35], type: "attacker" },
+  { id: "bullet-ace", name: "The Bullet Ace", at: [70, 75, 45], type: "tactician" },
+  { id: "knight-prodigy", name: "The Knight Prodigy", at: [58, 85, 42], type: "tactician" },
+  { id: "silent-calculator", name: "The Silent Calculator", at: [45, 68, 55], type: "tactician" },
+  { id: "desert-oracle", name: "The Desert Oracle", at: [38, 35, 35], type: "positional" },
+  { id: "theory-professor", name: "The Theory Professor", at: [48, 42, 50], type: "allrounder" },
+  { id: "rook-general", name: "The Rook General", at: [58, 50, 70], type: "strategist" },
+  { id: "endgame-empress", name: "The Endgame Empress", at: [40, 38, 85], type: "strategist" },
+];
+
+/** The grandmaster closest to these meter values; a shared style label counts. */
+export function closestGm(values, key) {
+  const far = (gm) => gm.at.reduce((d, v, i) => d + (v - values[i]) ** 2, 0)
+    + (key !== "allrounder" && gm.type !== key ? 200 : 0);
+  return GMS.reduce((best, gm) => (far(gm) < far(best) ? gm : best));
+}
+
 const THEME_NAMES = {
   kingsideAttack: "Kingside attack", sacrifice: "Sacrifice", attackingF2F7: "Attacking f2 or f7",
   defensiveMove: "Defensive move", quietMove: "Quiet move", fork: "Fork", discoveredAttack: "Discovered attack",
@@ -188,6 +209,7 @@ export function playerProfile(games) {
     enough,
     firm: enough && n >= 10,
     key, type,
+    gm: closestGm([initiative, sharpness, simplify], key),
     meters: [
       { name: "Initiative", value: initiative, low: "waits", high: "attacks",
         note: "Checks and pieces in the enemy half, against your opponents." },
