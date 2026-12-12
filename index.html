@@ -77,13 +77,17 @@
       </div>
     </header>
     <nav id="nav" class="nav" hidden>
-      <button data-view="home">Training</button>
+      <button id="train-tab" aria-haspopup="true" aria-expanded="false" aria-controls="train-menu">Train <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button data-view="quest">Quest</button>
-      <button data-view="coach">Coach</button>
       <button data-view="strategy">Strategy</button>
       <button data-view="profile">Profile</button>
       <button data-view="news">News</button>
       <button data-view="bots" hidden>Bots</button>
+      <div id="train-menu" class="train-menu" hidden>
+        <button data-view="home">Training</button>
+        <button data-view="practice">Practice</button>
+        <button data-view="coach">Coach</button>
+      </div>
     </nav>
     <main id="view" aria-live="polite"></main>
   </div>
