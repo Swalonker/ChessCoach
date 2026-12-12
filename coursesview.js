@@ -4,8 +4,8 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261212o";
-import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212o";
+import * as core from "./core.js?v=20261212p";
+import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212p";
 
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
