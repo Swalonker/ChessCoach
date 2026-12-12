@@ -1233,3 +1233,8 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
   border-radius: var(--radius); box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
 .train-menu[hidden] { display: none; }
 .nav .train-menu button { padding: 13px 14px; font-size: 1rem; letter-spacing: 0; text-align: left; }
+
+/* Drop-in run: puzzle level slider under the three pickers. */
+.drop-pick .drop-level { margin: 4px 0 0; }
+.drop-pick .drop-level label { display: flex; font-size: 0.95rem; }
+.drop-pick .drop-level label b { font-size: 1rem; }
