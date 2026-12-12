@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212g";
-import * as account from "./account.js?v=20261212g";
-import { Engine } from "./core.js?v=20261212g";
-import { Chess } from "./chess.js?v=20261212g";
-import { ask as engineAsk } from "./coachgame.js?v=20261212g";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212h";
+import * as account from "./account.js?v=20261212h";
+import { Engine } from "./core.js?v=20261212h";
+import { Chess } from "./chess.js?v=20261212h";
+import { ask as engineAsk } from "./coachgame.js?v=20261212h";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -285,10 +285,18 @@ export async function gatherFacts(g) {
 const live = (g) => Boolean(g.ai && document.getElementById("ai-coach") && g.ai.host === document.getElementById("ai-coach"));
 const thread = (g) => (g.ai.review ? (g.ai.threads[g.index] || (g.ai.threads[g.index] = [])) : g.ai.log);
 const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy === "question");
+// In a game the card waits until you have made a move of your own: before that
+// the page is still the start of the game (the level, the opponent).
+const begun = (g) => g.ai.review || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach-s.webp?v=20261212h" alt=""></span>`;
+const head = () => `<p class="eyebrow">${FACE}Coach <span class="ai-tag">AI</span></p>`;
 
 function render(g) {
   const ai = g.ai;
   if (!live(g)) return;
+  if (!begun(g)) { ai.host.innerHTML = ""; return; }
+  if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach">${head()}<p class="muted ai-intro">${MESSAGES.login}</p></div>`; return; }
+  if (!ai.ready) return;
   const bubbles = thread(g).slice(-8).map((m) =>
     `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
   const waiting = waitingFor(g) ? '<p class="ai-msg from-coach waiting" aria-label="The coach is thinking"><i></i><i></i><i></i></p>' : "";
@@ -299,9 +307,8 @@ function render(g) {
   const quick = ai.review ? reviewQuick(g) : QUICK.map(([label, text]) => ({ label, run: () => question(g, text) }));
   const placeholder = ai.review ? "Ask about this move…" : "Ask about this position…";
   ai.host.innerHTML = `<div class="card ai-coach">
-      <p class="eyebrow">${ai.review ? "Coach" : "Ask the coach"} <span class="ai-tag">AI</span></p>
-      ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>`
-        : ai.review ? "" : '<p class="muted ai-intro">Stuck, or curious? Ask about the position.</p>'}
+      ${head()}
+      ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>` : ""}
       ${!ai.review && g.over ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>
       <form class="ai-form" id="ai-form">
         <input id="ai-input" type="text" maxlength="${MAX_QUESTION}" placeholder="${placeholder}" autocomplete="off" enterkeyhint="send" aria-label="Your question for the coach">
@@ -377,10 +384,15 @@ export function mount(g, hooks) {
       render(g);
       if (hooks.onAvailable) hooks.onAvailable();
     } else if (!a.signedIn && AI_COACH_PUBLIC && account.enabled) {
-      host.innerHTML = `<div class="card ai-coach"><p class="eyebrow">Ask the coach <span class="ai-tag">AI</span></p>
-        <p class="muted ai-intro">Log in to ask the coach questions during your game.</p></div>`;
+      g.ai.login = true;
+      render(g);
     }
   });
+}
+
+/** A move was played: after your first one the card appears. */
+export function moved(g) {
+  if (g.ai && !g.ai.shown && begun(g)) { g.ai.shown = true; render(g); }
 }
 
 /** The game ended: the conversation stays, the input goes. */
