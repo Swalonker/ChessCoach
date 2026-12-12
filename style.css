@@ -288,17 +288,17 @@ h3.section { font-family: var(--body); }
    board on the left with the coach in a panel beside it. */
 @media (min-width: 960px) {
   #app { max-width: 640px; }
-  #app[data-view="home"], #app[data-view="strategy"], #app[data-view="profile"], #app[data-view="weak"] { max-width: 1080px; }
+  #app[data-view="home"], #app[data-view="strategy"], #app[data-view="practice"], #app[data-view="profile"], #app[data-view="weak"] { max-width: 1080px; }
   #app[data-view="puzzle"] { max-width: 1240px; padding-bottom: 16px; }
   .nav { max-width: 560px; }
 
   /* A grid, not newspaper columns: cards pair up row by row, so tops and
      bottoms line up and both columns end together. */
-  #app[data-view="home"] #view, #app[data-view="strategy"] #view, #app[data-view="profile"] #view, #app[data-view="weak"] #view {
+  #app[data-view="home"] #view, #app[data-view="strategy"] #view, #app[data-view="practice"] #view, #app[data-view="profile"] #view, #app[data-view="weak"] #view {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px; align-items: stretch; margin-top: 12px;
   }
-  #app[data-view="home"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
+  #app[data-view="home"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="practice"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
   #app[data-view] #view > h3.section { margin: 12px 4px -4px; }
@@ -1329,3 +1329,14 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
   #app[data-view="scout"] #view > .scout-find { max-width: 640px; width: 100%; justify-self: center; }
   #app[data-view="scout"] #view > .scout-wrong .scout-cat-body { max-width: 560px; margin: 0 auto; }
 }
+
+/* ------------------------------------------------------------- train menu */
+/* Training, Practice and Coach sit behind one tab. */
+.nav { position: relative; }
+.nav .caret { font-size: 0.8em; margin-left: 1px; }
+.nav button[aria-expanded="true"]:not(.current) { color: var(--text); background: var(--card-edge); }
+.train-menu { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; display: grid; gap: 2px;
+  min-width: 190px; padding: 4px; background: var(--card); border: 1px solid var(--card-edge);
+  border-radius: var(--radius); box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+.train-menu[hidden] { display: none; }
+.nav .train-menu button { padding: 13px 14px; font-size: 1rem; letter-spacing: 0; text-align: left; }
