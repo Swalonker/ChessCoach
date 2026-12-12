@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.12d";
+const VERSION = "2026.12.12e";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,28 +11,28 @@ const VERSION = "2026.12.12d";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261212d";
-import { openArchive } from "./store.js?v=20261212d";
-import { PIECES } from "./pieces.js?v=20261212d";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212d";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261212d";
-import { playerProfile } from "./profile.js?v=20261212d";
-import { Chess } from "./chess.js?v=20261212d";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212d";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212d";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212d";
-import { showBots, mountBattle } from "./botsview.js?v=20261212d";
-import { buildBot } from "./bots.js?v=20261212d";
-import * as account from "./account.js?v=20261212d";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261212d";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212d";
-import * as quest from "./quest.js?v=20261212d";
-import * as aiCoach from "./aicoach.js?v=20261212d";
-import * as own from "./mypuzzles.js?v=20261212d";
-import { BotEngine, chooseMove } from "./bots.js?v=20261212d";
-import { showScout } from "./scoutview.js?v=20261212d";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212d";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212d";
+import * as core from "./core.js?v=20261212e";
+import { openArchive } from "./store.js?v=20261212e";
+import { PIECES } from "./pieces.js?v=20261212e";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261212e";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261212e";
+import { playerProfile } from "./profile.js?v=20261212e";
+import { Chess } from "./chess.js?v=20261212e";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261212e";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261212e";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261212e";
+import { showBots, mountBattle } from "./botsview.js?v=20261212e";
+import { buildBot } from "./bots.js?v=20261212e";
+import * as account from "./account.js?v=20261212e";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261212e";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261212e";
+import * as quest from "./quest.js?v=20261212e";
+import * as aiCoach from "./aicoach.js?v=20261212e";
+import * as own from "./mypuzzles.js?v=20261212e";
+import { BotEngine, chooseMove } from "./bots.js?v=20261212e";
+import { showScout } from "./scoutview.js?v=20261212e";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261212e";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261212e";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4425,9 +4425,10 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     </div>
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids"></div>
     </div><div class="side"><div class="scroll">
+    <div id="rv-move"></div>
+    <div id="ai-coach"></div>
     <div class="card" id="rv-head"><p class="eyebrow">Game review</p><h2>Analysing the game…</h2>
       <p class="muted">The coach engine looks at every move of both sides. This takes a few seconds.</p></div>
-    <div id="rv-move"></div>
     <div id="rv-list"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: new Chess().fen(), legal: [], flipped, last: null, interactive: false, onMove: () => {} });
@@ -4475,6 +4476,9 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   document.getElementById("rv-next").onclick = () => go(r.index + 1);
   document.getElementById("rv-last").onclick = () => go(plies.length);
   r.go = go;
+  // The AI coach explains the important moves and answers questions (accounts it is open for).
+  const rating = buildProfile(state.games, allMistakes(), state.stats.player).rating;
+  aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption });
   // Start at your first real mistake, if there is one.
   const first = review.moves.findIndex((m) => m.mine && ["mistake", "blunder"].includes(m.class));
   go(first >= 0 ? first + 1 : 1);
@@ -4659,6 +4663,7 @@ async function renderReviewMove(r) {
     Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
     box.innerHTML = `<div class="card"><p class="eyebrow">Start</p><h2>The starting position</h2></div>`;
     r.insight = null; drawReviewAids(r); reviewAidBar(r);
+    aiCoach.reviewMove(r);
     return;
   }
   const p = plies[i - 1], m = r.review.moves[i - 1];
@@ -4686,6 +4691,7 @@ async function renderReviewMove(r) {
   r.insight = null;
   reviewAidBar(r);
   drawReviewAids(r);
+  aiCoach.reviewMove(r);
   const at = i;
   try {
     const ins = await ask({ cmd: "insight", moves: plies.slice(0, i).map((x) => x.uci), depth: 3 });
