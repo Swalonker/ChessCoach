@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212s";
-import * as account from "./account.js?v=20261212s";
-import { Engine } from "./core.js?v=20261212s";
-import { Chess } from "./chess.js?v=20261212s";
-import { ask as engineAsk } from "./coachgame.js?v=20261212s";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212t";
+import * as account from "./account.js?v=20261212t";
+import { Engine } from "./core.js?v=20261212t";
+import { Chess } from "./chess.js?v=20261212t";
+import { ask as engineAsk } from "./coachgame.js?v=20261212t";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -337,8 +337,8 @@ const thread = (g) => (g.ai.review ? (g.ai.threads[g.index] || (g.ai.threads[g.i
 const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy === "question");
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
-const begun = (g) => g.ai.review || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212s" alt="Coach"></span>`;
+const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212t" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -354,12 +354,12 @@ function render(g) {
     ? `<p class="muted ai-left">${ai.left === 0 ? "No questions left today." : `${ai.left} question${ai.left === 1 ? "" : "s"} left today.`}</p>` : "";
   const typed = ai.input ? ai.input.value : "";
   const hadFocus = ai.input && document.activeElement === ai.input;
-  const quick = ai.review ? reviewQuick(g) : QUICK.map(([label, text]) => ({ label, run: () => question(g, text) }));
+  const quick = ai.review ? reviewQuick(g) : ai.course ? courseQuick(g) : QUICK.map(([label, text]) => ({ label, run: () => question(g, text) }));
   const placeholder = ai.review ? "Ask about this move…" : "Ask about this position…";
-  const closed = !ai.review && g.over;      // a finished game keeps its conversation, nothing else
+  const closed = !ai.review && !ai.course && g.over;      // a finished game keeps its conversation, nothing else
   if (closed && !bubbles) { ai.host.innerHTML = ""; return; }
   ai.host.innerHTML = `<div class="card ai-coach" role="group" aria-label="Coach">
-      <div class="ai-top">${FACE}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
+      <div class="ai-top">${ai.course ? "" : FACE}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
       ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>` : ""}
       ${closed ? "" : `<form class="ai-form" id="ai-form">
         <input id="ai-input" type="text" maxlength="${MAX_QUESTION}" placeholder="${placeholder}" autocomplete="off" enterkeyhint="send" aria-label="Your question for the coach">
@@ -411,13 +411,13 @@ async function question(g, text) {
   if (ai.review) { clearTimeout(ai.timer); ai.waiting.add(at); } else ai.busy = "question";
   render(g);
   try {
-    const facts = ai.review ? await reviewFacts(g, at) : await gatherFacts(g);
+    const facts = ai.review ? await reviewFacts(g, at) : ai.course ? await courseFacts(g) : await gatherFacts(g);
     const r = await call({ kind: "question", question: text, facts, history: earlier });
     const said = { role: "coach", text: r.text, marks: marksOf(r.draw), fen: facts.fen };
     log.push(said);
     showMarks(ai, said);
     if (r.left != null) ai.left = r.left;
-    ai.hooks.track(ai.review ? "ai-coach-review-question" : "ai-coach-question");
+    ai.hooks.track(ai.review ? "ai-coach-review-question" : ai.course ? "ai-coach-course-question" : "ai-coach-question");
   } catch (err) {
     log.push(failed(ai, err));
   }
@@ -613,6 +613,67 @@ export function reviewMove(r) {
   // Back on a move the coach talked about: its arrows come back with it.
   showMarks(ai, log.find((m) => m.explains));
   render(r);
+}
+
+// ------------------------------------------------------------ the coach in a course
+// `c` is a course line on the board (coursesview.js): c.spot() says what the
+// board shows now: { start, ucis, sans, fen, me, course, chapter, line,
+// shown: the move that led here { san, label, mine, note }, next: the course's
+// next move { san, uci, mine, note }, test: the player must find `next` alone }.
+
+function courseQuick(c) {
+  const p = c.spot(), out = [];
+  if (p.shown) out.push({ label: `Why ${p.shown.label}?`, run: () => question(c, `Why is ${p.shown.label} played here?`) });
+  out.push({ label: "Other moves?", run: () => question(c, "What other moves are there here, and how do they compare?") });
+  out.push({ label: "The plan?", run: () => question(c, "What is the plan in this line?") });
+  return out;
+}
+
+/** Everything the coach is told about the course position on the board. */
+async function courseFacts(c) {
+  const p = c.spot(), ai = c.ai, fen = p.fen;
+  const toMove = fen.split(" ")[1];
+  const view = (s) => (toMove === p.me ? { cp: s.cp, mate: s.mate } : flip(s));
+  const now = ai.cache[fen] || (ai.cache[fen] = await linesFor(fen, MAIN_NODES, 3));
+  const facts = {
+    mode: "course", fen, me: p.me, from: p.start, moves: p.sans, material: material(fen, p.me), source: now.source,
+    lines: now.lines.map((l) => ({ ...view(l), pv: toSan(fen, l.pv, 6) })).filter((l) => l.pv.length),
+    course: { title: p.course, chapter: p.chapter, line: p.line, test: Boolean(p.test) },
+  };
+  if (p.shown) facts.course.shown = { san: p.shown.san, mine: p.shown.mine, note: p.shown.note || "" };
+  // While the player is being tested on the next move, its note stays home: it may name the move.
+  if (p.next) facts.course.next = { san: p.next.san, uci: p.next.uci, mine: p.next.mine, note: p.test ? "" : p.next.note || "" };
+  const board = new Chess(fen);
+  if (board.isCheckmate()) facts.over = "checkmate";
+  else if (board.isGameOver()) facts.over = "draw";
+  else {
+    let insight = null;
+    try { insight = await engineAsk({ cmd: "insight", fen: p.start, moves: p.ucis, depth: 3 }); } catch (err) { insight = null; }
+    if (insight) addInsight(facts, insight, board, toMove === p.me);
+  }
+  return facts;
+}
+
+/**
+ * Puts the chat under a course line (the #ai-coach element), if this account
+ * may use the coach. One conversation per line on the board.
+ * hooks: { track(name), mark(list, fen) }.
+ */
+export function mountCourse(c, hooks) {
+  const host = document.getElementById("ai-coach");
+  if (!host) return;
+  c.ai = { course: true, host, hooks, log: [], busy: null, left: null, input: null, cache: {}, ready: false };
+  access().then((a) => {
+    if (!live(c) || !a.allowed) return;
+    c.ai.ready = true;
+    if (a.left != null) c.ai.left = a.left;
+    render(c);
+  });
+}
+
+/** The course board moved on: the quick questions follow the move on the board. */
+export function courseMoved(c) {
+  if (c && c.ai && c.ai.ready && live(c)) render(c);
 }
 
 // ------------------------------------------------------------ tips of its own
