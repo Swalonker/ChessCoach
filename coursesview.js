@@ -4,11 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261212t";
-import * as aiCoach from "./aicoach.js?v=20261212t";
-import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212t";
+import * as core from "./core.js?v=20261212u";
+import * as aiCoach from "./aicoach.js?v=20261212u";
+import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212u";
 
-const V = "20261212t";
+const V = "20261212u";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -191,6 +191,7 @@ function showLine() {
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
+        <p class="walk-say ai-said" id="say-ai" hidden></p>
       </div>
       <p class="muted" id="so-far"></p>
     </div>
@@ -199,7 +200,7 @@ function showLine() {
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
   run.ask = { spot: () => spot(o) };
-  aiCoach.mountCourse(run.ask, { track: app.track, mark: (list, fen) => app.Board.mark(list, fen) });
+  aiCoach.mountCourse(run.ask, { track: app.track, mark: (list, fen) => app.Board.mark(list, fen), say: coachSays, onReady: () => lineTip(o) });
   if (o.phase === "step") step(o); else play(o);
 }
 
@@ -216,7 +217,7 @@ function spot(o) {
   const { line } = o, at = o.at, done = line.moves.slice(0, at);
   const shown = at > 0 ? line.moves[at - 1] : null, next = line.moves[at] || null;
   return {
-    start: line.start, ucis: done.map((m) => m.uci), sans: done.map((m) => m.san), fen: fenAt(line, at), me: line.me,
+    id: line.id, start: line.start, ucis: done.map((m) => m.uci), sans: done.map((m) => m.san), fen: fenAt(line, at), me: line.me,
     course: run ? run.course.title : "", chapter: run ? run.course.chapters[line.chapter].title : "", line: line.name,
     shown: shown && { san: shown.san, label: moveNo(line, at - 1), mine: mineAt(line, at - 1), note: shown.note || "" },
     next: next && { san: next.san, uci: next.uci, mine: mineAt(line, at), note: next.note || "" },
@@ -224,6 +225,13 @@ function spot(o) {
   };
 }
 const moved = () => { if (run && run.ask) aiCoach.courseMoved(run.ask); };
+const tip = (kind, wrong) => { if (run && run.ask) aiCoach.courseTip(run.ask, kind, wrong); };
+// The AI coach's own words on a line you start to learn: once, after its first move is on the board.
+function lineTip(o) {
+  if (!still(o) || o.phase !== "step" || o.lineTip || o.at <= o.prefix) return;
+  o.lineTip = true;
+  tip("line");
+}
 
 // The coach's words under the board: which move, and what it is about.
 function coach(move, text) {
@@ -234,6 +242,7 @@ function coach(move, text) {
   const say = document.getElementById("say");
   say.textContent = text || "";
   say.hidden = !text;
+  hush();
   // On a phone the words can end under the buttons: bring them up, no animation.
   const dockEl = document.querySelector(".course-board .dock");
   if (text && dockEl) {
@@ -242,6 +251,28 @@ function coach(move, text) {
   }
 }
 const say = (text) => coach("", text);
+
+// What the AI coach says without being asked: under the course's own words, in the same box.
+function coachSays(text) {
+  const box = document.getElementById("coach"), el = document.getElementById("say-ai");
+  if (!box || !el) return;
+  el.textContent = text;
+  el.hidden = false;
+  box.hidden = false;
+  const dockEl = document.querySelector(".course-board .dock");
+  if (dockEl && getComputedStyle(dockEl).position === "fixed") {
+    const over = el.getBoundingClientRect().bottom + 8 - dockEl.getBoundingClientRect().top;
+    if (over > 0) window.scrollBy(0, over);
+  }
+}
+function hush() {
+  const el = document.getElementById("say-ai");
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  el.textContent = "";
+  const box = document.getElementById("coach");
+  if (box && !document.getElementById("coach-move").textContent && document.getElementById("say").hidden) box.hidden = true;
+}
 
 function dock(html, handlers = {}) {
   const el = document.getElementById("dock");
@@ -282,6 +313,8 @@ function step(o) {
     if (k > o.prefix) coach(moveLabel(line, k - 1), noteFor(line, k - 1));
     else coach("", "");
     moved();
+    if (k > o.prefix && !o.lineTip) lineTip(o);
+    else if (k > o.prefix && mineAt(line, k - 1)) tip("move");
     const end = k >= line.moves.length;
     dock(`<div class="pair"><button class="btn quiet" id="step-back" ${k <= o.prefix ? "disabled" : ""}>Back</button>
       <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
@@ -331,6 +364,7 @@ async function nextPart(o) {
     last: from ? squares(line.moves[from - 1].uci) : null, interactive: false, onMove: played });
   document.getElementById("so-far").textContent = written(line, from);
   o.asking = false;
+  hush();
   moved();
   play(o);
 }
@@ -389,6 +423,7 @@ function played(uci) {
     if (!o.tries && o.phase === "play") run.seen.add(keyAt(line, o.at));
     app.Board.react("good");
     o.asking = false;
+    hush();
     o.at += 1;
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
     document.getElementById("so-far").textContent = written(line, o.at);
@@ -399,7 +434,7 @@ function played(uci) {
     return play(o);
   }
   o.tries += 1;
-  if (o.tries === 1) slip(o);
+  if (o.tries === 1) { slip(o); tip("slip", { san, uci }); }
   app.Board.react("bad");
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
   app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null });
