@@ -7,20 +7,25 @@ cover: 1. e4 c6 2. d4 d5
 blurb: A solid answer to 1.e4 for Black: 1...c6 and 2...d5, with ...Bf5 against the Advance and the Classical, and clear plans against the Exchange, the Panov and every sideline.
 
 # The Advance: 3.e5 Bf5
+> In the Advance White's e5 pawn takes space and the pawn chain points at your kingside. Two rules: get the light-squared bishop out to f5 before ...e6, and then hit the base of the chain with ...c5. Your pieces pile up on d4 with ...Nc6 and ...Qb6, and later ...f6 can hit e5.
 ## 4.Nf3 and 5.Be2 c5 6.Be3
-1. e4 {White takes the centre.} 1... c6 {The Caro-Kann. This little pawn move prepares ...d5, so that you can fight for the centre without blocking your light-squared bishop.} 2. d4 {White takes the full centre.} 2... d5 {Hit e4. White has to decide what to do with it.} 3. e5 {The Advance. White gains space and blocks the centre.} 3... Bf5 {Get the bishop out before ...e6 locks it in. This is the big difference from the French.} 4. Nf3 e6 {Now that the bishop is outside the pawn chain, close the door. Your pawns on c6, d5 and e6 are rock solid.} 5. Be2 c5 {Hit the base of White's chain. This is the main break in the Advance.} 6. Be3 Qb6 {Pile up on d4 and hit b2 at the same time.} 7. Nc3 Nc6 {Bring another attacker to d4. White has to keep defending, and you choose when to take.}
+1. e4 {White takes the centre.} 1... c6 {The Caro-Kann. This little pawn move prepares ...d5, so that you can fight for the centre without blocking your light-squared bishop.} 2. d4 {White takes the full centre.} 2... d5 {Hit e4. White has to decide what to do with it.} 3. e5 {The Advance. White gains space and blocks the centre.} 3... Bf5 {Get the bishop out before ...e6 locks it in. This is the big difference from the French.} <e6?! c3 | Closing the door with ...e6 first leaves the bishop on c8 inside the pawn chain. That is a French with your worst piece shut in. Get the bishop out first.> 4. Nf3 e6 {Now that the bishop is outside the pawn chain, close the door. Your pawns on c6, d5 and e6 are rock solid.} 5. Be2 c5 {Hit the base of White's chain. This is the main break in the Advance.} 6. Be3 Qb6 {Pile up on d4 and hit b2 at the same time.} 7. Nc3 Nc6 {Bring another attacker to d4. White has to keep defending, and you choose when to take.}
+= Take on d4 when it suits you, then bring the knight to f5 via e7 to hit d4 and e3. Your rook goes to c8 for the c-file, and later ...f6 hits the e5 pawn.
 
 ## 5.Be2 c5 6.O-O
 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. O-O {White castles first.} 6... Nc6 {Develop and add pressure on d4.} 7. Be3 cxd4 {Take now that the bishop has left c1. The knight must take back.} 8. Nxd4 Nge7 {The knight goes to e7, where it can come to g6 to hit e5, or take on d4 later.}
+= The knight goes to g6 to hit e5, or to c6 to press on d4. Then ...Be7 and castle. The e5 pawn is your long-term target.
 
 ## 4.c3
 1. e4 c6 2. d4 d5 3. e5 Bf5 4. c3 {White protects d4 with a pawn first.} 4... e6 {Now that the bishop is outside the pawn chain, close the door. Your centre is rock solid.} 5. Be2 Nd7 {Develop flexibly. ...c5 can come later, and the knight protects c5 and e5.} 6. Nf3 Ne7 {The knight heads for g6 or c8-b6. It does not block the f-pawn.} 7. O-O h6 {A useful little move. Your bishop gets a retreat on h7, and Ng5 is no longer possible.}
+= Next comes ...c5 to hit the chain, with the knights ready for f5 and c6. Castle short after ...Be7.
 
 ## 4.Nc3 e6 5.g4
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 {White prepares the sharp g4 push.} 4... e6 {Close the door behind your bishop. White is preparing g4 to chase it.} 5. g4 {White chases your bishop with the g-pawn.} 5... Bg6 {Step back. On g6 the bishop is safe and still active.} 6. Nge2 c5 {Hit the centre at once. When White attacks on the wing, counter in the centre.} 7. h4 h5 {Stop h5, which would trap your bishop. White's kingside pawns are now loose.} 8. Nf4 Bh7 {The bishop is safe on h7. Next ...Nc6 and ...cxd4 put White's centre under fire.}
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 {White prepares the sharp g4 push.} 4... e6 {Close the door behind your bishop. White is preparing g4 to chase it.} 5. g4 {White chases your bishop with the g-pawn.} 5... Bg6 {Step back. On g6 the bishop is safe and still active.} <Be4? Nxe4 dxe4 | On e4 the bishop is swapped off by the knight. After ...dxe4 your pawn on e4 is weak and White wins it soon.> 6. Nge2 c5 {Hit the centre at once. When White attacks on the wing, counter in the centre.} 7. h4 h5 {Stop h5, which would trap your bishop. White's kingside pawns are now loose.} 8. Nf4 Bh7 {The bishop is safe on h7. Next ...Nc6 and ...cxd4 put White's centre under fire.}
+= Play ...Nc6 and ...cxd4, and bring the knight to f5 via e7. White's kingside pawns are loose, so keep your king in the centre until the position is clear.
 
 ## 4.h4
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 {White wants h5 to trap your bishop.} 4... h5 {Stop it. Your bishop now has the h7 square if it needs it.} 5. c4 e6 {Close the door after the bishop. Your centre stays solid.} 6. Nc3 Ne7 {The knight goes to e7 to protect d5 and to reach f5 or g6.}
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 {White wants h5 to trap your bishop.} 4... h5 {Stop it. Your bishop now has the h7 square if it needs it.} <e6?? g4 Be4 f3 | Closing the door now leaves the bishop with no way back. g4 and f3 chase it and it is trapped.> 5. c4 e6 {Close the door after the bishop. Your centre stays solid.} 6. Nc3 Ne7 {The knight goes to e7 to protect d5 and to reach f5 or g6.}
 
 ## 4.Be3
 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Be3 {White protects d4 and waits for ...c5.} 4... Qb6 {Hit b2 at once. White's bishop left it without cover.} 5. Qc1 e6 {Close the door after the bishop. Now ...c5 is ready.} 6. c4 Nd7 {Develop. The knight can go to b6 or support ...c5.}
@@ -29,11 +34,13 @@ blurb: A solid answer to 1.e4 for Black: 1...c6 and 2...d5, with ...Bf5 against 
 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nd2 {The knight is going to b3 to control c5.} 4... e6 {Close the door behind your bishop.} 5. Nb3 Nd7 {Cover c5 with the knight, so that ...c5 is still possible.} 6. Nf3 c5 {Break anyway. If White takes, the knight takes back on c5.}
 
 ## 4.Bd3, the bishop trade
-1. e4 c6 2. d4 d5 3. e5 Bf5 4. Bd3 {White offers to trade the light-squared bishops.} 4... Bxd3 {Take. Your bishop would be your problem piece in a French, so swapping it is good for you.} 5. Qxd3 e6 {Close the door. All your pawns are on light squares, and your dark-squared bishop is free.} 6. Nf3 c5 {Hit the chain at once. With the bishops gone, the light squares in White's camp are weak.} 7. O-O Nc6 {Develop and add pressure on d4.}
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Bd3 {White offers to trade the light-squared bishops.} 4... Bxd3 {Take. Your bishop would be your problem piece in a French, so swapping it is good for you.} <e6? Bxf5 exf5 | If you don't take, White takes on f5 and your pawns are doubled. Swapping on d3 is the clean way to get rid of your problem bishop.> 5. Qxd3 e6 {Close the door. All your pawns are on light squares, and your dark-squared bishop is free.} 6. Nf3 c5 {Hit the chain at once. With the bishops gone, the light squares in White's camp are weak.} 7. O-O Nc6 {Develop and add pressure on d4.}
 
 # The Classical: 3.Nc3 dxe4 4.Nxe4 Bf5
+> After ...dxe4 and ...Bf5 you get a rock-solid position with no weak pawns. White chases the bishop with Ng3 and h4-h5, so always give it a safe square: answer h4 with ...h6, and trade it on d3 when White offers. Then ...e6, ...Ngf6, ...Be7 and castle.
 ## 6.h4 and the main line
-1. e4 c6 2. d4 d5 3. Nc3 {White protects e4 with a knight.} 3... dxe4 {Take. White's knight must take back.} 4. Nxe4 Bf5 {The Classical Caro-Kann. Develop with tempo on the knight.} 5. Ng3 Bg6 {Step back. The bishop is safe and keeps an eye on the long diagonal.} 6. h4 h6 {Make a home for the bishop on h7 before h5 traps it.} 7. Nf3 Nd7 {Develop and prevent Ne5, which would hit your bishop.} 8. h5 Bh7 {The bishop sits on h7, safe for now.} 9. Bd3 Bxd3 {Trade bishops. White's strong bishop leaves the board.} 10. Qxd3 e6 {Open your f8 bishop and get ready to castle.} 11. Bd2 Ngf6 {Develop the last knight. Your position is solid and very hard to attack.} 12. O-O-O Be7 {Get ready to castle. Black has no weaknesses and a comfortable game.}
+1. e4 c6 2. d4 d5 3. Nc3 {White protects e4 with a knight.} 3... dxe4 {Take. White's knight must take back.} 4. Nxe4 Bf5 {The Classical Caro-Kann. Develop with tempo on the knight.} 5. Ng3 Bg6 {Step back. The bishop is safe and keeps an eye on the long diagonal.} 6. h4 h6 {Make a home for the bishop on h7 before h5 traps it.} <Nd7? h5 Bf5 Nxf5 | Without ...h6, the push h5 hits the bishop on g6. It has to go back to f5, and the knight on g3 takes it.> 7. Nf3 Nd7 {Develop and prevent Ne5, which would hit your bishop.} 8. h5 Bh7 {The bishop sits on h7, safe for now.} 9. Bd3 Bxd3 {Trade bishops. White's strong bishop leaves the board.} 10. Qxd3 e6 {Open your f8 bishop and get ready to castle.} 11. Bd2 Ngf6 {Develop the last knight. Your position is solid and very hard to attack.} 12. O-O-O Be7 {Get ready to castle. Black has no weaknesses and a comfortable game.}
+= Castle, then ...Qc7 and ...c5 to break White's centre. The pawn on h5 can become a weakness for White in the endgame.
 
 ## 6.h4 h6 7.h5
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. h5 {White pushes at once to chase the bishop.} 7... Bh7 {Step back to h7, the home you made with ...h6.} 8. Nf3 Nd7 {Develop and stop Ne5.} 9. Bd3 Bxd3 {Trade White's best attacking piece.} 10. Qxd3 e6 {Open the f8 bishop.} 11. Bf4 Ngf6 {Develop. Castling short or long comes next, and Black is solid.}
@@ -51,18 +58,23 @@ blurb: A solid answer to 1.e4 for Black: 1...c6 and 2...d5, with ...Bf5 against 
 1. e4 c6 2. d4 d5 3. Nd2 {Another way to protect e4.} 3... dxe4 {Take. The knight must take back.} 4. Nxe4 Bf5 {The same Classical setup as against 3.Nc3.} 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 {Develop and stop Ne5.}
 
 # The Exchange and the Panov
+> In the Exchange the pawns are symmetrical and White is a little freer, but you develop easily: ...Nc6, ...Nf6 and ...Bg4 before ...e6. In the Panov White gets an isolated pawn on d4. Block it with a knight on d5 and swap pieces: the endgame is good for you.
 ## The Exchange: 4.Bd3
-1. e4 c6 2. d4 d5 3. exd5 cxd5 {Take back with the c-pawn. The c-file opens for you.} 4. Bd3 Nc6 {Develop and hit d4.} 5. c3 Nf6 {Develop and get ready for ...Bg4.} 6. Bf4 Bg4 {Get the bishop out before ...e6. It pins the knight when it comes to f3.} 7. Qb3 Qd7 {Protect b7. Your queen is fine on d7.} 8. Nd2 e6 {Now close the door. Your bishop is already outside.} 9. Ngf3 Bxf3 {Trade the bishop for the knight. White's knight can no longer reach e5.}
+1. e4 c6 2. d4 d5 3. exd5 cxd5 {Take back with the c-pawn. The c-file opens for you.} 4. Bd3 Nc6 {Develop and hit d4.} 5. c3 Nf6 {Develop and get ready for ...Bg4.} 6. Bf4 Bg4 {Get the bishop out before ...e6. It pins the knight when it comes to f3.} 7. Qb3 Qd7 {Protect b7. Your queen is fine on d7.} <Qc7?? Bxc7 | The bishop on f4 covers c7. The queen walks into it and is lost.> 8. Nd2 e6 {Now close the door. Your bishop is already outside.} 9. Ngf3 Bxf3 {Trade the bishop for the knight. White's knight can no longer reach e5.}
+= Play ...Bd6, castle and use the c-file with ...Rc8. The minority attack ...b5 and ...b4 can leave White with a weak c3 pawn.
 
 ## The Exchange with 4.Nf3
 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Nf3 Nc6 {Develop and hit d4.} 5. Bb5 e6 {Calm. The pin is not dangerous, and your f8 bishop can come out.}
 
 ## The Panov: 4.c4
 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 {The Panov. White will get an isolated pawn on d4.} 4... Nf6 {Develop and protect d5.} 5. Nc3 e6 {Support d5 and open the bishop.} 6. Nf3 Be7 {Develop modestly and castle next.} 7. cxd5 Nxd5 {Take back with the knight. It blocks the isolated pawn on d5.} 8. Bd3 Nc6 {Develop and hit d4, White's weak pawn.} 9. O-O O-O {Castle. The d4 pawn is a long-term target for you.}
+= Swap pieces, keep the d5 square and play ...b6 and ...Bb7. Every trade makes the isolated pawn weaker, and in the endgame it often falls.
 
 # Sidelines
+> White's rare moves give you an easy game if you keep the Caro-Kann idea: ...d5 to hit the centre, the bishop out, then ...e6 and ...Nf6.
 ## The Two Knights
 1. e4 c6 2. Nc3 d5 {Hit e4. The Caro-Kann setup, as always.} 3. Nf3 {The Two Knights.} 3... Bg4 {Pin the knight.} 4. h3 Bxf3 {Take. White gets the bishop pair, but you get a solid centre.} 5. Qxf3 e6 {Support d5 and open the bishop.} 6. d4 Nf6 {Develop and hit e4.} 7. Bd3 dxe4 {Take: the bishop or knight must take back.} 8. Nxe4 Qxd4 {Grab the d4 pawn. White has some play, but you are a pawn up.}
+= Develop with ...Nbd7 and ...Be7 and castle. White has the bishop pair and some activity, but your extra pawn counts.
 
 ## The Fantasy: 3.f3
 1. e4 c6 2. d4 d5 3. f3 {The Fantasy. White protects e4 with a pawn.} 3... e6 {Calm. White's f3 pawn has taken away the knight's best square.} 4. Nc3 Bb4 {Pin the knight and hit e4.} 5. Bf4 Nf6 {Hit e4 again. White is a little loose.}
@@ -72,3 +84,4 @@ blurb: A solid answer to 1.e4 for Black: 1...c6 and 2...d5, with ...Bf5 against 
 
 ## 2.d3
 1. e4 c6 2. d3 d5 {Take the centre with the pawn.} 3. Nd2 e5 {Take the centre. White is playing slowly, so you can have more space.} 4. Ngf3 Bd6 {Develop and protect e5.} 5. g3 Nf6 {Develop. Castle next.} 6. Bg2 O-O {Castle. Black has a free and easy position.} 7. O-O Re8 {Protect e5. Black has a good game.}
+= You have a free hand: ...Nbd7, ...a5 and ...a4 on the queenside, and ...dxe4 when it helps you.
