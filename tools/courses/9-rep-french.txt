@@ -1,0 +1,78 @@
+id: rep-french
+title: The French
+side: b
+group: repertoire
+level: Club
+cover: 1. e4 e6 2. d4 d5
+blurb: A counterpunching answer to 1.e4 for Black: 1...e6 and 2...d5, with ...c5 against the Advance, the Classical 3...Nf6 against 3.Nc3, and clear plans against the Tarrasch, the Exchange and the sidelines.
+
+# The Advance: 3.e5 c5
+## 5...Qb6 6.a3 c4
+1. e4 {White takes the centre.} 1... e6 {The French. Black prepares ...d5 and builds a solid wall in front of the king.} 2. d4 d5 {Hit e4. White has to push, protect or trade.} 3. e5 {The Advance. White gains space, but the pawn chain d4-e5 can be attacked at its base.} 3... c5 {Hit the base of the chain at once. This is the main idea of the French.} 4. c3 Nc6 {Add pressure on d4.} 5. Nf3 Qb6 {A third attacker on d4, and the queen also eyes b2.} 6. a3 {White prepares b4 to gain space.} 6... c4 {Lock the queenside. Now b4 can be met by ...cxb3 en passant, and the b3 square is yours.} 7. Nbd2 Na5 {The knight heads for b3, a great outpost.} 8. Be2 Bd7 {Develop and connect. ...Ne7, ...h6 and ...O-O-O or ...Nc6 can follow.} 9. O-O Ne7 {The knight heads for f5 or c6. Black has a solid position and a grip on the queenside.}
+
+## 6.Be2 cxd4 7.cxd4 Nh6
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Be2 {White simply develops.} 6... cxd4 {Swap first, so the d4 pawn is defended only by pieces.} 7. cxd4 Nh6 {The knight heads for f5, where it hits d4 again.} 8. Nc3 Nf5 {Now d4 is attacked four times.} 9. Na4 Qa5+ {Check, and stay close to d4 and the a4 knight.} 10. Bd2 Bb4 {Pin the bishop. Black is very active.}
+
+## The Milner-Barry gambit: 6.Bd3
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 {White offers the d4 pawn.} 6... cxd4 {Take first, so the d4 pawn has only pieces protecting it.} 7. cxd4 Bd7 {Prepare to take on d4 without letting Bb5 pin your knight.} 8. O-O Nxd4 {Take the pawn.} 9. Nxd4 Qxd4 {You are a pawn up. White has some development for it.} 10. Nc3 a6 {Keep the knight off b5. Next ...Qxe5 or ...Ne7, and you stay a pawn up.}
+
+## 4.Nf3
+1. e4 e6 2. d4 d5 3. e5 c5 4. Nf3 {White gives up d4 for quick development.} 4... cxd4 {Take the pawn.} 5. Bd3 Nc6 {Develop and protect d4.} 6. O-O Bc5 {Protect d4 again. You are a pawn up with a solid position.}
+
+## 5...Bd7
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 {A flexible move. The bishop goes to the queenside, and ...Nge7 and ...Ng6 put pressure on e5.} 6. Be2 Nge7 {The knight heads for g6 or f5 to hit the centre.} 7. O-O Ng6 {Hit e5.}
+
+## 4...Qb6
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 {The queen comes out at once.} 5. Nf3 Bd7 {Prepare ...Bb5 to trade your bad bishop.} 6. Be2 Bb5 {Swap off White's good bishop. Your French bishop is no longer a problem.}
+
+## 4.Qg4
+1. e4 e6 2. d4 d5 3. e5 c5 4. Qg4 {White brings the queen out early.} 4... cxd4 {Take the pawn: the queen on g4 does not protect it.} 5. Nf3 Nc6 {Develop and protect d4.} 6. Bd3 Qc7 {Hit e5. White's centre is falling apart.}
+
+# The Classical: 3.Nc3 Nf6
+## 4.Bg5 Be7 5.e5
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 {The Classical. Hit e4 with a piece.} 4. Bg5 Be7 {Break the pin with the bishop.} 5. e5 Nfd7 {Step back. The knight supports ...c5.} 6. Bxe7 Qxe7 {Take back with the queen. White's dark-squared bishop is gone, so the dark squares are easier for you.} 7. f4 a6 {Stop Nb5 and prepare ...c5 and ...b5.} 8. Nf3 c5 {Hit the base of the chain.} 9. Qd2 Nc6 {Develop and add pressure on d4.}
+
+## The Steinitz: 4.e5
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 {Step back and prepare ...c5.} 5. f4 c5 {Hit the base of the chain.} 6. Nf3 Nc6 {Develop and add pressure on d4.} 7. Be3 a6 {Stop Nb5 and prepare ...b5.} 8. Qd2 b5 {Gain space on the queenside. Your pawns roll forward while White's pieces are tied to d4.}
+
+## 5.Bxf6
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. Bxf6 Bxf6 {Take back with the bishop. You have the bishop pair.} 6. e5 Be7 {Step back. The bishop stays safe.} 7. Qg4 O-O {Castle. Your king is safe, and the bishops will be strong.}
+
+## 4.exd5
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. exd5 exd5 {Take back with the pawn.} 5. Bd3 c5 {Hit d4 at once.} 6. Nf3 c4 {Gain time on the bishop and take space on the queenside.}
+
+## 4.Bd3
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bd3 c5 {Hit d4.} 5. exd5 exd5 {Take back with the pawn.} 6. Nf3 c4 {Gain time on the bishop.}
+
+## 4.Bg5 dxe4
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 dxe4 {The Burn. Swap the centre pawn and get easy development.} 5. Nxe4 Be7 {Break the pin.} 6. Bxf6 Bxf6 {Take back with the bishop. You have the bishop pair.} 7. Nf3 O-O {Castle. Next ...Nd7 and ...c5 or ...e5.} 8. Qd2 Nd7 {Develop and prepare ...c5 or ...e5 to free your game.}
+
+# The Tarrasch: 3.Nd2 c5
+## 4.exd5 Qxd5
+1. e4 e6 2. d4 d5 3. Nd2 {The Tarrasch. The knight protects e4 without blocking the c-pawn.} 3... c5 {Hit d4 at once. With the knight on d2, White cannot easily support it.} 4. exd5 Qxd5 {Take back with the queen. No knight can chase it from c3.} 5. Ngf3 cxd4 {Take the pawn. White will spend time winning it back.} 6. Bc4 Qd6 {A safe square. The queen protects d4 for now.} 7. O-O Nf6 {Develop and get ready to castle.} 8. Nb3 Nc6 {Develop and protect d4.} 9. Nbxd4 Nxd4 {Trade knights. Fewer pieces means fewer attacking chances for White.} 10. Nxd4 a6 {Stop Nb5 and Bb5. Next ...Bd7, ...Qc7 and ...Bd6. Black has a solid and equal game.}
+
+## 4.exd5 exd5
+1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 exd5 {Take back with the pawn. You will get an isolated pawn but very active pieces.} 5. Ngf3 Nc6 {Develop and hit d4.} 6. Bb5 Bd6 {Develop and protect c5 indirectly.} 7. dxc5 Bxc5 {Take back and develop with tempo.} 8. O-O Nge7 {The knight goes to e7, so a pin on c6 does not hurt.}
+
+## 4.Ngf3 cxd4
+1. e4 e6 2. d4 d5 3. Nd2 c5 4. Ngf3 cxd4 {Take first.} 5. exd5 Qxd5 {Take back with the queen. No knight can chase it from c3.} 6. Bc4 Qd6 {The same setup as after 4.exd5 Qxd5.}
+
+# The Exchange
+## 4.Nf3
+1. e4 e6 2. d4 d5 3. exd5 exd5 {Take back with the pawn. The position is symmetrical and quiet.} 4. Nf3 Nf6 {Develop.} 5. Bd3 Bd6 {Develop. Copying White is fine here.} 6. O-O O-O {Castle. Your king is safe.} 7. Bg5 Bg4 {Pin the knight back. The position is level.}
+
+## 4.c4
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. c4 {White wants an active game with an isolated pawn.} 4... Nf6 {Develop and hit d5's attacker.} 5. Nc3 Bb4 {Pin the knight. The d5 square is under your control.} 6. Bd3 O-O {Castle. White's d4 pawn will be a target.}
+
+# Sidelines
+## The King's Indian Attack
+1. e4 e6 2. d3 {A slow setup with g3, Bg2 and Nd2.} 2... d5 {Take the centre.} 3. Nd2 Nf6 {Develop.} 4. Ngf3 c5 {Take space in the centre.} 5. g3 Nc6 {Develop and control d4.} 6. Bg2 Be7 {Develop and castle.} 7. O-O O-O {Castle. Black plays on the queenside with ...b5.}
+
+## 2.Nf3 and 3.Nc3
+1. e4 e6 2. Nf3 d5 {Take the centre.} 3. Nc3 Nf6 {Hit e4.} 4. e5 Nfd7 {Step back and prepare ...c5.} 5. d4 c5 {Back in a Steinitz with ...c5.}
+
+## 2.f4
+1. e4 e6 2. f4 d5 {Take the centre.} 3. e5 c5 {Hit the centre from the side.} 4. Nf3 Nc6 {Develop and hit d4.} 5. c3 Nh6 {The knight heads for f5.}
+
+## 2.c4
+1. e4 e6 2. c4 d5 {Strike at once.} 3. exd5 exd5 {Take back with the pawn.} 4. cxd5 Nf6 {Develop first. You win the pawn back soon.}
