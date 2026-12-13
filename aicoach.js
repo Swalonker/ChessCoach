@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212u";
-import * as account from "./account.js?v=20261212u";
-import { Engine } from "./core.js?v=20261212u";
-import { Chess } from "./chess.js?v=20261212u";
-import { ask as engineAsk } from "./coachgame.js?v=20261212u";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212v";
+import * as account from "./account.js?v=20261212v";
+import { Engine } from "./core.js?v=20261212v";
+import { Chess } from "./chess.js?v=20261212v";
+import { ask as engineAsk } from "./coachgame.js?v=20261212v";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -35,6 +35,7 @@ const EXPLAINED_MAX = 80;
 const EXPLAIN_WAIT_MS = 700;                           // stepping past a move quickly does not ask about it
 
 const QUICK = [
+  ["A hint?", "Give me a hint: which moves should I look at here?"],
   ["What to watch?", "What should I watch out for right now?"],
   ["A plan?", "What is a good plan for me here?"],
   ["My last move?", "How was my last move?"],
@@ -58,6 +59,9 @@ function marksOf(draw) {
   const rings = (Array.isArray(draw.squares) ? draw.squares : []).filter((x) => SQ.test(x)).slice(0, 3).map((square) => ({ square, color: MARK.square }));
   return [...arrows(draw.arrows, MARK.idea), ...arrows(draw.danger, MARK.danger), ...rings];
 }
+
+// Advice nobody asked for only circles pieces: arrows would give the answer away.
+const ringsOnly = (marks) => (marks || []).filter((m) => m.square);
 
 /** Puts a coach message's drawings on the board, if the board still shows its position. */
 function showMarks(ai, m) {
@@ -338,7 +342,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212u" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212v" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -712,7 +716,7 @@ export async function courseTip(c, kind, wrong) {
     if (here()) { ai.hooks.say(said.text); showMarks(ai, said); }
   };
   const saved = courseTipStore().find((e) => e[0] === key);
-  if (saved) return tell({ role: "coach", text: saved[1], tip: true, marks: Array.isArray(saved[2]) ? saved[2] : [], fen: p.fen });
+  if (saved) return tell({ role: "coach", text: saved[1], tip: true, marks: ringsOnly(saved[2]), fen: p.fen });
   if (ai.tips >= COURSE_TIP_PACE[level]) return;
   ai.busy = "tip";
   try {
@@ -731,7 +735,7 @@ export async function courseTip(c, kind, wrong) {
     ai.tips += 1;                                    // from here on it counts
     const r = await call({ kind: "tip", tip: kind, facts, history: history(ai.log) });
     if (r.left != null) ai.left = r.left;
-    const said = { role: "coach", text: r.text, tip: true, marks: marksOf(r.draw), fen: p.fen };
+    const said = { role: "coach", text: r.text, tip: true, marks: ringsOnly(marksOf(r.draw)), fen: p.fen };
     rememberCourseTip(key, r.text, said.marks);
     if (live(c)) tell(said);
     ai.hooks.track("ai-coach-course-tip");
@@ -792,7 +796,7 @@ export async function maybeTip(g, insight) {
     const r = await call({ kind: "tip", facts, history: history(ai.log) });
     if (r.left != null) ai.left = r.left;
     if (!still()) return;
-    const said = { role: "coach", text: r.text, tip: true, marks: marksOf(r.draw), fen: facts.fen };
+    const said = { role: "coach", text: r.text, tip: true, marks: ringsOnly(marksOf(r.draw)), fen: facts.fen };
     ai.log.push(said);
     if (g.view == null) showMarks(ai, said);
     if (g.view == null) ai.hooks.setNote(`💡 ${r.text}`);
