@@ -264,7 +264,7 @@ function showLine() {
       <p class="eyebrow" id="phase"></p>
       <h2>${esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
-        <div class="course-who"><span class="q-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
+        <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
         <div class="course-why" id="coach-why" hidden></div>
