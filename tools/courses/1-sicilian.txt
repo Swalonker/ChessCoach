@@ -1,9 +1,10 @@
 id: sicilian-dragon
 title: The Accelerated Dragon
 side: b
+group: repertoire
 level: Club
 cover: 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7
-blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
+blurb: A full answer to 1.e4 for Black: 1...c5 and ...g6 before ...d6, against the Open Sicilian, the Maroczy, the Rossolimo, the Alapin and every sideline.
 
 # The Open Sicilian
 ## Main line: 7.Bc4
@@ -20,6 +21,15 @@ blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
 
 ## White takes on c6 a move later
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Nxc6 {White gives up the centre knight to damage your pawns.} 6... bxc6 {Always take towards the centre. The b-file opens for your rook, and your pawns on c6 and d7 can control d5 and e5.} 7. Bc4 Nf6 {Develop and hit e4. The knight on f6 also guards d5 and your king.} 8. O-O O-O {Castle. Next you want to use your central pawns with ...d6 or ...d5.} 9. e5 {White pushes and attacks your knight.} 9... Ne8 {Step back for now. The knight will come back via c7 or d6, and you are about to hit the e5 pawn.} 10. Bf4 d5 {Attack the bishop and break up the white pawn on e5 at the same time. White has to decide right away.} 11. exd6 exd6 {Take back with the e-pawn. Your pawns are a little loose, but your bishops and open files give you plenty of play.}
+
+## The 6.Be2 trap
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be2 {A natural move, but it leaves the d4 knight with only the queen to protect it.} 6... Nxd4 {Take! If the queen takes back, your g7 bishop takes the queen. This is the trick every Accelerated Dragon player must know.} 7. Qxd4 Bxd4 {The g7 bishop wins the queen. Whenever d4 is guarded only by the queen, look for ...Nxd4.}
+
+## 6.Be3 Nf6 7.Bc4 O-O 8.Bb3 d6 9.h3
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 d6 9. h3 {White keeps your pieces off g4 and plans to castle short.} 9... Bd7 {The same setup as always: connect the rooks and get ready for ...Rc8 and ...Nxd4.} 10. O-O Nxd4 {Trade knights before White can play f4 and f5.} 11. Bxd4 Bc6 {The bishop hits e4 and looks at the white king. Next comes ...Nd7 or ...a5-a4 to chase the b3 bishop.}
+
+## 6.Nde2
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Nde2 {White steps out of the line of your bishop.} 6... Nf6 {Develop and hit e4. Castling is next.} 7. g3 O-O {Castle. Your king is safe, and ...d6 and ...Rb8 follow.} 8. Bg2 d6 {Free the c8 bishop and control e5. Black has a comfortable game.} 9. O-O Rb8 {Prepare ...b5. Black plays on the queenside while White's pieces are passive.}
 
 # The exchange on c6
 ## 6.Qd4, the sharp try
@@ -41,6 +51,9 @@ blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
 ## 7.Nc2 avoids the trade
 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Nc2 {White keeps the knights on the board so that Black stays cramped.} 7... Bg7 {Finish the fianchetto. The bishop presses on c3 and the long diagonal.} 8. Be2 Nd7 {Reroute the knight. On f6 it does little, but on c5 it will hit e4 and can jump to a4 or e6.} 9. Bd2 Nc5 {The knight is excellent here. White's pawns cannot easily chase it away.} 10. O-O O-O {Castle and plan ...a5 to fix the knight on c5, then ...f5 or ...Bd7 and ...Rc8.}
 
+## 5.Be3: the ...Ng4 trap
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Be3 {White protects d4 first and keeps c4 in reserve.} 5... Bg7 {Develop the bishop onto the long diagonal, where it presses on d4.} 6. c4 {The Maroczy Bind with the bishop already on e3.} 6... Nf6 {Develop and hit e4. White now has to watch both e4 and the loose bishop on e3.} 7. Nc3 {Now the e3 bishop and the d4 knight are both only lightly defended.} 7... Ng4 {Hit the e3 bishop. If the queen takes the knight, ...Nxd4 attacks c2 and e2 and the queen has to go back.} 8. Qxg4 Nxd4 {Take back the piece with a threat to c2.} 9. Qd1 Ne6 {Retreat to a safe square. Black has the bishop pair and the long diagonal, and White's centre has been loosened.} 10. Rc1 d6 {Open the c8 bishop and prepare ...O-O. Black's position is very easy to play.}
+
 # The Rossolimo
 ## 5.Re1
 1. e4 c5 2. Nf3 Nc6 3. Bb5 {The Rossolimo. White skips d4 and threatens to take on c6 to double your pawns.} 3... g6 {The same fianchetto as in the main lines. With the bishop on g7, a later Bxc6 hands you the two bishops on a long diagonal, so White is less keen to take.} 4. O-O Bg7 {Complete the fianchetto. Now Bxc6 would hand you the bishop pair on a strong diagonal.} 5. Re1 {White prepares c3 and d4, or e5.} 5... e5 {Stop e5 for good and keep the knight on c6. The g7 bishop is blocked for now, but your centre is very solid.} 6. b4 {A pawn sacrifice to open the queenside.} 6... Nxb4 {Take it. The pawn is a real gain, and White has to show it was worth it.} 7. Bb2 a6 {Ask the bishop on b5 a question. It has to retreat, and your queenside pawns can move forward.} 8. Bf1 d6 {Black is a pawn up with a solid position. Develop with ...Ne7, ...O-O and maybe ...f5.}
@@ -50,6 +63,15 @@ blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
 
 ## 5.c3 and d4
 1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. O-O Bg7 5. c3 {White prepares d4 to build a big centre.} 5... Nf6 {Hit e4 at once. White must protect it before playing d4.} 6. Re1 O-O {Castle. Your king is safe, and the ...d5 strike is next.} 7. d4 cxd4 {Take first. White wants a pawn on d4, so swap it off before striking with ...d5.} 8. cxd4 d5 {Strike at the centre before White can support it. If e4 stays, ...dxe4 opens lines for your pieces.} 9. e5 Ne4 {The knight jumps to a strong square in the middle. White's pawns can't chase it away easily.} 10. Nc3 Bf5 {Protect the knight and develop with it. Black has a good French-like structure with active pieces.}
+
+## 4.c3 and the ...Qa5+ trick
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. c3 {White prepares d4.} 4... Nf6 {Hit e4. White must protect it or push it.} 5. e5 Nd5 {The knight is safe on d5 and blocks the d-file.} 6. d4 cxd4 {Take, so that White has to recapture.} 7. cxd4 {A mistake. Now the bishop on b5 is loose.} 7... Qa5+ {Check, and the queen also attacks the bishop on b5. White cannot deal with both.} 8. Nc3 Nxc3 {Remove the blocker with tempo.} 9. bxc3 Qxb5 {You have won a whole piece. Whenever a bishop stands unprotected on b5, look for a queen check on a5.}
+
+## 4.c3 Nf6 5.Qe2
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. c3 Nf6 5. Qe2 {White protects e4 with the queen and prepares d4.} 5... Bg7 {Finish the fianchetto. The bishop will hit d4 and e5 from far away.} 6. O-O O-O {Castle. Your king is safe, and the g7 bishop will hit d4.} 7. e5 Ne8 {Step back for now. The knight will come out again via c7.} 8. d4 cxd4 {Take first, so that White has to recapture before you hit the centre.} 9. cxd4 d6 {Hit the e5 pawn at once. White's centre is under fire from your pieces.}
+
+## 4.Nc3
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. Nc3 {White develops and keeps d4 in reserve.} 4... Bg7 {Finish the fianchetto. The bishop looks at c3 and the queenside.} 5. O-O e5 {Take space in the centre. With pawns on c5 and e5 you control d4 for good.}
 
 # The Alapin (2.c3)
 ## 3.e5 Nd5 4.d4
@@ -71,6 +93,22 @@ blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
 ## 4.cxd4
 1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. cxd4 {White takes back but forgets about e4.} 4... Nxe4 {White gave up the e4 pawn: take it.} 5. d5 {White gains space and prepares Nd2 to hit your knight.} 5... Qa5+ {Check and attack the d5 pawn at once. White must block.} 6. Nd2 {Now the knight on e4 is attacked twice.} 6... Qxd5 {Take the pawn and protect the knight at the same time. You are two pawns up.} 7. Ngf3 e6 {Open the bishop and get ready to castle. You are a pawn up in a safe position.} 8. Bc4 Qa5 {The queen goes back to a5 and pins the d2 knight to the king. That's why e4 stays safe. Black is clearly better.}
 
+# White plays Nf3 and c3 or Bc4
+## 3.c3
+1. e4 c5 2. Nf3 Nc6 3. c3 {The Alapin with the knight already on f3.} 3... Nf6 {Hit e4 at once, the same recipe as against 2.c3.} 4. e5 Nd5 {The knight is safe on d5 and blocks the d-file, just like against 2.c3.} 5. d4 cxd4 {Take the pawn. White has to spend a move taking back.} 6. cxd4 d6 {Strike at e5 before White develops.} 7. Bc4 Nb6 {Gain time on the bishop.} 8. Bb5 dxe5 9. Nxe5 Bd7 {Challenge the e5 knight. Black is fine against the isolated d-pawn.}
+
+## The Morra with 2.Nf3 Nc6 3.d4 cxd4 4.c3
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. c3 {A gambit. White offers a pawn for fast development.} 4... dxc3 {Accept it here. With the knight already on c6, Black has a good defensive setup.} 5. Nxc3 d6 {Control e5 and open the bishop. Black plays ...e6, ...Nf6 and ...Be7 and stays a pawn up.} 6. Bc4 e6 {Close the diagonal towards f7. Your king will be safe after castling.} 7. O-O Nf6 {Develop and get ready to castle. Your extra pawn is safe as long as your king gets to safety.} 8. Qe2 Be7 {Develop and get ready to castle.} 9. Rd1 e5 {Block the d-file and the centre. White's pieces have nothing to attack, and you are a pawn up.}
+
+## 3.Bc4
+1. e4 c5 2. Nf3 Nc6 3. Bc4 {The bishop aims at f7.} 3... e6 {Blunt the bishop and prepare ...d5.} 4. O-O d5 {Strike at once, with tempo on the c4 bishop.} 5. exd5 exd5 {Take back with the pawn. You get a strong pawn on d5.} 6. Bb5 Bd6 {Develop and get ready to castle. Black has an easy game.}
+
+## 3.d3
+1. e4 c5 2. Nf3 Nc6 3. d3 {A quiet King's Indian setup for White.} 3... g6 {Fianchetto, as always.} 4. g3 Bg7 {Finish the fianchetto. The bishop guards your king and hits the long diagonal.} 5. Bg2 d6 {A solid pawn that stops e5 and opens your c8 bishop.} 6. O-O e5 {Take space and control d4. Black has a comfortable version of the Closed Sicilian.}
+
+## 2.d4 cxd4 3.Nf3
+1. e4 c5 2. d4 cxd4 {Take the pawn.} 3. Nf3 Nc6 {Develop. White takes back on d4, and you are back in your main lines.} 4. Nxd4 g6 {The Accelerated Dragon by another move order.}
+
 # The Closed Sicilian and the Grand Prix
 ## The Closed Sicilian
 1. e4 c5 2. Nc3 {White keeps the centre closed and plans a slow kingside attack.} 2... Nc6 {Develop and keep d4 under control. ...g6 follows next.} 3. g3 g6 {Mirror White. Fianchetto your bishop to fight on the long diagonal and play on the queenside.} 4. Bg2 Bg7 {Finish the fianchetto. The two bishops look at each other along the long diagonal.} 5. d3 d6 {A solid pawn on d6 stops White from pushing e5.} 6. f4 e6 {This pawn takes control of d5 and f5 and gives the g8 knight the e7 square.} 7. Nf3 Nge7 {On e7 the knight doesn't block the bishop or the f-pawn. It can go to d4 via c6, or support ...f5.} 8. O-O O-O {Castle. Then the knight jumps to d4.} 9. Be3 Nd4 {The d4 outpost. White can't chase the knight with a pawn. Black plans ...b5-b4 on the queenside.}
@@ -83,3 +121,37 @@ blurb: 1.e4 c5 for Black, with ...g6 before ...d6.
 
 ## 2.Nf3 and 3.Nc3
 1. e4 c5 2. Nf3 Nc6 3. Nc3 g6 {Fianchetto right away. If White plays d4, you are back in the main lines with an extra useful move.} 4. d4 cxd4 {Take: a wing pawn for a centre pawn, as always in the Sicilian.} 5. Nxd4 Bg7 {This move order leads back to the Open Sicilian, with your bishop already on g7.} 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 d6 9. f3 Bd7 10. Qd2 Nxd4 11. Bxd4 b5
+
+## 2.Nc3 Nc6 3.Nf3
+1. e4 c5 2. Nc3 Nc6 3. Nf3 g6 {Fianchetto. If White plays d4 now, you are in the main lines.} 4. d4 cxd4 5. Nxd4 Bg7 6. Be3 Nf6 {The same position as after 2.Nf3 Nc6 3.d4, just by another road.}
+
+## 2.Nc3 Nc6 3.Bb5
+1. e4 c5 2. Nc3 Nc6 3. Bb5 Nd4 {Jump to d4 at once. The bishop on b5 has nothing to attack any more.} 4. Bc4 e6 {Blunt the bishop and prepare ...d5.} 5. Nf3 Nf6 {Develop and hit e4. Black is very comfortable.}
+
+## Grand Prix: 5.Bc4 and 6.O-O
+1. e4 c5 2. Nc3 Nc6 3. f4 g6 4. Nf3 Bg7 5. Bc4 {The bishop aims at f7, ready for f5 ideas.} 5... e6 {Block the diagonal. Now f5 can be met by ...exf5.} 6. O-O Nge7 {The knight goes to e7 so that ...d5 can come next.} 7. d3 d5 {Strike in the centre with tempo on the bishop.} 8. Bb3 O-O {Castle. Your king is safe and the centre is yours.}
+
+# Rare second moves
+## 2.d3
+1. e4 c5 2. d3 Nc6 {Develop. White plans a slow King's Indian setup.} 3. g3 g6 {Fianchetto again. The g7 bishop is your best piece in every Sicilian line.} 4. Bg2 Bg7 {Fianchetto too. Black plays ...d6, ...e5 and ...Nge7 later.}
+
+## 2.g3
+1. e4 c5 2. g3 g6 {Copy White's fianchetto.} 3. Bg2 Bg7 {Finish the fianchetto. The two bishops face each other on the long diagonal.} 4. Ne2 Nc6 {Develop and keep an eye on d4.} 5. c3 e5 {Take space in the centre so that d4 is hard for White.}
+
+## 2.b3
+1. e4 c5 2. b3 Nc6 {Develop. The b2 bishop will hit a wall.} 3. Bb2 e5 {Block the long diagonal. White's bishop on b2 bites on granite.} 4. Bb5 d6 {Protect e5. If the bishop takes on c6, you get the bishop pair.}
+
+## 2.Bc4
+1. e4 c5 2. Bc4 e6 {Close the diagonal towards f7 and prepare ...d5.} 3. Nf3 Nc6 {Develop and keep d4 under control. ...d5 is coming next.} 4. O-O d5 {Strike at once with tempo.} 5. exd5 exd5 6. Bb5 Bd6 {Develop and castle next. Black is comfortable.}
+
+## 2.f4
+1. e4 c5 2. f4 d5 {Strike in the centre before White can build a big one.} 3. exd5 Nf6 {Don't take back with the queen. Develop first and win the pawn back later.} 4. Bb5+ Bd7 {Block and challenge the bishop.} 5. Bxd7+ Qxd7 {Take back with the queen. It is well placed on d7 and can win back the d5 pawn.} 6. c4 e6 {Give back the pawn to open lines. Black is quicker to develop.}
+
+## 2.Ne2
+1. e4 c5 2. Ne2 Nf6 {Hit e4. The e2 knight cannot protect it.} 3. Nbc3 d5 {Strike in the centre.} 4. exd5 Nxd5 {Take back with the knight. Black is fine.}
+
+## The Wing Gambit: 3.a3
+1. e4 c5 2. b4 {The Wing Gambit. White gives a pawn to get a pawn centre.} 2... cxb4 {Take the pawn.} 3. a3 d5 {Strike back in the centre at once.} 4. exd5 Qxd5 {Take back with the queen. No knight can hit it from c3.} 5. Nf3 e5 {Take the centre. You are a pawn up and your pieces come out easily.}
+
+## The Wing Gambit: 3.d4
+1. e4 c5 2. b4 cxb4 3. d4 d5 {Hit the centre right away.} 4. e5 Nc6 {Develop and put pressure on d4. You are a pawn up and White's centre is weak.}

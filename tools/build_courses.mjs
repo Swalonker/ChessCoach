@@ -7,6 +7,7 @@
 //   id: sicilian-dragon
 //   title: ...
 //   side: b                      (the side you learn)
+//   group: repertoire            (optional: listed under Repertoires on the Courses page)
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
 //   fen: <position>              (optional: the line starts here instead of move 1)
@@ -58,7 +59,7 @@ function parse(text) {
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
@@ -192,10 +193,18 @@ if (sf) await sf.init();
 const index = [];
 for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const course = build(parse(readFileSync(SRC + file, "utf8")));
-  if (ONLY && course.id !== ONLY) { index.push(null); continue; }
+  // The Courses page reads only this index: what it needs to show a card and count due lines.
+  const all = course.chapters.flatMap((c) => c.lines);
+  index.push({ id: course.id, title: course.title, side: course.side, group: course.group || "course", level: course.level,
+    cover: course.cover, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
+  if (ONLY && course.id !== ONLY) continue;
   const lines = course.chapters.reduce((n, c) => n + c.lines.length, 0);
   console.log(`== ${course.id}: ${course.chapters.length} chapters, ${lines} lines`);
   if (sf) await check(course, sf);
   writeFileSync(OUT + course.id + ".json", JSON.stringify(course));
 }
 if (sf) sf.quit();
+// Repertoires first (White, then Black), then the other courses, each in file order.
+const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : 2);
+index.sort((x, y) => rank(x) - rank(y));
+writeFileSync(OUT + "index.json", JSON.stringify(index));
