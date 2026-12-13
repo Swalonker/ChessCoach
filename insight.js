@@ -209,7 +209,7 @@ export function walkthrough(insight, me) {
     layers: ["loose"],
     text: (yours.length ? `Your attacked pieces: ${list(yours.map(describe))}. ` : "None of your pieces is attacked. ")
       + (theirs.length ? `Their attacked pieces: ${list(theirs.map(describe))}. ` : "None of theirs is attacked yet. ")
-      + "The badges count it for you: \"⚔2 vs 1\" means two attackers against one defender, and \"hanging!\" means it can simply be taken. More attackers than defenders, or a cheaper attacker, means it is in trouble.",
+      + (yours.length || theirs.length ? "The badges count it for you: \"⚔2 vs 1\" means two attackers against one defender, and \"hanging!\" means it can simply be taken. More attackers than defenders, or a cheaper attacker, means it is in trouble." : ""),
   });
   if (insight.pins.length) {
     steps.push({
@@ -245,7 +245,8 @@ export function walkthrough(insight, me) {
   const c = insight.crucial;
   steps.push({
     title: `${steps.length + 1}. Your move`,
-    layers: ["threat", "loose", "pins"],
+    // An attacking chance is found among your checks and captures; anything else starts with their threat.
+    layers: c && c.kind === "chance" ? ["forcing", "loose", "pins"] : ["threat", "loose", "pins"],
     text: c
       ? (c.kind === "chance" ? `${c.headline} Start with checks and captures, and look for a move that attacks two things at once.`
         : c.kind === "danger" ? `${c.headline} First make sure that threat is stopped, then look for your best move.`
