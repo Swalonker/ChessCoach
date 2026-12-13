@@ -10,7 +10,7 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-const V = "20261213g";
+const V = "20261213h";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -117,4 +117,60 @@ export function shortWait(ms) {
   if (d < 14) return `${d}d`;
   if (d < 60) return `${Math.round(d / 7)}w`;
   return `${Math.round(d / 30)}mo`;
+}
+
+/** Whether any line of any course has been learned. */
+export const started = () => Object.keys(read()).length > 0;
+
+// ------------------------------------------------------------ the daily streak
+// The days on which you finished a course line (learned, reviewed or practised),
+// as local dates, in localStorage chess-coach.course-streak: {days: [...], best}.
+const STREAK_KEY = "chess-coach.course-streak";
+const dayOf = (t) => {
+  const d = new Date(t), pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+const dayBefore = (t) => { const d = new Date(t); d.setDate(d.getDate() - 1); d.setHours(12, 0, 0, 0); return d.getTime(); };
+function readStreak() {
+  try {
+    const v = JSON.parse(localStorage.getItem(STREAK_KEY));
+    if (v && Array.isArray(v.days)) return { days: v.days.filter((d) => typeof d === "string"), best: Number(v.best) || 0 };
+  } catch (err) { /* start again */ }
+  return { days: [], best: 0 };
+}
+
+/**
+ * The streak now: `count` days in a row, ending today or (while today is still
+ * open) yesterday; `today` = today is done; `week` = the last 7 days, oldest first.
+ */
+export function streak(now = Date.now()) {
+  const s = readStreak(), have = new Set(s.days);
+  const today = have.has(dayOf(now));
+  let t = today ? now : dayBefore(now), count = 0;
+  while (have.has(dayOf(t))) { count += 1; t = dayBefore(t); }
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    let d = now;
+    for (let k = 0; k < i; k++) d = dayBefore(d);
+    week.push({ day: dayOf(d), done: have.has(dayOf(d)), today: i === 0, letter: "SMTWTFS"[new Date(d).getDay()] });
+  }
+  return { count, today, best: Math.max(s.best, count), week, ever: s.days.length > 0 };
+}
+
+/** A line finished today. Returns the streak, with `grew` = this was today's first. */
+export function practised(now = Date.now()) {
+  const s = readStreak(), day = dayOf(now);
+  const grew = !s.days.includes(day);
+  if (grew) {
+    s.days = s.days.concat(day).sort().slice(-60);
+    s.best = Math.max(s.best, streakCount(s.days, now));
+    try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch (err) { /* a convenience only */ }
+  }
+  return { ...streak(now), grew };
+}
+function streakCount(days, now) {
+  const have = new Set(days);
+  let t = now, count = 0;
+  while (have.has(dayOf(t))) { count += 1; t = dayBefore(t); }
+  return count;
 }

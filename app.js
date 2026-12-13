@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13g";
+const VERSION = "2026.12.13h";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,30 +11,30 @@ const VERSION = "2026.12.13g";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261213g";
-import { openArchive } from "./store.js?v=20261213g";
-import { PIECES } from "./pieces.js?v=20261213g";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213g";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213g";
-import { playerProfile } from "./profile.js?v=20261213g";
-import { Chess } from "./chess.js?v=20261213g";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213g";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213g";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213g";
-import { showBots, mountBattle } from "./botsview.js?v=20261213g";
-import { buildBot } from "./bots.js?v=20261213g";
-import * as account from "./account.js?v=20261213g";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213g";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213g";
-import * as quest from "./quest.js?v=20261213g";
-import * as aiCoach from "./aicoach.js?v=20261213g";
-import * as own from "./mypuzzles.js?v=20261213g";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213g";
-import { showScout } from "./scoutview.js?v=20261213g";
-import { showCourses } from "./coursesview.js?v=20261213g";
-import { dueCount } from "./courses.js?v=20261213g";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213g";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213g";
+import * as core from "./core.js?v=20261213h";
+import { openArchive } from "./store.js?v=20261213h";
+import { PIECES } from "./pieces.js?v=20261213h";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213h";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261213h";
+import { playerProfile } from "./profile.js?v=20261213h";
+import { Chess } from "./chess.js?v=20261213h";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213h";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213h";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213h";
+import { showBots, mountBattle } from "./botsview.js?v=20261213h";
+import { buildBot } from "./bots.js?v=20261213h";
+import * as account from "./account.js?v=20261213h";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261213h";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213h";
+import * as quest from "./quest.js?v=20261213h";
+import * as aiCoach from "./aicoach.js?v=20261213h";
+import * as own from "./mypuzzles.js?v=20261213h";
+import { BotEngine, chooseMove } from "./bots.js?v=20261213h";
+import { showScout } from "./scoutview.js?v=20261213h";
+import { showCourses, showFirstLines } from "./coursesview.js?v=20261213h";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261213h";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213h";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213h";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4137,7 +4137,7 @@ function showWalk(g, index, hint = false) {
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213g" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213h" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -6818,11 +6818,55 @@ function openBots() {
 }
 
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
+function courseDeps() {
+  return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner };
+}
 function openCourses() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  showCourses({ view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner });
+  showCourses(courseDeps());
+}
+
+// The first time someone logs in (on any device), and once they have a username,
+// they are offered a few opening lines, unless they have learned course lines already.
+// Shown once per account: chess-coach.first-lines is saved to the account.
+const FIRST_LINES_KEY = "chess-coach.first-lines";
+let firstLinesWaiting = false;
+function openFirstLines() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  try { localStorage.setItem(FIRST_LINES_KEY, String(Date.now())); } catch (err) { /* shown once anyway */ }
+  showFirstLines(courseDeps(), () => go(showHome));
+}
+function firstLinesNow() {
+  if (!firstLinesWaiting || !window.chessCoachStarted) return;
+  const where = document.getElementById("app").dataset.view;
+  if (state.puzzle || !["home", "account", ""].includes(where)) return;
+  firstLinesWaiting = false;
+  window.scrollTo(0, 0);
+  go(openFirstLines);
+}
+{
+  // A login during this visit, or arriving from the email link, counts; a remembered one does not.
+  const at = account.snapshot();
+  let was = at.waiting ? null : at.signedIn, fresh = /[#&?](access_token|code|token_hash)=/.test(location.hash + location.search);
+  account.subscribe((snap) => {
+    if (snap.waiting) return;
+    if (was === false && snap.signedIn) fresh = true;
+    was = snap.signedIn;
+    if (!snap.signedIn) { fresh = false; firstLinesWaiting = false; return; }
+    if (!fresh || !snap.username || snap.recovery || snap.sync === "syncing" || !snap.lastSync) return;
+    fresh = false;
+    let seen = null;
+    try { seen = localStorage.getItem(FIRST_LINES_KEY); } catch (err) { seen = "?"; }
+    if (seen) return;
+    if (coursesStarted()) { try { localStorage.setItem(FIRST_LINES_KEY, String(Date.now())); } catch (err) { /* fine */ } return; }
+    firstLinesWaiting = true;
+    // After the toast for a new username, not on top of it.
+    setTimeout(firstLinesNow, 600);
+  });
 }
 
 // The Scout page lives in scoutview.js: the openings and mistakes of the player you are about to face.
@@ -6897,4 +6941,5 @@ function openScout() {
   if (account.snapshot().recovery) openAccount();
   else if (!(await morning())) showHome();
   rememberSeenGames();
+  firstLinesNow();
 })();
