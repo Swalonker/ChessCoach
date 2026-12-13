@@ -1114,20 +1114,24 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 /* ---------------------------------------------------------- AI coach
    The chat beside the board in a game against the coach (aicoach.js). */
 .ai-coach { padding-top: 14px; padding-bottom: 14px; }
-.ai-top { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
-.ai-face { width: 112px; height: 112px; }
+.ai-top { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; }
+.ai-top:has(+ .ai-form), .ai-top:last-child { margin-bottom: 12px; }
+/* The coach himself: big, wherever he speaks (chat card, walkthrough, courses). */
+:root { --coach-face: 168px; }
+.ai-face, .walk-face, .course-face { width: var(--coach-face); height: var(--coach-face); border-width: 3px; }
 .ai-top .ai-chips { flex: 1 1 auto; min-width: 0; margin: 0; }
 .ai-intro { margin: 0; font-size: 0.9rem; }
-.ai-log { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; margin: 0 0 10px;
-  overscroll-behavior: contain; }
+.ai-log { display: flex; flex-direction: column; gap: 16px; max-height: 300px; overflow-y: auto; margin: 0 0 12px;
+  padding-top: 16px; overscroll-behavior: contain; }
 .ai-msg { margin: 0; padding: 7px 11px; border-radius: 12px; font-size: 0.92rem; line-height: 1.4; max-width: 92%;
   overflow-wrap: anywhere; }
 .ai-msg.from-user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
-.ai-msg.from-coach { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border-bottom-left-radius: 4px; }
-.ai-msg.failed { color: var(--muted); font-style: italic; }
+.ai-msg.from-coach { align-self: stretch; max-width: none; }
+.ai-msg.failed { color: #6d6255; font-style: italic; }
 .ai-tip-mark { margin-right: 5px; }
-.ai-msg.waiting { display: inline-flex; gap: 4px; padding: 11px 12px; }
-.ai-msg.waiting i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: ai-dot 1.6s infinite ease-in-out; }
+.ai-msg.waiting { display: inline-flex; align-self: flex-start; gap: 5px; padding: 14px 18px; }
+.ai-msg.from-coach.waiting::before { left: 12px; }
+.ai-msg.waiting i { width: 7px; height: 7px; border-radius: 50%; background: #8f8372; animation: ai-dot 1.6s infinite ease-in-out; }
 .ai-msg.waiting i:nth-child(2) { animation-delay: 0.25s; }
 .ai-msg.waiting i:nth-child(3) { animation-delay: 0.5s; }
 @keyframes ai-dot { 0%, 80%, 100% { opacity: 0.35; } 40% { opacity: 0.9; } }
@@ -1149,13 +1153,19 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .game-review.picking #ai-coach { display: none; }
 .game-review .ai-log { max-height: 340px; }
 /* An answer with drawings: tap it to put its arrows back on the board. */
-.ai-msg.has-marks { cursor: pointer; border-left: 3px solid #4a8fd6; }
+.ai-msg.has-marks { cursor: pointer; }
 /* The crucial-moment walkthrough, said by the coach. */
 .walk-top { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; }
-.walk-face { width: 72px; height: 72px; }
+
 .walk-head { min-width: 0; }
 .walk-head h2 { margin: 2px 0 0; }
-.walk-say { margin: 0; padding: 9px 13px; border-radius: 12px; border-top-left-radius: 4px; background: rgba(255, 255, 255, 0.07); line-height: 1.45; }
+/* What the coach says: a comic speech bubble, its tail pointing up at him. */
+.walk-say, .ai-msg.from-coach { position: relative; margin: 14px 0 0; padding: 11px 15px; border-radius: 18px;
+  background: #f4ecdc; color: #241c13; font-size: 0.98rem; line-height: 1.45; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+.ai-log .ai-msg.from-coach { margin: 0; }
+.walk-say::before, .ai-msg.from-coach::before { content: ""; position: absolute; top: -13px; left: calc(var(--coach-face) / 2 - 22px);
+  width: 26px; height: 15px; background: inherit; clip-path: polygon(0 100%, 100% 100%, 18% 0); }
+.ai-msg.from-coach.has-marks { border-left: 0; box-shadow: inset 4px 0 0 #4a8fd6, 0 2px 0 rgba(0, 0, 0, 0.45); }
 
 /* Your own puzzles: cutting a stretch out of a game review, and the lists on the Coach menu */
 .dock .pair.one { grid-template-columns: 1fr; }
@@ -1277,10 +1287,10 @@ button.scenario .count.done { color: #74b37d; }
 .train-menu button.current .menu-due { background: var(--accent-ink); color: var(--accent); }
 .course-coach { margin: 10px 0 8px; }
 .course-coach[hidden] { display: none; }
-.course-who { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.course-who { display: flex; gap: 14px; align-items: center; margin-bottom: 2px; }
 .course-move { margin: 0; font-weight: 700; color: var(--accent); }
 .course-coach .walk-say[hidden] { display: none; }
-.course-coach .walk-say:not([hidden]) + .ai-said { margin-top: 8px; }
+.course-coach .walk-say:not([hidden]) + .ai-said { margin-top: 16px; }
 
 /* Quest: a level's story card (the world champion of that level). */
 .q-story { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; margin: 4px 0 12px; }

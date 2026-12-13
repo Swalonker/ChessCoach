@@ -4,11 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213d";
-import * as aiCoach from "./aicoach.js?v=20261213d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261213d";
+import * as core from "./core.js?v=20261213e";
+import * as aiCoach from "./aicoach.js?v=20261213e";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261213e";
 
-const V = "20261213d";
+const V = "20261213e";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -208,7 +208,7 @@ function showLine() {
       <p class="eyebrow" id="phase"></p>
       <h2>${esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
-        <div class="course-who"><span class="q-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
+        <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
       </div>
