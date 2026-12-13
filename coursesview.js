@@ -4,10 +4,10 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261212r";
-import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212r";
+import * as core from "./core.js?v=20261212s";
+import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212s";
 
-const V = "20261212r";
+const V = "20261212s";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown

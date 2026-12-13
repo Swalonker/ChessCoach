@@ -5,8 +5,8 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { Chess } from "./chess.js?v=20261212r";
-import { drillIds } from "./strategy.js?v=20261212r";
+import { Chess } from "./chess.js?v=20261212s";
+import { drillIds } from "./strategy.js?v=20261212s";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
 const cache = new Map();
@@ -107,25 +107,35 @@ const TYPES = {
   },
 };
 
-// The nine Quest grandmasters, placed on the three style meters
+// The world champions, placed on the three style meters
 // (initiative, sharpness, simplifying) and given the style they stand for.
-const GMS = [
-  { id: "sacrifice-artist", name: "The Sacrifice Artist", at: [85, 80, 25], type: "attacker" },
-  { id: "gambit-duchess-2", name: "The Gambit Duchess", at: [80, 62, 35], type: "attacker" },
-  { id: "bullet-ace", name: "The Bullet Ace", at: [70, 75, 45], type: "tactician" },
-  { id: "knight-prodigy", name: "The Knight Prodigy", at: [58, 85, 42], type: "tactician" },
-  { id: "silent-calculator", name: "The Silent Calculator", at: [45, 68, 55], type: "tactician" },
-  { id: "desert-oracle", name: "The Desert Oracle", at: [38, 35, 35], type: "positional" },
-  { id: "theory-professor", name: "The Theory Professor", at: [48, 42, 50], type: "allrounder" },
-  { id: "rook-general", name: "The Rook General", at: [58, 50, 70], type: "strategist" },
-  { id: "endgame-empress", name: "The Endgame Empress", at: [40, 38, 85], type: "strategist" },
-];
+const CHAMPIONS = [
+  ["wilhelm-steinitz", "Wilhelm Steinitz", [40, 45, 55], "positional"],
+  ["emanuel-lasker", "Emanuel Lasker", [55, 55, 60], "allrounder"],
+  ["jose-capablanca", "José Capablanca", [45, 30, 85], "strategist"],
+  ["alexander-alekhine", "Alexander Alekhine", [85, 75, 30], "attacker"],
+  ["max-euwe", "Max Euwe", [50, 55, 50], "allrounder"],
+  ["mikhail-botvinnik", "Mikhail Botvinnik", [55, 45, 65], "strategist"],
+  ["vasily-smyslov", "Vasily Smyslov", [45, 35, 80], "strategist"],
+  ["mikhail-tal", "Mikhail Tal", [92, 90, 20], "attacker"],
+  ["tigran-petrosian", "Tigran Petrosian", [25, 30, 50], "positional"],
+  ["boris-spassky", "Boris Spassky", [70, 60, 45], "attacker"],
+  ["bobby-fischer", "Bobby Fischer", [68, 65, 55], "tactician"],
+  ["anatoly-karpov", "Anatoly Karpov", [40, 35, 60], "positional"],
+  ["garry-kasparov", "Garry Kasparov", [88, 80, 35], "attacker"],
+  ["vladimir-kramnik", "Vladimir Kramnik", [40, 40, 75], "strategist"],
+  ["viswanathan-anand", "Viswanathan Anand", [65, 80, 45], "tactician"],
+  ["magnus-carlsen", "Magnus Carlsen", [52, 48, 80], "strategist"],
+  ["ding-liren", "Ding Liren", [45, 50, 55], "allrounder"],
+  ["gukesh-dommaraju", "Gukesh Dommaraju", [62, 75, 45], "tactician"],
+  ["javokhir-sindarov", "Javokhir Sindarov", [70, 78, 40], "tactician"],
+].map(([id, name, at, type]) => ({ id, name, at, type }));
 
-/** The grandmaster closest to these meter values; a shared style label counts. */
+/** The world champion closest to these meter values; a shared style label counts. */
 export function closestGm(values, key) {
   const far = (gm) => gm.at.reduce((d, v, i) => d + (v - values[i]) ** 2, 0)
-    + (key !== "allrounder" && gm.type !== key ? 200 : 0);
-  return GMS.reduce((best, gm) => (far(gm) < far(best) ? gm : best));
+    + (key !== "allrounder" && gm.type !== key ? 400 : 0);
+  return CHAMPIONS.reduce((best, gm) => (far(gm) < far(best) ? gm : best));
 }
 
 const THEME_NAMES = {
