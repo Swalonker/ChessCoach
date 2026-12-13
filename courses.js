@@ -17,8 +17,19 @@ export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 
 const TOP = WAIT.length - 1;
 export const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-/** The courses on the Courses page, in order. */
-export const COURSES = ["sicilian-dragon", "e4-starter", "endgame-essentials"];
+// The Courses page lists courses/index.json (built with the courses): one entry
+// per course with its title, side, group, cover and line ids, so the page can
+// show dozens of courses without loading each one.
+let indexed = null;
+export function loadIndex() {
+  if (!indexed) {
+    indexed = fetch(new URL(`./courses/index.json?v=${V}`, import.meta.url))
+      .then((res) => { if (!res.ok) throw new Error(`index: ${res.status}`); return res.json(); })
+      .then((list) => list.map((c) => ({ ...c, lines: c.lines.map((id) => ({ id })) })))
+      .catch((err) => { indexed = null; throw err; });
+  }
+  return indexed;
+}
 
 const loaded = new Map();
 export function loadCourse(id) {
@@ -39,7 +50,6 @@ export function loadCourse(id) {
   }
   return loaded.get(id);
 }
-export const loadAll = () => Promise.all(COURSES.map(loadCourse));
 
 // ------------------------------------------------------------ what you know
 function read() {

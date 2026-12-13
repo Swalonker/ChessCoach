@@ -6,7 +6,7 @@
 
 import * as core from "./core.js?v=20261213c";
 import * as aiCoach from "./aicoach.js?v=20261213c";
-import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261213c";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261213c";
 
 const V = "20261213c";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
@@ -50,31 +50,50 @@ export async function showCourses(deps) {
   app.track("view-courses");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   let all;
-  try { all = await loadAll(); } catch (err) {
+  try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
     document.getElementById("retry").onclick = () => showCourses(deps);
     return;
   }
   if (run) return;
-  app.view.innerHTML = all.map((course) => {
-    const s = status(course);
-    const pct = Math.round((100 * s.learned) / s.total);
-    return `<div class="card course-card">
-      <button class="course-top" data-open="${course.id}">
-        ${course.cover ? `<span class="course-cover">${app.stillBoard(course.cover, course.side)}</span>` : ""}
-        <span class="course-name"><span class="eyebrow">${kindOf(course)} · ${plural(s.total, "line")}</span>
-          <h2>${esc(course.title)}</h2></span>
-        <span class="course-go" aria-hidden="true">›</span>
-      </button>
-      <div class="progress"><div class="track"><i style="width:${pct}%"></i></div>
-        <span class="label">${s.learned} of ${s.total} learned${!s.due.length && s.next < Infinity ? ` · review in ${shortWait(s.next - Date.now())}` : ""}</span></div>
-      ${buttons(course, s)}
-    </div>`;
-  }).join("");
+  const side = sideFilter();
+  const shown = all.filter((c) => side === "all" || c.endgames || c.side === side);
+  const reps = shown.filter((c) => c.group === "repertoire"), rest = shown.filter((c) => c.group !== "repertoire");
+  const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
+  app.view.innerHTML = `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
+    + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
+    + (rest.length ? `<h3 class="section">${reps.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
+  for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
 }
 
-const kindOf = (course) => (course.chapters.every((c) => c.lines.every((l) => l.fen)) ? "Endgames" : `For ${sideName(course.side)}`);
+/** The colour filter on the Courses page: "all", "w" or "b", kept between visits. */
+function sideFilter(set) {
+  const KEY = "chess-coach.course-side";
+  try {
+    if (set) localStorage.setItem(KEY, set);
+    const v = localStorage.getItem(KEY);
+    return v === "w" || v === "b" ? v : "all";
+  } catch (err) { return set || "all"; }
+}
+
+function card(course) {
+  const s = status(course);
+  const pct = Math.round((100 * s.learned) / s.total);
+  return `<div class="card course-card">
+    <button class="course-top" data-open="${course.id}">
+      ${course.cover ? `<span class="course-cover">${app.stillBoard(course.cover, course.side)}</span>` : ""}
+      <span class="course-name"><span class="eyebrow">${kindOf(course)} · ${plural(s.total, "line")}</span>
+        <h2>${esc(course.title)}</h2></span>
+      <span class="course-go" aria-hidden="true">›</span>
+    </button>
+    <div class="progress"><div class="track"><i style="width:${pct}%"></i></div>
+      <span class="label">${s.learned} of ${s.total} learned${!s.due.length && s.next < Infinity ? ` · review in ${shortWait(s.next - Date.now())}` : ""}</span></div>
+    ${buttons(course, s)}
+  </div>`;
+}
+
+const kindOf = (course) => ((course.chapters ? course.chapters.every((c) => c.lines.every((l) => l.fen)) : course.endgames) ? "Endgames" : `For ${sideName(course.side)}`);
 
 function buttons(course, s) {
   const review = s.due.length ? `<button class="btn" data-review="${course.id}">Review ${s.due.length}</button>` : "";
@@ -84,12 +103,12 @@ function buttons(course, s) {
 }
 
 function wire(courses) {
-  const find = (id) => courses.find((c) => c.id === id);
+  const find = (id) => loadCourse(courses.find((c) => c.id === id).id);       // the whole course, for the board
   for (const b of app.view.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
-  for (const b of app.view.querySelectorAll("[data-learn]")) b.onclick = () => { const c = find(b.dataset.learn); startLearn(c, status(c).fresh.slice(0, NEW_PER_SESSION)); };
-  for (const b of app.view.querySelectorAll("[data-review]")) b.onclick = () => { const c = find(b.dataset.review); startReview(c, status(c).due.slice(0, REVIEW_PER_SESSION)); };
-  for (const b of app.view.querySelectorAll("[data-drill]")) b.onclick = () => {
-    const c = find(b.dataset.drill);
+  for (const b of app.view.querySelectorAll("[data-learn]")) b.onclick = async () => { const c = await find(b.dataset.learn); startLearn(c, status(c).fresh.slice(0, NEW_PER_SESSION)); };
+  for (const b of app.view.querySelectorAll("[data-review]")) b.onclick = async () => { const c = await find(b.dataset.review); startReview(c, status(c).due.slice(0, REVIEW_PER_SESSION)); };
+  for (const b of app.view.querySelectorAll("[data-drill]")) b.onclick = async () => {
+    const c = await find(b.dataset.drill);
     const soonest = c.lines.slice().sort((x, y) => (known(x.id) || { d: 0 }).d - (known(y.id) || { d: 0 }).d);
     startReview(c, soonest.slice(0, REVIEW_PER_SESSION), true);
   };
