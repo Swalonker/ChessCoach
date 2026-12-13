@@ -20,7 +20,7 @@ CHAMPS = [
     ("max-euwe", ["Euwe"], r"^Euwe\b"),
     ("mikhail-botvinnik", ["Botvinnik"], r"^Botvinnik\b"),
     ("vasily-smyslov", ["Smyslov"], r"^Smyslov\b"),
-    ("mikhail-tal", ["Tal"], r"^Tal,\s*(Mikhail|M\.?)(\s*N\.?)?\s*$|^Tal\s*$"),
+    ("mikhail-tal", ["Tal"], r"^Tal,\s*(Mikhail|Mihail|M\.?)(\s*N\.?)?\s*$|^Tal\s*$"),
     ("tigran-petrosian", ["Petrosian"], r"^Petrosian,\s*(Tigran|T\.?)(\s*V\.?|\s*Vartanovich)?\s*$|^Petrosian\s*$"),
     ("boris-spassky", ["Spassky"], r"^Spassky\b"),
     ("bobby-fischer", ["Fischer"], r"^Fischer,\s*(Robert|R\.?|Bobby)"),

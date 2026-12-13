@@ -6555,9 +6555,37 @@ function questGameIntro(rival) {
     </div>`;
 }
 
-// The opponent's move. Up to 2200 the coaching engine plays (and steers toward
+// A champion's opening book and style numbers (champions/<slug>.json, built from
+// their games by tools/champions/build_champions.mjs); null when it cannot load.
+const championBots = new Map();
+async function championBot(champ) {
+  if (!championBots.has(champ.slug)) {
+    championBots.set(champ.slug, fetch(`champions/${champ.slug}.json?v=${ART_V}`)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((bot) => { if (!bot) championBots.delete(champ.slug); return bot; }));
+  }
+  return championBots.get(champ.slug);
+}
+
+// The opponent's move. A world champion boss plays from their own games (above).
+// Otherwise, up to 2200 the coaching engine plays (and steers toward
 // the lesson's tactic); above that Stockfish does, at full strength at the top.
 async function questMove(g) {
+  // A world champion plays their own openings and leans toward their style, at the level's strength.
+  const champ = g.quest.kind === "boss" && g.quest.who.champion ? await championBot(g.quest.who.champion) : null;
+  if (champ) {
+    if (!state.questEngine) state.questEngine = new BotEngine();
+    const fen = g.chess.fen(), ply = g.moves.length;
+    let uci = null;
+    if (g.elo >= 2900 && ply >= 24) {
+      const list = await state.questEngine.candidates(fen, 400000, 1);
+      uci = list[0] ? list[0].uci : null;
+    } else {
+      const pick = await chooseMove({ rating: g.elo, book: champ.book, style: champ.style }, fen, state.questEngine, Math.random, { ply });
+      uci = pick ? pick.uci : null;
+    }
+    if (uci) return { mv: uci, san: core.sanOf(fen, uci) };
+  }
   if (g.elo <= COACH_TOP) {
     return ask({ cmd: "coach_move", moves: g.moves, elo: g.elo, profile: g.profile, steer_rate: g.noHelp ? 0.5 : 0.7 });
   }
