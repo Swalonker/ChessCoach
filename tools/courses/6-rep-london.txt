@@ -1,0 +1,82 @@
+id: rep-london
+title: The London System
+side: w
+group: repertoire
+level: Beginner to club
+cover: 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3
+blurb: One setup for White against everything: d4, Bf4, e3, c3, Nf3 and Nbd2, with clear plans against each Black reply.
+
+# 1...d5: the classical setup
+## The main line with ...Bd6
+1. d4 {Take the centre with the queen's pawn. In the London you play the same setup against almost everything.} 1... d5 {Black copies you and holds the centre.} 2. Bf4 {The London bishop comes out before e3, so it is not shut in behind its own pawns.} 2... Nf6 3. e3 {Now the f1 bishop is free and d4 is protected. Your pawns on c3, d4 and e3 will make a solid triangle.} 3... e6 4. Nf3 {Develop and keep an eye on e5, the square your knight wants.} 4... c5 {Black attacks d4, the usual plan against the London.} 5. c3 {Support d4 with a pawn. The pyramid c3-d4-e3 is very hard to break.} 5... Nc6 6. Nbd2 {The knight goes to d2, so that it can support e4 or Ne5 later, and c3 stays protected.} 6... Bd6 {Black offers to trade the London bishop.} 7. Bg3 {Keep the bishop. If Black takes on g3, the h-pawn takes back and your rook on h1 gets an open file.} 7... O-O 8. Bd3 {The bishop aims at h7, right at Black's king.} 8... b6 9. Ne5 {The knight jumps into e5, the key square of the London. Next f4 can support it, and Qf3 or Qh5 can join the attack.} 9... Bb7 10. f4 {Support the knight with a pawn. This is the Stonewall setup: the knight on e5 is hard to remove, and your kingside attack is ready.}
+
+## ...Bd6 with ...Qe7
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 Qe7 {Black prepares ...e5 to push you back.} 9. Ne5 {Jump in before ...e5 is possible. The knight blocks the e-pawn and eyes c6, d7 and f7.}
+
+## Black plays ...Bd6 early
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 {Black challenges the bishop at once.} 5. Bg3 {Step back and keep the bishop. If ...Bxg3, hxg3 opens your h-file.} 5... O-O 6. Bd3 {Aim at h7.} 6... c5 7. c3 {Hold d4 with a pawn, as always.} 7... Nc6 8. Nbd2 {Develop and support e4 and e5.} 8... b6 9. e4 {Strike in the centre now. All your pieces are out, so opening the position favours you, and e5 will push the f6 knight away from Black's king.}
+
+## ...Bd6 before ...Nf6
+1. d4 d5 2. Bf4 e6 3. e3 {Free the f1 bishop and protect d4. The usual London triangle is coming.} Bd6 {Black wants to swap off your good bishop.} 4. Bg3 {Keep it. A trade would give you an open h-file.} 4... Nf6 5. Nd2 {Develop and keep e4 in mind.} 5... O-O 6. Bd3 {Aim at h7.} 6... c5 7. c3 {The pyramid again. d4 is safe.} 7... Nc6 8. Ngf3 {Finish development. Next Ne5 or e4.}
+
+# 1...d5: Black hits b2 with ...Qb6
+## 2...c5, ...Qb6 and the ...Bf5 slip
+1. d4 d5 2. Bf4 c5 {Black hits d4 right away.} 3. e3 {Keep the centre solid. The bishop is already out.} 3... Nc6 4. c3 {Hold d4 with a pawn.} 4... Qb6 {Now the queen hits b2, which your bishop left without a guard.} 5. Qb3 {Meet the queen with your queen. If Black takes on b3, axb3 opens the a-file for your rook.} 5... c4 6. Qc2 {Step back to a safe square. The queen keeps an eye on f5 and e4.} 6... Bf5 {A natural move, but the bishop on f5 has no defender.} 7. Qxf5 {Take it. Nothing protects f5, so you win a whole piece.}
+
+## ...Nf6, ...c5 and ...Qb6
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 {Hold d4 with a pawn. Your centre is now very solid.} Nc6 5. Nd2 {Develop and keep b2 in mind.} 5... Qb6 6. Qb3 {Meet the queen. A trade on b3 helps your rook.} 6... c4 7. Qc2 {Step back. The queen eyes f5, so ...Bf5 needs ...g6 first.} 7... g6 8. e4 {Break the chain at once. If Black takes on e4, the c4 pawn loses its support.} 8... dxe4 9. Nxc4 {Take the pawn with tempo on the queen. Your knight is excellent on c4, and Black's centre is gone.}
+
+## ...Bf5 instead of ...Qb6
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 {Hold d4 with a pawn.} Nc6 5. Nd2 Bf5 {Black develops the light-squared bishop before ...e6.} 6. Ngf3 {Develop and keep an eye on e5.} e6 7. Qb3 {Now b7 is weak, because the c8 bishop has left.} 7... Qc8 8. Be2 {Calm development. Castle next. Your queen on b3 keeps Black busy.}
+
+## ...cxd4 and the ...Na5 idea
+1. d4 d5 2. Bf4 c5 3. e3 cxd4 {Black swaps off the c-pawn.} 4. exd4 {Take back towards the centre. Your bishop on f4 is free and the e-file is half open.} 4... Nc6 5. c3 {Support d4. You have a Caro-Kann Exchange with an extra move.} 5... Nf6 6. Nf3 {Develop and protect d4.} Bg4 7. Qb3 {Hit b7 now that the bishop has left c8.} 7... Na5 8. Qa4+ {Check first. Black must block.} 8... Bd7 9. Qc2 {The queen is back on a good square, and the a5 knight is offside.}
+
+# 1...d5 with ...Bf5
+## 2...Bf5 and 4.c4
+1. d4 d5 2. Bf4 Bf5 {Black copies your bishop.} 3. e3 {Free your bishop and protect d4.} e6 4. c4 {With Black's bishop gone from c8, b7 is weak. Opening the c-file prepares Qb3.} 4... Bb4+ 5. Nd2 {Block with the knight, so that c3 stays free and b2 stays guarded.} 5... Nf6 6. a3 {Ask the bishop. Black has to give it up or go back.} 6... Bxd2+ 7. Qxd2 {Take back with the queen. You have the bishop pair.}
+
+## 3...Bf5 4.c4
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 {Black's bishop comes out.} 4. c4 {Hit d5 and make room for Qb3 against b7.} 4... e6 5. Nc3 {Develop and add pressure on d5.} c6 6. Qb3 {The b7 pawn is attacked.} 6... Qb6 7. c5 {Push with tempo on the queen. Black must trade or lose time.} 7... Qxb3 8. axb3 {Take back towards the centre. Your rook on a1 now has an open file, and you have more space on the queenside.}
+
+# Against King's Indian setups
+## ...g6, ...d6 and ...c5
+1. d4 Nf6 {Black waits with the d-pawn.} 2. Bf4 {The London bishop, as always.} 2... g6 3. e3 {Protect d4 and free the f1 bishop.} Bg7 4. Nf3 {Develop and watch e5.} 4... O-O 5. Be2 {A modest square: the bishop protects your king and stays out of ...e5 forks.} 5... d6 6. h3 {Give the bishop a retreat on h2. Against ...Nh5 or ...e5 it can step back and keep its diagonal.} 6... c5 7. c3 {The pyramid. Your centre stays firm.} 7... Nc6 8. O-O {Castle. Your setup is complete.}
+
+## ...g6 and ...d5
+1. d4 d5 2. Bf4 Nf6 3. e3 g6 {A Grünfeld setup against the London.} 4. Nf3 {Develop and control e5.} Bg7 5. Be2 {A calm square for the bishop. Castle next.} O-O 6. O-O {Castle. Your king is safe before Black opens the centre.} c5 7. c3 {The pyramid holds d4.} 7... Nc6 8. h3 {A retreat for the bishop on h2. Then Nbd2 and Ne5.}
+
+## 2...d6
+1. d4 Nf6 2. Bf4 d6 {Black prepares ...e5.} 3. e3 {Protect d4 and free the f1 bishop.} g6 4. Nf3 {Control e5. The ...e5 push now needs more preparation.} 4... Bg7 5. h3 {Give the bishop a retreat square.} 5... O-O 6. Be2 {Develop and castle next.} c5 7. c3 {Hold d4. Then castle and Nbd2.}
+
+## 1...g6
+1. d4 g6 {The Modern. Black fianchettoes and puts no pawn in the centre.} 2. e4 {Black did not stop it, so take the whole centre with two pawns. This is the one time you leave the London setup.} 2... Bg7 3. Nc3 {Protect e4 and develop.} 3... d6 4. Be3 {The bishop goes to e3 here, ready for Qd2 and Bh6 to swap off Black's best piece.} 4... a6 5. Qd2 {Connect the rooks and prepare Bh6. You can castle long and push the h-pawn.}
+
+# Against ...e6 and ...b6
+## The Queen's Indian setup
+1. d4 Nf6 2. Bf4 e6 3. e3 {Protect d4 and free the f1 bishop.} b6 {Black plans ...Bb7.} 4. Nf3 {Develop and control e5.} Bb7 5. h3 {Give the bishop a retreat and stop ...Nh5.} 5... c5 6. c3 {Hold d4 with a pawn.} Be7 7. Nbd2 {Develop. The knight supports e4 later.} O-O 8. Bd3 {The bishop aims at h7. Castle next.}
+
+## ...e6 and ...c5
+1. d4 Nf6 2. Bf4 e6 3. e3 {Protect d4 and free the f1 bishop.} c5 4. c3 {Hold d4 with a pawn.} Nc6 5. Nd2 {Develop and keep b2 in mind: Qb3 is ready if Black's queen comes to b6.} d5 6. Ngf3 {Develop and control e5.} Bd6 7. Bg3 O-O 8. Bd3 {The main line by another move order.}
+
+## ...e6, ...d5 and ...Qb6
+1. d4 Nf6 2. Bf4 d5 3. e3 c5 4. c3 {Hold d4 with a pawn.} Qb6 {Black attacks b2 straight away.} 5. Qb3 {Meet the queen. A trade on b3 opens the a-file for your rook.} c4 6. Qc2 {Step back. The queen watches f5, so ...Bf5 needs ...g6 first.} g6 7. Nd2 {Develop and get ready for e4.} Bf5 8. Qc1 {The same idea as before: avoid the bishop trade and keep b2 protected.} 8... Bg7 9. Ngf3 {Develop. Castle next, then e4 or b3.}
+
+# Other Black setups
+## The early ...Qb6 trap
+1. d4 Nf6 2. Bf4 c5 {Black hits d4.} 3. e3 {Protect d4 and free the f1 bishop.} Qb6 {The queen goes for b2.} 4. Nc3 {Offer b2. If Black takes, Nb5 threatens Nc7+ and a rook move to trap the queen.} 4... Qxb2 5. Nb5 {Threat: Nc7+. Black has to deal with it.} 5... Na6 6. a3 {Now Ra2 comes next and the queen on b2 is trapped.}
+
+## ...c5 with ...cxd4
+1. d4 Nf6 2. Bf4 c5 3. e3 {Protect d4. If Black takes, the e-pawn takes back.} cxd4 4. exd4 {Take back towards the centre.} 4... d5 5. Nf3 {Develop and protect d4.} Nc6 6. c3 {The Exchange Caro-Kann setup with an extra tempo. Your bishop on f4 is free.} 6... Bg4 7. Nbd2 {Develop. The knight can come to b3 or e5 later.} e6 8. Be2 {Calm development. Castle next.}
+
+## 2...c5 3.d5
+1. d4 Nf6 2. Bf4 c5 3. d5 {Grab space. Black's knights have fewer good squares.} 3... d6 4. Nc3 {Develop and prepare e4.} g6 5. e4 {Build a big centre. You are playing a Benoni with an extra useful bishop move.} 5... Bg7 6. Nf3 {Develop. Castle soon.} O-O 7. a4 {Stop ...b5 before it happens. Black has no queenside play.}
+
+## The Dutch
+1. d4 f5 {The Dutch. Black fights for e4 with a pawn.} 2. Bf4 {The London bishop. It controls e5, the hole in Black's position.} Nf6 3. e3 {Protect d4 and free the f1 bishop.} e6 4. Nf3 {Develop and control e5.} b6 5. h3 {Give the bishop a retreat and keep ...Nh5 out.} 5... Bb7 6. Nbd2 {Develop and support e4 later.} Be7 7. c3 {Your setup is solid. Next Bd3 and Qe2, with e4 later.}
+
+## 1...c5
+1. d4 c5 {The Benoni without ...Nf6.} 2. d5 {Gain space.} 2... e5 3. e4 {Lock the centre and take more space.} 3... d6 4. Nc3 {Develop and protect e4.} Be7 5. Nf3 {Develop. You have a pleasant space advantage.}
+
+## The Englund Gambit
+1. d4 e5 {The Englund Gambit. Black gives a pawn for tricks.} 2. dxe5 {Take it.} 2... Nc6 3. Nf3 {Protect e5 and develop.} 3... Qe7 {Black wants to win back e5.} 4. Bg5 {Not 4.Bf4, which runs into ...Qb4+ and a trap. Bg5 gains time on the queen.} 4... f6 5. exf6 {Take. You stay a pawn up, and Black's kingside is loose.} Nxf6 6. Nc3 {Develop. You are a pawn up with an easy game.}
