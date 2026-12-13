@@ -78,7 +78,7 @@ ${DRAW}
 
 ${CHESS_ONLY}`;
 
-const SYSTEM_COURSE = `You are the coach inside e4c5.org, a chess training site. The player is working through one of the site's courses: they learn a line of an opening, or an endgame technique, move by move, and then play it back from memory. They ask you about the position on the board.
+const SYSTEM_COURSE = `You are the coach inside e4c5.org, a chess training site. The player is working through one of the site's courses: they learn a line of an opening, or an endgame technique, move by move, and then play it back from memory. Either they ask you about the position on the board, or you give a short piece of advice of your own without being asked.
 
 Every message comes with a <position> block: the course, chapter and line, the moves of the line up to the position on the board, the course's own note on the move that led there and on the next move of the line, Stockfish's best lines with evaluations, and facts from a rule-based analyser (threats, loose pieces, pins, king safety). ${FACTS}
 
@@ -88,11 +88,20 @@ The course's moves are what the player is memorising, so help them understand th
 
 ${IDEAS}
 
+Advice of your own is one or two sentences and must add something the course's note does not already say: the idea or plan to keep in mind, the structure to remember, or why a tempting move fails. When the player has just tried a wrong move, say what that move misses or allows, kindly and concretely, using Stockfish's evaluation of it, and point them back towards the idea of the course's move.
+
 When the block says the player is being tested on the next move, they must find it from memory. Never give away that move or the square it goes to, even when asked, and draw no arrow or circle on its squares; give a hint about the idea instead.
 
 ${DRAW}
 
 ${CHESS_ONLY}`;
+
+// What the coach is asked for when it speaks unasked in a course.
+const COURSE_TIPS: Record<string, string> = {
+  line: "No question from the player. They are starting to learn this line. In one or two sentences, say what the line is about: the idea or plan to keep in mind while learning it.",
+  move: "No question from the player. In one sentence, add something about the move that led to the board that the course's note does not already say.",
+  slip: "No question from the player. They just tried a move that is not the course's. In one or two sentences, say what their move misses or allows, and point them towards the idea of the right move without naming it.",
+};
 
 // ------------------------------------------------------------ checking input
 const SAN = /^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$/;
@@ -314,6 +323,11 @@ function positionText(raw: unknown): Position | null {
       const note = plain(cs.note, 600);
       lines.push(`\nThe move that led to the board is the course's ${numbered([csSan], firstPly + all.length - 1)}, played by ${cs.mine === true ? "the player" : "the opponent"}.${note ? ` The course's note on it: ${JSON.stringify(note)}` : ""}`);
     }
+    const wrong = obj(obj(f.course).wrong), wrongSan = move(wrong.san);
+    if (wrongSan && wrongSan !== cnSan) {
+      const s = score(wrong);
+      lines.push(`\nThe player just tried ${wrongSan} here, which is not the course's move.${s.cp != null || s.mate != null ? ` Stockfish after ${wrongSan}: ${words(s)}.` : ""}`);
+    }
     if (testing) lines.push(`\nThe player is being tested: they must find the course's next move from memory. It is ${cnSan}. Do not reveal it.`);
     else if (cnSan) {
       const note = plain(cn.note, 600);
@@ -509,7 +523,7 @@ Deno.serve(async (req) => {
     if (!position) return reply(400, { error: "bad_position" });
     // "tip" (in a game) and "explain" (in a review) come without a question.
     if (body.kind === "explain" && !position.review) return reply(400, { error: "bad_request" });
-    if (body.kind === "tip" && position.course) return reply(400, { error: "bad_request" });
+    if (body.kind === "tip" && position.course && !COURSE_TIPS[String(body.tip)]) return reply(400, { error: "bad_request" });
     if (body.kind !== "tip" && body.kind !== "explain" && !question) return reply(400, { error: "no_question" });
   }
 
@@ -534,7 +548,9 @@ Deno.serve(async (req) => {
 
   const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 
-  const ask = body.kind === "tip"
+  const ask = body.kind === "tip" && position!.course
+    ? COURSE_TIPS[String(body.tip)]
+    : body.kind === "tip"
     ? "No question from the player. Give your one-sentence tip for this position."
     : body.kind === "explain"
     ? "No question from the player. Explain the move on the board in one or two sentences."
@@ -558,7 +574,7 @@ Deno.serve(async (req) => {
     if (!text) return reply(502, { error: "empty" });
     // A move the player must find alone stays hidden, whatever the model wrote.
     for (const san of position!.hidden) text = text.split(san).join("the key move");
-    console.log(`coach: ${body.kind === "tip" ? "tip" : body.kind === "explain" ? "explanation" : "question"} for ${asker.id}, ${message.usage.input_tokens} in, ${message.usage.output_tokens} out`);
+    console.log(`coach: ${body.kind === "tip" ? `tip${position!.course ? ` (course ${String(body.tip)})` : ""}` : body.kind === "explain" ? "explanation" : "question"} for ${asker.id}, ${message.usage.input_tokens} in, ${message.usage.output_tokens} out`);
     return reply(200, { text, left, draw: split.draw });
   } catch (err) {
     if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {

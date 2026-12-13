@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212t";
-import * as account from "./account.js?v=20261212t";
-import { Engine } from "./core.js?v=20261212t";
-import { Chess } from "./chess.js?v=20261212t";
-import { ask as engineAsk } from "./coachgame.js?v=20261212t";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261212u";
+import * as account from "./account.js?v=20261212u";
+import { Engine } from "./core.js?v=20261212u";
+import { Chess } from "./chess.js?v=20261212u";
+import { ask as engineAsk } from "./coachgame.js?v=20261212u";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -338,7 +338,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212t" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261212u" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -346,7 +346,7 @@ function render(g) {
   if (!begun(g)) { ai.host.innerHTML = ""; return; }
   if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<p class="muted ai-intro">${MESSAGES.login}</p></div></div>`; return; }
   if (!ai.ready) return;
-  const shown = thread(g).slice(-8);
+  const shown = thread(g).filter((m) => !(ai.course && m.tip)).slice(-8);
   const bubbles = shown.map((m, k) =>
     `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}${m.marks && m.marks.length ? " has-marks" : ""}" data-msg="${k}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
   const waiting = waitingFor(g) ? '<p class="ai-msg from-coach waiting" aria-label="The coach is thinking"><i></i><i></i><i></i></p>' : "";
@@ -629,9 +629,9 @@ function courseQuick(c) {
   return out;
 }
 
-/** Everything the coach is told about the course position on the board. */
-async function courseFacts(c) {
-  const p = c.spot(), ai = c.ai, fen = p.fen;
+/** Everything the coach is told about the course position on the board (or about `p`, a spot taken earlier). */
+async function courseFacts(c, p = c.spot()) {
+  const ai = c.ai, fen = p.fen;
   const toMove = fen.split(" ")[1];
   const view = (s) => (toMove === p.me ? { cp: s.cp, mate: s.mate } : flip(s));
   const now = ai.cache[fen] || (ai.cache[fen] = await linesFor(fen, MAIN_NODES, 3));
@@ -657,18 +657,90 @@ async function courseFacts(c) {
 /**
  * Puts the chat under a course line (the #ai-coach element), if this account
  * may use the coach. One conversation per line on the board.
- * hooks: { track(name), mark(list, fen) }.
+ * hooks: { track(name), mark(list, fen), say(text), onReady() }.
  */
 export function mountCourse(c, hooks) {
   const host = document.getElementById("ai-coach");
   if (!host) return;
-  c.ai = { course: true, host, hooks, log: [], busy: null, left: null, input: null, cache: {}, ready: false };
+  c.ai = { course: true, host, hooks, log: [], busy: null, left: null, input: null, cache: {}, ready: false, tips: 0 };
   access().then((a) => {
     if (!live(c) || !a.allowed) return;
     c.ai.ready = true;
     if (a.left != null) c.ai.left = a.left;
     render(c);
+    if (hooks.onReady) hooks.onReady();
   });
+}
+
+// The coach's own advice in a course: what a line is about when you start
+// learning it, what a wrong move misses, and (on "more") a word on your moves
+// while stepping through. Each is asked once per position and kept on this
+// device, so going over a line again costs nothing.
+const COURSE_TIPS_KEY = "chess-coach.ai-course-tips";
+const COURSE_TIPS_MAX = 150;
+const COURSE_TIP_PACE = { few: 3, more: 10 };          // new tips per line on the board
+const COURSE_TIP_WAIT = { line: 900, move: 1400, slip: 0 };
+
+function courseTipStore() {
+  try { const v = JSON.parse(localStorage.getItem(COURSE_TIPS_KEY)); if (Array.isArray(v)) return v; } catch (err) { /* start again */ }
+  return [];
+}
+function rememberCourseTip(key, text, marks) {
+  try {
+    const all = courseTipStore().filter((e) => e[0] !== key);
+    all.push(marks && marks.length ? [key, text, marks] : [key, text]);
+    localStorage.setItem(COURSE_TIPS_KEY, JSON.stringify(all.slice(-COURSE_TIPS_MAX)));
+  } catch (err) { /* a convenience only */ }
+}
+
+/**
+ * The coach speaks without being asked. kind: "line" (starting to learn a
+ * line), "move" (a move of yours while stepping through; only on "more") or
+ * "slip" (you just tried `wrong` = { san, uci } instead of the course's move;
+ * the answer stays hidden). The words go to hooks.say while the board still
+ * shows that position.
+ */
+export async function courseTip(c, kind, wrong) {
+  const ai = c && c.ai, level = tipLevel();
+  if (!ai || !ai.ready || !live(c) || level === "off" || ai.left === 0 || ai.busy) return;
+  if (kind === "move" && level !== "more") return;
+  const p = c.spot();
+  const key = `${p.id}|${p.ucis.join(" ")}|${kind}${wrong ? "|" + wrong.uci : ""}`;
+  const here = () => live(c) && c.spot().fen === p.fen;
+  const tell = (said) => {
+    ai.log.push(said);
+    if (here()) { ai.hooks.say(said.text); showMarks(ai, said); }
+  };
+  const saved = courseTipStore().find((e) => e[0] === key);
+  if (saved) return tell({ role: "coach", text: saved[1], tip: true, marks: Array.isArray(saved[2]) ? saved[2] : [], fen: p.fen });
+  if (ai.tips >= COURSE_TIP_PACE[level]) return;
+  ai.busy = "tip";
+  try {
+    if (COURSE_TIP_WAIT[kind]) await new Promise((resolve) => setTimeout(resolve, COURSE_TIP_WAIT[kind]));
+    if (!here() || ai.busy !== "tip") return;
+    const facts = await courseFacts(c, p);
+    if (wrong) {
+      const board = new Chess(p.fen);
+      let after = null;
+      try { board.move({ from: wrong.uci.slice(0, 2), to: wrong.uci.slice(2, 4), promotion: wrong.uci[4] || undefined }); after = board.fen(); } catch (err) { after = null; }
+      if (!after) return;
+      const l = (await linesFor(after, SIDE_NODES, 1)).lines[0];
+      facts.course.wrong = { san: wrong.san, ...(l ? flip(l) : {}) };
+    }
+    if (!here() || ai.busy !== "tip") return;
+    ai.tips += 1;                                    // from here on it counts
+    const r = await call({ kind: "tip", tip: kind, facts, history: history(ai.log) });
+    if (r.left != null) ai.left = r.left;
+    const said = { role: "coach", text: r.text, tip: true, marks: marksOf(r.draw), fen: p.fen };
+    rememberCourseTip(key, r.text, said.marks);
+    if (live(c)) tell(said);
+    ai.hooks.track("ai-coach-course-tip");
+  } catch (err) {
+    if (err.message === "limit") ai.left = 0;      // tips fail quietly
+  } finally {
+    if (ai.busy === "tip") ai.busy = null;
+    if (live(c)) render(c);
+  }
 }
 
 /** The course board moved on: the quick questions follow the move on the board. */
