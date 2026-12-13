@@ -1,4 +1,6 @@
-// Quest: the campaign. Twelve levels, from beginner to full engine strength.
+// Quest: the campaign. Nineteen levels, from beginner to full engine strength,
+// one for every world champion: the boss of a level is that champion, in the
+// order they held the title, so the levels tell the story of the title.
 //
 // A level holds one lesson per tactic (the idea on a board, puzzles rated for
 // that level, then a game against that tactic's character), a mini-boss after
@@ -16,9 +18,10 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261212v";
+const V = "20261213c";
 
-export const LEVELS = 12;
+export const LEVELS = 19;
+export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
 export const LESSON_PUZZLES = 6;
 export const PUZZLE_CLEAN = 10, PUZZLE_HELPED = 5;      // points per puzzle
 export const GAME_WIN = 40, GAME_DRAW = 20, GAME_LOSS = 5, ALERT_BONUS = 5;
@@ -29,29 +32,61 @@ export const HALF = 3;                                  // lessons before the mi
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
-/** The rating a level is built around: its puzzles and its opponents. */
-export const levelRating = (n) => 600 + 200 * (n - 1);
+/** The rating a level is built around: its puzzles and its opponents (600 at level 1, 2800 at level 19). */
+export const levelRating = (n) => 600 + 10 * Math.round((220 * (n - 1)) / (LEVELS - 1));
+/** The puzzle pack rated nearest to a level. */
+export const packLevel = (n) => clamp(Math.round((levelRating(n) - 600) / 200) + 1, 1, PACKS);
 
-export const LEVEL_NAMES = ["Basics", "Novice", "Learner", "Improver", "Club player", "Strong club player",
-  "Tournament player", "Expert", "Candidate master", "Master", "Grandmaster", "Legend"];
+/**
+ * The world champions, one per level. Their cards are Sebastian's art:
+ * art/champ-<slug>.webp is the whole card, art/champ-<slug>-s.webp the face.
+ * `story` is the level's story card: how they took the title, and how they play.
+ */
+export const CHAMPIONS = [
+  ["wilhelm-steinitz", "Wilhelm Steinitz", 1886, "Beat Johannes Zukertort in a match played in New York, St. Louis and New Orleans, and became the first official world champion.", "He taught that an attack has to be earned: collect small advantages first."],
+  ["emanuel-lasker", "Emanuel Lasker", 1894, "Took the title from Steinitz and kept it for 27 years, longer than anyone since.", "He played the person across the board as much as the position."],
+  ["jose-capablanca", "José Capablanca", 1921, "Beat Lasker in Havana without losing a single game.", "Clear, simple moves, and endgames that seem to win themselves."],
+  ["alexander-alekhine", "Alexander Alekhine", 1927, "Beat Capablanca in Buenos Aires over 34 games, the longest title match of its time.", "A fierce attacker who calculated deeper than anyone."],
+  ["max-euwe", "Max Euwe", 1935, "A Dutch maths teacher and amateur, he beat Alekhine in the Netherlands.", "Logical and well prepared, with a sharp eye for tactics."],
+  ["mikhail-botvinnik", "Mikhail Botvinnik", 1948, "Won the match tournament in The Hague and Moscow that filled the title after Alekhine's death.", "The patriarch of the Soviet school: deep preparation and iron discipline."],
+  ["vasily-smyslov", "Vasily Smyslov", 1957, "Beat Botvinnik in Moscow after two matches against him.", "Harmony: every piece in its place, and endgames played like music."],
+  ["mikhail-tal", "Mikhail Tal", 1960, "The Magician from Riga beat Botvinnik in Moscow at 23, the youngest champion then.", "Sacrifices everywhere. Be ready for the board to catch fire."],
+  ["tigran-petrosian", "Tigran Petrosian", 1963, "Iron Tigran beat Botvinnik in Moscow.", "He stops your plans before you have them. Danger is gone before you see it."],
+  ["boris-spassky", "Boris Spassky", 1969, "Beat Petrosian in Moscow at the second attempt.", "A universal player: attack, defence and endgames all come easily to him."],
+  ["bobby-fischer", "Bobby Fischer", 1972, "Beat Spassky in Reykjavik in the Match of the Century and ended 24 years of Soviet champions.", "Precise, energetic, and never satisfied with a draw."],
+  ["anatoly-karpov", "Anatoly Karpov", 1975, "Became champion when Fischer would not defend his title, then proved himself in ten years of tournaments.", "The boa constrictor: he takes away your space and squeezes."],
+  ["garry-kasparov", "Garry Kasparov", 1985, "Beat Karpov in Moscow at 22, the youngest champion ever then.", "Dynamic attacks backed by enormous preparation."],
+  ["vladimir-kramnik", "Vladimir Kramnik", 2000, "Beat Kasparov in London, with the Berlin Defence as his wall.", "Solid as a rock, and deadly once he gets a small edge."],
+  ["viswanathan-anand", "Viswanathan Anand", 2007, "Won the title tournament in Mexico City and defended it against Kramnik, Topalov and Gelfand.", "The Tiger of Madras sees tactics faster than anyone."],
+  ["magnus-carlsen", "Magnus Carlsen", 2013, "Beat Anand in Chennai and held the title for ten years.", "He keeps playing equal positions until you crack."],
+  ["ding-liren", "Ding Liren", 2023, "Beat Ian Nepomniachtchi in Astana in a rapid tie-break, China's first world champion.", "Calm and deep, with a counterpunch when you overreach."],
+  ["gukesh-dommaraju", "Gukesh Dommaraju", 2024, "Beat Ding in Singapore at 18, the youngest world champion in history.", "Fearless fighting chess and long, accurate calculation."],
+  ["javokhir-sindarov", "Javokhir Sindarov", 2026, "Won the Candidates, then beat Gukesh 7½–5½ near Geneva at 21.", "The newest champion: sharp, quick and hard to stop."],
+].map(([slug, name, year, title, style], i) => ({ id: `champ-${slug}`, slug, name, year, title, style, level: i + 1 }));
+
+/** The champion of a level. */
+export const champion = (n) => CHAMPIONS[clamp(n, 1, LEVELS) - 1];
+export const LEVEL_NAMES = CHAMPIONS.map((c) => c.name);
+/** The Hall of Fame card, for the end of the quest. */
+export const HALL_OF_FAME = { id: "champ-hall-of-fame", name: "Hall of Fame" };
 
 // The cast is Sebastian's: his portraits and the names on their banners.
 // art/<id>.webp is the whole card, art/<id>-s.webp the face for small spots.
 const MINIS = [["speed-demon", "The Speed Demon"], ["blitz-phenom", "The Blitz Phenom"], ["time-master", "The Time Master"],
   ["tactical-phenom", "The Tactical Phenom"], ["gambit-duchess", "The Gambit Duchess"], ["blitz-emperor", "The Blitz Emperor"],
   ["maestro-of-chaos", "The Maestro of Chaos"], ["hyper-modern-rebel", "The Hyper-Modern Rebel"], ["sandstorm", "The Sandstorm"],
-  ["tactical-pharaoh", "The Tactical Pharaoh"], ["mathematician", "The Mathematician"], ["calculation-machine", "The Calculation Machine"]];
-const BOSSES = [["storm-bringer", "The Storm Bringer"], ["unorthodox-general", "The Unorthodox General"], ["iron-veteran", "The Iron Veteran"],
-  ["chess-tiger", "The Chess Tiger"], ["strategic-architect", "The Strategic Architect"], ["tactical-maestro", "The Tactical Maestro"],
-  ["silent-dragon", "The Silent Dragon"], ["silent-assassin", "The Silent Assassin"], ["theory-king", "The Theory King"],
-  ["endgame-wizard", "The Endgame Wizard"], ["endgame-sage", "The Endgame Sage"], ["grandmaster-queen", "The Grandmaster Queen"]];
+  ["tactical-pharaoh", "The Tactical Pharaoh"], ["mathematician", "The Mathematician"], ["calculation-machine", "The Calculation Machine"],
+  // Levels 13 to 19: the cards that were the bosses before the champions took over.
+  ["iron-veteran", "The Iron Veteran"], ["chess-tiger", "The Chess Tiger"], ["strategic-architect", "The Strategic Architect"],
+  ["silent-assassin", "The Silent Assassin"], ["theory-king", "The Theory King"], ["endgame-wizard", "The Endgame Wizard"],
+  ["grandmaster-queen", "The Grandmaster Queen"]];
 
 const G = "#2e9e5b", R = "#c94f4f";     // the move, what it hits
 
 /**
  * The tactics, in lesson order. `theme` names the puzzle pack (a Lichess theme),
  * `motif` is the coaching engine's key for the same idea, `who` the characters
- * you play after the lesson (levels 1-4, 5-8, 9-12). `frames` is the
+ * you play after the lesson (levels 1-6, 7-13, 14-19). `frames` is the
  * example on the lesson page (see miniBoard in app.js).
  */
 export const TACTICS = [
@@ -151,16 +186,16 @@ export const HOST = { id: "old-champion", name: "The Old Champion" };
 
 /**
  * Who you meet at a level. Each tactic has three characters, a new one every
- * four levels, and they get stronger with every level. Bosses are stronger than
- * the level itself.
+ * six or seven levels, and they get stronger with every level. The boss is the
+ * level's world champion, stronger than the level itself.
  */
 export function cast(level) {
-  const base = levelRating(level), tier = Math.min(2, Math.floor((level - 1) / 4));
+  const base = levelRating(level), tier = level <= 6 ? 0 : level <= 13 ? 1 : 2;
   return {
     lessons: TACTICS.map((t, i) => ({ kind: "character", id: t.who[tier].id, name: t.who[tier].name,
       elo: Math.max(600, base - 100 + 40 * i), tactic: t.id })),
     mini: { kind: "mini", id: MINIS[level - 1][0], name: MINIS[level - 1][1], elo: base + 100 },
-    boss: { kind: "boss", id: BOSSES[level - 1][0], name: BOSSES[level - 1][1], elo: base + 200 },
+    boss: { kind: "boss", id: champion(level).id, name: champion(level).name, elo: base + 200, champion: champion(level) },
   };
 }
 
@@ -170,8 +205,33 @@ export function cast(level) {
 export function loadQuest() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(QUEST_KEY)); } catch (err) { saved = null; }
-  const q = saved && typeof saved === "object" ? saved : {};
-  return { v: 1, start: q.start || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null };
+  let q = saved && typeof saved === "object" ? saved : {};
+  if (q.v !== 2 && (q.start || Object.keys(q.cells || {}).length)) {
+    q = fromTwelve(q);
+    saveQuest(q);
+    try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
+  }
+  return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null };
+}
+
+// Before the champions, the quest had 12 levels rated 600 + 200 per level.
+// Saved progress moves to the level with the nearest rating; the levels you
+// could play stay open (`reach`), and the medals you won stay yours.
+export const fromOldLevel = (old) => clamp(Math.round(1 + ((old - 1) * 200 * (LEVELS - 1)) / 2200), 1, LEVELS);
+function fromTwelve(old) {
+  const move = (key) => String(fromOldLevel(Number(key)));
+  const cells = {};
+  for (const [key, cell] of Object.entries(old.cells || {})) {
+    const [level, id] = key.split(".");
+    const k = `${move(level)}.${id}`;
+    const was = cells[k];
+    cells[k] = was ? { p: Math.max(was.p || 0, cell.p || 0), g: Math.max(was.g || 0, cell.g || 0), won: was.won || cell.won, t: Math.max(was.t || 0, cell.t || 0) } : cell;
+  }
+  const slots = (o) => Object.fromEntries(Object.entries(o || {}).map(([level, v]) => [move(level), v]));
+  let frontier = old.start || 1;
+  while (frontier < PACKS && old.boss && old.boss[frontier] && old.boss[frontier].won) frontier += 1;
+  return { v: 2, start: old.start ? fromOldLevel(old.start) : null, reach: fromOldLevel(frontier), cells,
+    mini: slots(old.mini), boss: slots(old.boss), at: old.at ? { ...old.at, level: fromOldLevel(old.at.level) } : null };
 }
 
 export function saveQuest(q) {
@@ -181,7 +241,9 @@ export function saveQuest(q) {
 /** The level to suggest to a player of this rating (null: unknown, start at the bottom). */
 export function suggestLevel(rating) {
   if (!rating) return 1;
-  return clamp(Math.floor((rating - 700) / 200) + 1, 1, LEVELS - 2);
+  let n = 1;
+  while (n < LEVELS - 3 && levelRating(n + 1) <= rating - 100) n += 1;
+  return n;
 }
 
 export const cellOf = (q, level, id) => q.cells[`${level}.${id}`] || {};
@@ -192,17 +254,17 @@ export const miniBeaten = (q, level) => Boolean(q.mini[level] && q.mini[level].w
 export const bossBeaten = (q, level) => Boolean(q.boss[level] && q.boss[level].won);
 
 /** A level is open when you started at or above it, or beat the boss before it. */
-export const levelOpen = (q, level) => level <= (q.start || 1) || bossBeaten(q, level - 1);
+export const levelOpen = (q, level) => level <= Math.max(q.start || 1, q.reach || 1) || bossBeaten(q, level - 1);
 /** The highest level you can play. */
 export function frontier(q) {
-  let n = q.start || 1;
+  let n = Math.max(q.start || 1, q.reach || 1);
   while (n < LEVELS && bossBeaten(q, n)) n += 1;
   return n;
 }
 /** The second half of a level waits for the mini-boss. */
 export const lessonOpen = (q, level, index) => levelOpen(q, level) && (index < HALF || miniBeaten(q, level));
 export const miniOpen = (q, level) => levelOpen(q, level) && (firstHalfPoints(q, level) >= MINI_AT || miniBeaten(q, level));
-export const bossOpen = (q, level) => levelOpen(q, level) && miniBeaten(q, level) && (levelPoints(q, level) >= BOSS_AT || bossBeaten(q, level));
+export const bossOpen = (q, level) => levelOpen(q, level) && (bossBeaten(q, level) || (miniBeaten(q, level) && levelPoints(q, level) >= BOSS_AT));
 
 /** Points for a set of puzzle results ({clean}). */
 export const puzzlePoints = (results) => results.reduce((a, r) => a + (r.clean ? PUZZLE_CLEAN : PUZZLE_HELPED), 0);
@@ -251,14 +313,14 @@ function seenIds() {
 }
 
 /**
- * `count` puzzles of a tactic for a level, ones you have not had lately. Where a
+ * `count` puzzles of a tactic for a pack level (1 to PACKS, see packLevel), ones you have not had lately. Where a
  * level has too few of a tactic (back-rank mates at master level are rare), the
  * nearest easier level fills in. Each puzzle: { id, fen, moves, rating } with the
  * position before the opponent's last move, that move, then the solution.
  */
 export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
   if (!index) index = await json("index.json");
-  let n = level;
+  let n = clamp(level, 1, PACKS);
   while (n > 1 && (index.packs[`${theme}-${String(n).padStart(2, "0")}`] || 0) < count * 5) n -= 1;
   const name = `${theme}-${String(n).padStart(2, "0")}`;
   if (!packs.has(name)) packs.set(name, await json(`${name}.json`));
@@ -363,10 +425,11 @@ export function stageName(level, id) {
  * tactic stands in.
  */
 export async function stagePuzzles(level, id, count = LESSON_PUZZLES) {
-  if (isBasics(level)) return lessonPuzzles(tactic(id).theme, level, count);
+  const pack = packLevel(level);
+  if (isBasics(level)) return lessonPuzzles(tactic(id).theme, pack, count);
   if (!index) index = await json("index.json");
-  if ((index.packs[`mixed-${String(level).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", level, count);
-  const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, level, Math.ceil(count / TACTICS.length))));
+  if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", pack, count);
+  const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, pack, Math.ceil(count / TACTICS.length))));
   return sets.flat().sort(() => Math.random() - 0.5).slice(0, count).sort((a, b) => a.rating - b.rating);
 }
 

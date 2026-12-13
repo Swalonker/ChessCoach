@@ -1277,3 +1277,10 @@ button.scenario .count.done { color: #74b37d; }
 .course-move { margin: 0; font-weight: 700; color: var(--accent); }
 .course-coach .walk-say[hidden] { display: none; }
 .course-coach .walk-say:not([hidden]) + .ai-said { margin-top: 8px; }
+
+/* Quest: a level's story card (the world champion of that level). */
+.q-story { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; margin: 4px 0 12px; }
+.q-story img { width: 96px; height: auto; display: block; }
+.q-story p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+.q-story .q-style { margin-top: 6px; color: var(--muted); font-style: italic; }
+@media (min-width: 700px) { .q-story { grid-template-columns: 128px minmax(0, 1fr); } .q-story img { width: 128px; } }
