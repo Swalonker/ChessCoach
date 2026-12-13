@@ -4,8 +4,9 @@
 // The browser sends this function a question plus the facts about the position
 // (Stockfish's lines and the rule-based "insight" of the e4c5 engine); this
 // function checks who is asking, builds the prompt and asks Claude. It serves
-// two places: a game against the coach (questions and tips) and a game review
-// (an explanation of the move on the board, and questions about it).
+// three places: a game against the coach (questions and tips), a game review
+// (an explanation of the move on the board, and questions about it) and a
+// course line being learned (questions about the course's moves).
 //
 // Secrets (Supabase dashboard, Edge Functions, Secrets):
 //   ANTHROPIC_API_KEY   required. The key from console.anthropic.com.
@@ -77,6 +78,22 @@ ${DRAW}
 
 ${CHESS_ONLY}`;
 
+const SYSTEM_COURSE = `You are the coach inside e4c5.org, a chess training site. The player is working through one of the site's courses: they learn a line of an opening, or an endgame technique, move by move, and then play it back from memory. They ask you about the position on the board.
+
+Every message comes with a <position> block: the course, chapter and line, the moves of the line up to the position on the board, the course's own note on the move that led there and on the next move of the line, Stockfish's best lines with evaluations, and facts from a rule-based analyser (threats, loose pieces, pins, king safety). ${FACTS}
+
+The player reads you on a phone, right under the board. Answer in one to three short sentences of plain text: no markdown, no lists, no headings. Describe evaluations in words, such as about equal or a pawn up, and leave the numbers out unless the player asks for them.
+
+The course's moves are what the player is memorising, so help them understand those: the idea behind a move, the plan it belongs to, what it prevents, and the typical pawn structure or technique of the line. An idea is what makes a line stick in memory. Build on the course's note, but do not just repeat it. When the player asks about other moves, use Stockfish's lines in the block to say how they compare and what idea the course's move serves that the others do not; for a move the block does not cover, speak about its idea and say you cannot be sure of its exact value. When Stockfish clearly prefers another move to the course's, say so honestly, and say the course's move is still fine when the evaluations show that.
+
+${IDEAS}
+
+When the block says the player is being tested on the next move, they must find it from memory. Never give away that move or the square it goes to, even when asked, and draw no arrow or circle on its squares; give a hint about the idea instead.
+
+${DRAW}
+
+${CHESS_ONLY}`;
+
 // ------------------------------------------------------------ checking input
 const SAN = /^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$/;
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
@@ -109,6 +126,9 @@ function line(v: unknown, max: number): string[] {
 }
 const square = (v: unknown): string => (typeof v === "string" && SQUARE.test(v) ? v : "");
 const piece = (v: unknown): string => (typeof v === "string" && PIECES.includes(v.toLowerCase()) ? v.toLowerCase() : "");
+/** Course text (titles, notes): plain, one line, no tags. */
+const plain = (v: unknown, max: number): string =>
+  (typeof v === "string" ? v.replace(/[\u0000-\u001f<>{}]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 const colour = (v: unknown): string => (v === "white" || v === "black" ? v : "");
 const int = (v: unknown, lo: number, hi: number): number | null =>
   (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : null);
@@ -230,6 +250,7 @@ function positionText(raw: unknown): Position | null {
   const f = obj(raw);
   if (typeof f.fen !== "string" || !FEN.test(f.fen)) return null;
   const review = f.mode === "review";
+  const course = f.mode === "course";
   const me = f.me === "b" ? "b" : "w";
   const toMove = f.fen.split(" ")[1];
   const you = me === "w" ? "White" : "Black";
@@ -237,12 +258,20 @@ function positionText(raw: unknown): Position | null {
   const all = moves(f.moves, 400);
   const shown = all.slice(-60);
   const over = f.over === "checkmate" ? "checkmate" : f.over === "draw" ? "a draw" : "";
-  if (review) lines.push(`The player was ${you} in this finished game. ${over ? `The position on the board is the end of the game: ${over}.` : `In the position on the board it is ${toMove === me ? "the player's" : "the opponent's"} move.`}`);
+  // A course line can start from a position of its own (an endgame): its moves are numbered from there.
+  const from = course && typeof f.from === "string" && FEN.test(f.from) ? f.from : "";
+  const firstPly = from ? (Math.max(1, Number(from.split(" ")[5]) || 1) - 1) * 2 + (from.split(" ")[1] === "b" ? 1 : 0) : 0;
+  if (course) {
+    const c = obj(f.course);
+    const title = plain(c.title, 80), chapter = plain(c.chapter, 80), name = plain(c.line, 80);
+    lines.push(`The player is studying the course ${JSON.stringify(title || "untitled")}${chapter ? `, chapter ${JSON.stringify(chapter)}` : ""}${name ? `, line ${JSON.stringify(name)}` : ""}. In this line the player is ${you}. ${over ? `The position on the board is ${over}.` : `In the position on the board it is ${toMove === me ? "the player's" : "the opponent's"} move.`}`);
+    if (from) lines.push(`The line starts from its own position: ${from}`);
+  } else if (review) lines.push(`The player was ${you} in this finished game. ${over ? `The position on the board is the end of the game: ${over}.` : `In the position on the board it is ${toMove === me ? "the player's" : "the opponent's"} move.`}`);
   else lines.push(`The player is ${you}. ${toMove === me ? "It is the player's move." : "It is the opponent's move."}`);
   const rating = int(f.rating, 100, 3500), elo = int(f.elo, 100, 3500);
   if (rating) lines.push(`Player's rating: about ${rating}.${elo && !review ? ` The bot plays at about ${elo}.` : ""}`);
   lines.push(`FEN: ${f.fen}`);
-  if (shown.length) lines.push(`Moves${review ? " up to the position on the board" : ""}${shown.length < all.length ? " (the latest)" : ""}: ${numbered(shown, all.length - shown.length)}`);
+  if (shown.length) lines.push(`Moves${course ? " of the line" : ""}${review || course ? " up to the position on the board" : ""}${shown.length < all.length ? " (the latest)" : ""}: ${numbered(shown, firstPly + all.length - shown.length)}`);
   const material = obj(f.material), mine = int(material.me, 0, 200), theirs = int(material.them, 0, 200);
   if (mine != null && theirs != null) {
     lines.push(`Material in points (pawn 1, knight 3, bishop 3, rook 5, queen 9): player ${mine}, opponent ${theirs}.`);
@@ -276,10 +305,26 @@ function positionText(raw: unknown): Position | null {
     lines.push(next.length ? `The game went on: ${numbered(next, all.length)}` : "It was the last move of the game.");
   }
 
+  // A course: the move that led to the board, and the course's next move.
+  const cs = course ? obj(obj(f.course).shown) : {}, cn = course ? obj(obj(f.course).next) : {};
+  const testing = course && obj(f.course).test === true && move(cn.san) !== "" && cn.mine === true;
+  if (course) {
+    const csSan = move(cs.san), cnSan = move(cn.san);
+    if (csSan && all.length) {
+      const note = plain(cs.note, 600);
+      lines.push(`\nThe move that led to the board is the course's ${numbered([csSan], firstPly + all.length - 1)}, played by ${cs.mine === true ? "the player" : "the opponent"}.${note ? ` The course's note on it: ${JSON.stringify(note)}` : ""}`);
+    }
+    if (testing) lines.push(`\nThe player is being tested: they must find the course's next move from memory. It is ${cnSan}. Do not reveal it.`);
+    else if (cnSan) {
+      const note = plain(cn.note, 600);
+      lines.push(`\nThe course's next move is ${numbered([cnSan], firstPly + all.length)}, for ${cn.mine === true ? "the player" : "the opponent"}.${note ? ` The course's note on it: ${JSON.stringify(note)}` : ""}`);
+    } else if (!over) lines.push("\nThe line ends here.");
+  }
+
   const best = scored(f.lines);
   if (best.length) {
     const who = toMove === me ? "the player" : "the opponent";
-    lines.push(`\n${engine}, best moves for ${who} to move${review ? " in the position on the board" : ""}:`);
+    lines.push(`\n${engine}, best moves for ${who} to move${review || course ? " in the position on the board" : ""}:`);
     best.forEach((l, i) => lines.push(`${i + 1}. ${l.pv[0]}: ${words(l.s)}. Line: ${l.pv.join(" ")}`));
   }
 
@@ -338,10 +383,11 @@ function positionText(raw: unknown): Position | null {
     if (san) hidden.push(san, ...(/[+#]$/.test(san) ? [san.replace(/[+#]+$/, "")] : []));
     if (typeof uci === "string" && UCI.test(uci)) squares.push(uci.slice(0, 2), uci.slice(2, 4));
   };
-  if (ALERTS[String(alert.kind)]) {
+  if (testing) hide(move(cn.san), cn.uci);
+  else if (ALERTS[String(alert.kind)]) {
     lines.push(`\nAn alert is running (${ALERTS[String(alert.kind)]}): the site is testing the player on this move.${solution ? ` The solution is ${solution}.` : ""} Do not reveal it.`);
     hide(solution, alert.uci);
-  } else if (!review && toMove === me) {
+  } else if (!review && !course && toMove === me) {
     // The best move is one the player can find alone: the coach says so instead.
     const easy = obj(f.easy), easySan = move(easy.san);
     const WHY: Record<string, string> = { recapture: "it takes back what the opponent just took", free: "it takes a piece that is simply left undefended", mate: "it is mate in one" };
@@ -350,7 +396,7 @@ function positionText(raw: unknown): Position | null {
       hide(easySan, easy.uci);
     }
   }
-  return { text: lines.join("\n"), hidden, squares, review, board: boardOf(f.fen) };
+  return { text: lines.join("\n"), hidden, squares, review, course, board: boardOf(f.fen) };
 }
 
 /** Which squares hold a piece, from the FEN. */
@@ -366,7 +412,7 @@ function boardOf(fen: string): Set<string> {
   return out;
 }
 
-interface Position { text: string; hidden: string[]; squares: string[]; review: boolean; board: Set<string> }
+interface Position { text: string; hidden: string[]; squares: string[]; review: boolean; course: boolean; board: Set<string> }
 
 /**
  * Splits the model's DRAW: line off its answer and checks every mark: arrows
@@ -463,6 +509,7 @@ Deno.serve(async (req) => {
     if (!position) return reply(400, { error: "bad_position" });
     // "tip" (in a game) and "explain" (in a review) come without a question.
     if (body.kind === "explain" && !position.review) return reply(400, { error: "bad_request" });
+    if (body.kind === "tip" && position.course) return reply(400, { error: "bad_request" });
     if (body.kind !== "tip" && body.kind !== "explain" && !question) return reply(400, { error: "no_question" });
   }
 
@@ -497,7 +544,7 @@ Deno.serve(async (req) => {
       model: MODEL,
       max_tokens: MAX_TOKENS,
       output_config: { effort: "low" },
-      system: position!.review ? SYSTEM_REVIEW : SYSTEM,
+      system: position!.review ? SYSTEM_REVIEW : position!.course ? SYSTEM_COURSE : SYSTEM,
       messages: [
         ...turns(body.history),
         { role: "user", content: `<position>\n${position!.text}\n</position>\n\n${ask}` },

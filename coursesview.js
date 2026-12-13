@@ -4,10 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261212r";
-import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212r";
+import * as core from "./core.js?v=20261212s";
+import * as aiCoach from "./aicoach.js?v=20261212s";
+import { COURSES, loadCourse, loadAll, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261212s";
 
-const V = "20261212r";
+const V = "20261212s";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -194,12 +195,35 @@ function showLine() {
       <p class="muted" id="so-far"></p>
     </div>
     <div id="result"></div>
+    <div id="ai-coach"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
+  run.ask = { spot: () => spot(o) };
+  aiCoach.mountCourse(run.ask, { track: app.track, mark: (list, fen) => app.Board.mark(list, fen) });
   if (o.phase === "step") step(o); else play(o);
 }
 
 const still = (o) => run && run.current === o && document.getElementById("so-far");
+
+// "3...g6"
+function moveNo(line, at) {
+  const fen = fenAt(line, at);
+  return `${Number(fen.split(" ")[5]) || 1}${fen.split(" ")[1] === "b" ? "..." : "."}${line.moves[at].san}`;
+}
+
+// What the board shows now, for the AI coach's questions.
+function spot(o) {
+  const { line } = o, at = o.at, done = line.moves.slice(0, at);
+  const shown = at > 0 ? line.moves[at - 1] : null, next = line.moves[at] || null;
+  return {
+    start: line.start, ucis: done.map((m) => m.uci), sans: done.map((m) => m.san), fen: fenAt(line, at), me: line.me,
+    course: run ? run.course.title : "", chapter: run ? run.course.chapters[line.chapter].title : "", line: line.name,
+    shown: shown && { san: shown.san, label: moveNo(line, at - 1), mine: mineAt(line, at - 1), note: shown.note || "" },
+    next: next && { san: next.san, uci: next.uci, mine: mineAt(line, at), note: next.note || "" },
+    test: Boolean(o.asking),
+  };
+}
+const moved = () => { if (run && run.ask) aiCoach.courseMoved(run.ask); };
 
 // The coach's words under the board: which move, and what it is about.
 function coach(move, text) {
@@ -232,11 +256,7 @@ function setPhase(text) {
 }
 
 // "Your move · 2...c6", "Their move · 3.Nf3"
-function moveLabel(line, at) {
-  const black = fenAt(line, at).split(" ")[1] === "b";
-  const no = Number(fenAt(line, at).split(" ")[5]) || 1;
-  return `${mineAt(line, at) ? "Your move" : "Their move"} · ${no}${black ? "..." : "."}${line.moves[at].san}`;
-}
+const moveLabel = (line, at) => `${mineAt(line, at) ? "Your move" : "Their move"} · ${moveNo(line, at)}`;
 
 // What the coach says about a move.
 const noteFor = (line, at) => line.moves[at].note || "";
@@ -261,6 +281,7 @@ function step(o) {
     document.getElementById("so-far").textContent = written(line, k);
     if (k > o.prefix) coach(moveLabel(line, k - 1), noteFor(line, k - 1));
     else coach("", "");
+    moved();
     const end = k >= line.moves.length;
     dock(`<div class="pair"><button class="btn quiet" id="step-back" ${k <= o.prefix ? "disabled" : ""}>Back</button>
       <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
@@ -309,6 +330,8 @@ async function nextPart(o) {
   app.Board.mount({ fen: fenAt(line, from), legal: [], flipped: line.me === "b",
     last: from ? squares(line.moves[from - 1].uci) : null, interactive: false, onMove: played });
   document.getElementById("so-far").textContent = written(line, from);
+  o.asking = false;
+  moved();
   play(o);
 }
 
@@ -338,6 +361,7 @@ async function play(o) {
     o.at += 1;
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
     document.getElementById("so-far").textContent = written(line, o.at);
+    moved();
   }
   if (!still(o)) return;
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
@@ -345,6 +369,8 @@ async function play(o) {
   o.tries = 0;
   app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null });
   app.setNote("Your move.");
+  o.asking = true;
+  moved();
   dock(`<div><button class="btn quiet" id="show-move">Show me</button></div>`, { "show-move": () => reveal(o) });
 }
 
@@ -362,12 +388,14 @@ function played(uci) {
   if (uci === m.uci || (m.also || []).includes(uci)) {
     if (!o.tries && o.phase === "play") run.seen.add(keyAt(line, o.at));
     app.Board.react("good");
+    o.asking = false;
     o.at += 1;
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
     document.getElementById("so-far").textContent = written(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (run.mode === "review" && m.note) say(m.note);
     dock("");
+    moved();
     return play(o);
   }
   o.tries += 1;
@@ -383,11 +411,13 @@ function reveal(o, lead = "") {
   const { line } = o, m = line.moves[o.at], fen = fenAt(line, o.at);
   if (!o.tries) slip(o);
   o.tries = TRIES;
+  o.asking = false;
   app.Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
     arrows: [{ uci: m.uci, color: app.MINE }] });
   app.setNote(`${lead ? lead + " " : ""}The move is ${m.san}.`);
   if (m.note) say(m.note);
   dock("");
+  moved();
 }
 
 function finish(o) {
@@ -395,6 +425,7 @@ function finish(o) {
   const learning = run.mode === "learn" && !run.again;
   const clean = learning || o.slips === 0;
   run.current = null;
+  o.asking = false;
   let after = "";
   if (run.again) after = "";
   else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id))}.`;
@@ -418,6 +449,7 @@ function finish(o) {
     again: () => { r.results.pop(); r.again = true; showLine(); },
     "next-line": () => { r.pos += 1; r.again = false; window.scrollTo(0, 0); showLine(); },
   });
+  moved();
 }
 
 function summary() {
