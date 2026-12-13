@@ -6,6 +6,7 @@ cover: 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
 blurb: The endings every player meets, drilled until they are automatic.
 
 # King and pawn
+> In king and pawn endings the king is a fighting piece. The rule of the square tells you if a king catches a pawn. With the king in front of its pawn and the opposition, the stronger side wins; a defending king in front of the pawn holds the draw.
 ## Catch the pawn: the square
 fen: 8/5k2/8/8/1P6/8/8/6K1 b - - 0 1
 as: b
@@ -21,6 +22,7 @@ fen: 3k4/8/3K4/3P4/8/8/8/8 w - - 0 1
 1. Kc6 {With your king on the 6th rank in front of its pawn, you always win, whoever is to move. Step to the side to make room for the pawn. Ke6 works just as well.} (Ke6) 1... Kc8 2. d6 {Push the pawn. The black king can't stop it, because your king controls the squares in front of it.} 2... Kd8 3. d7 {Forward again. The black king must step aside.} 3... Ke7 4. Kc7 {Your king guards d8, the queening square. The pawn queens on the next move.}
 
 # Rook endings
+> Rook endings are the most common endings. Two ideas cover most of them: the bridge to win with a pawn on the seventh, and the third-rank defence to draw. Keep your rook active.
 ## The bridge: winning with the rook
 fen: 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
 1. Rd1+ {This is the most famous winning position in rook endings. Your king is stuck in front of its pawn. First, check to push the black king one more file away from the pawn.} 1... Ke7 2. Rd4 {Build the bridge. The rook goes to the 4th rank so that it can block the checks later. This is the key idea of the whole position.} 2... Ra1 3. Kc7 {Your king comes out from in front of the pawn. Black starts checking.} 3... Rc1+ 4. Kb6 {Walk towards the rook, away from the checks. Your king stays close to its pawn.} Rb1+ 5. Kc6 {Keep zigzagging down the board. Each step brings the king closer to the rook on d4.} Rc1+ 6. Kb5 {One more step. Now the rook on d4 can come to b4 and block the next check.} Rb1+ 7. Rb4 {The bridge is ready. Your rook blocks the check, the checks are over, and the pawn queens.}
@@ -31,6 +33,7 @@ as: b
 1. Ra8+ Ke7 {Keep the king in front of the pawn.} 2. Ra7+ Ke8 {Back to the queening square. That's where your king belongs.} 3. Rb7 Rg6 {The most important drawing method in rook endings. Your rook waits on your own third rank, the 6th rank here, so the white king can't come forward. Ra6 works just as well.} (Ra6) 4. e6 {White pushes the pawn to break the barrier. But now the white king has no cover from behind.} 4... Rg1 {The pawn has moved up, so your rook goes to the back and checks from behind. The king can't hide, and White can't make progress.} 5. Kd6 Rd1+ {Check, and keep checking.} 6. Ke5 Re1+ {The rook checks from the e-file. White's king can't escape the checks without leaving the pawn.} 7. Kd6 Rd1+ {This could go on for ever. It's a draw.}
 
 # Mates and the queen
+> Mating with rooks or a queen means pushing the enemy king to the edge, one rank at a time. Keep your pieces out of the king's reach and watch out for stalemate.
 ## Rook mate: the last steps
 fen: 2k5/8/3K4/8/8/8/8/7R w - - 0 1
 1. Rh7 {Take away the 7th rank. The black king can now only walk along the edge of the board.} 1... Kb8 2. Kc6 {Follow the king with your own king. You want to stand opposite it so the rook can give mate.} 2... Ka8 3. Kb6 {Kings face each other. Now the rook mates along the 8th rank.} 3... Kb8 4. Rh8# {Checkmate. The rook covers the back rank and your king covers a7, b7 and c7.}

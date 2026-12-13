@@ -25,16 +25,71 @@ const fenAt = (line, at) => core.fenAfter(line.start, line.moves.slice(0, at).ma
 const keyAt = (line, at) => line.start + "|" + line.moves.slice(0, at).map((m) => m.uci).join(" ");
 const mineAt = (line, at) => fenAt(line, at).split(" ")[1] === line.me;
 
-function written(line, upTo) {
+function written(line, upTo, html = false) {
   const black = line.start.split(" ")[1] === "b";
   let no = Number(line.start.split(" ")[5]) || 1;
-  const out = [];
+  const out = [], br = html ? line.branch : null;
   line.moves.slice(0, upTo).forEach((m, i) => {
     const white = (i % 2 === 0) !== black;
-    if (white) out.push(`${no}. ${m.san}`);
-    else { out.push(i === 0 ? `${no}... ${m.san}` : m.san); no += 1; }
+    let move = white ? `${no}. ${m.san}` : i === 0 ? `${no}... ${m.san}` : m.san;
+    if (!white) no += 1;
+    if (html) move = br && br.at === i ? `<b class="branch-move">${esc(move)}</b>` : esc(move);
+    out.push(move);
   });
   return out.join(" ");
+}
+// The moves so far under the board, with the move where this line leaves the main line marked.
+function soFar(line, upTo) {
+  const el = document.getElementById("so-far");
+  if (el) el.innerHTML = written(line, upTo, true);
+}
+
+// ---- What the board shows with a move.
+const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", BRANCH = "#e8913a", MAIN = "#a89c8a";
+
+// The drawings for move `at` of the line (built from its note): your ideas in
+// blue, the other side's in red, stopped ideas dashed, squares that matter ringed.
+function drawn(line, at) {
+  const m = line.moves[at];
+  return m ? marksOf(m.draw, line.me) : [];
+}
+
+// Where a line leaves the main line: the first move that differs from the
+// earlier line of the course it shares the most moves with.
+function branchOf(course, line) {
+  if (line.branch !== undefined) return line.branch;
+  let best = null;
+  for (const other of course.lines) {
+    if (other === line) break;
+    if (other.start !== line.start) continue;
+    let n = 0;
+    while (n < line.moves.length && n < other.moves.length && line.moves[n].uci === other.moves[n].uci) n += 1;
+    if (n >= line.moves.length || n >= other.moves.length) continue;
+    if (!best || n > best.at) best = { at: n, main: other.moves[n], label: moveNo(other, n) };
+  }
+  line.branch = best;
+  return best;
+}
+
+// With `k` moves on the board: an orange ring on the move that leaves the main
+// line (and, while it is the last move, the main line's move as a grey dashed
+// arrow), and on the piece it moved while you answer it.
+function branchMarks(line, k) {
+  const br = line.branch;
+  if (!br || k < br.at + 1 || k > br.at + 2) return [];
+  const moved = line.moves[br.at].uci.slice(2, 4);
+  const out = [{ square: moved, color: BRANCH }];
+  if (k === br.at + 1) out.push({ uci: br.main.uci, color: MAIN, dashed: true, opacity: 0.9 });
+  return out;
+}
+
+// "instead of 6.Be2" on the move that leaves the main line, "against 6.Be3" on your answer.
+function branchTag(line, at) {
+  const br = line.branch;
+  if (!br) return "";
+  if (at === br.at) return `instead of ${br.label}`;
+  if (at === br.at + 1 && mineAt(line, at) && !mineAt(line, br.at)) return `against ${moveNo(line, br.at)}`;
+  return "";
 }
 
 function stop() {
@@ -159,7 +214,7 @@ export async function showCourse(deps, id) {
 function startLearn(course, lines) {
   if (!lines.length) return;
   app.track("course-learn");
-  run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set() };
+  run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
   showLine();
 }
 
@@ -167,7 +222,7 @@ function startLearn(course, lines) {
 function startReview(course, lines, practice = false) {
   if (!lines.length) return;
   app.track("course-review");
-  run = { course, lines, pos: 0, mode: "review", practice, results: [], seen: new Set() };
+  run = { course, lines, pos: 0, mode: "review", practice, results: [], seen: new Set(), intros: new Set() };
   showLine();
 }
 
@@ -188,6 +243,7 @@ function showLine() {
   if (run.pos >= run.lines.length) return summary();
   const { course } = run, line = run.lines[run.pos];
   const chapter = course.chapters[line.chapter];
+  branchOf(course, line);
   const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "step" : "play", prefix: knownPrefix(course, line) };
   run.current = o;
   app.setNav(null);
@@ -211,6 +267,7 @@ function showLine() {
         <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
+        <div class="course-why" id="coach-why" hidden></div>
       </div>
       <p class="muted" id="so-far"></p>
     </div>
@@ -253,11 +310,11 @@ function lineTip(o) {
 }
 
 // The coach's words under the board: which move, and what it is about.
-function coach(move, text) {
+function coach(move, text, tag = "") {
   const box = document.getElementById("coach");
   if (!box) return;
   box.hidden = !move && !text;
-  document.getElementById("coach-move").textContent = move || "";
+  document.getElementById("coach-move").innerHTML = esc(move || "") + (tag ? ` <span class="course-branch">${esc(tag)}</span>` : "");
   const say = document.getElementById("say");
   say.textContent = text || "";
   say.hidden = !text;
@@ -315,34 +372,109 @@ const noteFor = (line, at) => line.moves[at].note || "";
 // coach's note under the board. The start you already know from other lines
 // is played at once.
 function step(o) {
-  const { line } = o;
+  const { line } = o, chapter = run.course.chapters[line.chapter], N = line.moves.length;
   setPhase("Learn");
   o.at = o.prefix;
   if (o.at) {
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(line.moves[o.at - 1].uci) });
-    document.getElementById("so-far").textContent = written(line, o.at);
+    soFar(line, o.at);
   }
+  // Pages: the chapter's ideas (o.prefix, the first time you learn in a chapter),
+  // one per move (o.prefix + 1 .. N), and the plan after the line (N + 1).
+  const intro = chapter.about && introDue(line) ? chapter.about : "";
+  const first = intro ? o.prefix : o.prefix + 1, lastPage = line.plan ? N + 1 : N;
   const show = (animate) => {
     if (!still(o)) return;
-    const k = o.at;                         // moves played so far
+    o.aside = false;
+    const page = o.page, k = Math.min(page, N);
     const last = k ? line.moves[k - 1] : null;
+    const onMove = page > o.prefix && page <= N;
+    const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...drawn(line, k - 1), ...branchMarks(line, k)] : [];
+    o.at = k;
     if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
-    else app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: last ? squares(last.uci) : null });
-    document.getElementById("so-far").textContent = written(line, k);
-    if (k > o.prefix) coach(moveLabel(line, k - 1), noteFor(line, k - 1));
+    app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: last ? squares(last.uci) : null, arrows });
+    soFar(line, k);
+    if (page > N) coach("The plan", line.plan.text);
+    else if (onMove) coach(moveLabel(line, k - 1), noteFor(line, k - 1), branchTag(line, k - 1));
+    else if (intro) coach("The ideas", intro);
     else coach("", "");
+    whyChips(o, onMove && mineAt(line, k - 1) ? k : 0, show);
     moved();
-    if (k > o.prefix && !o.lineTip) lineTip(o);
-    else if (k > o.prefix && mineAt(line, k - 1)) tip("move");
-    const end = k >= line.moves.length;
-    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${k <= o.prefix ? "disabled" : ""}>Back</button>
+    if (onMove && !o.lineTip) lineTip(o);
+    else if (onMove && mineAt(line, k - 1)) tip("move");
+    const end = page >= lastPage;
+    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first ? "disabled" : ""}>Back</button>
       <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
-      "step-back": () => { if (o.at > o.prefix) { o.at -= 1; show(false); } },
-      "step-next": () => { if (end) return drill(o); o.at += 1; show(true); },
+      "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } },
+      "step-next": () => { if (end) return drill(o); o.page += 1; show(true); },
     });
   };
+  o.page = first;
+  if (intro) { run.intros.add(line.chapter); show(true); return; }
   // The first move comes straight away, so the coach has something to say.
-  setTimeout(() => { if (!still(o)) return; o.at += 1; show(true); }, o.at ? 300 : 450);
+  setTimeout(() => { if (!still(o)) return; show(true); }, o.at ? 300 : 450);
+}
+
+// The chapter's ideas come before the first line you learn in it.
+function introDue(line) {
+  if (!run || run.intros.has(line.chapter)) return false;
+  return !run.course.chapters[line.chapter].lines.some((l) => l !== line && known(l.id));
+}
+
+// Drawings stored as short strings ("w:g5f6", "xb:c8f5", "s:e4") as board marks:
+// your ideas in blue, the other side's in red, stopped ideas dashed, squares ringed.
+function marksOf(draw, me) {
+  return (draw || []).map((d) => {
+    const [kind, v] = d.split(":");
+    if (kind === "s") return { square: v, color: SPOT };
+    const dashed = kind[0] === "x";
+    return { uci: v, color: kind.slice(-1) === me ? IDEA : THREAT, dashed, opacity: dashed ? 0.7 : 0.85 };
+  });
+}
+
+// "6.Bd3" for a move from a position.
+function numbered(fen, san) {
+  const [, turn, , , , no] = fen.split(" ");
+  return `${Number(no) || 1}${turn === "b" ? "..." : "."}${san}`;
+}
+
+// Under one of your moves in Learn: a button for each tempting mistake there.
+function whyChips(o, k, back) {
+  const box = document.getElementById("coach-why");
+  if (!box) return;
+  const bad = k ? o.line.moves[k - 1].bad || [] : [];
+  box.hidden = !bad.length;
+  if (!bad.length) { box.innerHTML = ""; return; }
+  const before = fenAt(o.line, k - 1);
+  box.innerHTML = bad.map((b, i) => `<button class="aid-pill why-chip" data-why="${i}">Why not ${esc(numbered(before, b.san))}?</button>`).join("");
+  for (const el of box.querySelectorAll("[data-why]")) el.onclick = () => whyNot(o, k, bad[Number(el.dataset.why)], back);
+  if (!box.closest(".course-coach").hidden) return;
+  box.closest(".course-coach").hidden = false;
+}
+
+// Play the mistake and how it is punished, then leave the drawings and the coach's why.
+async function whyNot(o, k, bad, back) {
+  const { line } = o, before = fenAt(line, k - 1);
+  o.aside = true;
+  const label = numbered(before, bad.san) + (bad.mark || "?");
+  coach(label, bad.why);
+  whyChips(o, 0);
+  dock(`<div><button class="btn quiet" id="why-back">Back to the line</button></div>`, { "why-back": () => back(false) });
+  const ucis = [bad.uci, ...bad.line.map((m) => m.uci)];
+  const el = document.getElementById("so-far");
+  if (el) el.innerHTML = `${written(line, k - 1, true)} <b class="bad-move">${esc(label)}</b> ${esc(bad.line.map((m) => m.san).join(" "))}`;
+  let fen = before;
+  app.Board.show({ fen: before, legal: [], interactive: false, last: k > 1 ? squares(line.moves[k - 2].uci) : null });
+  for (let i = 0; i < ucis.length; i += 1) {
+    await wait(i ? 700 : 350);
+    if (!still(o) || !o.aside) return;
+    fen = core.fenAfter(fen, [ucis[i]]);
+    app.Board.show({ fen, legal: [], interactive: false, last: squares(ucis[i]) });
+  }
+  await wait(250);
+  if (!still(o) || !o.aside) return;
+  app.Board.show({ fen, legal: [], interactive: false, last: squares(ucis[ucis.length - 1]),
+    arrows: [{ uci: bad.uci, color: THREAT, dashed: true, opacity: 0.6 }, ...marksOf(bad.draw, line.me)] });
 }
 
 // ---- Learn, part two: start at a random point of the line and play the next
@@ -381,7 +513,7 @@ async function nextPart(o) {
   app.setNote("");
   app.Board.mount({ fen: fenAt(line, from), legal: [], flipped: line.me === "b",
     last: from ? squares(line.moves[from - 1].uci) : null, interactive: false, onMove: played });
-  document.getElementById("so-far").textContent = written(line, from);
+  soFar(line, from);
   o.asking = false;
   hush();
   for (const el of document.querySelectorAll(".course-board .finale-banner")) el.remove();
@@ -415,15 +547,15 @@ async function play(o) {
     if (!still(o)) return;
     const m = line.moves[o.at];
     o.at += 1;
-    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
-    document.getElementById("so-far").textContent = written(line, o.at);
+    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: branchMarks(line, o.at) });
+    soFar(line, o.at);
     moved();
   }
   if (!still(o)) return;
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null });
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
   app.setNote("Your move.");
   o.asking = true;
   moved();
@@ -447,20 +579,25 @@ function played(uci) {
     o.asking = false;
     hush();
     o.at += 1;
-    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
-    document.getElementById("so-far").textContent = written(line, o.at);
+    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci),
+      arrows: run.mode === "review" && m.note && uci === m.uci ? drawn(line, o.at - 1) : [] });
+    soFar(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
     if (run.mode === "review" && m.note) say(m.note);
+    else if (o.why) coach("", "");
+    o.why = false;
     dock("");
     moved();
     return play(o);
   }
   o.tries += 1;
-  if (o.tries === 1) { slip(o); tip("slip", { san, uci }); }
+  const bad = (m.bad || []).find((b) => b.uci === uci);
+  if (bad) { coach(numbered(fen, bad.san) + (bad.mark || "?"), bad.why); o.why = true; }
+  if (o.tries === 1) { slip(o); if (!bad) tip("slip", { san, uci }); }
   app.Board.react("bad");
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null });
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
   app.setNote(`Not ${san}. One more try.`);
 }
 
@@ -471,7 +608,7 @@ function reveal(o, lead = "") {
   o.tries = TRIES;
   o.asking = false;
   app.Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
-    arrows: [{ uci: m.uci, color: app.MINE }] });
+    arrows: [...branchMarks(line, o.at), { uci: m.uci, color: app.MINE }] });
   app.setNote(`${lead ? lead + " " : ""}The move is ${m.san}.`);
   if (m.note) say(m.note);
   dock("");
@@ -500,7 +637,8 @@ function finish(o) {
     <div class="card">
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
-      <p class="muted">${esc(written(line, line.moves.length))}</p>
+      <p class="muted">${written(line, line.moves.length, true)}</p>
+      ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>` : ""}
     </div>`;
   const r = run;
   dock(`<div class="pair"><button class="btn quiet" id="again">Again</button><button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`, {

@@ -7,36 +7,45 @@ cover: 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5
 blurb: A fighting answer to 1.d4, 1.c4 and 1.Nf3 for Black: the g7 bishop, ...d6 and ...e5, with kingside attacks against the Classical, the Sämisch and the rest.
 
 # The Classical: 5.Nf3 O-O 6.Be2 e5
+> The King's Indian is a counterattack. You let White build the big centre, then hit it with ...e5. When White closes the centre with d5, each side attacks on its own wing: you push ...f5, ...f4 and ...g5 at White's king, while White breaks with c5 on the queenside. Speed is everything, so count your moves.
 ## Mar del Plata: 9.Ne1
 1. d4 {White takes the centre.} 1... Nf6 {Develop and watch e4.} 2. c4 g6 {The King's Indian. Black lets White build a big centre and plans to hit it later with ...e5 or ...c5.} 3. Nc3 Bg7 {The King's Indian bishop. It is your best piece: it guards your king and presses on d4 and the long diagonal.} 4. e4 d6 {Keep e5 under control and open the c8 bishop.} 5. Nf3 O-O {Castle first. Your king is safe before the centre opens.} 6. Be2 e5 {The key move. Black claims a share of the centre and opens the way for ...f5 later.} 7. O-O Nc6 {Pile up on d4. White has to decide: take, push, or hold.} 8. d5 Ne7 {The centre is closed. Now each side attacks on its own wing: White on the queenside, you on the kingside.} 9. Ne1 Nd7 {Make room for the f-pawn. ...f5 is the start of your kingside attack.} 10. Be3 f5 {Push. Your pawns will roll towards White's king.} 11. f3 f4 {Gain space with tempo on the bishop. Your pawn on f4 cramps White's kingside.} 12. Bf2 g5 {Next ...g4 opens lines towards the white king. This is the classic King's Indian attack: you go for mate while White goes for the queenside.}
+= Push ...g4 to open lines at White's king. A rook can come to f6 and h6, the knight to g6 and the queen to e8 and h5. Every move counts: White is racing on the queenside with c5.
 
 ## The Bayonet: 9.b4
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. b4 {The Bayonet. White rushes the queenside pawns forward.} 9... Nh5 {Make room for ...f5 at once, and eye the f4 square.} 10. Re1 f5 {Push. Your attack on the kingside begins.} 11. Ng5 Nf4 {The knight lands on f4, where it hits e2 and g2 and supports the attack.}
+= Keep attacking: ...Nf6 and ...h6 chase the g5 knight. The knight on f4 is your best piece, so don't swap it cheaply.
 
 ## 7.d5, the Petrosian
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 {White closes the centre at once.} 7... a5 {Slow down White's queenside pawns. b4 is now harder to play.} 8. Bg5 h6 {Ask the bishop before playing ...Na6.} 9. Bh4 Na6 {The knight goes to c5 via a6. With ...a5 played, it cannot be chased away by b4.} 10. Nd2 Qe8 {Unpin the f6 knight. Next ...Nh7 and ...f5.}
+= Play ...Nh7 and ...f5. Your knight on c5 holds the queenside, so you can attack on the kingside.
 
 ## The Exchange: 7.dxe5
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 {White trades in the centre and offers a queen trade.} 7... dxe5 {Take back with the pawn. The d-file opens.} 8. Qxd8 Rxd8 {Take back with the rook. The endgame is equal: White has no real advantage.} 9. Bg5 Re8 {The rook protects e5. Next ...Nbd7 or ...c6.} 10. Nd5 Nxd5 {Take the strong knight.} 11. cxd5 c6 {Break up the d5 pawn at once. Black has a comfortable game.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 {White trades in the centre and offers a queen trade.} 7... dxe5 {Take back with the pawn. The d-file opens.} 8. Qxd8 Rxd8 {Take back with the rook. The endgame is equal: White has no real advantage.} 9. Bg5 Re8 {The rook protects e5. Next ...Nbd7 or ...c6.} <Nbd7?! O-O-O | The knight on d7 stands in front of your rook on the open d-file. White castles long, pins it, and Nd5 hits c7 and f6.> 10. Nd5 Nxd5 {Take the strong knight.} 11. cxd5 c6 {Break up the d5 pawn at once. Black has a comfortable game.}
+= Take on d5 when it helps, put a rook on the c-file and bring the knight to c5 via d7. Your g7 bishop is strong once ...f5 comes.
 
 ## The Gligoric: 7.Be3
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 {White develops and waits.} 7... Ng4 {Hit the bishop at once. White has to decide where it goes.} 8. Bg5 f6 {Gain time on the bishop. Your f-pawn will help with ...f5 later.} 9. Bh4 Nc6 {Pile up on d4.} 10. d5 Ne7 {The centre is closed. The knight heads for the kingside.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 {White develops and waits.} 7... Ng4 {Hit the bishop at once. White has to decide where it goes.} 8. Bg5 f6 {Gain time on the bishop. Your f-pawn will help with ...f5 later.} <Bf6? Bxf6 Nxf6 | Swapping your King's Indian bishop gives up your best piece. Without it the dark squares around your king are weak, and White wins the e5 pawn.> 9. Bh4 Nc6 {Pile up on d4.} 10. d5 Ne7 {The centre is closed. The knight heads for the kingside.}
+= The knight on e7 heads for g6, then ...f5 starts the kingside attack, as in the main lines.
 
 # The Sämisch and other fifth moves
+> When White plays f3, f4, h3 or Bg5 early, hit the centre fast, often with ...c5 instead of ...e5. A white king still in the middle makes ...e6 and ...exd5 strong: open lines before White's own attack starts.
 ## The Sämisch: 6...c5 7.dxc5
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 {The Sämisch. White protects e4 and prepares Be3, Qd2 and a kingside attack.} 5... O-O {Castle. Your king is safe before White's pawns start to move.} 6. Be3 c5 {Hit d4 at once. If White takes, the endgame is fine for you.} 7. dxc5 dxc5 {Take back. If White trades queens, your pieces come out quickly.} 8. Qxd8 Rxd8 {Take back with the rook. It sits on the open d-file.} 9. Bxc5 Nc6 {Develop. You have given a pawn, but White's dark squares are weak and you have a big lead in development.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 {The Sämisch. White protects e4 and prepares Be3, Qd2 and a kingside attack.} 5... O-O {Castle. Your king is safe before White's pawns start to move.} 6. Be3 c5 {Hit d4 at once. If White takes, the endgame is fine for you.} 7. dxc5 dxc5 {Take back. If White trades queens, your pieces come out quickly.} 8. Qxd8 Rxd8 {Take back with the rook. It sits on the open d-file.} 9. Bxc5 Nc6 {Develop. You have given a pawn, but White's dark squares are weak and you have a big lead in development.} <Nbd7?? Bxe7 | The bishop on c5 hits e7, and after ...Nbd7 nothing guards it. Develop with a move that also covers e7.>
 
 ## The Sämisch: 7.d5
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O {Castle. Your king is safe before White's pawns start to move.} 6. Be3 c5 7. d5 {White closes the centre. Now it is a Benoni structure.} 7... e6 {Open the centre before White castles.} 8. Qd2 exd5 {Take, so White's pawns can't hold the centre on their own terms.} 9. cxd5 a6 {Prepare ...b5. Black plays on the queenside where White's king may go.}
+= Push ...b5 to open the queenside. White's king often goes there, and your rooks use the b-file and the e-file.
 
 ## The Sämisch: 7.Nge2
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O {Castle. Your king is safe before White's pawns start to move.} 6. Be3 c5 7. Nge2 Nc6 {Develop and pile up on d4.} 8. d5 Ne5 {The knight jumps into the centre. It is hard to chase away.} 9. Ng3 e6 {Open the centre while White's king is still in the middle.}
 
 ## Four Pawns: 5.f4
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 {The Four Pawns Attack. A huge centre, but it can become a target.} 5... O-O {Castle first. Then hit the big centre.} 6. Nf3 c5 {Strike at d4 at once. Big centres need to be hit early.} 7. d5 e6 {Hit the centre again.} 8. Be2 exd5 {Open the e-file for your rook.} 9. cxd5 Re8 {The rook goes to the open e-file and hits e4.} 10. e5 dxe5 {Take. White's centre is breaking up.} 11. fxe5 Ng4 {Hit the e5 pawn. White's centre is falling apart.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 {The Four Pawns Attack. A huge centre, but it can become a target.} 5... O-O {Castle first. Then hit the big centre.} 6. Nf3 c5 {Strike at d4 at once. Big centres need to be hit early.} 7. d5 e6 {Hit the centre again.} 8. Be2 exd5 {Open the e-file for your rook.} 9. cxd5 Re8 {The rook goes to the open e-file and hits e4.} 10. e5 dxe5 {Take. White's centre is breaking up.} 11. fxe5 Ng4 {Hit the e5 pawn. White's centre is falling apart.} <Nfd7? e6 | The retreat gives White time for e6, which rips open your kingside. Hit the e5 pawn instead, before White's centre gets going.>
+= After ...Ng4 hits e5, bring the knight to d7 and win back the e5 pawn. White's centre falls apart and your pieces are active.
 
 ## The Averbakh: 5.Be2 and 6.Bg5
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O {Castle. Your king is safe.} 6. Bg5 {The Averbakh. The bishop stops ...e5 for a moment by pinning the knight.} 6... c5 {Hit d4 instead.} 7. d5 h6 {Ask the bishop.} 8. Be3 e6 {Open the centre.} 9. Qd2 exd5 {Open the centre. Your pieces are ready.} 10. exd5 Kh7 {Protect h6 and get your king off the diagonal of the e3 bishop.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O {Castle. Your king is safe.} 6. Bg5 {The Averbakh. The bishop stops ...e5 for a moment by pinning the knight.} 6... c5 {Hit d4 instead.} <e5? dxe5 dxe5 Qxd8 Rxd8 Nd5 | The usual ...e5 runs into a queen swap and Nd5. With the bishop pinning f6, the knight hits c7 and f6 and wins material.> 7. d5 h6 {Ask the bishop.} 8. Be3 e6 {Open the centre.} 9. Qd2 exd5 {Open the centre. Your pieces are ready.} 10. exd5 Kh7 {Protect h6 and get your king off the diagonal of the e3 bishop.}
 
 ## The h3 system
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 {White stops ...Ng4 and prepares Be3.} 5... O-O {Castle. Your king is safe.} 6. Be3 e5 {The usual strike in the centre.} 7. d5 a5 {Slow down b4.} 8. g4 Na6 {The knight heads for c5, a great square.}
@@ -48,15 +57,20 @@ blurb: A fighting answer to 1.d4, 1.c4 and 1.Nf3 for Black: the g7 bishop, ...d6
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Bd3 O-O {Castle. Your king is safe.} 6. Nge2 e5 {Strike in the centre.} 7. d5 Na6 {The knight heads for c5, where it hits the d3 bishop.}
 
 # The Fianchetto
+> Against g3 and Bg2 there is no quick kingside attack. Either play ...e5 with ...Nbd7 and ...c6, or the Panno with ...Nc6, ...a6 and ...Rb8 for queenside play with ...b5.
 ## 6...Nbd7
 1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 {The King's Indian bishop. It guards your king and hits the long diagonal.} 4. g3 {The Fianchetto. White's bishop on g2 faces yours.} 4... O-O {Castle first.} 5. Bg2 d6 {Keep e5 under control and open the c8 bishop.} 6. O-O Nbd7 {Prepare ...e5.} 7. Nc3 e5 {Take your share of the centre.} 8. e4 c6 {Support ...d5 and make room for the queen.} 9. h3 Re8 {Protect e5. A solid King's Indian setup.}
+= Take on d4 or keep the tension, then ...a5 and ...Nc5 to press on e4. The pawn on c6 supports ...d5 later.
 
 ## 6...Nc6, the Panno
-1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 {The King's Indian bishop.} 4. g3 O-O {Castle first.} 5. Bg2 d6 {Keep e5 under control.} 6. O-O Nc6 {The Panno. The knight hits d4 and prepares ...a6 and ...Rb8.} 7. Nc3 a6 {Prepare ...b5.} 8. d5 Na5 {The knight hits c4.} 9. Nd2 c5 {Support the knight and gain space on the queenside.}
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 {The King's Indian bishop.} 4. g3 O-O {Castle first.} 5. Bg2 d6 {Keep e5 under control.} 6. O-O Nc6 {The Panno. The knight hits d4 and prepares ...a6 and ...Rb8.} 7. Nc3 a6 {Prepare ...b5.} 8. d5 Na5 {The knight hits c4.} <Nb4?? a3 | On b4 the knight has no way back. a3 chases it and it is trapped.> 9. Nd2 c5 {Support the knight and gain space on the queenside.}
+= Play ...Rb8 and ...b5 to open the queenside. The knight on a5 hits c4 and the pressure grows.
 
 # 1.d4 without c4
+> Without c4 White can't build the big centre, so you are never worse. Keep the same setup: ...Nf6, ...g6, ...Bg7, castle and ...d6, then break with ...c5 or ...e5. Against the London, hit b2 with ...Qb6.
 ## The London
 1. d4 Nf6 2. Bf4 g6 {The King's Indian setup against the London.} 3. e3 Bg7 {Fianchetto. The bishop is your best piece.} 4. Nf3 O-O {Castle first.} 5. Be2 d6 {Keep e5 under control and open the c8 bishop.} 6. h3 c5 {Hit d4 from the side.} 7. c3 Qb6 {Hit b2 at once.} 8. Qb3 Nc6 {Develop. Black is comfortable.}
+= Castle, then ...Bf5 or ...e5. Your g7 bishop and the pressure on b2 and d4 make the game easy for you.
 
 ## The London with 2.Nf3
 1. d4 Nf6 2. Nf3 g6 {The same setup against everything.} 3. Bf4 Bg7 {Fianchetto.} 4. e3 d6 {Keep e5 under control.} 5. h3 O-O {Castle. Your king is safe.} 6. Be2 c5 7. c3 Qb6 8. Qb3 Be6 {Hit the queen and develop.}
@@ -77,8 +91,10 @@ blurb: A fighting answer to 1.d4, 1.c4 and 1.Nf3 for Black: the g7 bishop, ...d6
 1. d4 Nf6 2. Nc3 {White wants e4 next.} 2... d5 {Stop e4. Against 2.Nc3 the pawn on d5 is the simplest answer.} 3. Bg5 Nbd7 {Protect the f6 knight with another knight, so Bxf6 doesn't damage your pawns.} 4. Nf3 h6 {Ask the bishop first.} 5. Bh4 g6 {The fianchetto, as always. The g7 bishop will hit d4.} 6. e3 Bg7 {Black castles next and has a solid game.}
 
 # 1.c4 and 1.Nf3
+> Play the same King's Indian setup against the English and 1.Nf3. When White adds e4, ...c5 and ...Nc6 or ...e5 give you your share of the centre.
 ## 1.c4 with e4
 1. c4 Nf6 {Develop, the same as against 1.d4.} 2. g3 g6 {The fianchetto, as always.} 3. Bg2 Bg7 {The bishop goes to the long diagonal.} 4. Nc3 O-O {Castle first.} 5. e4 d6 {Keep e5 under control.} 6. Nge2 c5 {Take space on the queenside.} 7. O-O Nc6 {Develop and control d4.} 8. d3 a6 {Prepare ...Rb8 and ...b5.}
+= Play ...Rb8 and ...b5 to open the queenside while White goes for f4 on the kingside.
 
 ## 1.c4 with Nf3
 1. c4 Nf6 {Develop, the same as against 1.d4.} 2. g3 g6 {The fianchetto, as always.} 3. Bg2 Bg7 {The bishop goes to the long diagonal.} 4. Nc3 O-O {Castle first.} 5. Nf3 d6 {Keep e5 under control.} 6. O-O e5 {Take space in the centre.} 7. d3 Nc6 {Develop and support e5.} 8. Rb1 a5 {Slow down b4.}

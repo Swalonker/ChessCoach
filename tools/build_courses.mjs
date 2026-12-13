@@ -11,8 +11,20 @@
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
 //   fen: <position>              (optional: the line starts here instead of move 1)
+//   > The ideas of the chapter, in the coach's words (optional, under "# Chapter")
 //   1. e4 c5 {a note on c5} 2. Nf3 ...
-// Lines are separated by a blank line.
+//   ... 6. Qc2 {note} <Bd3? Bf5 | Why 6.Bd3 is worse: what Black's Bf5 does.>
+//   = The plan once the line is over: what you do next (optional, after the moves)
+// Lines are separated by a blank line. <...> after one of your moves is a
+// tempting mistake in its place: the bad move, the moves that punish it, and
+// after "|" the coach's why. --check makes sure the bad move really loses and
+// that the punishment is what Stockfish plays.
+//
+// Each note gets drawings for the board (see drawings() below): arrows for the
+// moves and squares it names, worked out from the position. A note can set its
+// own instead, with the usual PGN marks: {Hit b7. [%cal Gb3b7] [%csl Yf7]}
+// (G or B = an idea of the side that moved, R = an idea of the other side,
+// Y = a square that matters).
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -21,7 +33,8 @@ import { Chess } from "../chess.js";
 const ROOT = new URL("..", import.meta.url).pathname;
 const SRC = ROOT + "tools/courses/";
 const OUT = ROOT + "courses/";
-const CHECK = process.argv.includes("--check");
+const CHECK = process.argv.includes("--check") || process.argv.includes("--bad");
+const BAD_ONLY = process.argv.includes("--bad");          // check only the tempting mistakes
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 const DEPTH = Number(process.argv.find((a) => a.startsWith("--depth="))?.slice(8) || 18);
 
@@ -47,12 +60,12 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [];
+  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null;
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" ") });
-    buf = []; title = null; fen = null; as = null;
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan });
+    buf = []; title = null; fen = null; as = null; plan = null;
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
@@ -62,6 +75,8 @@ function parse(text) {
     if ((m = line.match(/^(id|title|side|level|blurb|cover|group):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
+    if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
+    if (line.startsWith("=") && buf.length) { plan = ((plan || "") + " " + line.slice(1).trim()).trim(); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
     if ((m = line.match(/^as:\s*([wb])$/))) { as = m[1]; continue; }
     buf.push(line);
@@ -81,8 +96,9 @@ function build(course) {
       const board = src.fen ? new Chess(src.fen) : new Chess();
       const start = board.fen();
       const moves = [];
-      for (const tok of src.text.match(/\{[^}]*\}|\([^)]*\)|[^\s{}()]+/g)) {
+      for (const tok of src.text.match(/\{[^}]*\}|\([^)]*\)|<[^>]*>|[^\s{}()<>]+/g)) {
         if (tok.startsWith("{")) { moves[moves.length - 1].note = tok.slice(1, -1).trim().replace(/\s+/g, " "); continue; }
+        if (tok.startsWith("<")) { moves[moves.length - 1].bad = [...(moves[moves.length - 1].bad || []), badMove(course, src, moves[moves.length - 1], tok.slice(1, -1))]; continue; }
         if (tok.startsWith("(")) {                       // other moves that are just as good here
           const last = moves[moves.length - 1], before = new Chess(last.fen);
           last.also = tok.slice(1, -1).trim().split(/\s+/).map((san) => {
@@ -113,6 +129,7 @@ function build(course) {
       if (ids.has(id)) throw new Error(`${course.id}: line twice: ${name}`);
       ids.add(id);
       const line = { id, name, moves };
+      if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan);
       if (src.fen) line.fen = start;
       if (src.as && src.as !== course.side) line.as = src.as;
       return line;
@@ -122,7 +139,161 @@ function build(course) {
   const said = new Map(), at = (m) => m.fen.split(" ").slice(0, 4).join(" ") + m.uci;
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (m.note && !said.has(at(m))) said.set(at(m), m.note);
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (!m.note && said.has(at(m))) m.note = said.get(at(m));
+  // The same for tempting mistakes.
+  const warned = new Map();
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (m.bad && !warned.has(at(m))) warned.set(at(m), m.bad);
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (!m.bad && warned.has(at(m))) m.bad = warned.get(at(m));
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) {
+    if (!m.note) continue;
+    const { text, draw } = drawings(m.fen, m.uci, m.note);
+    m.note = text;
+    if (draw.length) m.draw = draw;
+  }
   return course;
+}
+
+// "<Bd3? Bf5 Qb3 | why>": a tempting move in place of `good`, the moves that
+// punish it, and the coach's words on it.
+function badMove(course, src, good, text) {
+  const [movesText, ...whyParts] = text.split("|");
+  const why = whyParts.join("|").trim().replace(/\s+/g, " ");
+  const sans = movesText.trim().split(/\s+/).filter((t) => !/^\d+\.+$/.test(t)).map((t) => t.replace(/^\d+\.+/, ""));
+  const where = `${course.id}: "${src.title || src.text.slice(0, 40)}"`;
+  if (!why || sans.length < 2) throw new Error(`${where}: a mistake needs a bad move, the punishment and a why: <${text}>`);
+  const b = new Chess(good.fen);
+  const line = sans.map((san) => {
+    let m; try { m = b.move(san.replace(/[?!]+$/, "")); } catch (e) { m = null; }
+    if (!m) throw new Error(`${where}: illegal ${san} in <${text}>`);
+    return { san: m.san, uci: m.from + m.to + (m.promotion || "") };
+  });
+  if (line[0].uci === good.uci) throw new Error(`${where}: the mistake ${line[0].san} is the course move`);
+  const afterBad = new Chess(good.fen); afterBad.move(line[0].san);
+  const { text: said, draw } = drawings(afterBad.fen(), line[1].uci, why);
+  const mark = (sans[0].match(/[?!]+$/) || ["?"])[0];
+  if (!["?!", "?", "??"].includes(mark)) throw new Error(`${where}: mark ${mark} on ${sans[0]}: use ?!, ? or ??`);
+  const out = { san: line[0].san, mark, uci: line[0].uci, line: line.slice(1), why: said };
+  if (draw.length) out.draw = draw;
+  return out;
+}
+
+// The plan at the end of a line, with arrows for the moves it names (yours in
+// blue, the other side's in red) and rings for squares, or the note's own marks.
+function planDrawings(fen, me, note) {
+  const own = [];
+  const text = note.replace(/\[%(cal|csl)\s+([^\]]*)\]/g, (all, kind, list) => {
+    for (const item of list.split(",").map((x) => x.trim()).filter(Boolean)) own.push({ kind, item });
+    return "";
+  }).replace(/\s+/g, " ").trim();
+  const other = me === "w" ? "b" : "w";
+  if (own.length) return { text, draw: own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)) };
+  const turn = (side) => { const f = fen.split(" "); if (f[1] !== side) { f[1] = side; f[3] = "-"; } return f.join(" "); };
+  const arrows = [], rings = [], seen = new Set();
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (/\binstead of\b/i.test(sentence)) continue;
+    const stop = STOPS.test(sentence);
+    for (const [, dots, tok] of sentence.matchAll(/(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g)) {
+      const sides = dots ? ["b"] : [me, other];
+      let done = false;
+      for (const side of sides) {
+        const m = tryMove(turn(side), tok);
+        if (m && !seen.has(m)) { seen.add(m); arrows.push(`${stop ? "x" : ""}${side}:${m}`); done = true; break; }
+        if (m) { done = true; break; }
+      }
+      if (!done && !seen.has(tok.slice(-2))) { seen.add(tok.slice(-2)); rings.push(`s:${tok.slice(-2)}`); }
+    }
+  }
+  const keep = arrows.slice(0, 3);
+  return { text, draw: [...keep, ...rings.slice(0, Math.max(1, 4 - keep.length - 1))].slice(0, 4) };
+}
+
+// ---------------------------------------------------------------- drawings
+// What the board shows with a note, as short strings:
+//   "w:g5f6"  an arrow for White's idea (b: for Black's)
+//   "xb:c8f5" a dashed arrow: an idea of Black's that is stopped or not on yet
+//   "s:e4"    a ring on a square that matters
+// Worked out from the squares and moves the note names, and from what the
+// moved piece now hits when the note talks about hitting or pinning.
+const SQUARE = /^[a-h][1-8]$/;
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const STOPS = /\b(safe from|stop|stops|prevent|prevents|avoid|avoids|against|never|cannot|can't|no more|before|harder)\b/i;
+const HITS = /\b(chase|chases|kick|hit|hits|attack|attacks|pin|pins|pressure|press|target|eyes|aim|aims|win|wins|threat)\b/i;
+
+function flipTurn(fen) {
+  const f = fen.split(" ");
+  f[1] = f[1] === "w" ? "b" : "w";
+  f[3] = "-";
+  return f.join(" ");
+}
+
+function tryMove(fen, san) {
+  try { const b = new Chess(fen); const m = b.move(san); return m ? m.from + m.to : null; } catch (e) { return null; }
+}
+
+function drawings(before, uci, note) {
+  const own = [];
+  let text = note.replace(/\[%(cal|csl)\s+([^\]]*)\]/g, (all, kind, list) => {
+    for (const item of list.split(",").map((x) => x.trim()).filter(Boolean)) own.push({ kind, item });
+    return "";
+  }).replace(/\s+/g, " ").trim();
+  const board = new Chess(before);
+  const mover = board.turn(), other = mover === "w" ? "b" : "w";
+  const made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+  const after = board.fen(), to = made.to;
+  if (own.length) {
+    const draw = own.map(({ kind, item }) => {
+      const c = item[0], sq = item.slice(1);
+      if (kind === "csl") return `s:${sq}`;
+      return `${c === "R" ? other : mover}:${sq}`;
+    });
+    return { text, draw };
+  }
+  const arrows = [], rings = [], seen = new Set();
+  const add = (list, v) => { if (!seen.has(v.replace(/^x/, ""))) { seen.add(v.replace(/^x/, "")); list.push(v); } };
+  // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow.
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (/\binstead of\b/i.test(sentence)) continue;     // what is not played
+    const stop = STOPS.test(sentence);
+    const re = /(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g;
+    for (const [, dots, tok] of sentence.matchAll(re)) {
+      if (SQUARE.test(tok)) {
+        if (tok === to || tok === made.from) continue;           // the move itself is on the board already
+        // "...b5": a pawn move of Black's.
+        const push = dots && tryMove(mover === "b" ? flipTurn(after) : after, tok);
+        if (push) { add(arrows, `${stop ? "x" : ""}b:${push}`); continue; }
+        // A square: an arrow from the moved piece if it now covers or reaches it, else a ring.
+        const covers = made.piece !== "k" && board.attackers(tok, mover).includes(to);
+        const reaches = made.piece !== "k" && new Chess(flipTurn(after)).moves({ square: to, verbose: true }).some((m) => m.to === tok);
+        if (covers || reaches) add(arrows, `${mover}:${to}${tok}`);
+        else add(rings, `s:${tok}`);
+        continue;
+      }
+      // A move: whose? "...Bf5" is Black's. Otherwise the side that can play it.
+      const tries = dots ? [["b", mover === "b" ? flipTurn(after) : after]] : [[mover, flipTurn(after)], [other, after]];
+      let done = false;
+      for (const [side, fen] of tries) {
+        const m = tryMove(fen, tok);
+        if (m) { add(arrows, `${stop ? "x" : ""}${side}:${m}`); done = true; break; }
+      }
+      if (!done && tok.slice(-2) !== to) add(rings, `s:${tok.slice(-2)}`);
+    }
+  }
+  // "Hit", "pin", "pressure": what the moved piece now attacks.
+  if (!arrows.length && HITS.test(text)) {
+    const reach = new Chess(flipTurn(after)).moves({ square: to, verbose: true }).filter((m) => m.captured);
+    reach.sort((a, b) => VALUE[b.captured] - VALUE[a.captured]);
+    for (const m of reach.slice(0, 2)) add(arrows, `${mover}:${to}${m.to}`);
+  }
+  // Three marks at most, arrows first: more than that is noise on a phone.
+  const from = new Set();
+  // One arrow per pawn: "...d6 or ...d5" shows the first.
+  const keep = arrows.filter((a) => {
+    const f = a.split(":")[1].slice(0, 2), piece = board.get(f);
+    if (!piece || piece.type !== "p") return true;
+    if (from.has(f)) return false;
+    from.add(f);
+    return true;
+  }).slice(0, 3);
+  return { text, draw: [...keep, ...rings.slice(0, Math.min(2, 3 - keep.length))] };
 }
 
 // ---------------------------------------------------------------- Stockfish
@@ -162,6 +333,7 @@ async function check(course, sf) {
       const mine = board.turn() === me;
       board.move(m.san);
       if (!mine && !line.fen && i < 6) continue;             // the first opponent moves are a given
+      if (BAD_ONLY && !(mine && m.bad)) continue;
       const pre = await sf.score(before);
       const post = board.isCheckmate() ? { cp: -10000 } : board.isDraw() ? { cp: 0 } : await sf.score(board.fen());
       const label = `${m.san}`;
@@ -176,7 +348,21 @@ async function check(course, sf) {
         continue;
       }
       const loss = pre.cp - -post.cp;
-      if (mine && loss > 45) flags.push(`${label} loses ${loss} (best ${pre.best}, ${pre.cp})`);
+      if (mine && loss > 45 && !BAD_ONLY) flags.push(`${label} loses ${loss} (best ${pre.best}, ${pre.cp})`);
+      for (const bad of mine ? m.bad || [] : []) {
+        // The bad move must cost at least 60cp more than the course move, and the
+        // first punishing move must be Stockfish's choice or close to it.
+        const t = new Chess(before); t.move(bad.san);
+        const after = await sf.score(t.fen());
+        const worse = -post.cp - -after.cp;
+        const need = { "?!": 20, "?": 60, "??": 150 }[bad.mark];
+        if (worse < need) flags.push(`mistake ${bad.san}${bad.mark} is only ${worse} worse than ${label} (needs ${need})`);
+        else console.log(`     mistake ${bad.san}${bad.mark}: ${worse} worse than ${label}`);
+        t.move(bad.line[0].san);
+        const hit = t.isCheckmate() ? { cp: -10000 } : await sf.score(t.fen());
+        const off = after.cp - -hit.cp;
+        if (off > 50) flags.push(`after mistake ${bad.san}, ${bad.line[0].san} is ${off} short of ${after.best}`);
+      }
       if (!mine && loss > 120) flags.push(`  [opp ${label} drops ${loss}]`);
     }
     const end = board.isGameOver() ? null : await sf.score(board.fen());
