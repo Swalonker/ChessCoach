@@ -4,11 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213g";
-import * as aiCoach from "./aicoach.js?v=20261213g";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait } from "./courses.js?v=20261213g";
+import * as core from "./core.js?v=20261213h";
+import * as aiCoach from "./aicoach.js?v=20261213h";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised } from "./courses.js?v=20261213h";
 
-const V = "20261213g";
+const V = "20261213h";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -115,7 +115,7 @@ export async function showCourses(deps) {
   const shown = all.filter((c) => side === "all" || c.endgames || c.side === side);
   const reps = shown.filter((c) => c.group === "repertoire"), rest = shown.filter((c) => c.group !== "repertoire");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
-  app.view.innerHTML = `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
+  app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
     + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
     + (rest.length ? `<h3 class="section">${reps.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
@@ -130,6 +130,16 @@ function sideFilter(set) {
     const v = localStorage.getItem(KEY);
     return v === "w" || v === "b" ? v : "all";
   } catch (err) { return set || "all"; }
+}
+
+// ---- The daily streak: a flame, the days in a row, and the last seven days.
+const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
+function streakCard(s = streak()) {
+  return `<div class="card course-streak${s.today ? " lit" : ""}">
+    <div class="streak-count">${FLAME}<span><b>${s.count}</b> ${s.count === 1 ? "day" : "days"}</span></div>
+    <ol class="streak-week">${s.week.map((d) => `<li class="${d.done ? "done" : ""}${d.today ? " today" : ""}"><i></i><span>${d.letter}</span></li>`).join("")}</ol>
+    ${s.best > s.count ? `<span class="streak-best">Best ${s.best}</span>` : ""}
+  </div>`;
 }
 
 function card(course) {
@@ -629,6 +639,8 @@ function finish(o) {
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
   run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
+  const day = practised();
+  if (day.grew) after += ` <span class="streak-chip">${FLAME}${day.count} ${day.count === 1 ? "day" : "days"}</span>`;
   const last = run.pos + 1 >= run.lines.length;
   document.getElementById("prompt").remove();
   app.setNote("");
@@ -658,8 +670,32 @@ function summary() {
       <h2>${r.mode === "learn" ? `${plural(r.results.length, "new line")} learned` : `${clean} of ${r.results.length} from memory`}</h2>
       <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
       <button class="btn" id="to-course">Back to the course</button>
-    </div>`;
+    </div>${streakCard()}`;
   document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
+}
+
+// ------------------------------------------------------------ first login
+// A new account starts with a few opening lines: one course for White and two for Black.
+const FIRST = ["rep-e4", "sicilian-dragon", "rep-qgd"];
+export async function showFirstLines(deps, skip) {
+  app = deps;
+  stop();
+  app.setNav("courses");
+  app.track("first-lines");
+  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  let all;
+  try { all = await loadIndex(); } catch (err) { skip(); return; }
+  if (run) return;
+  const picks = FIRST.map((id) => all.find((c) => c.id === id)).filter(Boolean);
+  app.view.innerHTML = `<div class="card first-lines"><p class="eyebrow">Welcome</p><h2>Your first opening lines</h2></div>`
+    + picks.map(card).join("")
+    + `<button class="btn quiet spaced" id="first-skip">Not now</button>`;
+  wire(all);
+  for (const b of app.view.querySelectorAll("[data-learn]")) {
+    const learn = b.onclick, c = all.find((x) => x.id === b.dataset.learn);
+    b.onclick = () => { if (c && c.side) sideFilter(c.side); learn(); };
+  }
+  document.getElementById("first-skip").onclick = skip;
 }
 
 /** Leaving the board some other way stops the session. */

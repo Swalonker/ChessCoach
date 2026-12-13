@@ -1307,3 +1307,19 @@ button.scenario .count.done { color: #74b37d; }
 .q-story p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
 .q-story .q-style { margin-top: 6px; color: var(--muted); font-style: italic; }
 @media (min-width: 700px) { .q-story { grid-template-columns: 128px minmax(0, 1fr); } .q-story img { width: 128px; } }
+/* courses: the daily streak */
+.course-streak { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.streak-count { display: flex; align-items: center; gap: 8px; font-size: 1rem; color: var(--muted); }
+.streak-count b { font-family: var(--display); font-size: 1.7rem; color: var(--text); margin-right: 2px; }
+.flame { width: 26px; height: 26px; fill: var(--card-edge); flex: none; }
+.course-streak.lit .flame, .streak-chip .flame { fill: #e8913a; }
+.streak-week { display: flex; gap: 6px; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.streak-week li { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.7rem; color: var(--muted); }
+.streak-week i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--card-edge); }
+.streak-week li.done i { background: #e8913a; border-color: #e8913a; }
+.streak-week li.today span { color: var(--text); font-weight: 700; }
+.streak-week li.today:not(.done) i { border-color: #e8913a; }
+.streak-best { flex-basis: 100%; font-size: 0.8rem; color: var(--muted); margin-top: -6px; }
+.streak-chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 8px 1px 5px; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 700; color: #e8913a; background: rgba(232, 145, 58, 0.14); vertical-align: 1px; }
+.streak-chip .flame { width: 15px; height: 15px; }
