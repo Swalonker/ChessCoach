@@ -1014,9 +1014,8 @@ button.plan-chip.done { opacity: 0.7; }
 .q-pts small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
 .gm-like { display: flex; align-items: center; gap: 14px; margin: 14px 0 6px; }
 .gm-like .eyebrow { margin: 0 0 2px; }
-.gm-art { width: 84px; height: 84px; flex: none; border-radius: 50%; overflow: hidden; }
-.gm-art { position: relative; }
-.gm-art img { position: absolute; width: 140%; height: auto; left: -20%; top: -16%; display: block; }
+.gm-art { width: 84px; height: 84px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--accent); }
+.gm-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gm-name { margin: 0; font-family: var(--display); font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
 .q-face { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center;
   background: var(--card-edge); border: 2px solid #6b5326; }
