@@ -7,15 +7,19 @@ cover: 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
 blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against 3.Nc3, the Queen's Gambit Declined against 3.Nf3, and one solid setup against the London, the Catalan and every sideline.
 
 # The Nimzo-Indian: 4.e3
+> The Nimzo-Indian pins the c3 knight, so White can't play e4. You are happy to give the bishop for the knight when it doubles White's c-pawns. Then hit the centre with ...c5 and ...d5, press on the c4 pawn, and keep the e4 square under control.
 ## The Rubinstein main line
 1. d4 {White takes the centre with the queen's pawn.} 1... Nf6 {Develop first and keep e4 under control. Black waits to see where White puts the pieces.} 2. c4 {White grabs more space and prepares Nc3 and e4.} 2... e6 {Open the f8 bishop and prepare ...d5 or ...Bb4. This one pawn move keeps all your options open.} 3. Nc3 {White wants to play e4 next.} 3... Bb4 {The Nimzo-Indian. The bishop pins the c3 knight, so e4 is not possible. You may give up the bishop for the knight, but White's pawns will be doubled.} 4. e3 {The Rubinstein. White develops calmly and gets ready for Bd3 and Ne2 or Nf3.} 4... O-O {Castle first. Your king is safe before the centre opens, and you keep the choice between ...d5, ...c5 and ...b6.} 5. Bd3 {The bishop aims at your king.} 5... d5 {Take your share of the centre. Now the d3 bishop bites on a pawn.} 6. Nf3 c5 {Hit d4 from the side. With ...d5 and ...c5, Black attacks White's centre from two directions.} 7. O-O dxc4 {Take on c4 when White's bishop has already moved once. It has to move again to take back, and you gain a tempo.} 8. Bxc4 Nc6 {Develop and add a third attacker on d4.} 9. a3 {White asks the bishop to decide.} 9... Ba5 {Keep the pin. On a5 the bishop still hits c3, and ...cxd4 can come at the right moment.} 10. Qd3 a6 {Make room for ...b5 to chase the c4 bishop and give your own bishop a home on b7.}
+= White's c-pawns are your targets: ...b6, ...Ba6 and a knight on a5 or c4 go after them. Keep the e4 square and the centre under control.
 
 ## 4.e3 with 5.Nge2
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Nge2 {The knight goes to e2 so that a3 does not lead to doubled pawns.} 5... d5 {Take the centre. Now White has to think about the c4 pawn.} 6. a3 Be7 {Step back. White spent two moves on a3 and Ne2, and the knight on e2 blocks the f1 bishop.} 7. cxd5 exd5 {Take back with the pawn. Your c8 bishop now has a free diagonal to f5 or g4.} 8. g3 c6 {Protect d5 for good. Black's position is solid and easy to play.}
 
 # The Nimzo-Indian: other fourth moves
+> When White protects c3 with the queen or dodges the doubled pawns, take on c3 anyway and use your lead in development: ...d5, ...c5 and quick play. Against a3, fix the doubled pawns with ...c5 and go after c4 with ...b6 and ...Ba6.
 ## 4.Qc2, the Classical
-1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 {The Classical. The queen protects c3, so after a trade on c3 White keeps healthy pawns.} 4... O-O {Castle first. Your king is safe, and White's queen has used a move on c2.} 5. a3 Bxc3+ {Take now. White gets the bishop pair, but you are ahead in development.} 6. Qxc3 d5 {Take the centre. You have more pieces out, so opening the game helps you.} 7. Nf3 dxc4 {Make the queen move again to take back.} 8. Qxc4 b6 {Prepare ...Ba6 to hit the queen and trade White's good bishop.} 9. Bf4 Ba6 {Gain time on the queen and swap off White's light-squared bishop. Black is fully developed and very comfortable.}
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 {The Classical. The queen protects c3, so after a trade on c3 White keeps healthy pawns.} 4... O-O {Castle first. Your king is safe, and White's queen has used a move on c2.} 5. a3 Bxc3+ {Take now. White gets the bishop pair, but you are ahead in development.} <Be7? e4 | Going back wastes the move you spent on ...Bb4. White plays e4 and gets the big centre the Nimzo-Indian was meant to stop.> 6. Qxc3 d5 {Take the centre. You have more pieces out, so opening the game helps you.} 7. Nf3 dxc4 {Make the queen move again to take back.} 8. Qxc4 b6 {Prepare ...Ba6 to hit the queen and trade White's good bishop.} 9. Bf4 Ba6 {Gain time on the queen and swap off White's light-squared bishop. Black is fully developed and very comfortable.}
+= Develop with ...Nbd7 and ...Rc8, and push ...c5 to open the c-file. White's good bishop is gone, so the light squares are yours.
 
 ## 4.Qc2 O-O 5.e4
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. e4 {White builds a big centre at once.} 5... d5 {Hit e4 straight away. White's king is still in the centre.} 6. e5 Ne4 {The knight jumps to a strong square in the centre. White cannot easily chase it away.} 7. Bd3 c5 {Hit d4. White's centre comes under fire from all sides.}
@@ -25,12 +29,14 @@ blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against
 
 ## 4.a3, the Sämisch
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. a3 {The Sämisch. White forces the bishop to decide at once.} 4... Bxc3+ {Take. White gets the bishop pair but doubled c-pawns.} 5. bxc3 c5 {Fix the doubled pawns. The c4 pawn will be a target for a long time.} 6. e3 Nc6 {Develop and add pressure on d4.} 7. Bd3 O-O {Castle first. Your king is safe before White's centre starts to move.} 8. Ne2 b6 {Prepare ...Ba6 to hit the weak c4 pawn.} 9. e4 Ne8 {Step back from e4-e5 so the knight can't be chased. Later ...f5 or ...d6 and ...Ba6.}
+= Play ...Ba6 and ...Na5 against c4, and ...f5 to stop e5. The c4 pawn stays weak for the whole game.
 
 ## 4.f3
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. f3 {White prepares e4.} 4... d5 {Stop e4 at once.} 5. a3 Bxc3+ {Take now. White gets doubled c-pawns, and you will attack them with ...c5.} 6. bxc3 c5 {Hit the centre from the side, as always against doubled c-pawns.} 7. cxd5 Nxd5 {Take back with the knight. It sits well on d5 and eyes c3.} 8. dxc5 Qa5 {Hit c3 and get the pawn back on c5. Black's pieces are active.}
 
 ## 4.Bg5, the Leningrad
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Bg5 {The Leningrad. White pins your knight too.} 4... h6 {Ask the bishop first.} 5. Bh4 c5 {Hit d4. The pin on c3 makes it hard for White to protect it.} 6. d5 d6 {Hold e5 and open the c8 bishop.} 7. e3 Bxc3+ {Take now and double White's pawns. They will be targets for the rest of the game.} 8. bxc3 e5 {Close the centre. With the pawns fixed, your knights will be better than White's bishops.} 9. Bd3 e4 {Push with tempo. The d3 bishop has to move, and your pawn cramps White's kingside.}
+= Keep the centre closed, free your knights with ...Nbd7 and ...g5, and aim them at White's weak c-pawns.
 
 ## 4.Nf3
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Nf3 {White develops and waits.} 4... O-O {Castle. Your king is safe and you wait to see White's plan.} 5. Bg5 c5 {Hit d4 at once.} 6. e3 h6 {Ask the bishop before playing in the centre.} 7. Bh4 cxd4 {Take now, so White must decide how to recapture.} 8. exd4 d5 {Hit the c4 pawn and take the centre. White's d4 pawn may become isolated.}
@@ -48,11 +54,14 @@ blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against
 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Bd2 {A quiet move. White breaks the pin with a piece.} 4... O-O {Castle first. Your king is safe, and the bishop on b4 can stay or trade later.} 5. e3 d5 {Take the centre.} 6. Nf3 c5 {Hit d4 from the side. Black is very comfortable.}
 
 # The Queen's Gambit Declined
+> In the Queen's Gambit Declined the d5 pawn holds the centre. Your problem piece is the c8 bishop behind e6. Free it with ...b6 and ...Bb7, or with ...dxc4 and then ...e5 or ...c5. Trades help you, because you have a little less space.
 ## The Tartakower
 1. d4 Nf6 2. c4 e6 3. Nf3 {White avoids the Nimzo-Indian.} 3... d5 {The Queen's Gambit Declined. Black holds the centre with a pawn on d5.} 4. Nc3 Be7 {Develop modestly. The bishop gets out of the way so you can castle, and Nc3 is no longer pinned.} 5. Bg5 O-O {Castle. Your king is safe before White can attack.} 6. e3 h6 {Ask the bishop. Retreating to h4 or taking on f6 both help you a little.} 7. Bh4 b6 {The Tartakower. The c8 bishop goes to b7, where it is much better than behind the e6 pawn.} 8. cxd5 Nxd5 {Take back with the knight to trade pieces. Trades help the side with less space.} 9. Bxe7 Qxe7 {Take back with the queen. It stands well on e7 and connects your rooks.} 10. Nxd5 exd5 {Take back with the pawn. Now your c8 bishop has a free diagonal.} 11. Rc1 Be6 {Develop the bishop and protect d5. Black plans ...c5 to free the game.}
+= Play ...c5 and ...Nd7 and use the c-file. Your bishop on b7 is much better than in other Queen's Gambit lines.
 
 ## 5.Bg5 h6 6.Bxf6
 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bxf6 Bxf6 {You get the bishop pair. White hopes to use the time.} 8. Rc1 c6 {Protect d5 and make the position solid.} 9. Bd3 Nd7 {Develop the knight and prepare ...dxc4 and ...e5.} 10. O-O dxc4 {Take on c4 when the bishop has moved once.} 11. Bxc4 e5 {Free your game with ...e5. Your c8 bishop comes to life, and the bishop pair counts more and more.}
+= After ...e5 your bishops are strong. Take on d4 when it helps and put the rooks on d8 and e8.
 
 ## 5.Bf4
 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. Bf4 {The bishop goes to f4 instead of g5.} 5... O-O {Castle first. Then hit the centre with ...c5.} 6. e3 c5 {Strike at d4 at once.} 7. dxc5 Bxc5 {Take back with the bishop and develop.} 8. Qc2 Nc6 {Develop. Black is well placed.} 9. a3 Qa5 {Pin the c3 knight and put the queen on an active square.} 10. Rd1 Rd8 {The rook faces the white rook on the d-file. Black has easy, active development.}
@@ -64,7 +73,8 @@ blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against
 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. Qc2 O-O {Castle. Your king is safe and ...c5 comes soon.} 6. Bg5 h6 {Ask the bishop.} 7. Bxf6 Bxf6 {Take back with the bishop. You have the bishop pair now.} 8. e3 c5 {Hit d4. With the bishop pair and active play, Black has no problems.}
 
 ## The Exchange Variation
-1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. cxd5 {The Exchange Variation. White fixes the pawn structure.} 4... exd5 {Take back with the pawn. Your c8 bishop gets a free diagonal.} 5. Nc3 c6 {Protect d5 with a pawn. Black's pawn chain is very solid.} 6. Bg5 Be7 7. Qc2 Nbd7 {Develop the knight. It heads for f8 later to guard your king.} 8. e3 O-O {Castle. Your king is safe and the rook can go to e8.} 9. Bd3 Re8 {The rook goes to the open e-file and makes room for ...Nf8.} 10. O-O Nf8 {The knight protects h7 and can go to g6 or e6. A classic setup that is very hard to break.}
+1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. cxd5 {The Exchange Variation. White fixes the pawn structure.} 4... exd5 {Take back with the pawn. Your c8 bishop gets a free diagonal.} 5. Nc3 c6 {Protect d5 with a pawn. Black's pawn chain is very solid.} 6. Bg5 Be7 7. Qc2 Nbd7 {Develop the knight. It heads for f8 later to guard your king.} <Bf5?? Qxf5 | The queen on c2 looks straight down the diagonal to f5. The bishop walks into it and is lost.> 8. e3 O-O {Castle. Your king is safe and the rook can go to e8.} 9. Bd3 Re8 {The rook goes to the open e-file and makes room for ...Nf8.} 10. O-O Nf8 {The knight protects h7 and can go to g6 or e6. A classic setup that is very hard to break.}
+= Play ...Ng6 and ...Bd6 for the kingside, or ...Ne4 with ...f5. If White starts the minority attack with b4 and b5, answer with ...a6 and keep c6 strong.
 
 ## 4.Bg5
 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Bg5 Bb4+ {Check first. White's best is to block with the knight.} 5. Nc3 h6 {Ask the bishop. Taking on f6 gives you the bishop pair.} 6. Bxf6 Qxf6 {Take back with the queen. You have the bishop pair.} 7. e3 O-O {Castle. Your king is safe and the bishop pair is ready to work.} 8. Rc1 dxc4 {Take on c4 and make White spend time on it.} 9. Bxc4 c5 {Hit d4 at once. Black's bishops are strong.}
@@ -73,8 +83,10 @@ blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against
 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. e3 Be7 {Develop the bishop and castle next.} 5. Nc3 O-O {Castle first.} 6. Bd3 dxc4 {Take on c4 and gain a tempo.}
 
 # The Catalan
+> In the Catalan White's bishop on g2 presses on the long diagonal and your queenside. Take on c4 and make White spend time winning it back, then put your bishop on b7 to fight that bishop.
 ## 7.Qc2
 1. d4 Nf6 2. c4 e6 3. g3 {The Catalan. The g2 bishop will press on the long diagonal.} 3... d5 {Hold the centre.} 4. Bg2 Be7 {Develop and castle.} 5. Nf3 O-O {Castle. Your king is safe before ...dxc4.} 6. O-O dxc4 {Take the pawn. White will win it back, but you gain time to develop.} 7. Qc2 a6 {Prepare ...b5 to keep the pawn for a while.} 8. Qxc4 b5 {Gain time on the queen and prepare ...Bb7.} 9. Qc2 Bb7 {The bishop fights the g2 bishop on the long diagonal.} 10. Bd2 Be4 {Hit the queen and get the bishop to a great square. Black is comfortable.}
+= Play ...Nbd7, ...c5 and ...Rc8. The light-squared bishops face each other, so the long diagonal is shared and the game is equal.
 
 ## 7.Ne5
 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O {Castle. Your king is safe before ...dxc4.} 6. O-O dxc4 7. Ne5 {White wants to win back c4 quickly.} 7... Nc6 {Offer a trade. If White takes on c6, you get the pair of bishops.} 8. Bxc6 bxc6 {Take back. Now the knight on e5 can take on c6, but the queen will chase it.} 9. Nxc6 Qe8 {The queen attacks the knight. It has to take on e7.} 10. Nxe7+ Qxe7 {You have the bishop pair, and White gave up the g2 bishop, so the light squares around the white king are weak.}
@@ -86,8 +98,10 @@ blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against
 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. g3 Be7 {Develop and castle next.} 5. Bg2 O-O {Castle. Your king is safe before you hit the centre.} 6. Qc2 {White protects c4 before castling.} 6... c5 {Hit d4 at once.} 7. O-O cxd4 {Take, so White's knight has to come to d4 and can be hit.} 8. Nxd4 e5 {Take the centre with tempo on the knight.}
 
 # 1.d4 without 2.c4
+> Against the London, the Torre and the Colle use one setup: ...e6, ...c5 and ...d5, develop and castle. Hit d4 early and look for ...Qb6 against b2.
 ## The London: 2.Bf4
 1. d4 Nf6 2. Bf4 {The London System.} 2... e6 {The same move as always. Now ...c5 and ...d5.} 3. e3 c5 {Hit d4.} 4. c3 Nc6 {Develop and add pressure on d4.} 5. Nd2 d5 {Take the centre. Your setup is complete: pawns on c5, d5 and e6.} 6. Ngf3 Bd6 {Challenge the London bishop.} 7. Bg3 O-O {Castle. Your king is safe and ...b6 and ...Bb7 come next.} 8. Bd3 b6 {Prepare ...Bb7. Black has a sound setup.} 9. Ne5 Bb7 {Develop and keep watch on e4. Black is fine.}
+= Challenge the knight on e5 with ...Nd7 or ...Ne4, then choose between ...f6 and ...c4 depending on White's setup.
 
 ## The London with 2.Nf3
 1. d4 Nf6 2. Nf3 e6 {Open the bishop and keep ...d5 and ...c5 in reserve.} 3. Bf4 c5 {Hit d4.} 4. e3 Nc6 {Develop and add pressure on d4.} 5. c3 d5 {Take the centre. Your setup is complete.} 6. Nbd2 Bd6 {Challenge the London bishop.} 7. Bg3 O-O {Castle. Then ...b6 and ...Bb7.} 8. Bd3 b6 {Prepare ...Bb7. Black is fine.}
@@ -111,14 +125,15 @@ blurb: A full answer to 1.d4, 1.c4 and 1.Nf3 for Black: the Nimzo-Indian against
 1. d4 Nf6 2. Nc3 d5 {Stop e4.} 3. Bg5 Nbd7 {Protect the f6 knight with another knight, so Bxf6 doesn't hurt your pawns.} 4. Nf3 h6 {Ask the bishop.} 5. Bh4 e6 {Open the f8 bishop and get ready to castle.} 6. e3 Be7 {Solid development. Black has no problems.}
 
 ## The Blackmar-Diemer Gambit
-1. d4 Nf6 2. Nc3 d5 3. e4 {The Blackmar-Diemer Gambit.} 3... dxe4 {Take the pawn.} 4. f3 exf3 {Take again. You are a pawn up.} 5. Nxf3 e6 {Solid. Your king will castle and the extra pawn stays.} 6. Bg5 Be7 {Develop and break the pin. Castling is next.} 7. Bd3 Nc6 {Develop and hit d4. Black is a pawn up.}
+1. d4 Nf6 2. Nc3 d5 3. e4 {The Blackmar-Diemer Gambit.} 3... dxe4 {Take the pawn.} 4. f3 exf3 {Take again. You are a pawn up.} 5. Nxf3 e6 {Solid. Your king will castle and the extra pawn stays.} <Bg4?! h3 | After h3 the bishop has to take on f3. White gets the bishop pair and open lines for the attack. Keep your light-squared bishop for defence.> 6. Bg5 Be7 {Develop and break the pin. Castling is next.} 7. Bd3 Nc6 {Develop and hit d4. Black is a pawn up.}
 
 ## 2.Nf3 e6 3.g3
 1. d4 Nf6 2. Nf3 e6 {Open the bishop and keep ...d5 ready.} 3. g3 d5 {Hold the centre.} 4. Bg2 Be7 {Develop and castle next.} 5. O-O O-O {Castle. Your king is safe.} 6. c4 dxc4 {The Catalan by another move order. Take on c4.}
 
 # 1.c4, 1.Nf3 and the rest
+> Against the flank openings play the same pieces: ...Nf6, ...e6, ...d5, ...Be7 and castle, then ...c5. You often end up in a Queen's Gambit by another road.
 ## 1.c4 Nf6 2.Nc3 e6 3.e4
-1. c4 {The English.} 1... Nf6 {Develop, as against 1.d4.} 2. Nc3 e6 {Get ready for ...d5 or ...Bb4.} 3. e4 {White grabs the centre.} 3... d5 {Strike at once.} 4. e5 d4 {Hit the c3 knight.} 5. exf6 dxc3 {Take back the piece. The game opens up.} 6. bxc3 Qxf6 {Take back with the queen. Black is fine.} 7. d4 c5 {Hit d4 at once. Black's pieces are quick to come out.} 8. Nf3 h6 {Stop Bg5. Black has a good game.}
+1. c4 {The English.} 1... Nf6 {Develop, as against 1.d4.} 2. Nc3 e6 {Get ready for ...d5 or ...Bb4.} 3. e4 {White grabs the centre.} 3... d5 {Strike at once.} 4. e5 d4 {Hit the c3 knight.} <Nfd7?! cxd5 | Going back lets White take on d5 and keep a firm grip on the centre. Hitting the c3 knight first keeps the initiative.> 5. exf6 dxc3 {Take back the piece. The game opens up.} 6. bxc3 Qxf6 {Take back with the queen. Black is fine.} 7. d4 c5 {Hit d4 at once. Black's pieces are quick to come out.} 8. Nf3 h6 {Stop Bg5. Black has a good game.}
 
 ## 1.c4 Nf6 2.Nc3 e6 3.Nf3 d5 4.d4
 1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 {Take the centre with the pawn.} 4. d4 Be7 {The Queen's Gambit Declined by another move order.}
