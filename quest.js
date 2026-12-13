@@ -415,10 +415,40 @@ export function leadFrames(fen, before = [], plies = LEAD_PLIES) {
 /** Is this the level that teaches the tactics one by one? Later levels mix every kind of puzzle. */
 export const isBasics = (level) => level <= BASICS;
 
+/** The round, after the basics, whose puzzles come from the level's champion's own games. */
+export const CHAMP_ROUND = TACTICS.length - 1;
+export const isChampRound = (level, id) => !isBasics(level) && TACTICS.findIndex((t) => t.id === id) === CHAMP_ROUND;
+/** "Tal's games": the champion's surname, for the champion's round. */
+export const champGames = (level) => `${champion(level).name.split(" ").pop()}'s games`;
+
 /** What a stage of a level is called: the tactic in the basics, a round after that. */
 export function stageName(level, id) {
   const i = TACTICS.findIndex((t) => t.id === id);
-  return isBasics(level) ? TACTICS[i].name : `Round ${i + 1}`;
+  return isBasics(level) ? TACTICS[i].name : i === CHAMP_ROUND ? champGames(level) : `Round ${i + 1}`;
+}
+
+// Puzzles from a champion's games (champions/<slug>-puzzles.json, found by
+// tools/champions/mine_puzzles.py): moments where the champion found the one
+// move that wins. Same shape as a pack's puzzles, plus the game they come from.
+const champPacks = new Map();
+async function championPuzzles(level, count) {
+  const champ = champion(level);
+  if (!champPacks.has(champ.slug)) {
+    const res = await fetch(new URL(`./champions/${champ.slug}-puzzles.json?v=${V}`, import.meta.url));
+    if (!res.ok) throw new Error(`${champ.slug} puzzles: ${res.status}`);
+    champPacks.set(champ.slug, (await res.json()).map((p, i) => ({ id: `${champ.slug}-${i}`, fen: p.fen, moves: p.moves,
+      rating: p.rating, themes: [], before: [], game: p.game, year: p.year, fast: Boolean(p.fast) })));
+  }
+  const all = champPacks.get(champ.slug), seen = new Set(seenIds());
+  let pool = all.filter((p) => !seen.has(p.id));
+  if (pool.length < count) pool = all.slice();
+  // Moments from classical games come first, online blitz only to fill up.
+  const picked = [];
+  for (const fast of [false, true]) {
+    const part = pool.filter((p) => p.fast === fast);
+    while (picked.length < count && part.length) picked.push(part.splice(Math.floor(Math.random() * part.length), 1)[0]);
+  }
+  return picked.sort((a, b) => a.rating - b.rating);
 }
 
 /**
@@ -430,6 +460,12 @@ export function stageName(level, id) {
 export async function stagePuzzles(level, id, count = LESSON_PUZZLES) {
   const pack = packLevel(level);
   if (isBasics(level)) return lessonPuzzles(tactic(id).theme, pack, count);
+  if (isChampRound(level, id)) {
+    try {
+      const own = await championPuzzles(level, count);
+      if (own.length >= count) return own;
+    } catch (err) { /* the mixed pack stands in */ }
+  }
   if (!index) index = await json("index.json");
   if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", pack, count);
   const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, pack, Math.ceil(count / TACTICS.length))));

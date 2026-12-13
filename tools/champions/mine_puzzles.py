@@ -11,7 +11,8 @@ where fen is the position before the opponent's last move, moves[0] that move,
 then the solution in UCI (the opponent's replies are the engine's), as in the
 Quest puzzle packs. `rating` is a rough difficulty estimate.
 
-  python3 mine_puzzles.py SLUG [--games=N] [--nodes=N] [--engine=PATH]
+  python3 mine_puzzles.py SLUG [--games=N] [--skip=N] [--nodes=N] [--engine=PATH]
+--skip=N goes on after the first N won games and adds to the file.
 """
 import json, random, re, subprocess, sys
 from pathlib import Path
@@ -25,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 GAP = 220            # centipawns between the winning move and the next best
 WIN = 200            # the winning move's score, at least
 BEFORE_MAX = 120     # before the opponent's move the game was still about level
-NAMES = {}           # filled from build_champions.mjs's patterns
+# Events that are not classical chess, by name.
+FAST = re.compile(r"titled|blitz|bullet|rapid|chess\.com|lichess|armageddon|speed|online|banter|\btue\b|\bcct\b|champions chess tour|freestyle|960|fischer random|blind|simul|exhibition|tiebreak|basque", re.I)
 
 def names():
     src = (ROOT / "tools" / "champions" / "build_champions.mjs").read_text()
@@ -114,8 +116,13 @@ def main():
         games.append((g, chess.WHITE if w else chess.BLACK))
     random.seed(7)
     random.shuffle(games)
-    out, seen = [], set()
-    for gi, (g, champ) in enumerate(games[:max_games]):
+    # Classical games first: their moments make better stories than online blitz.
+    games.sort(key=lambda x: bool(FAST.search(x[0].headers.get("Event", "") + " " + x[0].headers.get("TimeControl", ""))))
+    skip = int(opts.get("skip", 0))
+    target = ROOT / "champions" / f"{slug}-puzzles.json"
+    out = json.loads(target.read_text()) if skip and target.exists() else []
+    seen = {chess.Board(p["fen"]).board_fen() for p in out}
+    for gi, (g, champ) in enumerate(games[skip:skip + max_games]):
         board = g.board()
         moves = list(g.mainline_moves())
         prev = None          # eval (champion's side) before the opponent's last move
@@ -129,11 +136,11 @@ def main():
                         line, mate = solve_on(engine, board.copy(), champ, nodes)
                         if line and line[0] == mv.uci():
                             before = start.copy(); last = before.pop()
-                            key = start.board_fen()
+                            key = before.board_fen()
                             if key not in seen:
                                 seen.add(key)
                                 game, year = label(g, champ == chess.WHITE)
-                                out.append({"fen": before.fen(), "moves": [last.uci()] + line,
+                                out.append({"fen": before.fen(), "moves": [last.uci()] + line, "fast": bool(FAST.search(game)),
                                             "rating": difficulty(start, line, mate), "game": game, "year": year,
                                             "move": start.fullmove_number})
                                 break      # one puzzle per game
@@ -145,8 +152,8 @@ def main():
             print(f"{slug}: {gi} games, {len(out)} puzzles", flush=True)
     engine.quit()
     (ROOT / "champions").mkdir(exist_ok=True)
-    (ROOT / "champions" / f"{slug}-puzzles.json").write_text(json.dumps(out, separators=(",", ":")))
-    print(f"{slug}: {len(out)} puzzles from {min(len(games), max_games)} won games")
+    target.write_text(json.dumps(out, separators=(",", ":")))
+    print(f"{slug}: {len(out)} puzzles in all, after {min(len(games), skip + max_games)} of {len(games)} won games")
 
 if __name__ == "__main__":
     main()

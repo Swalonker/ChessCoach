@@ -4795,7 +4795,7 @@ function showTactic() {
       <span class="label">Puzzle ${run.pos + 1} of ${run.puzzles.length}</span>
     </div>
     <p class="category">${run.own ? `Your own puzzle${puzzle.source ? ` · ${esc(puzzle.source)}` : ""}`
-      : `${run.plan ? "Plan puzzle" : run.quest ? "Quest" : run.weak ? "Lichess" : "Tactics"} · ${esc(run.name)}${puzzle.rating ? ` · rated ${puzzle.rating}` : ""}`}</p>
+      : `${run.plan ? "Plan puzzle" : run.quest ? "Quest" : run.weak ? "Lichess" : "Tactics"} · ${esc(run.name)}${puzzle.game ? ` · ${esc(puzzle.game)}` : puzzle.rating ? ` · rated ${puzzle.rating}` : ""}`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -6303,7 +6303,7 @@ function showQuest(level = null) {
     return `<li><button class="q-row${done ? " done" : ""}${isNext ? " next" : ""}" data-lesson="${t.id}" ${unlocked ? "" : "disabled"}>
         ${questFace(c.lessons[i])}
         <span class="q-name">${basics ? `<b>${esc(t.name)}</b><small>${esc(c.lessons[i].name)} · ${c.lessons[i].elo}</small>`
-          : `<b>${esc(c.lessons[i].name)}</b><small>Round ${i + 1} · ${c.lessons[i].elo}</small>`}</span>
+          : `<b>${esc(c.lessons[i].name)}</b><small>Round ${i + 1}${quest.isChampRound(n, t.id) ? ` · ${esc(quest.champGames(n))}` : ""} · ${c.lessons[i].elo}</small>`}</span>
         <span class="q-pts">${unlocked ? (cell.p != null || cell.g != null ? `${pts}<small>/${quest.LESSON_MAX}</small>` : "▶") : "🔒"}</span>
       </button></li>`;
   };
@@ -6430,11 +6430,12 @@ function questLesson(level, id) {
       <h2>${esc(basics ? t.name : who.name)}</h2>
       ${basics ? `<div class="q-vs">${questFace(quest.GUIDE, "big")}<p>${esc(t.idea)}</p></div>
       <div id="q-example"></div>`
+      : quest.isChampRound(level, id) ? `<div class="q-vs">${questFace(quest.champion(level), "big")}<p>${quest.LESSON_PUZZLES} moments from ${esc(quest.champion(level).name)}'s own games. Find the move that won. Then you play ${esc(who.name)}.</p></div>`
       : `<div class="q-vs">${questFace(who, "big")}<p>${quest.LESSON_PUZZLES} puzzles of every kind, rated around ${quest.levelRating(level)}. Nobody tells you what to look for. Then you play ${esc(who.name)}.</p></div>`}
       <div class="q-steps">
         <button class="q-row${fresh ? " next" : " done"}" id="q-puzzles">
           <span class="q-face q-num">1</span>
-          <span class="q-name"><b>${quest.LESSON_PUZZLES} puzzles</b><small>${basics ? "" : "mixed, "}rated around ${quest.levelRating(level)}${fresh ? "" : " · new ones every time"}</small></span>
+          <span class="q-name"><b>${quest.LESSON_PUZZLES} puzzles</b><small>${quest.isChampRound(level, id) ? `from ${esc(quest.champGames(level))}` : `${basics ? "" : "mixed, "}rated around ${quest.levelRating(level)}`}${fresh ? "" : " · new ones every time"}</small></span>
           <span class="q-pts">${fresh ? "▶" : `${cell.p}<small>/${quest.LESSON_PUZZLES * quest.PUZZLE_CLEAN}</small>`}</span>
         </button>
         <button class="q-row${fresh ? "" : cell.g == null ? " next" : " done"}" id="q-game" ${fresh ? "disabled" : ""}>
@@ -6471,7 +6472,7 @@ async function questPuzzles(level, id) {
     puzzles = (await quest.stagePuzzles(level, id)).map((p) => {
       const board = new Chess(p.fen), first = p.moves[0];
       const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
-      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating, themes: p.themes,
+      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.game ? null : p.rating, themes: p.themes, game: p.game || null,
         lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
     });
   } catch (err) { puzzles = []; }
