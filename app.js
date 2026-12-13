@@ -3874,11 +3874,25 @@ function coachGameDock(g) {
   };
 }
 
+// You gave checkmate: the beaten king tips over on the board, then the
+// position shows again. The Options "Drop-in animation: Gentle" keeps it still.
+function mateBanner(wrap, fen) {
+  if (!wrap) return;
+  const old = wrap.querySelector(".finale-banner");
+  if (old) old.remove();
+  const loser = fen.split(" ")[1];
+  const el = finaleBanner(wrap, { headline: "Checkmate!", line: loser === "b" ? "1–0" : "0–1", king: PIECES[loser === "w" ? "K" : "k"] });
+  el.classList.add("mate");
+  setTimeout(() => { if (el.isConnected) el.classList.add("out"); }, 2800);
+  setTimeout(() => el.remove(), 3300);
+}
+
 function coachGameFinished(g) {
   const c = g.chess;
   if (!c.isGameOver()) return false;
   const mated = c.isCheckmate();
   const loser = c.turn();
+  if (mated && loser !== g.me) mateBanner(document.getElementById("coach-wrap"), c.fen());
   if (mated) coachGameEnd(g, loser === g.me ? 0 : 1, loser === g.me ? `Checkmate. ${g.who} wins.` : "Checkmate. You win!");
   else coachGameEnd(g, 0.5, c.isStalemate() ? "Stalemate: a draw." : "A draw.");
   return true;
@@ -6760,7 +6774,7 @@ function openCourses() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  showCourses({ view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard });
+  showCourses({ view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner });
 }
 
 // The Scout page lives in scoutview.js: the openings and mistakes of the player you are about to face.

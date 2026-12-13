@@ -365,6 +365,7 @@ async function nextPart(o) {
   document.getElementById("so-far").textContent = written(line, from);
   o.asking = false;
   hush();
+  for (const el of document.querySelectorAll(".course-board .finale-banner")) el.remove();
   moved();
   play(o);
 }
@@ -376,7 +377,9 @@ function partDone(o) {
   if (o.streak >= DRILL_RIGHT) return finish(o);
   app.setNote(clean ? "Right." : "Again from somewhere else.");
   const part = o.from;
-  setTimeout(() => { if (still(o) && o.from === part) nextPart(o); }, clean ? 700 : 1300);
+  // After a mate the beaten king gets its moment before the next part.
+  const mated = o.line.moves[o.to - 1].san.endsWith("#");
+  setTimeout(() => { if (still(o) && o.from === part) nextPart(o); }, mated ? 3300 : clean ? 700 : 1300);
 }
 
 // ---- Play the line from memory. Your opponent's moves are played for you.
@@ -428,6 +431,7 @@ function played(uci) {
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci) });
     document.getElementById("so-far").textContent = written(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
+    if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
     if (run.mode === "review" && m.note) say(m.note);
     dock("");
     moved();
