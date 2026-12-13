@@ -19,8 +19,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GAMES = join(ROOT, "tools", "champions", "games");
 const OUT = join(ROOT, "champions");
-const BOOK_PLIES = 24;          // the book covers the first 12 moves
-const SURE_PLIES = 10;          // beyond this, a position needs two visits
+const BOOK_PLIES = 20;          // the book covers the first 10 moves
+const SURE_PLIES = 8;           // beyond this, a position needs more than one visit
 
 // Must match fetch_games.py.
 const NAMES = {
@@ -64,7 +64,12 @@ for (const slug of Object.keys(NAMES)) {
   const text = execFileSync("zstd", ["-dc", file], { maxBuffer: 1 << 30 }).toString("utf8");
   const me = "champion";
   // One name for the champion, whatever the source wrote.
+  // The same game can come from two sources with names written differently.
+  const seen = new Set();
   const games = core.readGames(text).filter((g) => {
+    const key = (g.headers.Date || "").slice(0, 4) + g.moves.map((m) => m.uci).join("");
+    if (seen.has(key)) return false;
+    seen.add(key);
     const w = NAMES[slug].test(g.headers.White || ""), b = NAMES[slug].test(g.headers.Black || "");
     if (w === b) return false;
     if (w) g.headers.White = me; else g.headers.Black = me;
@@ -80,11 +85,11 @@ for (const slug of Object.keys(NAMES)) {
       depth[k] = Math.min(depth[k] ?? i, i);
     });
   }
-  const book = {};
+  const book = {}, need = Math.max(2, Math.round(games.length / 1500));
   for (const [k, entry] of Object.entries(bot.book)) {
     const total = Object.values(entry).reduce((a, b) => a + b, 0);
     if ((depth[k] ?? 99) >= BOOK_PLIES) continue;
-    if (total < 2 && (depth[k] ?? 99) >= SURE_PLIES) continue;
+    if (total < need && (depth[k] ?? 99) >= SURE_PLIES) continue;
     book[k] = entry;
   }
   const out = { slug, games: bot.games, record: bot.record, openings: bot.openings, firstMoves: bot.firstMoves, style: bot.style, book };

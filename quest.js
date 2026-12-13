@@ -42,6 +42,9 @@ export const packLevel = (n) => clamp(Math.round((levelRating(n) - 600) / 200) +
  * art/champ-<slug>.webp is the whole card, art/champ-<slug>-s.webp the face.
  * `story` is the level's story card: how they took the title, and how they play.
  */
+// How sharp each champion plays, 0 to 100 (the Profile style card's sharpness meter):
+// a boss with a high number prefers captures and checks when moves are close.
+const SHARP = [45, 55, 30, 75, 55, 45, 35, 90, 30, 60, 65, 35, 80, 40, 80, 48, 50, 75, 78];
 export const CHAMPIONS = [
   ["wilhelm-steinitz", "Wilhelm Steinitz", 1886, "Beat Johannes Zukertort in a match played in New York, St. Louis and New Orleans, and became the first official world champion.", "He taught that an attack has to be earned: collect small advantages first."],
   ["emanuel-lasker", "Emanuel Lasker", 1894, "Took the title from Steinitz and kept it for 27 years, longer than anyone since.", "He played the person across the board as much as the position."],
@@ -62,7 +65,7 @@ export const CHAMPIONS = [
   ["ding-liren", "Ding Liren", 2023, "Beat Ian Nepomniachtchi in Astana in a rapid tie-break, China's first world champion.", "Calm and deep, with a counterpunch when you overreach."],
   ["gukesh-dommaraju", "Gukesh Dommaraju", 2024, "Beat Ding in Singapore at 18, the youngest world champion in history.", "Fearless fighting chess and long, accurate calculation."],
   ["javokhir-sindarov", "Javokhir Sindarov", 2026, "Won the Candidates, then beat Gukesh 7½–5½ near Geneva at 21.", "The newest champion: sharp, quick and hard to stop."],
-].map(([slug, name, year, title, style], i) => ({ id: `champ-${slug}`, slug, name, year, title, style, level: i + 1 }));
+].map(([slug, name, year, title, style], i) => ({ id: `champ-${slug}`, slug, name, year, title, style, level: i + 1, sharp: SHARP[i] }));
 
 /** The champion of a level. */
 export const champion = (n) => CHAMPIONS[clamp(n, 1, LEVELS) - 1];

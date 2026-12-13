@@ -6551,7 +6551,7 @@ function questGameIntro(rival) {
         <h2>${esc(who.name)}</h2>
         <p>${kind === "character"
           ? `About ${who.elo}. Alerts tell you when to attack and when to defend.`
-          : `About ${who.elo}. <b>${kind === "boss" ? "No help at all." : "Alerts only: no hints, no retries."}</b> ${kind === "boss" ? "Win for a gold medal and the next champion." : "Win for a silver medal and the rest of this level."}`}</p></div>
+          : `About ${who.elo}. <b>${kind === "boss" ? "No help at all." : "Alerts only: no hints, no retries."}</b> ${kind === "boss" ? (level < quest.LEVELS ? "Win for a gold medal and the next champion." : "Win for a gold medal and the Hall of Fame.") : "Win for a silver medal and the rest of this level."}`}</p></div>
     </div>`;
 }
 
@@ -6581,7 +6581,8 @@ async function questMove(g) {
       const list = await state.questEngine.candidates(fen, 400000, 1);
       uci = list[0] ? list[0].uci : null;
     } else {
-      const pick = await chooseMove({ rating: g.elo, book: champ.book, style: champ.style }, fen, state.questEngine, Math.random, { ply });
+      const style = { captures: 0.19 + ((g.quest.who.champion.sharp ?? 50) - 50) * 0.002, checks: 0.055 };
+      const pick = await chooseMove({ rating: g.elo, book: champ.book, style }, fen, state.questEngine, Math.random, { ply });
       uci = pick ? pick.uci : null;
     }
     if (uci) return { mv: uci, san: core.sanOf(fen, uci) };
