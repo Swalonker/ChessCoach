@@ -78,6 +78,7 @@ export function tipLevel() {
 // ------------------------------------------------------------ the function
 const MESSAGES = {
   login: "Log in to ask the coach.",
+  story: "Make an account to ask the coach 3 questions in every story game.",
   not_allowed: "The AI coach is not open for this account yet.",
   limit: "That was today's last question. The coach is back tomorrow.",
   no_key: "The AI coach is not set up yet.",
@@ -137,6 +138,19 @@ export function access() {
     }).catch(() => ({ allowed: false, signedIn: true })).finally(() => { asking = null; });
   }
   return asking;
+}
+
+// Story games (Quest challengers and champions): 3 questions a game for every
+// signed-in account (Sebastian, 2026-12-14), within the function's daily story cap.
+let storyKnown = null;
+export function storyAccess() {
+  const snap = account.snapshot();
+  if (!snap.enabled || !snap.signedIn) return Promise.resolve({ allowed: false, signedIn: false });
+  if (storyKnown && storyKnown.email === snap.email && (storyKnown.allowed || Date.now() - storyKnown.t < NO_ACCESS_MS)) return Promise.resolve({ ...storyKnown, signedIn: true });
+  return call({ op: "status", story: true }).then((r) => {
+    storyKnown = { email: snap.email, allowed: Boolean(r.allowed), left: r.left ?? null, t: Date.now() };
+    return { ...storyKnown, signedIn: true };
+  }).catch(() => ({ allowed: false, signedIn: true }));
 }
 
 /** True once access() has found that this account may use the coach. */
@@ -349,14 +363,22 @@ function render(g) {
   const ai = g.ai;
   if (!live(g)) return;
   if (!begun(g) && !ai.intro) { ai.host.innerHTML = ""; return; }
-  if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<p class="muted ai-intro">${MESSAGES.login}</p></div></div>`; return; }
+  if (ai.login) {
+    ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<div><p class="muted ai-intro">${ai.login === true ? MESSAGES.login : esc(ai.login)}</p>
+      ${ai.hooks.onLogin ? '<button class="btn secondary" id="ai-login">Make an account</button>' : ""}</div></div></div>`;
+    const b = document.getElementById("ai-login");
+    if (b) b.onclick = ai.hooks.onLogin;
+    return;
+  }
   if (!ai.ready) return;
   // A game that opens with the coach's own line (the daily routine) has it as his first bubble.
   const shown = [...(ai.intro ? [{ role: "coach", text: ai.intro }] : []), ...thread(g).filter((m) => !(ai.course && m.tip))].slice(-8);
   const bubbles = shown.map((m, k) =>
     `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}${m.marks && m.marks.length ? " has-marks" : ""}" data-msg="${k}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
   const waiting = waitingFor(g) ? '<p class="ai-msg from-coach waiting" aria-label="The coach is thinking"><i></i><i></i><i></i></p>' : "";
-  const left = ai.left != null && ai.left <= 10
+  const left = ai.story != null
+    ? `<p class="muted ai-left">${ai.story === 0 ? "No questions left in this game." : `${ai.story} question${ai.story === 1 ? "" : "s"} left in this game.`}</p>`
+    : ai.left != null && ai.left <= 10
     ? `<p class="muted ai-left">${ai.left === 0 ? "No questions left today." : `${ai.left} question${ai.left === 1 ? "" : "s"} left today.`}</p>` : "";
   const typed = ai.input ? ai.input.value : "";
   const hadFocus = ai.input && document.activeElement === ai.input;
@@ -391,8 +413,9 @@ function render(g) {
   if (!ai.input) return;
   ai.input.value = typed;
   if (hadFocus) ai.input.focus();
-  const busy = waitingFor(g) || ai.left === 0;
-  ai.input.disabled = ai.left === 0;
+  const used = ai.left === 0 || ai.story === 0;
+  const busy = waitingFor(g) || used;
+  ai.input.disabled = used;
   document.getElementById("ai-form").onsubmit = (event) => {
     event.preventDefault();
     const text = ai.input.value.trim();
@@ -418,7 +441,7 @@ function failed(ai, err) {
 
 async function question(g, text) {
   const ai = g.ai;
-  if (!live(g) || waitingFor(g)) return;
+  if (!live(g) || waitingFor(g) || ai.story === 0) return;
   // In a review the answer belongs to the move it was asked about, wherever the board is by then.
   // A question in the middle of a walkthrough: the walkthrough steps aside and
   // the coach answers in his own card.
@@ -430,7 +453,8 @@ async function question(g, text) {
   render(g);
   try {
     const facts = ai.review ? await reviewFacts(g, at) : ai.course ? await courseFacts(g) : await gatherFacts(g);
-    const r = await call({ kind: "question", question: text, facts, history: earlier });
+    const r = await call({ kind: "question", question: text, facts, history: earlier, ...(ai.story != null ? { story: true } : {}) });
+    if (ai.story != null) ai.story -= 1;
     const said = { role: "coach", text: r.text, marks: marksOf(r.draw), fen: facts.fen };
     log.push(said);
     showMarks(ai, said);
@@ -450,10 +474,14 @@ async function question(g, text) {
 export function mount(g, hooks) {
   const host = document.getElementById("ai-coach");
   if (!host) return;
-  g.ai = { host, hooks, intro: hooks.intro || "", log: [], busy: null, left: null, input: null, cache: {}, tips: 0, lastTip: -99, planned: false, endgame: false, ready: false };
-  access().then((a) => {
+  g.ai = { host, hooks, intro: hooks.intro || "", log: [], busy: null, left: null, input: null, cache: {}, tips: 0, lastTip: -99, planned: false, endgame: false, ready: false,
+    story: hooks.story || null };
+  (hooks.story ? storyAccess() : access()).then((a) => {
     if (!live(g)) return;
-    if (a.allowed) {
+    if (hooks.story && !a.signedIn && account.enabled) {
+      g.ai.login = MESSAGES.story;
+      render(g);
+    } else if (a.allowed) {
       g.ai.ready = true;
       if (a.left != null) g.ai.left = a.left;
       render(g);
@@ -807,6 +835,7 @@ function tipReason(g, insight) {
  * the board and in the chat, and never interrupts the game.
  */
 export async function maybeTip(g, insight) {
+  if (!g.ai || g.ai.story != null) return;      // story games: questions only
   const reason = tipReason(g, insight);
   if (!reason) return;
   const ai = g.ai, ply = g.moves.length;

@@ -685,11 +685,11 @@ export function passTile(level, t) {
   saveMap(q, level, m);
   return true;
 }
-/** A slip in a time rift locks the whole map until tomorrow. */
+/** A slip in a time rift, or a lost game against a challenger or the champion, locks the whole map until tomorrow. */
 export const lockedToday = (q, level) => Boolean(q.lock && q.lock.level === level && q.lock.date === today());
-export function lockMap(level) {
+export function lockMap(level, why = "rift") {
   const q = loadQuest();
-  q.lock = { level, date: today() };
+  q.lock = { level, date: today(), why };
   saveQuest(q);
 }
 
