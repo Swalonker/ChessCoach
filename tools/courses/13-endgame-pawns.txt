@@ -1,0 +1,101 @@
+id: endgame-pawns
+title: Pawns in the ending
+side: w
+kind: Endgame tactics
+level: 800 to 1800
+cover: 8/1P6/8/8/8/5k2/8/1K6 w - - 0 1
+blurb: Promotion tricks, pawn races and the opposition: counting beats guessing.
+// Positions from the Lichess open puzzle database (CC0), notes written for this course.
+
+# Race to promote
+> A pawn on the 7th is worth almost a queen. Push it, and look for the trick that clears its path: a check, a block, or a piece offered so the pawn can take back.
+
+## Run, pawn, run
+fen: 8/2K3pp/k7/3P4/7P/4p1r1/4B3/8 b - - 1 53
+as: w
+rating: 788
+source: lichess.org/training/G5zLv
+Ka5 d6 {Push. The rook and king are too far away to stop your pawn.} Rg2 d7 {Keep going. Black spent a move on your bishop; your pawn doesn't wait.} Rxe2 d8=Q {A new queen. A bishop for a queen is a great trade.}
+
+## Promote and block
+fen: r7/P4k2/Rp3p2/1P6/5np1/3p4/5P1P/4K3 b - - 1 42
+as: w
+rating: 1096
+source: lichess.org/training/N5M5u
+Rd8 a8=Q {Promote. If the rook on d8 takes, your rook on a6 takes back.} d2+ Kd1 {Step in front of the pawn. Your king stops it.} Rxa8 Rxa8 {Take back on a8. You are a rook up.}
+
+## Clear the way for g1
+fen: 8/1p1k4/p3p3/P3P3/2BP2p1/1PP3R1/2K2rp1/8 w - - 2 33
+as: b
+rating: 1280
+source: lichess.org/training/Sgfx6
+Kd3 Rf3+ {The white rook on g3 stops your g-pawn. Offer a trade, with check.} Rxf3 gxf3 {Take back. Now nothing stops the g-pawn.} Ke3 g1=Q+ {A new queen, with check.}
+
+## Block the rook
+fen: 8/4P3/3R4/1p3p2/p3kP2/P2b4/6r1/2K5 b - - 0 44
+as: w
+rating: 1506
+source: lichess.org/training/ZOqiT
+Rc2+ Kd1 {Step towards the rook. It has to leave the second rank.} Rc8 Rd8 {Put your rook in the way. If Black takes, the pawn takes back and queens.} Rxd8 exd8=Q {A new queen.}
+
+## Queen first, then the pawn
+fen: 8/1P6/3p4/2n5/2P3k1/4Pp1N/5Kp1/8 b - - 0 50
+as: w
+rating: 1729
+source: lichess.org/training/CyPqn
+Kxh3 b8=Q {Promote. The black king grabbed a pawn and is far away.} Nd3+ Kxf3 {The knight's check was the last trick. Take the f3 pawn: a queen against a knight.}
+
+# Pawn races
+> In a pawn race, count the moves to the queening square for both sides, and check whether either king can catch a pawn. A move ahead is everything; a queen with check is even better.
+
+## One step ahead
+fen: 8/8/p7/1p3P1p/1k6/1P6/1PK5/8 b - - 0 40
+as: w
+rating: 639
+source: lichess.org/training/OlWMM
+h4 f6 {Both pawns run. Count: yours queens on f8 a move before Black's h-pawn reaches h1.} Kc5 f7 {Keep running. You queen first.}
+
+## The king is too far
+fen: 8/8/5k2/P6p/1K4p1/8/6P1/8 b - - 0 56
+as: w
+rating: 868
+source: lichess.org/training/nFVbI
+Ke7 a6 {The black king is far from your a-pawn. Run!} h4 a7 {One more move and it queens. Black's h-pawn is a step too slow.}
+
+## Offer the h-pawn
+fen: 8/8/P7/7p/6p1/6P1/5k2/7K w - - 1 57
+as: b
+rating: 1256
+source: lichess.org/training/2EBqD
+Kh2 h4 {Offer the h-pawn. If White takes, your g-pawn runs.} gxh4 g3+ {Push with check. The white king can't stop the pawn from h3.} Kh3 g2 {Your king on f2 guards g1. The pawn queens.}
+
+## Break through on f4
+fen: 3k4/8/2P5/p2K1p2/P3p1p1/4P1P1/8/8 w - - 1 48
+as: b
+rating: 1503
+source: lichess.org/training/Peqy2
+Kd6 f4 {A breakthrough. If the e3 pawn takes, your e-pawn is free.} exf4 e3 {Your pawn is through. Nothing can stop it now.} c7+ Kc8 {Step in front of the c-pawn. Kc8 stops it for good.} f5 e2 {Queen next move.}
+
+# Opposition and zugzwang
+> In king and pawn endings the side that must move often loses ground. Kings facing each other with one square between them is the opposition: whoever has to move gives way. Use it to walk round and win pawns.
+
+## Take, then take the opposition
+fen: 8/8/1k6/1pp2p1p/1PP2P1P/2K5/8/8 w - - 1 38
+as: b
+rating: 874
+source: lichess.org/training/A42Ks
+cxb5 Kxb5 {Take back.} bxc5 Kxc5 {Take again. Now the kings come face to face.} Kd3 Kd5 {Take the opposition: the kings face each other with one square between them, and White must give way.}
+
+## Hit the pawn
+fen: 8/8/4p3/8/5K1p/3kP2P/8/8 w - - 6 52
+as: b
+rating: 1064
+source: lichess.org/training/icezV
+e4 Kd4 {Keep the pressure on the e4 pawn.} e5 Kd5 {Stay in front. Now White has to move, and every king move gives something up.}
+
+## Trade into a won pawn ending
+fen: 8/8/2p5/2Pk1p2/3P1P2/3K4/3B1b2/8 w - - 3 43
+as: b
+rating: 1260
+source: lichess.org/training/x1n7M
+Be3 Bxe3 {Trade bishops. The pawn ending is winning for you.} Kxe3 Kc4 {Walk round. Your king heads for the white pawns.} d5 Kxd5 {White pushed d5. Take it.}

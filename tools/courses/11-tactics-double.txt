@@ -1,0 +1,146 @@
+id: tactics-double
+title: Double attacks
+side: w
+kind: Middlegame tactics
+level: 800 to 1800
+cover: r2qkb1r/1pp2ppp/p1n5/3Np3/2B1P1b1/5N2/PPP2PPP/R1BQK2R w KQkq - 0 1
+blurb: Forks, pins, skewers and discovered attacks: one move, two threats.
+// Positions from the Lichess open puzzle database (CC0), notes written for this course.
+
+# Forks
+> A fork is one piece attacking two things at once. Your opponent can save only one of them. Checks make the best forks, because the king must move first and the other piece falls. Knights and queens fork most often: look for squares where they hit the king and a loose piece together.
+
+## Knight fork on a2
+fen: 3rkb1r/1b3ppp/2p1pq2/1p6/pn1P1B2/PQ4P1/1PP1NPBP/2KR3R w k - 0 16
+as: b
+rating: 755
+source: lichess.org/training/i2NMY
+Qc3 Na2+ {Na2 checks the king on c1 and hits the queen on c3 at the same time. That's a fork: the king must move first.} Kb1 Nxc3+ {The king stepped away, so take the queen, with check. A queen for a knight.}
+
+## Check, then fork
+fen: 6k1/1b2Bpbp/1Q4p1/pp1P4/4PPq1/8/P3NRPP/2r3K1 w - - 4 26
+as: b
+rating: 999
+source: lichess.org/training/4nIBI
+Nxc1 Qd1+ {Check from d1, and the queen hits the knight on c1 too. White has to block with the rook.} Rf1 Bd4+ {Now the bishop checks the king and hits the queen on b6: a fork of king and queen.} Qxd4 Qxd4+ {The queen took your bishop, and your queen takes back with check. Queen for bishop.}
+
+## Queen check on the b-file
+fen: 4q1rk/1pr2pp1/p3p3/2p1P1B1/n4P1P/2P1P1Q1/P3R3/1K5R w - - 1 28
+as: b
+rating: 1250
+source: lichess.org/training/EiFEK
+e4 Qb5+ {Qb5 checks down the b-file and hits the rook on e2 along the diagonal. Two lines, two targets.} Ka1 Qxe2 {The king hid in the corner. The rook falls.}
+
+## Check and hit b4
+fen: rnbqkb1r/pp3ppp/5n2/3Pp3/4p3/2N5/PP2BPPP/R1BQK1NR b KQkq - 2 7
+as: w
+rating: 1502
+source: lichess.org/training/gn5fF
+Bb4 Qa4+ {The black bishop on b4 has no guard. Qa4 checks the king and hits it at the same time.} Nc6 dxc6 {Black blocked with the knight. Take it, and the bishop on b4 is still hanging.}
+
+## Clear e2 for the knight
+fen: r2qkb1r/1pp2ppp/8/4n3/p1PnN3/P1Qp1BP1/1P2PP1P/R1B2RK1 w kq - 2 14
+as: b
+rating: 1747
+source: lichess.org/training/bKDDM
+Bf4 Nexf3+ {Give a knight with check. If the e2 pawn takes, it leaves e2 empty for your other knight.} exf3 Ne2+ {Now the knight checks from e2 and hits the queen on c3. King and queen, forked.} Kg2 Nxc3 {The queen is yours.}
+
+# Pins
+> A pin holds a piece in front of a bigger one on the same line. If the pinned piece moves, the piece behind it is lost, or with the king behind it the move is not even legal. Pinned pieces don't really defend anything: attack them again and again.
+
+## Rook pins the queen
+fen: r2q1r1k/pp3p2/2n1p2p/3pP3/3P4/P1P3Q1/3B1P2/R4RK1 w - - 0 28
+as: b
+rating: 1001
+source: lichess.org/training/WTAd1
+Bxh6 Rg8 {Rg8 pins the queen on g3 to the king on g1. It can't step off the g-file.} Kh1 Rxg3 {The king moved off the file, but the queen is still attacked. Take it.}
+
+## Take the queen's guard
+fen: 2r3k1/3n1pbp/p3p1p1/1p1q4/1P1P1P2/3QP1PP/2B3K1/2R2R2 w - - 1 27
+as: b
+rating: 1248
+source: lichess.org/training/JZxCD
+Qe4 Rxc2+ {Your queen on d5 pins the white queen to the king on g2. Its only guard is the bishop on c2: take it, with check.} Rxc2 Qxe4+ {The queen has no defender and can't run. Take it, with check.}
+
+## Bishop pin to c1
+fen: r1b2qk1/ppp4p/2npnbp1/8/4PP2/2N5/PPPQB1P1/2KR2NR w - - 0 15
+as: b
+rating: 1513
+source: lichess.org/training/eVgoG
+f5 Bg5 {Bg5 pins the queen on d2 to the king on c1. The queen can't get out of the line.} Qxg5 Nxg5 {White gave the queen for the bishop. Take it back with the knight.}
+
+## Pinned pawn can't recapture
+fen: 3r2k1/p5pp/1b1rpnq1/5p2/3P4/PQ2PRP1/1PB4P/5RK1 b - - 5 28
+as: w
+rating: 1747
+source: lichess.org/training/VzUW8
+Ng4 Bxf5 {The pawn on e6 can't take back on f5: your queen on b3 pins it to the king on g8. Bxf5 hits the queen and the knight on g4.} Qe8 Bxg4 {The queen ran. The knight on g4 falls.}
+
+# Skewers
+> A skewer is a pin turned round: you attack the big piece in front, it has to move, and you take the piece behind it. Rooks, bishops and queens skewer along lines, so look at what stands behind the king or queen on the same rank, file or diagonal.
+
+## Down the long diagonal
+fen: r3k2r/pp3p1p/1qn3p1/2N5/1P3Pb1/P2PpN2/2P3PP/Q4RK1 b kq - 0 16
+as: w
+rating: 1048
+source: lichess.org/training/4Qcbb
+Bxf3 Qxh8+ {The long diagonal is open. Take the rook on h8, with check.} Ke7 Qxa8 {The king had to step off the back rank, and the other rook behind it falls. That's a skewer.}
+
+## Queen in front of a bishop
+fen: r1b2rk1/p4pp1/1p2p2p/8/3pq3/8/PPP1BPP1/R2Q1RK1 b - - 1 17
+as: w
+rating: 1388
+source: lichess.org/training/FDROe
+Bb7 Bf3 {Bf3 hits the queen on e4, and the bishop on b7 stands behind it on the same diagonal.} Qe5 Bxb7 {The queen moved away, so take the bishop behind it. Your bishop now eyes the rook on a8 too.}
+
+## Open the h-file
+fen: r1bqk2r/ppp2pp1/2n1pn2/3p3p/3P2P1/3BP3/PPPN1PP1/R2QK1NR b KQkq - 0 8
+as: w
+rating: 1494
+source: lichess.org/training/J6Yod
+Nxg4 Qxg4 {Take the knight. If the h-pawn takes your queen, the h-file opens for your rook.} hxg4 Rxh8+ {The h-file is open: take the rook on h8, with check.} Kd7 Rxd8+ {The king had to leave the back rank, and the queen on d8 falls.}
+
+## Quiet queen, loud check
+fen: 4r2k/p4ppp/3q1n2/2p5/3p3Q/2N4P/PPPB1PP1/R4K2 w - - 0 20
+as: b
+rating: 1636
+source: lichess.org/training/rLrsw
+Nb5 Qh2 {A quiet move with a big threat: the queen aims at h1, where a check would also hit the rook on a1.} f3 Qh1+ {Check along the first rank. The king has to step off it.} Kf2 Qxa1 {The rook behind the king is yours.}
+
+# Discovered attacks
+> When a piece moves off a line, the piece behind it suddenly attacks along that line. If the moving piece makes a threat of its own, often a check, your opponent faces two attacks at once and can stop only one.
+
+## Bishop moves, queen strikes
+fen: r1q2bk1/2P3r1/3pbn2/P3p3/1PB1Ppp1/8/2QB1NnP/2R2R1K b - - 1 28
+as: w
+rating: 778
+source: lichess.org/training/Z09rj
+Rxc7 Bxe6+ {Bxe6 takes a bishop with check, and moving off c4 opens the c-file: your queen now hits the rook on c7.} Qxe6 Qxc7 {The queen had to deal with the check, so the rook on c7 falls.}
+
+## Bishop check opens the b-file
+fen: r5k1/pp5p/2p3p1/3P4/1q2P3/6P1/PbQ1b1BP/1R4K1 w - - 0 24
+as: b
+rating: 1036
+source: lichess.org/training/FaKFb
+Qxe2 Bd4+ {Bd4 checks the king, and leaving b2 lets your queen see the rook on b1.} Kh1 Qxb1+ {The king answered the check. Take the rook, with check again.}
+
+## Check and open the 4th rank
+fen: r1bk1b1r/ppp3pp/2n5/8/4RB2/2P2N2/PPP2PPP/R2K4 b - - 0 12
+as: w
+rating: 1251
+source: lichess.org/training/lIprX
+Bg4 Bg5+ {Bg5 checks the king, and leaving f4 opens the 4th rank: your rook on e4 now hits the bishop on g4.} Kd7 Rxg4 {The king moved. Take the bishop.}
+
+## Rook check unleashes the queen
+fen: 3r3r/Nkp5/1p1pb1q1/5Rpp/4Q3/P1P1P1PP/6P1/R5K1 b - - 2 24
+as: w
+rating: 1502
+source: lichess.org/training/bEbEd
+Kxa7 Ra5+ {Ra5 gives up the rook with check, and opens the diagonal from e4 to g6: your queen now hits theirs.} bxa5 Qxg6 {The pawn took the rook. The black queen falls: a queen for a rook.}
+
+## Open the c-file
+fen: 2kr1b1r/1bq1ppp1/p1n5/7p/3P2n1/2P2N1P/PP2BPP1/RNBQ1RK1 w - - 0 11
+as: b
+rating: 1755
+source: lichess.org/training/zLl2e
+Qc2 Nxd4 {Nxd4 takes a pawn and hits the queen on c2. If the c3 pawn takes back, the c-file opens for your queen.} cxd4 Qxc2 {The queens face each other on an open file, and it's your move. Take it.}

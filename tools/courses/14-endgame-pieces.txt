@@ -1,0 +1,198 @@
+id: endgame-pieces
+title: Pieces in the ending
+side: w
+kind: Endgame tactics
+level: 800 to 1800
+cover: 8/8/2k5/8/8/3K4/8/R6r w - - 0 1
+blurb: Skewers, forks, pins, deflections and mating nets with few pieces left.
+// Positions from the Lichess open puzzle database (CC0), notes written for this course.
+
+# Skewers in the ending
+> With few pieces left, kings walk into the open and pieces stand on long empty lines. A check with a loose piece behind the king is a free piece.
+
+## Rook check on the 3rd rank
+fen: 8/1N3ppk/P1b5/7p/5K2/1Q5P/5r2/8 w - - 1 41
+as: b
+rating: 727
+source: lichess.org/training/0vtQF
+Ke3 Rf3+ {Check the king along the 3rd rank. The queen on b3 stands behind it.} Kd4 Rxb3 {The king stepped away. The queen is yours.}
+
+## Rook check down the d-file
+fen: 8/1pR2p2/p3p1p1/8/1P1n1P1p/P2kB2P/5K2/3r4 b - - 11 48
+as: w
+rating: 1003
+source: lichess.org/training/qcVv4
+Nc2 Rd7+ {Check on the d-file. Behind the king on d3 stands the rook on d1.} Ke4 Rxd1 {Take the rook.}
+
+## Bishop check, knight behind
+fen: 8/2p2p2/p7/P1Nk4/1P6/3K1P1b/8/8 w - - 0 48
+as: b
+rating: 1254
+source: lichess.org/training/3fVTm
+Nxa6 Bf1+ {Check along the diagonal, with the knight on a6 behind the king.} Kd2 Bxa6 {The knight is yours.}
+
+## Queen in front of the rook
+fen: 6k1/pp6/6r1/3p1p2/P3q3/2P3P1/3Q1P2/5BK1 b - - 0 39
+as: w
+rating: 1520
+source: lichess.org/training/tTAkB
+f4 Bd3 {Bd3 hits the queen on e4, and the rook on g6 stands behind it on the same diagonal.} Qxa4 Bxg6 {The queen moved away. The rook falls.}
+
+## Queen skewer on the diagonal
+fen: r7/p5Q1/b6p/2P3k1/3P1p2/5P1q/PP3K1P/8 b - - 3 42
+as: w
+rating: 1769
+source: lichess.org/training/o2Vqv
+Kf5 Qd7+ {Check on the diagonal, with the queen on h3 behind the king.} Kg6 Qxh3 {Their queen falls.}
+
+# Forks in the ending
+> In the ending every piece counts, and a fork with check wins outright. Knights are deadly here: they fork the king and a rook before anyone sees it coming.
+
+## Knight check, rook falls
+fen: 6r1/8/6p1/8/2k2PNP/6P1/6K1/8 b - - 0 62
+as: w
+rating: 754
+source: lichess.org/training/RgD5f
+Kd5 Nf6+ {The knight checks the king and hits the rook on g8.} Kd6 Nxg8 {The rook is yours.}
+
+## Bishop check hits c4
+fen: 8/kp3p2/p3rP2/5b2/2N5/8/PPP2PP1/R4K2 w - - 7 25
+as: b
+rating: 1000
+source: lichess.org/training/N4UvL
+c3 Bd3+ {Check the king, and the knight on c4 is hit too.} Kg1 Bxc4 {Take the knight.}
+
+## Two checks to the fork
+fen: 8/5ppk/6rp/1R1pPQ2/3q4/1P4PK/7P/8 w - - 0 39
+as: b
+rating: 1254
+source: lichess.org/training/sqojK
+Qxf7 Qg4+ {Check from g4. The king has to go to g2, right where you want it.} Kg2 Qe2+ {Check again, and now the queen also hits the rook on b5. A fork.} Qf2 Qxb5 {White blocked with the queen. Take the rook.}
+
+## Knight fork on d3
+fen: 8/8/8/3kP1Kp/1r3N2/6P1/8/8 b - - 2 52
+as: w
+rating: 1509
+source: lichess.org/training/BpJgk
+Kxe5 Nd3+ {Check, and hit the rook on b4.} Ke4 Nxb4 {Take the rook.} Kf3 Kh4 {Now go for the h5 pawn.}
+
+## Check, check, trade
+fen: 8/p6p/1p1Rpq1k/5rp1/8/4Q1P1/PP3P2/6K1 b - - 1 33
+as: w
+rating: 1748
+source: lichess.org/training/u8DbG
+Qxb2 Qxe6+ {Take the pawn with check, and hit the rook on f5.} Rf6 Qxf6+ {Black blocked with the rook. Take it, with check.} Qxf6 Rxf6+ {Take back. You traded queens and came out a rook up.}
+
+# Pins in the ending
+> A queen or rook next to its own king on a line is pinned waiting to happen. Pin it to the king and it is lost.
+
+## Bishop pins the queen
+fen: 4b3/5k1p/4r1p1/3Qp3/8/1P4P1/P3PPKP/8 w - - 5 35
+as: b
+rating: 684
+source: lichess.org/training/bMnCV
+a4 Bc6 {Bc6 pins the queen on d5 to the king on g2.} e4 Bxd5 {White pushed e4 to guard it, but the queen is lost.}
+
+## Rook pins on the back rank
+fen: 4q1k1/1Q3pp1/2p4p/3p4/1P6/2r3P1/5P1P/R5K1 b - - 1 30
+as: w
+rating: 950
+source: lichess.org/training/4msxG
+Rb3 Ra8 {Ra8 pins the queen on e8 to the king on g8. Your queen on b7 guards the rook.} Qxa8 Qxa8+ {The queen took your rook. Take back with check: a queen for a rook.}
+
+## Bishop pin on h4
+fen: 8/3b1k2/3p1q2/2pP4/1pP2p2/pP3P2/P6Q/4BK2 b - - 3 44
+as: w
+rating: 1270
+source: lichess.org/training/GVa8M
+Ke7 Bh4 {Bh4 pins the queen on f6 to the king on e7.} Kf7 Bxf6 {The king stepped away, but the queen is still attacked. It falls.}
+
+## Bishop pins the rook
+fen: 8/6p1/2R2pkp/8/K4B1P/5nP1/2p1b3/8 w - - 0 64
+as: b
+rating: 1496
+source: lichess.org/training/9hA7m
+Rxc2 Bd1 {Bd1 pins the rook on c2 to the king on a4.} Ka3 Bxc2 {The king stepped away. The rook falls.}
+
+## The pinned h-pawn
+fen: 8/6pk/1p1p3p/3npp1Q/pP2q3/P4N1P/5PP1/6K1 b - - 5 36
+as: w
+rating: 1687
+source: lichess.org/training/FcuR7
+Nf4 Ng5+ {Check with the knight. The h6 pawn can't take it: your queen on h5 pins it to the king.} Kh8 Qe8# {The king went to the corner. Qe8 is mate: the knight covers h7.}
+
+# Deflection
+> One piece often guards two things in an ending. Force it away with a check or a capture, and what it guarded falls.
+
+## Bishop behind the king
+fen: 8/3k2pp/p4p2/3p4/3P1B2/bP3P2/P4KPP/8 w - - 2 29
+as: b
+rating: 677
+source: lichess.org/training/RYsfN
+Ke3 Bc1+ {Check, with the bishop on f4 behind the king on the same diagonal.} Kd3 Bxf4 {The king stepped aside. The bishop falls.}
+
+## Check and hit f1
+fen: 6k1/p4pp1/1p4q1/8/3Q3b/P3P3/1P3K2/5R2 w - - 5 36
+as: b
+rating: 960
+source: lichess.org/training/1YfZo
+Ke2 Qg2+ {Check from g2, and the queen now hits the rook on f1 too.} Kd3 Qxf1+ {Take the rook, with check.}
+
+## Pull the rook off c8
+fen: 2r3k1/p2R1pp1/4p2p/2q5/2P1Q3/7P/P4PP1/6K1 b - - 1 29
+as: w
+rating: 1249
+source: lichess.org/training/9SwE8
+Qxc4 Rd8+ {The rook on c8 guards the queen on c4. Check from d8 drags it away.} Rxd8 Qxc4 {The rook took on d8, and the queen on c4 has lost its guard.}
+
+## Same trick, other side
+fen: 2r4k/2qR2p1/p3Qp1p/1pp5/4P3/5P1P/1P4P1/6K1 b - - 4 32
+as: w
+rating: 1488
+source: lichess.org/training/Jcv7e
+Qc6 Rd8+ {The rook on c8 is the only guard of the queen on c6. Check pulls it away.} Rxd8 Qxc6 {Now the queen on c6 is yours.}
+
+## Rook sacrifice on h1
+fen: 6R1/3k1pp1/7p/1p6/4P3/3PQ2P/6PK/q1r5 w - - 2 35
+as: b
+rating: 1739
+source: lichess.org/training/n6gzv
+Qf3 Qe5+ {Check. White blocks with the queen on g3.} Qg3 Rh1+ {Give the rook. The king must take it, and leaves the queen on g3 without a guard.} Kxh1 Qxg3 {Take the queen.}
+
+# Mating nets
+> Even with few pieces the king can be mated: an open king, a queen close by, and one more piece to cover the escape. Look at every square around the king.
+
+## Mate on h1
+fen: 6k1/5p2/6pp/3q4/8/P1Q3PP/1PR2P1K/r7 w - - 2 42
+as: b
+rating: 756
+source: lichess.org/training/2QUZd
+Rd2 Qh1# {Qh1 is mate. Your rook on a1 guards the queen, and the king is boxed in by its pawns.}
+
+## Mate on g7
+fen: 2r5/1Q3k2/4q1p1/5p2/1P2pP2/P3P3/1B5P/6K1 b - - 11 61
+as: w
+rating: 1006
+source: lichess.org/training/nGyEp
+Kg8 Qg7# {Qg7 is mate. Your bishop on b2 guards the queen from across the board.}
+
+## The bishop behind the queen
+fen: 8/1Bb1kp2/p1Q2p2/1p2q3/2p5/4P2P/5PP1/6K1 w - - 6 38
+as: b
+rating: 1254
+source: lichess.org/training/OGHzi
+Bxa6 Qa1# {Qa1 is mate. When the queen leaves e5, your bishop on c7 covers h2, the king's only way out.}
+
+## Knight and rook mate
+fen: 8/p1p5/1p2P3/1P3k1p/1KPnR3/3r3P/P2N2P1/8 w - - 0 39
+as: b
+rating: 1507
+source: lichess.org/training/j6Blo
+e7 Nc2+ {Check from c2. The king's only square is a4.} Ka4 Ra3# {Ra3 is mate: the knight guards the rook and covers b4, and your b6 pawn covers a5.}
+
+## Rook mate on c7
+fen: 2k5/5R2/2NP3p/8/6K1/4b3/4rp2/8 b - - 0 60
+as: w
+rating: 1749
+source: lichess.org/training/kOkKr
+Rd2 Rc7# {Rc7 is mate. The d6 pawn guards the rook, and the knight covers b8 and d8.}
