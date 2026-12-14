@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213v";
-import * as aiCoach from "./aicoach.js?v=20261213v";
-import { newTag } from "./whatsnew.js?v=20261213v";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261213v";
+import * as core from "./core.js?v=20261213w";
+import * as aiCoach from "./aicoach.js?v=20261213w";
+import { newTag } from "./whatsnew.js?v=20261213w";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261213w";
 
-const V = "20261213v";
+const V = "20261213w";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -310,12 +310,15 @@ function startReview(course, lines, practice = false) {
  * memory, a new opening line is shown first and then played once from memory,
  * a tactics line is played as a puzzle with the coach's notes after your moves.
  * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next() }.
+ * The Quest adds `top` (its own line over the board instead of the steps),
+ * `memory` (from memory even when new) and `strict` (one try: the first wrong
+ * move ends the line, and there is no "Show me").
  */
 export function routineLine(deps, course, line, hooks) {
   app = deps;
   stop();
   const k = known(line.id), tactics = course.group === "tactics" || /tactics/i.test(course.kind || "");
-  const mode = k || tactics ? "review" : "learn";
+  const mode = k || tactics || hooks.memory ? "review" : "learn";
   run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, results: [], seen: new Set(), intros: new Set(), routine: hooks };
   window.scrollTo(0, 0);
   showLine();
@@ -350,7 +353,7 @@ function showLine() {
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
   app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}"><div class="stage">
-    ${run.routine ? routineStrip(run.routine) : `<div class="progress">
+    ${run.routine ? run.routine.top || routineStrip(run.routine) : `<div class="progress">
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
@@ -714,6 +717,7 @@ function ask(o) {
   app.setNote(o.tries ? "One more try." : "Your move.");
   o.asking = true;
   moved();
+  if (run.routine && run.routine.strict) return dock("");
   // In the routine's opening line you can go back to the first move and play it again.
   if (run.routine && !run.tactics && o.at > 0) {
     dock(`<div class="pair"><button class="btn quiet" id="line-reset">Start again</button><button class="btn quiet" id="show-move">Show me</button></div>`,
@@ -798,6 +802,14 @@ function played(uci) {
     return play(o);
   }
   o.tries += 1;
+  if (run.routine && run.routine.strict) {
+    slip(o);
+    app.Board.react("bad");
+    o.revealed = true;
+    app.Board.show({ fen, legal: [], interactive: false, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
+      arrows: [{ uci: m.uci, color: app.MINE }] });
+    return routineFinish(o);
+  }
   const bad = (m.bad || []).find((b) => b.uci === uci);
   if (bad) { coach(numbered(fen, bad.san) + (bad.mark || "?"), bad.why); o.why = true; }
   if (o.tries === 1) { slip(o); if (!bad) tip("slip", { san, uci }); }

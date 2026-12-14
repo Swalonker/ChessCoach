@@ -1,9 +1,7 @@
-// Quest: the campaign through chess history. Nineteen levels, one era for
-// every world champion, in the order they held the title. Since 2026-12-14 a
-// level is a trail of stages (puzzles, flawless course tactics, the champion's
-// games), random matches against players of the era, and a tournament whose
-// final is the champion: see "campaign" at the end. The older lessons, rounds
-// and mini-boss bookkeeping below still carry saved progress over.
+// Quest: a time traveler's journey through chess history. Nineteen maps, one
+// era for every world champion, in the order they held the title: see "time
+// travel" near the end. The older lessons and boss bookkeeping below still
+// carry saved progress over.
 //
 // This module is the data and the bookkeeping (localStorage chess-coach.quest,
 // which the account sync picks up like every chess-coach.* key). The pages are
@@ -12,7 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261213v";
+const V = "20261213w";
+import { loadIndex, loadCourse } from "./courses.js?v=20261213w";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -262,7 +261,7 @@ export function loadQuest() {
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
   return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
-    era: q.era || {}, day: q.day || null, challenge: q.challenge || null, equip: q.equip || null };
+    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.
@@ -561,152 +560,165 @@ export function medals(q = loadQuest()) {
   return out;
 }
 
-// ------------------------------------------------------------- campaign
-// Since 2026-12-14 a level is an era of chess history (Sebastian: "you have to
-// play for weeks ... even if its 10 minutes you will eventually be able to do
-// the tournament"). It is a trail of stages: puzzles rated for the era, course
-// tactics that only count when solved flawlessly, and moments from the
-// champion's own games. After a stage a player of the era now and then
-// challenges you to a match. Points (at most DAY_CAP a day) open the
-// tournament: two rounds against the era's strongest players, then the final
-// against the champion. Beating the champion wins a badge and a title that you
-// can equip on your Profile.
-export const TOURNEY_AT = 700, DAY_CAP = 100;
-export const STAGE_PUZZLES = LESSON_PUZZLES, COURSE_LINES = 3;
-export const PTS = { puzzle: 5, course: 30, win: 50, draw: 20 };
-const CHALLENGE_CHANCE = 0.35, CHALLENGES_A_DAY = 2;
+// ---------------------------------------------------------- time travel
+// Since 2026-12-14 (Sebastian: "you are a time traveler going through time and
+// you will face all the world champions"), every level is a map of one era: a
+// path of TILES tiles, walked one by one. Most are single puzzles; on the way
+// you learn opening lines, a time rift asks for one of them from memory with
+// one try (a slip locks the whole map until tomorrow), and challengers of the
+// era play you with a clock and a condition: an opening you learned earlier on
+// the path, the same one until you beat them. The last tile is the champion,
+// then the time machine takes you to the next era.
+export const TILES = 100;
+const CHALLENGER_TILES = [20, 40, 60, 80], RIFT_TILES = [37, 67, 97], LESSON_SLOTS = [3, 9, 15];
+export const LESSONS_PER_MAP = 15;
+export const CHAMP_FROM = 81;                   // from here the puzzles come from the champion's own games
+export const MOVE_LIMIT = 40;                   // the last challenger: win in under this many moves
+export const REQ_PLIES = 12;                    // an opening condition: the line's first six moves each
+export const CLOCKS = {
+  rapid: { base: 600, inc: 5, name: "Rapid 10+5" },
+  blitz: { base: 180, inc: 2, name: "Blitz 3+2" },
+  classical: { base: 900, inc: 10, name: "15+10" },
+};
+// The courses the lessons go through, one after the other (15 lines a map).
+export const COURSE_PATH = ["rep-london", "rep-caro", "e4-starter", "rep-french", "rep-d4", "rep-qgd", "rep-e4", "sicilian-dragon", "rep-kid"];
+const OPENING_NAMES = { "rep-london": "the London", "rep-caro": "the Caro-Kann", "e4-starter": "1.e4", "rep-french": "the French",
+  "rep-d4": "the Queen's Gambit", "rep-qgd": "the Nimzo-Indian and QGD", "rep-e4": "1.e4", "sicilian-dragon": "the Accelerated Dragon",
+  "rep-kid": "the King's Indian" };
+export const openingName = (courseId) => OPENING_NAMES[courseId] || "the opening";
+
+const PUZZLE_TILES = [];
+for (let t = 1; t <= TILES; t++) {
+  if (t < TILES && !CHALLENGER_TILES.includes(t) && !RIFT_TILES.includes(t) && !LESSON_SLOTS.includes(t % 20)) PUZZLE_TILES.push(t);
+}
+
+/** What a tile is: { kind: puzzle | lesson | rift | challenger | champion | machine, ... }. */
+export function tileKind(level, t) {
+  if (t > TILES) return { kind: "machine" };
+  if (t === TILES) return { kind: "champion" };
+  if (CHALLENGER_TILES.includes(t)) return { kind: "challenger", index: CHALLENGER_TILES.indexOf(t) };
+  if (RIFT_TILES.includes(t)) return { kind: "rift", index: RIFT_TILES.indexOf(t) };
+  if (LESSON_SLOTS.includes(t % 20)) return { kind: "lesson", index: Math.floor((t - 1) / 20) * LESSON_SLOTS.length + LESSON_SLOTS.indexOf(t % 20) };
+  const k = PUZZLE_TILES.indexOf(t);
+  // On the first map the puzzles go through the six tactics, each starting with its idea.
+  if (isBasics(level)) {
+    const per = Math.ceil(PUZZLE_TILES.length / TACTICS.length), i = Math.floor(k / per);
+    return { kind: "puzzle", tactic: TACTICS[i].id, first: k % per === 0 };
+  }
+  return { kind: "puzzle", champion: t >= CHAMP_FROM };
+}
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
-/** A level's campaign: { pts, stage, beat: [ids], t1 } — from the old rounds' points the first time. */
-export function eraOf(q, level) {
-  const e = (q.era && q.era[level]) || null;
-  if (e) return { pts: e.pts || 0, stage: e.stage || 0, beat: e.beat || [], t1: Boolean(e.t1) };
-  return { pts: Math.min(TOURNEY_AT, levelPoints(q, level)), stage: 0, beat: [], t1: miniBeaten(q, level) };
+/** A level's map: { at: tiles passed (TILES when the champion is beaten), ch: { tile: line }, rift: { tile: line } }. */
+export function mapOf(q, level) {
+  const m = (q.map && q.map[level]) || null;
+  const at = Math.max(m ? m.at || 0 : 0, bossBeaten(q, level) ? TILES : 0);
+  return { at, ch: (m && m.ch) || {}, rift: (m && m.rift) || {} };
 }
-function saveEra(q, level, e) {
-  q.era = { ...(q.era || {}), [level]: e };
+function saveMap(q, level, m) {
+  q.map = { ...(q.map || {}), [level]: m };
   saveQuest(q);
 }
-/** Points earned today, everywhere in the quest. */
-export const dayOf = (q) => (q.day && q.day.date === today() ? q.day : { date: today(), pts: 0, ch: 0 });
-export const tourneyOpen = (q, level) => levelOpen(q, level) && (bossBeaten(q, level) || eraOf(q, level).pts >= TOURNEY_AT);
-
-/** Add points to a level, as far as today's cap allows. Returns { gained, capped, opened }. */
-export function addPoints(level, points) {
-  const q = loadQuest(), e = eraOf(q, level), day = dayOf(q);
-  const room = Math.max(0, DAY_CAP - day.pts), gained = Math.max(0, Math.min(points, room));
-  const was = tourneyOpen(q, level);
-  e.pts += gained;
-  q.day = { ...day, pts: day.pts + gained };
-  saveEra(q, level, e);
-  return { gained, capped: gained < points, opened: !was && tourneyOpen(q, level) };
+/** The tile you stand on (TILES + 1: the time machine). */
+export const currentTile = (q, level) => mapOf(q, level).at + 1;
+/** A tile is done: the path opens the next one. Only the tile you stand on counts. */
+export function passTile(level, t) {
+  const q = loadQuest(), m = mapOf(q, level);
+  if (t !== m.at + 1) return false;
+  m.at = t;
+  saveMap(q, level, m);
+  return true;
+}
+/** A slip in a time rift locks the whole map until tomorrow. */
+export const lockedToday = (q, level) => Boolean(q.lock && q.lock.level === level && q.lock.date === today());
+export function lockMap(level) {
+  const q = loadQuest();
+  q.lock = { level, date: today() };
+  saveQuest(q);
 }
 
-/** The kind of a stage on the trail. Level 1 teaches the six tactics first. */
-export function stageKind(level, stage) {
-  if (isBasics(level) && stage < TACTICS.length) return { kind: "lesson", tactic: TACTICS[stage].id };
-  return [{ kind: "puzzles" }, { kind: "course" }, { kind: "puzzles" }, { kind: level > 1 ? "champion" : "puzzles" }][stage % 4];
-}
-export function stageLabel(level, stage) {
-  const k = stageKind(level, stage);
-  return k.kind === "lesson" ? tactic(k.tactic).name : k.kind === "course" ? "Course tactic" : k.kind === "champion" ? champGames(level) : "Puzzles";
-}
-/** A stage is passed: the trail moves on. */
-export function passStage(level, stage) {
-  const q = loadQuest(), e = eraOf(q, level);
-  if (stage >= e.stage) e.stage = stage + 1;
-  saveEra(q, level, e);
+/** The opening lines learned on the path, oldest first: [{ c: course id, l: line id, n: level }]. */
+export const learnedLines = (q) => (Array.isArray(q.learned) ? q.learned : []);
+export function addLearned(courseId, lineId, level) {
+  const q = loadQuest(), list = learnedLines(q);
+  if (!list.some((x) => x.l === lineId)) q.learned = [...list, { c: courseId, l: lineId, n: level }];
+  saveQuest(q);
 }
 
-// Course tactics: the lines of the Tactics courses (courses/tactics-*.json,
-// endgame-*.json), the first move the opponent's, as in a Lichess puzzle.
-const COURSE_FILES = ["tactics-double", "tactics-king", "endgame-pawns", "endgame-pieces"];
-let courseLines = null;
-async function allCourseLines() {
-  if (!courseLines) {
-    const sets = await Promise.all(COURSE_FILES.map(async (id) => {
-      const res = await fetch(new URL(`./courses/${id}.json?v=${V}`, import.meta.url));
-      if (!res.ok) throw new Error(`${id}: ${res.status}`);
-      const c = await res.json();
-      return c.chapters.map((ch) => ({ title: ch.title, lines: ch.lines.map((l) => ({ id: `course-${l.id}`, fen: l.fen, moves: l.moves.map((m) => m.uci),
-        rating: l.rating || 1200, themes: [], before: [], name: l.name })) }));
-    }));
-    courseLines = sets.flat().filter((ch) => ch.lines.length >= COURSE_LINES);
+/** The course line a lesson tile teaches: { course, line } (the courses one after the other). */
+export async function lessonLine(level, index) {
+  const all = await loadIndex();
+  const path = COURSE_PATH.map((id) => all.find((c) => c.id === id)).filter(Boolean);
+  const total = path.reduce((a, c) => a + c.lines.length, 0);
+  let g = ((level - 1) * LESSONS_PER_MAP + index) % total;
+  for (const c of path) {
+    if (g < c.lines.length) {
+      const course = await loadCourse(c.id);
+      return { course, line: course.lines.find((l) => l.id === c.lines[g].id) || course.lines[g] };
+    }
+    g -= c.lines.length;
   }
-  return courseLines;
+  return null;
+}
+/** A learned line, as { course, line }, or null when its course cannot load. */
+export async function lineOf(entry) {
+  if (!entry) return null;
+  const course = await loadCourse(entry.c);
+  const line = course.lines.find((l) => l.id === entry.l);
+  return line ? { course, line } : null;
 }
 
-/** The puzzles of a trail stage, and its title. */
-export async function trailPuzzles(level, stage) {
-  const k = stageKind(level, stage), pack = packLevel(level);
-  if (k.kind === "lesson") return { title: tactic(k.tactic).name, puzzles: await lessonPuzzles(tactic(k.tactic).theme, pack, STAGE_PUZZLES) };
-  if (k.kind === "course") {
-    const chapters = await allCourseLines(), seen = new Set(seenIds()), want = levelRating(level);
-    const ch = chapters[Math.floor(Math.random() * chapters.length)];
-    const fresh = ch.lines.filter((l) => !seen.has(l.id));
-    const pool = (fresh.length >= COURSE_LINES ? fresh : ch.lines).slice()
-      .sort((a, b) => Math.abs(a.rating - want) - Math.abs(b.rating - want) || Math.random() - 0.5);
-    return { title: ch.title, puzzles: pool.slice(0, COURSE_LINES).sort((a, b) => a.rating - b.rating) };
+// One of the lines you learned, kept for the tile so a retry asks for the same.
+function fixedLine(level, t, slot, prefer = null) {
+  const q = loadQuest(), m = mapOf(q, level);
+  if (m[slot][t]) return m[slot][t];
+  const list = learnedLines(q);
+  if (!list.length) return null;
+  const pool = prefer ? list.filter(prefer) : [];
+  const from = pool.length ? pool : list;
+  const pick = from[Math.floor(Math.random() * from.length)];
+  m[slot] = { ...m[slot], [t]: pick };
+  saveMap(q, level, m);
+  return pick;
+}
+/** The opening a challenger asks for: any line you learned before, the same on every retry. */
+export const challengeLine = (level, t) => fixedLine(level, t, "ch");
+/** The line a time rift asks for: one learned on this map when there is one. */
+export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n === level);
+
+/** A challenger: the player, their clock and any second condition. */
+export function challenger(level, t) {
+  const i = CHALLENGER_TILES.indexOf(t), c = cast(level), base = levelRating(level);
+  const who = { ...c.lessons[i + 1], kind: "challenger", elo: Math.max(600, base - 100 + 50 * i) };
+  return { who, clock: i === 1 && level > 1 ? "blitz" : "rapid", moves: i === 3 ? MOVE_LIMIT : null };
+}
+
+/** A run of puzzle tiles from `t`: the tiles that follow it while they are puzzles of the same kind. */
+export function puzzleRun(level, t, most = 10) {
+  const first = tileKind(level, t), tiles = [];
+  for (let n = t; n <= TILES && tiles.length < most; n++) {
+    const k = tileKind(level, n);
+    if (k.kind !== "puzzle" || k.tactic !== first.tactic || k.champion !== first.champion || (n > t && k.first)) break;
+    tiles.push(n);
   }
-  if (k.kind === "champion") {
+  return tiles;
+}
+
+/** Puzzles for tiles (one each), rated for the era: { title, puzzles }. */
+export async function tilePuzzles(level, t, count) {
+  const k = tileKind(level, t), pack = packLevel(level);
+  if (k.tactic) return { title: tactic(k.tactic).name, puzzles: await lessonPuzzles(tactic(k.tactic).theme, pack, count) };
+  if (k.champion) {
     try {
-      const own = await championPuzzles(level, STAGE_PUZZLES);
-      if (own.length >= STAGE_PUZZLES) return { title: champGames(level), puzzles: own };
+      const own = await championPuzzles(level, count);
+      if (own.length >= count) return { title: champGames(level), puzzles: own };
     } catch (err) { /* the mixed pack stands in */ }
   }
   if (!index) index = await json("index.json");
-  if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= STAGE_PUZZLES * 5) return { title: "Puzzles", puzzles: await lessonPuzzles("mixed", pack, STAGE_PUZZLES) };
-  const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, pack, 1)));
-  return { title: "Puzzles", puzzles: sets.flat().sort((a, b) => a.rating - b.rating) };
-}
-
-/** The players of an era you can meet in a match: the six of the level. */
-export const players = (level) => cast(level).lessons;
-/** The tournament: two rounds, then the champion. */
-export function tournament(level) {
-  const c = cast(level), base = levelRating(level);
-  return [{ ...c.lessons[c.lessons.length - 1], kind: "t1", elo: base + 60 }, { ...c.mini, kind: "mini" }, c.boss];
-}
-
-/** After a stage, maybe a challenge: the player, or null. One waits at a time, CHALLENGES_A_DAY a day at most. */
-export function rollChallenge(level, rnd = Math.random) {
-  const q = loadQuest(), day = dayOf(q);
-  if (q.challenge || day.ch >= CHALLENGES_A_DAY || rnd() >= CHALLENGE_CHANCE) return null;
-  const list = players(level), e = eraOf(q, level);
-  // Players you have not beaten yet come first.
-  const fresh = list.filter((p) => !e.beat.includes(p.id));
-  const pool = fresh.length ? fresh : list;
-  const who = pool[Math.floor(rnd() * pool.length)];
-  q.challenge = { level, id: who.id };
-  q.day = { ...day, ch: day.ch + 1 };
-  saveQuest(q);
-  return who;
-}
-/** The challenge waiting for you in a level (its player), or null. */
-export function challengeIn(q, level) {
-  if (!q.challenge || q.challenge.level !== level) return null;
-  return players(level).find((p) => p.id === q.challenge.id) || null;
-}
-export function dropChallenge() {
-  const q = loadQuest();
-  delete q.challenge;
-  saveQuest(q);
-}
-
-/** A match is over: points for it, and the player goes on your list once beaten. */
-export function recordMatch(level, id, score) {
-  const q = loadQuest(), e = eraOf(q, level);
-  if (q.challenge && q.challenge.level === level && q.challenge.id === id) delete q.challenge;
-  if (score === 1 && !e.beat.includes(id)) e.beat = [...e.beat, id];
-  saveEra(q, level, e);
-  return addPoints(level, score === 1 ? PTS.win : score === 0.5 ? PTS.draw : 0);
-}
-/** The first tournament round won. (Round two is the mini-boss slot, the final the boss.) */
-export function recordRoundOne(level) {
-  const q = loadQuest(), e = eraOf(q, level);
-  e.t1 = true;
-  saveEra(q, level, e);
+  if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return { title: "Puzzles", puzzles: await lessonPuzzles("mixed", pack, count) };
+  const sets = await Promise.all(TACTICS.map((x) => lessonPuzzles(x.theme, pack, Math.ceil(count / TACTICS.length))));
+  return { title: "Puzzles", puzzles: sets.flat().sort(() => Math.random() - 0.5).slice(0, count) };
 }
 
 // Achievements: one per champion beaten, a badge (their card) and a title. You
