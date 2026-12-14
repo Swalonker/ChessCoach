@@ -243,6 +243,8 @@ export function createRoutine(deps) {
     if (s.stage === 0) {
       const pickd = await openingLine();
       s.stage = 1;
+      // The game at the end starts where this line ends, so you play on from what you practised.
+      if (pickd && !pickd.line.fen) s.opening = { moves: pickd.line.moves.map((m) => m.uci), me: pickd.line.me };
       if (pickd) return deps.runLine(pickd.course, pickd.line, { ...hooksFor(0, "", true),
         done: (r) => score("opening", r, 0), next });
     }
@@ -305,7 +307,7 @@ export function createRoutine(deps) {
     const elo = gameElo();
     const v = read();
     write({ ...v, day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: m, elo, at: Date.now() } });
-    deps.runGame(elo, { stage: 4, stages: STAGES, label: label("Game"), say: s.gameLine || pick(BEFORE_GAME[m]),
+    deps.runGame(elo, { stage: 4, stages: STAGES, label: label("Game"), start: s.opening || null, say: s.gameLine || pick(BEFORE_GAME[m]),
       over: (score) => AFTER_GAME[score === 1 ? "win" : score === 0.5 ? "draw" : "loss"][m] });
   }
 

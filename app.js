@@ -3720,7 +3720,7 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
   const saved = loadCoach();
   const profile = rival ? questProfile(rival) : buildProfile(state.games, allMistakes(), state.stats.player);
   const pref = saved.colour || "w";
-  const me = colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
+  const me = routine && routine.start ? routine.start.me : colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
   if (!rival) saveCoach({ ...saved, lastColour: me });
   const elo = rival ? rival.who.elo : routine ? routine.elo : coachLevel(profile);
   const g = { me, elo, profile, routine, chess: new Chess(), moves: [], last: null, moment: null,
@@ -3767,7 +3767,28 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
     if (now) now.onclick = () => showCoachGame(g.me);
   });
   coachGameDock(g);
+  if (routine && routine.start) return routineOpening(g, routine.start.moves);
   coachGameTurn(g);
+}
+
+// The routine's game starts from the opening line you just practised: its moves
+// play out on the board, then the game goes on from there.
+async function routineOpening(g, moves) {
+  setNote("");
+  for (const uci of moves) {
+    let made = null;
+    try { made = g.chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { made = null; }
+    if (!made) break;
+    g.moves.push(uci);
+    g.last = squaresOf(uci);
+    await wait(220);
+    if (!coachGameLive(g)) return;
+    Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+  }
+  g.preset = g.moves.length;
+  coachMovesList(g);
+  await wait(300);
+  if (coachGameLive(g)) coachGameTurn(g);
 }
 
 const coachGameLive = (g) => state.coachGame === g && document.getElementById("note");
@@ -4035,7 +4056,7 @@ function coachGamePlay(g, uci) {
   g.last = squaresOf(uci);
   coachMovesList(g);
   // The level card belongs to the start of the game: it goes with your first move.
-  if (!g.quest && g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"))) {
+  if (!g.quest && g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"))) {
     const prompt = document.getElementById("prompt");
     if (prompt) prompt.remove();
   }
