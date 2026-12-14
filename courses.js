@@ -10,7 +10,7 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-const V = "20261213h";
+const V = "20261213i";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -148,17 +148,25 @@ export function streak(now = Date.now()) {
   const today = have.has(dayOf(now));
   let t = today ? now : dayBefore(now), count = 0;
   while (have.has(dayOf(t))) { count += 1; t = dayBefore(t); }
+  // This week, Monday to Sunday; days still to come are marked `future`.
+  const back = (new Date(now).getDay() + 6) % 7;
+  let monday = now;
+  for (let k = 0; k < back; k++) monday = dayBefore(monday);
   const week = [];
-  for (let i = 6; i >= 0; i--) {
-    let d = now;
-    for (let k = 0; k < i; k++) d = dayBefore(d);
-    week.push({ day: dayOf(d), done: have.has(dayOf(d)), today: i === 0, letter: "SMTWTFS"[new Date(d).getDay()] });
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(d.getDate() + i); d.setHours(12, 0, 0, 0);
+    week.push({ day: dayOf(d), done: have.has(dayOf(d)), today: i === back, future: i > back, letter: "MTWTFSS"[i] });
   }
   return { count, today, best: Math.max(s.best, count), week, ever: s.days.length > 0 };
 }
 
-/** A line finished today. Returns the streak, with `grew` = this was today's first. */
-export function practised(now = Date.now()) {
+/** A line of course `id` finished today. Returns the streak, with `grew` = this was today's first. */
+export function practised(id, now = Date.now()) {
+  if (id) {
+    const all = reps();
+    all[id] = { n: ((all[id] && all[id].n) || 0) + 1, last: now };
+    try { localStorage.setItem(REPS_KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
+  }
   const s = readStreak(), day = dayOf(now);
   const grew = !s.days.includes(day);
   if (grew) {
@@ -173,4 +181,51 @@ function streakCount(days, now) {
   let t = now, count = 0;
   while (have.has(dayOf(t))) { count += 1; t = dayBefore(t); }
   return count;
+}
+
+// ------------------------------------------------------------ your repertoire
+// How often you finished a line of each course: chess-coach.course-reps = {id: {n, last}}.
+const REPS_KEY = "chess-coach.course-reps";
+export function reps() {
+  try { const v = JSON.parse(localStorage.getItem(REPS_KEY)); return v && typeof v === "object" ? v : {}; } catch (err) { return {}; }
+}
+
+// courses/book.json: the moves of each course's opening lines, {id: ["e2e4 c7c5 ...", ...]}.
+let book = null;
+export function loadBook() {
+  if (!book) book = fetch(new URL(`./courses/book.json?v=${V}`, import.meta.url))
+    .then((res) => { if (!res.ok) throw new Error(`book: ${res.status}`); return res.json(); })
+    .catch((err) => { book = null; throw err; });
+  return book;
+}
+
+/**
+ * Your games against one course's lines. `games` = [{me: "w"|"b", result: "Win"|"Draw"|"Loss", moves: [uci...]}].
+ * A game counts when at least two of your own moves follow a line. `depth` = plies in the line.
+ */
+export function used(lines, side, games) {
+  const prefixes = new Set();
+  for (const line of lines) {
+    const m = line.split(" ");
+    for (let k = 1; k <= m.length; k++) prefixes.add(m.slice(0, k).join(" "));
+  }
+  let count = 0, points = 0, plies = 0, left = 0;
+  for (const g of games) {
+    if (g.me !== side) continue;
+    let depth = 0, key = "";
+    while (depth < g.moves.length) {
+      const next = key ? key + " " + g.moves[depth] : g.moves[depth];
+      if (!prefixes.has(next)) break;
+      key = next; depth += 1;
+    }
+    if (depth < (side === "w" ? 3 : 4)) continue;
+    count += 1;
+    points += g.result === "Win" ? 1 : g.result === "Draw" ? 0.5 : 0;
+    plies += depth;
+    // You left the line on your own move while it still went on.
+    const mine = (depth % 2 === 0) === (side === "w");
+    if (mine && depth < g.moves.length && lines.some((l) => l.startsWith(key + " "))) left += 1;
+  }
+  return { games: count, score: count ? Math.round((100 * points) / count) : 0,
+    move: count ? Math.ceil(plies / count / 2) : 0, left };
 }

@@ -1323,3 +1323,26 @@ button.scenario .count.done { color: #74b37d; }
 .streak-chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 8px 1px 5px; border-radius: 999px;
   font-size: 0.85rem; font-weight: 700; color: #e8913a; background: rgba(232, 145, 58, 0.14); vertical-align: 1px; }
 .streak-chip .flame { width: 15px; height: 15px; }
+.streak-week li.future i { border-style: dashed; opacity: 0.6; }
+/* courses: your repertoire */
+.my-rep { padding-top: 6px; padding-bottom: 6px; }
+button.rep-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; margin: 0; background: none; border: 0;
+  border-bottom: 1px solid var(--card-edge); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.rep-row:last-child { border-bottom: 0; }
+.rep-cover { flex: 0 0 52px; }
+.rep-cover .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+/* The wide layout stacks card contents; the streak stays one row. */
+#app[data-view] #view > div.card.course-streak { flex-direction: row !important; }
+.rep-what { flex: 1; min-width: 0; display: grid; grid-template-columns: 64px 1fr; align-items: center; column-gap: 10px; row-gap: 4px; }
+.rep-what b { grid-column: 1 / -1; font-size: 1rem; }
+.rep-bar { height: 6px; border-radius: 3px; background: var(--card-edge); overflow: hidden; }
+.rep-bar i { display: block; height: 100%; border-radius: 3px; }
+.rep-bar.learned i { background: var(--accent); }
+.rep-bar.played i { background: var(--info); }
+.rep-num { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 520px) {
+  .rep-cover { flex-basis: 44px; }
+  .rep-what { grid-template-columns: 1fr; row-gap: 2px; }
+  .rep-bar { display: none; }
+}
+.rep-num span { white-space: nowrap; }

@@ -376,13 +376,16 @@ async function check(course, sf) {
 mkdirSync(OUT, { recursive: true });
 const sf = CHECK ? engine() : null;
 if (sf) await sf.init();
-const index = [];
+const index = [], book = {};
 for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const course = build(parse(readFileSync(SRC + file, "utf8")));
   // The Courses page reads only this index: what it needs to show a card and count due lines.
   const all = course.chapters.flatMap((c) => c.lines);
   index.push({ id: course.id, title: course.title, side: course.side, group: course.group || "course", level: course.level,
     cover: course.cover, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
+  // The moves of each opening line, so your own games can be matched to the courses.
+  const moves = all.filter((l) => !l.fen && !(l.as && l.as !== course.side)).map((l) => l.moves.map((m) => m.uci).join(" "));
+  if (moves.length) book[course.id] = moves;
   if (ONLY && course.id !== ONLY) continue;
   const lines = course.chapters.reduce((n, c) => n + c.lines.length, 0);
   console.log(`== ${course.id}: ${course.chapters.length} chapters, ${lines} lines`);
@@ -394,3 +397,4 @@ if (sf) sf.quit();
 const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : 2);
 index.sort((x, y) => rank(x) - rank(y));
 writeFileSync(OUT + "index.json", JSON.stringify(index));
+writeFileSync(OUT + "book.json", JSON.stringify(book));
