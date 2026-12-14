@@ -14,6 +14,7 @@
 export const NEW = [
   { id: "daily-routine", date: "2026-12-14", view: "routine" },
   { id: "routine-varied", date: "2026-12-14", view: "routine" },
+  { id: "routine-again", date: "2026-12-14", view: "routine" },
   { id: "tactics-courses", date: "2026-12-14", view: "courses" },
   { id: "your-repertoire", date: "2026-12-14", view: "courses" },
   { id: "streamers", date: "2026-12-14", view: "news" },
