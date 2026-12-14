@@ -4,11 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213l";
-import * as aiCoach from "./aicoach.js?v=20261213l";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213l";
+import * as core from "./core.js?v=20261213n";
+import * as aiCoach from "./aicoach.js?v=20261213n";
+import { newTag } from "./whatsnew.js?v=20261213n";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213n";
 
-const V = "20261213l";
+const V = "20261213n";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -120,7 +121,7 @@ export async function showCourses(deps) {
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
     + `<div id="my-rep"></div>`
     + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
-    + (tactics.length ? `<h3 class="section">Tactics</h3>${tactics.map(card).join("")}` : "")
+    + (tactics.length ? `<h3 class="section">Tactics${newTag("tactics-courses")}</h3>${tactics.map(card).join("")}` : "")
     + (rest.length ? `<h3 class="section">${reps.length || tactics.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
@@ -144,7 +145,7 @@ async function myRepertoire(courses) {
     .sort((x, y) => (y.u.games + y.s.learned) - (x.u.games + x.s.learned));
   if (!rows.length) { box.innerHTML = ""; return; }
   const most = Math.max(1, ...rows.map((r) => r.u.games));
-  box.innerHTML = `<h3 class="section">Your repertoire</h3><div class="card my-rep">${rows.map((r) => {
+  box.innerHTML = `<h3 class="section">Your repertoire${newTag("your-repertoire")}</h3><div class="card my-rep">${rows.map((r) => {
     const practice = [`${r.s.learned}/${r.s.total} lines`, r.n ? `practised ${r.n}×` : ""].filter(Boolean);
     const play = r.u.games ? [plural(r.u.games, "game"), `${r.u.score}% score`, `book to move ${r.u.move}`] : ["Not in your games yet"];
     const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
