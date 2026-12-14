@@ -2,6 +2,8 @@ id: rep-d4
 title: 1.d4 and the Queen's Gambit
 side: w
 group: repertoire
+style: 50 45 65 strategist positional
+feel: Central control, long plans
 level: Club
 cover: 1. d4 d5 2. c4
 blurb: A full 1.d4 repertoire for White: the Queen's Gambit with the Exchange against the QGD and the Slav, 3.Nf3 against the Nimzo, and clear plans against the King's Indian, the Grünfeld, the Benoni, the Dutch and every gambit.

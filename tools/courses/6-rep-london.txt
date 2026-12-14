@@ -2,6 +2,8 @@ id: rep-london
 title: The London System
 side: w
 group: repertoire
+style: 40 30 60 positional strategist
+feel: One solid setup, few surprises
 level: Beginner to club
 cover: 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3
 blurb: One setup for White against everything: d4, Bf4, e3, c3, Nf3 and Nbd2, with clear plans against each Black reply.

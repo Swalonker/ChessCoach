@@ -2,6 +2,8 @@ id: rep-e4
 title: 1.e4 for White
 side: w
 group: repertoire
+style: 70 65 40 attacker tactician
+feel: Open games, quick attacks
 level: Club
 cover: 1. e4 e5 2. Nf3 Nc6 3. Bc4
 blurb: A full 1.e4 repertoire: the Italian, the Alapin against the Sicilian, the Advance against the French and the Caro-Kann, and clear answers to everything else.

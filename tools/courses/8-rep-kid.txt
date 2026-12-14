@@ -2,6 +2,9 @@ id: rep-kid
 title: The King's Indian
 side: b
 group: repertoire
+style: 85 80 25 attacker tactician
+against: d4
+feel: Kingside attack, all or nothing
 level: Club
 cover: 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5
 blurb: A fighting answer to 1.d4, 1.c4 and 1.Nf3 for Black: the g7 bishop, ...d6 and ...e5, with kingside attacks against the Classical, the Sämisch and the rest.

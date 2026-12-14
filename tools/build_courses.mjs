@@ -8,6 +8,10 @@
 //   title: ...
 //   side: b                      (the side you learn)
 //   group: repertoire            (optional: listed under Repertoires on the Courses page)
+//   style: 70 65 40 attacker tactician   (optional: initiative, sharpness, simplifying 0-100 and the
+//                                 styles it suits, as on the Profile page; for "For your style")
+//   against: e4                  (optional, Black courses: the first move it answers)
+//   feel: Open games, quick attacks   (optional: a few words on the games it gives)
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
 //   kind: Middlegame tactics     (optional: what the course card calls it; tactics courses
@@ -76,7 +80,7 @@ function parse(text) {
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
@@ -392,6 +396,14 @@ async function check(course, sf) {
 mkdirSync(OUT, { recursive: true });
 const sf = CHECK ? engine() : null;
 if (sf) await sf.init();
+// "70 65 40 attacker tactician" -> {at: [70, 65, 40], fits: ["attacker", "tactician"]}
+function styleOf(text) {
+  if (!text) return undefined;
+  const parts = text.trim().split(/\s+/);
+  const at = parts.slice(0, 3).map(Number);
+  if (at.length !== 3 || at.some((v) => !(v >= 0 && v <= 100))) throw new Error(`bad style: ${text}`);
+  return { at, fits: parts.slice(3) };
+}
 const index = [], book = {};
 for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const course = build(parse(readFileSync(SRC + file, "utf8")));
@@ -399,7 +411,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const all = course.chapters.flatMap((c) => c.lines);
   const tactics = Boolean(course.kind && /tactics/i.test(course.kind));
   index.push({ id: course.id, title: course.title, side: course.side, group: tactics ? "tactics" : course.group || "course", level: course.level,
-    cover: course.cover, kind: course.kind, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
+    cover: course.cover, kind: course.kind, style: styleOf(course.style), against: course.against, feel: course.feel, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
   // The moves of each opening line, so your own games can be matched to the courses.
   const moves = all.filter((l) => !l.fen && !(l.as && l.as !== course.side)).map((l) => l.moves.map((m) => m.uci).join(" "));
   if (moves.length) book[course.id] = moves;

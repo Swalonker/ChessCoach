@@ -1350,6 +1350,8 @@ button.rep-row:last-child { border-bottom: 0; }
 .side:has(#ai-coach .ai-face) #result .routine-say .walk-say::before { display: none; }
 .card .routine-say:first-child { margin-top: 0; }
 .course-board #phase:empty { display: none; }
+.for-style .eyebrow { margin: 8px 0 0; }
+.for-style .rep-what { grid-template-columns: 1fr; }
 
 /* "New" label on tabs, menu items and headings for what came in a recent update (whatsnew.js). */
 .new-tag { display: inline-block; margin-left: 7px; padding: 0 6px; border: 1px solid var(--accent); border-radius: 999px;
