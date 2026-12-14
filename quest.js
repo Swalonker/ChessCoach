@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214h";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214h";
+const V = "20261214i";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214i";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -261,7 +261,7 @@ export function loadQuest() {
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
   return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
-    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null };
+    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.
@@ -304,10 +304,12 @@ export const miniBeaten = (q, level) => Boolean(q.mini[level] && q.mini[level].w
 export const bossBeaten = (q, level) => Boolean(q.boss[level] && q.boss[level].won);
 
 /** A level is open when you started at or above it, or beat the boss before it. */
-export const levelOpen = (q, level) => level <= Math.max(q.start || 1, q.reach || 1) || bossBeaten(q, level - 1);
+// Everyone starts in 1886 (Sebastian, 2026-12-14: "Make it so that everyone starts at
+// 1887"): an era opens when the champion before it is beaten, whatever was unlocked before.
+export const levelOpen = (q, level) => level === 1 || bossBeaten(q, level - 1);
 /** The highest level you can play. */
 export function frontier(q) {
-  let n = Math.max(q.start || 1, q.reach || 1);
+  let n = 1;
   while (n < LEVELS && bossBeaten(q, n)) n += 1;
   return n;
 }
@@ -478,7 +480,7 @@ export function stageName(level, id) {
 // tools/champions/mine_puzzles.py): moments where the champion found the one
 // move that wins. Same shape as a pack's puzzles, plus the game they come from.
 const champPacks = new Map();
-async function championPuzzles(level, count) {
+async function championPuzzles(level, count, rating = null) {
   const champ = champion(level);
   if (!champPacks.has(champ.slug)) {
     const res = await fetch(new URL(`./champions/${champ.slug}-puzzles.json?v=${V}`, import.meta.url));
@@ -489,6 +491,8 @@ async function championPuzzles(level, count) {
   const all = champPacks.get(champ.slug), seen = new Set(seenIds());
   let pool = all.filter((p) => !seen.has(p.id));
   if (pool.length < count) pool = all.slice();
+  // Near your level: the closest third of the pool (at least enough to choose from).
+  if (rating) pool = pool.sort((a, b) => Math.abs(a.rating - rating) - Math.abs(b.rating - rating)).slice(0, Math.max(count * 3, Math.ceil(pool.length / 3)));
   // Moments from classical games come first, online blitz only to fill up.
   const picked = [];
   for (const fast of [false, true]) {
@@ -757,12 +761,23 @@ export function puzzleRun(level, t, most = 10) {
 }
 
 /** Puzzles for tiles (one each), rated for the era: { title, puzzles }. */
-export async function tilePuzzles(level, t, count) {
-  const k = tileKind(level, t), pack = packLevel(level);
+// Quest puzzles follow your own level (Sebastian, 2026-12-14: "all the puzzles you make
+// get adjusted to your level"): a puzzle rating of your own (q.pr) that moves with each
+// first try, like a rating, and picks the pack and the champion's puzzles.
+export const packForRating = (r) => clamp(Math.round((r - 600) / 200) + 1, 1, PACKS);
+export function ratePuzzle(rating, puzzleRating, clean) {
+  const q = loadQuest(), mine = q.pr || rating;
+  const expected = 1 / (1 + 10 ** (((puzzleRating || mine) - mine) / 400));
+  q.pr = clamp(Math.round(mine + 32 * ((clean ? 1 : 0) - expected)), 400, 2800);
+  saveQuest(q);
+  return q.pr;
+}
+export async function tilePuzzles(level, t, count, rating = null) {
+  const k = tileKind(level, t), pack = rating ? packForRating(rating) : packLevel(level);
   if (k.tactic) return { title: tactic(k.tactic).name, puzzles: await lessonPuzzles(tactic(k.tactic).theme, pack, count) };
   if (k.champion) {
     try {
-      const own = await championPuzzles(level, count);
+      const own = await championPuzzles(level, count, rating);
       if (own.length >= count) return { title: champGames(level), puzzles: own };
     } catch (err) { /* the mixed pack stands in */ }
   }
