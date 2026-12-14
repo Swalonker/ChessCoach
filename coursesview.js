@@ -470,7 +470,7 @@ function step(o) {
     const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...drawn(line, k - 1), ...branchMarks(line, k)] : [];
     o.at = k;
     if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
-    app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: last ? squares(last.uci) : null, arrows });
+    app.Board.show({ fen: fenAt(line, k), legal: freeMoves(fenAt(line, k)), interactive: true, both: true, last: last ? squares(last.uci) : null, arrows });
     soFar(line, k);
     if (page > N) coach("The plan", line.plan.text);
     else if (onMove) coach(moveLabel(line, k - 1), noteFor(line, k - 1), branchTag(line, k - 1));
@@ -488,6 +488,7 @@ function step(o) {
     });
   };
   o.page = first;
+  o.stepShow = show;
   if (intro) { run.intros.add(line.chapter); show(true); return; }
   // The first move comes straight away, so the coach has something to say.
   setTimeout(() => { if (!still(o)) return; show(true); }, o.at ? 300 : 450);
@@ -663,11 +664,17 @@ async function play(o) {
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
-  app.setNote("Your move.");
-  o.asking = true;
+  ask(o);
   o.askedAt = Date.now();
   if (run.routine) nudge(o, o.at);
+}
+
+// Your move: the board takes your move, or one of theirs to see what it would do.
+function ask(o) {
+  const { line } = o, fen = fenAt(line, o.at);
+  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
+  app.setNote(o.tries ? "One more try." : "Your move.");
+  o.asking = true;
   moved();
   dock(`<div><button class="btn quiet" id="show-move">Show me</button></div>`, { "show-move": () => reveal(o) });
 }
@@ -701,9 +708,18 @@ function slip(o) {
 
 function played(uci) {
   const o = run && run.current;
-  if (!o || (o.phase !== "play" && o.phase !== "drill")) return;
+  if (!o) return;
   const { line } = o, m = line.moves[o.at], fen = fenAt(line, o.at);
+  // While stepping through, the line's own move turns the page; any other move is a "what if".
+  if (o.phase === "step") {
+    const next = document.getElementById("step-next");
+    if (m && uci === m.uci && mover(fen, uci) === turn(fen) && next) return next.click();
+    return whatIf(o, fen, uci, () => o.stepShow && o.stepShow(false));
+  }
+  if (o.phase !== "play" && o.phase !== "drill") return;
   if (!m) return;
+  // One of their pieces: what would that move do? Not a try.
+  if (mover(fen, uci) !== turn(fen)) return whatIf(o, fen, uci, () => { coach("", ""); ask(o); });
   const san = core.sanOf(fen, uci);
   if (uci === m.uci || (m.also || []).includes(uci)) {
     clearTimeout(o.nudge);
@@ -731,8 +747,97 @@ function played(uci) {
   if (o.tries === 1) { slip(o); if (!bad) tip("slip", { san, uci }); }
   app.Board.react("bad");
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
+  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
   app.setNote(`Not ${san}. One more try.`);
+}
+
+// ---- What if: either side's pieces can be moved on the course board. A move
+// that is not the course's plays out what would follow, then the board goes back.
+const turn = (fen) => fen.split(" ")[1];
+function mover(fen, uci) {
+  const rows = fen.split(" ")[0].split("/"), file = "abcdefgh".indexOf(uci[0]), rank = Number(uci[1]);
+  let f = 0;
+  for (const ch of rows[8 - rank] || "") {
+    if (/\d/.test(ch)) { f += Number(ch); continue; }
+    if (f === file) return ch === ch.toUpperCase() ? "w" : "b";
+    f += 1;
+  }
+  return turn(fen);
+}
+// The same position with the other side to move, unless the side to move is in check.
+function otherSide(fen) {
+  if (core.inCheck(fen)) return null;
+  const p = fen.split(" ");
+  return [p[0], p[1] === "w" ? "b" : "w", p[2], "-", p[4], p[5]].join(" ");
+}
+function freeMoves(fen) {
+  const other = otherSide(fen);
+  return core.legalMoves(fen).concat(other ? core.legalMoves(other) : []);
+}
+// "6.Ne5 Bxd1 7.Bxf7+" from a position.
+function sequence(fen, ucis) {
+  const out = [];
+  for (const uci of ucis) {
+    const san = core.sanOf(fen, uci);
+    if (!san) break;
+    out.push(turn(fen) === "w" || !out.length ? numbered(fen, san) : san);
+    fen = core.fenAfter(fen, [uci]);
+  }
+  return out.join(" ");
+}
+// How the engine sees a position, in words: "White is better (+1.4)".
+function verdict(ev) {
+  if (ev.mate) return `${ev.mate > 0 ? "White" : "Black"} mates`;
+  const cp = ev.cp, side = cp > 0 ? "White" : "Black", n = `${cp > 0 ? "+" : "−"}${(Math.abs(cp) / 100).toFixed(1)}`;
+  if (Math.abs(cp) < 50) return `about equal (${n})`;
+  return `${side} is ${Math.abs(cp) < 150 ? "a bit better" : Math.abs(cp) < 300 ? "better" : "winning"} (${n})`;
+}
+
+async function whatIf(o, fen, uci, back) {
+  const token = (o.wi = (o.wi || 0) + 1);
+  const { line } = o, side = mover(fen, uci);
+  const start = side === turn(fen) ? fen : otherSide(fen);
+  if (!start) return back();
+  o.asking = false;
+  hush();
+  whyChips(o, 0);
+  const label = numbered(start, core.sanOf(start, uci));
+  let now = core.fenAfter(start, [uci]);
+  const live = () => still(o) && o.wi === token;
+  const done = () => { if (!live()) return; o.wi += 1; back(); };
+  app.Board.show({ fen: now, legal: [], interactive: false, last: squares(uci), arrows: [] });
+  coach(label, "");
+  app.setNote("");
+  dock(`<div><button class="btn quiet" id="if-back">Back</button></div>`, { "if-back": done });
+  moved();
+  // What follows: the course's own line when it has this move, else the engine's.
+  let next = [], words = "", mark = "";
+  const inCourse = start === fen && run.course.lines.find((l) => l.start === line.start && l.moves.length > o.at
+    && l.moves[o.at].uci === uci && l.moves.slice(0, o.at).every((x, i) => x.uci === line.moves[i].uci));
+  if (inCourse) {
+    next = inCourse.moves.slice(o.at + 1, o.at + 5).map((x) => x.uci);
+    words = `In the course: ${inCourse.name}.`;
+  } else {
+    try {
+      const ev = await app.engine().evaluate(now, 150000, 5000);
+      next = ev.pv.slice(0, 4);
+      const loss = (side === "w" ? -1 : 1) * ev.cp;
+      mark = ev.mate ? ((ev.mate > 0) === (side === "w") ? "" : "??") : loss >= 300 ? "??" : loss >= 150 ? "?" : loss >= 60 ? "?!" : "";
+      words = next.length ? `Then ${sequence(now, next)}: ${verdict(ev)}.` : `${verdict(ev)[0].toUpperCase()}${verdict(ev).slice(1)}.`;
+    } catch (err) { words = ""; }
+  }
+  if (!live()) return;
+  coach(label + mark, words);
+  for (const u of next) {
+    await wait(650);
+    if (!live()) return;
+    const after = core.fenAfter(now, [u]);
+    if (after === now) break;
+    now = after;
+    app.Board.show({ fen: now, legal: [], interactive: false, last: squares(u), arrows: [] });
+  }
+  await wait(2600);
+  done();
 }
 
 // Show the move with an arrow; you play it to go on.

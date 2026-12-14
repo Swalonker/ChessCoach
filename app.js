@@ -303,6 +303,7 @@ const Board = (() => {
   }
 
   function mine(symbol) {
+    if (config.both) return Boolean(symbol);       // either side's pieces may move (courses: "what if")
     const white = config.fen.split(" ")[1] === "w";
     return Boolean(symbol) && (white === (symbol === symbol.toUpperCase()));
   }
@@ -556,8 +557,9 @@ const Board = (() => {
 
   // Show a position on the mounted board: a new one to move in, or a frozen one
   // with arrows on it. The player's own arrows go when the position changes.
-  function show({ fen, legal, interactive, last, arrows, lane }) {
+  function show({ fen, legal, interactive, last, arrows, lane, both }) {
     config.lane = lane || null;
+    config.both = Boolean(both);
     if (fen && fen !== config.fen) { marks = []; coachMarks = []; }
     if (fen) config.fen = fen;
     if (legal) { config.legal = legal; index(legal); }
@@ -7072,6 +7074,7 @@ function openBots() {
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
 function courseDeps() {
   return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
+    engine: () => state.engine,
     // Your games' first moves, for "Your repertoire".
     games: () => state.games.filter((g) => g.pgn).map((g) => ({
       me: g.colour === "Black" ? "b" : "w", result: g.result, moves: gamePlies(g).slice(0, 30).map((p) => p.uci) })) };

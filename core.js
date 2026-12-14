@@ -776,6 +776,11 @@ export async function chancesFor(engine, fen, colour, nodes) {
   return { chances: winPct((colour === "w" ? 1 : -1) * ev.cp), best: ev.pv[0] || null };
 }
 
+/** Is the side to move in check? */
+export function inCheck(fen) {
+  try { return new Chess(fen).inCheck(); } catch (err) { return false; }
+}
+
 export function legalMoves(fen) {
   return new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
 }
