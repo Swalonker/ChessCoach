@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261213w";
-import { loadIndex, loadCourse } from "./courses.js?v=20261213w";
+const V = "20261214f";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214f";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -563,16 +563,20 @@ export function medals(q = loadQuest()) {
 // ---------------------------------------------------------- time travel
 // Since 2026-12-14 (Sebastian: "you are a time traveler going through time and
 // you will face all the world champions"), every level is a map of one era: a
-// path of TILES tiles, walked one by one. Most are single puzzles; on the way
+// path of tiles, walked one by one. Most are single puzzles; on the way
 // you learn opening lines, a time rift asks for one of them from memory with
 // one try (a slip locks the whole map until tomorrow), and challengers of the
 // era play you with a clock and a condition: an opening you learned earlier on
 // the path, the same one until you beat them. The last tile is the champion,
 // then the time machine takes you to the next era.
-export const TILES = 100;
+export const TILES = 100;                       // a map drawn by the site
+// Maps from Sebastian's art have as many tiles as the art has stones, plus the
+// champion's chessboard. The special tiles keep their place along the path.
+const MAP_TILES = { 1: 89 };
+export const tilesOf = (level) => MAP_TILES[level] || TILES;
 const CHALLENGER_TILES = [20, 40, 60, 80], RIFT_TILES = [37, 67, 97], LESSON_SLOTS = [3, 9, 15];
 export const LESSONS_PER_MAP = 15;
-export const CHAMP_FROM = 81;                   // from here the puzzles come from the champion's own games
+const CHAMP_FROM = 81;                          // from here the puzzles come from the champion's own games
 export const MOVE_LIMIT = 40;                   // the last challenger: win in under this many moves
 export const REQ_PLIES = 12;                    // an opening condition: the line's first six moves each
 export const CLOCKS = {
@@ -587,40 +591,55 @@ const OPENING_NAMES = { "rep-london": "the London", "rep-caro": "the Caro-Kann",
   "rep-kid": "the King's Indian" };
 export const openingName = (courseId) => OPENING_NAMES[courseId] || "the opening";
 
-const PUZZLE_TILES = [];
-for (let t = 1; t <= TILES; t++) {
-  if (t < TILES && !CHALLENGER_TILES.includes(t) && !RIFT_TILES.includes(t) && !LESSON_SLOTS.includes(t % 20)) PUZZLE_TILES.push(t);
+// The tiles of a map of n tiles: { kinds: { tile: { kind, index } }, puzzles: [tile], champFrom }.
+const layouts = {};
+function layout(n) {
+  if (layouts[n]) return layouts[n];
+  const specials = [];
+  CHALLENGER_TILES.forEach((t, index) => specials.push([t, "challenger", index]));
+  RIFT_TILES.forEach((t, index) => specials.push([t, "rift", index]));
+  for (let t = 1, index = 0; t < TILES; t++) if (LESSON_SLOTS.includes(t % 20)) specials.push([t, "lesson", index++]);
+  specials.sort((x, y) => x[0] - y[0]);
+  const kinds = {};
+  for (const [t, kind, index] of specials) {
+    let at = Math.min(n - 1, Math.max(2, Math.round((t * n) / TILES)));
+    while (kinds[at] && at < n - 1) at++;
+    while (kinds[at]) at--;
+    kinds[at] = { kind, index };
+  }
+  const puzzles = [];
+  for (let t = 1; t < n; t++) if (!kinds[t]) puzzles.push(t);
+  return (layouts[n] = { kinds, puzzles, champFrom: Math.round((CHAMP_FROM * n) / TILES) });
 }
 
 /** What a tile is: { kind: puzzle | lesson | rift | challenger | champion | machine, ... }. */
 export function tileKind(level, t) {
-  if (t > TILES) return { kind: "machine" };
-  if (t === TILES) return { kind: "champion" };
-  if (CHALLENGER_TILES.includes(t)) return { kind: "challenger", index: CHALLENGER_TILES.indexOf(t) };
-  if (RIFT_TILES.includes(t)) return { kind: "rift", index: RIFT_TILES.indexOf(t) };
-  if (LESSON_SLOTS.includes(t % 20)) return { kind: "lesson", index: Math.floor((t - 1) / 20) * LESSON_SLOTS.length + LESSON_SLOTS.indexOf(t % 20) };
-  const k = PUZZLE_TILES.indexOf(t);
+  const n = tilesOf(level), L = layout(n);
+  if (t > n) return { kind: "machine" };
+  if (t === n) return { kind: "champion" };
+  if (L.kinds[t]) return { ...L.kinds[t] };
+  const k = L.puzzles.indexOf(t);
   // On the first map the puzzles go through the six tactics, each starting with its idea.
   if (isBasics(level)) {
-    const per = Math.ceil(PUZZLE_TILES.length / TACTICS.length), i = Math.floor(k / per);
+    const per = Math.ceil(L.puzzles.length / TACTICS.length), i = Math.floor(k / per);
     return { kind: "puzzle", tactic: TACTICS[i].id, first: k % per === 0 };
   }
-  return { kind: "puzzle", champion: t >= CHAMP_FROM };
+  return { kind: "puzzle", champion: t >= L.champFrom };
 }
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
-/** A level's map: { at: tiles passed (TILES when the champion is beaten), ch: { tile: line }, rift: { tile: line } }. */
+/** A level's map: { at: tiles passed (all of them when the champion is beaten), ch: { tile: line }, rift: { tile: line } }. */
 export function mapOf(q, level) {
   const m = (q.map && q.map[level]) || null;
-  const at = Math.max(m ? m.at || 0 : 0, bossBeaten(q, level) ? TILES : 0);
+  const at = Math.max(m ? m.at || 0 : 0, bossBeaten(q, level) ? tilesOf(level) : 0);
   return { at, ch: (m && m.ch) || {}, rift: (m && m.rift) || {} };
 }
 function saveMap(q, level, m) {
   q.map = { ...(q.map || {}), [level]: m };
   saveQuest(q);
 }
-/** The tile you stand on (TILES + 1: the time machine). */
+/** The tile you stand on (one past the last: the time machine). */
 export const currentTile = (q, level) => mapOf(q, level).at + 1;
 /** A tile is done: the path opens the next one. Only the tile you stand on counts. */
 export function passTile(level, t) {
@@ -689,7 +708,7 @@ export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n ===
 
 /** A challenger: the player, their clock and any second condition. */
 export function challenger(level, t) {
-  const i = CHALLENGER_TILES.indexOf(t), c = cast(level), base = levelRating(level);
+  const k = tileKind(level, t), i = k.kind === "challenger" ? k.index : 0, c = cast(level), base = levelRating(level);
   const who = { ...c.lessons[i + 1], kind: "challenger", elo: Math.max(600, base - 100 + 50 * i) };
   return { who, clock: i === 1 && level > 1 ? "blitz" : "rapid", moves: i === 3 ? MOVE_LIMIT : null };
 }
@@ -697,7 +716,7 @@ export function challenger(level, t) {
 /** A run of puzzle tiles from `t`: the tiles that follow it while they are puzzles of the same kind. */
 export function puzzleRun(level, t, most = 10) {
   const first = tileKind(level, t), tiles = [];
-  for (let n = t; n <= TILES && tiles.length < most; n++) {
+  for (let n = t, last = tilesOf(level); n <= last && tiles.length < most; n++) {
     const k = tileKind(level, n);
     if (k.kind !== "puzzle" || k.tactic !== first.tactic || k.champion !== first.champion || (n > t && k.first)) break;
     tiles.push(n);

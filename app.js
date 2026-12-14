@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13w";
+const VERSION = "2026.12.14f";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,32 +12,32 @@ const VERSION = "2026.12.13w";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261213w";
-import * as core from "./core.js?v=20261213w";
-import { openArchive } from "./store.js?v=20261213w";
-import { PIECES } from "./pieces.js?v=20261213w";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213w";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213w";
-import { playerProfile } from "./profile.js?v=20261213w";
-import { Chess } from "./chess.js?v=20261213w";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213w";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213w";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213w";
-import { showBots, mountBattle } from "./botsview.js?v=20261213w";
-import { buildBot } from "./bots.js?v=20261213w";
-import * as account from "./account.js?v=20261213w";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213w";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213w";
-import * as quest from "./quest.js?v=20261213w";
-import * as aiCoach from "./aicoach.js?v=20261213w";
-import * as own from "./mypuzzles.js?v=20261213w";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213w";
-import { showScout } from "./scoutview.js?v=20261213w";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213w";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213w";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261213w";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213w";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213w";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214f";
+import * as core from "./core.js?v=20261214f";
+import { openArchive } from "./store.js?v=20261214f";
+import { PIECES } from "./pieces.js?v=20261214f";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214f";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261214f";
+import { playerProfile } from "./profile.js?v=20261214f";
+import { Chess } from "./chess.js?v=20261214f";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214f";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214f";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214f";
+import { showBots, mountBattle } from "./botsview.js?v=20261214f";
+import { buildBot } from "./bots.js?v=20261214f";
+import * as account from "./account.js?v=20261214f";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261214f";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214f";
+import * as quest from "./quest.js?v=20261214f";
+import * as aiCoach from "./aicoach.js?v=20261214f";
+import * as own from "./mypuzzles.js?v=20261214f";
+import { BotEngine, chooseMove } from "./bots.js?v=20261214f";
+import { showScout } from "./scoutview.js?v=20261214f";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261214f";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214f";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261214f";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214f";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4188,7 +4188,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213w" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214f" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4234,7 +4234,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213w" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214f" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -4876,7 +4876,7 @@ function showTactic() {
   view.innerHTML = `<div class="puzzle${rt ? " routine-board" : ""}"><div class="stage">
     ${rt ? routineStrip(rt) : `<div class="progress">
       <div class="track"><i style="width:${(100 * run.pos) / run.puzzles.length}%"></i></div>
-      <span class="label">${run.quest && run.quest.map ? `Quest · Tile ${run.quest.tiles[run.pos]} of ${quest.TILES}` : `Puzzle ${run.pos + 1} of ${run.puzzles.length}`}</span>
+      <span class="label">${run.quest && run.quest.map ? `Quest · Tile ${run.quest.tiles[run.pos]} of ${quest.tilesOf(run.quest.level)}` : `Puzzle ${run.pos + 1} of ${run.puzzles.length}`}</span>
     </div>`}
     <p class="category">${rt ? `Daily routine · ${esc(rt.label)}` : run.own ? `Your own puzzle${puzzle.source ? ` · ${esc(puzzle.source)}` : ""}`
       : `${run.plan ? "Plan puzzle" : run.quest ? "Quest" : run.weak ? "Lichess" : "Tactics"} · ${esc(run.name)}${puzzle.game ? ` · ${esc(puzzle.game)}` : puzzle.rating ? ` · rated ${puzzle.rating}` : ""}`}</p>
@@ -6745,7 +6745,7 @@ function showQuest(level = null) {
         </div>
         ${!open ? `<p class="q-locked">🔒 Beat ${esc(quest.champion(n - 1).name)} to travel here.</p>`
           : locked ? `<p class="q-locked">The time rift closed this map until tomorrow.</p>`
-          : at > quest.TILES ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>` : ""}
+          : at > quest.tilesOf(n) ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>` : ""}
       </div>
       ${tmapHtml(n, at, !open)}
       <div class="card quest-card tmap-info" id="tmap-info"></div>
@@ -6762,9 +6762,9 @@ function showQuest(level = null) {
     tileInfo(n, t, at, !open, locked);
   };
   for (const b of view.querySelectorAll(".tt")) b.onclick = () => pick(Number(b.dataset.tile));
-  pick(open ? Math.min(at, quest.TILES + 1) : 1);
+  pick(open ? Math.min(at, quest.tilesOf(n) + 1) : 1);
   // The tile you stand on, in the middle of the screen.
-  const here = view.querySelector(".tt.now") || view.querySelector(`.tt[data-tile="${quest.TILES + 1}"]`);
+  const here = view.querySelector(".tt.now") || view.querySelector(`.tt[data-tile="${quest.tilesOf(n) + 1}"]`);
   if (here && open) requestAnimationFrame(() => here.scrollIntoView({ block: "center" }));
 }
 
@@ -6774,7 +6774,21 @@ function showQuest(level = null) {
 // in MAP_ART), the site draws the scenery itself: a colour wash, a winding path
 // of stone tiles, the chessboard of the champion and the time machine.
 const MAP_W = 800;
-const MAP_ART = {};      // level -> { h, tiles: [[x, y] × 100], machine: [x, y] } in MAP_W units
+// Maps from art: level -> { h, stones (one per tile before the champion), board, machine, pawn spots }, in MAP_W units.
+const MAP_ART = {
+  // Era 1, Sebastian's Victorian park (1344x2986, cream margins cut): 88 stones, then the champion's board.
+  1: { h: 2541, board: [415, 383], machine: [407, 149], pawnBoard: [339, 393], pawnMachine: [415, 228], stones: [
+    [376,  2455], [432,  2423], [487,  2391], [548,  2362], [603,  2330], [641,  2288], [640,  2242], [599,  2200], [539,  2172], [466,  2158], [393,  2146],
+    [323,  2134], [262,  2113], [222,  2080], [208,  2038], [239,  1999], [291,  1972], [357,  1959], [419,  1951], [482,  1940], [550,  1933], [607,  1910],
+    [647,  1872], [644,  1830], [606,  1792], [545,  1769], [473,  1761], [403,  1762], [339,  1767], [267,  1762], [205,  1745], [160,  1707], [155,  1664],
+    [198,  1621], [260,  1595], [332,  1580], [399,  1570], [469,  1564], [540,  1552], [603,  1532], [646,  1493], [644,  1450], [603,  1409], [539,  1388],
+    [466,  1379], [400,  1381], [334,  1384], [262,  1380], [202,  1363], [156,  1322], [152,  1279], [192,  1237], [260,  1213], [334,  1201], [399,  1197],
+    [467,  1194], [532,  1185], [600,  1166], [642,  1127], [643,  1085], [601,  1044], [540,  1023], [467,  1015], [400,  1016], [334,  1019], [267,  1014],
+    [202,  999], [158,  960], [153,  918], [193,  876], [262,  854], [334,  845], [399,  842], [463,  839], [535,  835], [598,  816], [644,  778],
+    [643,  736], [601,  694], [539,  672], [467,  665], [399,  665], [334,  667], [264,  660], [203,  644], [158,  607], [137,  564], [175,  525],
+  ] },
+};
+for (const a of Object.values(MAP_ART)) a.tiles = [...a.stones, a.board];
 let tmapCache = null;
 function tmapLayout() {
   if (tmapCache) return tmapCache;
@@ -6846,7 +6860,7 @@ function tmapScenery(n, L) {
   </svg>`;
 }
 
-const TILE_SLAB = `<svg class="slab" viewBox="0 0 70 50" aria-hidden="true"><rect x="2" y="9" width="66" height="38" rx="10" class="side"/><rect x="2" y="2" width="66" height="38" rx="10" class="top"/></svg>`;
+const TILE_SLAB = `<svg class="slab" viewBox="0 0 70 50" aria-hidden="true"><rect x="2" y="9" width="66" height="38" rx="10" class="sl-side"/><rect x="2" y="2" width="66" height="38" rx="10" class="sl-top"/></svg>`;
 const ICONS = {
   lesson: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 5.5C5 3.6 9 3.6 12 5.8c3-2.2 7-2.2 10.5-.3V20c-3.5-1.8-7.5-1.8-10.5.4C9 18.2 5 18.2 1.5 20Z" fill="currentColor"/><path d="M12 6.5v13" stroke="#fff" stroke-width="1.6"/></svg>`,
   rift: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="12 4"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`,
@@ -6856,7 +6870,7 @@ const ICONS = {
 // You, on the map: a gold pawn on the tile you stand on.
 const PAWN = PIECES.P.replace("<svg", '<svg width="100%" height="100%"').replace('fill="#fff"', 'fill="#e9b949"').replace('stroke="#000"', 'stroke="#3a2a10"');
 function tmapHtml(n, at, shut) {
-  const art = MAP_ART[n], L = art || tmapLayout();
+  const art = MAP_ART[n] && MAP_ART[n].tiles.length === quest.tilesOf(n) ? MAP_ART[n] : null, L = art || tmapLayout();
   const fog = shut ? 0 : at + 7;          // tiles past this one are under the clouds
   const cls = (t) => (shut ? "ahead" : t < at ? "done" : t === at ? "now" : "ahead");
   const c = quest.cast(n);
@@ -6864,21 +6878,21 @@ function tmapHtml(n, at, shut) {
     const t = i + 1, k = quest.tileKind(n, t), state = cls(t);
     const who = k.kind === "challenger" ? quest.challenger(n, t).who : k.kind === "champion" ? c.boss : null;
     const mark = state === "done" ? "✓" : String(t);
-    return `<button class="tt ${k.kind} ${state}${t > fog && fog ? " fogged" : ""}" data-tile="${t}" style="left:${(100 * x) / MAP_W}%;top:${(100 * y) / L.h}%" aria-label="Tile ${t}">
+    return `<button class="tt tt-${k.kind} ${state}${t > fog && fog ? " fogged" : ""}" data-tile="${t}" style="left:${(100 * x) / MAP_W}%;top:${(100 * y) / L.h}%" aria-label="Tile ${t}">
         ${art || k.kind === "champion" ? "" : TILE_SLAB}<span class="tn">${mark}</span>
         ${who ? `<span class="tw">${questFace(who)}</span>` : ICONS[k.kind] ? `<span class="ti">${ICONS[k.kind]}</span>` : ""}
       </button>`;
   }).join("");
-  const [mx, my] = L.machine, machineNow = !shut && at > quest.TILES;
-  const pawnAt = shut ? null : at > quest.TILES ? [mx - 70, my + 110] : at === quest.TILES ? [L.board[0] - 90, L.board[1] + 10] : L.tiles[at - 1];
-  const fogY = fog && fog < quest.TILES ? (100 * L.tiles[fog - 1][1]) / L.h : 0;
+  const [mx, my] = L.machine, N = quest.tilesOf(n), machineNow = !shut && at > N;
+  const pawnAt = shut ? null : at > N ? L.pawnMachine || [mx - 70, my + 110] : at === N ? L.pawnBoard || [L.board[0] - 90, L.board[1] + 10] : L.tiles[at - 1];
+  const fogY = fog && fog < quest.tilesOf(n) ? (100 * L.tiles[fog - 1][1]) / L.h : 0;
   return `<div class="tmap ${art ? "art" : "drawn"}" style="aspect-ratio:${MAP_W} / ${L.h}">
       ${art ? `<img class="tmap-bg" src="art/map-${n}.webp?v=${ART_V}" alt="">` : tmapScenery(n, L)}
       ${tiles}
-      <button class="tt machine${machineNow ? " now" : " ahead"}" data-tile="${quest.TILES + 1}" style="left:${(100 * mx) / MAP_W}%;top:${(100 * (my + 40)) / L.h}%" aria-label="Time machine">
+      <button class="tt tt-machine${machineNow ? " now" : " ahead"}" data-tile="${quest.tilesOf(n) + 1}" style="left:${(100 * mx) / MAP_W}%;top:${(100 * (my + (art ? 0 : 40))) / L.h}%" aria-label="Time machine">
 </button>
       ${fogY ? `<div class="tmap-fog" style="height:${fogY}%"></div>` : ""}
-      ${pawnAt ? `<span class="tmap-pawn${at === quest.TILES ? " on-board" : ""}" style="left:${(100 * pawnAt[0]) / MAP_W}%;top:${(100 * pawnAt[1]) / L.h}%">${PAWN}</span>` : ""}
+      ${pawnAt ? `<span class="tmap-pawn${at === quest.tilesOf(n) ? " on-board" : ""}" style="left:${(100 * pawnAt[0]) / MAP_W}%;top:${(100 * pawnAt[1]) / L.h}%">${PAWN}</span>` : ""}
     </div>`;
 }
 
@@ -6887,12 +6901,12 @@ async function tileInfo(n, t, at, shut, locked = false) {
   const box = document.getElementById("tmap-info");
   if (!box) return;
   const k = quest.tileKind(n, t), now = !shut && !locked && t === at, done = !shut && t < at;
-  const head = (title, sub = "") => `<p class="eyebrow">${t > quest.TILES ? "Time machine" : `Tile ${t} of ${quest.TILES}`}${done ? " · done" : ""}</p><h2>${title}</h2>${sub ? `<p class="muted">${sub}</p>` : ""}`;
+  const head = (title, sub = "") => `<p class="eyebrow">${t > quest.tilesOf(n) ? "Time machine" : `Tile ${t} of ${quest.tilesOf(n)}`}${done ? " · done" : ""}</p><h2>${title}</h2>${sub ? `<p class="muted">${sub}</p>` : ""}`;
   const go = (label) => (now ? `<button class="btn" id="tile-go">${esc(label)}</button>` : "");
   const rating = quest.levelRating(n);
   let html = "";
   if (k.kind === "puzzle") {
-    html = head(k.tactic ? esc(quest.tactic(k.tactic).name) : k.champion ? esc(quest.champGames(n)) : "Puzzle", k.champion ? "Find the winning move" : `About ${rating}`) + go("Solve it");
+    html = head(k.tactic ? esc(quest.tactic(k.tactic).name) : k.champion ? esc(quest.champGames(n)) : "Puzzle", k.champion ? "Find the winning move" : `Rated ${rating}`) + go("Solve it");
   } else if (k.kind === "lesson") {
     html = head("Opening lesson", "…") + go("Learn the line");
   } else if (k.kind === "rift") {
@@ -6951,7 +6965,7 @@ function questTravel(n) {
 async function questPuzzleRun(n, t, intro = true) {
   questReset();
   const tiles = quest.puzzleRun(n, t), k = quest.tileKind(n, t);
-  const head = `<p class="eyebrow">Quest · Tile ${t} of ${quest.TILES}</p>`;
+  const head = `<p class="eyebrow">Quest · Tile ${t} of ${quest.tilesOf(n)}</p>`;
   // On the first map each tactic starts with its idea on a board.
   if (k.tactic && k.first && intro) {
     const x = quest.tactic(k.tactic);
@@ -7000,7 +7014,7 @@ function questPuzzlesDone(run) {
 // Lesson tiles: one line of an opening course, learned on the course board.
 async function questLessonTile(n, t, index) {
   questReset();
-  view.innerHTML = `<div class="card"><p class="eyebrow">Quest · Tile ${t} of ${quest.TILES}</p><p class="muted">Getting the line…</p></div>`;
+  view.innerHTML = `<div class="card"><p class="eyebrow">Quest · Tile ${t} of ${quest.tilesOf(n)}</p><p class="muted">Getting the line…</p></div>`;
   const got = await quest.lessonLine(n, index).catch(() => null);
   if (document.getElementById("app").dataset.view !== "quest") return;
   if (!got || !got.line) return questLoadFailed(n, () => questLessonTile(n, t, index));
@@ -7016,7 +7030,7 @@ async function questLessonTile(n, t, index) {
 }
 function questLineHooks(n, t, extra) {
   return { stage: 0, stages: [""], label: "", hint: () => "", ring: "", patient: 1e9, ringAfter: 2e9, slowAfter: 1e9, quiet: () => true,
-    top: `<div class="progress"><div class="track"><i style="width:${t}%"></i></div><span class="label">Quest · Tile ${t} of ${quest.TILES}</span></div>`,
+    top: `<div class="progress"><div class="track"><i style="width:${(100 * t) / quest.tilesOf(n)}%"></i></div><span class="label">Quest · Tile ${t} of ${quest.tilesOf(n)}</span></div>`,
     next: () => { setNav("quest"); showQuest(n); }, ...extra };
 }
 function questLoadFailed(n, retry) {
@@ -7036,7 +7050,7 @@ async function questRift(n, t, intro = true) {
   const { course, line } = got;
   if (intro) {
     view.innerHTML = `<div class="card quest-card q-rift">
-        <p class="eyebrow">Quest · Tile ${t} of ${quest.TILES} · Time rift</p>
+        <p class="eyebrow">Quest · Tile ${t} of ${quest.tilesOf(n)} · Time rift</p>
         <h2>${esc(line.name)}</h2>
         <p class="muted">${esc(course.title)} · you play ${line.me === "w" ? "White" : "Black"}</p>
         <p><b>One try.</b> A slip closes this map until tomorrow.</p>
@@ -7096,7 +7110,7 @@ async function questFight(level, kind, t) {
       moves: got.line.moves.map((m) => m.uci), plies: Math.min(quest.REQ_PLIES, got.line.moves.length), me: got.line.me } : null;
     rival = { level, kind, id: t, who: ch.who, clock: quest.CLOCKS[ch.clock], req, moveLimit: ch.moves };
   } else {
-    rival = { level, kind: "boss", id: quest.TILES, who: quest.cast(level).boss, clock: quest.CLOCKS.classical };
+    rival = { level, kind: "boss", id: quest.tilesOf(level), who: quest.cast(level).boss, clock: quest.CLOCKS.classical };
   }
   const me = rival.req ? rival.req.me : Math.random() < 0.5 ? "w" : "b";
   track(`quest-${kind}`);
@@ -7328,7 +7342,7 @@ async function questGameEnd(g, score, how) {
   } else {
     const rec = quest.recordBoss(level, "boss", score === 1);
     passed = score === 1;
-    if (passed) quest.passTile(level, quest.TILES);
+    if (passed) quest.passTile(level, quest.tilesOf(level));
     html = passed
       ? `<div class="q-won boss">${questMedal({ kind: "boss", level, id: who.id, name: who.name }, "big")}
           <div><b>${esc(quest.achievementTitle(level))}</b>
