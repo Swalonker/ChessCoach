@@ -3737,7 +3737,6 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
-      <div class="moment-banner" id="moment-banner" hidden></div>
     </div>
     <p class="board-note" id="note">Starting the coach…</p>
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids" hidden></div>
@@ -3915,7 +3914,7 @@ async function coachGameTurn(g) {
   const fen = g.chess.fen();
   g.insight = null;
   g.crucial = null;
-  closeWalk(g);
+  if (g.said > 0) g.said -= 1; else closeWalk(g);
   if (!g.noHelp) redrawAids(g);
   if (g.chess.turn() !== g.me) {
     Board.show({ fen, legal: [], interactive: false, last: g.last });
@@ -4108,27 +4107,13 @@ document.addEventListener("keydown", (e) => {
   coachView(g, (g.view ?? g.moves.length) + (e.key === "ArrowLeft" ? -1 : 1));
 });
 
-// A crucial moment: a light dim fades in with a small mark and one line, then fades out.
+// A crucial moment: a red ring round the board (green for an attacking chance), no pop-up.
 function crucialAlarm(g) {
-  const kindText = { chance: "Attacking chance!", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
-  const overlay = document.createElement("div");
-  overlay.className = `crucial-overlay ${g.crucial.kind}`;
-  overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">${g.crucial.kind === "chance" ? "⚔️" : "!"}</div>
-    <div class="crucial-text"><b>${esc(kindText)}</b><span>${esc(g.crucial.headline)}</span></div>`;
-  document.body.appendChild(overlay);
   const wrap = document.getElementById("coach-wrap");
   if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
-  setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Crucial moment!"} ${g.crucial.headline}`);
+  setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Watch out!"} ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
-  return new Promise((resolve) => {
-    let gone = false;
-    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 250); resolve(); };
-    overlay.onclick = done;
-    // On a phone it is a slim strip at the top, and it does not hold up the game.
-    const phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
-    if (phone) setTimeout(resolve, 500);
-    setTimeout(done, phone ? 2200 : 1400);
-  });
+  return Promise.resolve();
 }
 
 // Is anything drawn on the coach board's aids layer?
@@ -4147,12 +4132,9 @@ function showWalk(g, index, hint = false) {
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.hidden = true;
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
-  // The AI chat joins this card while it is open (one coach, one card): take it
-  // out before the card is drawn again, put it back in at the bottom after.
-  const ask = document.getElementById("ai-coach");
-  if (ask && box.contains(ask)) box.after(ask);
+  g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
-  box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
+  coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
       <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213m" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
@@ -4166,8 +4148,7 @@ function showWalk(g, index, hint = false) {
           : `<button class="btn" id="walk-close">I'm ready to move</button>`}
       </div>
       ${g.walk.index === steps.length - 1 && step.answer ? `<button class="btn secondary spaced" id="walk-answer">Show me the move</button>` : ""}
-    </div></div>`;
-  if (ask) { box.querySelector(".walk-coach .body").append(ask); aiCoach.walking(g, true); }
+    </div></div>`);
   // Opened by "Give a hint": the board shows the whole hint first; stepping
   // through the card then shows one thing at a time.
   redrawAids(g, hint ? [...new Set([...activeLayers(g), ...step.layers])] : step.layers);
@@ -4184,8 +4165,30 @@ function showWalk(g, index, hint = false) {
   for (const d of box.querySelectorAll("[data-step]")) d.onclick = () => showWalk(g, Number(d.dataset.step));
 }
 
+// The coach's card in the side panel (walkthrough steps, or a word of his own).
+// The AI chat joins it while it is open (one coach, one card): take it out
+// before the card is drawn again, put it back in at the bottom after.
+function coachCard(g, html) {
+  const box = document.getElementById("walk");
+  if (!box) return;
+  const ask = document.getElementById("ai-coach");
+  if (ask && box.contains(ask)) box.after(ask);
+  box.innerHTML = html;
+  if (ask) { box.querySelector(".walk-coach .body").append(ask); aiCoach.walking(g, true); }
+}
+
+// The coach says one thing: no steps, no buttons. `hold` = turns it stays for.
+function coachSay(g, text, hold = 0) {
+  if (g.walk) return;
+  coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213m" alt="Coach"></span></div>
+      <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
+  g.said = hold;
+}
+
 function closeWalk(g) {
   g.walk = null;
+  g.said = 0;
   const box = document.getElementById("walk");
   const ask = document.getElementById("ai-coach");
   if (box && ask && box.contains(ask)) box.after(ask);
@@ -4203,38 +4206,24 @@ function revealAnswer(g, lead) {
   setNote(`${lead ? lead + " " : ""}The move is ${san} (green arrow). Play it to go on.`);
 }
 
-// The announcement: a red edge round the board and a banner.
+// The announcement: a red ring round the board, and the coach says so.
 function puzzleMoment(g) {
   const wrap = document.getElementById("coach-wrap");
-  const banner = document.getElementById("moment-banner");
-  if (!wrap || !banner) return;
+  if (!wrap) return;
   wrap.classList.add("moment");
-  banner.className = "moment-banner";
-  banner.innerHTML = `<b>⚠ ALERT!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
-  banner.hidden = false;
-  // After the announcement, get out of the way of the pieces; the red glow stays.
-  const shown = g.moment;
-  setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
-  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Give a hint" helps.`);
+  coachSay(g, `Watch out! You've seen this idea before: a ${MOTIF[g.moment.motif] || "tactic"}.`);
+  setNote(`Find the best move.${crucialTries() > 1 ? ` ${crucialTries()} tries.` : ""}`);
   track("coach-moment");
 }
 
-function momentOver(g, solved, san, kind, many = false) {
+function momentOver(g, solved, san) {
   const wrap = document.getElementById("coach-wrap");
-  const banner = document.getElementById("moment-banner");
   if (wrap) wrap.classList.remove("moment", "attack");
-  if (!banner) return;
-  if (solved) {
-    // No praise banner (Sebastian, 2026-12-13): the soft glow on the board is enough.
-    banner.hidden = true;
-    Board.react("good");
-    return;
-  } else {
-    banner.className = "moment-banner lost";
-    banner.innerHTML = `<b>Missed it</b><span>The move was ${esc(san)}. It is in the review after the game.</span>`;
-  }
-  banner.hidden = false;
-  setTimeout(() => { if (banner.isConnected) banner.hidden = true; }, solved ? 3200 : 4200);
+  // No praise banner (Sebastian, 2026-12-13): the soft glow on the board is enough.
+  if (solved) { Board.react("good"); return; }
+  // Missed: the coach says what it was, until your next move.
+  closeWalk(g);
+  coachSay(g, `Missed it. The move was ${san}. It's in the review after the game.`, 2);
 }
 
 async function coachGameMove(uci) {
@@ -4255,8 +4244,6 @@ async function coachGameMove(uci) {
       closeWalk(g);
       const wrap = document.getElementById("coach-wrap");
       if (wrap) wrap.classList.remove("moment", "attack");
-      const banner = document.getElementById("moment-banner");
-      if (banner) banner.hidden = true;
       coachGamePlay(g, uci);
       Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
       redrawAids(g);
@@ -6979,7 +6966,6 @@ function go(show) {
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
-  for (const o of document.querySelectorAll(".crucial-overlay")) o.remove();
   show();
 }
 document.getElementById("home-button").onclick = () => go(showHome);

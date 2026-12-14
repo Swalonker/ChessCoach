@@ -798,18 +798,6 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 /* Play the coach: puzzle moments */
 .board-wrap.moment #board { box-shadow: 0 0 0 4px #c62828, 0 0 10px 2px rgba(229, 57, 53, 0.4); }
 .board-wrap.moment.good #board, .board-wrap.moment.bad #board { animation: none; }
-.moment-banner {
-  position: absolute; left: 50%; top: 10%; transform: translateX(-50%); z-index: 12;
-  width: min(92%, 420px); padding: 12px 16px; border-radius: 10px; text-align: center;
-  display: grid; gap: 4px; pointer-events: none;
-  background: linear-gradient(180deg, #b71c1c, #7f0000); color: #fff;
-  border: 2px solid #ff8a80; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  animation: fade 180ms ease both;
-}
-.moment-banner b { font-size: 1.35em; letter-spacing: 0.04em; text-transform: uppercase; }
-.moment-banner.won { background: linear-gradient(180deg, #f9c74f, #c98a00); color: #2b1d00; border-color: #fff3c4; }
-.moment-banner.lost { background: linear-gradient(180deg, #546e7a, #263238); border-color: #90a4ae; }
-.moment-banner[hidden] { display: none; }
 .review-moments li { margin: 6px 0; }
 
 /* Play the coach: crucial moments and visual aids */
@@ -820,20 +808,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .aid-pill { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
   background: transparent; color: var(--text); border: 1px solid rgba(207, 168, 90, 0.45); }
 .aid-pill.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-/* A crucial moment is announced quietly: a light dim that fades in and out,
-   a small mark and one line. No blur, no zoom, no pulsing, no screen shake. */
-.crucial-overlay { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 10px; background: radial-gradient(circle, rgba(40, 0, 0, 0.5), rgba(0, 0, 0, 0.55));
-  animation: fade 200ms ease both; cursor: pointer; transition: opacity 250ms ease; }
-.crucial-overlay.chance { background: radial-gradient(circle, rgba(14, 40, 14, 0.5), rgba(0, 0, 0, 0.55)); }
-.crucial-overlay.out { opacity: 0; }
-.crucial-mark { font: 900 72px/1 Georgia, serif; color: #ff3b30; text-shadow: 0 0 4px #000; }
-.crucial-overlay.chance .crucial-mark { color: #5ee07a; }
-.crucial-overlay.only_move .crucial-mark { color: #ffb300; }
 #aids { transition: opacity 0.2s ease; }
-.crucial-text { text-align: center; max-width: 520px; padding: 0 20px; color: #fff; display: grid; gap: 6px; }
-.crucial-text b { font-size: 1.25rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.crucial-text span { font-size: 1.05rem; }
 .walk h2 { margin: 2px 0 6px; }
 .walk-dots { display: flex; gap: 6px; margin: 10px 0; }
 .walk-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--accent); background: transparent; padding: 0; cursor: pointer; }
@@ -876,7 +851,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .puzzle-aids { justify-content: center; }
 .aids-toggle { font-weight: 700; padding: 6px 14px; font-size: 0.88rem; }
 .board-wrap.moment.attack #board { box-shadow: 0 0 0 4px #2e9e5b, 0 0 10px 2px rgba(94, 224, 122, 0.4); }
-.crucial-overlay.chance .crucial-mark { font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: 64px; }
 .battle.flipped .eval { background: #1b1612; }
 .battle.flipped .eval > i { background: #f4ecdc; }
 .battle.embedded .eyebrow { display: none; }
@@ -950,21 +924,6 @@ button.plan-chip.done { opacity: 0.7; }
   .combo-card { grid-template-columns: 1fr; }
   .combo-col + .combo-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--card-edge); padding-top: 16px; }
 }
-/* Phones: announcements are a slim strip above the board, never a card over the pieces. */
-@media (max-width: 720px) {
-  .moment-banner { top: auto; bottom: calc(100% + 3px); left: 0; transform: none; width: 100%; box-sizing: border-box;
-    display: block; padding: 5px 10px; font-size: 0.8rem; line-height: 1.25; border-width: 1px; border-radius: 8px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
-  .moment-banner b { font-size: 1em; margin-right: 6px; }
-  .crucial-overlay { justify-content: flex-start; padding-top: 12px; gap: 6px; flex-direction: row; align-items: flex-start;
-    background: linear-gradient(180deg, rgba(60, 0, 0, 0.85), rgba(0, 0, 0, 0) 130px); pointer-events: none; }
-  .crucial-overlay.chance { background: linear-gradient(180deg, rgba(20, 60, 20, 0.9), rgba(0, 0, 0, 0) 130px); }
-  .crucial-mark, .crucial-overlay.chance .crucial-mark { font-size: 40px; margin-left: 14px; }
-  .crucial-text { text-align: left; padding: 2px 14px 0 4px; gap: 2px; }
-  .crucial-text b { font-size: 0.95rem; }
-  .crucial-text span { font-size: 0.82rem; }
-}
-
 /* Training: the games panel on top; game history with the good-move cards on its right */
 .home-top.solo { grid-template-columns: 1fr; }
 .home-top.solo .panel .main-load { flex-direction: row; flex-wrap: wrap; }
