@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214f";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214f";
+const V = "20261214g";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214g";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -261,7 +261,7 @@ export function loadQuest() {
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
   return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
-    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null };
+    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.
@@ -572,8 +572,11 @@ export function medals(q = loadQuest()) {
 export const TILES = 100;                       // a map drawn by the site
 // Maps from Sebastian's art have as many tiles as the art has stones, plus the
 // champion's chessboard. The special tiles keep their place along the path.
+// Until an era has its own picture it shows era 1's park (Sebastian, 2026-12-14:
+// "were starting at this one and will add the rest later").
 const MAP_TILES = { 1: 89 };
-export const tilesOf = (level) => MAP_TILES[level] || TILES;
+export const mapArtOf = (level) => (MAP_TILES[level] ? level : 1);
+export const tilesOf = (level) => MAP_TILES[mapArtOf(level)] || TILES;
 const CHALLENGER_TILES = [20, 40, 60, 80], RIFT_TILES = [37, 67, 97], LESSON_SLOTS = [3, 9, 15];
 export const LESSONS_PER_MAP = 15;
 const CHAMP_FROM = 81;                          // from here the puzzles come from the champion's own games
@@ -632,7 +635,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 /** A level's map: { at: tiles passed (all of them when the champion is beaten), ch: { tile: line }, rift: { tile: line } }. */
 export function mapOf(q, level) {
   const m = (q.map && q.map[level]) || null;
-  const at = Math.max(m ? m.at || 0 : 0, bossBeaten(q, level) ? tilesOf(level) : 0);
+  const n = tilesOf(level), at = bossBeaten(q, level) ? n : Math.min(m ? m.at || 0 : 0, n - 1);
   return { at, ch: (m && m.ch) || {}, rift: (m && m.rift) || {} };
 }
 function saveMap(q, level, m) {

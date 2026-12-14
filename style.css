@@ -1479,6 +1479,23 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .tmap.art .tt.tt-champion .tw, .tmap.art .tt.tt-champion::before { display: none; }
 .tmap.art .tmap-fog { background: linear-gradient(to top, rgba(244, 242, 247, 0) 0, rgba(244, 242, 247, 0.55) 90px, rgba(240, 238, 245, 0.7) 100%); }
 .tmap.art .tt.tt-machine { width: 26%; aspect-ratio: 1; }
+/* Chapter one: the film, its last line, then the coach. */
+.q-film { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--card-edge); background: #000; }
+.q-film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.q-film-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 12px; pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0)); color: #fff; animation: fade 0.8s ease; }
+.q-film-caption[hidden] { display: none; }
+.q-film-caption h2 { margin: 0; color: var(--accent); }
+.q-film-caption p { margin: 2px 0 0; }
+.q-chapter .walk-coach { margin-top: 12px; }
+/* The era menu: the heading itself picks the time. */
+.tmap-head { text-align: center; }
+.q-era { position: relative; display: inline-block; max-width: 100%; }
+.q-era select { appearance: none; -webkit-appearance: none; max-width: 100%; margin: 2px 0 0; padding: 6px 34px 6px 12px; border-radius: var(--radius);
+  border: 1px solid var(--card-edge); background: var(--bg); color: var(--text); font: 700 1.3rem / 1.2 var(--display, var(--body)); cursor: pointer;
+  text-overflow: ellipsis; }
+.q-era::after { content: ""; position: absolute; right: 13px; top: 50%; width: 8px; height: 8px; margin-top: -6px; pointer-events: none;
+  border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
 .tmap-info { position: sticky; bottom: 8px; z-index: 10; margin-top: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
 .tmap-info h2 { margin: 2px 0; }
 .tmap-info .muted { margin: 0 0 10px; }
