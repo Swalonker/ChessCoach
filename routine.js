@@ -11,7 +11,7 @@
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { loadIndex, loadCourse, known, status } from "./courses.js?v=20261213m";
+import { loadIndex, loadCourse, known } from "./courses.js?v=20261213m";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -178,26 +178,47 @@ export function createRoutine(deps) {
     try { index = await loadIndex(); } catch (err) { return null; }
     const openings = index.filter((c) => c.group !== "tactics" && !c.endgames);
     const now = Date.now();
-    // A line due for review first, then a line you know, then a new line of a course you started, then a first line.
+    const recent = read().seen || {};
+    const lately = (id) => recent[id] > now - 3 * 864e5;
+    // Lines due for review come first (one of the most overdue); otherwise a line you
+    // know or a new line, picked at random, skipping what the routine showed lately.
     const started = openings.filter((c) => c.lines.some((l) => known(l.id)));
     const due = [], learned = [];
     for (const c of started) for (const l of c.lines) {
       const k = known(l.id);
-      if (k && k.d <= now) due.push({ c, id: l.id, d: k.d });
-      else if (k) learned.push({ c, id: l.id, d: k.d });
+      if (!k || lately(l.id)) continue;
+      (k.d <= now ? due : learned).push({ c, id: l.id, d: k.d });
     }
     due.sort((a, b) => a.d - b.d);
-    learned.sort((a, b) => a.d - b.d);
-    const choice = due[0] || learned[0] || null;
-    if (choice) {
-      const course = await loadCourse(choice.c.id);
-      return { course, line: course.lines.find((l) => l.id === choice.id) };
+    // New lines: the next line to learn in each course you started, plus the first
+    // lines of the repertoires you have not started (fewer once you have started some).
+    const fresh = [];
+    for (const c of started) {
+      const l = c.lines.find((x) => !known(x.id) && !lately(x.id));
+      if (l) fresh.push({ c, id: l.id });
     }
-    const from = started[0] || openings.find((c) => c.id === "rep-e4") || openings[0];
-    if (!from) return null;
-    const course = await loadCourse(from.id);
-    const fresh = status(course).fresh;
-    return fresh.length ? { course, line: fresh[0] } : { course, line: course.lines[0] };
+    if (started.length < 2) {
+      for (const c of openings) {
+        if (started.includes(c) || c.group !== "repertoire") continue;
+        const l = c.lines.find((x) => !lately(x.id));
+        if (l) fresh.push({ c, id: l.id });
+      }
+    }
+    let choice = due.length ? pick(due.slice(0, 3)) : null;
+    if (!choice) {
+      const kinds = [learned, fresh].filter((k) => k.length);
+      choice = kinds.length ? pick(pick(kinds)) : null;
+    }
+    if (!choice) {
+      // Everything was shown lately: any line at all.
+      const all = openings.flatMap((c) => c.lines.map((l) => ({ c, id: l.id })));
+      choice = all.length ? pick(all) : null;
+    }
+    if (!choice) return null;
+    remember(choice.id);
+    const course = await loadCourse(choice.c.id);
+    const line = course.lines.find((l) => l.id === choice.id) || course.lines[0];
+    return { course, line };
   }
 
   // A tactics line near the level, one you have not had lately.
