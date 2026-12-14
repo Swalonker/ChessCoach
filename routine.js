@@ -1,0 +1,313 @@
+// The daily routine: one opening line from your courses, one middlegame and one
+// endgame tactics line, a few drop-in puzzles, then a game against the coach.
+//
+// It adapts as you go, without saying so. A stage played clean and quick makes
+// the next one harder; a stage with real trouble takes two steps back. The
+// puzzles climb until you are clearly challenged, then one easy puzzle closes
+// the run so you leave on a win. The game is set from how you just did, and the
+// coach's words follow your form, from a nudge towards the idea when a move takes
+// long to "Today it's all you, boss." on a day above expectations.
+//
+// app.js hands in the board pages (see showRoutine there): a course line runs in
+// coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
+
+import { loadIndex, loadCourse, known, status } from "./courses.js?v=20261213l";
+
+const KEY = "chess-coach.routine";
+export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
+const MIN_PUZZLES = 2, MAX_PUZZLES = 6;
+export const levelRating = (n) => 600 + 200 * (clamp(n, 1, LEVELS) - 1);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const dayOf = (t = Date.now()) => {
+  const d = new Date(t), pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+// ------------------------------------------------------------ saved state
+function read() {
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : {}; } catch (err) { return {}; }
+}
+function write(v) {
+  try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (err) { /* a convenience only */ }
+}
+/** Whether today's routine is done. */
+export const doneToday = () => read().day === dayOf();
+
+/** The level to start from: last time's, one step easier, else from your rating. */
+export function startLevel(rating) {
+  const s = read();
+  if (s.level) return clamp(Math.round(s.level) - 1, 1, LEVELS - 2);
+  const r = Number(rating) || 1000;
+  return clamp(Math.round((r - 600) / 200) + 1, 1, LEVELS - 2);
+}
+
+// ------------------------------------------------------------ grading
+// How a stage went. `r` = { slips, revealed, hints, slow, moves }.
+//   easy    clean, no hint, never slow   -> one step up
+//   ok      clean but slow or nudged     -> stay (challenged)
+//   hard    one slip                     -> stay (challenged)
+//   fail    the move shown or 2+ slips   -> two steps back
+export function grade(r) {
+  if (r.revealed || r.slips >= 2) return "fail";
+  if (r.slips === 1) return "hard";
+  if (r.hints || r.slow) return "ok";
+  return "easy";
+}
+const STEP = { easy: 1, ok: 0, hard: 0, fail: -2 };
+const POINTS = { easy: 2, ok: 1, hard: 0, fail: -2 };
+
+// ------------------------------------------------------------ the coach's words
+const SAY = {
+  easy: ["Clean.", "Sharp.", "That was quick.", "You saw that straight away.", "Smooth.", "No hesitation. Good."],
+  ok: ["Took a moment, but you found it.", "Patience paid off.", "You got there.", "Good. Worth the think."],
+  hard: ["One wobble, then you had it.", "Close. You got there.", "Shaky start, good finish."],
+  fail: ["That one was tough. On to the next.", "Hard one. Have a look at the idea and move on.", "Don't worry about that one."],
+  roll: ["You're on fire today.", "Keep this up.", "Three in a row. Nice.", "This is going well."],
+  back: ["Nice. That's more like it.", "Back on track."],
+};
+const START = {
+  morning: ["Morning. Let's warm up.", "Morning. Coffee, then chess."],
+  day: ["Right, let's get to work.", "Good to see you. Let's play some chess."],
+  evening: ["Evening. One good session before bed.", "Evening. Let's get some moves in."],
+};
+// Before the game, by how the day went.
+const BEFORE_GAME = {
+  boss: ["Today it's all you, boss."],
+  good: ["Good session. Now show it in a game.", "You're sharp today. Let's see it in a game."],
+  mixed: ["Some tough ones in there. A game will settle it.", "Mixed bag. Let's play and find your rhythm."],
+  low: ["Not your sharpest day, and that's fine. Let's just play.", "Tough one today. A relaxed game to finish."],
+};
+const AFTER_GAME = {
+  win: { boss: "Today it's all you, boss.", good: "Well played. That's the way.", mixed: "A win. That's how you finish a session.", low: "See? A win to end on." },
+  draw: { boss: "A draw against a strong one. Solid.", good: "Hard fought. A fair result.", mixed: "Half a point. Not bad at all.", low: "A draw. You kept it together." },
+  loss: { boss: "Even bosses lose one. Great session though.", good: "That one got away. The work today was good.", mixed: "Not this time. Same time tomorrow?", low: "Rough day. Tomorrow's a new one." },
+};
+
+/** A greeting for the start page. */
+export function greeting(now = new Date()) {
+  const h = now.getHours();
+  return pick(h < 12 ? START.morning : h < 18 ? START.day : START.evening);
+}
+
+// Nudges when a move takes long: the idea, never the move.
+const IDEA = [
+  [/fork/i, "Is there a square where one piece hits two things?"],
+  [/pin/i, "Look along the lines towards their king and queen."],
+  [/skewer/i, "What's standing behind their king or queen?"],
+  [/discover/i, "What happens if one of your pieces gets out of the way?"],
+  [/back rank/i, "Look at the king's escape squares. Does it have any?"],
+  [/mat(e|ing)/i, "Count the squares around the king. Which ones are covered?"],
+  [/lure/i, "Could a sacrifice drag the king somewhere worse?"],
+  [/defender|deflect/i, "Which of their pieces is doing an important job?"],
+  [/promot|race/i, "Count the moves to the queening square, for both sides."],
+  [/opposition|zugzwang/i, "Who wants to be on move here?"],
+];
+const OPENING_IDEA = ["You've seen this line. What came next?", "Think about what this opening wants: pieces out, the centre covered.",
+  "Which piece isn't doing anything yet?"];
+const GENERIC_IDEA = ["Checks, captures, threats. Start with the forcing moves.", "What did their last move leave undefended?",
+  "Look at every check first."];
+/** The coach's nudge for a position: `theme` = the chapter or the puzzle's themes. */
+export function ideaFor(theme, opening = false) {
+  if (opening) return pick(OPENING_IDEA);
+  const hit = IDEA.find(([re]) => re.test(theme || ""));
+  return hit ? hit[1] : pick(GENERIC_IDEA);
+}
+export const RING_LINE = "This piece.";
+
+// ------------------------------------------------------------ one session
+/**
+ * A routine in progress. `deps` from app.js:
+ *   runLine(course, line, hooks)    a course line on the board (coursesview.routineLine)
+ *   runPuzzle(puzzle, hooks)        one puzzle in the tactics runner
+ *   runGame(elo, hooks)             a game against the coach
+ *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
+ *   rating()                        your rating as far as known
+ */
+export function createRoutine(deps) {
+  const s = {
+    level: startLevel(deps.rating()), start: 0, results: [], stage: 0, puzzles: 0, challenged: 0, closing: false,
+    form: 0, peak: 0, streak: 0, lastGrade: null,
+  };
+  s.start = s.level;
+  s.peak = s.level;
+
+  const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Game"];
+  const label = (name) => `${name}`;
+
+  // After every stage: grade, move the level, and the coach's line.
+  function score(kind, r, rating) {
+    const g = grade(r);
+    s.results.push({ kind, grade: g, rating, slips: r.slips, revealed: Boolean(r.revealed) });
+    s.form += POINTS[g];
+    const was = s.lastGrade;
+    s.lastGrade = g;
+    s.streak = g === "easy" ? s.streak + 1 : 0;
+    if (g === "easy") s.peak = Math.max(s.peak, s.level);
+    s.level = clamp(s.level + STEP[g], 1, LEVELS);
+    if (s.streak >= 3 && s.streak % 3 === 0) return pick(SAY.roll);
+    if ((was === "fail" || was === "hard") && g === "easy") return pick(SAY.back);
+    return pick(SAY[g]);
+  }
+
+  // How the day went, for the coach's words and the game's strength.
+  function mood() {
+    const graded = s.results.filter((x) => x.kind !== "game");
+    if (!graded.length) return "mixed";
+    const fails = graded.filter((x) => x.grade === "fail").length;
+    const clean = graded.filter((x) => x.grade === "easy" || x.grade === "ok").length;
+    // Above expectations: nothing went wrong and you climbed well past where you started.
+    if (!fails && clean === graded.length && s.peak >= s.start + 3) return "boss";
+    if (s.form >= graded.length) return "good";
+    if (fails >= 2 && s.form < 0) return "low";
+    return "mixed";
+  }
+
+  // The game's strength from today's results: what you solved, up or down by how it went.
+  function gameElo() {
+    const shift = { easy: 150, ok: 0, hard: -100, fail: -250 };
+    const rated = s.results.filter((x) => x.rating);
+    const perf = rated.length ? rated.reduce((n, x) => n + x.rating + shift[x.grade], 0) / rated.length : levelRating(s.level);
+    // Puzzle ratings run above playing strength.
+    return clamp(Math.round((perf - 150) / 50) * 50, 600, 2200);
+  }
+
+  // ---- picking what comes next
+  async function openingLine() {
+    let index = [];
+    try { index = await loadIndex(); } catch (err) { return null; }
+    const openings = index.filter((c) => c.group !== "tactics" && !c.endgames);
+    const now = Date.now();
+    // A line due for review first, then a line you know, then a new line of a course you started, then a first line.
+    const started = openings.filter((c) => c.lines.some((l) => known(l.id)));
+    const due = [], learned = [];
+    for (const c of started) for (const l of c.lines) {
+      const k = known(l.id);
+      if (k && k.d <= now) due.push({ c, id: l.id, d: k.d });
+      else if (k) learned.push({ c, id: l.id, d: k.d });
+    }
+    due.sort((a, b) => a.d - b.d);
+    learned.sort((a, b) => a.d - b.d);
+    const choice = due[0] || learned[0] || null;
+    if (choice) {
+      const course = await loadCourse(choice.c.id);
+      return { course, line: course.lines.find((l) => l.id === choice.id) };
+    }
+    const from = started[0] || openings.find((c) => c.id === "rep-e4") || openings[0];
+    if (!from) return null;
+    const course = await loadCourse(from.id);
+    const fresh = status(course).fresh;
+    return fresh.length ? { course, line: fresh[0] } : { course, line: course.lines[0] };
+  }
+
+  // A tactics line near the level, one you have not had lately.
+  async function tacticsLine(kind) {
+    let index = [];
+    try { index = await loadIndex(); } catch (err) { return null; }
+    const ids = index.filter((c) => c.group === "tactics" && (c.kind || "").startsWith(kind)).map((c) => c.id);
+    if (!ids.length) return null;
+    const courses = await Promise.all(ids.map((id) => loadCourse(id)));
+    const recent = read().seen || {}, now = Date.now();
+    const target = levelRating(s.level);
+    const all = courses.flatMap((course) => course.lines.map((line) => ({ course, line })));
+    const fresh = all.filter((x) => !(recent[x.line.id] > now - 14 * 864e5));
+    const pool = (fresh.length ? fresh : all).map((x) => ({ ...x, off: Math.abs((x.line.rating || 1200) - target) }));
+    pool.sort((a, b) => a.off - b.off);
+    const near = pool.filter((x) => x.off <= pool[0].off + 120).slice(0, 4);
+    return pick(near);
+  }
+
+  function remember(id) {
+    const v = read();
+    v.seen = v.seen || {};
+    v.seen[id] = Date.now();
+    // Keep the newest 120.
+    const ids = Object.keys(v.seen).sort((a, b) => v.seen[b] - v.seen[a]).slice(0, 120);
+    v.seen = Object.fromEntries(ids.map((k) => [k, v.seen[k]]));
+    write(v);
+  }
+
+  // ---- the stages
+  const hooksFor = (stage, theme, opening = false) => ({
+    stage, stages: STAGES, label: label(STAGES[stage]),
+    hint: () => ideaFor(theme, opening),
+    ring: RING_LINE,
+    patient: opening ? 14000 : 25000,       // first nudge after this long on one move
+    ringAfter: opening ? 32000 : 50000,     // then a ring on the piece to move
+    slowAfter: opening ? 12000 : 30000,     // a move this slow is not "easy"
+    // In a fine run, the coach holds back: no nudges while you're flying.
+    quiet: () => s.streak >= 3,
+  });
+
+  async function next() {
+    if (s.stage === 0) {
+      const pickd = await openingLine();
+      s.stage = 1;
+      if (pickd) return deps.runLine(pickd.course, pickd.line, { ...hooksFor(0, "", true),
+        done: (r) => score("opening", r, 0), next });
+    }
+    if (s.stage === 1 || s.stage === 2) {
+      const kind = s.stage === 1 ? "Middlegame" : "Endgame";
+      const stage = s.stage;
+      const pickd = await tacticsLine(kind);
+      s.stage += 1;
+      if (pickd) {
+        remember(pickd.line.id);
+        const chapter = pickd.course.chapters[pickd.line.chapter].title;
+        return deps.runLine(pickd.course, pickd.line, { ...hooksFor(stage, chapter),
+          done: (r) => score(kind.toLowerCase(), r, pickd.line.rating), next });
+      }
+    }
+    if (s.stage === 3) return nextPuzzle();
+    return game();
+  }
+
+  // Puzzles climb until you are clearly challenged (two stages that were not easy
+  // in this part, or the most there are), then one easy puzzle to close.
+  async function nextPuzzle() {
+    const enough = s.puzzles >= MAX_PUZZLES || (s.puzzles >= MIN_PUZZLES && s.challenged >= 2);
+    if (enough && !s.closing) {
+      s.closing = true;
+      s.level = clamp(Math.min(s.level, s.peak) - 3, 1, LEVELS);
+    } else if (s.closing && s.results[s.results.length - 1].grade !== "fail") {
+      s.stage = 4;
+      return game();
+    } else if (s.closing && s.closingTries >= 2) {
+      s.stage = 4;
+      return game();
+    }
+    if (s.closing) s.closingTries = (s.closingTries || 0) + 1;
+    let puzzle = null;
+    try { puzzle = await deps.puzzles(s.level); } catch (err) { puzzle = null; }
+    if (!puzzle) { s.stage = 4; return game(); }
+    remember(puzzle.id);
+    const n = s.puzzles;
+    s.puzzles += 1;
+    const theme = (puzzle.themes || []).join(" ");
+    return deps.runPuzzle(puzzle, { ...hooksFor(3, theme), first: n === 0, n,
+      done: (r) => {
+        const line = score("puzzle", r, puzzle.rating);
+        if (!s.closing && grade(r) !== "easy") s.challenged += 1;
+        // The closing puzzle done (a closing puzzle that went wrong gets one more,
+        // two steps easier): the coach turns to the game.
+        if (s.closing && (grade(r) !== "fail" || s.closingTries >= 2)) {
+          s.gameLine = pick(BEFORE_GAME[mood()]);
+          return { say: `${line} ${s.gameLine}`, button: "Play" };
+        }
+        return line;
+      },
+      next: nextPuzzle });
+  }
+
+  function game() {
+    s.stage = 4;
+    const m = mood();
+    const elo = gameElo();
+    const v = read();
+    write({ ...v, day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: m, elo, at: Date.now() } });
+    deps.runGame(elo, { stage: 4, stages: STAGES, label: label("Game"), say: s.gameLine || pick(BEFORE_GAME[m]),
+      over: (score) => AFTER_GAME[score === 1 ? "win" : score === 0.5 ? "draw" : "loss"][m] });
+  }
+
+  return { state: s, next, STAGES, mood, gameElo };
+}

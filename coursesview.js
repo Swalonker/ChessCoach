@@ -4,11 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213k";
-import * as aiCoach from "./aicoach.js?v=20261213k";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213k";
+import * as core from "./core.js?v=20261213l";
+import * as aiCoach from "./aicoach.js?v=20261213l";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213l";
 
-const V = "20261213k";
+const V = "20261213l";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -93,6 +93,7 @@ function branchTag(line, at) {
 }
 
 function stop() {
+  if (run && run.current) clearTimeout(run.current.nudge);
   run = null;
 }
 
@@ -112,16 +113,18 @@ export async function showCourses(deps) {
   }
   if (run) return;
   const side = sideFilter();
-  const shown = all.filter((c) => side === "all" || c.endgames || c.side === side);
-  const reps = shown.filter((c) => c.group === "repertoire"), rest = shown.filter((c) => c.group !== "repertoire");
+  const shown = all.filter((c) => side === "all" || c.endgames || c.group === "tactics" || c.side === side);
+  const reps = shown.filter((c) => c.group === "repertoire"), tactics = shown.filter((c) => c.group === "tactics");
+  const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
     + `<div id="my-rep"></div>`
     + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
-    + (rest.length ? `<h3 class="section">${reps.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
+    + (tactics.length ? `<h3 class="section">Tactics</h3>${tactics.map(card).join("")}` : "")
+    + (rest.length ? `<h3 class="section">${reps.length || tactics.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
-  myRepertoire(all.filter((c) => !c.endgames && (side === "all" || c.side === side)));
+  myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && (side === "all" || c.side === side)));
 }
 
 // ---- Your repertoire: per opening, how much you practised it and how often you played it.
@@ -192,7 +195,7 @@ function card(course) {
   </div>`;
 }
 
-const kindOf = (course) => ((course.chapters ? course.chapters.every((c) => c.lines.every((l) => l.fen)) : course.endgames) ? "Endgames" : `For ${sideName(course.side)}`);
+const kindOf = (course) => course.kind || ((course.chapters ? course.chapters.every((c) => c.lines.every((l) => l.fen)) : course.endgames) ? "Endgames" : `For ${sideName(course.side)}`);
 
 function buttons(course, s) {
   const review = s.due.length ? `<button class="btn" data-review="${course.id}">Review ${s.due.length}</button>` : "";
@@ -270,6 +273,28 @@ function startReview(course, lines, practice = false) {
   showLine();
 }
 
+/**
+ * One line of the daily routine (routine.js). A line you know is played from
+ * memory, a new opening line is shown first and then played once from memory,
+ * a tactics line is played as a puzzle with the coach's notes after your moves.
+ * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next() }.
+ */
+export function routineLine(deps, course, line, hooks) {
+  app = deps;
+  stop();
+  const k = known(line.id), tactics = course.group === "tactics" || /tactics/i.test(course.kind || "");
+  const mode = k || tactics ? "review" : "learn";
+  run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, results: [], seen: new Set(), intros: new Set(), routine: hooks };
+  window.scrollTo(0, 0);
+  showLine();
+}
+
+// The routine's steps as dots over the board: done, now, still to come.
+function routineStrip(h) {
+  return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
+    `<li class="${i < h.stage ? "done" : i === h.stage ? "now" : ""}"><i></i><span>${esc(name)}</span></li>`).join("")}</ol>`;
+}
+
 // How many moves of `line` match a line of the course you have already learned.
 function knownPrefix(course, line) {
   let best = 0;
@@ -288,16 +313,16 @@ function showLine() {
   const { course } = run, line = run.lines[run.pos];
   const chapter = course.chapters[line.chapter];
   branchOf(course, line);
-  const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "step" : "play", prefix: knownPrefix(course, line) };
+  const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "step" : "play", prefix: knownPrefix(course, line), times: [], hints: 0 };
   run.current = o;
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
-  app.view.innerHTML = `<div class="puzzle course-board"><div class="stage">
-    <div class="progress">
+  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}"><div class="stage">
+    ${run.routine ? routineStrip(run.routine) : `<div class="progress">
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
-    </div>
-    <p class="category">${esc(course.title)} · ${esc(chapter.title)}</p>
+    </div>`}
+    <p class="category">${run.routine && run.tactics ? `Daily routine · ${esc(run.routine.label)}` : `${esc(course.title)} · ${esc(chapter.title)}`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -306,7 +331,7 @@ function showLine() {
     </div><div class="side"><div class="scroll">
     <div class="card prompt" id="prompt">
       <p class="eyebrow" id="phase"></p>
-      <h2>${esc(line.name)}</h2>
+      <h2>${run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
@@ -379,11 +404,20 @@ function coachSays(text) {
   el.textContent = text;
   el.hidden = false;
   box.hidden = false;
+  const own = document.getElementById("say");
+  if (own && !own.textContent) own.hidden = true;
   const dockEl = document.querySelector(".course-board .dock");
   if (dockEl && getComputedStyle(dockEl).position === "fixed") {
     const over = el.getBoundingClientRect().bottom + 8 - dockEl.getBoundingClientRect().top;
     if (over > 0) window.scrollBy(0, over);
   }
+}
+// Bring the coach's words above the fixed dock on a phone, no animation.
+function sayInView(el) {
+  const dockEl = document.querySelector(".dock");
+  if (!el || !dockEl || getComputedStyle(dockEl).position !== "fixed") return;
+  const over = el.getBoundingClientRect().bottom + 12 - dockEl.getBoundingClientRect().top;
+  if (over > 0) window.scrollBy(0, over);
 }
 function hush() {
   const el = document.getElementById("say-ai");
@@ -450,7 +484,7 @@ function step(o) {
     dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first ? "disabled" : ""}>Back</button>
       <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
       "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } },
-      "step-next": () => { if (end) return drill(o); o.page += 1; show(true); },
+      "step-next": () => { if (end) return run.routine ? replay(o) : drill(o); o.page += 1; show(true); },
     });
   };
   o.page = first;
@@ -520,6 +554,18 @@ async function whyNot(o, k, bad, back) {
   app.Board.show({ fen, legal: [], interactive: false, last: squares(ucis[ucis.length - 1]),
     arrows: [{ uci: bad.uci, color: THREAT, dashed: true, opacity: 0.6 }, ...marksOf(bad.draw, line.me)] });
 }
+
+// In the routine, a new line you just stepped through is played once from memory.
+function replay(o) {
+  o.phase = "play";
+  o.at = 0;
+  coach("", "");
+  whyChips(o, 0);
+  app.Board.mount({ fen: line0(o), legal: [], flipped: o.line.me === "b", last: null, interactive: false, onMove: played });
+  soFar(o.line, 0);
+  play(o);
+}
+const line0 = (o) => o.line.start;
 
 // ---- Learn, part two: start at a random point of the line and play the next
 // few moves of yours. DRILL_RIGHT parts right in a row and the line is learned.
@@ -600,7 +646,7 @@ async function play(o) {
   const { line } = o;
   const drilling = o.phase === "drill";
   const end = drilling ? o.to : line.moves.length;
-  if (!drilling) { setPhase(o.full ? "Whole line" : "From memory"); dock(""); }
+  if (!drilling) { setPhase(o.full ? "Whole line" : run.routine && run.tactics ? "" : "From memory"); dock(""); }
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
   const auto = (at) => !drilling && !o.full && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
@@ -620,8 +666,32 @@ async function play(o) {
   app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
   app.setNote("Your move.");
   o.asking = true;
+  o.askedAt = Date.now();
+  if (run.routine) nudge(o, o.at);
   moved();
   dock(`<div><button class="btn quiet" id="show-move">Show me</button></div>`, { "show-move": () => reveal(o) });
+}
+
+// In the routine, a move that takes long gets the coach's nudge towards the
+// idea, and later a ring on the piece to move. Never the move itself.
+function nudge(o, at) {
+  const h = run.routine;
+  clearTimeout(o.nudge);
+  if (h.quiet && h.quiet()) return;
+  const live = () => still(o) && o.asking && o.at === at;
+  o.nudge = setTimeout(() => {
+    if (!live()) return;
+    o.hints += 1;
+    coachSays(h.hint());
+    o.nudge = setTimeout(() => {
+      if (!live()) return;
+      o.hints += 1;
+      const fen = fenAt(o.line, at), m = o.line.moves[at];
+      app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: at ? squares(o.line.moves[at - 1].uci) : null,
+        arrows: [...branchMarks(o.line, at), { square: m.uci.slice(0, 2), color: SPOT }] });
+      coachSays(h.ring);
+    }, h.ringAfter - h.patient);
+  }, h.patient);
 }
 
 function slip(o) {
@@ -636,6 +706,8 @@ function played(uci) {
   if (!m) return;
   const san = core.sanOf(fen, uci);
   if (uci === m.uci || (m.also || []).includes(uci)) {
+    clearTimeout(o.nudge);
+    if (o.askedAt) o.times.push(Date.now() - o.askedAt);
     if (!o.tries && o.phase === "play") run.seen.add(keyAt(line, o.at));
     app.Board.react("good");
     o.asking = false;
@@ -669,6 +741,8 @@ function reveal(o, lead = "") {
   if (!o.tries) slip(o);
   o.tries = TRIES;
   o.asking = false;
+  o.revealed = true;
+  clearTimeout(o.nudge);
   app.Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
     arrows: [...branchMarks(line, o.at), { uci: m.uci, color: app.MINE }] });
   app.setNote(`${lead ? lead + " " : ""}The move is ${m.san}.`);
@@ -678,6 +752,7 @@ function reveal(o, lead = "") {
 }
 
 function finish(o) {
+  if (run.routine) return routineFinish(o);
   const { line } = o;
   const learning = run.mode === "learn" && !run.again;
   const clean = learning || o.slips === 0;
@@ -708,6 +783,39 @@ function finish(o) {
   dock(`<div class="pair"><button class="btn quiet" id="again">Again</button><button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`, {
     again: () => { r.results.pop(); r.again = true; showLine(); },
     "next-line": () => { r.pos += 1; r.again = false; window.scrollTo(0, 0); showLine(); },
+  });
+  moved();
+}
+
+// The end of a routine line: what you played, the coach's word on it, and on.
+function routineFinish(o) {
+  const { line } = o, h = run.routine;
+  clearTimeout(o.nudge);
+  run.current = null;
+  o.asking = false;
+  const clean = o.slips === 0;
+  // The line goes into the course's schedule like any other.
+  if (run.mode === "learn") learned(line.id);
+  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean); else learned(line.id); }
+  practised(run.course.id);
+  const result = { slips: o.slips, revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
+    slow: o.times.some((t) => t > h.slowAfter) };
+  const words = h.done(result);
+  document.getElementById("prompt").remove();
+  app.setNote("");
+  document.getElementById("result").innerHTML = `
+    <div class="course-coach routine-say"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span></div>
+      <p class="walk-say">${esc(words)}</p></div>
+    <div class="card">
+      <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
+      <h2>${esc(line.name)}</h2>
+      <p class="muted">${written(line, line.moves.length, true)}</p>
+      ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>` : ""}
+    </div>`;
+  const r = run;
+  sayInView(document.querySelector("#result .walk-say"));
+  dock(`<div><button class="btn" id="routine-next">Next</button></div>`, {
+    "routine-next": () => { if (run !== r) return; run = null; window.scrollTo(0, 0); h.next(); },
   });
   moved();
 }

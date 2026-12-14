@@ -1,0 +1,153 @@
+id: tactics-king
+title: Attack the king
+side: w
+kind: Middlegame tactics
+level: 800 to 1800
+cover: 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
+blurb: Back-rank mates, famous mating patterns, decoys and removing the defender.
+// Positions from the Lichess open puzzle database (CC0), notes written for this course.
+
+# The back rank
+> A king behind three unmoved pawns has no air. A rook or queen landing on the back rank gives mate if nothing can take it or block. Count who guards the back rank, and see whether you can take that guard away first.
+
+## Mate on e8
+fen: 3rR1k1/pb3ppp/1qpQ1b2/8/3p4/1P6/PB3PPP/4R1K1 b - - 5 25
+as: w
+rating: 758
+source: lichess.org/training/ICOU9
+Rxe8 Rxe8# {Take back on e8. The king is boxed in by its own pawns on f7, g7 and h7: mate.}
+
+## The empty back rank
+fen: r1br2k1/ppq2ppp/5p1b/2PB4/2Q5/5NP1/PP3P1P/R3R1K1 b - - 4 18
+as: w
+rating: 980
+source: lichess.org/training/kCfiI
+Rxd5 Re8# {The black rook left the back rank. Re8 is mate: the bishop can't get to f8 and the pawns block the king.}
+
+## Queen sacrifice on d1
+fen: 3qr1k1/pp3p1p/4r1pB/1b6/1P3Q2/8/P4PPP/R4RK1 w - - 1 25
+as: b
+rating: 1244
+source: lichess.org/training/heIji
+Rfd1 Qxd1+ {White's king has no air: the f2, g2 and h2 pawns are still at home. Give the queen to pull the rook onto d1.} Rxd1 Re1+ {Check on the back rank. The rook has to take.} Rxe1 Rxe1# {Take back with the other rook. Mate.}
+
+## Fork, then mate
+fen: r1b1k1nr/pp2ppb1/7p/2PNn1p1/2B1P3/6B1/PP3PPP/2KR2NR b kq - 4 12
+as: w
+rating: 1530
+source: lichess.org/training/HGb6v
+Nxc4 Nc7+ {Nc7 checks the king and hits the rook on a8. But there's more than a rook here.} Kf8 Rd8# {The king went to f8. Rd8 is mate: the king's own knight and pawns take away every square.}
+
+## Queen sacrifice on h8
+fen: r1bqr1k1/2p1bpp1/p3p3/1p1nn1PQ/3P4/3B4/PPPB1P2/2KR3R b - - 1 17
+as: w
+rating: 1719
+source: lichess.org/training/vfpow
+Ng6 Qh7+ {Check from h7. The king has to run to f8.} Kf8 Qh8+ {Give the queen. The knight must take, because the king can't.} Nxh8 Rxh8# {Take back with the rook. The king is stuck behind its own bishop and pawn: mate.}
+
+# Mating patterns
+> Most mates are old patterns: a rook and bishop on the long diagonal, a knight covering the king's escape, a queen next to the king guarded by another piece. When you know the picture, you see the mate in a second.
+
+## Rook and bishop
+fen: rnbq1rk1/1pp1bp2/4pn1R/1p1p2p1/8/4P3/PBPPBP2/RN1QK1N1 b Q - 0 11
+as: w
+rating: 746
+source: lichess.org/training/IAmnW
+Ne4 Rh8# {Your bishop on b2 guards h8 from across the board. Rh8 checks, and the king is stuck behind its own rook on f8: mate.}
+
+## The hook
+fen: 3r1rk1/p1p1Bp1p/1p2n1p1/4P3/q1P1N2R/7P/6QK/R7 b - - 0 28
+as: w
+rating: 999
+source: lichess.org/training/OPjtu
+Qxa1 Nf6+ {Nf6 checks, guarded by the e5 pawn. The king's only square is g7.} Kg7 Rxh7# {Take on h7. The knight guards the rook and covers g8, and the e5 pawn guards the knight: a hook mate.}
+
+## Knight and rook net
+fen: 2k4r/1p3p2/p1PQpr2/2P5/P2P2p1/3n2Pn/4R2P/4RK1B w - - 3 39
+as: b
+rating: 1271
+source: lichess.org/training/7OcFT
+Kg2 Nxe1+ {Take the rook with check. The other white rook has to take back, and that leaves the second rank.} Rxe1 Rf2# {Rf2 is mate. Your knight on h3 guards the rook and covers g1.}
+
+## Queen next to the king
+fen: rn1q1rk1/p3b3/1p1p3Q/2p5/8/2P3R1/P1P2PbP/R1B3K1 b - - 3 18
+as: w
+rating: 1512
+source: lichess.org/training/YcR9z
+Kf7 Qg6# {Qg6 lands next to the king, guarded by the rook on g3. The king's own bishop and rook take its last squares: mate.}
+
+## Rook and knight mate
+fen: 3r3r/2p1q3/4NQnk/3P1R2/1P4Pp/1KP4P/8/8 b - g3 0 43
+as: w
+rating: 1682
+source: lichess.org/training/PIxA7
+Qxf6 Rh5# {Black took your queen, but Rh5 is mate anyway. The g4 pawn guards the rook, your knight on e6 covers g7, and the black knight blocks g6.}
+
+# Lure the king out
+> Sometimes the king has to be dragged onto a bad square first. A sacrifice that the king must take pulls it into a fork, a promotion or a mating net. Ask: if the king stood on that square, what would I have?
+
+## Pull the king to g7
+fen: 3r1rBk/7P/pp3qpQ/2p1np2/3p2p1/3P4/PP3P2/2KR3R b - - 7 26
+as: w
+rating: 772
+source: lichess.org/training/SgFGm
+Qg7 Qxg7+ {Trade queens on g7. The king has to take back, and that puts it right next to your h-pawn.} Kxg7 h8=Q# {Promote with mate. Your bishop on g8 guards the new queen.}
+
+## Rook sacrifice on f1
+fen: 2RQ1bk1/5p1p/B2p2p1/3Pp3/q7/4P2P/5PPB/1r4K1 w - - 5 30
+as: b
+rating: 1021
+source: lichess.org/training/t2UqV
+Bf1 Rxf1+ {Give the rook to drag the king to f1.} Kxf1 Qd1# {The king is in front of its own pawns. Qd1 is mate.}
+
+## Trade, then fork
+fen: 1k1r2nr/pb2q1pp/1p6/1P6/2QN2P1/P1P4P/5P2/R3R1K1 b - - 2 23
+as: w
+rating: 1482
+source: lichess.org/training/VG9xO
+Qc7 Qxc7+ {Take the queen. The king has to take back, and it steps onto c7.} Kxc7 Ne6+ {Now the knight forks the king on c7 and the rook on d8.} Kc8 Nxd8 {The rook is yours.}
+
+## Pawn check pulls the king out
+fen: r2q2kQ/pbpnb1p1/1p2p3/3pP1P1/5r2/4P3/PPP2PP1/R3K2R b KQ - 1 16
+as: w
+rating: 1691
+source: lichess.org/training/VqNss
+Kf7 g6+ {Push with check. If the king takes, it walks out into the open.} Kxg6 Qh5# {The queen comes to h5. Mate: the king has nowhere left to go.}
+
+# Remove the defender
+> A piece that guards something important is a target. Take it, chase it or pull it away with a check, and what it was guarding falls. First ask: which of their pieces is doing a job?
+
+## The queen was the guard
+fen: r2q1rk1/pp2bppp/4pn2/1Q1p2B1/8/7P/PPPN1PP1/R3R1K1 b - - 0 13
+as: w
+rating: 829
+source: lichess.org/training/tRgI9
+Qd7 Qxd7 {Trade queens. Their queen was the only guard of the bishop on e7.} Nxd7 Bxe7 {The knight took back, and nothing defends e7 now. Take the bishop, and hit the rook on f8 too.}
+
+## Take the knight first
+fen: rnbqk2r/pp4pp/5pn1/3Bp2Q/1b6/2N5/PPP2PPP/R1B1K1NR w KQkq - 5 10
+as: b
+rating: 1003
+source: lichess.org/training/fE4iR
+Bd2 Bxc3 {The knight on c3 guards the bishop on d5. Take it away.} Bxc3 Qxd5 {The bishop on d5 has no defender left. Take it.}
+
+## Knight guards f7
+fen: r6k/pb1q1B1p/1pn3pb/2p3N1/8/2PP2N1/P2Q1PPP/4R1K1 w - - 1 21
+as: b
+rating: 1248
+source: lichess.org/training/twrJz
+Qf4 Bxg5 {Bxg5 takes the knight that guards the bishop on f7, and hits the queen on f4 too.} Qxg5 Qxf7 {The queen took back on g5, so the bishop on f7 stands alone. Take it.}
+
+## Pull the queen off d6
+fen: 2kr3r/1pp3p1/p2q1pn1/3p4/7p/P1PB1P1b/1PQ1NP1P/R3R1K1 b - - 1 19
+as: w
+rating: 1473
+source: lichess.org/training/pPNkL
+Nf4 Bf5+ {A check that offers your bishop. If their bishop takes, your queen comes in.} Bxf5 Qxf5+ {Check again. The block on e6 means the queen no longer guards the knight on f4.} Qe6 Qxf4 {The knight has lost its guard. Take it.}
+
+## Check pulls the queen away
+fen: 6k1/6r1/p2qbp2/4pn1Q/1P1p4/7N/3B2PK/5R2 b - - 5 35
+as: w
+rating: 1691
+source: lichess.org/training/qDY4m
+Ng3 Qe8+ {Check from e8. The black queen has to block on f8, and that leaves the bishop on e6 behind.} Qf8 Qxe6+ {The bishop had only the queen to guard it. Take it, with check.}

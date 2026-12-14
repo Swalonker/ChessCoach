@@ -7,7 +7,7 @@
 // (localStorage chess-coach.coach), and the player profile the engine reads.
 
 const KEY = "chess-coach.coach";
-const V = "20261213k";
+const V = "20261213l";
 const MAX_PUZZLES = 150;
 
 let worker = null;
