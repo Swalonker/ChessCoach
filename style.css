@@ -1367,3 +1367,17 @@ button.rep-row:last-child { border-bottom: 0; }
   .rep-bar { display: none; }
 }
 .rep-num span { white-space: nowrap; }
+/* daily routine */
+.routine-strip { display: flex; justify-content: space-between; gap: 4px; list-style: none; margin: 0 0 10px; padding: 0; position: relative; }
+.routine-strip::before { content: ""; position: absolute; left: 8%; right: 8%; top: 6px; height: 2px; background: var(--card-edge); }
+.routine-strip li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--muted); position: relative; }
+.routine-strip i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--card-edge); background: var(--bg); }
+.routine-strip li.done i { background: var(--accent); border-color: var(--accent); }
+.routine-strip li.now i { border-color: var(--accent); }
+.routine-strip li.now span { color: var(--text); font-weight: 700; }
+.routine-start h2 { margin: 14px 0 12px; }
+.routine-start .routine-strip { margin-bottom: 16px; }
+.routine-say { margin: 0 0 12px; }
+.routine-say .walk-say { margin-top: 14px; }
+.card .routine-say:first-child { margin-top: 0; }
+.course-board #phase:empty { display: none; }

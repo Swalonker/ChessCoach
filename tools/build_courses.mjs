@@ -10,7 +10,11 @@
 //   group: repertoire            (optional: listed under Repertoires on the Courses page)
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
+//   kind: Middlegame tactics     (optional: what the course card calls it; tactics courses
+//                                 play from both sides and are checked move by move, see check())
 //   fen: <position>              (optional: the line starts here instead of move 1)
+//   rating: 1250                 (optional, after fen: how hard the line is, for the daily routine)
+//   source: <where it is from>   (optional, after fen)
 //   > The ideas of the chapter, in the coach's words (optional, under "# Chapter")
 //   1. e4 c5 {a note on c5} 2. Nf3 ...
 //   ... 6. Qc2 {note} <Bd3? Bf5 | Why 6.Bd3 is worse: what Black's Bf5 does.>
@@ -60,25 +64,27 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null;
+  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, rating = null, source = null;
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; plan = null; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; rating = null; source = null; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan });
-    buf = []; title = null; fen = null; as = null; plan = null;
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, rating, source });
+    buf = []; title = null; fen = null; as = null; plan = null; rating = null; source = null;
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover|group):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
     if (line.startsWith("=") && buf.length) { plan = ((plan || "") + " " + line.slice(1).trim()).trim(); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
     if ((m = line.match(/^as:\s*([wb])$/))) { as = m[1]; continue; }
+    if ((m = line.match(/^rating:\s*(\d+)$/))) { rating = Number(m[1]); continue; }
+    if ((m = line.match(/^source:\s*(.*)$/))) { source = m[1]; continue; }
     buf.push(line);
   }
   flush();
@@ -132,6 +138,8 @@ function build(course) {
       if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan);
       if (src.fen) line.fen = start;
       if (src.as && src.as !== course.side) line.as = src.as;
+      if (src.rating) line.rating = src.rating;
+      if (src.source) line.source = src.source;
       return line;
     });
   }
@@ -337,6 +345,14 @@ async function check(course, sf) {
       const pre = await sf.score(before);
       const post = board.isCheckmate() ? { cp: -10000 } : board.isDraw() ? { cp: 0 } : await sf.score(board.fen());
       const label = `${m.san}`;
+      if (line.fen && course.kind && /tactics/i.test(course.kind)) {
+        // Tactics: each move of yours must be Stockfish's choice or as good (a mate stays a mate).
+        if (!mine) continue;
+        const won = (cp) => cp >= 9000;
+        if (won(pre.cp) && !won(-post.cp) && !board.isCheckmate()) flags.push(`${label} lets the mate go (best ${pre.best})`);
+        else if (!won(pre.cp) && pre.cp - -post.cp > 80) flags.push(`${label} loses ${pre.cp - -post.cp} (best ${pre.best}, ${pre.cp})`);
+        continue;
+      }
       if (line.fen) {                                         // endgames: the result must stay the same
         if (mine && kind(-post.cp) < kind(pre.cp)) flags.push(`${label} throws away the result (${pre.cp} -> ${-post.cp}, best ${pre.best})`);
         if (!mine && kind(-post.cp) < kind(pre.cp)) flags.push(`  [opp ${label} gives up the result]`);
@@ -381,8 +397,9 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const course = build(parse(readFileSync(SRC + file, "utf8")));
   // The Courses page reads only this index: what it needs to show a card and count due lines.
   const all = course.chapters.flatMap((c) => c.lines);
-  index.push({ id: course.id, title: course.title, side: course.side, group: course.group || "course", level: course.level,
-    cover: course.cover, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
+  const tactics = Boolean(course.kind && /tactics/i.test(course.kind));
+  index.push({ id: course.id, title: course.title, side: course.side, group: tactics ? "tactics" : course.group || "course", level: course.level,
+    cover: course.cover, kind: course.kind, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
   // The moves of each opening line, so your own games can be matched to the courses.
   const moves = all.filter((l) => !l.fen && !(l.as && l.as !== course.side)).map((l) => l.moves.map((m) => m.uci).join(" "));
   if (moves.length) book[course.id] = moves;
@@ -394,7 +411,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
 }
 if (sf) sf.quit();
 // Repertoires first (White, then Black), then the other courses, each in file order.
-const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : 2);
+const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : c.group === "tactics" ? 2 : 3);
 index.sort((x, y) => rank(x) - rank(y));
 writeFileSync(OUT + "index.json", JSON.stringify(index));
 writeFileSync(OUT + "book.json", JSON.stringify(book));
