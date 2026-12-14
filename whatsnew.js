@@ -20,6 +20,7 @@ export const NEW = [
   { id: "streamers", date: "2026-12-14", view: "news" },
   { id: "style-openings", date: "2026-12-14", view: "courses" },
   { id: "media-player", date: "2026-12-14", view: "news" },
+  { id: "quest-campaign", date: "2026-12-14", view: "quest" },
 ];
 
 const DAYS = 21;

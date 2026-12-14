@@ -1,15 +1,9 @@
-// Quest: the campaign. Nineteen levels, from beginner to full engine strength,
-// one for every world champion: the boss of a level is that champion, in the
-// order they held the title, so the levels tell the story of the title.
-//
-// A level holds one lesson per tactic (the idea on a board, puzzles rated for
-// that level, then a game against that tactic's character), a mini-boss after
-// the first three lessons and a boss at the end. Lessons earn points; points
-// open the mini-boss and the boss; beating the boss opens the next level.
-//
-// Characters give you the coach's alerts (attack chances, danger) with hints
-// and retries. A mini-boss gives the alert alone: no hint, and your move
-// stands. A boss gives no help at all.
+// Quest: the campaign through chess history. Nineteen levels, one era for
+// every world champion, in the order they held the title. Since 2026-12-14 a
+// level is a trail of stages (puzzles, flawless course tactics, the champion's
+// games), random matches against players of the era, and a tournament whose
+// final is the champion: see "campaign" at the end. The older lessons, rounds
+// and mini-boss bookkeeping below still carry saved progress over.
 //
 // This module is the data and the bookkeeping (localStorage chess-coach.quest,
 // which the account sync picks up like every chess-coach.* key). The pages are
@@ -18,7 +12,7 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261213t";
+const V = "20261213v";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -194,13 +188,66 @@ export const HOST = { id: "old-champion", name: "The Old Champion" };
  */
 export function cast(level) {
   const base = levelRating(level), tier = level <= 6 ? 0 : level <= 13 ? 1 : 2;
+  const era = ERA_LEVELS[level] || [];
+  const card = (k) => (era[k] ? eraCard(...era[k]) : null);
   return {
-    lessons: TACTICS.map((t, i) => ({ kind: "character", id: t.who[tier].id, name: t.who[tier].name,
+    lessons: TACTICS.map((t, i) => ({ kind: "character", id: t.who[tier].id, name: t.who[tier].name, ...card(i),
       elo: Math.max(600, base - 100 + 40 * i), tactic: t.id })),
-    mini: { kind: "mini", id: MINIS[level - 1][0], name: MINIS[level - 1][1], elo: base + 100 },
+    mini: { kind: "mini", id: MINIS[level - 1][0], name: MINIS[level - 1][1], ...card(TACTICS.length), elo: base + 100 },
     boss: { kind: "boss", id: champion(level).id, name: champion(level).name, elo: base + 200, champion: champion(level) },
   };
 }
+
+// ------------------------------------------------------------ era players
+// Sebastian's Chess-Cards: players named after a city and a trait, drawn in the
+// era they come from (the folder names). In the levels of the champions who held
+// the title then, they take the place of the characters and the mini-boss, and
+// they play that era's openings (eras/<era>.json, from the champions' games of
+// those years: tools/eras/build_eras.py). art/era-<slug>.webp is the card.
+const ERA_NAMES = {
+  "1950s": ["The Leningrad Architect", "The Harlem Virtuoso", "The Tokyo Tactician", "The Havana Metronome", "The Bombay Calculator",
+    "The Buenos Aires Duchess", "The Alexandria Oracle", "The Reykjavik Prodigy", "The Beirut Strategist", "The Melbourne Defender"],
+  "1953-1962": ["The Riga Magician", "The Montevideo Prodigy", "The Moscow Patriarch", "The Curacao Contender", "The Kyoto Endgame Master",
+    "The Warsaw Empress", "The Madras Tactician", "The Belgrade Virtuoso", "The Casablanca Strategist", "The Brooklyn Phenom"],
+  "1991-2001": ["The Beijing Trailblazer", "The Baku Dominator", "The Budapest Phenom", "The Madras Lightning", "The Harlem Strategist",
+    "The Riga Firebrand", "The Bogota Prodigy", "The Sofia Architect", "The Nairobi Defender", "The Amman Tactician"],
+  "1991-2014": ["The Budapest Valkyrie", "The Novosibirsk Titan", "The Dakar Blitzmaster", "The Havana Virtuoso", "The Chennai Lightning",
+    "The Tbilisi Tactician", "The Lima Prodigy", "The Cairo Architect", "The Reykjavik Maverick", "The Seoul Strategist"],
+  "1996-1999": ["The Budapest Pioneer", "The St. Petersburg Wall", "The Toronto Speedster", "The Seoul Calculator", "The Seville Virtuoso",
+    "The Accra Strategist", "The Minsk Tactician", "The Santiago Prodigy", "The Cairo Endgame Sage", "The Seattle Innovator"],
+  "2001-2004": ["The Wenzhou Empress", "The Tula Fortress", "The Doha Tactician", "The Caracas Prodigy", "The Lviv Calculator",
+    "The Hyderabad Phenom", "The Johannesburg Strategist", "The Bucharest Virtuoso", "The Montreal Architect", "The Oslo Maverick"],
+  "2006-2008": ["The Jinhua Sovereign", "The Krasnoyarsk Engine", "The Nairobi Lightning", "The Monterrey Prodigy", "The Chennai Virtuoso",
+    "The Tbilisi Strategist", "The Bamako Defender", "The Lviv Architect", "The Manila Tactician", "The Bergen Phenom"],
+  "2010-2017": ["The Xinghua Prodigy", "The Oslo Dominator", "The Lviv Tactician", "The Baton Rouge Speedster", "The Accra Virtuoso",
+    "The Havana Architect", "The Mumbai Calculator", "The Bari Strategist"],
+};
+// How sharp the trait on the banner sounds, 0 to 100 (as SHARP for the champions).
+const TRAITS = { magician: 95, firebrand: 90, blitzmaster: 85, lightning: 80, speedster: 80, maverick: 80, tactician: 75,
+  valkyrie: 70, phenom: 65, innovator: 65, dominator: 65, prodigy: 60, virtuoso: 60, trailblazer: 60, pioneer: 60, duchess: 60,
+  titan: 55, sovereign: 55, calculator: 55, contender: 55, empress: 55, engine: 50, oracle: 50, metronome: 35, strategist: 35,
+  architect: 30, patriarch: 30, master: 25, sage: 25, defender: 20, wall: 15, fortress: 15 };
+const eraSlug = (name) => `era-${name.toLowerCase().replace(/^the /, "").replace(/\./g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+function eraCard(era, i) {
+  const name = ERA_NAMES[era][i], trait = name.toLowerCase().split(" ").pop();
+  return { id: eraSlug(name), name, era, sharp: TRAITS[trait] ?? 50 };
+}
+// Level -> its players in order (six, then the mini-boss): [era, card index].
+const span = (era, from, to) => Array.from({ length: to - from + 1 }, (_, k) => [era, from + k]);
+const ERA_LEVELS = {
+  6: span("1950s", 0, 6),                                                      // Botvinnik
+  7: [...span("1950s", 7, 9), ...span("1953-1962", 0, 3)],                    // Smyslov
+  8: span("1953-1962", 4, 9),                                                  // Tal (his mini-boss stays)
+  12: span("1996-1999", 0, 6),                                                 // Karpov, FIDE champion 1993-1999
+  13: span("1991-2001", 0, 6),                                                 // Kasparov
+  14: span("2001-2004", 0, 6),                                                 // Kramnik
+  15: span("2006-2008", 0, 6),                                                 // Anand
+  16: span("2010-2017", 0, 6),                                                 // Carlsen
+  17: [...span("1996-1999", 7, 9), ...span("1991-2001", 7, 9), ["1991-2014", 0]],
+  18: [...span("2001-2004", 7, 9), ...span("2006-2008", 7, 9), ["1991-2014", 1]],
+  19: [["2010-2017", 7], ...span("1991-2014", 2, 7)],
+};
+// Not placed yet: 1991-2014 cards 9 and 10 (The Reykjavik Maverick, The Seoul Strategist).
 
 // ---------------------------------------------------------------- progress
 // { v, start, cells: { "5.fork": { p, g, won } }, mini: { "5": { won, tries } }, boss: { ... } }
@@ -214,7 +261,8 @@ export function loadQuest() {
     saveQuest(q);
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
-  return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null };
+  return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
+    era: q.era || {}, day: q.day || null, challenge: q.challenge || null, equip: q.equip || null };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.
@@ -485,13 +533,13 @@ export function savedRun(level, id) {
   if (!r || !Array.isArray(r.puzzles) || !r.puzzles.length || !Array.isArray(r.results)) return null;
   if (Date.now() - (r.at || 0) > RUN_DAYS * 86400000) return null;
   const pos = Math.max(0, Math.min(Number(r.pos) || 0, r.puzzles.length));
-  return { puzzles: r.puzzles, pos, results: r.results.slice(0, pos) };
+  return { puzzles: r.puzzles, pos, results: r.results.slice(0, pos), title: r.title || null };
 }
 /** Save a round after each puzzle; `null` forgets it (the round is finished). */
 export function saveRun(level, id, run) {
   const all = runs();
   for (const k of Object.keys(all)) if (Date.now() - ((all[k] && all[k].at) || 0) > RUN_DAYS * 86400000) delete all[k];
-  if (run) all[`${level}.${id}`] = { puzzles: run.puzzles, pos: run.pos, results: run.results, at: Date.now() };
+  if (run) all[`${level}.${id}`] = { puzzles: run.puzzles, pos: run.pos, results: run.results, title: run.title || null, at: Date.now() };
   else delete all[`${level}.${id}`];
   try { localStorage.setItem(RUN_KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
 }
@@ -511,4 +559,170 @@ export function medals(q = loadQuest()) {
     if (bossBeaten(q, n)) out.push({ kind: "boss", level: n, id: c.boss.id, name: c.boss.name });
   }
   return out;
+}
+
+// ------------------------------------------------------------- campaign
+// Since 2026-12-14 a level is an era of chess history (Sebastian: "you have to
+// play for weeks ... even if its 10 minutes you will eventually be able to do
+// the tournament"). It is a trail of stages: puzzles rated for the era, course
+// tactics that only count when solved flawlessly, and moments from the
+// champion's own games. After a stage a player of the era now and then
+// challenges you to a match. Points (at most DAY_CAP a day) open the
+// tournament: two rounds against the era's strongest players, then the final
+// against the champion. Beating the champion wins a badge and a title that you
+// can equip on your Profile.
+export const TOURNEY_AT = 700, DAY_CAP = 100;
+export const STAGE_PUZZLES = LESSON_PUZZLES, COURSE_LINES = 3;
+export const PTS = { puzzle: 5, course: 30, win: 50, draw: 20 };
+const CHALLENGE_CHANCE = 0.35, CHALLENGES_A_DAY = 2;
+
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+/** A level's campaign: { pts, stage, beat: [ids], t1 } — from the old rounds' points the first time. */
+export function eraOf(q, level) {
+  const e = (q.era && q.era[level]) || null;
+  if (e) return { pts: e.pts || 0, stage: e.stage || 0, beat: e.beat || [], t1: Boolean(e.t1) };
+  return { pts: Math.min(TOURNEY_AT, levelPoints(q, level)), stage: 0, beat: [], t1: miniBeaten(q, level) };
+}
+function saveEra(q, level, e) {
+  q.era = { ...(q.era || {}), [level]: e };
+  saveQuest(q);
+}
+/** Points earned today, everywhere in the quest. */
+export const dayOf = (q) => (q.day && q.day.date === today() ? q.day : { date: today(), pts: 0, ch: 0 });
+export const tourneyOpen = (q, level) => levelOpen(q, level) && (bossBeaten(q, level) || eraOf(q, level).pts >= TOURNEY_AT);
+
+/** Add points to a level, as far as today's cap allows. Returns { gained, capped, opened }. */
+export function addPoints(level, points) {
+  const q = loadQuest(), e = eraOf(q, level), day = dayOf(q);
+  const room = Math.max(0, DAY_CAP - day.pts), gained = Math.max(0, Math.min(points, room));
+  const was = tourneyOpen(q, level);
+  e.pts += gained;
+  q.day = { ...day, pts: day.pts + gained };
+  saveEra(q, level, e);
+  return { gained, capped: gained < points, opened: !was && tourneyOpen(q, level) };
+}
+
+/** The kind of a stage on the trail. Level 1 teaches the six tactics first. */
+export function stageKind(level, stage) {
+  if (isBasics(level) && stage < TACTICS.length) return { kind: "lesson", tactic: TACTICS[stage].id };
+  return [{ kind: "puzzles" }, { kind: "course" }, { kind: "puzzles" }, { kind: level > 1 ? "champion" : "puzzles" }][stage % 4];
+}
+export function stageLabel(level, stage) {
+  const k = stageKind(level, stage);
+  return k.kind === "lesson" ? tactic(k.tactic).name : k.kind === "course" ? "Course tactic" : k.kind === "champion" ? champGames(level) : "Puzzles";
+}
+/** A stage is passed: the trail moves on. */
+export function passStage(level, stage) {
+  const q = loadQuest(), e = eraOf(q, level);
+  if (stage >= e.stage) e.stage = stage + 1;
+  saveEra(q, level, e);
+}
+
+// Course tactics: the lines of the Tactics courses (courses/tactics-*.json,
+// endgame-*.json), the first move the opponent's, as in a Lichess puzzle.
+const COURSE_FILES = ["tactics-double", "tactics-king", "endgame-pawns", "endgame-pieces"];
+let courseLines = null;
+async function allCourseLines() {
+  if (!courseLines) {
+    const sets = await Promise.all(COURSE_FILES.map(async (id) => {
+      const res = await fetch(new URL(`./courses/${id}.json?v=${V}`, import.meta.url));
+      if (!res.ok) throw new Error(`${id}: ${res.status}`);
+      const c = await res.json();
+      return c.chapters.map((ch) => ({ title: ch.title, lines: ch.lines.map((l) => ({ id: `course-${l.id}`, fen: l.fen, moves: l.moves.map((m) => m.uci),
+        rating: l.rating || 1200, themes: [], before: [], name: l.name })) }));
+    }));
+    courseLines = sets.flat().filter((ch) => ch.lines.length >= COURSE_LINES);
+  }
+  return courseLines;
+}
+
+/** The puzzles of a trail stage, and its title. */
+export async function trailPuzzles(level, stage) {
+  const k = stageKind(level, stage), pack = packLevel(level);
+  if (k.kind === "lesson") return { title: tactic(k.tactic).name, puzzles: await lessonPuzzles(tactic(k.tactic).theme, pack, STAGE_PUZZLES) };
+  if (k.kind === "course") {
+    const chapters = await allCourseLines(), seen = new Set(seenIds()), want = levelRating(level);
+    const ch = chapters[Math.floor(Math.random() * chapters.length)];
+    const fresh = ch.lines.filter((l) => !seen.has(l.id));
+    const pool = (fresh.length >= COURSE_LINES ? fresh : ch.lines).slice()
+      .sort((a, b) => Math.abs(a.rating - want) - Math.abs(b.rating - want) || Math.random() - 0.5);
+    return { title: ch.title, puzzles: pool.slice(0, COURSE_LINES).sort((a, b) => a.rating - b.rating) };
+  }
+  if (k.kind === "champion") {
+    try {
+      const own = await championPuzzles(level, STAGE_PUZZLES);
+      if (own.length >= STAGE_PUZZLES) return { title: champGames(level), puzzles: own };
+    } catch (err) { /* the mixed pack stands in */ }
+  }
+  if (!index) index = await json("index.json");
+  if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= STAGE_PUZZLES * 5) return { title: "Puzzles", puzzles: await lessonPuzzles("mixed", pack, STAGE_PUZZLES) };
+  const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, pack, 1)));
+  return { title: "Puzzles", puzzles: sets.flat().sort((a, b) => a.rating - b.rating) };
+}
+
+/** The players of an era you can meet in a match: the six of the level. */
+export const players = (level) => cast(level).lessons;
+/** The tournament: two rounds, then the champion. */
+export function tournament(level) {
+  const c = cast(level), base = levelRating(level);
+  return [{ ...c.lessons[c.lessons.length - 1], kind: "t1", elo: base + 60 }, { ...c.mini, kind: "mini" }, c.boss];
+}
+
+/** After a stage, maybe a challenge: the player, or null. One waits at a time, CHALLENGES_A_DAY a day at most. */
+export function rollChallenge(level, rnd = Math.random) {
+  const q = loadQuest(), day = dayOf(q);
+  if (q.challenge || day.ch >= CHALLENGES_A_DAY || rnd() >= CHALLENGE_CHANCE) return null;
+  const list = players(level), e = eraOf(q, level);
+  // Players you have not beaten yet come first.
+  const fresh = list.filter((p) => !e.beat.includes(p.id));
+  const pool = fresh.length ? fresh : list;
+  const who = pool[Math.floor(rnd() * pool.length)];
+  q.challenge = { level, id: who.id };
+  q.day = { ...day, ch: day.ch + 1 };
+  saveQuest(q);
+  return who;
+}
+/** The challenge waiting for you in a level (its player), or null. */
+export function challengeIn(q, level) {
+  if (!q.challenge || q.challenge.level !== level) return null;
+  return players(level).find((p) => p.id === q.challenge.id) || null;
+}
+export function dropChallenge() {
+  const q = loadQuest();
+  delete q.challenge;
+  saveQuest(q);
+}
+
+/** A match is over: points for it, and the player goes on your list once beaten. */
+export function recordMatch(level, id, score) {
+  const q = loadQuest(), e = eraOf(q, level);
+  if (q.challenge && q.challenge.level === level && q.challenge.id === id) delete q.challenge;
+  if (score === 1 && !e.beat.includes(id)) e.beat = [...e.beat, id];
+  saveEra(q, level, e);
+  return addPoints(level, score === 1 ? PTS.win : score === 0.5 ? PTS.draw : 0);
+}
+/** The first tournament round won. (Round two is the mini-boss slot, the final the boss.) */
+export function recordRoundOne(level) {
+  const q = loadQuest(), e = eraOf(q, level);
+  e.t1 = true;
+  saveEra(q, level, e);
+}
+
+// Achievements: one per champion beaten, a badge (their card) and a title. You
+// equip one; the Profile shows it. Kept in the quest (q.equip), so it syncs.
+export const achievementTitle = (level) => `Conquered the ${champion(level).name.split(" ").pop()} era`;
+export function achievements(q = loadQuest()) {
+  const out = [];
+  for (let n = 1; n <= LEVELS; n++) if (bossBeaten(q, n)) out.push({ level: n, id: champion(n).id, name: champion(n).name, title: achievementTitle(n), year: champion(n).year });
+  return out;
+}
+export function equipped(q = loadQuest()) {
+  const list = achievements(q);
+  return list.find((a) => a.level === q.equip) || null;
+}
+export function equip(level) {
+  const q = loadQuest();
+  q.equip = level;
+  saveQuest(q);
 }

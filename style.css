@@ -1047,6 +1047,25 @@ button.plan-chip.done { opacity: 0.7; }
 .q-cast .q-face { margin-left: -10px; box-shadow: 0 0 0 2px var(--card); }
 .q-cast .q-face:first-child { margin-left: 0; }
 
+/* The campaign (2026-12-14): trail, challenges, tournament, players, achievements. */
+.q-section { margin: 16px 0 8px; }
+.q-challenge { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 12px; align-items: center; margin: 10px 0 12px;
+  padding: 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: linear-gradient(135deg, #2c2115, var(--card)); }
+.q-challenge .eyebrow { margin: 0 0 2px; }
+.q-challenge b { display: block; font-family: var(--display); font-size: 1.1rem; }
+.q-challenge small { color: var(--muted); }
+.q-challenge-go { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.q-challenge-go .btn { margin: 0; }
+.q-players { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-player .q-face { opacity: 0.45; filter: grayscale(0.7); }
+.q-player.beat .q-face { opacity: 1; filter: none; border-color: var(--accent); }
+.q-equipped { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; border-color: #6b5326;
+  background: linear-gradient(135deg, #2c2115, var(--card)); }
+.q-equipped img { width: 88px; height: auto; display: block; border-radius: 6px; }
+.q-equipped h2 { margin: 2px 0 4px; }
+.q-equipped p { margin: 0; }
+.q-equip { margin: 0; padding: 6px 12px; width: auto; }
+
 /* ------------------------------------------------------------- accounts */
 .account-button { display: inline-flex; align-items: center; gap: 7px; max-width: 46vw; }
 .account-button .acct-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14ch; }
