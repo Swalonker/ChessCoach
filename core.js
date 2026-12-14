@@ -1,7 +1,7 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261213k";
+import { Chess } from "./chess.js?v=20261213l";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -774,6 +774,11 @@ export function moveBadge(loss, best, forced = false) {
 export async function chancesFor(engine, fen, colour, nodes) {
   const ev = await evaluatePosition(engine, fen, nodes);
   return { chances: winPct((colour === "w" ? 1 : -1) * ev.cp), best: ev.pv[0] || null };
+}
+
+/** Is the side to move in check? */
+export function inCheck(fen) {
+  try { return new Chess(fen).inCheck(); } catch (err) { return false; }
 }
 
 export function legalMoves(fen) {
