@@ -118,13 +118,45 @@ export async function showCourses(deps) {
   const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
-    + `<div id="my-rep"></div>`
+    + `<div id="for-style"></div><div id="my-rep"></div>`
     + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
     + (tactics.length ? `<h3 class="section">Tactics</h3>${tactics.map(card).join("")}` : "")
     + (rest.length ? `<h3 class="section">${reps.length || tactics.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
   myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && (side === "all" || c.side === side)));
+  forYourStyle(all, side);
+}
+
+// ---- For your style: per colour (and per first move for Black) the repertoire
+// course nearest to how you play, by the Profile's three meters.
+function forYourStyle(all, side) {
+  const box = document.getElementById("for-style");
+  const me = box && app.style ? app.style() : null;
+  if (!me) return;
+  const groups = [["w", null, "For White"], ["b", "e4", "Against 1.e4"], ["b", "d4", "Against 1.d4"]]
+    .filter(([s]) => side === "all" || side === s);
+  const far = (c) => c.style.at.reduce((d, v, i) => d + (v - me.at[i]) ** 2, 0)
+    + (me.key === "allrounder" || c.style.fits.includes(me.key) ? 0 : 400);
+  const picks = groups.map(([s, against, label]) => {
+    const list = all.filter((c) => c.style && c.side === s && (!against || c.against === against));
+    return list.length ? { c: list.reduce((a, b) => (far(b) < far(a) ? b : a)), label } : null;
+  }).filter(Boolean);
+  if (!picks.length) return;
+  box.innerHTML = `<h3 class="section">For your style</h3><div class="card my-rep for-style">
+    <p class="eyebrow">${esc(me.name)} · like ${esc(me.gm)}</p>
+    ${picks.map(({ c, label }) => {
+      const s = status(c);
+      return `<button class="rep-row" data-open="${c.id}">
+      ${c.cover ? `<span class="rep-cover">${app.stillBoard(c.cover, c.side)}</span>` : ""}
+      <span class="rep-what"><b>${esc(c.title)}</b>
+        <span class="rep-num">${label}${s.learned ? ` · ${s.learned}/${s.total} lines` : ""}</span>
+        ${c.feel ? `<span class="rep-num">${esc(c.feel)}</span>` : ""}
+      </span>
+      <span class="course-go" aria-hidden="true">›</span>
+    </button>`;
+    }).join("")}</div>`;
+  for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
 // ---- Your repertoire: per opening, how much you practised it and how often you played it.

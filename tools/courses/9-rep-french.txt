@@ -2,6 +2,9 @@ id: rep-french
 title: The French
 side: b
 group: repertoire
+style: 55 50 50 allrounder positional
+against: e4
+feel: Closed centre, counterattack
 level: Club
 cover: 1. e4 e6 2. d4 d5
 blurb: A counterpunching answer to 1.e4 for Black: 1...e6 and 2...d5, with ...c5 against the Advance, the Classical 3...Nf6 against 3.Nc3, and clear plans against the Tarrasch, the Exchange and the sidelines.

@@ -7076,6 +7076,11 @@ function openBots() {
 function courseDeps() {
   return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     engine: () => state.engine,
+    // Your playing style (Profile), for "For your style": {key, name, at, gm} or null.
+    style: () => {
+      const p = playerProfile(state.games);
+      return p && p.enough ? { key: p.key, name: p.type.name, at: p.meters.map((m) => m.value), gm: p.gm.name } : null;
+    },
     // Your games' first moves, for "Your repertoire".
     games: () => state.games.filter((g) => g.pgn).map((g) => ({
       me: g.colour === "Black" ? "b" : "w", result: g.result, moves: gamePlies(g).slice(0, 30).map((p) => p.uci) })) };

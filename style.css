@@ -1350,3 +1350,5 @@ button.rep-row:last-child { border-bottom: 0; }
 .side:has(#ai-coach .ai-face) #result .routine-say .walk-say::before { display: none; }
 .card .routine-say:first-child { margin-top: 0; }
 .course-board #phase:empty { display: none; }
+.for-style .eyebrow { margin: 8px 0 0; }
+.for-style .rep-what { grid-template-columns: 1fr; }

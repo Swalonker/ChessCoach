@@ -2,6 +2,9 @@ id: sicilian-dragon
 title: The Accelerated Dragon
 side: b
 group: repertoire
+style: 75 75 35 attacker tactician
+against: e4
+feel: Sharp, unbalanced fights
 level: Club
 cover: 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7
 blurb: A full answer to 1.e4 for Black: 1...c5 and ...g6 before ...d6, against the Open Sicilian, the Maroczy, the Rossolimo, the Alapin and every sideline.
