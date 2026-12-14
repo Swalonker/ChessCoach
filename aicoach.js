@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261213q";
-import * as account from "./account.js?v=20261213q";
-import { Engine } from "./core.js?v=20261213q";
-import { Chess } from "./chess.js?v=20261213q";
-import { ask as engineAsk } from "./coachgame.js?v=20261213q";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261213r";
+import * as account from "./account.js?v=20261213r";
+import { Engine } from "./core.js?v=20261213r";
+import { Chess } from "./chess.js?v=20261213r";
+import { ask as engineAsk } from "./coachgame.js?v=20261213r";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -341,16 +341,18 @@ const thread = (g) => (g.ai.review ? (g.ai.threads[g.index] || (g.ai.threads[g.i
 const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy === "question");
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
-const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261213q" alt="Coach"></span>`;
+// Moves played for you before the game starts (the daily routine's opening line, g.preset) don't count.
+const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261213r" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
   if (!live(g)) return;
-  if (!begun(g)) { ai.host.innerHTML = ""; return; }
+  if (!begun(g) && !ai.intro) { ai.host.innerHTML = ""; return; }
   if (ai.login) { ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<p class="muted ai-intro">${MESSAGES.login}</p></div></div>`; return; }
   if (!ai.ready) return;
-  const shown = thread(g).filter((m) => !(ai.course && m.tip)).slice(-8);
+  // A game that opens with the coach's own line (the daily routine) has it as his first bubble.
+  const shown = [...(ai.intro ? [{ role: "coach", text: ai.intro }] : []), ...thread(g).filter((m) => !(ai.course && m.tip))].slice(-8);
   const bubbles = shown.map((m, k) =>
     `<p class="ai-msg from-${m.role}${m.error ? " failed" : ""}${m.marks && m.marks.length ? " has-marks" : ""}" data-msg="${k}">${m.tip ? '<span class="ai-tip-mark" aria-hidden="true">💡</span>' : ""}${esc(m.text)}</p>`).join("");
   const waiting = waitingFor(g) ? '<p class="ai-msg from-coach waiting" aria-label="The coach is thinking"><i></i><i></i><i></i></p>' : "";
@@ -406,7 +408,7 @@ function render(g) {
 }
 
 // What goes along as the conversation so far: the latest few messages, errors left out.
-const history = (log) => log.filter((m) => !m.error).slice(-6).map((m) => ({ role: m.role, text: m.text }));
+const history = (log) => log.filter((m) => !m.error && !m.own).slice(-6).map((m) => ({ role: m.role, text: m.text }));
 
 function failed(ai, err) {
   if (err.message === "limit") ai.left = 0;
@@ -448,7 +450,7 @@ async function question(g, text) {
 export function mount(g, hooks) {
   const host = document.getElementById("ai-coach");
   if (!host) return;
-  g.ai = { host, hooks, log: [], busy: null, left: null, input: null, cache: {}, tips: 0, lastTip: -99, planned: false, endgame: false, ready: false };
+  g.ai = { host, hooks, intro: hooks.intro || "", log: [], busy: null, left: null, input: null, cache: {}, tips: 0, lastTip: -99, planned: false, endgame: false, ready: false };
   access().then((a) => {
     if (!live(g)) return;
     if (a.allowed) {
@@ -473,6 +475,14 @@ export function walking(g, on) {
   if (!g.ai || Boolean(g.ai.walking) === Boolean(on)) return;
   g.ai.walking = Boolean(on);
   render(g);
+}
+
+/** Words of the page's own (not the AI's), said in the coach's bubble. */
+export function say(g, text) {
+  if (!g.ai || !g.ai.ready || !text) return false;
+  g.ai.log.push({ role: "coach", text, own: true });
+  render(g);
+  return true;
 }
 
 /** The game ended: the conversation stays, the input goes. */
@@ -818,7 +828,6 @@ export async function maybeTip(g, insight) {
     const said = { role: "coach", text: r.text, tip: true, marks: ringsOnly(marksOf(r.draw)), fen: facts.fen };
     ai.log.push(said);
     if (g.view == null) showMarks(ai, said);
-    if (g.view == null) ai.hooks.setNote(`💡 ${r.text}`);
     ai.hooks.track("ai-coach-tip");
   } catch (err) {
     if (err.message === "limit") ai.left = 0;      // tips fail quietly

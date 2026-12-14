@@ -1146,6 +1146,12 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .walk-say::before, .ai-msg.from-coach::before { content: ""; position: absolute; top: -13px; left: calc(var(--coach-face) / 2 - 22px);
   width: 26px; height: 15px; background: inherit; clip-path: polygon(0 100%, 100% 100%, 18% 0); }
 .ai-msg.from-coach.has-marks { border-left: 0; box-shadow: inset 4px 0 0 #4a8fd6, 0 2px 0 rgba(0, 0, 0, 0.45); }
+/* Several things the coach says in a row: one speech bubble, not a stack of them. */
+.ai-log .ai-msg.from-coach + .ai-msg.from-coach:not(.waiting) { margin-top: -16px; border-top-left-radius: 0; border-top-right-radius: 0;
+  border-top: 1px solid rgba(36, 28, 19, 0.14); }
+.ai-log .ai-msg.from-coach + .ai-msg.from-coach:not(.waiting)::before { display: none; }
+.ai-log .ai-msg.from-coach:has(+ .ai-msg.from-coach:not(.waiting)) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; }
+.ai-log .ai-msg.from-coach.has-marks:has(+ .ai-msg.from-coach:not(.waiting)) { box-shadow: inset 4px 0 0 #4a8fd6; }
 
 /* Your own puzzles: cutting a stretch out of a game review, and the lists on the Coach menu */
 .dock .pair.one { grid-template-columns: 1fr; }
@@ -1343,11 +1349,8 @@ button.rep-row:last-child { border-bottom: 0; }
 .routine-start .routine-strip { margin-bottom: 16px; }
 .routine-say { margin: 0 0 12px; }
 .routine-say .walk-say { margin-top: 14px; }
-/* A routine game that ends with a conversation on screen: the coach is already
-   there above it, so his closing words need no second portrait. */
-.side:has(#ai-coach .ai-face) #result .routine-say .course-who { display: none; }
-.side:has(#ai-coach .ai-face) #result .routine-say .walk-say { margin-top: 0; }
-.side:has(#ai-coach .ai-face) #result .routine-say .walk-say::before { display: none; }
+/* The routine game's opening line lives in the coach card's bubble once that card is there. */
+.side:has(#ai-coach .ai-coach) #prompt.routine-say { display: none; }
 .card .routine-say:first-child { margin-top: 0; }
 .course-board #phase:empty { display: none; }
 .for-style .eyebrow { margin: 8px 0 0; }
