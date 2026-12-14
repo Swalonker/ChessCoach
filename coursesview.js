@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213n";
-import * as aiCoach from "./aicoach.js?v=20261213n";
-import { newTag } from "./whatsnew.js?v=20261213n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213n";
+import * as core from "./core.js?v=20261213o";
+import * as aiCoach from "./aicoach.js?v=20261213o";
+import { newTag } from "./whatsnew.js?v=20261213o";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213o";
 
-const V = "20261213n";
+const V = "20261213o";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
