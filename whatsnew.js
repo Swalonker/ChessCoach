@@ -1,0 +1,78 @@
+// "New" labels for what changed in recent updates.
+//
+// To mark something new in a release, add one entry to NEW below:
+//   id    a short name, never reused (it is what "seen" is stored under)
+//   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
+//   view  the page it lives on (a data-view of a #nav button: home, routine, practice,
+//         courses, coach, quest, scout, strategy, profile, news). That menu item and,
+//         for Train pages, the Train tab show "New" until the user opens the page.
+// On the page itself, put newTag("<id>") after a heading to label the new part for
+// that first visit. Nothing else is needed.
+//
+// People visiting for the first time see no labels: everything is new to them.
+
+export const NEW = [
+  { id: "daily-routine", date: "2026-12-14", view: "routine" },
+  { id: "tactics-courses", date: "2026-12-14", view: "courses" },
+  { id: "your-repertoire", date: "2026-12-14", view: "courses" },
+  { id: "streamers", date: "2026-12-14", view: "news" },
+];
+
+const DAYS = 21;
+const SEEN_KEY = "chess-coach.new-seen";      // { id: "YYYY-MM-DD" }, follows the account
+const SINCE_KEY = "chess-coach.new-since";    // first day this device ran the app
+
+const today = () => new Date().toISOString().slice(0, 10);
+const read = (key, fallback) => {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (err) { return fallback; }
+};
+const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* private mode */ } };
+
+// Someone who already used the site before labels existed has other chess-coach keys.
+// A first visit has none: from then on only later features count as new.
+const since = (() => {
+  let value = read(SINCE_KEY, "");
+  if (!value) {
+    let returning = false;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("chess-coach.") && key !== SEEN_KEY) { returning = true; break; }
+      }
+    } catch (err) { returning = false; }
+    value = returning ? "2000-01-01" : today();
+    write(SINCE_KEY, value);
+  }
+  return value;
+})();
+
+const openedNow = new Set();   // opened during this visit: the page keeps its labels until the next one
+
+function addDays(day, n) {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const current = (f) => f.date > since && today() < addDays(f.date, DAYS);
+const unseen = (f) => current(f) && !read(SEEN_KEY, {})[f.id];
+
+/** Is any feature on this page still unopened? (menu items, tabs) */
+export function viewIsNew(view) {
+  return NEW.some((f) => f.view === view && unseen(f));
+}
+
+/** The small label for a heading, while the feature is new to this user. */
+export function newTag(id) {
+  const f = NEW.find((x) => x.id === id);
+  if (!f || !current(f)) return "";
+  return unseen(f) || openedNow.has(id) ? `<span class="new-tag">New</span>` : "";
+}
+
+/** The user opened this page: its features stop being new after this visit. */
+export function opened(view) {
+  const fresh = NEW.filter((f) => f.view === view && unseen(f));
+  if (!fresh.length) return;
+  const seen = read(SEEN_KEY, {});
+  for (const f of fresh) { seen[f.id] = today(); openedNow.add(f.id); }
+  write(SEEN_KEY, seen);
+}
