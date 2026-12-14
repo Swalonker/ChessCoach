@@ -4,11 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213j";
-import * as aiCoach from "./aicoach.js?v=20261213j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213j";
+import * as core from "./core.js?v=20261213k";
+import * as aiCoach from "./aicoach.js?v=20261213k";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213k";
 
-const V = "20261213j";
+const V = "20261213k";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -569,12 +569,30 @@ function partDone(o) {
   const clean = o.partSlips === 0;
   o.streak = clean ? o.streak + 1 : 0;
   drillLabel(o);
-  if (o.streak >= DRILL_RIGHT) return finish(o);
+  const done = o.streak >= DRILL_RIGHT;
   app.setNote(clean ? "Right." : "Again from somewhere else.");
   const part = o.from;
   // After a mate the beaten king gets its moment before the next part.
   const mated = o.line.moves[o.to - 1].san.endsWith("#");
-  setTimeout(() => { if (still(o) && o.from === part) nextPart(o); }, mated ? 3300 : clean ? 700 : 1300);
+  setTimeout(() => { if (still(o) && o.from === part && o.phase === "drill") (done ? wholeLine : nextPart)(o); }, mated ? 3300 : clean ? 700 : 1300);
+}
+
+// ---- Learn, part three: after the parts, the whole line once from the first move.
+function wholeLine(o) {
+  const { line } = o;
+  o.phase = "play";
+  o.full = true;
+  o.at = 0;
+  o.tries = 0;
+  dock("");
+  app.setNote("");
+  app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
+  soFar(line, 0);
+  o.asking = false;
+  hush();
+  for (const el of document.querySelectorAll(".course-board .finale-banner")) el.remove();
+  moved();
+  play(o);
 }
 
 // ---- Play the line from memory. Your opponent's moves are played for you.
@@ -582,10 +600,10 @@ async function play(o) {
   const { line } = o;
   const drilling = o.phase === "drill";
   const end = drilling ? o.to : line.moves.length;
-  if (!drilling) { setPhase("From memory"); dock(""); }
+  if (!drilling) { setPhase(o.full ? "Whole line" : "From memory"); dock(""); }
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
-  const auto = (at) => !drilling && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
+  const auto = (at) => !drilling && !o.full && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
   while (o.at < end && (!mineAt(line, o.at) || auto(o.at))) {
     await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
