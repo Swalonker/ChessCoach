@@ -362,7 +362,16 @@ function render(g) {
   const placeholder = ai.review ? "Ask about this move…" : "Ask about this position…";
   const closed = !ai.review && !ai.course && g.over;      // a finished game keeps its conversation, nothing else
   if (closed && !bubbles) { ai.host.innerHTML = ""; return; }
-  ai.host.innerHTML = `<div class="card ai-coach" role="group" aria-label="Coach">
+  // While the coach talks you through a moment, he has one card: the chips and
+  // the question box sit under his walkthrough, the conversation waits.
+  if (ai.walking && !closed) {
+    ai.host.innerHTML = `<div class="ai-coach ai-in-walk" role="group" aria-label="Ask the coach">
+      <div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>
+      <form class="ai-form" id="ai-form">
+        <input id="ai-input" type="text" maxlength="${MAX_QUESTION}" placeholder="${placeholder}" autocomplete="off" enterkeyhint="send" aria-label="Your question for the coach">
+        <button class="btn" type="submit" aria-label="Send">➤</button>
+      </form>${left}</div>`;
+  } else ai.host.innerHTML = `<div class="card ai-coach" role="group" aria-label="Coach">
       <div class="ai-top">${ai.course ? "" : FACE}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
       ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>` : ""}
       ${closed ? "" : `<form class="ai-form" id="ai-form">
@@ -409,6 +418,9 @@ async function question(g, text) {
   const ai = g.ai;
   if (!live(g) || waitingFor(g)) return;
   // In a review the answer belongs to the move it was asked about, wherever the board is by then.
+  // A question in the middle of a walkthrough: the walkthrough steps aside and
+  // the coach answers in his own card.
+  if (ai.walking && ai.hooks.onAsk) ai.hooks.onAsk();
   const log = thread(g), at = g.index;
   const earlier = history(log);
   log.push({ role: "user", text });
@@ -454,6 +466,13 @@ export function mount(g, hooks) {
 /** A move was played: after your first one the card appears. */
 export function moved(g) {
   if (g.ai && !g.ai.shown && begun(g)) { g.ai.shown = true; render(g); }
+}
+
+/** The walkthrough opened (true) or closed (false): see render(). */
+export function walking(g, on) {
+  if (!g.ai || Boolean(g.ai.walking) === Boolean(on)) return;
+  g.ai.walking = Boolean(on);
+  render(g);
 }
 
 /** The game ended: the conversation stays, the input goes. */
