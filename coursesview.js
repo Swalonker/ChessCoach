@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213q";
-import * as aiCoach from "./aicoach.js?v=20261213q";
-import { newTag } from "./whatsnew.js?v=20261213q";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213q";
+import * as core from "./core.js?v=20261213r";
+import * as aiCoach from "./aicoach.js?v=20261213r";
+import { newTag } from "./whatsnew.js?v=20261213r";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213r";
 
-const V = "20261213q";
+const V = "20261213r";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -451,6 +451,12 @@ function sayInView(el) {
   if (!el || !dockEl || getComputedStyle(dockEl).position !== "fixed") return;
   const over = el.getBoundingClientRect().bottom + 12 - dockEl.getBoundingClientRect().top;
   if (over > 0) window.scrollBy(0, over);
+  // The coach's portrait above the bubble may still be loading: measure again once it is in.
+  const img = el.closest(".course-coach")?.querySelector("img");
+  if (img && !img.complete && !el.dataset.waiting) {
+    el.dataset.waiting = "1";
+    img.addEventListener("load", () => sayInView(el), { once: true });
+  }
 }
 function hush() {
   const el = document.getElementById("say-ai");
@@ -683,7 +689,7 @@ async function play(o) {
   if (!drilling) { setPhase(o.full ? "Whole line" : run.routine && run.tactics ? "" : "From memory"); dock(""); }
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
-  const auto = (at) => !drilling && !o.full && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
+  const auto = (at) => !drilling && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
   while (o.at < end && (!mineAt(line, o.at) || auto(o.at))) {
     await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
@@ -709,7 +715,25 @@ function ask(o) {
   app.setNote(o.tries ? "One more try." : "Your move.");
   o.asking = true;
   moved();
+  // In the routine's opening line you can go back to the first move and play it again.
+  if (run.routine && !run.tactics && o.at > 0) {
+    dock(`<div class="pair"><button class="btn quiet" id="line-reset">Start again</button><button class="btn quiet" id="show-move">Show me</button></div>`,
+      { "line-reset": () => restart(o), "show-move": () => reveal(o) });
+    return;
+  }
   dock(`<div><button class="btn quiet" id="show-move">Show me</button></div>`, { "show-move": () => reveal(o) });
+}
+
+// Back to the start of the line, same attempt: what went wrong so far still counts.
+function restart(o) {
+  if (!still(o)) return;
+  clearTimeout(o.nudge);
+  o.asking = false;
+  o.tries = 0;
+  hush();
+  app.setNote("");
+  o.restarted = true;   // every move from the start, none played for you
+  replay(o);
 }
 
 // In the routine, a move that takes long gets the coach's nudge towards the
@@ -932,6 +956,8 @@ function routineFinish(o) {
   run.current = null;
   o.asking = false;
   const clean = o.slips === 0;
+  // Played again after it was done: practice only, the routine already has its result.
+  if (run.again) return routineAgainDone(o, clean);
   // The line goes into the course's schedule like any other.
   if (run.mode === "learn") learned(line.id);
   else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean); else learned(line.id); }
@@ -951,12 +977,39 @@ function routineFinish(o) {
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>` : ""}
     </div>`;
   const r = run;
+  routineFinishDock(r, h);
   sayInView(document.querySelector("#result .walk-say"));
-  dock(`<div><button class="btn" id="routine-next">Next</button></div>`, {
-    "routine-next": () => { if (run !== r) return; run = null; window.scrollTo(0, 0); h.next(); },
-  });
   moved();
 }
+
+// Next, and for the opening line also Again: the same line once more from the start.
+function routineFinishDock(r, h) {
+  const next = { "routine-next": () => { if (run !== r) return; run = null; window.scrollTo(0, 0); h.next(); } };
+  if (r.tactics) return dock(`<div><button class="btn" id="routine-next">Next</button></div>`, next);
+  dock(`<div class="pair"><button class="btn quiet" id="routine-again">Again</button><button class="btn" id="routine-next">Next</button></div>`, {
+    ...next,
+    "routine-again": () => { if (run !== r) return; r.again = true; window.scrollTo(0, 0); showLine(); },
+  });
+}
+
+function routineAgainDone(o, clean) {
+  const { line } = o, h = run.routine;
+  const words = clean ? pickOne(["Clean again.", "That's in your fingers now.", "Smooth."]) : pickOne(["Better with each go.", "Getting there."]);
+  document.getElementById("prompt").remove();
+  app.setNote("");
+  document.getElementById("result").innerHTML = `
+    <div class="course-coach routine-say"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span></div>
+      <p class="walk-say">${esc(words)}</p></div>
+    <div class="card">
+      <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
+      <h2>${esc(line.name)}</h2>
+      <p class="muted">${written(line, line.moves.length, true)}</p>
+    </div>`;
+  routineFinishDock(run, h);
+  sayInView(document.querySelector("#result .walk-say"));
+  moved();
+}
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
 function summary() {
   const r = run;
