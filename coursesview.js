@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213t";
-import * as aiCoach from "./aicoach.js?v=20261213t";
-import { newTag } from "./whatsnew.js?v=20261213t";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213t";
+import * as core from "./core.js?v=20261213u";
+import * as aiCoach from "./aicoach.js?v=20261213u";
+import { newTag } from "./whatsnew.js?v=20261213u";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261213u";
 
-const V = "20261213t";
+const V = "20261213u";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -160,7 +160,7 @@ function forYourStyle(all, side) {
   for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
-// ---- Your repertoire: per opening, how much you practised it and how often you played it.
+// ---- Your repertoire: per opening, the lines you learned and how often you played it.
 async function myRepertoire(courses) {
   const box = document.getElementById("my-rep");
   if (!box) return;
@@ -168,17 +168,16 @@ async function myRepertoire(courses) {
   let lines = {};
   if (games.length) { try { lines = await loadBook(); } catch (err) { lines = {}; } }
   if (!box.isConnected) return;
-  const done = courseReps();
   const rows = courses.map((c) => {
     const s = status(c);
     const u = lines[c.id] ? used(lines[c.id], c.side, games) : { games: 0 };
-    return { c, s, n: (done[c.id] && done[c.id].n) || 0, u };
-  }).filter((r) => r.s.learned || r.n || r.u.games)
+    return { c, s, u };
+  }).filter((r) => r.s.learned || r.u.games)
     .sort((x, y) => (y.u.games + y.s.learned) - (x.u.games + x.s.learned));
   if (!rows.length) { box.innerHTML = ""; return; }
   const most = Math.max(1, ...rows.map((r) => r.u.games));
   box.innerHTML = `<h3 class="section">Your repertoire${newTag("your-repertoire")}</h3><div class="card my-rep">${rows.map((r) => {
-    const practice = [`${r.s.learned}/${r.s.total} lines`, r.n ? `practised ${r.n}×` : ""].filter(Boolean);
+    const practice = [`${r.s.learned}/${r.s.total} lines`];
     const play = r.u.games ? [plural(r.u.games, "game"), `${r.u.score}% score`, `book to move ${r.u.move}`] : ["Not in your games yet"];
     const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
     return `<button class="rep-row" data-open="${r.c.id}">
