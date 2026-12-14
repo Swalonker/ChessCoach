@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13u";
+const VERSION = "2026.12.13v";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,32 +12,32 @@ const VERSION = "2026.12.13u";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261213u";
-import * as core from "./core.js?v=20261213u";
-import { openArchive } from "./store.js?v=20261213u";
-import { PIECES } from "./pieces.js?v=20261213u";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213u";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213u";
-import { playerProfile } from "./profile.js?v=20261213u";
-import { Chess } from "./chess.js?v=20261213u";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213u";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213u";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213u";
-import { showBots, mountBattle } from "./botsview.js?v=20261213u";
-import { buildBot } from "./bots.js?v=20261213u";
-import * as account from "./account.js?v=20261213u";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213u";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213u";
-import * as quest from "./quest.js?v=20261213u";
-import * as aiCoach from "./aicoach.js?v=20261213u";
-import * as own from "./mypuzzles.js?v=20261213u";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213u";
-import { showScout } from "./scoutview.js?v=20261213u";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213u";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213u";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261213u";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213u";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213u";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261213v";
+import * as core from "./core.js?v=20261213v";
+import { openArchive } from "./store.js?v=20261213v";
+import { PIECES } from "./pieces.js?v=20261213v";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213v";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261213v";
+import { playerProfile } from "./profile.js?v=20261213v";
+import { Chess } from "./chess.js?v=20261213v";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213v";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213v";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213v";
+import { showBots, mountBattle } from "./botsview.js?v=20261213v";
+import { buildBot } from "./bots.js?v=20261213v";
+import * as account from "./account.js?v=20261213v";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261213v";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213v";
+import * as quest from "./quest.js?v=20261213v";
+import * as aiCoach from "./aicoach.js?v=20261213v";
+import * as own from "./mypuzzles.js?v=20261213v";
+import { BotEngine, chooseMove } from "./bots.js?v=20261213v";
+import { showScout } from "./scoutview.js?v=20261213v";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213v";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213v";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261213v";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213v";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213v";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1846,7 +1846,7 @@ function showProfile() {
   track("view-profile");
   const profile = playerProfile(state.games);
   if (!profile) {
-    view.innerHTML = `<div class="card"><h2>No games yet</h2>
+    view.innerHTML = `${equippedCard()}<div class="card"><h2>No games yet</h2>
       <p class="muted">Import your games first. This page then shows what kind of player you
       are, where your points go, and puzzle sets chosen to fit.</p>
       <button class="btn" id="import">Import games</button></div>${medalsCard()}`;
@@ -1859,7 +1859,7 @@ function showProfile() {
     ? `<p class="muted">There are too few moves in ${games} to read a style from. Import more games and this fills in.</p>`
     : (profile.firm ? "" : `<p class="muted">An early read from ${games}. It firms up from about ten.</p>`);
 
-  let html = `<div class="card profile">
+  let html = `${equippedCard()}<div class="card profile">
       <p class="eyebrow">Your playing style · ${games}</p>
       <h2>${profile.enough ? `You are ${type.article} ${esc(type.name.toLowerCase())}` : "Not enough games yet"}</h2>
       ${profile.enough ? `<p>${esc(type.text)}</p>` : ""}
@@ -3747,8 +3747,8 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
   const g = { me, elo, profile, routine, chess: new Chess(), moves: [], last: null, moment: null,
     found: 0, missed: 0, remembered: [], busy: false, over: false,
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0,
-    quest: rival, who: rival ? rival.who.name : "The coach", noHelp: Boolean(rival && rival.kind !== "character"),
-    alertOnly: Boolean(rival && rival.kind === "mini") };
+    quest: rival, who: rival ? rival.who.name : "The coach", noHelp: Boolean(rival && rival.kind !== "character" && rival.kind !== "match"),
+    alertOnly: Boolean(rival && (rival.kind === "mini" || rival.kind === "t1")) };
   state.coachGame = g;
   setNav(rival ? "quest" : "coach");          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
@@ -4179,7 +4179,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213u" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213v" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4225,7 +4225,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213u" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213v" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -5082,7 +5082,8 @@ async function tacticMove(uci) {
     t.tries += 1;
     t.slips += 1;
     Board.react("bad");
-    if (t.tries >= TACTIC_TRIES) return tacticReveal(`${san} is not it.`);
+    // A Quest course tactic has no second try: the move is shown and the stage is lost.
+    if (t.tries >= TACTIC_TRIES || (run.quest && run.quest.flawless)) return tacticReveal(`${san} is not it.`);
     const left = TACTIC_TRIES - t.tries;
     Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: tacticLast(t) });
     setNote(`${san} is not the move. Try again: ${left} ${left === 1 ? "try" : "tries"} left.`);
@@ -5172,8 +5173,13 @@ function tacticDone() {
   // A retried puzzle keeps its first result in the Quest: the first attempt is the one that scores.
   if (run.results.length <= run.pos) run.results.push({ clean, slips: t.slips });
   run.current = null;
+  // A Quest course tactic counts only when flawless: the first slip ends the stage.
+  if (run.quest && run.quest.flawless && !clean) {
+    state.tactics = null;
+    return questStageDone(run, run.results);
+  }
   // A Quest round is saved after every puzzle: a reload goes on with the next one.
-  if (run.quest) quest.saveRun(run.quest.level, run.quest.id, { puzzles: run.puzzles, pos: run.pos + 1, results: run.results });
+  if (run.quest) quest.saveRun(run.quest.level, run.quest.id, { puzzles: run.puzzles, pos: run.pos + 1, results: run.results, title: run.name });
   const endFen = t.mateFen || core.fenAfter(puzzle.fen, puzzle.solution);
   if (run.plan) planSolved(puzzle.id, clean);
   if (run.own) own.puzzleSolved(puzzle.id, clean);
@@ -6702,36 +6708,34 @@ function showQuest(level = null) {
   if (!q.start) return questPlacement(q);
   const n = Math.max(1, Math.min(quest.LEVELS, level || state.questLevel || quest.frontier(q)));
   state.questLevel = n;
-  const open = quest.levelOpen(q, n), c = quest.cast(n), basics = quest.isBasics(n);
+  const open = quest.levelOpen(q, n), champ = quest.champion(n);
+  const e = quest.eraOf(q, n), day = quest.dayOf(q), cleared = quest.bossBeaten(q, n);
+  const tOpen = quest.tourneyOpen(q, n), rounds = quest.tournament(n);
+  const roundWon = [e.t1, quest.miniBeaten(q, n), cleared];
+  const nextRound = roundWon.findIndex((w) => !w);
+  const challenger = quest.challengeIn(q, n);
   const next = questNext(q, n);
-  const total = quest.levelPoints(q, n), half = quest.firstHalfPoints(q, n);
-  const cleared = quest.bossBeaten(q, n), miniWon = quest.miniBeaten(q, n);
-  const goal = cleared ? null : miniWon ? { have: total, need: quest.BOSS_AT, what: c.boss.name }
-    : { have: half, need: quest.MINI_AT, what: "the mini-boss" };
 
-  const lessonRow = (t, i) => {
-    const cell = quest.cellOf(q, n, t.id), unlocked = quest.lessonOpen(q, n, i);
-    const pts = quest.lessonPoints(q, n, t.id), done = cell.p != null && cell.g != null;
-    const isNext = next && next.kind === "lesson" && next.id === t.id;
-    return `<li><button class="q-row${done ? " done" : ""}${isNext ? " next" : ""}" data-lesson="${t.id}" ${unlocked ? "" : "disabled"}>
-        ${questFace(c.lessons[i])}
-        <span class="q-name">${basics ? `<b>${esc(t.name)}</b><small>${esc(c.lessons[i].name)} · ${c.lessons[i].elo}</small>`
-          : `<b>${esc(c.lessons[i].name)}</b><small>Round ${i + 1}${quest.isChampRound(n, t.id) ? ` · ${esc(quest.champGames(n))}` : ""} · ${c.lessons[i].elo}</small>`}</span>
-        <span class="q-pts">${unlocked ? (cell.p != null || cell.g != null ? `${pts}<small>/${quest.LESSON_MAX}</small>` : "▶") : "🔒"}</span>
+  // The trail: the last stages you passed, the one you are on, a few ahead.
+  const from = Math.max(0, e.stage - 2), to = e.stage + 3;
+  const stageRow = (s) => {
+    const done = s < e.stage, now = s === e.stage, k = quest.stageKind(n, s);
+    return `<li><button class="q-row${done ? " done" : ""}${now ? " next" : ""}" data-stage="${s}" ${done || now ? "" : "disabled"}>
+        <span class="q-face q-num">${s + 1}</span>
+        <span class="q-name"><b>${esc(quest.stageLabel(n, s))}</b><small>${k.kind === "course" ? "Flawless" : k.kind === "champion" ? "Find the winning move" : `${quest.STAGE_PUZZLES} puzzles`} · ${quest.levelRating(n)}</small></span>
+        <span class="q-pts">${done ? "✓" : now ? "▶" : ""}</span>
       </button></li>`;
   };
-  const bossRow = (kind) => {
-    const who = c[kind], won = kind === "boss" ? cleared : miniWon;
-    const unlocked = kind === "boss" ? quest.bossOpen(q, n) : quest.miniOpen(q, n);
-    const isNext = next && next.kind === kind;
-    const why = kind === "boss" ? (miniWon ? `opens at ${quest.BOSS_AT} points` : "after the mini-boss") : `opens at ${quest.MINI_AT} points`;
-    return `<li><button class="q-row q-boss ${kind}${won ? " done" : ""}${isNext ? " next" : ""}" data-fight="${kind}" ${unlocked ? "" : "disabled"}>
+  const roundRow = (who, i) => {
+    const won = roundWon[i], unlocked = tOpen && (won || i === nextRound);
+    return `<li><button class="q-row q-boss ${i === 2 ? "boss" : "round"}${won ? " done" : ""}${unlocked && !won ? " next" : ""}" data-round="${i}" ${unlocked ? "" : "disabled"}>
         ${questFace(who)}
-        <span class="q-name"><b>${esc(who.name)}</b><small>${kind === "boss" ? "Boss" : "Mini-boss"} · ${won || unlocked ? `${who.elo} · ${kind === "boss" ? "no help" : "alerts only"}` : why}</small></span>
-        <span class="q-pts">${won ? questMedal({ kind, level: n, id: who.id, name: who.name }, "small") : unlocked ? "⚔" : "🔒"}</span>
+        <span class="q-name"><b>${esc(who.name)}</b><small>${i === 2 ? "Final" : `Round ${i + 1}`} · ${who.elo} · ${i === 2 ? "no help" : "alerts only"}</small></span>
+        <span class="q-pts">${won ? (i === 2 ? questMedal({ kind: "boss", level: n, id: who.id, name: who.name }, "small") : "✓") : unlocked ? "⚔" : "🔒"}</span>
       </button></li>`;
   };
-  const won = quest.medals(q), champ = quest.champion(n);
+  const people = quest.players(n);
+  const won = quest.medals(q);
   view.innerHTML = `<div class="card quest-card">
       <div class="q-head">
         <button class="q-turn" id="q-prev" aria-label="Previous level" ${n > 1 ? "" : "disabled"}>‹</button>
@@ -6740,28 +6744,45 @@ function showQuest(level = null) {
         <button class="q-turn" id="q-next" aria-label="Next level" ${n < quest.LEVELS ? "" : "disabled"}>›</button>
       </div>
       ${questStory(champ)}
-      ${open ? (goal ? `<div class="q-bar"><i style="width:${Math.min(100, (100 * goal.have) / goal.need)}%"></i></div>
-        <p class="q-bar-label">${Math.min(goal.have, goal.need)} of ${goal.need} points to open ${goal.what}</p>`
-        : `<p class="q-cleared">★ Level cleared</p>`)
-        : `<p class="q-locked">🔒 Beat ${esc(quest.cast(n - 1).boss.name)} to open this level.</p>`}
-      <ol class="q-rows${open ? "" : " shut"}">
-        ${quest.TACTICS.slice(0, quest.HALF).map((t, i) => lessonRow(t, i)).join("")}
-        ${bossRow("mini")}
-        ${quest.TACTICS.slice(quest.HALF).map((t, i) => lessonRow(t, i + quest.HALF)).join("")}
-        ${bossRow("boss")}
-      </ol>
+      ${!open ? `<p class="q-locked">🔒 Beat ${esc(champ.name === quest.champion(1).name ? champ.name : quest.champion(n - 1).name)} to open this era.</p>`
+        : cleared ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>`
+        : `<div class="q-bar"><i style="width:${Math.min(100, (100 * e.pts) / quest.TOURNEY_AT)}%"></i></div>
+        <p class="q-bar-label">${tOpen ? "Tournament open" : `${e.pts} of ${quest.TOURNEY_AT} points to the tournament`} · today ${day.pts} of ${quest.DAY_CAP}</p>`}
+      ${open && challenger ? questChallengeCard(challenger, n) : ""}
+      ${open ? `<ol class="q-rows q-trail">${Array.from({ length: to - from }, (_, k) => stageRow(from + k)).join("")}</ol>` : ""}
       ${next && next.label ? `<button class="btn" id="q-continue">${esc(next.label)}</button>` : ""}
-      ${next && next.note ? `<p class="muted q-note">${esc(next.note)}</p>` : ""}
+      <p class="eyebrow q-section">Tournament${tOpen || cleared ? "" : ` · opens at ${quest.TOURNEY_AT} points`}</p>
+      <ol class="q-rows${tOpen ? "" : " shut"}">${rounds.map(roundRow).join("")}</ol>
+      <p class="eyebrow q-section">Players</p>
+      <div class="q-players">${people.map((p) => `<span class="q-player${e.beat.includes(p.id) ? " beat" : ""}" title="${esc(p.name)}">${questFace(p)}</span>`).join("")}</div>
       ${won.length ? `<div class="q-medals"><span class="eyebrow">Your medals</span>${won.map((m) => questMedal(m, "small")).join("")}</div>` : ""}
       <p class="q-foot"><button class="link" id="q-restart">Change my starting level</button></p>
     </div>`;
   document.getElementById("q-prev").onclick = () => showQuest(n - 1);
   document.getElementById("q-next").onclick = () => showQuest(n + 1);
   document.getElementById("q-restart").onclick = () => questPlacement(q);
-  for (const b of view.querySelectorAll("[data-lesson]")) b.onclick = () => { window.scrollTo(0, 0); questLesson(n, b.dataset.lesson); };
-  for (const b of view.querySelectorAll("[data-fight]")) b.onclick = () => questFight(n, b.dataset.fight);
+  for (const b of view.querySelectorAll("[data-stage]")) b.onclick = () => questStage(n, Number(b.dataset.stage));
+  for (const b of view.querySelectorAll("[data-round]")) b.onclick = () => questFight(n, ["t1", "mini", "boss"][Number(b.dataset.round)]);
+  wireChallenge(n);
   const go = document.getElementById("q-continue");
   if (go) go.onclick = () => questStep(next, n);
+}
+
+// A player of the era wants a match: play now, or let it go.
+function questChallengeCard(who, level) {
+  return `<div class="q-challenge">
+      ${questFace(who, "big")}
+      <div><p class="eyebrow">Challenge · ${esc(who.era || String(quest.champion(level).year))}</p><b>${esc(who.name)}</b><small>${who.elo}</small></div>
+      <div class="q-challenge-go"><button class="btn" id="q-accept">Play</button><button class="btn quiet" id="q-decline">Not now</button></div>
+    </div>`;
+}
+function wireChallenge(level, after = () => showQuest(level)) {
+  const yes = document.getElementById("q-accept"), no = document.getElementById("q-decline");
+  if (yes) yes.onclick = () => {
+    const who = quest.challengeIn(quest.loadQuest(), level);
+    if (who) questFight(level, "match", who.id);
+  };
+  if (no) no.onclick = () => { quest.dropChallenge(); after(); };
 }
 
 /** The next thing to do in a level: { kind, label } or { note }. */
@@ -6775,35 +6796,113 @@ function questStory(champ, cls = "") {
 
 function questNext(q, n) {
   if (!quest.levelOpen(q, n)) return null;
-  const c = quest.cast(n);
-  const lesson = (from, to) => {
-    for (let i = from; i < to; i++) {
-      const t = quest.TACTICS[i], cell = quest.cellOf(q, n, t.id);
-      if (cell.p == null || cell.g == null) return { kind: "lesson", id: t.id, label: quest.isBasics(n) ? `${cell.p == null ? "Start" : "Continue"}: ${t.name}`
-        : cell.p == null ? `Start round ${i + 1}` : `Round ${i + 1}: play ${c.lessons[i].name}` };
-    }
-    return null;
-  };
-  const short = (have, need, what) => ({ note: `${need - have} more points open ${what}. Replay a ${quest.isBasics(n) ? "lesson" : "round"} for a better score.` });
-  const first = lesson(0, quest.HALF);
-  if (!quest.miniBeaten(q, n)) {
-    if (quest.miniOpen(q, n) && !first) return { kind: "mini", label: `Fight the mini-boss: ${c.mini.name}` };
-    return first || short(quest.firstHalfPoints(q, n), quest.MINI_AT, "the mini-boss");
+  if (quest.bossBeaten(q, n)) {
+    return n < quest.LEVELS ? { kind: "level", level: n + 1, label: `On to ${quest.champion(n + 1).year}: ${quest.champion(n + 1).name}` } : null;
   }
-  const second = lesson(quest.HALF, quest.TACTICS.length);
-  if (!quest.bossBeaten(q, n)) {
-    if (quest.bossOpen(q, n) && !second) return { kind: "boss", label: `Challenge ${c.boss.name}` };
-    return second || short(quest.levelPoints(q, n), quest.BOSS_AT, c.boss.name);
+  if (quest.tourneyOpen(q, n)) {
+    const e = quest.eraOf(q, n), rounds = quest.tournament(n);
+    const i = !e.t1 ? 0 : !quest.miniBeaten(q, n) ? 1 : 2;
+    return { kind: ["t1", "mini", "boss"][i], label: i === 2 ? `Final: ${rounds[2].name}` : `Tournament round ${i + 1}: ${rounds[i].name}` };
   }
-  return n < quest.LEVELS ? { kind: "level", level: n + 1, label: `On to ${quest.champion(n + 1).year}: ${quest.champion(n + 1).name}` } : null;
+  const stage = quest.eraOf(q, n).stage;
+  return { kind: "stage", stage, label: `Stage ${stage + 1}: ${quest.stageLabel(n, stage)}` };
 }
 
 function questStep(step, level) {
   window.scrollTo(0, 0);
   if (!step || !step.kind) return showQuest(level);
-  if (step.kind === "lesson") return questLesson(level, step.id);
+  if (step.kind === "stage") return questStage(level, step.stage);
   if (step.kind === "level") return showQuest(step.level);
   return questFight(level, step.kind);
+}
+
+// A stage of the trail: its puzzles in the puzzle runner. Course tactics end at the first slip.
+async function questStage(level, stage, intro = true) {
+  questReset();
+  const k = quest.stageKind(level, stage), id = `s${stage}`;
+  const head = `<p class="eyebrow">Quest · Level ${level} · Stage ${stage + 1}</p><h2>${esc(quest.stageLabel(level, stage))}</h2>`;
+  const meta = { level, id, stage, kind: k.kind, flawless: k.kind === "course" };
+  const saved = quest.savedRun(level, id);
+  // In the basics, a tactic's idea comes first, on a board.
+  if (k.kind === "lesson" && intro && !saved) {
+    const t = quest.tactic(k.tactic);
+    view.innerHTML = `<div class="card quest-card quest-lesson">${head}
+        <div class="q-vs">${questFace(quest.GUIDE, "big")}<p>${esc(t.idea)}</p></div>
+        <div id="q-example"></div>
+        <button class="btn" id="q-go">${quest.STAGE_PUZZLES} puzzles</button>
+        <button class="btn secondary" id="q-back">Back to level ${level}</button></div>`;
+    miniBoard(document.getElementById("q-example"), { orientation: "w", frames: t.frames });
+    document.getElementById("q-go").onclick = () => questStage(level, stage, false);
+    document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(level); };
+    return;
+  }
+  if (saved && !(meta.flawless && saved.results.some((r) => !r.clean))) {
+    state.questPuzzles = { key: `${level}.${id}`, list: saved.puzzles };
+    state.tactics = { angle: "mixed", name: saved.title || `Stage ${stage + 1}`, puzzles: saved.puzzles, pos: saved.pos, results: saved.results, quest: meta };
+    window.scrollTo(0, 0);
+    return showTactic();
+  }
+  view.innerHTML = `<div class="card">${head}<p class="muted">Getting your puzzles…</p></div>`;
+  let puzzles = [], title = quest.stageLabel(level, stage);
+  try {
+    const got = await quest.trailPuzzles(level, stage);
+    title = got.title;
+    puzzles = got.puzzles.map((p) => {
+      const board = new Chess(p.fen), first = p.moves[0];
+      const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.game ? null : p.rating, themes: p.themes, game: p.game || null,
+        lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
+    });
+  } catch (err) { puzzles = []; }
+  if (document.getElementById("app").dataset.view !== "quest") return;   // you went elsewhere meanwhile
+  if (!puzzles.length) {
+    view.innerHTML = `<div class="card">${head}<p class="muted">The puzzles could not be loaded just now. Check your connection and try again.</p>
+      <button class="btn" id="q-retry">Try again</button><button class="btn secondary" id="q-back">Back</button></div>`;
+    document.getElementById("q-retry").onclick = () => questStage(level, stage);
+    document.getElementById("q-back").onclick = () => showQuest(level);
+    return;
+  }
+  quest.markSeen(puzzles.map((p) => p.id));
+  const name = k.kind === "course" ? `Course tactic · ${title}` : title;
+  state.questPuzzles = { key: `${level}.${id}`, list: puzzles };
+  state.tactics = { angle: "mixed", name, puzzles, pos: 0, results: [], quest: meta };
+  quest.saveRun(level, id, { puzzles, pos: 0, results: [], title: name });
+  track(`quest-stage-${k.kind}`);
+  window.scrollTo(0, 0);
+  showTactic();
+}
+
+// A stage is over: points, the trail moves on (a course tactic only when flawless), maybe a challenge.
+function questStageDone(run, results) {
+  questReset();
+  const { level, id, stage, kind, flawless } = run.quest;
+  quest.saveRun(level, id, null);
+  const clean = results.filter((r) => r.clean).length;
+  const passed = !flawless || (results.length === run.puzzles.length && clean === results.length);
+  const q0 = quest.loadQuest(), first = stage >= quest.eraOf(q0, level).stage;
+  let gain = null;
+  if (passed) {
+    quest.passStage(level, stage);
+    gain = quest.addPoints(level, flawless ? quest.PTS.course : clean * quest.PTS.puzzle);
+  }
+  const who = passed && first ? quest.rollChallenge(level) : null;
+  const q = quest.loadQuest(), next = questNext(q, level);
+  view.innerHTML = `<div class="card quest-card">
+      <p class="eyebrow">Quest · Level ${level} · Stage ${stage + 1} · ${esc(quest.stageLabel(level, stage))}</p>
+      <h2>${flawless ? (passed ? "Flawless" : "Not flawless") : `${clean} of ${results.length} solved first time`}</h2>
+      ${gain ? `<p class="q-gain">+${gain.gained} points${gain.capped ? ` <small>today's ${quest.DAY_CAP} reached</small>` : ""}</p>` : ""}
+      ${gain && gain.opened ? `<p class="q-open">🔓 The tournament is open.</p>` : ""}
+      ${who ? questChallengeCard(who, level) : ""}
+      ${passed ? `<button class="btn" id="q-on">${next && next.label ? esc(next.label) : `Back to level ${level}`}</button>`
+        : `<button class="btn" id="q-again">Start again</button>`}
+      <button class="btn secondary" id="q-back">Back to level ${level}</button>
+    </div>`;
+  wireChallenge(level, () => { const card = view.querySelector(".q-challenge"); if (card) card.remove(); });
+  const on = document.getElementById("q-on");
+  if (on) on.onclick = () => (next ? questStep(next, level) : showQuest(level));
+  const again = document.getElementById("q-again");
+  if (again) again.onclick = () => questStage(level, stage);
+  document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(level); };
 }
 
 // The first visit: where do you start? Levels below your start stay open.
@@ -6908,6 +7007,7 @@ async function questPuzzles(level, id) {
 
 // After the last puzzle: the points, then on to the character.
 function questPuzzlesDone(run, results) {
+  if (run.quest.stage != null) return questStageDone(run, results);
   questReset();
   const { level, id } = run.quest, t = quest.tactic(id);
   quest.saveRun(level, id, null);
@@ -6929,9 +7029,11 @@ function questPuzzlesDone(run, results) {
 }
 
 function questFight(level, kind, id = null, colour = null) {
-  const c = quest.cast(level);
+  const c = quest.cast(level), rounds = quest.tournament(level);
   const index = kind === "character" ? quest.TACTICS.findIndex((t) => t.id === id) : 0;
-  const who = kind === "character" ? c.lessons[index] : c[kind];
+  const who = kind === "character" ? c.lessons[index] : kind === "match" ? quest.players(level).find((p) => p.id === id)
+    : kind === "t1" ? rounds[0] : kind === "mini" ? rounds[1] : c[kind];
+  if (!who) return showQuest(level);
   // Characters alternate colours down the level; a boss tosses for it.
   const me = colour || (kind === "character" ? (index % 2 ? "b" : "w") : Math.random() < 0.5 ? "w" : "b");
   track(`quest-${kind}`);
@@ -6961,11 +7063,12 @@ function questGameIntro(rival) {
   const t = kind === "character" ? quest.tactic(rival.id) : null;
   return `<div class="card prompt q-intro ${kind}" id="prompt">
       <img src="art/${esc(who.id)}.webp?v=${ART_V}" alt="">
-      <div><p class="eyebrow">${kind === "boss" ? `World champion · ${who.champion ? who.champion.year : `Level ${level}`}` : `${kind === "mini" ? "Mini-boss" : esc(quest.stageName(level, rival.id))} · Level ${level}`}</p>
+      <div><p class="eyebrow">${kind === "boss" ? `Final · world champion · ${who.champion ? who.champion.year : `Level ${level}`}`
+        : `${kind === "mini" ? "Tournament round 2" : kind === "t1" ? "Tournament round 1" : kind === "match" ? esc(who.era || String(quest.champion(level).year)) : esc(quest.stageName(level, rival.id))} · Level ${level}`}</p>
         <h2>${esc(who.name)}</h2>
-        <p>${kind === "character"
-          ? `About ${who.elo}. Alerts tell you when to attack and when to defend.`
-          : `About ${who.elo}. <b>${kind === "boss" ? "No help at all." : "Alerts only: no hints, no retries."}</b> ${kind === "boss" ? (level < quest.LEVELS ? "Win for a gold medal and the next champion." : "Win for a gold medal and the Hall of Fame.") : "Win for a silver medal and the rest of this level."}`}</p></div>
+        <p>${kind === "character" || kind === "match"
+          ? `About ${who.elo}.`
+          : `About ${who.elo}. <b>${kind === "boss" ? "No help at all." : "Alerts only: no hints, no retries."}</b>`}</p></div>
     </div>`;
 }
 
@@ -6981,10 +7084,44 @@ async function championBot(champ) {
   return championBots.get(champ.slug);
 }
 
+// An era's opening book (eras/<era>.json: what was played in the champions'
+// games of those years, both sides, first ten moves); null when it cannot load.
+const ERA_PLIES = 20;
+const eraBooks = new Map();
+function eraBook(era) {
+  if (!eraBooks.has(era)) {
+    eraBooks.set(era, fetch(`eras/${encodeURIComponent(era)}.json?v=${ART_V}`)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((data) => { if (!data) eraBooks.delete(era); return data && data.book; }));
+  }
+  return eraBooks.get(era);
+}
+// A book move, weighted by how often it was played and by the player's own taste:
+// every player likes some moves more than others, the same ones every game.
+function eraBookMove(book, fen, who) {
+  const entry = book[fen.split(" ").slice(0, 4).join(" ")];
+  if (!entry) return null;
+  const legal = new Set(new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || "")));
+  const taste = (text) => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
+  const options = Object.entries(entry).filter(([uci]) => legal.has(uci))
+    .map(([uci, n]) => [uci, Math.pow(n, 0.85) * (0.3 + 1.4 * taste(`${who}|${fen}|${uci}`))]);
+  const total = options.reduce((a, [, w]) => a + w, 0);
+  if (!total) return null;
+  let pick = Math.random() * total;
+  for (const [uci, w] of options) { pick -= w; if (pick < 0) return uci; }
+  return options[0][0];
+}
+
 // The opponent's move. A world champion boss plays from their own games (above).
 // Otherwise, up to 2200 the coaching engine plays (and steers toward
 // the lesson's tactic); above that Stockfish does, at full strength at the top.
 async function questMove(g) {
+  // A player of an era opens the way that era did, in their own taste.
+  if (g.quest.who.era && g.moves.length < ERA_PLIES) {
+    const book = await eraBook(g.quest.who.era);
+    const fen = g.chess.fen(), uci = book ? eraBookMove(book, fen, g.quest.who.id) : null;
+    if (uci) return { mv: uci, san: core.sanOf(fen, uci) };
+  }
   // A world champion plays their own openings and leans toward their style, at the level's strength.
   const champ = g.quest.kind === "boss" && g.quest.who.champion ? await championBot(g.quest.who.champion) : null;
   if (champ) {
@@ -7011,7 +7148,8 @@ async function questMove(g) {
     const list = await state.questEngine.candidates(fen, 400000, 1);
     uci = list[0] ? list[0].uci : null;
   } else {
-    const pick = await chooseMove({ rating: g.elo, book: {}, style: { captures: 0.19, checks: 0.055 } }, fen, state.questEngine, Math.random, { ply });
+    const sharp = g.quest.who.sharp ?? 50;
+    const pick = await chooseMove({ rating: g.elo, book: {}, style: { captures: 0.19 + (sharp - 50) * 0.002, checks: 0.055 } }, fen, state.questEngine, Math.random, { ply });
     uci = pick ? pick.uci : null;
   }
   if (!uci) throw new Error("no move found");
@@ -7030,8 +7168,6 @@ async function questGameEnd(g, score, how) {
   setNote(how);
   track(`quest-${kind}-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
 
-  const before = quest.loadQuest();
-  const was = { mini: quest.miniOpen(before, level), boss: quest.bossOpen(before, level) };
   let html = "";
   if (kind === "character") {
     const alerts = g.found + g.spotted;
@@ -7040,26 +7176,39 @@ async function questGameEnd(g, score, how) {
     html = `<div class="verdict ${score === 1 ? "success" : score === 0.5 ? "info" : "warning"}"><strong>${esc(how)} +${points} points.</strong>
       ${score !== 1 && alerts ? ` ${alerts} alert${alerts === 1 ? "" : "s"} handled.` : ""}
       ${rec.before != null && rec.best > points ? ` Your best against ${esc(who.name)} stays ${rec.best}.` : ""}</div>`;
+  } else if (kind === "match") {
+    const gain = quest.recordMatch(level, who.id, score);
+    html = `<div class="verdict ${score === 1 ? "success" : score === 0.5 ? "info" : "warning"}"><strong>${esc(how)}${gain.gained ? ` +${gain.gained} points.` : ""}</strong>
+      ${gain.capped ? ` Today's ${quest.DAY_CAP} points are reached.` : ""}</div>
+      ${gain.opened ? `<p class="q-open">🔓 The tournament is open.</p>` : ""}`;
+  } else if (kind === "t1") {
+    if (score === 1) quest.recordRoundOne(level);
+    const rounds = quest.tournament(level);
+    html = score === 1
+      ? `<div class="verdict success"><strong>Round 1 won.</strong> Next: ${esc(rounds[1].name)}.</div>`
+      : `<div class="verdict warning"><strong>${esc(how)}</strong> Only a win goes through.</div>`;
   } else {
     const rec = quest.recordBoss(level, kind, score === 1);
     html = score === 1
       ? `<div class="q-won ${kind}">${questMedal({ kind, level, id: who.id, name: who.name }, "big")}
-          <div><b>${kind === "boss" ? "Gold" : "Silver"} medal${rec.first ? " won" : ""}</b>
-          <span>You beat ${esc(who.name)}${kind === "mini" ? "" : " with no help"}. ${kind === "mini" ? "The rest of the level is open."
-            : level < quest.LEVELS ? `Next: ${esc(quest.champion(level + 1).name)}, ${quest.champion(level + 1).year}.` : "That was the last champion. The quest is yours."}</span></div></div>`
+          <div><b>${kind === "boss" ? esc(quest.achievementTitle(level)) : `Silver medal${rec.first ? " won" : ""}`}</b>
+          <span>${kind === "mini" ? `Round 2 won. The final: ${esc(quest.champion(level).name)}.`
+            : `Gold medal, badge and title. ${level < quest.LEVELS ? `Next: ${esc(quest.champion(level + 1).name)}, ${quest.champion(level + 1).year}.` : "That was the last champion. The quest is yours."}`}</span>
+          ${kind === "boss" ? `<button class="btn secondary" id="q-equip">Show it on my Profile</button>` : ""}</div></div>`
       : `<div class="verdict warning"><strong>${esc(how)}</strong> ${score === 0.5 ? "A draw is not enough here" : `${esc(who.name)} stays in your way`}: only a win counts.</div>`;
   }
   const q = quest.loadQuest(), next = questNext(q, level);
-  if (kind === "character") {
-    if (!was.mini && quest.miniOpen(q, level)) html += `<p class="q-open">🔓 The mini-boss is open: ${esc(quest.cast(level).mini.name)}.</p>`;
-    if (!was.boss && quest.bossOpen(q, level)) html += `<p class="q-open">🔓 ${esc(quest.cast(level).boss.name)} accepts your challenge.</p>`;
-  }
+
   document.getElementById("result").innerHTML = html + `<div id="q-review"></div>`;
-  const forward = next && next.kind && !(score !== 1 && kind !== "character");
-  document.getElementById("dock").innerHTML = `<div class="pair">
-      <button class="btn quiet" id="q-rematch">${score === 1 ? "Play again" : "Rematch"}</button>
+  const forward = next && next.kind && !(score !== 1 && kind !== "character" && kind !== "match");
+  // A match is a one-off challenge; tournament games can be played again.
+  const again = kind !== "match";
+  document.getElementById("dock").innerHTML = `<div class="${again ? "pair" : ""}">
+      ${again ? `<button class="btn quiet" id="q-rematch">${score === 1 ? "Play again" : "Rematch"}</button>` : ""}
       <button class="btn" id="q-on">${forward ? esc(next.label) : `Back to level ${level}`}</button></div>`;
-  document.getElementById("q-rematch").onclick = () => questFight(level, kind, id);
+  if (again) document.getElementById("q-rematch").onclick = () => questFight(level, kind, id);
+  const equipButton = document.getElementById("q-equip");
+  if (equipButton) equipButton.onclick = () => { quest.equip(level); equipButton.remove(); toast(`${quest.achievementTitle(level)} is on your Profile.`); };
   document.getElementById("q-on").onclick = () => (forward ? questStep(next, level) : (window.scrollTo(0, 0), showQuest(level)));
 
   // The game review is there for the asking, as after a game with the coach.
@@ -7076,17 +7225,38 @@ async function questGameEnd(g, score, how) {
     showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: `Level ${level}` }); };
 }
 
-/** The medals card for the Profile page ("" while you have none). */
+/** The achievement you equipped, at the top of the Profile ("" for none). */
+function equippedCard() {
+  const on = quest.equipped();
+  return on ? `<div class="card q-equipped">
+      <img src="art/${esc(on.id)}.webp?v=${ART_V}" alt="${esc(on.name)}">
+      <div><p class="eyebrow">Achievement</p><h2>${esc(on.title)}</h2><p class="muted">${esc(on.name)} · ${on.year}</p></div>
+    </div>` : "";
+}
+
+/** The medals card for the Profile page ("" while you have none), with the achievements you can equip. */
 function medalsCard() {
   const won = quest.medals();
   if (!won.length) return "";
   const gold = won.filter((m) => m.kind === "boss").length;
+  const list = quest.achievements(), on = quest.equipped();
   return `<div class="card medals-card">
       <p class="eyebrow">Quest medals</p>
       <h2>${gold ? `${gold} gold` : ""}${gold && won.length > gold ? ", " : ""}${won.length > gold ? `${won.length - gold} silver` : ""}</h2>
       <div class="medal-shelf">${won.map((m) => `<figure>${questMedal(m)}<figcaption>${esc(m.name)}<small>Level ${m.level}</small></figcaption></figure>`).join("")}</div>
+      ${list.length ? `<p class="eyebrow q-section">Achievements</p>
+      <ol class="q-rows">${list.map((a) => `<li><div class="q-row${on && on.level === a.level ? " done" : ""}">
+        ${questFace(a)}<span class="q-name"><b>${esc(a.title)}</b><small>${esc(a.name)} · ${a.year}</small></span>
+        ${on && on.level === a.level ? `<span class="q-pts">✓</span>` : `<button class="btn quiet q-equip" data-equip="${a.level}">Equip</button>`}
+      </div></li>`).join("")}</ol>` : ""}
     </div>`;
 }
+view.addEventListener("click", (event) => {
+  const b = event.target.closest("[data-equip]");
+  if (!b) return;
+  quest.equip(Number(b.dataset.equip));
+  showProfile();
+});
 
 function closeTrainMenu() {
   const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
