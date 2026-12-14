@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13r";
+const VERSION = "2026.12.13s";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,32 +12,32 @@ const VERSION = "2026.12.13r";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261213r";
-import * as core from "./core.js?v=20261213r";
-import { openArchive } from "./store.js?v=20261213r";
-import { PIECES } from "./pieces.js?v=20261213r";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213r";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213r";
-import { playerProfile } from "./profile.js?v=20261213r";
-import { Chess } from "./chess.js?v=20261213r";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213r";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213r";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213r";
-import { showBots, mountBattle } from "./botsview.js?v=20261213r";
-import { buildBot } from "./bots.js?v=20261213r";
-import * as account from "./account.js?v=20261213r";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213r";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213r";
-import * as quest from "./quest.js?v=20261213r";
-import * as aiCoach from "./aicoach.js?v=20261213r";
-import * as own from "./mypuzzles.js?v=20261213r";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213r";
-import { showScout } from "./scoutview.js?v=20261213r";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213r";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213r";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261213r";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213r";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213r";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261213s";
+import * as core from "./core.js?v=20261213s";
+import { openArchive } from "./store.js?v=20261213s";
+import { PIECES } from "./pieces.js?v=20261213s";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213s";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261213s";
+import { playerProfile } from "./profile.js?v=20261213s";
+import { Chess } from "./chess.js?v=20261213s";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213s";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213s";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213s";
+import { showBots, mountBattle } from "./botsview.js?v=20261213s";
+import { buildBot } from "./bots.js?v=20261213s";
+import * as account from "./account.js?v=20261213s";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261213s";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213s";
+import * as quest from "./quest.js?v=20261213s";
+import * as aiCoach from "./aicoach.js?v=20261213s";
+import * as own from "./mypuzzles.js?v=20261213s";
+import { BotEngine, chooseMove } from "./bots.js?v=20261213s";
+import { showScout } from "./scoutview.js?v=20261213s";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213s";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213s";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261213s";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213s";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213s";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4179,7 +4179,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213r" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213s" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4225,7 +4225,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213r" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213s" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -5459,6 +5459,40 @@ function streamersCard(streams) {
       ${onAir(p) ? `<span class="live">Live</span>` : "<span></span>"}</div>`).join("")}</div>`;
 }
 
+// One live stream playing on the page, muted. Twitch and YouTube both allow their
+// player on other sites; "Next stream" goes on to the next one that is live.
+function embedOf(s) {
+  const url = String(s.url || "");
+  const twitch = url.match(/twitch\.tv\/([A-Za-z0-9_]{2,30})(?:[/?#]|$)/);
+  if (twitch) return `https://player.twitch.tv/?channel=${twitch[1]}&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
+  const channel = url.match(/youtube\.com\/channel\/(UC[\w-]{10,})/);
+  if (channel) return `https://www.youtube.com/embed/live_stream?channel=${channel[1]}&autoplay=1&mute=1`;
+  const video = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/)|youtu\.be\/)([\w-]{11})/);
+  if (video) return `https://www.youtube.com/embed/${video[1]}?autoplay=1&mute=1`;
+  return "";
+}
+
+let playerAt = 0;
+function mountPlayer(card, streams) {
+  const list = streams.live.map((s) => ({ ...s, embed: embedOf(s) })).filter((s) => s.embed);
+  if (!list.length) { card.remove(); return; }
+  playerAt %= list.length;
+  const paint = () => {
+    const s = list[playerAt];
+    card.innerHTML = `<p class="eyebrow"><span class="live">Live</span> ${titleTag(s.title)}${esc(s.name)}${newTag("media-player")}</p>
+      <div class="player-frame"><iframe src="${esc(s.embed)}" title="${esc(s.name)} live" allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="player-bar">
+        ${list.length > 1 ? `<button class="btn" id="player-next">Next stream</button><span class="muted small">${playerAt + 1} / ${list.length}</span>` : ""}
+        <a class="player-open" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.service)} ↗</a>
+      </div>`;
+    const next = card.querySelector("#player-next");
+    if (next) next.onclick = () => { playerAt = (playerAt + 1) % list.length; paint(); };
+  };
+  paint();
+  card.hidden = false;
+}
+
 // Fills the two streamer cards once the live list is in. Without it the list of
 // streamers still shows, and the "Streaming now" card stays away.
 async function fillStreams() {
@@ -5470,6 +5504,8 @@ async function fillStreams() {
   try { streams = await loadStreams(); } catch (err) { /* the list stays as it is */ }
   if (document.getElementById("app").dataset.view !== "news") return;
   const live = document.getElementById("streams-live"), list = document.getElementById("streamers");
+  const player = document.getElementById("stream-player");
+  if (player) { if (streams && streams.live.length) mountPlayer(player, streams); else player.remove(); }
   if (live) {
     if (streams && streams.live.length) {
       live.innerHTML = liveStreamsCard(streams);
@@ -5488,6 +5524,7 @@ async function showNews() {
   track("view-news");
   // The streamers always show; the broadcasts above them need Lichess.
   const streamCards = () => `<div class="card streams-live" id="streams-live" hidden></div>`;
+  const playerCard = () => `<div class="card stream-player" id="stream-player" hidden></div>`;
   const listCard = () => `<div class="card streamers" id="streamers">${streamersCard(null)}</div>`;
   if (!canFetch()) {
     view.innerHTML = `${listCard()}<div class="card"><h2>Live events</h2>
@@ -5496,7 +5533,7 @@ async function showNews() {
     return;
   }
   view.innerHTML = `<div class="card"><h2>Media</h2><p class="muted">Looking up what is being played right now…</p></div>
-    ${streamCards()}${listCard()}`;
+    ${playerCard()}${streamCards()}${listCard()}`;
   fillStreams();
   let news;
   try { news = await loadNews(); } catch (err) {
@@ -5509,10 +5546,10 @@ async function showNews() {
   }
   if (document.getElementById("app").dataset.view !== "news") return;
   // The streamer cards may have been filled in meanwhile: keep them as they are.
-  const kept = [...view.querySelectorAll("#streams-live, #streamers")];
+  const kept = [...view.querySelectorAll("#stream-player, #streams-live, #streamers")];
+  // The playing stream is never moved: moving it would start it again.
+  for (const el of [...view.children]) if (!kept.includes(el)) el.remove();
   if (!news.events.length) {
-    view.innerHTML = "";
-    view.append(...kept);
     view.insertAdjacentHTML("beforeend", `<p class="footnote">Sources: Lichess and Chess.com.</p>`);
     return;
   }
@@ -5529,6 +5566,8 @@ async function showNews() {
       <a class="btn" href="${esc(safeUrl(main.url))}" target="_blank" rel="noopener">Watch on Lichess ↗</a>
       ${safeUrl(info.website) ? `<a class="btn secondary" href="${esc(safeUrl(info.website))}" target="_blank" rel="noopener">Official site ↗</a>` : ""}
     </div>`;
+  // The stream sits above the live board (beside the page on a wide screen).
+  html += `<div id="player-slot"></div>`;
   if (main.live && main.roundId) {
     html += `<div class="card lesson live-game" id="live-game">
       <p class="eyebrow"><span class="live">Live</span> ${esc(main.round)} · on the board now</p>
@@ -5548,10 +5587,17 @@ async function showNews() {
     </div>`;
   }
   html += `<div id="list-slot"></div><p class="footnote">Sources: Lichess and Chess.com.</p>`;
-  view.innerHTML = html;
-  const [liveCard, list] = [kept.find((el) => el.id === "streams-live"), kept.find((el) => el.id === "streamers")];
-  if (liveCard) document.getElementById("streams-slot").replaceWith(liveCard); else document.getElementById("streams-slot").remove();
-  if (list) document.getElementById("list-slot").replaceWith(list); else document.getElementById("list-slot").remove();
+  const player = kept.find((el) => el.id === "stream-player");
+  const [before, after] = html.split(`<div id="player-slot"></div>`);
+  if (player) {
+    for (const el of kept) if (el !== player) el.remove();
+    player.insertAdjacentHTML("beforebegin", before);
+    player.insertAdjacentHTML("afterend", after);
+  } else view.innerHTML = before + after;
+  for (const [slot, id] of [["streams-slot", "streams-live"], ["list-slot", "streamers"]]) {
+    const card = kept.find((el) => el.id === id);
+    if (card) document.getElementById(slot).replaceWith(card); else document.getElementById(slot).remove();
+  }
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
   if (main.live && main.roundId) followLive(main.roundId);
   playersArticle(main, news);
