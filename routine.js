@@ -11,7 +11,7 @@
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { loadIndex, loadCourse, known, status } from "./courses.js?v=20261213l";
+import { loadIndex, loadCourse, known, status } from "./courses.js?v=20261213m";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -232,8 +232,8 @@ export function createRoutine(deps) {
     stage, stages: STAGES, label: label(STAGES[stage]),
     hint: () => ideaFor(theme, opening),
     ring: RING_LINE,
-    patient: opening ? 14000 : 25000,       // first nudge after this long on one move
-    ringAfter: opening ? 32000 : 50000,     // then a ring on the piece to move
+    patient: opening ? 14000 : 60000,       // first nudge after this long on one move
+    ringAfter: opening ? 32000 : 100000,    // then a ring on the piece to move
     slowAfter: opening ? 12000 : 30000,     // a move this slow is not "easy"
     // In a fine run, the coach holds back: no nudges while you're flying.
     quiet: () => s.streak >= 3,
