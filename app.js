@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13l";
+const VERSION = "2026.12.13m";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,31 +11,31 @@ const VERSION = "2026.12.13l";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261213l";
-import { openArchive } from "./store.js?v=20261213l";
-import { PIECES } from "./pieces.js?v=20261213l";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213l";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213l";
-import { playerProfile } from "./profile.js?v=20261213l";
-import { Chess } from "./chess.js?v=20261213l";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213l";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213l";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213l";
-import { showBots, mountBattle } from "./botsview.js?v=20261213l";
-import { buildBot } from "./bots.js?v=20261213l";
-import * as account from "./account.js?v=20261213l";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213l";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213l";
-import * as quest from "./quest.js?v=20261213l";
-import * as aiCoach from "./aicoach.js?v=20261213l";
-import * as own from "./mypuzzles.js?v=20261213l";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213l";
-import { showScout } from "./scoutview.js?v=20261213l";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213l";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213l";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261213l";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213l";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213l";
+import * as core from "./core.js?v=20261213m";
+import { openArchive } from "./store.js?v=20261213m";
+import { PIECES } from "./pieces.js?v=20261213m";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213m";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261213m";
+import { playerProfile } from "./profile.js?v=20261213m";
+import { Chess } from "./chess.js?v=20261213m";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213m";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213m";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213m";
+import { showBots, mountBattle } from "./botsview.js?v=20261213m";
+import { buildBot } from "./bots.js?v=20261213m";
+import * as account from "./account.js?v=20261213m";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261213m";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213m";
+import * as quest from "./quest.js?v=20261213m";
+import * as aiCoach from "./aicoach.js?v=20261213m";
+import * as own from "./mypuzzles.js?v=20261213m";
+import { BotEngine, chooseMove } from "./bots.js?v=20261213m";
+import { showScout } from "./scoutview.js?v=20261213m";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213m";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213m";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261213m";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213m";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213m";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3756,7 +3756,14 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
   if (!g.noHelp) aidBar(g);
   // The AI coach answers questions during the game (signed-in accounts it is open for;
   // never against a mini-boss or boss, where there is no help at all).
-  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen) });
+  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen),
+    // Asking in the middle of a walkthrough closes it; the board keeps that step's drawings.
+    onAsk: () => {
+      if (!g.walk) return;
+      const step = g.walk.steps[g.walk.index];
+      closeWalk(g);
+      redrawAids(g, [...new Set([...activeLayers(g), ...step.layers])]);
+    } });
   if (!rival && !routine) wireLevelPicker("game", () => {
     // Before your first move the game simply restarts at the new level;
     // later on, it applies from the next game.
@@ -4140,9 +4147,13 @@ function showWalk(g, index, hint = false) {
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.hidden = true;
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
+  // The AI chat joins this card while it is open (one coach, one card): take it
+  // out before the card is drawn again, put it back in at the bottom after.
+  const ask = document.getElementById("ai-coach");
+  if (ask && box.contains(ask)) box.after(ask);
   // The coach says each step himself: his portrait, his words in a speech bubble.
   box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213l" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213m" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4156,6 +4167,7 @@ function showWalk(g, index, hint = false) {
       </div>
       ${g.walk.index === steps.length - 1 && step.answer ? `<button class="btn secondary spaced" id="walk-answer">Show me the move</button>` : ""}
     </div></div>`;
+  if (ask) { box.querySelector(".walk-coach .body").append(ask); aiCoach.walking(g, true); }
   // Opened by "Give a hint": the board shows the whole hint first; stepping
   // through the card then shows one thing at a time.
   redrawAids(g, hint ? [...new Set([...activeLayers(g), ...step.layers])] : step.layers);
@@ -4175,7 +4187,10 @@ function showWalk(g, index, hint = false) {
 function closeWalk(g) {
   g.walk = null;
   const box = document.getElementById("walk");
+  const ask = document.getElementById("ai-coach");
+  if (box && ask && box.contains(ask)) box.after(ask);
   if (box) box.innerHTML = "";
+  aiCoach.walking(g, false);
 }
 
 function revealAnswer(g, lead) {

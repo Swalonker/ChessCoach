@@ -1283,8 +1283,9 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .drop-pick .drop-level { margin: 4px 0 0; }
 .drop-pick .drop-level label { display: flex; font-size: 0.95rem; }
 .drop-pick .drop-level label b { font-size: 1rem; }
-/* While the coach talks you through a moment, the chat below needs no second portrait. */
-#walk:not(:empty) + #ai-coach .ai-face { display: none; }
+/* While the coach talks you through a moment, the chat sits inside his walkthrough card. */
+.walk #ai-coach { margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--card-edge); }
+.ai-in-walk .ai-chips { margin-bottom: 10px; }
 
 /* courses */
 .side-picks { display: flex; gap: 6px; margin: 0 0 4px; }
@@ -1320,7 +1321,11 @@ button.scenario .count.done { color: #74b37d; }
 .course-plan { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.45; }
 .course-plan b { color: var(--accent); margin-right: 4px; }
 .course-coach .walk-say[hidden] { display: none; }
-.course-coach .walk-say:not([hidden]) + .ai-said { margin-top: 16px; }
+/* The line's note and the coach's own tip: one speech bubble, not two. */
+.course-coach .walk-say:not([hidden]) + .ai-said:not([hidden]) { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0;
+  border-top: 1px solid rgba(36, 28, 19, 0.14); }
+.course-coach .walk-say:not([hidden]) + .ai-said::before { display: none; }
+.course-coach .walk-say:has(+ .ai-said:not([hidden])) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; margin-bottom: 0; }
 
 /* Quest: a level's story card (the world champion of that level). */
 .q-story { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; margin: 4px 0 12px; }
@@ -1379,5 +1384,10 @@ button.rep-row:last-child { border-bottom: 0; }
 .routine-start .routine-strip { margin-bottom: 16px; }
 .routine-say { margin: 0 0 12px; }
 .routine-say .walk-say { margin-top: 14px; }
+/* A routine game that ends with a conversation on screen: the coach is already
+   there above it, so his closing words need no second portrait. */
+.side:has(#ai-coach .ai-face) #result .routine-say .course-who { display: none; }
+.side:has(#ai-coach .ai-face) #result .routine-say .walk-say { margin-top: 0; }
+.side:has(#ai-coach .ai-face) #result .routine-say .walk-say::before { display: none; }
 .card .routine-say:first-child { margin-top: 0; }
 .course-board #phase:empty { display: none; }
