@@ -1352,3 +1352,13 @@ button.rep-row:last-child { border-bottom: 0; }
 .course-board #phase:empty { display: none; }
 .for-style .eyebrow { margin: 8px 0 0; }
 .for-style .rep-what { grid-template-columns: 1fr; }
+
+/* "New" label on tabs, menu items and headings for what came in a recent update (whatsnew.js). */
+.new-tag { display: inline-block; margin-left: 7px; padding: 0 6px; border: 1px solid var(--accent); border-radius: 999px;
+  color: var(--accent); font-family: var(--body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; line-height: 1.55; vertical-align: 2px; }
+.nav > button { position: relative; }
+.nav > button > .new-tag { position: absolute; top: -7px; right: 3px; margin: 0; padding: 0 4px; font-size: 0.55rem;
+  background: var(--card); line-height: 1.5; }
+.nav > button.current > .new-tag { background: var(--accent-ink); }
+.train-menu button.current .new-tag { border-color: var(--accent-ink); color: var(--accent-ink); }
