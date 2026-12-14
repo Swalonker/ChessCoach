@@ -4,11 +4,11 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261213h";
-import * as aiCoach from "./aicoach.js?v=20261213h";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised } from "./courses.js?v=20261213h";
+import * as core from "./core.js?v=20261213i";
+import * as aiCoach from "./aicoach.js?v=20261213i";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, reps as courseReps, loadBook, used } from "./courses.js?v=20261213i";
 
-const V = "20261213h";
+const V = "20261213i";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -116,10 +116,44 @@ export async function showCourses(deps) {
   const reps = shown.filter((c) => c.group === "repertoire"), rest = shown.filter((c) => c.group !== "repertoire");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
+    + `<div id="my-rep"></div>`
     + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
     + (rest.length ? `<h3 class="section">${reps.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
+  myRepertoire(all.filter((c) => !c.endgames && (side === "all" || c.side === side)));
+}
+
+// ---- Your repertoire: per opening, how much you practised it and how often you played it.
+async function myRepertoire(courses) {
+  const box = document.getElementById("my-rep");
+  if (!box) return;
+  const games = app.games ? app.games() : [];
+  let lines = {};
+  if (games.length) { try { lines = await loadBook(); } catch (err) { lines = {}; } }
+  if (!box.isConnected) return;
+  const done = courseReps();
+  const rows = courses.map((c) => {
+    const s = status(c);
+    const u = lines[c.id] ? used(lines[c.id], c.side, games) : { games: 0 };
+    return { c, s, n: (done[c.id] && done[c.id].n) || 0, u };
+  }).filter((r) => r.s.learned || r.n || r.u.games)
+    .sort((x, y) => (y.u.games + y.s.learned) - (x.u.games + x.s.learned));
+  if (!rows.length) { box.innerHTML = ""; return; }
+  const most = Math.max(1, ...rows.map((r) => r.u.games));
+  box.innerHTML = `<h3 class="section">Your repertoire</h3><div class="card my-rep">${rows.map((r) => {
+    const practice = [`${r.s.learned}/${r.s.total} lines`, r.n ? `practised ${r.n}×` : ""].filter(Boolean);
+    const play = r.u.games ? [plural(r.u.games, "game"), `${r.u.score}% score`, `book to move ${r.u.move}`] : ["Not in your games yet"];
+    const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
+    return `<button class="rep-row" data-open="${r.c.id}">
+      ${r.c.cover ? `<span class="rep-cover">${app.stillBoard(r.c.cover, r.c.side)}</span>` : ""}
+      <span class="rep-what"><b>${esc(r.c.title)}</b>
+        <span class="rep-bar learned"><i style="width:${Math.round((100 * r.s.learned) / r.s.total)}%"></i></span><span class="rep-num">${parts(practice)}</span>
+        <span class="rep-bar played"><i style="width:${Math.round((100 * r.u.games) / most)}%"></i></span><span class="rep-num">${parts(play)}</span></span>
+      <span class="course-go" aria-hidden="true">›</span>
+    </button>`;
+  }).join("")}</div>`;
+  for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
 /** The colour filter on the Courses page: "all", "w" or "b", kept between visits. */
@@ -137,7 +171,7 @@ const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d
 function streakCard(s = streak()) {
   return `<div class="card course-streak${s.today ? " lit" : ""}">
     <div class="streak-count">${FLAME}<span><b>${s.count}</b> ${s.count === 1 ? "day" : "days"}</span></div>
-    <ol class="streak-week">${s.week.map((d) => `<li class="${d.done ? "done" : ""}${d.today ? " today" : ""}"><i></i><span>${d.letter}</span></li>`).join("")}</ol>
+    <ol class="streak-week">${s.week.map((d) => `<li class="${d.done ? "done" : ""}${d.today ? " today" : ""}${d.future ? " future" : ""}"><i></i><span>${d.letter}</span></li>`).join("")}</ol>
     ${s.best > s.count ? `<span class="streak-best">Best ${s.best}</span>` : ""}
   </div>`;
 }
@@ -639,7 +673,7 @@ function finish(o) {
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
   run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
-  const day = practised();
+  const day = practised(run.course.id);
   if (day.grew) after += ` <span class="streak-chip">${FLAME}${day.count} ${day.count === 1 ? "day" : "days"}</span>`;
   const last = run.pos + 1 >= run.lines.length;
   document.getElementById("prompt").remove();
