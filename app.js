@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13i";
+const VERSION = "2026.12.13j";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,30 +11,30 @@ const VERSION = "2026.12.13i";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261213i";
-import { openArchive } from "./store.js?v=20261213i";
-import { PIECES } from "./pieces.js?v=20261213i";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213i";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213i";
-import { playerProfile } from "./profile.js?v=20261213i";
-import { Chess } from "./chess.js?v=20261213i";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213i";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213i";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213i";
-import { showBots, mountBattle } from "./botsview.js?v=20261213i";
-import { buildBot } from "./bots.js?v=20261213i";
-import * as account from "./account.js?v=20261213i";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213i";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213i";
-import * as quest from "./quest.js?v=20261213i";
-import * as aiCoach from "./aicoach.js?v=20261213i";
-import * as own from "./mypuzzles.js?v=20261213i";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213i";
-import { showScout } from "./scoutview.js?v=20261213i";
-import { showCourses, showFirstLines } from "./coursesview.js?v=20261213i";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261213i";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213i";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213i";
+import * as core from "./core.js?v=20261213j";
+import { openArchive } from "./store.js?v=20261213j";
+import { PIECES } from "./pieces.js?v=20261213j";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213j";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261213j";
+import { playerProfile } from "./profile.js?v=20261213j";
+import { Chess } from "./chess.js?v=20261213j";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213j";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213j";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213j";
+import { showBots, mountBattle } from "./botsview.js?v=20261213j";
+import { buildBot } from "./bots.js?v=20261213j";
+import * as account from "./account.js?v=20261213j";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261213j";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213j";
+import * as quest from "./quest.js?v=20261213j";
+import * as aiCoach from "./aicoach.js?v=20261213j";
+import * as own from "./mypuzzles.js?v=20261213j";
+import { BotEngine, chooseMove } from "./bots.js?v=20261213j";
+import { showScout } from "./scoutview.js?v=20261213j";
+import { showCourses, showFirstLines } from "./coursesview.js?v=20261213j";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261213j";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213j";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213j";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4137,7 +4137,7 @@ function showWalk(g, index, hint = false) {
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213i" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213j" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -5194,29 +5194,166 @@ async function loadNews() {
 
 const safeUrl = (url) => (/^https:\/\//.test(String(url || "")) ? String(url) : "");
 
+// ------------------------------------------------------------- streamers
+// Who is streaming chess right now (Lichess's live streamers and Chess.com's
+// streamer list), and a hand-picked list of well-known streamers with their
+// channels. The list works without a connection; the live part needs one.
+const STREAMS_KEY = "chess-coach.streams", STREAMS_AGE = 3 * 60 * 1000, LIVE_SHOWN = 5;
+const TWITCH = "https://www.twitch.tv/", YOUTUBE = "https://www.youtube.com/";
+const STREAMERS = [
+  { name: "Hikaru Nakamura", title: "GM", twitch: "gmhikaru", youtube: "@GMHikaru", chesscom: "hikaru" },
+  { name: "GothamChess", who: "Levy Rozman", title: "IM", twitch: "gothamchess", youtube: "@GothamChess", chesscom: "gothamchess" },
+  { name: "BotezLive", who: "Alexandra and Andrea Botez", twitch: "botezlive", youtube: "@BotezLive", chesscom: "alexandrabotez" },
+  { name: "Anna Cramling", title: "WFM", twitch: "annacramling", youtube: "@AnnaCramling", chesscom: "annacramling" },
+  { name: "Eric Rosen", title: "IM", twitch: "imrosen", youtube: "user/RosenChess", lichess: "ericrosen" },
+  { name: "Chessbrah", who: "Aman Hambleton and Eric Hansen", title: "GM", twitch: "chessbrah", youtube: "@chessbrah", chesscom: "chessbrah" },
+  { name: "Ben Finegold", title: "GM", twitch: "itsbenandkaren", youtube: "@GMBenjaminFinegold", chesscom: "gmbenjaminfinegold" },
+  { name: "agadmator", youtube: "@agadmator" },
+  { name: "ChessNetwork", twitch: "chessnetwork", youtube: "@ChessNetwork", lichess: "chessnetwork" },
+  { name: "Maxime Vachier-Lagrave", title: "GM", twitch: "mvlchess", chesscom: "lyonbeast" },
+];
+
+// A channel's address without the scheme, "www." or a trailing "/live", so the
+// same channel from two sources is seen as one.
+const channelKey = (url) => String(url || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/(live)?$/, "");
+
+async function loadStreams() {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(STREAMS_KEY));
+    if (kept && Date.now() - kept.at < STREAMS_AGE) return kept.streams;
+  } catch (err) { /* read it again */ }
+  const [li, cc] = await Promise.allSettled([
+    download("https://lichess.org/api/streamer/live").then(JSON.parse),
+    download("https://api.chess.com/pub/streamers").then(JSON.parse),
+  ]);
+  if (li.status === "rejected" && cc.status === "rejected") throw li.reason;
+  const live = [], avatars = {};
+  for (const s of li.status === "fulfilled" && Array.isArray(li.value) ? li.value : []) {
+    const info = s.streamer || {}, stream = s.stream || {};
+    const url = stream.service === "youtube" ? info.youtube : info.twitch;
+    if (!safeUrl(url)) continue;
+    // Lichess asks streamers to put "lichess.org" in their title; it says nothing here.
+    const status = String(stream.status || "").replace(/\s*[|·-]?\s*lichess\.org\b\s*/gi, " ").trim();
+    live.push({ name: String(info.name || s.name).trim(), title: s.title || "", status: status || info.headline || "",
+      service: stream.service === "youtube" ? "YouTube" : "Twitch", lang: (stream.lang || "").slice(0, 2),
+      url, image: info.image || "", lichess: String(s.id || "").toLowerCase(), from: "Lichess" });
+  }
+  for (const s of cc.status === "fulfilled" ? (cc.value.streamers || []) : []) {
+    const user = String(s.username || "").toLowerCase();
+    if (STREAMERS.some((p) => p.chesscom === user)) avatars[user] = s.avatar || "";
+    if (!s.is_live) continue;
+    const curated = STREAMERS.some((p) => p.chesscom === user);
+    if (s.is_community_streamer && !curated) continue;
+    const on = (s.platforms || []).find((p) => p.is_live) || {};
+    const url = on.stream_url || s.twitch_url;
+    if (!safeUrl(url)) continue;
+    live.push({ name: s.username, title: "", status: "", service: on.type === "youtube" ? "YouTube" : "Twitch", lang: "",
+      url, channel: on.channel_url || "", image: s.avatar || "", chesscom: user, from: "Chess.com" });
+  }
+  // One row per channel: a streamer on both sites shows once.
+  const seen = new Set(), streams = { live: [], avatars };
+  for (const s of live) {
+    const keys = [channelKey(s.url), channelKey(s.channel)].filter(Boolean);
+    if (keys.some((k) => seen.has(k))) continue;
+    keys.forEach((k) => seen.add(k));
+    s.pick = STREAMERS.findIndex((p) => (s.chesscom && p.chesscom === s.chesscom) || (s.lichess && p.lichess === s.lichess)
+      || (p.twitch && channelKey(s.url) === `twitch.tv/${p.twitch}`));
+    if (s.pick >= 0) Object.assign(s, { name: STREAMERS[s.pick].name, title: STREAMERS[s.pick].title || s.title });
+    streams.live.push(s);
+  }
+  // The well-known names first, then titled players, then the rest.
+  const rank = (s) => (s.pick >= 0 ? s.pick : 100 + (s.title ? 0 : 50));
+  streams.live.sort((a, b) => rank(a) - rank(b));
+  try { sessionStorage.setItem(STREAMS_KEY, JSON.stringify({ at: Date.now(), streams })); } catch (err) { /* a convenience only */ }
+  return streams;
+}
+
+const initials = (name) => esc(String(name).split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase());
+const avatar = (image, name) => `<span class="streamer-face">${safeUrl(image)
+  ? `<img src="${esc(safeUrl(image))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span>${initials(name)}</span></span>`;
+const titleTag = (title) => (title ? `<span class="title">${esc(title)}</span> ` : "");
+
+/** The "Streaming now" card: who is live, the best-known first. */
+function liveStreamsCard(streams) {
+  const rows = streams.live.map((s, i) => `<a class="stream-row${i >= LIVE_SHOWN ? " extra" : ""}" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">
+      ${avatar(s.image, s.name)}
+      <span class="stream-text"><span class="stream-name">${titleTag(s.title)}${esc(s.name)}</span>
+        ${s.status ? `<span class="stream-status">${esc(s.status)}</span>` : ""}</span>
+      <span class="stream-where">${esc(s.service)}${s.lang && s.lang !== "en" ? ` · ${esc(s.lang.toUpperCase())}` : ""} ↗</span></a>`);
+  const more = streams.live.length - LIVE_SHOWN;
+  return `<p class="eyebrow"><span class="live">Live</span> Streaming now</p>
+    <div class="stream-list">${rows.join("")}</div>
+    ${more > 0 ? `<button class="btn quiet" id="streams-more">Show all ${streams.live.length}</button>` : ""}`;
+}
+
+/** The well-known streamers, those on air first, each with their channels. */
+function streamersCard(streams) {
+  const onAir = (p) => (streams ? streams.live.some((s) => s.pick === STREAMERS.indexOf(p)) : false);
+  const list = [...STREAMERS].sort((a, b) => onAir(b) - onAir(a));
+  return `<h2>Streamers</h2><div class="stream-list">${list.map((p) => `<div class="stream-row">
+      ${avatar(streams && p.chesscom ? streams.avatars[p.chesscom] : "", p.name)}
+      <span class="stream-text"><span class="stream-name">${titleTag(p.title)}${esc(p.name)}</span>
+        ${p.who ? `<span class="stream-status">${esc(p.who)}</span>` : ""}
+        <span class="stream-links">${p.twitch ? `<a href="${TWITCH}${esc(p.twitch)}" target="_blank" rel="noopener">Twitch ↗</a>` : ""}${p.youtube
+          ? `<a href="${YOUTUBE}${esc(p.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}</span></span>
+      ${onAir(p) ? `<span class="live">Live</span>` : "<span></span>"}</div>`).join("")}</div>`;
+}
+
+// Fills the two streamer cards once the live list is in. Without it the list of
+// streamers still shows, and the "Streaming now" card stays away.
+async function fillStreams() {
+  const liveCard = document.getElementById("streams-live"), listCard = document.getElementById("streamers");
+  if (!listCard) return;
+  for (const img of listCard.querySelectorAll(".streamer-face img")) img.onerror = () => img.remove();
+  if (!canFetch()) { if (liveCard) liveCard.remove(); return; }
+  let streams = null;
+  try { streams = await loadStreams(); } catch (err) { /* the list stays as it is */ }
+  if (document.getElementById("app").dataset.view !== "news") return;
+  const live = document.getElementById("streams-live"), list = document.getElementById("streamers");
+  if (live) {
+    if (streams && streams.live.length) {
+      live.innerHTML = liveStreamsCard(streams);
+      live.hidden = false;
+      const more = document.getElementById("streams-more");
+      if (more) more.onclick = () => { for (const row of live.querySelectorAll(".stream-row.extra")) row.classList.remove("extra"); more.remove(); };
+    } else live.remove();
+  }
+  if (list && streams) list.innerHTML = streamersCard(streams);
+  for (const img of view.querySelectorAll(".streamer-face img")) img.onerror = () => img.remove();
+}
+
 async function showNews() {
   state.puzzle = null;
   setNav("news");
   track("view-news");
+  // The streamers always show; the broadcasts above them need Lichess.
+  const streamCards = () => `<div class="card streams-live" id="streams-live" hidden></div>`;
+  const listCard = () => `<div class="card streamers" id="streamers">${streamersCard(null)}</div>`;
   if (!canFetch()) {
-    view.innerHTML = `<div class="card"><h2>Chess news</h2>
-      <p class="muted">The news page reads live events from Lichess, which this page is not allowed to reach.
-      It works on the website: <a href="https://e4c5.org" target="_blank" rel="noopener">e4c5.org</a>.</p></div>`;
+    view.innerHTML = `${listCard()}<div class="card"><h2>Live events</h2>
+      <p class="muted">Live events and streams show on the website: <a href="https://e4c5.org" target="_blank" rel="noopener">e4c5.org</a>.</p></div>`;
+    fillStreams();
     return;
   }
-  view.innerHTML = `<div class="card"><h2>Chess news</h2><p class="muted">Looking up what is being played right now…</p></div>`;
+  view.innerHTML = `<div class="card"><h2>Media</h2><p class="muted">Looking up what is being played right now…</p></div>
+    ${streamCards()}${listCard()}`;
+  fillStreams();
   let news;
   try { news = await loadNews(); } catch (err) {
     if (document.getElementById("app").dataset.view !== "news") return;
-    view.innerHTML = `<div class="card"><h2>Chess news</h2>
+    view.firstElementChild.outerHTML = `<div class="card"><h2>Live events</h2>
       <p class="muted">The live events could not be loaded just now (${esc((err && err.message) || "no connection")}).</p>
       <button class="btn quiet" id="news-again">Try again</button></div>`;
     document.getElementById("news-again").onclick = showNews;
     return;
   }
   if (document.getElementById("app").dataset.view !== "news") return;
+  // The streamer cards may have been filled in meanwhile: keep them as they are.
+  const kept = [...view.querySelectorAll("#streams-live, #streamers")];
   if (!news.events.length) {
-    view.innerHTML = `<div class="card"><h2>Chess news</h2><p class="muted">No big event is being broadcast right now. Check back soon.</p></div>`;
+    view.innerHTML = "";
+    view.append(...kept);
+    view.insertAdjacentHTML("beforeend", `<p class="footnote">Sources: Lichess and Chess.com.</p>`);
     return;
   }
   const [main, ...rest] = news.events;
@@ -5238,6 +5375,7 @@ async function showNews() {
       <div id="live-body"><p class="muted">Fetching the moves…</p></div>
     </div>`;
   }
+  html += `<div id="streams-slot"></div>`;
   // The live game first, then your bot against the top player's (in the place the last finished game had).
   html += `<div class="card you-vs" id="you-vs"><p class="eyebrow">You vs the top board</p>
       <p class="muted">Finding who is playing…</p></div>`;
@@ -5249,8 +5387,11 @@ async function showNews() {
         <span class="why">${esc([e.round, e.info.location, e.info.format].filter(Boolean).join(" · "))}</span></a>`).join("")}</div>
     </div>`;
   }
-  html += `<p class="footnote">Source: Lichess broadcasts.</p>`;
+  html += `<div id="list-slot"></div><p class="footnote">Sources: Lichess and Chess.com.</p>`;
   view.innerHTML = html;
+  const [liveCard, list] = [kept.find((el) => el.id === "streams-live"), kept.find((el) => el.id === "streamers")];
+  if (liveCard) document.getElementById("streams-slot").replaceWith(liveCard); else document.getElementById("streams-slot").remove();
+  if (list) document.getElementById("list-slot").replaceWith(list); else document.getElementById("list-slot").remove();
   for (const img of view.querySelectorAll("img.event-image")) img.onerror = () => img.remove();
   if (main.live && main.roundId) followLive(main.roundId);
   playersArticle(main, news);
