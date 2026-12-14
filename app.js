@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.13l";
+const VERSION = "2026.12.13m";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -11,31 +11,31 @@ const VERSION = "2026.12.13l";
 // Chess Coach, artifact version. Everything runs in the browser: the engine
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
-import * as core from "./core.js?v=20261213l";
-import { openArchive } from "./store.js?v=20261213l";
-import { PIECES } from "./pieces.js?v=20261213l";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213l";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261213l";
-import { playerProfile } from "./profile.js?v=20261213l";
-import { Chess } from "./chess.js?v=20261213l";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213l";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213l";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213l";
-import { showBots, mountBattle } from "./botsview.js?v=20261213l";
-import { buildBot } from "./bots.js?v=20261213l";
-import * as account from "./account.js?v=20261213l";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261213l";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213l";
-import * as quest from "./quest.js?v=20261213l";
-import * as aiCoach from "./aicoach.js?v=20261213l";
-import * as own from "./mypuzzles.js?v=20261213l";
-import { BotEngine, chooseMove } from "./bots.js?v=20261213l";
-import { showScout } from "./scoutview.js?v=20261213l";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213l";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213l";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261213l";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213l";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213l";
+import * as core from "./core.js?v=20261213m";
+import { openArchive } from "./store.js?v=20261213m";
+import { PIECES } from "./pieces.js?v=20261213m";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261213m";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261213m";
+import { playerProfile } from "./profile.js?v=20261213m";
+import { Chess } from "./chess.js?v=20261213m";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261213m";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261213m";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261213m";
+import { showBots, mountBattle } from "./botsview.js?v=20261213m";
+import { buildBot } from "./bots.js?v=20261213m";
+import * as account from "./account.js?v=20261213m";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261213m";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261213m";
+import * as quest from "./quest.js?v=20261213m";
+import * as aiCoach from "./aicoach.js?v=20261213m";
+import * as own from "./mypuzzles.js?v=20261213m";
+import { BotEngine, chooseMove } from "./bots.js?v=20261213m";
+import { showScout } from "./scoutview.js?v=20261213m";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261213m";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261213m";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261213m";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261213m";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261213m";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3737,7 +3737,6 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
-      <div class="moment-banner" id="moment-banner" hidden></div>
     </div>
     <p class="board-note" id="note">Starting the coach…</p>
     <div class="aid-bar" id="aid-bar" role="group" aria-label="Visual aids" hidden></div>
@@ -3756,7 +3755,14 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
   if (!g.noHelp) aidBar(g);
   // The AI coach answers questions during the game (signed-in accounts it is open for;
   // never against a mini-boss or boss, where there is no help at all).
-  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen) });
+  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen),
+    // Asking in the middle of a walkthrough closes it; the board keeps that step's drawings.
+    onAsk: () => {
+      if (!g.walk) return;
+      const step = g.walk.steps[g.walk.index];
+      closeWalk(g);
+      redrawAids(g, [...new Set([...activeLayers(g), ...step.layers])]);
+    } });
   if (!rival && !routine) wireLevelPicker("game", () => {
     // Before your first move the game simply restarts at the new level;
     // later on, it applies from the next game.
@@ -3908,7 +3914,7 @@ async function coachGameTurn(g) {
   const fen = g.chess.fen();
   g.insight = null;
   g.crucial = null;
-  closeWalk(g);
+  if (g.said > 0) g.said -= 1; else closeWalk(g);
   if (!g.noHelp) redrawAids(g);
   if (g.chess.turn() !== g.me) {
     Board.show({ fen, legal: [], interactive: false, last: g.last });
@@ -4101,27 +4107,13 @@ document.addEventListener("keydown", (e) => {
   coachView(g, (g.view ?? g.moves.length) + (e.key === "ArrowLeft" ? -1 : 1));
 });
 
-// A crucial moment: a light dim fades in with a small mark and one line, then fades out.
+// A crucial moment: a red ring round the board (green for an attacking chance), no pop-up.
 function crucialAlarm(g) {
-  const kindText = { chance: "Attacking chance!", danger: "Crucial moment: danger", only_move: "Crucial moment: careful" }[g.crucial.kind] || "Crucial moment";
-  const overlay = document.createElement("div");
-  overlay.className = `crucial-overlay ${g.crucial.kind}`;
-  overlay.innerHTML = `<div class="crucial-mark" aria-hidden="true">${g.crucial.kind === "chance" ? "⚔️" : "!"}</div>
-    <div class="crucial-text"><b>${esc(kindText)}</b><span>${esc(g.crucial.headline)}</span></div>`;
-  document.body.appendChild(overlay);
   const wrap = document.getElementById("coach-wrap");
   if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
-  setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Crucial moment!"} ${g.crucial.headline}`);
+  setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Watch out!"} ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
-  return new Promise((resolve) => {
-    let gone = false;
-    const done = () => { if (gone) return; gone = true; overlay.classList.add("out"); setTimeout(() => overlay.remove(), 250); resolve(); };
-    overlay.onclick = done;
-    // On a phone it is a slim strip at the top, and it does not hold up the game.
-    const phone = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
-    if (phone) setTimeout(resolve, 500);
-    setTimeout(done, phone ? 2200 : 1400);
-  });
+  return Promise.resolve();
 }
 
 // Is anything drawn on the coach board's aids layer?
@@ -4140,9 +4132,10 @@ function showWalk(g, index, hint = false) {
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.hidden = true;
   const left = g.crucial ? crucialTries() - g.crucial.tries : null;
+  g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
-  box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213l" alt="Coach"></span>
+  coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213m" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4155,7 +4148,7 @@ function showWalk(g, index, hint = false) {
           : `<button class="btn" id="walk-close">I'm ready to move</button>`}
       </div>
       ${g.walk.index === steps.length - 1 && step.answer ? `<button class="btn secondary spaced" id="walk-answer">Show me the move</button>` : ""}
-    </div></div>`;
+    </div></div>`);
   // Opened by "Give a hint": the board shows the whole hint first; stepping
   // through the card then shows one thing at a time.
   redrawAids(g, hint ? [...new Set([...activeLayers(g), ...step.layers])] : step.layers);
@@ -4172,10 +4165,35 @@ function showWalk(g, index, hint = false) {
   for (const d of box.querySelectorAll("[data-step]")) d.onclick = () => showWalk(g, Number(d.dataset.step));
 }
 
+// The coach's card in the side panel (walkthrough steps, or a word of his own).
+// The AI chat joins it while it is open (one coach, one card): take it out
+// before the card is drawn again, put it back in at the bottom after.
+function coachCard(g, html) {
+  const box = document.getElementById("walk");
+  if (!box) return;
+  const ask = document.getElementById("ai-coach");
+  if (ask && box.contains(ask)) box.after(ask);
+  box.innerHTML = html;
+  if (ask) { box.querySelector(".walk-coach .body").append(ask); aiCoach.walking(g, true); }
+}
+
+// The coach says one thing: no steps, no buttons. `hold` = turns it stays for.
+function coachSay(g, text, hold = 0) {
+  if (g.walk) return;
+  coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261213m" alt="Coach"></span></div>
+      <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
+  g.said = hold;
+}
+
 function closeWalk(g) {
   g.walk = null;
+  g.said = 0;
   const box = document.getElementById("walk");
+  const ask = document.getElementById("ai-coach");
+  if (box && ask && box.contains(ask)) box.after(ask);
   if (box) box.innerHTML = "";
+  aiCoach.walking(g, false);
 }
 
 function revealAnswer(g, lead) {
@@ -4188,38 +4206,24 @@ function revealAnswer(g, lead) {
   setNote(`${lead ? lead + " " : ""}The move is ${san} (green arrow). Play it to go on.`);
 }
 
-// The announcement: a red edge round the board and a banner.
+// The announcement: a red ring round the board, and the coach says so.
 function puzzleMoment(g) {
   const wrap = document.getElementById("coach-wrap");
-  const banner = document.getElementById("moment-banner");
-  if (!wrap || !banner) return;
+  if (!wrap) return;
   wrap.classList.add("moment");
-  banner.className = "moment-banner";
-  banner.innerHTML = `<b>⚠ ALERT!</b><span>You've seen this idea before: a ${esc(MOTIF[g.moment.motif] || "tactic")}. Find the best move${crucialTries() > 1 ? `: ${crucialTries()} tries` : ""}.</span>`;
-  banner.hidden = false;
-  // After the announcement, get out of the way of the pieces; the red glow stays.
-  const shown = g.moment;
-  setTimeout(() => { if (g.moment === shown && banner.isConnected) banner.hidden = true; }, 2600);
-  setNote(`⚠ ALERT! Find the best move.${crucialTries() > 1 ? ` You have ${crucialTries()} tries;` : ""} "Give a hint" helps.`);
+  coachSay(g, `Watch out! You've seen this idea before: a ${MOTIF[g.moment.motif] || "tactic"}.`);
+  setNote(`Find the best move.${crucialTries() > 1 ? ` ${crucialTries()} tries.` : ""}`);
   track("coach-moment");
 }
 
-function momentOver(g, solved, san, kind, many = false) {
+function momentOver(g, solved, san) {
   const wrap = document.getElementById("coach-wrap");
-  const banner = document.getElementById("moment-banner");
   if (wrap) wrap.classList.remove("moment", "attack");
-  if (!banner) return;
-  if (solved) {
-    // No praise banner (Sebastian, 2026-12-13): the soft glow on the board is enough.
-    banner.hidden = true;
-    Board.react("good");
-    return;
-  } else {
-    banner.className = "moment-banner lost";
-    banner.innerHTML = `<b>Missed it</b><span>The move was ${esc(san)}. It is in the review after the game.</span>`;
-  }
-  banner.hidden = false;
-  setTimeout(() => { if (banner.isConnected) banner.hidden = true; }, solved ? 3200 : 4200);
+  // No praise banner (Sebastian, 2026-12-13): the soft glow on the board is enough.
+  if (solved) { Board.react("good"); return; }
+  // Missed: the coach says what it was, until your next move.
+  closeWalk(g);
+  coachSay(g, `Missed it. The move was ${san}. It's in the review after the game.`, 2);
 }
 
 async function coachGameMove(uci) {
@@ -4240,8 +4244,6 @@ async function coachGameMove(uci) {
       closeWalk(g);
       const wrap = document.getElementById("coach-wrap");
       if (wrap) wrap.classList.remove("moment", "attack");
-      const banner = document.getElementById("moment-banner");
-      if (banner) banner.hidden = true;
       coachGamePlay(g, uci);
       Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
       redrawAids(g);
@@ -6964,7 +6966,6 @@ function go(show) {
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
-  for (const o of document.querySelectorAll(".crucial-overlay")) o.remove();
   show();
 }
 document.getElementById("home-button").onclick = () => go(showHome);
