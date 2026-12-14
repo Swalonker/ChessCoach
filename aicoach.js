@@ -13,11 +13,11 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261213n";
-import * as account from "./account.js?v=20261213n";
-import { Engine } from "./core.js?v=20261213n";
-import { Chess } from "./chess.js?v=20261213n";
-import { ask as engineAsk } from "./coachgame.js?v=20261213n";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261213o";
+import * as account from "./account.js?v=20261213o";
+import { Engine } from "./core.js?v=20261213o";
+import { Chess } from "./chess.js?v=20261213o";
+import { ask as engineAsk } from "./coachgame.js?v=20261213o";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -342,7 +342,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // In a game the card waits until you have made a move of your own: before that
 // the page is still the start of the game (the level, the opponent).
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261213n" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261213o" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
