@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214g";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214g";
+const V = "20261214h";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214h";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -615,9 +615,38 @@ function layout(n) {
   return (layouts[n] = { kinds, puzzles, champFrom: Math.round((CHAMP_FROM * n) / TILES) });
 }
 
-/** What a tile is: { kind: puzzle | lesson | rift | challenger | champion | machine, ... }. */
+// Chapter one teaches the London (Sebastian, 2026-12-14: "the goal of this
+// campaign is that you learn things. preferably that at the end of it you know
+// the london"). Every line of the course is a lesson, each comes back as a
+// review a few stones later, puzzles sit in between; the rifts, the challengers
+// and the champion all ask for the London.
+export const CHAPTER_ONE = { course: "rep-london", lines: 23 };
+const chapterLayouts = {};
+function chapterOne(n) {
+  if (chapterLayouts[n]) return chapterLayouts[n];
+  const base = layout(n), kinds = {};
+  for (const [t, k] of Object.entries(base.kinds)) if (k.kind === "challenger" || k.kind === "rift") kinds[t] = k;
+  const items = [];
+  for (let i = 0; i < CHAPTER_ONE.lines; i++) {
+    items.push({ kind: "lesson", index: i }, null, i ? { kind: "review", index: i - 1 } : null);
+    if (i % 2) items.push(null);
+  }
+  items.push({ kind: "review", index: CHAPTER_ONE.lines - 1 });
+  const puzzles = [];
+  for (let t = 1, j = 0; t < n; t++) {
+    if (kinds[t]) continue;
+    const it = items[j++];
+    if (it) kinds[t] = it;
+    else puzzles.push(t);
+  }
+  return (chapterLayouts[n] = { kinds, puzzles, champFrom: n });
+}
+/** The champion asks for an opening too (chapter one: the London). */
+export const championWantsOpening = (level) => level === 1;
+
+/** What a tile is: { kind: puzzle | lesson | review | rift | challenger | champion | machine, ... }. */
 export function tileKind(level, t) {
-  const n = tilesOf(level), L = layout(n);
+  const n = tilesOf(level), L = isBasics(level) ? chapterOne(n) : layout(n);
   if (t > n) return { kind: "machine" };
   if (t === n) return { kind: "champion" };
   if (L.kinds[t]) return { ...L.kinds[t] };
@@ -673,7 +702,7 @@ export async function lessonLine(level, index) {
   const all = await loadIndex();
   const path = COURSE_PATH.map((id) => all.find((c) => c.id === id)).filter(Boolean);
   const total = path.reduce((a, c) => a + c.lines.length, 0);
-  let g = ((level - 1) * LESSONS_PER_MAP + index) % total;
+  let g = ((level === 1 ? 0 : CHAPTER_ONE.lines + (level - 2) * LESSONS_PER_MAP) + index) % total;
   for (const c of path) {
     if (g < c.lines.length) {
       const course = await loadCourse(c.id);
@@ -705,7 +734,7 @@ function fixedLine(level, t, slot, prefer = null) {
   return pick;
 }
 /** The opening a challenger asks for: any line you learned before, the same on every retry. */
-export const challengeLine = (level, t) => fixedLine(level, t, "ch");
+export const challengeLine = (level, t) => fixedLine(level, t, "ch", level === 1 ? (x) => x.c === CHAPTER_ONE.course : null);
 /** The line a time rift asks for: one learned on this map when there is one. */
 export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n === level);
 
