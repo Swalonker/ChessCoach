@@ -212,10 +212,13 @@ function bookMoves(d, fen, current) {
     board.move(m);
     const p = d.p[keyOf(board.fen())];
     board.undo();
-    const w = weightOf(p);
+    const inCourse = (d.m[keyOf(fen)] || []).some((x) => x[0] === m.from + m.to + (m.promotion || ""));
+    const w = weightOf(p) + (inCourse ? 1 : 0);
     if (!w) continue;
     let name = Array.isArray(p) ? p[2] : "";
+    // Only the part that is new: "English Attack", not "Sicilian Defense: Najdorf Variation, English Attack".
     if (name && current && name === current.name) name = "";
+    else if (name && current && name.startsWith(current.name + ", ")) name = name.slice(current.name.length + 2);
     else if (name && current && name.split(":")[0] === current.name.split(":")[0]) name = name.split(":").slice(1).join(":").trim();
     out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, name, w });
   }
@@ -250,11 +253,35 @@ function principle(fen) {
   return "";
 }
 
+// What a quiet move does, when advice.js ideas() finds nothing sharper.
+const PIECE = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+function plainWhy(fen, uci) {
+  const board = new Chess(fen);
+  const me = board.turn();
+  let m = null;
+  try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { return ""; }
+  if (!m) return "";
+  if (m.san.startsWith("O-O")) return "Your king goes to safety and a rook comes towards the centre.";
+  const reach = (sq) => { const t = new Chess(board.fen().replace(/ [wb] /, ` ${me} `)); try { return t.moves({ square: sq }).length; } catch (err) { return 0; } };
+  const home = me === "w" ? "1" : "8";
+  if ((m.piece === "n" || m.piece === "b") && m.from[1] === home) return `Your ${PIECE[m.piece]} comes into the game.`;
+  if (m.piece === "p") {
+    const ahead = Number(m.to[1]) + (me === "w" ? 1 : -1), f = "abcdefgh".indexOf(m.to[0]);
+    const eyes = [f - 1, f + 1].filter((x) => x >= 0 && x < 8).map((x) => "abcdefgh"[x] + ahead);
+    return ahead >= 1 && ahead <= 8 ? `The pawn takes control of ${eyes.join(" and ")}.` : "";
+  }
+  const before = (() => { try { return new Chess(fen).moves({ square: m.from }).length; } catch (err) { return 0; } })();
+  const after = reach(m.to);
+  return after > before ? `Your ${PIECE[m.piece]} gets more room: ${after} squares from ${m.to}.` : `Your ${PIECE[m.piece]} finds a better square on ${m.to}.`;
+}
+
 // Something urgent on the board for the side to move: a mate threat or a loose piece.
 function danger(fen) {
   return core.observations(fen).find((t) => /threatens checkmate|^Your \w+ on \*\*\w+\*\* is attacked/.test(t)) || "";
 }
 
+// "3...Bf5": a move with its number, played from `fen`.
+const numbered = (fen, san) => `${fen.split(" ")[5]}${fen.split(" ")[1] === "w" ? "." : "..."}${san}`;
 const sideName = (fen) => (fen.split(" ")[1] === "w" ? "White" : "Black");
 
 function words() {
@@ -275,7 +302,8 @@ function words() {
     nameEl.textContent = family.trim();
     varEl.textContent = rest.join(":").trim();
   } else { nameEl.textContent = d ? "Unnamed opening" : ""; varEl.textContent = ""; }
-  ecoEl.textContent = [open && open.eco, open && open.at < b.at ? "Out of book" : ""].filter(Boolean).join(" · ") || " ";
+  const inBook = !b.at || (d && (weightOf(d.p[keyOf(fen)]) || (d.m[keyOf(fen)] || []).length || d.plan[keyOf(fen)]));
+  ecoEl.textContent = [open && open.eco, d && !inBook ? "Out of book" : ""].filter(Boolean).join(" · ") || "\u00a0";
 
   // The game is over.
   const over = board.isCheckmate() ? `Checkmate. ${board.turn() === "w" ? "Black" : "White"} wins.`
@@ -293,10 +321,9 @@ function words() {
   if (over) said.push(over);
   else if (d) {
     const c = courseSays(d, fen);
-    if (c.lastNote && !(c.next && c.next[2] === c.lastNote[2] && b.at && c.next[1] === c.lastNote[1])) said.push(c.lastNote[1]);
+    if (c.lastNote) said.push(`**${numbered(b.at > 1 ? b.moves[b.at - 2].fen : START, b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
     if (c.next) {
-      const san = core.sanOf(fen, c.next[0]);
-      said.push(`**${san}**. ${c.next[1]}`);
+      said.push(`**${numbered(fen, core.sanOf(fen, c.next[0]))}** ${c.next[1]}`);
       course = d.courses[c.next[2]];
     } else if (c.plan) {
       said.push(`**Plan.** ${c.plan[0]}`);
@@ -308,10 +335,8 @@ function words() {
     if (urgent) said.push(urgent);
     const best = result && result.lines[0] && result.lines[0].pv[0];
     if (best) {
-      const san = core.sanOf(fen, best);
-      const why = ideas(fen, best, board.turn()).words;
-      const tip = principle(fen);
-      said.push(`**${san}**${why ? `. ${why}` : tip ? `. ${tip}` : "."}`);
+      const why = ideas(fen, best, board.turn()).words || plainWhy(fen, best);
+      said.push(`**${numbered(fen, core.sanOf(fen, best))}** ${why}`.trim());
     } else if (!said.length) {
       const tip = principle(fen);
       if (tip) said.push(tip);

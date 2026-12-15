@@ -191,7 +191,9 @@ export class Engine {
             clearTimeout(kill);
             this.listener = null;
             worker.postMessage("setoption name MultiPV value 1");
-            resolve(found.filter(Boolean));
+            // A search cut short can leave a line from the depth before: one entry per move.
+            const seen = new Set();
+            resolve(found.filter((l) => l && !seen.has(l.pv[0]) && seen.add(l.pv[0])));
           }
         };
         this.listener = listener;
