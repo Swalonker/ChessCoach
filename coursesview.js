@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261214j";
-import * as aiCoach from "./aicoach.js?v=20261214j";
-import { newTag } from "./whatsnew.js?v=20261214j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214j";
+import * as core from "./core.js?v=20261214k";
+import * as aiCoach from "./aicoach.js?v=20261214k";
+import { newTag } from "./whatsnew.js?v=20261214k";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214k";
 
-const V = "20261214j";
+const V = "20261214k";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -309,7 +309,9 @@ function startReview(course, lines, practice = false) {
  * One line of the daily routine (routine.js). A line you know is played from
  * memory, a new opening line is shown first and then played once from memory,
  * a tactics line is played as a puzzle with the coach's notes after your moves.
- * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next() }.
+ * With `teach` (the routine's opening) every line goes the way a course teaches
+ * it: shown move by move, then random parts, then the whole line from memory.
+ * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next(), teach }.
  * The Quest adds `top` (its own line over the board instead of the steps),
  * `memory` (from memory even when new) and `strict` (one try: the first wrong
  * move ends the line, and there is no "Show me").
@@ -318,8 +320,9 @@ export function routineLine(deps, course, line, hooks) {
   app = deps;
   stop();
   const k = known(line.id), tactics = course.group === "tactics" || /tactics/i.test(course.kind || "");
-  const mode = k || tactics || hooks.memory ? "review" : "learn";
-  run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, results: [], seen: new Set(), intros: new Set(), routine: hooks };
+  const teach = Boolean(hooks.teach && !tactics && !hooks.memory);
+  const mode = teach ? "learn" : k || tactics || hooks.memory ? "review" : "learn";
+  run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, teach, results: [], seen: new Set(), intros: new Set(), routine: hooks };
   window.scrollTo(0, 0);
   showLine();
 }
@@ -525,7 +528,7 @@ function step(o) {
     dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first ? "disabled" : ""}>Back</button>
       <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
       "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } },
-      "step-next": () => { if (end) return run.routine ? replay(o) : drill(o); o.page += 1; show(true); },
+      "step-next": () => { if (end) return run.routine && !run.teach ? replay(o) : drill(o); o.page += 1; show(true); },
     });
   };
   o.page = first;
@@ -672,6 +675,11 @@ function wholeLine(o) {
   o.full = true;
   o.at = 0;
   o.tries = 0;
+  // In the routine only the whole line is graded; a slip in the parts counts once.
+  o.practiceSlips = o.slips;
+  o.slips = 0;
+  o.hints = 0;
+  o.times = [];
   dock("");
   app.setNote("");
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
@@ -719,7 +727,7 @@ function ask(o) {
   moved();
   if (run.routine && run.routine.strict) return dock("");
   // In the routine's opening line you can go back to the first move and play it again.
-  if (run.routine && !run.tactics && o.at > 0) {
+  if (run.routine && !run.tactics && o.phase === "play" && o.at > 0) {
     dock(`<div class="pair"><button class="btn quiet" id="line-reset">Start again</button><button class="btn quiet" id="show-move">Show me</button></div>`,
       { "line-reset": () => restart(o), "show-move": () => reveal(o) });
     return;
@@ -914,7 +922,7 @@ function reveal(o, lead = "") {
   if (!o.tries) slip(o);
   o.tries = TRIES;
   o.asking = false;
-  o.revealed = true;
+  if (o.phase !== "drill") o.revealed = true;
   clearTimeout(o.nudge);
   app.Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
     arrows: [...branchMarks(line, o.at), { uci: m.uci, color: app.MINE }] });
@@ -966,14 +974,14 @@ function routineFinish(o) {
   clearTimeout(o.nudge);
   run.current = null;
   o.asking = false;
-  const clean = o.slips === 0;
+  const clean = o.slips === 0 && !o.practiceSlips;
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
   // The line goes into the course's schedule like any other.
-  if (run.mode === "learn") learned(line.id);
+  if (run.mode === "learn" && !known(line.id)) learned(line.id);
   else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean); else learned(line.id); }
   practised(run.course.id);
-  const result = { slips: o.slips, revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
+  const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
     slow: o.times.some((t) => t > h.slowAfter) };
   const words = h.done(result);
   document.getElementById("prompt").remove();

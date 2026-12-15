@@ -11,7 +11,7 @@
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { loadIndex, loadCourse, known } from "./courses.js?v=20261214j";
+import { loadIndex, loadCourse, known } from "./courses.js?v=20261214k";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -264,10 +264,10 @@ export function createRoutine(deps) {
     if (s.stage === 0) {
       const pickd = await openingLine();
       s.stage = 1;
-      // The game at the end starts where this line ends, so you play on from what you practised.
+      // In the game at the end you play this line yourself; the coach answers with its moves.
       if (pickd && !pickd.line.fen) s.opening = { moves: pickd.line.moves.map((m) => m.uci), me: pickd.line.me };
       if (pickd) return deps.runLine(pickd.course, pickd.line, { ...hooksFor(0, "", true),
-        done: (r) => score("opening", r, 0), next });
+        teach: true, done: (r) => score("opening", r, 0), next });
     }
     if (s.stage === 1 || s.stage === 2) {
       const kind = s.stage === 1 ? "Middlegame" : "Endgame";
