@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.14h";
+const VERSION = "2026.12.14i";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,32 +12,32 @@ const VERSION = "2026.12.14h";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214h";
-import * as core from "./core.js?v=20261214h";
-import { openArchive } from "./store.js?v=20261214h";
-import { PIECES } from "./pieces.js?v=20261214h";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214h";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261214h";
-import { playerProfile } from "./profile.js?v=20261214h";
-import { Chess } from "./chess.js?v=20261214h";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214h";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214h";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214h";
-import { showBots, mountBattle } from "./botsview.js?v=20261214h";
-import { buildBot } from "./bots.js?v=20261214h";
-import * as account from "./account.js?v=20261214h";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261214h";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214h";
-import * as quest from "./quest.js?v=20261214h";
-import * as aiCoach from "./aicoach.js?v=20261214h";
-import * as own from "./mypuzzles.js?v=20261214h";
-import { BotEngine, chooseMove } from "./bots.js?v=20261214h";
-import { showScout } from "./scoutview.js?v=20261214h";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261214h";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214h";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261214h";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214h";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214h";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214i";
+import * as core from "./core.js?v=20261214i";
+import { openArchive } from "./store.js?v=20261214i";
+import { PIECES } from "./pieces.js?v=20261214i";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214i";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261214i";
+import { playerProfile } from "./profile.js?v=20261214i";
+import { Chess } from "./chess.js?v=20261214i";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214i";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214i";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214i";
+import { showBots, mountBattle } from "./botsview.js?v=20261214i";
+import { buildBot } from "./bots.js?v=20261214i";
+import * as account from "./account.js?v=20261214i";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261214i";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214i";
+import * as quest from "./quest.js?v=20261214i";
+import * as aiCoach from "./aicoach.js?v=20261214i";
+import * as own from "./mypuzzles.js?v=20261214i";
+import { BotEngine, chooseMove } from "./bots.js?v=20261214i";
+import { showScout } from "./scoutview.js?v=20261214i";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261214i";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214i";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261214i";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214i";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214i";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3778,10 +3778,13 @@ async function showCoachGame(colour = null, rival = null, routine = null) {
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: g.chess.fen(), legal: [], flipped: me === "b", last: null, interactive: false, onMove: coachGameMove });
   if (!g.noHelp) aidBar(g);
-  // The AI coach answers questions during the game (signed-in accounts it is open for;
-  // never against a mini-boss or boss, where there is no help at all).
-  if (!g.noHelp) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen),
+  // The AI coach answers questions during the game (signed-in accounts it is open for).
+  // In a story game (a challenger or the champion) every account gets 3 questions
+  // (Sebastian, 2026-12-14); without an account the card offers to make one.
+  const story = Boolean(rival && (rival.kind === "challenger" || rival.kind === "boss"));
+  if (!g.noHelp || story) aiCoach.mount(g, { setNote, track, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen),
     intro: routine ? routine.say : "",
+    ...(story ? { story: 3, onLogin: () => { window.scrollTo(0, 0); go(openAccount); } } : {}),
     // Asking in the middle of a walkthrough closes it; the board keeps that step's drawings.
     onAsk: () => {
       if (!g.walk) return;
@@ -4188,7 +4191,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214h" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214i" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4234,7 +4237,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214h" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214i" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -5191,6 +5194,10 @@ function tacticDone() {
   // A Quest tile opens the next one only when solved without a slip.
   const tile = run.quest && run.quest.map ? run.quest.tiles[run.pos] : null;
   if (tile && clean) quest.passTile(run.quest.level, tile);
+  if (tile && run.results.length === run.pos + 1 && !run.results[run.pos].rated) {
+    run.results[run.pos].rated = true;
+    quest.ratePuzzle(questPuzzleRating(), puzzle.qr, clean);
+  }
   const endFen = t.mateFen || core.fenAfter(puzzle.fen, puzzle.solution);
   if (run.plan) planSolved(puzzle.id, clean);
   if (run.own) own.puzzleSolved(puzzle.id, clean);
@@ -6718,6 +6725,9 @@ function questRating() {
   return state.games.some((g) => g.pgn) ? guessRating(state.games, state.stats.player) : null;
 }
 
+// Your Quest puzzle rating: kept in the quest, first set from your rating (or 800).
+const questPuzzleRating = () => quest.loadQuest().pr || questRating() || 800;
+
 function questReset() {
   state.puzzle = null;
   state.replay = null;
@@ -6730,7 +6740,6 @@ function showQuest(level = null) {
   questReset();
   const q = quest.loadQuest();
   if (!q.intro) return questIntro();
-  if (!q.start) return questPlacement(q);
   const n = Math.max(1, Math.min(quest.LEVELS, level || state.questLevel || quest.frontier(q)));
   state.questLevel = n;
   const open = quest.levelOpen(q, n), champ = quest.champion(n);
@@ -6745,17 +6754,16 @@ function showQuest(level = null) {
           return `<option value="${k}" ${k === n ? "selected" : ""}>${quest.champion(k).year} · ${esc(quest.champion(k).name)}${mark}</option>`;
         }).join("")}</select></label>
         ${!open ? `<p class="q-locked">🔒 Beat ${esc(quest.champion(n - 1).name)} to travel here.</p>`
-          : locked ? `<p class="q-locked">The time rift closed this map until tomorrow.</p>`
+          : locked ? `<p class="q-locked">${q.lock.why === "loss" ? "You lost the game: this map is closed until tomorrow." : "The time rift closed this map until tomorrow."}</p>`
           : at > quest.tilesOf(n) ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>` : ""}
       </div>
       ${tmapHtml(n, at, !open)}
       <div class="card quest-card tmap-info" id="tmap-info"></div>
       ${won.length ? `<div class="q-medals"><span class="eyebrow">Your badges</span>${won.map((m) => questMedal(m, "small")).join("")}</div>` : ""}
-      <p class="q-foot"><button class="link" id="q-intro">Watch the intro</button> · <button class="link" id="q-restart">Change my starting era</button></p>
+      <p class="q-foot"><button class="link" id="q-intro">Watch the intro</button></p>
     </div>`;
   document.getElementById("q-intro").onclick = () => { window.scrollTo(0, 0); questIntro(); };
   document.getElementById("q-era").onchange = (e) => { window.scrollTo(0, 0); showQuest(Number(e.target.value)); };
-  document.getElementById("q-restart").onclick = () => questPlacement(q);
   const pick = (t) => {
     for (const b of view.querySelectorAll(".tt.picked")) b.classList.remove("picked");
     const b = view.querySelector(`.tt[data-tile="${t}"]`);
@@ -6905,7 +6913,7 @@ async function tileInfo(n, t, at, shut, locked = false) {
   const k = quest.tileKind(n, t), now = !shut && !locked && t === at, done = !shut && t < at;
   const head = (title, sub = "") => `<p class="eyebrow">${t > quest.tilesOf(n) ? "Time machine" : `Tile ${t} of ${quest.tilesOf(n)}`}${done ? " · done" : ""}</p><h2>${title}</h2>${sub ? `<p class="muted">${sub}</p>` : ""}`;
   const go = (label) => (now ? `<button class="btn" id="tile-go">${esc(label)}</button>` : "");
-  const rating = quest.levelRating(n);
+  const rating = questPuzzleRating();
   let html = "";
   if (k.kind === "puzzle") {
     html = head(k.tactic ? esc(quest.tactic(k.tactic).name) : k.champion ? esc(quest.champGames(n)) : "Puzzle", k.champion ? "Find the winning move" : `Rated ${rating}`) + go("Solve it");
@@ -6921,7 +6929,7 @@ async function tileInfo(n, t, at, shut, locked = false) {
       <ul class="q-conds"><li>Win</li><li>${entry ? `Play ${esc(quest.openingName(entry.c))}` : "Play an opening you learned"}</li>${ch.moves ? `<li>In under ${ch.moves} moves</li>` : ""}</ul>` + go("Play");
   } else if (k.kind === "champion") {
     const champ = quest.champion(n);
-    html = `${head(esc(champ.name), `${quest.cast(n).boss.elo} · ${quest.CLOCKS.classical.name} · no help`)}${questStory(champ)}
+    html = `${head(esc(champ.name), `${quest.cast(n).boss.elo} · ${quest.CLOCKS.classical.name}`)}${questStory(champ)}
       ${quest.championWantsOpening(n) ? `<ul class="q-conds"><li>Win</li><li>Play ${esc(quest.openingName(quest.CHAPTER_ONE.course))}</li></ul>` : ""}` + go("Play the champion");
   } else {
     const next = n < quest.LEVELS ? quest.champion(n + 1) : null;
@@ -6988,12 +6996,12 @@ async function questPuzzleRun(n, t, intro = true) {
   view.innerHTML = `<div class="card">${head}<p class="muted">Getting your puzzles…</p></div>`;
   let puzzles = [], title = "Puzzles";
   try {
-    const got = await quest.tilePuzzles(n, t, tiles.length);
+    const got = await quest.tilePuzzles(n, t, tiles.length, questPuzzleRating());
     title = got.title;
     puzzles = got.puzzles.map((p) => {
       const board = new Chess(p.fen), first = p.moves[0];
       const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
-      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.game ? null : p.rating, themes: p.themes, game: p.game || null,
+      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.game ? null : p.rating, qr: p.rating, themes: p.themes, game: p.game || null,
         lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
     });
   } catch (err) { puzzles = []; }
@@ -7102,7 +7110,7 @@ const INTRO_STEPS = [
   ["Welcome, time traveler", "Your time machine brought you to 1886, the year of the first official World Championship. Every era of chess history is a map, and you walk it stone by stone."],
   ["Learn the London", "In this chapter you learn the London System, line by line. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
   ["Time rifts", "A rift gives you one try to play a line you learned from memory. One slip and the map closes until tomorrow."],
-  ["Challengers", "Players of the era block the path. Beat them on the clock, and play the London line they ask for. Lose, and it is the same line next time."],
+  ["Challengers", "Players of the era block the path. Beat them on the clock, and play the London line they ask for. Lose, and the map closes until tomorrow. With an account you may ask me three questions in every game."],
   ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the London and the time machine takes you to the next era."],
 ];
 function questIntro() {
@@ -7154,31 +7162,6 @@ function introStep(i) {
   if (i === 0) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-// The first visit: where do you start? Eras below your start stay open.
-function questPlacement(q) {
-  questReset();
-  const rating = questRating();
-  const pick = q.start || quest.suggestLevel(rating);
-  view.innerHTML = `<div class="card quest-card">
-      <p class="eyebrow">Quest</p>
-      <h2>From Steinitz to Sindarov</h2>
-      <p class="q-cast">${[1, 8, 13, 16, 19].map((n) => questFace(quest.champion(n), "big")).join("")}</p>
-      <label class="option stacked q-start"><span><strong>Where do you start?</strong>${rating && !q.start ? `
-        <small>Suggested from your rating (about ${rating}).</small>` : ""}</span>
-        <select id="q-start">${quest.LEVEL_NAMES.map((name, i) => `<option value="${i + 1}" ${i + 1 === pick ? "selected" : ""}>${quest.champion(i + 1).year} · ${esc(name)} · about ${quest.levelRating(i + 1)}</option>`).join("")}</select>
-      </label>
-      <button class="btn" id="q-go">${q.start ? "Save" : "Start the journey"}</button>
-    </div>`;
-  document.getElementById("q-go").onclick = () => {
-    const fresh = quest.loadQuest();
-    fresh.start = Number(document.getElementById("q-start").value) || 1;
-    quest.saveQuest(fresh);
-    track("quest-start");
-    state.questLevel = null;
-    window.scrollTo(0, 0);
-    showQuest();
-  };
-}
 
 // A challenger or the champion: a game with a clock. A challenger asks for an
 // opening you learned (the same on every retry), the last one also for a quick win.
@@ -7230,7 +7213,7 @@ function questGameIntro(rival) {
       <img src="art/${esc(who.id)}.webp?v=${ART_V}" alt="">
       <div><p class="eyebrow">Tile ${rival.id} · ${kind === "boss" ? `World champion · ${who.champion ? who.champion.year : ""}` : `Challenger · ${esc(who.era || String(quest.champion(level).year))}`}</p>
         <h2>${esc(who.name)}</h2>
-        <p>About ${who.elo} · ${esc(rival.clock.name)}${kind === "boss" ? ". <b>No help at all.</b>" : ""}</p>
+        <p>About ${who.elo} · ${esc(rival.clock.name)}</p>
         ${kind === "challenger" || req ? `<ul class="q-conds" id="q-conds">
           <li data-cond="win">Win</li>
           ${req ? `<li data-cond="open">Play ${esc(req.name)}<small>${esc(req.line)}</small></li>` : ""}
@@ -7443,9 +7426,17 @@ async function questGameEnd(g, score, how) {
           <button class="btn secondary" id="q-equip">Show it on my Profile</button></div></div>`
       : html || `<div class="verdict warning"><strong>${esc(how)}</strong> ${score === 0.5 ? "A draw is not enough here" : `${esc(who.name)} stays in your way`}: only a win counts.</div>`;
   }
+  // A lost game closes the map until tomorrow (Sebastian, 2026-12-14: "If you lose
+  // against the bot you have to wait a day"). A draw, or a win without the condition, may try again.
+  const lost = score === 0;
+  if (lost) {
+    quest.lockMap(level, "loss");
+    track("quest-loss-closed");
+    html += `<div class="verdict warning"><strong>The map is closed until tomorrow.</strong></div>`;
+  }
   document.getElementById("result").innerHTML = html + `<div id="q-review"></div>`;
-  document.getElementById("dock").innerHTML = `<div class="${passed ? "" : "pair"}">
-      ${passed ? "" : `<button class="btn quiet" id="q-rematch">Try again</button>`}
+  document.getElementById("dock").innerHTML = `<div class="${passed || lost ? "" : "pair"}">
+      ${passed || lost ? "" : `<button class="btn quiet" id="q-rematch">Try again</button>`}
       <button class="btn" id="q-on">Back to the map</button></div>`;
   const again = document.getElementById("q-rematch");
   if (again) again.onclick = () => questFight(level, kind, id);

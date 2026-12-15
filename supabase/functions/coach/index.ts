@@ -14,6 +14,10 @@
 //                       user ids, separated by commas. "*" = every logged-in
 //                       account. Empty or missing = nobody.
 //   COACH_DAILY_LIMIT   questions per account per day (default 60).
+//   COACH_STORY_DAILY   story games (Quest challengers and champions): every
+//                       signed-in account may ask there, 3 a game (the site
+//                       counts those), at most this many a day (default 9).
+//                       "0" closes story questions to accounts not in COACH_ALLOW.
 //   COACH_MODEL         the Claude model (default claude-haiku-5-5).
 //
 // Needs the coach_usage table and the coach_use() function from supabase/setup.sql.
@@ -22,6 +26,8 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.19.0";
 
 const MODEL = Deno.env.get("COACH_MODEL") || "claude-haiku-5-5";
 const DAILY_LIMIT = Math.max(1, Number(Deno.env.get("COACH_DAILY_LIMIT")) || 60);
+const STORY_RAW = Deno.env.get("COACH_STORY_DAILY");
+const STORY_DAILY = STORY_RAW === "0" ? 0 : Math.max(1, Number(STORY_RAW) || 9);
 const ALLOW = (Deno.env.get("COACH_ALLOW") || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
 const MAX_BODY = 24000;       // characters of JSON
 const MAX_QUESTION = 300;
@@ -533,21 +539,27 @@ Deno.serve(async (req) => {
     if (body.kind === "tip" && position.course && !COURSE_TIPS[String(body.tip)]) return reply(400, { error: "bad_request" });
     if (body.kind !== "tip" && body.kind !== "explain" && !question) return reply(400, { error: "no_question" });
   }
+  // A story game asks questions only (no tips, no reviews, no courses).
+  const story = body.story === true;
+  if (story && asking && (body.kind !== "question" || position!.review || position!.course)) return reply(400, { error: "bad_request" });
 
   let asker: Asker | null, left = 0;
   try {
     asker = await whoAsks(req, false);
     if (!asker) return reply(401, { error: "login" });
-    if (!allowed(asker)) {
+    // On the allow list: everything, up to the daily limit. Anyone else signed in:
+    // story questions only, up to the story limit.
+    const full = allowed(asker), limit = full ? DAILY_LIMIT : STORY_DAILY;
+    if (!full && !(story && STORY_DAILY > 0)) {
       return asking ? reply(403, { error: "not_allowed" }) : reply(200, { allowed: false, left: 0, limit: DAILY_LIMIT });
     }
-    left = Math.max(0, DAILY_LIMIT - asker.count);
-    if (!asking) return reply(200, { allowed: true, left, limit: DAILY_LIMIT });
+    left = Math.max(0, limit - asker.count);
+    if (!asking) return reply(200, { allowed: true, left, limit });
     if (!Deno.env.get("ANTHROPIC_API_KEY")) return reply(503, { error: "no_key" });
-    if (left === 0) return reply(429, { error: "limit", left: 0, limit: DAILY_LIMIT });
+    if (left === 0) return reply(429, { error: "limit", left: 0, limit });
     const counted = await whoAsks(req, true);      // this question counts from here on
     if (!counted) return reply(401, { error: "login" });
-    left = Math.max(0, DAILY_LIMIT - counted.count);
+    left = Math.max(0, limit - counted.count);
   } catch (err) {
     console.error("coach: account lookup failed:", err);
     return reply(503, { error: err instanceof Error && err.message === "setup" ? "not_set_up" : "accounts_down" });

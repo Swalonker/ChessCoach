@@ -24,6 +24,8 @@ export const NEW = [
   { id: "quest-time-travel", date: "2026-12-14", view: "quest" },
   { id: "quest-intro", date: "2026-12-14", view: "quest" },
   { id: "quest-london", date: "2026-12-14", view: "quest" },
+  { id: "quest-your-level", date: "2026-12-14", view: "quest" },
+  { id: "quest-coach-questions", date: "2026-12-14", view: "quest" },
 ];
 
 const DAYS = 21;
