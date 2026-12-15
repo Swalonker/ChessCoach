@@ -1179,6 +1179,7 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 
 /* Your own puzzles: cutting a stretch out of a game review, and the lists on the Coach menu */
 .dock .pair.one { grid-template-columns: 1fr; }
+.dock .pair.three { grid-template-columns: 1.3fr 1fr 1fr; }
 .pick-range { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: 0.95rem; }
 .pick-range > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-range .muted { margin-left: 6px; font-size: 0.85rem; }
