@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214k";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214k";
+const V = "20261214l";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214l";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -743,9 +743,31 @@ export const challengeLine = (level, t) => fixedLine(level, t, "ch", level === 1
 export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n === level);
 
 /** A challenger: the player, their clock and any second condition. */
+// Every challenger is one of Sebastian's Chess-Cards (2026-12-15: "make the character you play
+// against in quest the characters in the folders i added"): four per map, 76 cards for 19 maps.
+// The older-looking cards (1950s, 1953-1962) stand in the first five eras; the modern folders
+// go to the champions of their own years (Karpov to Carlsen) and fill the rest. A card plays its
+// folder's openings (eras/<era>.json) only on a map from its own time.
+const CHALLENGERS = {
+  1: span("1950s", 0, 3), 2: span("1950s", 4, 7), 3: [...span("1950s", 8, 9), ...span("1953-1962", 0, 1)],
+  4: span("1953-1962", 2, 5), 5: span("1953-1962", 6, 9),
+  6: span("1991-2014", 0, 3), 7: span("1991-2014", 4, 7), 8: span("1991-2001", 4, 7), 9: span("1996-1999", 4, 7),
+  10: span("2001-2004", 4, 7), 11: span("2006-2008", 4, 7),
+  12: span("1996-1999", 0, 3), 13: span("1991-2001", 0, 3), 14: span("2001-2004", 0, 3), 15: span("2006-2008", 0, 3),
+  16: span("2010-2017", 0, 3), 17: [...span("1991-2001", 8, 9), ...span("1996-1999", 8, 9)],
+  18: [...span("2001-2004", 8, 9), ...span("2006-2008", 8, 9)], 19: span("2010-2017", 4, 7),
+};
+const OWN_TIME = new Set([12, 13, 14, 15, 16, 17, 18, 19]);
+/** The card a challenger tile shows: { id, name, era?, sharp }. */
+export function challengerCard(level, i) {
+  const [era, k] = CHALLENGERS[clamp(level, 1, LEVELS)][clamp(i, 0, 3)], card = eraCard(era, k);
+  if (!OWN_TIME.has(level)) delete card.era;
+  return card;
+}
+
 export function challenger(level, t) {
-  const k = tileKind(level, t), i = k.kind === "challenger" ? k.index : 0, c = cast(level), base = levelRating(level);
-  const who = { ...c.lessons[i + 1], kind: "challenger", elo: Math.max(600, base - 100 + 50 * i) };
+  const k = tileKind(level, t), i = k.kind === "challenger" ? k.index : 0, base = levelRating(level);
+  const who = { ...challengerCard(level, i), kind: "challenger", elo: Math.max(600, base - 100 + 50 * i) };
   return { who, clock: i === 1 && level > 1 ? "blitz" : "rapid", moves: i === 3 ? MOVE_LIMIT : null };
 }
 
