@@ -7447,7 +7447,99 @@ async function questFight(level, kind, t) {
   const me = rival.req ? rival.req.me : Math.random() < 0.5 ? "w" : "b";
   track(`quest-${kind}`);
   window.scrollTo(0, 0);
-  showCoachGame(me, rival);
+  questFaceOff(rival, () => { window.scrollTo(0, 0); showCoachGame(me, rival); });
+}
+
+// ---- face-offs
+// Before a game the opponent has a word with you (Sebastian, 2026-12-15: "When you face an
+// opponent I also want there to be a bit of dialogue" and "And a cut scene"): a few stills in the
+// style of the era scenes, the opponent speaks, you answer, they set the terms. The first meeting
+// on a tile has the whole exchange; a rematch has one line.
+const pickOf = (list, key) => list[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % list.length];
+const FACE_OPEN = [
+  "A stranger on the road to {champ}? Nobody passes this stone without a game.",
+  "You are not from {year}, are you? Your clothes give you away.",
+  "So you are the traveler they talk about. Sit down.",
+  "{champ} only plays those who get past me. Few do.",
+  "I have waited all day for a real opponent. You will do.",
+  "Another visitor from the future. The last one lost on time.",
+];
+const FACE_AGAIN = ["Back again? Same terms as before.", "You again. I hoped you would come back.", "Ready for another try? So am I."];
+// The champions, each in their own voice: before the game, and how they set the board.
+const CHAMP_TALK = {
+  1: ["So you know the London now? Show me. I give nothing away for free.", "Small advantages, traveler. Gather them, or I will."],
+  2: ["Chess is a fight, not a puzzle. I play the person across the board, and I am watching you.", "Show me how you handle trouble."],
+  3: ["I rarely lose, and never in a hurry.", "Simple moves win games. Let us see yours."],
+  4: ["I took the title from Capablanca by working harder than him. Are you ready to work?", "Then let us make it complicated."],
+  5: ["A teacher of mathematics and champion of the world. Logic first, my friend.", "Your move. Think it through."],
+  6: ["I prepare for every opponent. I have studied you too.", "Discipline wins. Begin."],
+  7: ["Harmony, traveler. The pieces want to work together. Do yours?", "Play well and the endgame will take care of itself."],
+  8: ["Shall we go into the forest? The paths in there are dark and full of sacrifices.", "Do not count my sacrifices. Just try to survive them."],
+  9: ["I see danger before it is born. Try to surprise me.", "Patience. Let us begin."],
+  10: ["I can play any kind of position. Choose your battle.", "Good. The board is yours."],
+  11: ["I don't believe in psychology. I believe in good moves.", "Let's play."],
+  12: ["I squeeze. Move by move, until nothing is left for you.", "Take your time. I have plenty."],
+  13: ["I sit down to win, not to draw. Do you?", "Then attack me. If you can."],
+  14: ["I took the title behind a wall nobody could break. Will you find the door?", "Begin, traveler."],
+  15: ["Fast or slow, I am ready. Are you?", "Good luck. You will need it."],
+  16: ["I play good moves and wait for mistakes. They always come.", "Your move."],
+  17: ["I have known doubt at this board, and I have known victory. Let us play.", "A calm mind. Begin."],
+  18: ["You made it all the way to me. Show me what the journey taught you.", "Let us play, traveler."],
+  19: ["The last champion of your journey. After me there is only your own time.", "Make it count."],
+};
+const fill = (text, map) => text.replace(/\{(\w+)\}/g, (_, k) => map[k] || "");
+function faceLines(rival) {
+  const { level, kind, who, req, clock, moveLimit } = rival, champ = quest.champion(level);
+  const vars = { champ: champ.name, year: String(champ.year), opening: req ? req.name : "" };
+  const q = quest.loadQuest(), key = `${level}.${rival.id}`, met = q.met && q.met[key];
+  const name = who.name;
+  if (met) return [{ who: name, say: kind === "boss" ? CHAMP_TALK[level][1] : pickOf(FACE_AGAIN, who.id + key) }];
+  const mine = req ? `Then I will play ${req.name}. I learned it on the way here.`
+    : kind === "boss" ? "I have come a long way to play you." : "I came a long way for this game.";
+  if (kind === "boss") return [{ who: name, say: CHAMP_TALK[level][0] }, { who: "You", say: mine }, { who: name, say: CHAMP_TALK[level][1] }];
+  const close = clock && clock.base <= 180 ? `${Math.round(clock.base / 60)} minutes each, then. Think fast.`
+    : moveLimit ? `And in under ${moveLimit} moves? Bold. Let us see.`
+    : req ? fill(pickOf(["{opening}? I know every trap in it. Your move.", "{opening} it is. Show me what you learned."], who.id), vars).replace(/^the/, "The")
+    : "Then let the clock decide.";
+  return [{ who: name, say: fill(pickOf(FACE_OPEN, who.id + key), vars) }, { who: "You", say: mine }, { who: name, say: close }];
+}
+function questFaceOff(rival, play) {
+  const { level, kind, who } = rival, lines = faceLines(rival), scene = kind === "boss" && hasScene(level);
+  const q = quest.loadQuest();
+  q.met = { ...(q.met || {}), [`${level}.${rival.id}`]: 1 };
+  quest.saveQuest(q);
+  // The still: the champion's own scene pictures where there are some, else the card on the era's map.
+  const still = (i, line) => scene
+    ? `<img src="art/scene-${level}-${Math.min(SCENES[level].length, line.who === "You" ? 2 : i === lines.length - 1 ? 4 : 3)}.webp?v=${ART_V}" alt="">`
+    : `<img class="vs-bg" src="art/map-${quest.mapArtOf(level)}.webp?v=${ART_V}" alt=""><img class="vs-card" src="art/${esc(who.id)}.webp?v=${ART_V}" alt="">`;
+  const label = kind === "boss" ? `${quest.champion(level).year} · World champion` : `Tile ${rival.id} · Challenger`;
+  const show = (i) => {
+    const line = lines[i], last = i === lines.length - 1, you = line.who === "You";
+    view.innerHTML = `<div class="tmap-page q-cut q-face-off">
+        <p class="eyebrow">${esc(label)}</p>
+        <button class="q-cut-frame${scene ? "" : " vs"}" id="cut-next" aria-label="${last ? "Play" : "Next"}">
+          ${still(i, line)}
+        </button>
+        <p class="q-cut-say${you ? " you" : ""}" style="--tail:${you ? 78 : scene ? 40 : 50}%"><b>${esc(line.who)}</b>${esc(line.say)}</p>
+        <div class="pair">
+          <button class="btn quiet" id="cut-skip">${last ? "Back to the map" : "Skip"}</button>
+          <button class="btn" id="cut-go">${last ? "Play" : "Next"}</button>
+        </div>
+      </div>`;
+    const next = () => (last ? play() : show(i + 1));
+    document.getElementById("cut-next").onclick = next;
+    document.getElementById("cut-go").onclick = next;
+    document.getElementById("cut-skip").onclick = last ? () => { window.scrollTo(0, 0); showQuest(level); } : play;
+  };
+  track("quest-face-off");
+  show(0);
+}
+// What the opponent says when the game is over.
+function faceAfter(level, kind, score, name) {
+  const say = kind === "boss"
+    ? (score === 1 ? "You have earned your place in history. The time machine is waiting." : score === 0.5 ? "Not bad. But a champion needs a win." : "Not yet, traveler. Study, and come back.")
+    : (score === 1 ? "Well played. The road is yours." : score === 0.5 ? "Half a point each. Again?" : "Come back tomorrow, traveler.");
+  return `<p class="q-cut-say q-after" style="--tail:14%"><b>${esc(name)}</b>${esc(say)}</p>`;
 }
 
 // What the coaching engine is told about you for a Quest game. Against a
@@ -7695,7 +7787,7 @@ async function questGameEnd(g, score, how) {
     track("quest-loss-closed");
     html += `<div class="verdict warning"><strong>The map is closed until tomorrow.</strong></div>`;
   }
-  document.getElementById("result").innerHTML = html + `<div id="q-review"></div>`;
+  document.getElementById("result").innerHTML = faceAfter(level, kind, score, who.name) + html + `<div id="q-review"></div>`;
   document.getElementById("dock").innerHTML = `<div class="${passed || lost ? "" : "pair"}">
       ${passed || lost ? "" : `<button class="btn quiet" id="q-rematch">Try again</button>`}
       <button class="btn" id="q-on">Back to the map</button></div>`;

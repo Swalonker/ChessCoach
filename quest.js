@@ -261,7 +261,7 @@ export function loadQuest() {
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
   return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
-    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null, scenes: q.scenes || {} };
+    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null, scenes: q.scenes || {}, met: q.met || {} };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.

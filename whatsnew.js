@@ -38,6 +38,7 @@ export const NEW = [
   { id: "course-tactics-mates", date: "2026-12-15", view: "courses" },
   { id: "quest-legend-openings", date: "2026-12-15", view: "quest" },
   { id: "quest-opening-lines", date: "2026-12-15", view: "quest" },
+  { id: "quest-face-offs", date: "2026-12-15", view: "quest" },
 ];
 
 const DAYS = 21;

@@ -1516,6 +1516,15 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-cut-say::before { content: ""; position: absolute; top: -13px; left: var(--tail, 50%); width: 26px; height: 15px; background: inherit;
   clip-path: polygon(0 100%, 100% 100%, 18% 0); }
 .q-cut-say b { display: block; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a35; margin-bottom: 2px; }
+.q-cut-frame.vs { background: #1a140e; }
+.q-cut-frame.vs .vs-bg { filter: blur(3px) brightness(0.5) saturate(0.8); transform: scale(1.08); animation: fade 0.9s ease; }
+.q-cut-frame.vs .vs-card { position: absolute; top: 5%; left: 50%; height: 90%; width: auto; aspect-ratio: 360 / 474; object-fit: contain;
+  transform: translateX(-50%); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); animation: fade 0.9s ease; }
+.q-cut-say.you { margin-left: 12%; background: var(--card); color: var(--text); border: 1px solid var(--accent); }
+.q-cut-say.you::before { background: var(--accent); }
+.q-cut-say.you b { color: var(--accent); }
+.q-cut-say.q-after { margin: 16px 0 12px; }
+.q-face-off > .eyebrow { margin: 0 0 8px; }
 .q-cut .pair { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .q-cut-frame img, .q-cut-caption, .q-cut-say { animation: none; } }
 /* The era menu: the heading itself picks the time. */
