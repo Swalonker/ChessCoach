@@ -1673,7 +1673,7 @@ function rememberSeenGames() {
 }
 
 // ------------------------------------------------------------ strategy
-// Training, Practice, Courses and Coach share one tab: it opens a menu with them.
+// Training, Courses, Coach and the rest share one tab: it opens a menu with them.
 const TRAIN = ["home", "routine", "practice", "courses", "board", "coach", "quest"];
 function setNav(current) {
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
@@ -7768,7 +7768,6 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
-document.querySelector('#nav [data-view="practice"]').onclick = () => go(showPractice);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
 document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRoutine);
