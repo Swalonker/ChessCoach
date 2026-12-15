@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261214r";
-import * as aiCoach from "./aicoach.js?v=20261214r";
-import { newTag } from "./whatsnew.js?v=20261214r";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214r";
+import * as core from "./core.js?v=20261214s";
+import * as aiCoach from "./aicoach.js?v=20261214s";
+import { newTag } from "./whatsnew.js?v=20261214s";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214s";
 
-const V = "20261214r";
+const V = "20261214s";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -381,6 +381,7 @@ function showLine() {
     <div id="result"></div>
     <div id="ai-coach"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
+  holdHeight(app.view.querySelector(".course-board"));
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
   run.ask = { spot: () => spot(o) };
   aiCoach.mountCourse(run.ask, { track: app.track, mark: (list, fen) => app.Board.mark(list, fen), say: coachSays, onReady: () => lineTip(o) });
@@ -416,6 +417,19 @@ function lineTip(o) {
   tip("line");
 }
 
+// While a line is on the board the page only grows: when the coach's words get
+// shorter, the page does not shrink under your thumb and pull the board along.
+function holdHeight(el) {
+  if (!el || typeof ResizeObserver === "undefined") return;
+  let held = 0;
+  const watch = new ResizeObserver(() => {
+    if (!el.isConnected) return watch.disconnect();
+    const h = el.offsetHeight;
+    if (h > held) { held = h; el.style.minHeight = `${h}px`; }
+  });
+  watch.observe(el);
+}
+
 // The coach's words under the board: which move, and what it is about.
 function coach(move, text, tag = "") {
   const box = document.getElementById("coach");
@@ -426,12 +440,8 @@ function coach(move, text, tag = "") {
   say.textContent = text || "";
   say.hidden = !text;
   hush();
-  // On a phone the words can end under the buttons: bring them up, no animation.
-  const dockEl = document.querySelector(".course-board .dock");
-  if (text && dockEl) {
-    const over = say.getBoundingClientRect().bottom + 8 - dockEl.getBoundingClientRect().top;
-    if (over > 0 && getComputedStyle(dockEl).position === "fixed") window.scrollBy(0, over);
-  }
+  // The page never scrolls by itself here (Sebastian, 2026-12-15: on a phone it
+  // kept jumping away from the board whenever the coach spoke).
 }
 const say = (text) => coach("", text);
 
@@ -444,25 +454,9 @@ function coachSays(text) {
   box.hidden = false;
   const own = document.getElementById("say");
   if (own && !own.textContent) own.hidden = true;
-  const dockEl = document.querySelector(".course-board .dock");
-  if (dockEl && getComputedStyle(dockEl).position === "fixed") {
-    const over = el.getBoundingClientRect().bottom + 8 - dockEl.getBoundingClientRect().top;
-    if (over > 0) window.scrollBy(0, over);
-  }
 }
-// Bring the coach's words above the fixed dock on a phone, no animation.
-function sayInView(el) {
-  const dockEl = document.querySelector(".dock");
-  if (!el || !dockEl || getComputedStyle(dockEl).position !== "fixed") return;
-  const over = el.getBoundingClientRect().bottom + 12 - dockEl.getBoundingClientRect().top;
-  if (over > 0) window.scrollBy(0, over);
-  // The coach's portrait above the bubble may still be loading: measure again once it is in.
-  const img = el.closest(".course-coach")?.querySelector("img");
-  if (img && !img.complete && !el.dataset.waiting) {
-    el.dataset.waiting = "1";
-    img.addEventListener("load", () => sayInView(el), { once: true });
-  }
-}
+// The words at the end of a line used to be scrolled into view; the page now stays put.
+function sayInView() {}
 function hush() {
   const el = document.getElementById("say-ai");
   if (!el || el.hidden) return;
