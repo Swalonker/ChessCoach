@@ -29,6 +29,7 @@ export const NEW = [
   { id: "quest-era-players", date: "2026-12-15", view: "quest" },
   { id: "routine-opening-steps", date: "2026-12-15", view: "routine" },
   { id: "quest-era-maps", date: "2026-12-15", view: "quest" },
+  { id: "routine-hint", date: "2026-12-15", view: "routine" },
 ];
 
 const DAYS = 21;

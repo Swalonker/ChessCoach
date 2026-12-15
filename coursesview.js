@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261214n";
-import * as aiCoach from "./aicoach.js?v=20261214n";
-import { newTag } from "./whatsnew.js?v=20261214n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214n";
+import * as core from "./core.js?v=20261214o";
+import * as aiCoach from "./aicoach.js?v=20261214o";
+import { newTag } from "./whatsnew.js?v=20261214o";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214o";
 
-const V = "20261214n";
+const V = "20261214o";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -604,6 +604,7 @@ async function whyNot(o, k, bad, back) {
 function replay(o) {
   o.phase = "play";
   o.at = 0;
+  o.hintAt = null;
   coach("", "");
   whyChips(o, 0);
   app.Board.mount({ fen: line0(o), legal: [], flipped: o.line.me === "b", last: null, interactive: false, onMove: played });
@@ -643,6 +644,7 @@ async function nextPart(o) {
   o.at = from;
   o.tries = 0;
   o.partSlips = 0;
+  o.hintAt = null;
   drillLabel(o);
   dock("");
   app.setNote("");
@@ -676,6 +678,7 @@ function wholeLine(o) {
   o.at = 0;
   o.tries = 0;
   // In the routine only the whole line is graded; a slip in the parts counts once.
+  o.hintAt = null;
   o.practiceSlips = o.slips;
   o.slips = 0;
   o.hints = 0;
@@ -721,18 +724,42 @@ async function play(o) {
 // Your move: the board takes your move, or one of theirs to see what it would do.
 function ask(o) {
   const { line } = o, fen = fenAt(line, o.at);
-  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
+  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(o.tries ? "One more try." : "Your move.");
   o.asking = true;
   moved();
   if (run.routine && run.routine.strict) return dock("");
   // In the routine's opening line you can go back to the first move and play it again.
-  if (run.routine && !run.tactics && o.phase === "play" && o.at > 0) {
+  const reset = run.routine && !run.tactics && o.phase === "play" && o.at > 0;
+  // The Warm up's opening has a hint: the piece to move lights up.
+  if (run.teach) {
+    const buttons = [reset && `<button class="btn quiet" id="line-reset">Start again</button>`,
+      `<button class="btn quiet" id="line-hint">Hint</button>`, `<button class="btn quiet" id="show-move">Show me</button>`].filter(Boolean);
+    dock(`<div class="pair${buttons.length > 2 ? " three" : ""}">${buttons.join("")}</div>`,
+      { "line-reset": () => restart(o), "line-hint": () => hint(o), "show-move": () => reveal(o) });
+    return;
+  }
+  if (reset) {
     dock(`<div class="pair"><button class="btn quiet" id="line-reset">Start again</button><button class="btn quiet" id="show-move">Show me</button></div>`,
       { "line-reset": () => restart(o), "show-move": () => reveal(o) });
     return;
   }
   dock(`<div><button class="btn quiet" id="show-move">Show me</button></div>`, { "show-move": () => reveal(o) });
+}
+
+// The board's drawings while you look for a move, with the hint's ring once asked.
+function hintMarks(o) {
+  const marks = branchMarks(o.line, o.at);
+  return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
+}
+
+// A hint: the piece to move lights up. Counts as a nudge for the Warm up's grading.
+function hint(o) {
+  if (!still(o) || !o.asking || o.hintAt === o.at) return;
+  const { line } = o, at = o.at, fen = fenAt(line, at);
+  o.hintAt = at;
+  o.hints += 1;
+  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: at ? squares(line.moves[at - 1].uci) : null, arrows: hintMarks(o) });
 }
 
 // Back to the start of the line, same attempt: what went wrong so far still counts.
@@ -823,7 +850,7 @@ function played(uci) {
   if (o.tries === 1) { slip(o); if (!bad) tip("slip", { san, uci }); }
   app.Board.react("bad");
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
-  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: branchMarks(line, o.at) });
+  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(`Not ${san}. One more try.`);
 }
 
