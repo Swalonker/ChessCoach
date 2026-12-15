@@ -1574,3 +1574,8 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .dock .pair.an-dock { grid-template-columns: 1fr 1fr 1.2fr 1.2fr; gap: 8px; }
 .dock .an-dock .btn { margin-top: 0; padding-left: 6px; padding-right: 6px; }
 .dock .an-dock #an-back, .dock .an-dock #an-next { font-size: 1.5rem; line-height: 1; padding-top: 10px; padding-bottom: 12px; }
+
+/* Board pages: the browser must not scroll by itself when words under the board
+   grow or shrink (scroll anchoring made the page jump on phones whenever the
+   coach spoke). The board stays where you put it. */
+html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
