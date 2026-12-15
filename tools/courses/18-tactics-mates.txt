@@ -1,0 +1,70 @@
+id: tactics-mates
+title: Checkmate patterns
+side: w
+kind: Middlegame tactics
+level: 800 to 1800
+cover: r5rk/pp3Npp/2n5/2b5/8/8/PPP2PPP/6K1 b - - 1 4
+blurb: The named mates every player should know: smothered, Anastasia, Arabian, Boden and more, with famous finishes by Morphy, Anderssen and Réti.
+// Positions written for this course, and finishes from famous games: Morphy's Opera game (1858), Anderssen's Evergreen (1852), Réti v Tartakower (1910), Ed. Lasker v Thomas (1912), Légal's trap and the Blackburne Shilling trap.
+
+# Knight mates
+> A knight check can't be blocked. The knight mates best when the king is boxed in by its own pieces: in the corner, behind its pawns, or with a rook or queen covering the rest.
+## The Arabian mate
+fen: 2r2bk1/pp1R3p/6p1/8/4N3/8/PPP2PPP/6K1 w - - 0 1
+rating: 800
+Nf6+ {Check from f6. The rook on d7 covers f7 and g7, so the king has only h8.} Kh8 Rxh7# {The Arabian mate. The knight protects the rook on h7 and covers g8. The oldest mating pattern in chess.}
+
+## Anastasia's mate
+fen: 1q3rk1/pp3ppp/8/3N3Q/8/4R3/PPP2PPP/6K1 w - - 0 1
+rating: 1100
+Ne7+ {The knight checks and takes g8 and g6 away from the king. It has to go to h8.} Kh8 Qxh7+ {Give the queen. It pulls the king to h7, onto the open file.} Kxh7 Rh3# {Anastasia's mate. The rook checks down the h-file and the knight on e7 covers g6 and g8.}
+
+## Anastasia with a rook
+fen: 1q3rk1/pp3ppp/8/3N4/8/7R/PPP2PPP/3Q2K1 w - - 0 1
+rating: 1200
+Ne7+ {Same start: the knight on e7 takes g8 and g6 away.} Kh8 Rxh7+ {This time the rook goes. The king must take it.} Kxh7 Qh5# {The queen finishes on the h-file. The same pattern with the pieces swapped.}
+
+## Philidor's legacy
+fen: r2r3k/pp4pp/2n5/2b3N1/2Q5/8/PPP2PPP/6K1 w - - 0 1
+rating: 1300
+Nf7+ {Check from f7. The knight blocks the queen's line to g8 for now, so the king steps there.} Kg8 Nh6+ {Double check: the knight and the queen on c4 both hit the king. It must move.} Kh8 Qg8+ {The queen sacrifice. Only the rook can take, and it fills the last free square next to the king.} Rxg8 Nf7# {The smothered mate. The king is walled in by its own rook and pawns.}
+
+## Smothered on f3
+fen: r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4
+as: b
+rating: 900
+Qg5 {White grabbed e5 and the knight on e5 looks strong. The queen hits it and the g2 pawn at the same time.} Nxf7 {White goes for the rook and ignores the threat.} Qxg2 {Take the g2 pawn and hit the rook on h1.} Rf1 Qxe4+ {Check. White can only block on e2.} Be2 Nf3# {Smothered mate. The king on e1 is boxed in by its own pieces, and the knight jumps over them.}
+
+# Bishop mates
+> Two bishops on crossing diagonals cover a whole group of squares at once. Mates with bishops usually start with a queen sacrifice that opens a diagonal or pulls the king onto one. Look for a king on the queenside with an open diagonal toward it.
+## Boden's mate
+fen: 2kr3r/pp1n1ppp/2n1p3/8/4QB2/8/PPP2PPP/R4BK1 w - - 0 1
+rating: 1000
+Qxc6+ {Give the queen on c6. The king can't go to b8, because the bishop on f4 covers it, so the b-pawn must take.} bxc6 Ba6# {Boden's mate. The bishops cross: f4 covers b8 and c7, a6 covers b7 and c8. The king's own knight and rook block the rest.}
+
+## Réti's double check
+fen: rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9
+rating: 1400
+Qd8+ {The queen sacrifice from Réti against Tartakower, Vienna 1910. The king must take, because the rook on d1 protects d8.} Kxd8 Bg5+ {Double check: the bishop from g5 and the rook on d1 both hit the king. Only a king move helps.} Kc7 Bd8# {The bishop covers b6 and the rook covers the d-file. The king's own pawns and pieces block the rest.}
+
+## The Evergreen finish
+fen: 1r2k1r1/pbppnp1p/1bn2P2/8/Q7/B1PB1q2/P4PPP/3RR1K1 w - - 0 20
+rating: 1700
+Rxe7+ {Anderssen against Dufresne, Berlin 1852. Give the rook to pull the knight away from c6 and open the d-file.} Nxe7 Qxd7+ {The queen sacrifice. The king has to take, and it walks into the open.} Kxd7 Bf5+ {Double check from the bishop and the rook on d1.} Ke8 Bd7+ {Drive the king to f8.} Kf8 Bxe7# {The bishop on a3 takes on e7 with mate. Every square around the king is covered.}
+
+## Légal's mate
+fen: rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5
+rating: 900
+Nxe5 {The knight on f3 is pinned to the queen, but take anyway. If Black grabs the queen, mate follows.} Bxd1 {Black takes the queen.} Bxf7+ {Check. The king has only e7.} Ke7 Nd5# {Légal's mate. The knight on d5 gives check, the bishop on f7 covers e6 and e8, and the knight on e5 covers d7. Three minor pieces beat a queen.}
+
+# Rooks, queens and king hunts
+> When the enemy king is stuck in the middle or pulled out of its shelter, keep checking. Every check leaves the defender no time to bring help. Count the squares around the king and see which piece can take each one away.
+## Morphy's Opera mate
+fen: 3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13
+rating: 1300
+Rxd7 {Morphy against the Duke and the Count, Paris Opera 1858. Take the pinned knight to rip open the d-file.} Rxd7 Rd1 {Bring the second rook. The d7 rook is pinned to the king.} Qe6 Bxd7+ {Take with check.} Nxd7 Qb8+ {The queen sacrifice. Only the knight can take.} Nxb8 Rd8# {The Opera mate. The rook checks on the back rank and the bishop on g5 covers e7.}
+
+## Lasker's king hunt
+fen: rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11
+rating: 1800
+Qxh7+ {Ed. Lasker against Thomas, London 1912. The queen sacrifice drags the king out.} Kxh7 Nxf6+ {Double check from the knight and the bishop on d3.} Kh6 Neg4+ {Check again. The king has to keep walking.} Kg5 h4+ (f4) {Keep checking with pawns. Every check brings the king closer to your side of the board.} Kf4 g3+ {Another pawn check.} Kf3 Be2+ (O-O Kf1) {The bishop joins with check.} Kg2 Rh2+ (O-O-O) {The rook checks too. The king has one square left.} Kg1 Kd2# (O-O-O) {Mate with a king move. The rook on a1 covers the back rank, and the black king never got home.}

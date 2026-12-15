@@ -3,11 +3,11 @@
 // To mark something new in a release, add one entry to NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: home, routine, practice,
+//   view  the page it lives on (a data-view of a #nav button: home, routine,
 //         courses, board, coach, quest, scout, strategy, profile, news). That menu item and,
 //         for Train pages, the Train tab show "New" until the user opens the page.
 // On the page itself, put newTag("<id>") after a heading to label the new part for
-// that first visit. Nothing else is needed.
+// that first visit. Nothing else is needed. A new course: id "course-<course id>" labels its card.
 //
 // People visiting for the first time see no labels: everything is new to them.
 
@@ -32,6 +32,10 @@ export const NEW = [
   { id: "routine-hint", date: "2026-12-15", view: "routine" },
   { id: "quest-scenes", date: "2026-12-15", view: "quest" },
   { id: "analysis-board", date: "2026-12-15", view: "board" },
+  { id: "course-rep-e5", date: "2026-12-15", view: "courses" },
+  { id: "course-rep-scandi", date: "2026-12-15", view: "courses" },
+  { id: "course-rep-english", date: "2026-12-15", view: "courses" },
+  { id: "course-tactics-mates", date: "2026-12-15", view: "courses" },
 ];
 
 const DAYS = 21;

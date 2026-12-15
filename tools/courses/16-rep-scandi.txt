@@ -1,0 +1,60 @@
+id: rep-scandi
+title: The Scandinavian
+side: b
+group: repertoire
+style: 50 40 60 positional allrounder
+against: e4
+feel: Your setup from move one
+level: Beginner to club
+cover: 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5
+blurb: Hit 1.e4 at once with 1...d5. The queen comes out early, the light-squared bishop goes to f5 or g4 before ...e6, and ...c6 gives the queen a safe home. Few lines to learn and a solid game against everything.
+
+# The main line: 3.Nc3 Qa5
+> After 3.Nc3 the queen steps aside to a5, where it pins the c3 knight and watches the fifth rank. Then the same setup almost every time: ...Nf6, ...c6, the bishop out to f5 or g4, ...e6, and castle. With ...c6 the queen always has a way back to c7 or d8.
+## 6.Bc4 Bf5 7.Bd2
+1. e4 {White takes the centre.} 1... d5 {The Scandinavian. Hit e4 at once and take the game into your own hands.} 2. exd5 {White takes.} 2... Qxd5 {Take back with the queen. White gains a move by hitting it, but you get a free, open game.} 3. Nc3 {Hit the queen with a move that also develops.} 3... Qa5 {The main square. The queen pins the knight on c3 and stays out of the way.} 4. d4 {White takes the centre.} 4... Nf6 {Develop and control e4 and d5.} 5. Nf3 c6 {A safe way back for the queen on c7 or d8, and b5 is covered.} 6. Bc4 Bf5 {Bring the bishop out before ...e6 locks it in.} 7. Bd2 {White unpins the knight. Nd5 is now an idea.} 7... e6 {Protect d5 and open the diagonal for the dark-squared bishop.} 8. Nd5 Qd8 {Step back. The knight on d5 is attacked twice.} 9. Nxf6+ Qxf6 {Take back with the queen. It stands actively on f6.} 10. Qe2 Nd7 {Develop. The knight can go to b6 to hit the c4 bishop.} 11. O-O-O Be7 {Get ready to castle. Your king goes short, away from White's.}
+= Castle short, then ...Nb6 and ...Rfd8. Your bishops are active, and White's king on c1 can become a target for ...b5.
+
+## 6.Bc4 Bf5 7.Ne5
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Ne5 {White eyes f7 with the knight and the bishop.} 7... e6 {Protect f7 and open the bishop.} 8. g4 {White chases the bishop.} 8... Bg6 {Stay on the diagonal.} 9. h4 Nbd7 {Challenge the knight on e5.} 10. Nxd7 Nxd7 {Take back. Your knight protects f7 and e5.} 11. h5 Be4 {The bishop gets out of the way and hits the rook on h1.} 12. Rh3 Bg2 {Keep hitting the rook.} 13. Re3 Nb6 {Push the bishop off c4.}
+= Bring the bishop back to d5 and castle long. White's pawns on g4 and h5 can become targets.
+
+## 5.Bc4 c6
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Bc4 {White develops the bishop first.} 5... c6 {Prepare a way back for the queen.} 6. Nf3 Bf5 {The usual square for the bishop.} 7. Bd2 e6 8. Qe2 Bb4 {Pin the knight again, now to nothing worse than Nd5 ideas.} 9. a3 Nbd7 {Develop and protect the knight on f6.}
+= Castle short and play ...Bxc3 if the knight jumps. Your setup is solid, with ...Nb6 to hit the c4 bishop.
+
+## 4.Nf3 Nf6
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Nf3 {White waits with d4.} 4... Nf6 {Develop.} 5. Bc4 c6 {Give the queen a way back.} 6. d3 Bg4 {Pin the knight on f3.} 7. Bd2 e6 {Protect d5 and open the f8 bishop.} 8. h3 Qh5 {Keep the pin with the queen. Now taking on f3 is a threat, and g4 would leave holes.} 9. Qe2 Nbd7 {Develop. Next ...Be7 and castle.}
+= Castle and play ...Nb6 to hit the c4 bishop. If White breaks the pin with g4, the bishop drops back to g6 and White's kingside has holes.
+
+## 4.Bc4 Nf6
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Bc4 {White develops the bishop.} 4... Nf6 {Develop.} 5. d3 c6 {Give the queen a way back.} 6. Nf3 Bg4 {Pin the knight.} 7. h3 Qh5 {Keep the pin with the queen behind the bishop.} 8. Bd2 e6 {Open the dark-squared bishop and protect d5.} 9. Qe2 Nbd7 {Develop. Next ...Be7 and castle.}
+= Castle, then ...Nb6 to hit the c4 bishop. If g4 breaks the pin, the bishop drops back to g6.
+
+# Other third moves
+> Without Nc3 your queen is not hit, so it can stay in the centre. Against 3.d4 hit back with ...e5 at once. Against 3.Nf3, pin the knight with ...Bg4, castle long and hit d4.
+## 3.d4 e5 4.dxe5
+1. e4 d5 2. exd5 Qxd5 3. d4 {White takes the centre first.} 3... e5 {Hit back at once. With no knight on c3, the queen stays strong in the centre.} 4. dxe5 Qxd1+ {Swap the queens. Your king is safe in the ending.} 5. Kxd1 Nc6 {Develop and hit e5. The pawn will fall or need help.} 6. f4 Bf5 {Develop with an eye on c2. Next ...O-O-O with check.}
+= Castle long with check and play ...Nge7 and ...f6. White's king is stuck in the middle and the e5 pawn is weak.
+
+## 3.d4 e5 4.Nf3
+1. e4 d5 2. exd5 Qxd5 3. d4 e5 4. Nf3 {White develops and hits e5.} 4... exd4 {Take.} 5. Qxd4 Qxd4 {Swap the queens.} 6. Nxd4 Nf6 {Develop. The position is open and level.} 7. Nc3 Bc5 {Hit the knight on d4 and get ready to castle.}
+= Castle and bring a rook to e8. Your pieces are as active as White's.
+
+## 3.Nf3 Bg4
+1. e4 d5 2. exd5 Qxd5 3. Nf3 {White develops.} 3... Bg4 {Pin the knight on f3 at once.} 4. Be2 Nc6 {Develop and hit the centre.} 5. d4 O-O-O {Castle long. The rook hits d4 at once.} 6. c4 Qf5 {Step aside and keep the queen active.} 7. Be3 Bxf3 {Take the knight that protects d4.} 8. Bxf3 Nxd4 {The d4 pawn falls.} 9. Bxd4 Qe6+ {Check. The bishop on d4 now hangs.} 10. Be2 Qe4 {Hit the bishop on d4 and the g2 pawn. You win the piece back.}
+= After ...Qxd4 or ...Rxd4 the material is level and your pieces are active. White's king has not castled yet.
+
+# White's second-move tries
+> Some players avoid the Scandinavian on move two. Against 2.e5 the bishop comes out to f5 before ...e6, like in the Caro-Kann. Against 2.Nc3, push past with ...d4. Against the Blackmar-Diemer gambit, take the pawn and develop.
+## 2.e5 Bf5
+1. e4 d5 2. e5 {White pushes past.} 2... Bf5 {Bring the light-squared bishop out first.} 3. d4 e6 {Lock in the centre. Your bishop is already outside the chain.} 4. Bd3 Bxd3 {Swap off White's best bishop.} 5. Qxd3 c5 {Hit the base of the pawn chain.} 6. c3 Nc6 {Pile up on d4.} 7. Nf3 Qb6 {A third attacker on d4.}
+= Play ...Nge7 and ...Nf5 to hit d4 again. Like the French, but your light-squared bishop is not stuck.
+
+## 2.Nc3 d4
+1. e4 d5 2. Nc3 {White develops instead of taking.} 2... d4 {Push past with tempo on the knight.} 3. Nce2 e5 {Take the centre.} 4. Ng3 Be6 {Develop and protect d5.} 5. c3 c5 {Keep the big centre.}
+= Develop with ...Nc6 and ...Nf6. Your space advantage is real.
+
+## The Blackmar-Diemer: 2.d4
+1. e4 d5 2. d4 {The Blackmar-Diemer Gambit. White offers a pawn.} 2... dxe4 {Take the pawn.} 3. Nc3 Nf6 {Develop and protect e4.} 4. f3 exf3 {Take the second pawn too. You will give one back later.} 5. Nxf3 e6 {Solid. Open the bishop and get ready to castle.} 6. Bg5 Be7 {Break the pin.} 7. Bd3 Nc6 {Develop and hit d4.}
+= Castle and push ...b6 and ...Bb7 or ...Nb4 to swap the d3 bishop. White's attack needs time you don't give.
