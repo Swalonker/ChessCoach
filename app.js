@@ -33,7 +33,8 @@ import * as aiCoach from "./aicoach.js?v=20261214q";
 import * as own from "./mypuzzles.js?v=20261214q";
 import { BotEngine, chooseMove } from "./bots.js?v=20261214q";
 import { showScout } from "./scoutview.js?v=20261214q";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261214q";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261214q";
+import { showBoard } from "./board.js?v=20261214q";
 import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214q";
 import { dueCount, started as coursesStarted } from "./courses.js?v=20261214q";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214q";
@@ -1673,7 +1674,7 @@ function rememberSeenGames() {
 
 // ------------------------------------------------------------ strategy
 // Training, Practice, Courses and Coach share one tab: it opens a menu with them.
-const TRAIN = ["home", "routine", "practice", "courses", "coach", "quest"];
+const TRAIN = ["home", "routine", "practice", "courses", "board", "coach", "quest"];
 function setNav(current) {
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
@@ -7769,6 +7770,7 @@ function showAiOption(on = true) {
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="practice"]').onclick = () => go(showPractice);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
+document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
 document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRoutine);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
@@ -7817,6 +7819,15 @@ function openCourses() {
   state.replay = null;
   state.openings = null;
   showCourses(courseDeps());
+}
+
+// The Analysis board lives in board.js: move both sides, see the opening and what to play.
+function openBoard() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
+    openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
 }
 
 // ------------------------------------------------------ the daily routine

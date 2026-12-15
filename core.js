@@ -160,6 +160,55 @@ export class Engine {
     return result;
   }
 
+  /**
+   * The `count` best moves of a position, best first: [{cp, mate, pv}], scores
+   * from White's point of view. `halt()` ends the search early with what it has;
+   * `skip()`, checked when the search's turn comes, drops it unsearched.
+   */
+  lines(fen, nodes, count = 3, skip = null) {
+    const run = async () => {
+      await this.start();
+      if (skip && skip()) return [];
+      const sign = toMove(fen) === "w" ? 1 : -1;
+      const worker = this.worker;
+      return new Promise((resolve, reject) => {
+        const found = [];
+        const kill = setTimeout(() => {
+          if (this.listener === listener) this.listener = null;
+          if (this.worker === worker) this.stop();
+          reject(new Error("the engine did not answer"));
+        }, Math.max(20000, nodes / 8));
+        const listener = (line) => {
+          if (line.startsWith("info") && line.includes(" score ") && line.includes(" pv ")) {
+            const score = line.match(/ score (cp|mate) (-?\d+)/);
+            const k = Number((line.match(/ multipv (\d+)/) || [0, 1])[1]) - 1;
+            if (!score || / (lower|upper)bound/.test(line)) return;
+            const value = Number(score[2]);
+            const mate = score[1] === "mate" ? sign * value : null;
+            found[k] = { cp: mate === null ? sign * value : (mate > 0 ? MATE_CP : -MATE_CP), mate,
+              pv: line.match(/ pv (.+)$/)[1].trim().split(/\s+/) };
+          } else if (line.startsWith("bestmove")) {
+            clearTimeout(kill);
+            this.listener = null;
+            worker.postMessage("setoption name MultiPV value 1");
+            resolve(found.filter(Boolean));
+          }
+        };
+        this.listener = listener;
+        worker.postMessage(`setoption name MultiPV value ${count}`);
+        worker.postMessage("position fen " + fen);
+        worker.postMessage("go nodes " + nodes);
+      });
+    };
+    const result = this.queue.then(run, run);
+    this.queue = result.catch(() => {});
+    return result;
+  }
+
+  halt() {
+    if (this.worker && this.listener) this.worker.postMessage("stop");
+  }
+
   stop() {
     if (this.worker) this.worker.terminate();
     this.worker = null;

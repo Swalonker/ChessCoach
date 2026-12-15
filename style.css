@@ -1541,3 +1541,36 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   background: var(--card); border: 1px solid var(--card-edge); color: var(--text); }
 .g-clock.running b { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .g-clock.running.low b { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+/* ------------------------------------------------------------ analysis board (board.js) */
+.an-moves { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0 0; padding-bottom: 2px; scrollbar-width: none; }
+.an-moves::-webkit-scrollbar { display: none; }
+.an-moves .chip { flex: none; font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text);
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; padding: 6px 9px; cursor: pointer; }
+.an-moves .chip.current { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.an-moves .chip.ahead { color: var(--muted); }
+.analysis-board .prompt h2 { margin-bottom: 2px; }
+.an-variation { margin: 0; color: var(--accent); font-weight: 600; }
+.an-variation:empty { display: none; }
+.an-say p { margin: 0; }
+.an-say p + p { margin-top: 8px; }
+.an-course:empty { display: none; }
+.an-course { margin-top: 10px; }
+.an-course .aid-pill { font-size: 0.85rem; padding: 6px 12px; }
+.an-card .eyebrow { margin-bottom: 8px; }
+.an-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.an-book-move { font: inherit; text-align: left; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge);
+  border-radius: var(--radius); padding: 8px 10px; cursor: pointer; min-width: 0; }
+.an-book-move b { display: block; font-size: 1rem; }
+.an-book-move span { display: block; font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-lines { display: grid; gap: 6px; }
+.an-line { display: flex; gap: 10px; align-items: baseline; font: inherit; text-align: left; color: var(--text); background: var(--bg);
+  border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; min-width: 0; }
+.an-eval { flex: none; min-width: 3.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.an-eval.up { color: #f4ecdc; }
+.an-eval.down { color: var(--muted); }
+.an-pv { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+.an-wait { margin: 0; }
+.dock .pair.an-dock { grid-template-columns: 1fr 1fr 1.2fr 1.2fr; gap: 8px; }
+.dock .an-dock .btn { margin-top: 0; padding-left: 6px; padding-right: 6px; }
+.dock .an-dock #an-back, .dock .an-dock #an-next { font-size: 1.5rem; line-height: 1; padding-top: 10px; padding-bottom: 12px; }
