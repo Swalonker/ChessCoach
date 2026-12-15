@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.14p";
+const VERSION = "2026.12.14q";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,32 +12,32 @@ const VERSION = "2026.12.14p";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214p";
-import * as core from "./core.js?v=20261214p";
-import { openArchive } from "./store.js?v=20261214p";
-import { PIECES } from "./pieces.js?v=20261214p";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214p";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261214p";
-import { playerProfile } from "./profile.js?v=20261214p";
-import { Chess } from "./chess.js?v=20261214p";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214p";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214p";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214p";
-import { showBots, mountBattle } from "./botsview.js?v=20261214p";
-import { buildBot } from "./bots.js?v=20261214p";
-import * as account from "./account.js?v=20261214p";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261214p";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214p";
-import * as quest from "./quest.js?v=20261214p";
-import * as aiCoach from "./aicoach.js?v=20261214p";
-import * as own from "./mypuzzles.js?v=20261214p";
-import { BotEngine, chooseMove } from "./bots.js?v=20261214p";
-import { showScout } from "./scoutview.js?v=20261214p";
-import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261214p";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214p";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261214p";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214p";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214p";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214q";
+import * as core from "./core.js?v=20261214q";
+import { openArchive } from "./store.js?v=20261214q";
+import { PIECES } from "./pieces.js?v=20261214q";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214q";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261214q";
+import { playerProfile } from "./profile.js?v=20261214q";
+import { Chess } from "./chess.js?v=20261214q";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214q";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214q";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214q";
+import { showBots, mountBattle } from "./botsview.js?v=20261214q";
+import { buildBot } from "./bots.js?v=20261214q";
+import * as account from "./account.js?v=20261214q";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261214q";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214q";
+import * as quest from "./quest.js?v=20261214q";
+import * as aiCoach from "./aicoach.js?v=20261214q";
+import * as own from "./mypuzzles.js?v=20261214q";
+import { BotEngine, chooseMove } from "./bots.js?v=20261214q";
+import { showScout } from "./scoutview.js?v=20261214q";
+import { showCourses, showFirstLines, routineLine } from "./coursesview.js?v=20261214q";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214q";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261214q";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214q";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214q";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4181,7 +4181,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214p" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214q" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4227,7 +4227,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214p" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214q" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -6753,7 +6753,7 @@ function showQuest(level = null) {
       ${won.length ? `<div class="q-medals"><span class="eyebrow">Your badges</span>${won.map((m) => questMedal(m, "small")).join("")}</div>` : ""}
       <p class="q-foot"><button class="link" id="q-intro">Watch the intro</button></p>
     </div>`;
-  document.getElementById("q-intro").onclick = () => { window.scrollTo(0, 0); hasScene(n) ? questScene(n) : questIntro(); };
+  document.getElementById("q-intro").onclick = () => { window.scrollTo(0, 0); n === 1 ? questIntro() : hasScene(n) ? questScene(n) : questIntro(); };
   document.getElementById("q-era").onchange = (e) => { window.scrollTo(0, 0); showQuest(Number(e.target.value)); };
   const pick = (t) => {
     for (const b of view.querySelectorAll(".tt.picked")) b.classList.remove("picked");
@@ -7252,6 +7252,12 @@ async function questRift(n, t, intro = true) {
 // without characters"): his pictures, art/scene-<era>-<n>.webp, each fading in, the
 // champion's words in a speech bubble, a tap for the next. Shown once on arrival.
 const SCENES = {
+  1: [
+    { caption: "1886" },
+    { at: 40, say: "Hm? Someone has come to watch me think." },
+    { at: 32, say: "I am Wilhelm Steinitz, the first world champion. I win with small advantages, gathered one by one." },
+    { at: 33, say: "Learn your opening well, traveler. When you know the London, come and sit at my board." },
+  ],
   18: [
     { caption: "Chennai, 2024" },
     { at: 40, say: "A visitor from another time? I have been waiting at this board all night." },
@@ -7259,7 +7265,7 @@ const SCENES = {
   ],
 };
 const hasScene = (n) => Boolean(SCENES[n]);
-function questScene(n, then = () => showQuest(n)) {
+function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   questReset();
   const steps = SCENES[n], champ = quest.champion(n);
   const q = quest.loadQuest();
@@ -7276,7 +7282,7 @@ function questScene(n, then = () => showQuest(n)) {
         ${st.say ? `<p class="q-cut-say" style="--tail:${st.at || 50}%"><b>${esc(champ.name)}</b>${esc(st.say)}</p>` : ""}
         <div class="pair">
           <button class="btn quiet" id="cut-skip">Skip</button>
-          <button class="btn" id="cut-go">${last ? "To the map" : "Next"}</button>
+          <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
         </div>
       </div>`;
     const next = () => (last ? (window.scrollTo(0, 0), then()) : show(i + 1));
@@ -7287,8 +7293,8 @@ function questScene(n, then = () => showQuest(n)) {
   show(0);
 }
 
-// Chapter one: Sebastian's film (a study in 2026, the time machine, the 1886
-// park, the champion at the board), then the coach tells you how the journey works.
+// Chapter one: Steinitz's arrival scene (it took the place of Sebastian's film),
+// then the coach tells you how the journey works.
 const INTRO_STEPS = [
   ["Welcome, time traveler", "Your time machine brought you to 1886, the year of the first official World Championship. Every era of chess history is a map, and you walk it stone by stone."],
   ["Learn the London", "In this chapter you learn the London System, line by line. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
@@ -7297,28 +7303,14 @@ const INTRO_STEPS = [
   ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the London and the time machine takes you to the next era."],
 ];
 function questIntro() {
-  questReset();
-  view.innerHTML = `<div class="tmap-page q-chapter">
-      <div class="q-film"><video id="q-film" src="video/intro-era1.mp4?v=${ART_V}" poster="video/intro-era1.webp?v=${ART_V}" playsinline controls preload="auto"></video>
-        <div class="q-film-caption" id="q-film-caption" hidden><h2>The year is 1886.</h2><p>The first official World Champion awaits.</p></div></div>
-      <p class="q-foot" id="q-skip-row"><button class="link" id="q-skip">Skip</button></p>
-      <div id="q-intro-coach"></div>
-    </div>`;
-  const film = document.getElementById("q-film");
-  let shown = false;
-  const after = () => {
-    if (shown) return;
-    shown = true;
-    film.pause();
-    film.controls = false;
-    document.getElementById("q-film-caption").hidden = false;
-    document.getElementById("q-skip-row").hidden = true;
+  questScene(1, () => {
+    view.innerHTML = `<div class="tmap-page q-chapter">
+        <div class="q-cut-frame"><img src="art/scene-1-4.webp?v=${ART_V}" alt="">
+          <span class="q-cut-caption">The year is 1886.</span></div>
+        <div id="q-intro-coach"></div>
+      </div>`;
     introStep(0);
-  };
-  film.addEventListener("ended", after);
-  document.getElementById("q-skip").onclick = after;
-  // With sound when the browser allows it, else muted (the controls can turn it on).
-  film.play().catch(() => { film.muted = true; film.play().catch(() => {}); });
+  }, "Next");
 }
 function introStep(i) {
   const box = document.getElementById("q-intro-coach");
