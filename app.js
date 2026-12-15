@@ -7029,7 +7029,7 @@ function tmapHtml(n, at, shut) {
   const tiles = L.tiles.map(([x, y], i) => {
     const t = i + 1, k = quest.tileKind(n, t), state = cls(t);
     const who = k.kind === "challenger" ? quest.challenger(n, t).who : k.kind === "champion" ? c.boss : null;
-    const mark = state === "done" ? "✓" : String(t);
+    const mark = state === "done" ? "✓" : "";      // no numbers on the stones (Sebastian, 2026-12-15)
     return `<button class="tt tt-${k.kind} ${state}${t > fog && fog ? " fogged" : ""}" data-tile="${t}" style="left:${(100 * x) / MAP_W}%;top:${(100 * y) / L.h}%" aria-label="Tile ${t}">
         ${art || k.kind === "champion" ? "" : TILE_SLAB}<span class="tn">${mark}</span>
         ${who ? `<span class="tw">${questFace(who)}</span>` : ICONS[k.kind] ? `<span class="ti${k.kind === "machine" ? "" : " art"}">${ICONS[k.kind]}</span>` : ""}
