@@ -1,0 +1,65 @@
+id: rep-english
+title: The English
+side: w
+group: repertoire
+style: 40 35 60 positional strategist
+feel: Flexible flank play
+level: Club
+cover: 1. c4
+blurb: Open with 1.c4 and fight for d5 from the side. One setup against almost everything: Nc3, g3, Bg2 and a bishop on the long diagonal, with the b-pawn and the d-pawn as your levers.
+
+# 1...e5: the reversed Sicilian
+> After 1...e5 you play a Sicilian with an extra move. The bishop on g2 rakes the long diagonal toward b7 and a8, the knight on c3 fights for d5, and your queenside pawns push with a3 and b4. Black has the centre, so hit it from the side instead of fighting head on.
+## 4...d5: the reversed Dragon
+1. c4 {The English. The c-pawn fights for d5 without blocking your pieces.} 1... e5 2. Nc3 {Develop and control d5.} 2... Nf6 3. Nf3 {Develop and hit e5.} 3... Nc6 4. g3 {Prepare Bg2. Your bishop will aim at the long diagonal.} 4... d5 5. cxd5 {Take. Black's knight has to come to d5, where it can be hit.} 5... Nxd5 6. Bg2 {The bishop pins the d5 knight to the c6 knight behind it.} 6... Nb6 7. O-O {Castle. Your king is safe and the rook comes to the centre.} 7... Be7 8. a3 {Prepare b4 to gain space on the queenside.} 8... O-O 9. b4 {Gain space and threaten b5 to chase the c6 knight.} 9... Be6 10. Rb1 {Protect the b4 pawn and get the rook on the b-file.} 10... f6 11. d3 {Open the c1 bishop and control e4 and c4.}
+= Push b5 to chase the knight on c6, then Na4 or Ne4 heading for c5. Your play is on the queenside and the long diagonal.
+
+## 4...Bb4
+1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 Bb4 5. Bg2 {Develop. The bishop aims down the long diagonal.} 5... O-O 6. O-O {Castle.} 6... e4 7. Ng5 {Attack the e4 pawn.} 7... Bxc3 8. bxc3 {Take toward the centre. The b-file opens for your rook.} 8... Re8 9. f3 {Hit the e4 pawn again and open the f-file.} 9... e3 10. d3 {Leave the e3 pawn where it is. It will fall later.} 10... d5 11. Qb3 {Pressure on b7 and d5.} 11... Na5 12. Qa3 {Hit the a7 pawn and keep the queen on the queenside.}
+= Win the e3 pawn with Bxe3 when the time is right, and use the b-file and the bishop pair.
+
+## 2...Nc6 3...g6: the closed setup
+1. c4 e5 2. Nc3 Nc6 3. g3 {The same setup: g3 and Bg2.} 3... g6 4. Bg2 {The bishop aims at b7.} 4... Bg7 5. d3 {Protect c4 and open the c1 bishop.} 5... d6 6. Rb1 {Prepare b4 at once.} 6... a5 7. a3 {Prepare b4 anyway.} 7... Nge7 8. b4 {Open the queenside.} 8... axb4 9. axb4 {Take back. The a-file is open, and b5 is coming.} 9... O-O 10. b5 {Chase the knight on c6.} 10... Nd4 11. e3 {Push the knight away from d4.} 11... Ne6
+= Develop with Nge2 and O-O, then push c5 or Nd5. The queenside is yours.
+
+## 2...Bb4 3.Nd5
+1. c4 e5 2. Nc3 Bb4 3. Nd5 {Hit the bishop and take the d5 square.} 3... Be7 4. d4 {Take the centre.} 4... d6 5. e4 {A big centre.} 5... Nf6 6. Nxe7 {Take the bishop. You get the bishop pair.} 6... Qxe7 7. f3 {Protect e4. Your centre is solid.}
+= Develop with Be3, Bd3 and Ne2, and castle. The two bishops and the space give you a long-term edge.
+
+# 1...c5: the Symmetrical
+> In the Symmetrical, both sides play the same setup, so small details count. Your d4 push comes first, and when the centre opens, the bishop on g2 is a monster on the long diagonal.
+## 5...e6 6.O-O Nge7
+1. c4 c5 2. Nf3 {Develop and control d4.} 2... Nc6 3. Nc3 {Develop and control d5.} 3... g6 4. g3 {Prepare Bg2.} 4... Bg7 5. Bg2 {The bishops face each other on the long diagonals.} 5... e6 6. O-O {Castle.} 6... Nge7 7. d3 {Open the c1 bishop.} 7... O-O 8. Bd2 {Develop and connect the rooks.} 8... d5 9. a3 {Prepare b4 to open the queenside.}
+= Push b4 and play Rb1 and Qc1. Your rooks fight on the b-file while the g2 bishop watches the long diagonal.
+
+## 5...Nf6 6.O-O O-O 7.d4
+1. c4 c5 2. Nf3 Nc6 3. Nc3 g6 4. g3 Bg7 5. Bg2 Nf6 6. O-O {Castle.} 6... O-O 7. d4 {Open the centre while your pieces are ready.} 7... cxd4 8. Nxd4 {Take back. Your knight sits in the centre.} 8... Nxd4 9. Qxd4 {Take back with the queen. It stands well in the centre.} 9... d6 10. Qd3 {Step back to a safe square. The queen protects c4 and watches b5.}
+= Play Bd2 and Rac1, and keep the pressure on the d6 pawn. Your bishop on g2 aims straight at b7.
+
+## 2...Nf6 3...d5
+1. c4 c5 2. Nf3 Nf6 3. Nc3 {Develop.} 3... d5 4. cxd5 {Take.} 4... Nxd5 5. g3 {The bishop goes to g2, aiming at the knight on d5.} 5... Nc6 6. Bg2 {Hit the d5 knight.} 6... Nc7 7. O-O {Castle.} 7... e5 8. d3 {Open the bishop and prepare Nd2-c4.} 8... Be7 9. Nd2 {Head for c4, hitting e5.} 9... Bd7 10. Nc4 {The knight hits e5 and b6.} 10... f6 11. f4 {Hit the centre from the side.}
+= Open the f-file with fxe5 and put pressure on Black's weak squares. Your pieces are better placed.
+
+# 1...Nf6: the King's Indian setups
+> Against ...g6 and ...Bg7, keep the same setup: g3, Bg2, Nf3, castle, then Rb1 and b4. Black's play is in the centre and on the kingside, yours is on the queenside. Against ...e6 and ...d5, d4 takes you into a Queen's Gambit.
+## 2...g6: the closed setup
+1. c4 Nf6 2. Nc3 {Develop and control d5.} 2... g6 3. g3 {Prepare Bg2.} 3... Bg7 4. Bg2 {The long diagonal.} 4... O-O 5. Nf3 {Develop and castle next.} 5... d6 6. O-O {Castle. Your king is safe.} 6... e5 7. d3 {Protect c4 and open the c1 bishop.} 7... Nc6 8. Rb1 {Prepare b4. Your play is on the queenside.} 8... a5 9. a3 {Prepare b4 anyway.} 9... h6 10. b4 {Open the queenside.} 10... axb4 11. axb4 {Take back. The a-file is open and b5 is next.}
+= Push b5 to chase the c6 knight, then Nd2 and Nd5. Black attacks on the other side, so be quick.
+
+## 2...e6 3...d5
+1. c4 Nf6 2. Nc3 e6 3. Nf3 {Develop and keep your choices open.} 3... d5 4. d4 {Take the centre. This is now a Queen's Gambit.} 4... Be7 5. Bf4 {Develop the bishop outside the pawn chain.} 5... O-O 6. e3 {Solid. Next Qc2, Rd1 or a cxd5.}
+= Push c5 or swap on d5 and play for the minority attack with b4 and b5.
+
+# Other first moves
+> Against the less common replies, use the same setup. Against 1...c6 and 1...e6 with ...d5, play b3 and Bb2: the bishop aims at the long diagonal from the other side.
+## 1...c6 2...d5
+1. c4 c6 2. Nf3 {Develop.} 2... d5 3. e3 {Protect c4 and keep things solid.} 3... Nf6 4. Nc3 {Develop and pressure d5.} 4... e6 5. b3 {Prepare Bb2 on the long diagonal.} 5... Nbd7 6. Bb2 {The bishop aims at the e5 square and the kingside.} 6... Bd6 7. Qc2 {Stop ...e5.} 7... O-O 8. Be2 {Develop and castle next.}
+= Castle and play Rd1 and d4. Your pieces aim at the centre from the side.
+
+## 1...f5: the Dutch
+1. c4 f5 2. Nc3 {Develop.} 2... Nf6 3. g3 {Prepare Bg2.} 3... g6 4. Bg2 {The bishop aims at b7.} 4... Bg7 5. d3 {Prepare e4.} 5... O-O 6. e4 {Hit the f5 pawn.} 6... fxe4 7. dxe4 {Take back. The d-file is open for your rook.} 7... d6 8. Nge2 {Develop. Next O-O.}
+= Castle and push h3 and Be3. Your e4 pawn gives you more space in the centre.
+
+## 1...e6 2...d5
+1. c4 e6 2. Nc3 {Develop.} 2... d5 3. d4 {Take the centre. This is now a Queen's Gambit.} 3... Nf6 4. cxd5 {Swap the pawns.} 4... exd5 5. Bg5 {Pin the knight.}
+= Play e3, Bd3, Qc2 and Nge2, then castle. The minority attack with b4-b5 is your plan.
