@@ -28,6 +28,7 @@ export const NEW = [
   { id: "quest-coach-questions", date: "2026-12-14", view: "quest" },
   { id: "quest-era-players", date: "2026-12-15", view: "quest" },
   { id: "routine-opening-steps", date: "2026-12-15", view: "routine" },
+  { id: "quest-era-maps", date: "2026-12-15", view: "quest" },
 ];
 
 const DAYS = 21;
