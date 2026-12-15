@@ -1,0 +1,382 @@
+// The Analysis board (Train menu): play the moves of both sides. The page names
+// the opening, lists the book moves from here, runs Stockfish on the position
+// and has the coach say what to do next: the course note when one of the
+// courses goes through the position, otherwise the engine's move in words.
+//
+// Data: courses/openings.json, built by tools/build_board.mjs (opening names
+// from the Lichess list, the course moves and plans). app.js hands in what the
+// page needs (see showBoard).
+
+import * as core from "./core.js?v=20261214q";
+import { Chess } from "./chess.js?v=20261214q";
+import { ideas } from "./advice.js?v=20261214q";
+
+const V = "20261214q";
+const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped }
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
+const LINES = 3;                             // engine moves shown
+const BOOK = 4;                              // book moves shown
+
+let app = null;       // { view, setNav, Board, toast, track, MINE, THEIRS, openCourse }
+let data = null;      // Promise of courses/openings.json
+let engine = null;    // a Stockfish of its own, so the page never waits behind game analysis
+let b = null;         // { moves: [{uci, san, fen}], at, flipped }
+let seen = 0;         // which position the engine is busy with
+let result = null;    // { fen, lines, deep } for the position on the board
+let loaded = null;    // the data once it is in, for words() (which must not wait for it)
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const bold = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const squares = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
+const fenNow = () => (b.at ? b.moves[b.at - 1].fen : START);
+const here = () => Boolean(document.getElementById("an-board"));
+
+// The same hash as tools/build_board.mjs: keep the two equal.
+function hash(text) {
+  let x = 0x811c9dc5, y = 0x01000193 ^ 0x5bd1e995;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    x = Math.imul(x ^ c, 0x01000193) >>> 0;
+    y = Math.imul(y ^ c, 0x5bd1e995) >>> 0;
+    y ^= y >>> 13;
+  }
+  return x.toString(36) + "." + (y >>> 8).toString(36);
+}
+export const keyOf = (fen) => hash(fen.split(" ").slice(0, 3).join(" "));
+
+function loadData() {
+  if (!data) data = fetch(new URL(`./courses/openings.json?v=${V}`, import.meta.url))
+    .then((res) => { if (!res.ok) throw new Error(`openings: ${res.status}`); return res.json(); })
+    .then((d) => { loaded = d; return d; })
+    .catch((err) => { data = null; throw err; });
+  return data;
+}
+
+// ------------------------------------------------------------ the moves
+function restore() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
+  const out = { moves: [], at: 0, flipped: Boolean(saved.flipped) };
+  const board = new Chess();
+  for (const uci of Array.isArray(saved.moves) ? saved.moves : []) {
+    let m = null;
+    try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { break; }
+    if (!m) break;
+    out.moves.push({ uci, san: m.san, fen: board.fen() });
+  }
+  out.at = Math.max(0, Math.min(out.moves.length, Number(saved.at) || out.moves.length));
+  return out;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped })); } catch (err) { /* a convenience */ }
+}
+
+function play(uci) {
+  const fen = fenNow();
+  if (b.moves[b.at] && b.moves[b.at].uci === uci) { b.at += 1; return true; }
+  const board = new Chess(fen);
+  let m = null;
+  try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); } catch (err) { return false; }
+  if (!m) return false;
+  b.moves = b.moves.slice(0, b.at);
+  b.moves.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, fen: board.fen() });
+  b.at += 1;
+  return true;
+}
+
+// ------------------------------------------------------------ the page
+/** deps: { view, setNav, Board, toast, track, MINE, THEIRS, openCourse(id) } */
+export function showBoard(deps) {
+  app = deps;
+  if (!b) b = restore();
+  app.setNav("board");
+  document.getElementById("app").dataset.view = "puzzle";
+  app.track("view-board");
+  app.view.innerHTML = `<div class="puzzle analysis-board" id="an-board"><div class="stage">
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="an-moves" id="an-moves"></div>
+    </div><div class="side"><div class="scroll">
+    <div class="card prompt">
+      <p class="eyebrow" id="an-eco"></p>
+      <h2 id="an-name"></h2>
+      <p class="an-variation" id="an-variation"></p>
+      <div class="course-coach" id="an-coach" hidden>
+        <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="an-to-move"></p></div>
+        <div class="walk-say an-say" id="an-say"></div>
+        <div class="an-course" id="an-course"></div>
+      </div>
+    </div>
+    <div class="card an-card" id="an-book-card" hidden>
+      <p class="eyebrow">Book moves</p>
+      <div class="an-book" id="an-book"></div>
+    </div>
+    <div class="card an-card">
+      <p class="eyebrow">Stockfish</p>
+      <div class="an-lines" id="an-lines"></div>
+    </div>
+    </div><div class="dock"><div><div class="pair an-dock">
+      <button class="btn quiet" id="an-back" aria-label="Back">&#8249;</button>
+      <button class="btn quiet" id="an-next" aria-label="Forward">&#8250;</button>
+      <button class="btn quiet" id="an-flip">Flip</button>
+      <button class="btn quiet" id="an-reset">Reset</button>
+    </div></div></div></div></div>`;
+  app.Board.mount({ fen: fenNow(), legal: [], flipped: b.flipped, last: null, interactive: false, onMove: moved });
+  document.getElementById("an-back").onclick = () => go(b.at - 1);
+  document.getElementById("an-next").onclick = () => go(b.at + 1);
+  document.getElementById("an-flip").onclick = () => {
+    b.flipped = !b.flipped;
+    save();
+    app.Board.mount({ fen: fenNow(), legal: [], flipped: b.flipped, last: null, interactive: false, onMove: moved });
+    draw();
+  };
+  document.getElementById("an-reset").onclick = () => { b.moves = []; go(0); };
+  document.getElementById("an-moves").onclick = (e) => {
+    const chip = e.target.closest("[data-at]");
+    if (chip) go(Number(chip.dataset.at));
+  };
+  const pick = (e) => {
+    const btn = e.target.closest("[data-uci]");
+    if (btn && play(btn.dataset.uci)) { save(); draw(); }
+  };
+  document.getElementById("an-book").onclick = pick;
+  document.getElementById("an-lines").onclick = pick;
+  document.getElementById("an-course").onclick = (e) => {
+    const btn = e.target.closest("[data-course]");
+    if (btn) app.openCourse(btn.dataset.course);
+  };
+  draw();
+  loadData().then(() => { if (here()) words(); }, () => {});
+}
+
+function go(at) {
+  b.at = Math.max(0, Math.min(b.moves.length, at));
+  save();
+  draw();
+}
+
+function moved(uci) {
+  if (!play(uci)) return draw();
+  save();
+  draw();
+}
+
+// Everything on the page for the position at b.at.
+function draw() {
+  if (!here()) return;
+  const fen = fenNow();
+  const last = b.at ? b.moves[b.at - 1] : null;
+  result = result && result.fen === fen ? result : null;
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: last ? squares(last.uci) : null });
+  app.Board.mark(arrows(), fen);
+  document.getElementById("an-back").disabled = b.at === 0;
+  document.getElementById("an-next").disabled = b.at >= b.moves.length;
+  document.getElementById("an-reset").disabled = !b.moves.length;
+  moveList();
+  words();
+  analyse(fen);
+}
+
+function moveList() {
+  const el = document.getElementById("an-moves");
+  if (!b.moves.length) { el.innerHTML = ""; return; }
+  el.innerHTML = b.moves.map((m, i) => {
+    const white = m.fen.split(" ")[1] === "b";
+    const n = Number(m.fen.split(" ")[5]) - (white ? 0 : 1);
+    const label = white ? `${n}.${m.san}` : i === 0 ? `${n}...${m.san}` : m.san;
+    return `<button class="chip${i + 1 === b.at ? " current" : ""}${i + 1 > b.at ? " ahead" : ""}" data-at="${i + 1}">${esc(label)}</button>`;
+  }).join("");
+  const current = el.querySelector(".current");
+  if (current) el.scrollLeft = Math.max(0, current.offsetLeft - el.clientWidth + current.offsetWidth + 24);
+}
+
+// ------------------------------------------------------------ opening and coach
+// The latest named position up to b.at: { eco, name, at } or null.
+function opening(d) {
+  for (let k = b.at; k >= 0; k--) {
+    const p = d.p[keyOf(k ? b.moves[k - 1].fen : START)];
+    if (Array.isArray(p)) return { eco: p[1], name: p[2], at: k };
+  }
+  return null;
+}
+const weightOf = (p) => (Array.isArray(p) ? p[0] : p || 0);
+
+// Book moves from here, most played first: [{uci, san, name}].
+function bookMoves(d, fen, current) {
+  const out = [];
+  const board = new Chess(fen);
+  for (const m of board.moves({ verbose: true })) {
+    board.move(m);
+    const p = d.p[keyOf(board.fen())];
+    board.undo();
+    const w = weightOf(p);
+    if (!w) continue;
+    let name = Array.isArray(p) ? p[2] : "";
+    if (name && current && name === current.name) name = "";
+    else if (name && current && name.split(":")[0] === current.name.split(":")[0]) name = name.split(":").slice(1).join(":").trim();
+    out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, name, w });
+  }
+  return out.sort((x, y) => y.w - x.w).slice(0, BOOK);
+}
+
+// The note the course has on the move just played, and on the course move from here.
+function courseSays(d, fen) {
+  const last = b.at ? b.moves[b.at - 1] : null;
+  const before = b.at > 1 ? b.moves[b.at - 2].fen : START;
+  const lastNote = last ? (d.m[keyOf(before)] || []).find((x) => x[0] === last.uci && x[1]) : null;
+  const next = (d.m[keyOf(fen)] || []).find((x) => x[1]) || null;
+  const plan = d.plan[keyOf(fen)] || null;
+  return { lastNote, next, plan };
+}
+
+// Opening advice when nothing sharper is on: what still needs doing.
+function principle(fen) {
+  const board = new Chess(fen);
+  const me = board.turn(), back = me === "w" ? "1" : "8";
+  if (board.moveNumber() > 14) return "";
+  const home = ["b", "g"].filter((f) => { const p = board.get(f + back); return p && p.type === "n" && p.color === me; }).length
+    + ["c", "f"].filter((f) => { const p = board.get(f + back); return p && p.type === "b" && p.color === me; }).length;
+  const king = board.get("e" + back);
+  const rights = fen.split(" ")[2];
+  const canCastle = me === "w" ? /[KQ]/.test(rights) : /[kq]/.test(rights);
+  const centre = ["d", "e"].some((f) => { const p = board.get(f + back.replace("1", "2").replace("8", "7")); return !p || p.type !== "p"; });
+  if (!centre) return "Put a pawn in the centre first.";
+  if (home >= 3) return "Bring out your knights and bishops before you move any piece twice.";
+  if (king && king.type === "k" && king.color === me && canCastle && home <= 2 && board.moveNumber() >= 5) return "Castle soon: your king is safer on the side, and your rooks connect.";
+  if (home) return `Finish your development: ${home === 1 ? "one minor piece is" : `${home} minor pieces are`} still at home.`;
+  return "";
+}
+
+// Something urgent on the board for the side to move: a mate threat or a loose piece.
+function danger(fen) {
+  return core.observations(fen).find((t) => /threatens checkmate|^Your \w+ on \*\*\w+\*\* is attacked/.test(t)) || "";
+}
+
+const sideName = (fen) => (fen.split(" ")[1] === "w" ? "White" : "Black");
+
+function words() {
+  if (!here()) return;
+  const fen = fenNow();
+  const board = new Chess(fen);
+  const nameEl = document.getElementById("an-name"), varEl = document.getElementById("an-variation");
+  const ecoEl = document.getElementById("an-eco"), coach = document.getElementById("an-coach");
+  const say = document.getElementById("an-say"), courseEl = document.getElementById("an-course");
+  const bookCard = document.getElementById("an-book-card"), bookEl = document.getElementById("an-book");
+  const toMove = document.getElementById("an-to-move");
+  const score = result && result.lines.length ? ` · ${evalText(result.lines[0])}` : "";
+  const d = loaded;
+  const open = d ? opening(d) : null;
+  if (!b.at) { nameEl.textContent = "Starting position"; varEl.textContent = ""; }
+  else if (open) {
+    const [family, ...rest] = open.name.split(":");
+    nameEl.textContent = family.trim();
+    varEl.textContent = rest.join(":").trim();
+  } else { nameEl.textContent = d ? "Unnamed opening" : ""; varEl.textContent = ""; }
+  ecoEl.textContent = [open && open.eco, open && open.at < b.at ? "Out of book" : ""].filter(Boolean).join(" · ") || " ";
+
+  // The game is over.
+  const over = board.isCheckmate() ? `Checkmate. ${board.turn() === "w" ? "Black" : "White"} wins.`
+    : board.isStalemate() ? "Stalemate. It is a draw."
+    : board.isInsufficientMaterial() ? "Only kings and too little to mate. It is a draw."
+    : board.isThreefoldRepetition() ? "The same position a third time. It is a draw." : "";
+  toMove.textContent = over ? "" : `${sideName(fen)} to move${score}`;
+
+  const book = d && !over ? bookMoves(d, fen, open) : [];
+  bookCard.hidden = !book.length;
+  bookEl.innerHTML = book.map((m) => `<button class="an-book-move" data-uci="${m.uci}"><b>${esc(m.san)}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("");
+
+  const said = [];
+  let course = null;
+  if (over) said.push(over);
+  else if (d) {
+    const c = courseSays(d, fen);
+    if (c.lastNote && !(c.next && c.next[2] === c.lastNote[2] && b.at && c.next[1] === c.lastNote[1])) said.push(c.lastNote[1]);
+    if (c.next) {
+      const san = core.sanOf(fen, c.next[0]);
+      said.push(`**${san}**. ${c.next[1]}`);
+      course = d.courses[c.next[2]];
+    } else if (c.plan) {
+      said.push(`**Plan.** ${c.plan[0]}`);
+      course = d.courses[c.plan[1]];
+    }
+  }
+  if (!over && !(said.length && course)) {
+    const urgent = danger(fen);
+    if (urgent) said.push(urgent);
+    const best = result && result.lines[0] && result.lines[0].pv[0];
+    if (best) {
+      const san = core.sanOf(fen, best);
+      const why = ideas(fen, best, board.turn()).words;
+      const tip = principle(fen);
+      said.push(`**${san}**${why ? `. ${why}` : tip ? `. ${tip}` : "."}`);
+    } else if (!said.length) {
+      const tip = principle(fen);
+      if (tip) said.push(tip);
+    }
+  }
+  say.innerHTML = said.map((t) => `<p>${bold(t)}</p>`).join("");
+  courseEl.innerHTML = course ? `<button class="aid-pill" data-course="${esc(course[0])}">${esc(course[1])} &#8250;</button>` : "";
+  coach.hidden = !said.length;
+  linesList();
+}
+
+// ------------------------------------------------------------ the engine
+function evalText(line) {
+  if (line.mate !== null && line.mate !== undefined) return `${line.mate > 0 ? "" : "-"}M${Math.abs(line.mate)}`;
+  const v = line.cp / 100;
+  return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
+}
+
+function sequence(fen, pv, max = 6) {
+  const board = new Chess(fen);
+  const out = [];
+  for (const uci of pv.slice(0, max)) {
+    let m = null;
+    try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { break; }
+    if (!m) break;
+    const n = board.moveNumber() - (m.color === "b" ? 1 : 0);
+    out.push(m.color === "w" ? `${n}.${m.san}` : out.length ? m.san : `${n}...${m.san}`);
+  }
+  return out.join(" ");
+}
+
+function linesList() {
+  const el = document.getElementById("an-lines");
+  if (!el) return;
+  const fen = fenNow();
+  const board = new Chess(fen);
+  if (board.isGameOver()) { el.innerHTML = `<p class="muted">&ndash;</p>`; return; }
+  if (!result) { el.innerHTML = `<p class="muted an-wait">&hellip;</p>`; return; }
+  el.innerHTML = result.lines.map((l) => `<button class="an-line" data-uci="${l.pv[0]}">
+      <span class="an-eval${l.cp > 0 ? " up" : l.cp < 0 ? " down" : ""}">${evalText(l)}</span>
+      <span class="an-pv">${esc(sequence(fen, l.pv))}</span></button>`).join("");
+}
+
+function arrows() {
+  const fen = fenNow();
+  if (!result || result.fen !== fen) return [];
+  return result.lines.slice(0, 2).map((l, i) => ({ uci: l.pv[0], color: i ? app.THEIRS : app.MINE, opacity: i ? 0.55 : 0.85 }));
+}
+
+async function analyse(fen) {
+  const board = new Chess(fen);
+  const mine = ++seen;
+  if (board.isGameOver()) return;
+  if (result && result.fen === fen && result.deep) return;
+  if (!engine) engine = new core.Engine();
+  engine.halt();
+  const legal = board.moves().length;
+  for (const nodes of [QUICK, DEEP]) {
+    let lines;
+    try { lines = await engine.lines(fen, nodes, Math.min(LINES, legal), () => mine !== seen || !here()); } catch (err) { return; }
+    if (mine !== seen || !here()) return;
+    if (!lines.length) return;
+    result = { fen, lines, deep: nodes === DEEP };
+    if (fenNow() !== fen) return;
+    app.Board.mark(arrows(), fen);
+    words();
+  }
+}
