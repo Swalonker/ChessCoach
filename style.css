@@ -1484,6 +1484,12 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .tmap.art .tt.now::before { content: ""; position: absolute; inset: 4% 2%; border: 3px solid var(--accent); border-radius: 10px;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
 .tmap.art .tt.picked:not(.now)::before { content: ""; position: absolute; inset: 4% 2%; border: 3px solid #2f6db5; border-radius: 10px; }
+/* Symbols sit in the middle of their stone (Sebastian, 2026-12-15: "make sure the symbols are lined up on every stage"). */
+.tmap.art .tt .ti.art { left: 50%; top: 50%; bottom: auto; width: 74%; transform: translate(-50%, -50%); }
+.tmap.art .tt .tw { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+.tmap.art .tt .tw .q-face { display: block; }
+.tmap.art .tt.done .ti.art, .tmap.art .tt.done .tw { opacity: 0.55; }
+.tmap.art .tt.done:is(.tt-lesson, .tt-review, .tt-rift, .tt-challenger) .tn { z-index: 1; }
 .tmap.art .tt.tt-champion { width: 30%; }
 .tmap.art .tt.tt-champion .tw, .tmap.art .tt.tt-champion::before { display: none; }
 .tmap.art .tmap-fog { background: linear-gradient(to top, rgba(244, 242, 247, 0) 0, rgba(244, 242, 247, 0.55) 90px, rgba(240, 238, 245, 0.7) 100%); }
@@ -1515,6 +1521,21 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 /* The era menu: the heading itself picks the time. */
 .tmap-head { text-align: center; }
 .q-era { position: relative; display: inline-block; max-width: 100%; }
+.tmap-bar { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.tmap-bar .q-era { flex: 0 1 auto; min-width: 0; }
+.q-info { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--card-edge); background: var(--card);
+  color: var(--text); font: italic 700 17px / 1 Georgia, serif; cursor: pointer; }
+.q-info[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.q-legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.q-legend li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }
+.q-legend .lg-sym { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.q-legend .lg-sym img { width: 100%; height: 100%; object-fit: contain; }
+.q-legend .lg-sym .q-face { width: 36px; height: 36px; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.q-legend .lg-sym svg { width: 34px; height: 34px; }
+.q-legend .lg-stone { width: 38px; height: 26px; border-radius: 7px; background: #e9e4d8; border: 1px solid rgba(60, 45, 25, 0.3);
+  display: flex; align-items: center; justify-content: center; font: 700 14px / 1 var(--body); color: #2f5a1e; }
+.q-legend b { display: block; }
+.q-legend span.muted { font-size: 0.92em; }
 .q-era select { appearance: none; -webkit-appearance: none; max-width: 100%; margin: 2px 0 0; padding: 6px 34px 6px 12px; border-radius: var(--radius);
   border: 1px solid var(--card-edge); background: var(--bg); color: var(--text); font: 700 1.3rem / 1.2 var(--display, var(--body)); cursor: pointer;
   text-overflow: ellipsis; }
