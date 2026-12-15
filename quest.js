@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214v";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214v";
+const V = "20261214w";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214w";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -740,6 +740,28 @@ export async function lessonLine(level, index) {
     g -= c.lines.length;
   }
   return null;
+}
+/** The openings a map teaches, in order: [{ id, name, lines: [line id] }] (Sebastian, 2026-12-15:
+ *  "make a button you can click on that shows everything from the opening you're learning"). */
+export async function mapCourses(level) {
+  const all = await loadIndex();
+  const path = COURSE_PATH.map((id) => all.find((c) => c.id === id)).filter(Boolean);
+  const total = path.reduce((a, c) => a + c.lines.length, 0), out = [];
+  if (!total) return out;
+  const first = level === 1 ? 0 : CHAPTER_ONE.lines + (level - 2) * LESSONS_PER_MAP;
+  for (let i = 0; i < (level === 1 ? CHAPTER_ONE.lines : LESSONS_PER_MAP); i++) {
+    let g = (first + i) % total;
+    for (const c of path) {
+      if (g < c.lines.length) {
+        let entry = out.find((x) => x.id === c.id);
+        if (!entry) out.push((entry = { id: c.id, name: openingName(c.id), lines: [] }));
+        entry.lines.push(c.lines[g].id);
+        break;
+      }
+      g -= c.lines.length;
+    }
+  }
+  return out;
 }
 /** A learned line, as { course, line }, or null when its course cannot load. */
 export async function lineOf(entry) {

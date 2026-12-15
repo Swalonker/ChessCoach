@@ -1526,6 +1526,23 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-info { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--card-edge); background: var(--card);
   color: var(--text); font: italic 700 17px / 1 Georgia, serif; cursor: pointer; }
 .q-info[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.q-book { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 6px 14px 6px 6px; border-radius: 999px;
+  border: 1px solid var(--card-edge); background: var(--bg); color: var(--text); font: 600 0.95rem / 1.2 var(--body); cursor: pointer; }
+.q-book img { width: 30px; height: 30px; flex: none; }
+.q-opening h2 { margin-bottom: 2px; }
+.q-op-course + .q-op-course { margin-top: 26px; }
+.q-op-course h3 { font-family: var(--display); font-size: 1rem; margin: 18px 0 8px; }
+.q-op-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.q-op-line { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; text-align: left;
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 9px 10px; cursor: pointer; }
+.q-op-line b { display: block; font-size: 0.95rem; }
+.q-op-san { display: block; margin-top: 3px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.q-op-mark { color: var(--good); font-weight: 700; line-height: 1.3; }
+.q-op-line.other:not(.done) b { color: var(--muted); }
+.q-op-line[aria-expanded="true"] { border-color: var(--accent); }
+.q-op-board { margin: 8px 0 6px; }
+.q-op-course > .btn { margin-top: 14px; }
+.q-opening > .btn { margin-top: 22px; }
 .q-legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .q-legend li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }
 .q-legend .lg-sym { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
