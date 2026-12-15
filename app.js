@@ -6759,7 +6759,7 @@ function showQuest(level = null) {
   book.onclick = () => { window.scrollTo(0, 0); questOpening(n); };
   quest.mapCourses(n).then((list) => {
     const label = book.querySelector("span");
-    if (list.length && label) label.textContent = `Every line of ${list.map((c) => c.name).join(" and ")}`;
+    if (list.length && label) label.textContent = list.length === 1 ? `Every line of ${list[0].name}` : "Every line of this era's openings";
   }).catch(() => {});
   document.getElementById("q-info").onclick = (e) => {
     const legend = document.getElementById("q-legend"), show = legend.hidden;
@@ -7452,9 +7452,8 @@ async function questFight(level, kind, t) {
 
 // ---- face-offs
 // Before a game the opponent has a word with you (Sebastian, 2026-12-15: "When you face an
-// opponent I also want there to be a bit of dialogue" and "And a cut scene"): a few stills in the
-// style of the era scenes, the opponent speaks, you answer, they set the terms. The first meeting
-// on a tile has the whole exchange; a rematch has one line.
+// opponent I also want there to be a bit of dialogue"). The first meeting on a tile has two
+// lines, a rematch one.
 const pickOf = (list, key) => list[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % list.length];
 const FACE_OPEN = [
   "A stranger on the road to {champ}? Nobody passes this stone without a game.",
@@ -7492,47 +7491,55 @@ function faceLines(rival) {
   const { level, kind, who, req, clock, moveLimit } = rival, champ = quest.champion(level);
   const vars = { champ: champ.name, year: String(champ.year), opening: req ? req.name : "" };
   const q = quest.loadQuest(), key = `${level}.${rival.id}`, met = q.met && q.met[key];
-  const name = who.name;
-  if (met) return [{ who: name, say: kind === "boss" ? CHAMP_TALK[level][1] : pickOf(FACE_AGAIN, who.id + key) }];
-  const mine = req ? `Then I will play ${req.name}. I learned it on the way here.`
-    : kind === "boss" ? "I have come a long way to play you." : "I came a long way for this game.";
-  if (kind === "boss") return [{ who: name, say: CHAMP_TALK[level][0] }, { who: "You", say: mine }, { who: name, say: CHAMP_TALK[level][1] }];
-  const close = clock && clock.base <= 180 ? `${Math.round(clock.base / 60)} minutes each, then. Think fast.`
-    : moveLimit ? `And in under ${moveLimit} moves? Bold. Let us see.`
-    : req ? fill(pickOf(["{opening}? I know every trap in it. Your move.", "{opening} it is. Show me what you learned."], who.id), vars).replace(/^the/, "The")
-    : "Then let the clock decide.";
-  return [{ who: name, say: fill(pickOf(FACE_OPEN, who.id + key), vars) }, { who: "You", say: mine }, { who: name, say: close }];
+  if (kind === "boss") return met ? [CHAMP_TALK[level][1]] : CHAMP_TALK[level];
+  if (met) return [pickOf(FACE_AGAIN, who.id + key)];
+  const terms = clock && clock.base <= 180 ? `${Math.round(clock.base / 60)} minutes each. Think fast.`
+    : moveLimit ? `Beat me in under ${moveLimit} moves? Bold. Let us see.`
+    : req ? fill(pickOf(["{opening}? I know every trap in it. Your move.", "Play {opening}. Show me what you learned."], who.id), vars).replace(/^the/, "The")
+    : "Let the clock decide.";
+  return [fill(pickOf(FACE_OPEN, who.id + key), vars), terms];
 }
+// A pop-up over the map (Sebastian, 2026-12-15: "a pop up where the map is still in the back of
+// the screen. There is just the Leningrad architects saying somethings while his character is also
+// in the screen"): the opponent's card and their words, then the game.
+// Opponents with a pose of their own (Sebastian, 2026-12-15: "I do want new pictures because the
+// profiles don't look dynamic enough"): art/pose-<id>.webp, the character cut out on a transparent
+// background. Add the id here when the picture is in; the others show their card.
+const POSES = new Set([]);
 function questFaceOff(rival, play) {
-  const { level, kind, who } = rival, lines = faceLines(rival), scene = kind === "boss" && hasScene(level);
+  const { level, who } = rival, lines = faceLines(rival);
   const q = quest.loadQuest();
   q.met = { ...(q.met || {}), [`${level}.${rival.id}`]: 1 };
   quest.saveQuest(q);
-  // The still: the champion's own scene pictures where there are some, else the card on the era's map.
-  const still = (i, line) => scene
-    ? `<img src="art/scene-${level}-${Math.min(SCENES[level].length, line.who === "You" ? 2 : i === lines.length - 1 ? 4 : 3)}.webp?v=${ART_V}" alt="">`
-    : `<img class="vs-bg" src="art/map-${quest.mapArtOf(level)}.webp?v=${ART_V}" alt=""><img class="vs-card" src="art/${esc(who.id)}.webp?v=${ART_V}" alt="">`;
-  const label = kind === "boss" ? `${quest.champion(level).year} · World champion` : `Tile ${rival.id} · Challenger`;
-  const show = (i) => {
-    const line = lines[i], last = i === lines.length - 1, you = line.who === "You";
-    view.innerHTML = `<div class="tmap-page q-cut q-face-off">
-        <p class="eyebrow">${esc(label)}</p>
-        <button class="q-cut-frame${scene ? "" : " vs"}" id="cut-next" aria-label="${last ? "Play" : "Next"}">
-          ${still(i, line)}
-        </button>
-        <p class="q-cut-say${you ? " you" : ""}" style="--tail:${you ? 78 : scene ? 40 : 50}%"><b>${esc(line.who)}</b>${esc(line.say)}</p>
-        <div class="pair">
-          <button class="btn quiet" id="cut-skip">${last ? "Back to the map" : "Skip"}</button>
-          <button class="btn" id="cut-go">${last ? "Play" : "Next"}</button>
-        </div>
-      </div>`;
-    const next = () => (last ? play() : show(i + 1));
-    document.getElementById("cut-next").onclick = next;
-    document.getElementById("cut-go").onclick = next;
-    document.getElementById("cut-skip").onclick = last ? () => { window.scrollTo(0, 0); showQuest(level); } : play;
+  if (!view.querySelector(".tmap")) showQuest(level);
+  const old = view.querySelector(".q-pop");
+  if (old) old.remove();
+  const pop = document.createElement("div");
+  pop.className = "q-pop";
+  pop.innerHTML = `<div class="q-pop-panel" role="dialog" aria-label="${esc(who.name)}">
+      <img class="q-pop-who${POSES.has(who.id) ? " pose" : rival.kind === "boss" ? " champ" : ""}" src="art/${POSES.has(who.id) ? "pose-" : ""}${esc(who.id)}.webp?v=${ART_V}" alt="">
+      <div class="q-pop-talk">
+        <p class="q-cut-say q-pop-say" id="pop-say"></p>
+        <div class="pair"><button class="btn quiet" id="pop-back">Not now</button><button class="btn" id="pop-go"></button></div>
+      </div>
+    </div>`;
+  view.appendChild(pop);
+  // A pose that is not there yet falls back to the card.
+  const img = pop.querySelector(".q-pop-who");
+  img.onerror = () => { img.onerror = null; img.className = "q-pop-who"; img.src = `art/${who.id}.webp?v=${ART_V}`; };
+  const close = () => pop.remove();
+  let i = 0;
+  const show = () => {
+    const say = document.getElementById("pop-say"), last = i === lines.length - 1;
+    say.innerHTML = `<b>${esc(who.name)}</b>${esc(lines[i])}`;
+    say.style.animation = "none"; say.getBoundingClientRect(); say.style.animation = "";
+    document.getElementById("pop-go").textContent = last ? "Play" : "Next";
   };
+  document.getElementById("pop-go").onclick = () => { if (i < lines.length - 1) { i++; show(); } else { close(); play(); } };
+  document.getElementById("pop-back").onclick = close;
+  pop.onclick = (e) => { if (e.target === pop) close(); };
   track("quest-face-off");
-  show(0);
+  show();
 }
 // What the opponent says when the game is over.
 function faceAfter(level, kind, score, name) {
