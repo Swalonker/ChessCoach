@@ -584,6 +584,11 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .option select { width: 100%; padding: 9px 10px; border-radius: var(--radius); border: 1px solid var(--card-edge);
   background: var(--bg); color: var(--text); font: inherit; }
 .option select:disabled { opacity: 0.5; }
+.options-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 16px 0 0; padding-top: 14px;
+  border-top: 1px solid var(--card-edge); color: var(--muted); font-size: 0.85rem; }
+.options-foot span { flex-basis: 100%; }
+.options-foot a { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.options-foot a.linkedin svg { color: var(--accent); }
 
 /* ---------------------------------------------------------- drop-in run
    Each stage of a run starts high above the board: you fall through the clouds

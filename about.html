@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About e4c5</title>
+  <meta name="description" content="e4c5.org is a chess training site made by Sebastian Walonker.">
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
+  <style>
+    :root { color-scheme: dark; --bg: #17130f; --card: #211b15; --card-edge: #3b2f23; --text: #efe6d5; --muted: #a99a88; --accent: #cfa85a;
+      --accent-ink: #1d1508; --radius: 6px; --display: "Libre Caslon Text", Georgia, serif; --body: Karla, "Segoe UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+    main { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+    .back { color: var(--muted); font-size: 0.9rem; text-decoration: none; }
+    .back:hover { color: var(--text); }
+    h1, h2 { font-family: var(--display); font-weight: 700; }
+    h1 { font-size: 1.9rem; margin: 22px 0 4px; }
+    h2 { font-size: 1.15rem; margin: 0 0 10px; }
+    .by { color: var(--muted); margin: 0 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 16px; margin: 14px 0; }
+    .card p { margin: 0; }
+    ul { margin: 0; padding-left: 20px; }
+    li + li { margin-top: 6px; }
+    a { color: var(--accent); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--radius); font-weight: 700;
+      text-decoration: none; border: 1px solid var(--card-edge); color: var(--text); background: var(--bg); }
+    .btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn svg { flex: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">&larr; e4c5</a>
+    <h1>About e4c5</h1>
+    <p class="by">Made by Sebastian Walonker</p>
+    <div class="links">
+      <a class="btn main" href="https://www.linkedin.com/in/sebastian-walonker/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" rx="4" fill="currentColor"/><path fill="#cfa85a" d="M6.2 9.5h2.6V18H6.2zM7.5 5.4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM10.4 9.5h2.5v1.2c.4-.7 1.3-1.4 2.6-1.4 2.7 0 3.2 1.8 3.2 4.1V18h-2.6v-4.1c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V18h-2.6z"/></svg>LinkedIn</a>
+      <a class="btn" href="https://github.com/Swalonker" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></svg>GitHub</a>
+    </div>
+
+    <div class="card">
+      <p>I built e4c5 to learn from my own games. It turns every big mistake into a puzzle and builds the training around it: courses, a daily routine, a Quest through chess history and a coach that plays at your level.</p>
+    </div>
+
+    <div class="card">
+      <h2>How it is built</h2>
+      <ul>
+        <li>Plain JavaScript, hosted on GitHub Pages</li>
+        <li>Stockfish 19 (WebAssembly) checks your games in the browser</li>
+        <li><a href="https://github.com/Swalonker/e4c5-engine" target="_blank" rel="noopener">e4c5-engine</a>, my own chess engine in Rust, plays as the coach</li>
+        <li>Supabase for accounts, Claude for the AI coach</li>
+        <li>Built with Claude Code</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Code</h2>
+      <ul>
+        <li><a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">ChessCoach</a>: this site</li>
+        <li><a href="https://github.com/Swalonker/e4c5-engine" target="_blank" rel="noopener">e4c5-engine</a>: the engine</li>
+      </ul>
+    </div>
+  </main>
+  <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
