@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214u";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214u";
+const V = "20261214v";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214v";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -646,12 +646,36 @@ function chapterOne(n) {
   }
   return (chapterLayouts[n] = { kinds, puzzles, champFrom: n });
 }
+// The later eras teach their openings the same way (Sebastian, 2026-12-15: "I want most of
+// them to cover the opening courses because its quite difficult to learn"): each of the map's
+// lines is a lesson and comes back as a review after the next lesson; puzzles fill the gaps.
+const eraLayouts = {};
+function eraLayout(n) {
+  if (eraLayouts[n]) return eraLayouts[n];
+  const base = layout(n), kinds = {};
+  for (const [t, k] of Object.entries(base.kinds)) if (k.kind === "challenger" || k.kind === "rift") kinds[t] = k;
+  const free = [];
+  for (let t = 1; t < n; t++) if (!kinds[t]) free.push(t);
+  // A long path (an era still on the park's 88 stones) reviews each line twice.
+  const twice = free.length - 2 * LESSONS_PER_MAP > 2 * LESSONS_PER_MAP, items = [];
+  for (let i = 0; i < LESSONS_PER_MAP + (twice ? 2 : 1); i++) {
+    if (i < LESSONS_PER_MAP) items.push({ kind: "lesson", index: i });
+    if (i && i <= LESSONS_PER_MAP) items.push({ kind: "review", index: i - 1 });
+    if (twice && i > 1) items.push({ kind: "review", index: i - 2 });
+  }
+  const r = Math.min(1, items.length / free.length), puzzles = [];
+  free.forEach((t, s) => {
+    if (Math.ceil((s + 1) * r) > Math.ceil(s * r)) kinds[t] = items[Math.ceil((s + 1) * r) - 1];
+    else puzzles.push(t);
+  });
+  return (eraLayouts[n] = { kinds, puzzles, champFrom: base.champFrom });
+}
 /** The champion asks for an opening too (chapter one: the London). */
 export const championWantsOpening = (level) => level === 1;
 
 /** What a tile is: { kind: puzzle | lesson | review | rift | challenger | champion | machine, ... }. */
 export function tileKind(level, t) {
-  const n = tilesOf(level), L = isBasics(level) ? chapterOne(n) : layout(n);
+  const n = tilesOf(level), L = isBasics(level) ? chapterOne(n) : eraLayout(n);
   if (t > n) return { kind: "machine" };
   if (t === n) return { kind: "champion" };
   if (L.kinds[t]) return { ...L.kinds[t] };
