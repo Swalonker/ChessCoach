@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214n";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214n";
+const V = "20261214o";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214o";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -578,7 +578,8 @@ export const TILES = 100;                       // a map drawn by the site
 // champion's chessboard. The special tiles keep their place along the path.
 // Until an era has its own picture it shows era 1's park (Sebastian, 2026-12-14:
 // "were starting at this one and will add the rest later").
-const MAP_TILES = { 1: 89 };
+// Stones + 1 (the champion's board) on each era's art; eras without their own art use era 1's park.
+const MAP_TILES = { 1: 89, 2: 59, 3: 56, 4: 60, 5: 59, 6: 52, 7: 52, 8: 54, 9: 59, 10: 57, 11: 58, 12: 63, 13: 58, 14: 59, 16: 61, 17: 61, 18: 57, 19: 59 };
 export const mapArtOf = (level) => (MAP_TILES[level] ? level : 1);
 export const tilesOf = (level) => MAP_TILES[mapArtOf(level)] || TILES;
 const CHALLENGER_TILES = [20, 40, 60, 80], RIFT_TILES = [37, 67, 97], LESSON_SLOTS = [3, 9, 15];
