@@ -4,7 +4,7 @@
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   view  the page it lives on (a data-view of a #nav button: home, routine, practice,
-//         courses, coach, quest, scout, strategy, profile, news). That menu item and,
+//         courses, board, coach, quest, scout, strategy, profile, news). That menu item and,
 //         for Train pages, the Train tab show "New" until the user opens the page.
 // On the page itself, put newTag("<id>") after a heading to label the new part for
 // that first visit. Nothing else is needed.
@@ -31,6 +31,7 @@ export const NEW = [
   { id: "quest-era-maps", date: "2026-12-15", view: "quest" },
   { id: "routine-hint", date: "2026-12-15", view: "routine" },
   { id: "quest-scenes", date: "2026-12-15", view: "quest" },
+  { id: "analysis-board", date: "2026-12-15", view: "board" },
 ];
 
 const DAYS = 21;
