@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214o";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214o";
+const V = "20261214p";
+import { loadIndex, loadCourse } from "./courses.js?v=20261214p";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -261,7 +261,7 @@ export function loadQuest() {
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
   return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
-    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null };
+    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null, scenes: q.scenes || {} };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.

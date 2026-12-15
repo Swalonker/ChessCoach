@@ -1497,6 +1497,21 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-film-caption h2 { margin: 0; color: var(--accent); }
 .q-film-caption p { margin: 2px 0 0; }
 .q-chapter .walk-coach { margin-top: 12px; }
+/* An era's arrival: still pictures, each fading in with a slow drift, the champion's words below. */
+.q-cut-frame { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--card-edge); border-radius: 14px;
+  overflow: hidden; background: #000; cursor: pointer; }
+.q-cut-frame img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; animation: fade 0.9s ease, cut-drift 14s ease-out forwards; }
+@keyframes cut-drift { from { transform: scale(1); } to { transform: scale(1.04); } }
+.q-cut-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 16px 12px; text-align: left;
+  font: 700 1.3rem/1.2 var(--display); color: var(--accent); background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+  animation: fade 1.4s ease; }
+.q-cut-say { position: relative; margin: 18px 0 14px; padding: 12px 16px; border-radius: 18px; background: #f4ecdc; color: #241c13;
+  font-size: 1.02rem; line-height: 1.45; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); animation: fade 0.9s ease 0.3s both; }
+.q-cut-say::before { content: ""; position: absolute; top: -13px; left: var(--tail, 50%); width: 26px; height: 15px; background: inherit;
+  clip-path: polygon(0 100%, 100% 100%, 18% 0); }
+.q-cut-say b { display: block; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a35; margin-bottom: 2px; }
+.q-cut .pair { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .q-cut-frame img, .q-cut-caption, .q-cut-say { animation: none; } }
 /* The era menu: the heading itself picks the time. */
 .tmap-head { text-align: center; }
 .q-era { position: relative; display: inline-block; max-width: 100%; }
