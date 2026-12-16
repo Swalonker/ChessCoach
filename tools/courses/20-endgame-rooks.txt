@@ -1,0 +1,42 @@
+id: endgame-rooks
+title: Rook endings
+side: w
+level: All levels
+cover: r5k1/2R2ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
+blurb: Rooks and pawns: the endings you will play most, and why each move works.
+
+# Rook and pawn
+> In rook endings the defending rook is strongest far away, checking from a distance. To win, cut the enemy king off, bring your own king in front of the pawn and use the rook as a shield. Put rooks behind passed pawns: there they grow stronger with every step the pawn takes.
+## Cut the king off
+fen: r7/8/6k1/8/3P4/3K4/8/4R3 w - - 0 1
+1. Kc4 {Your rook on e1 does the hard work already: it cuts the black king off along the e-file, so it can never reach the pawn. Now walk your king up in front of the pawn. A pawn pushed alone is easy prey for the rook.} (Rf1) 1... Kf7 {The black king can't cross the e-file, so it waits as close to the action as it can.} 2. Kc5 {Keep going. The king leads the way and the pawn follows behind it.} 2... Rc8+ {Rooks defend from far away: Black checks to push your king back.} 3. Kb6 {Step aside, still close to the pawn. Going back would undo the work.} 3... Rd8 {Now the rook attacks the pawn your king left behind.} 4. Re4 {The rook guards the pawn from the side and still holds the e-file. One piece, two jobs.} 4... Rd6+ {Another check, to drive your king away from the pawn.} 5. Kc5 {Attack the rook. It must move again, so Black gains nothing.} 5... Rd8 {Back to the 8th rank, as far from your king as it can go.} 6. Kc6 {Your king stands next to the pawn's path and covers d7, the square in front of it.} 6... Kf6 {Black has nothing useful to do while the e-file stays closed.} 7. d5 {Now the pawn moves, guarded by the king and the rook.} 7... Rc8+ {More checks from the side.} 8. Kb6 {Hide on the b-file, still next to the pawn.} (Kb7) 8... Rb8+ {And again.} 9. Kc7 {Attack the rook. The checks run out, and d6, d7 and d8 follow. With the king cut off, this is a simple win.}
+= Cut the king off with your rook, walk your king up before the pawn, and when the checks come, attack the rook or hide next to the pawn.
+
+## Rook behind the passed pawn
+fen: r5k1/5ppp/8/P7/8/8/5PPP/R5K1 w - - 0 1
+1. a6 {Push the pawn under the rook's cover. A rook behind a passed pawn gets more room with every step; the rook in front of it gets less.} 1... Ra7 {The black rook has to sit in front of the pawn. If it leaves, the pawn runs.} 2. g3 {A window for your king and the first step to the centre. Your rook guards the pawn alone, so the king is free to go anywhere.} 2... Kf8 {Black's king heads for the a-pawn: the only way to free the rook.} 3. Kg2 {Your king comes too.} 3... Ke7 {Black's king keeps walking to the queenside.} 4. Kf3 {Your king follows to the centre.} 4... Kd7 {The black king nears the pawn. But while it guards the queenside, the kingside pawns have no protector.} 5. Kf4 {So your king turns to the kingside. Black's rook and king are both busy with one pawn on a6.} 5... Ke6 {Black's king has to hurry back.} 6. h4 {Gain space on the kingside. Your pawns come forward to make a second target.} 6... f6 {This keeps your king out of e5 and g5.} 7. h5 {Push on. Next comes h6 to break up the black pawns, and Black's rook still can't leave a7.}
+= The rook behind the passed pawn ties the enemy rook to a passive post; then your king attacks where the enemy king isn't.
+
+# Rooks and pawns
+> With rooks still on the board an extra pawn is often not enough, because the defending rook gets active. Trade the rooks when the pawn ending is won, put your rook on the 7th rank, and bring your king to the centre early.
+## Trade into a won pawn ending
+fen: 3rk3/5ppp/8/8/8/8/P4PPP/3R2K1 w - - 0 1
+1. Rxd8+ {Trade the rooks. With an extra pawn, a rook ending is often a draw. A pawn ending with an extra pawn is usually a win, and your a-pawn is far from the black king.} 1... Kxd8 {Forced.} 2. f4 {Take space on the kingside. This also opens f2 for your king's walk to the centre.} (f3) (Kf1) 2... Kd7 {Black's king heads for the queenside to stop the a-pawn.} 3. Kf2 {King to the centre. In pawn endings the king is your strongest piece.} (Kf1) 3... Kd6 {Black centralises too.} 4. Ke3 {Your king comes closer to both wings.} 4... Kd5 {Black takes the best square it can.} 5. h4 {Before the a-pawn runs, gain space on the kingside so your king will find targets there later.} (h3) (Kd3) 5... Ke6 {Black can't go for the a-pawn: your king would walk into the kingside. So it stays near.} 6. Ke4 {Take the centre, right opposite the black king.} (Kd4) (Kd3) 6... Kf6 {Black guards the kingside.} 7. h5 {Fix the black pawns and get ready to break them up.} 7... g6 {Black tries to swap pawns to make the ending easier.} 8. hxg6 {Take, so your f-pawn and g-pawn stay against one black pawn on each file.} 8... fxg6 {Black takes back.}
+= Now the a-pawn runs: the black king must go after it, and your king eats the kingside pawns.
+
+## The rook on the 7th
+fen: 4r1k1/pp3ppp/8/8/8/7P/PP3PP1/2R3K1 w - - 0 1
+1. Rc7 {The rook takes the 7th rank. From there it attacks b7 and f7 and keeps the black king on the back rank. Your pawn on h3 means a check on the back rank is harmless.} 1... Rb8 {Black's rook has to guard b7: a passive job.} 2. Kf1 {Bring the king to the centre. With the black rook tied down, your king is free.} 2... a5 {Black makes room for the queenside pawns.} 3. Ke2 {Keep walking.} 3... Kf8 {Black's king comes to help, so the rook can leave b8 later.} 4. Kd3 {Your king nears the queenside pawns.} 4... b6 {The pawn steps forward to escape the rook. The black rook still has to watch it.} 5. Rc6 {Attack b6 at once. Black stays passive, and your king is closer to the pawns.}
+= A rook on the 7th rank ties the enemy rook to its pawns; use that time to bring your king in.
+
+# Two rooks
+> Two rooks on the 7th rank are a killing force: they eat pawns and box the king in. Before you invade, give your own king a window so a back-rank check can't hurt you.
+## Two rooks on the 7th
+fen: r5k1/2R2ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
+1. h3 {Before you invade, make a window for your king. Black's only chance is a check on your back rank.} (h4) 1... Rf8 {Black guards f7.} 2. Rdd7 {Both rooks on the 7th rank. They attack f7 twice, and the black king is locked on the back rank.} (f4) 2... g5 {Black makes room for the king.} 3. Kh2 {Now bring your king. With the black rook and king stuck, your king decides the game.} (h4) 3... h5 {Black tries to keep your king out with pawns.} 4. h4 {Break up the black pawns: g5 must take or push.} 4... g4 {Black keeps the files closed.} 5. Kg3 {King forward, aiming at g4.} 5... Kg7 {Black's king steps up to guard f7 and g6.} 6. Kf4 {Your king joins in. The g4 pawn falls next, and then the black king is in a mating net.}
+= Window first, then both rooks on the 7th, then the king walks in: the rooks hold everything while it comes.
+
+## Stop the passed pawn first
+fen: 1r4k1/2R2ppp/8/8/8/8/1p3PPP/1R4K1 w - - 0 1
+1. Rc2 {The pawn on b2 is Black's only hope. Attack it twice and it falls.} (Rxb2) 1... g6 {Black gives the king air. There is no way to save the pawn.} 2. Rcxb2 {Take it. Now nothing can promote.} 2... Rxb2 {Black trades, since the rook would only be pushed around.} 3. Rxb2 {You are a rook up and Black has no passed pawn left. The rest is technique.}
+= Deal with the passed pawn before anything else; once it is gone, the extra rook wins by itself.
