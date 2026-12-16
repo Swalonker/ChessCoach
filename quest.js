@@ -8,10 +8,13 @@
 // in app.js. Puzzles come from puzzles/<theme>-<level>.json, built from the
 // Lichess open puzzle database (CC0) by tools/build_puzzles.py.
 
-export const QUEST_KEY = "chess-coach.quest";
+// Quest progress was reset for everyone on 2026-12-16 (his ask): saves now live
+// under a new key, so the old one (and its synced copy) is never read again.
+export const QUEST_KEY = "chess-coach.quest-story";
+const OLD_QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214z";
-import { loadCourse } from "./courses.js?v=20261214z";
+const V = "20261216a";
+import { loadCourse } from "./courses.js?v=20261216a";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -254,6 +257,9 @@ const ERA_LEVELS = {
 export function loadQuest() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(QUEST_KEY)); } catch (err) { saved = null; }
+  if (!saved) {
+    try { if (localStorage.getItem(OLD_QUEST_KEY) !== null) { localStorage.removeItem(OLD_QUEST_KEY); localStorage.removeItem(RUN_KEY); } } catch (err) { /* nothing to clear */ }
+  }
   let q = saved && typeof saved === "object" ? saved : {};
   if (q.v !== 2 && (q.start || Object.keys(q.cells || {}).length)) {
     q = fromTwelve(q);
