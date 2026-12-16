@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214y";
-import { loadCourse } from "./courses.js?v=20261214y";
+const V = "20261214z";
+import { loadCourse } from "./courses.js?v=20261214z";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -769,8 +769,16 @@ export function eraLines(level) {
     return out.slice(0, spec.n);
   })();
   eraLinesCache[level] = p;
-  p.catch(() => { delete eraLinesCache[level]; });
+  p.then((v) => { eraLinesNow[level] = v; }, () => { delete eraLinesCache[level]; });
   return p;
+}
+const eraLinesNow = {};   // eraLines once loaded, for the choices made while drawing a tile
+/** The courses a map teaches (ids); a review map: the courses of the maps it reviews. */
+function eraCourseIds(level) {
+  const spec = ERA_OPENINGS[level];
+  if (!spec) return [];
+  if (spec.review) { const out = []; for (let e = spec.review[0]; e <= spec.review[1]; e++) out.push(...eraCourseIds(e)); return out; }
+  return spec.src.map(([id]) => id);
 }
 /** The course line a lesson tile teaches: { course, line }. */
 export async function lessonLine(level, index) {
@@ -795,23 +803,43 @@ export async function lineOf(entry) {
   return line ? { course, line } : null;
 }
 
-// One of the lines you learned, kept for the tile so a retry asks for the same.
-function fixedLine(level, t, slot, prefer = null) {
+// One of the lines you learned, kept for the tile so a retry asks for the same. `allowed`
+// throws out lines this tile may no longer ask for (era 1 taught the London until 2026-12-16,
+// now the Ruy Lopez), saved ones too. With none learned, the line the map's last lesson
+// before the tile teaches.
+function fixedLine(level, t, slot, prefer = null, allowed = null) {
   const q = loadQuest(), m = mapOf(q, level);
-  if (m[slot][t]) return m[slot][t];
-  const list = learnedLines(q);
-  if (!list.length) return null;
-  const pool = prefer ? list.filter(prefer) : [];
-  const from = pool.length ? pool : list;
-  const pick = from[Math.floor(Math.random() * from.length)];
+  const ok = (x) => !allowed || allowed(x);
+  if (m[slot][t] && ok(m[slot][t])) return m[slot][t];
+  const list = learnedLines(q).filter(ok);
+  let pick = null;
+  if (list.length) {
+    const pool = prefer ? list.filter(prefer) : [];
+    const from = pool.length ? pool : list;
+    pick = from[Math.floor(Math.random() * from.length)];
+  } else {
+    let index = 0;
+    for (let s = 1; s < t; s++) { const k = tileKind(level, s); if (k.kind === "lesson") index = k.index; }
+    const got = (eraLinesNow[level] || [])[index];
+    if (got) pick = { c: got.course.id, l: got.line.id, n: level };
+  }
+  if (!pick) return null;
   m[slot] = { ...m[slot], [t]: pick };
   saveMap(q, level, m);
   return pick;
 }
 /** The opening a challenger asks for: any line you learned before, the same on every retry. */
-export const challengeLine = (level, t) => fixedLine(level, t, "ch", level === 1 ? (x) => x.c === CHAPTER_ONE.course : null);
+const chapterOneOnly = (level) => (level === 1 ? (x) => x.c === CHAPTER_ONE.course : null);
+export const challengeLine = (level, t) => fixedLine(level, t, "ch", null, chapterOneOnly(level));
+/** What a challenger tile shows before you play: the opening it will ask for, or null. */
+export function challengeShown(level, t) {
+  const saved = mapOf(loadQuest(), level).ch[t], only = chapterOneOnly(level);
+  if (saved && (!only || only(saved))) return saved.c;
+  return level === 1 ? CHAPTER_ONE.course : null;
+}
 /** The line a time rift asks for: one learned on this map when there is one. */
-export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n === level);
+export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n === level,
+  (x) => x.n !== level || eraCourseIds(level).includes(x.c));
 
 /** A challenger: the player, their clock and any second condition. */
 // Every challenger is one of Sebastian's Chess-Cards (2026-12-15: "make the character you play
