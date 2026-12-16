@@ -1397,9 +1397,6 @@ function miniBoard(el, { orientation, frames, start = 0 }) {
     for (const b of controls.querySelectorAll("[data-go]")) {
       b.onclick = () => { stop(); go(Number(b.dataset.go)); };
     }
-    // A one-row move list (the scene's game) keeps the current move in view.
-    const row = controls.querySelector(".moves"), cur = controls.querySelector(".chip.current");
-    if (row && cur && row.scrollWidth > row.clientWidth) row.scrollLeft = cur.offsetLeft - row.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
     const playButton = controls.querySelector("[data-play]");
     if (playButton) playButton.onclick = () => (timer ? (stop(), draw()) : play());
   }
@@ -7346,48 +7343,120 @@ async function questRift(n, t, intro = true) {
 // without characters"): his pictures, art/scene-<era>-<n>.webp, each fading in, the
 // champion's words in a speech bubble, a tap for the next. Shown once on arrival.
 const SCENES = {
+  // Steinitz (Sebastian, 2026-12-16): arrival, Steinitz at the board with a short
+  // introduction, then a flashback of what he was known for, each with a board that
+  // plays itself, then the last picture: time to learn from the best.
   1: [
-    { caption: "1886" },
-    { at: 40, say: "Hm? Someone has come to watch me think." },
-    { at: 32, say: "I am Wilhelm Steinitz, the first world champion. I win with small advantages, gathered one by one." },
-    { game: "bardeleben", say: "My game against von Bardeleben, Hastings 1895. Watch my rook on e7: nobody may take it, and it never stops checking." },
-    { at: 33, say: "Learn my opening well, traveler: the Ruy Lopez. When you know it, come and sit at my board." },
+    { pic: 1, caption: "1886" },
+    { pic: 2, at: 40, say: "Hm? Someone has come to watch me think.",
+      tell: "This is Wilhelm Steinitz, born in Prague in 1836. In 1886 he beat Zukertort and became the first official world champion. He kept the title for eight years." },
+    { flash: "opening" },
+    { flash: "attack" },
+    { flash: "endgame" },
+    { pic: "learn", at: 30, caption: "Time to learn from the best", say: "Learn my opening well, traveler: the Ruy Lopez. When you know it, come and sit at my board.",
+      board: { san: "e4 e5 Nf3 Nc6 Bb5", spot: [0.035, 0.28] } },
   ],
   18: [
-    { caption: "Chennai, 2024" },
-    { at: 40, say: "A visitor from another time? I have been waiting at this board all night." },
-    { at: 30, say: "I became world champion at eighteen. Sit down, and show me what your journey has taught you." },
+    { pic: 1, caption: "Chennai, 2024" },
+    { pic: 2, at: 40, say: "A visitor from another time? I have been waiting at this board all night." },
+    { pic: 3, at: 30, say: "I became world champion at eighteen. Sit down, and show me what your journey has taught you." },
   ],
 };
 const hasScene = (n) => Boolean(SCENES[n]);
-// Famous games a champion shows you in his scene: the moves before `from` are set up,
-// the rest play out on a small board, a sentence on the moves that matter.
-const SCENE_GAMES = {
-  bardeleben: {
-    title: "Steinitz – von Bardeleben, Hastings 1895",
-    moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6 d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+",
-    from: 32,
-    notes: {
-      32: "Black's king never castled. Every white piece is ready.",
-      33: "17.d5! gives up a pawn to free d4 for the knight, on its way to e6.",
-      37: "The knight lands on e6, deep in Black's camp.",
-      43: "22.Rxe7+!! Both captures lose: the queen to Rxc8+, the king to a mating attack.",
-      45: "The rook keeps checking. Black's queen and rook watch, helpless.",
-      49: "25.Rxh7+. Von Bardeleben left the hall without a word. Steinitz showed the audience the mate in ten.",
-    },
+// Flashback pages: what a champion was known for, told by the narrator, a board that
+// plays the moves once like the one on the front page. A picture of his own
+// (art/scene-<era>-<key>.webp, listed in FLASH_ART) leaves its right side free: the
+// board stands there (spot = [right, width] as parts of the picture's width), and
+// under the picture on a phone, where it would be too small to read.
+const FLASH_ART = new Set(["1-opening", "1-attack", "1-endgame"]);
+const FLASHES = {
+  opening: {
+    head: "He played this opening",
+    name: "The Ruy Lopez, Steinitz's defence 3...d6",
+    san: "e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 Nf6 O-O Be7 Re1 exd4 Nxd4 O-O",
+    spot: [0.025, 0.29],
+    tell: "He played the Ruy Lopez all his life, from both sides. With Black he chose his own defence, 3...d6: a little less space, but a centre that never cracks.",
+  },
+  endgame: {
+    head: "He was known for his endgames",
+    name: "His rule: the king is a strong piece",
+    fen: "8/4k3/8/4K3/8/8/4P3/8 w - - 0 1",
+    san: "e4 Ke8 Ke6 Kf8 Kf6 Ke8 e5 Kd7 e6 Kd8 Kf7 Kc7 e7 Kd6 e8=Q",
+    spot: [0.03, 0.27],
+    tell: "In the endgame his king was a fighter, not a piece to hide. It walks in front of its pawn, pushes the other king aside and opens the way to a new queen.",
+  },
+  attack: {
+    head: "He won with small advantages",
+    name: "Steinitz – von Bardeleben, Hastings 1895",
+    before: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6",
+    san: "d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+",
+    spot: [0.03, 0.3],
+    tell: "A weak pawn, a better square, a king that cannot castle: he gathered them one by one, and then he struck. His rook on e7 checks and checks, and no one may take it. Von Bardeleben left the hall without a word.",
   },
 };
-function sceneFrames(key) {
-  const game = SCENE_GAMES[key], board = new Chess(), frames = [];
-  const sans = game.moves.split(" ");
-  sans.forEach((san, i) => {
-    if (i < game.from) { board.move(san); return; }
-    if (i === game.from) frames.push({ fen: board.fen(), label: "Start", caption: game.notes[i] || "" });
-    const m = board.move(san);
-    const no = Math.floor(i / 2) + 1;
-    frames.push({ fen: board.fen(), last: [m.from, m.to], label: i % 2 ? `${no}…${san}` : `${no}.${san}`, caption: game.notes[i + 1] || "" });
+// A board that plays a line once, the pieces sliding as on the front page.
+function flashBoard(el, { fen, before, san }, movesEl = null) {
+  const board = fen ? new Chess(fen) : new Chess();
+  for (const m of (before || "").split(" ").filter(Boolean)) board.move(m);
+  const startFen = board.fen();
+  const moves = san.split(" ").map((m) => board.move(m));
+  const place = (piece, sq) => {
+    piece.style.left = `${"abcdefgh".indexOf(sq[0]) * 12.5}%`;
+    piece.style.top = `${(8 - Number(sq[1])) * 12.5}%`;
+  };
+  const squares = Array.from({ length: 64 }, (_, i) => `<i class="${(Math.floor(i / 8) + i) % 2 ? "dark" : "light"}"></i>`).join("");
+  const [, side, , , , full] = startFen.split(" ");
+  let no = Number(full), html = "", black = side === "b";
+  moves.forEach((m, i) => {
+    if (!black) html += `<span class="pair"><span class="no">${no}.</span> `;
+    else if (i === 0) html += `<span class="pair"><span class="no">${no}…</span> `;
+    html += `<span class="mv">${esc(m.san)}</span> `;
+    if (black) { html += "</span> "; no += 1; }
+    black = !black;
   });
-  return { title: game.title, frames };
+  if (black) html += "</span>";
+  el.innerHTML = `<div class="demo-board">${squares}<b class="demo-from"></b><b class="demo-to"></b></div>`
+    + (movesEl ? "" : `<p class="demo-moves" aria-hidden="true">${html}</p>`);
+  if (movesEl) movesEl.innerHTML = html;
+  const boardEl = el.querySelector(".demo-board"), marks = (movesEl || el).querySelectorAll(".mv");
+  const hiFrom = el.querySelector(".demo-from"), hiTo = el.querySelector(".demo-to");
+  let pieces = {}, step = 0, timer = null;
+  const reset = () => {
+    clearTimeout(timer);
+    for (const p of Object.values(pieces)) p.remove();
+    pieces = {};
+    startFen.split(" ")[0].split("/").forEach((row, r) => {
+      let file = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { file += Number(ch); continue; }
+        const sq = "abcdefgh"[file] + (8 - r), piece = document.createElement("div");
+        piece.className = "demo-piece"; piece.innerHTML = PIECES[ch]; place(piece, sq);
+        boardEl.appendChild(piece); pieces[sq] = piece; file += 1;
+      }
+    });
+    hiFrom.style.opacity = hiTo.style.opacity = 0;
+    marks.forEach((m) => m.classList.remove("on", "done"));
+    step = 0;
+    timer = setTimeout(next, 900);
+  };
+  const next = () => {
+    if (!el.isConnected || step >= moves.length) return;   // played once: the position stays
+    const m = moves[step];
+    const gone = m.flags.includes("e") ? m.to[0] + m.from[1] : m.to;
+    if (pieces[gone] && gone !== m.from) { const t = pieces[gone]; t.classList.add("taken"); setTimeout(() => t.remove(), 400); }
+    pieces[m.to] = pieces[m.from]; delete pieces[m.from]; place(pieces[m.to], m.to);
+    if (m.promotion) pieces[m.to].innerHTML = PIECES[m.color === "w" ? m.promotion.toUpperCase() : m.promotion];
+    const rook = { k: { w: ["h1", "f1"], b: ["h8", "f8"] }, q: { w: ["a1", "d1"], b: ["a8", "d8"] } };
+    const side = m.flags.includes("k") ? "k" : m.flags.includes("q") ? "q" : "";
+    if (side) { const [from, to] = rook[side][m.color]; pieces[to] = pieces[from]; delete pieces[from]; place(pieces[to], to); }
+    place(hiFrom, m.from); place(hiTo, m.to);
+    hiFrom.style.opacity = hiTo.style.opacity = 1;
+    marks.forEach((x, i) => { x.classList.toggle("on", i === step); x.classList.toggle("done", i < step); });
+    step += 1;
+    timer = setTimeout(next, 1400);
+  };
+  boardEl.onclick = reset;   // a tap plays it again
+  reset();
 }
 function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   questReset();
@@ -7398,24 +7467,39 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   track("quest-scene");
   const show = (i) => {
     const st = steps[i], last = i === steps.length - 1;
-    // Pictures are numbered without the game pages.
-    const pic = steps.slice(0, i + 1).filter((x) => !x.game).length;
-    const game = st.game ? sceneFrames(st.game) : null;
-    view.innerHTML = `<div class="tmap-page q-cut">
-        ${game ? `<div class="q-cut-game"><p class="q-cut-title">${esc(game.title)}</p><div id="cut-board"></div></div>` : `
-        <button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
-          <img src="art/scene-${n}-${pic}.webp?v=${ART_V}" alt="">
+    const fl = st.flash ? FLASHES[st.flash] : null, line = fl || st.board;
+    const pic = fl ? (FLASH_ART.has(`${n}-${st.flash}`) ? st.flash : "") : String(st.pic || i + 1);
+    const img = pic ? `<img src="art/scene-${n}-${pic}.webp?v=${ART_V}" alt="">` : "";
+    const [right, width] = (line && line.spot) || [0.03, 0.3];
+    // A picture with a board: the board stands on the picture's free side (under it on a phone).
+    const stage = (inner) => (img && line ? `<div class="q-flash-stage" style="--r:${right};--w:${width}">${inner}
+        <div class="demo q-flash-board on-pic" id="flash-board"></div></div><p class="demo-moves" id="flash-moves" aria-hidden="true"></p>`
+      : inner + (line ? `<div class="demo q-flash-board" id="flash-board"></div>` : ""));
+    view.innerHTML = fl ? `<div class="tmap-page q-cut q-flash">
+        <p class="q-flash-tag">Flashback · ${esc(fl.head)}</p>
+        <p class="q-flash-name">${esc(fl.name)}</p>
+        ${img ? stage(`<div class="q-cut-frame">${img}</div>`) : stage("")}
+        <p class="q-cut-tell">${esc(fl.tell)}</p>
+        <div class="pair">
+          <button class="btn quiet" id="cut-skip">Skip</button>
+          <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
+        </div>
+      </div>` : `<div class="tmap-page q-cut">
+        ${stage(`<button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
+          ${img}
           ${st.caption ? `<span class="q-cut-caption">${esc(st.caption)}</span>` : ""}
-        </button>`}
+        </button>`)}
         ${st.say ? `<p class="q-cut-say" style="--tail:${st.at || 50}%"><b>${esc(champ.name)}</b>${esc(st.say)}</p>` : ""}
+        ${st.tell ? `<p class="q-cut-tell">${esc(st.tell)}</p>` : ""}
         <div class="pair">
           <button class="btn quiet" id="cut-skip">Skip</button>
           <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
         </div>
       </div>`;
-    const next = () => (last ? (window.scrollTo(0, 0), then()) : show(i + 1));
-    if (game) miniBoard(document.getElementById("cut-board"), { orientation: "w", frames: game.frames });
-    else document.getElementById("cut-next").onclick = next;
+    const next = () => { window.scrollTo(0, 0); last ? then() : show(i + 1); };
+    if (line) flashBoard(document.getElementById("flash-board"), line, document.getElementById("flash-moves"));
+    const frame = document.getElementById("cut-next");
+    if (frame) frame.onclick = next;
     document.getElementById("cut-go").onclick = next;
     document.getElementById("cut-skip").onclick = () => { window.scrollTo(0, 0); then(); };
   };
