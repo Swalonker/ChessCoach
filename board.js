@@ -7,21 +7,68 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261216a";
-import { Chess } from "./chess.js?v=20261216a";
-import { ideas } from "./advice.js?v=20261216a";
+import * as core from "./core.js?v=20261216b";
+import { Chess } from "./chess.js?v=20261216b";
+import { ideas } from "./advice.js?v=20261216b";
 
-const V = "20261216a";
-const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped }
+const V = "20261216b";
+const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
 const BOOK = 4;                              // book moves shown
+const GUIDE = "#84a9c8";                     // arrows of the opening picked in the list
+
+// The openings in the Analysis board's picker: label, side, main line (SAN), and
+// the Lichess names that belong to it ("*x" = contains x, else starts with x).
+const OPENINGS = [
+  { id: "italian", label: "Italian Game", side: "w", line: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6", names: ["Italian Game"] },
+  { id: "ruy", label: "Ruy Lopez", side: "w", line: "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3", names: ["Ruy Lopez"] },
+  { id: "scotch", label: "Scotch Game", side: "w", line: "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4", names: ["Scotch Game"] },
+  { id: "evans", label: "Evans Gambit", side: "w", line: "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O", names: ["Italian Game: Evans Gambit"] },
+  { id: "vienna", label: "Vienna Game", side: "w", line: "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O", names: ["Vienna Game"] },
+  { id: "kings-gambit", label: "King's Gambit", side: "w", line: "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 d4 d6 Nd3 Nxe4", names: ["King's Gambit"] },
+  { id: "london", label: "London System", side: "w", line: "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3", names: ["*London System"] },
+  { id: "queens-gambit", label: "Queen's Gambit", side: "w", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", names: ["Queen's Gambit"] },
+  { id: "catalan", label: "Catalan Opening", side: "w", line: "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6 Qxc4 b5", names: ["Catalan Opening"] },
+  { id: "english", label: "English Opening", side: "w", line: "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6 Nf3 Nc6 O-O Be7", names: ["English Opening"] },
+  { id: "reti", label: "Réti Opening", side: "w", line: "Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O b3 c5", names: ["Réti Opening", "Zukertort Opening", "English Opening: Agincourt Defense"] },
+  { id: "najdorf", label: "Sicilian Najdorf", side: "b", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O", names: ["Sicilian Defense: Najdorf"] },
+  { id: "dragon", label: "Sicilian Dragon", side: "b", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7", names: ["Sicilian Defense: Dragon Variation"] },
+  { id: "accelerated-dragon", label: "Accelerated Dragon", side: "b", line: "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Bc4 O-O Bb3 d6 f3 Bd7", names: ["Sicilian Defense: Accelerated Dragon", "Sicilian Defense: Dragon Variation, Accelerated Dragon"] },
+  { id: "french", label: "French Defense", side: "b", line: "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 O-O Nf3 c5", names: ["French Defense"] },
+  { id: "caro", label: "Caro-Kann Defense", side: "b", line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7", names: ["Caro-Kann Defense"] },
+  { id: "scandinavian", label: "Scandinavian Defense", side: "b", line: "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5", names: ["Scandinavian Defense"] },
+  { id: "petrov", label: "Petrov's Defense", side: "b", line: "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7", names: ["Petrov's Defense", "Russian Game"] },
+  { id: "two-knights", label: "Two Knights Defense", side: "b", line: "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6", names: ["Italian Game: Two Knights Defense"] },
+  { id: "pirc", label: "Pirc Defense", side: "b", line: "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O c6", names: ["Pirc Defense"] },
+  { id: "alekhine", label: "Alekhine Defense", side: "b", line: "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7", names: ["Alekhine Defense"] },
+  { id: "qgd", label: "Queen's Gambit Declined", side: "b", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", names: ["Queen's Gambit Declined"] },
+  { id: "slav", label: "Slav Defense", side: "b", line: "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O", names: ["Slav Defense"] },
+  { id: "nimzo", label: "Nimzo-Indian Defense", side: "b", line: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O", names: ["Nimzo-Indian Defense"] },
+  { id: "queens-indian", label: "Queen's Indian Defense", side: "b", line: "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7", names: ["Queen's Indian Defense"] },
+  { id: "kid", label: "King's Indian Defense", side: "b", line: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", names: ["King's Indian Defense"] },
+  { id: "grunfeld", label: "Grünfeld Defense", side: "b", line: "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5", names: ["Grünfeld Defense"] },
+  { id: "benoni", label: "Benoni Defense", side: "b", line: "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7", names: ["Benoni Defense"] },
+  { id: "dutch", label: "Dutch Defense", side: "b", line: "d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O c4 d6", names: ["Dutch Defense"] },
+];
+
+const fits = (name, pats) => Boolean(name) && pats.some((p) => (p.startsWith("*") ? name.includes(p.slice(1)) : name.startsWith(p)));
+const picked = () => OPENINGS.find((o) => o.id === b.opening) || null;
+const lines = new Map();
+// The picked opening's main line as moves: [{uci, san}].
+function lineOf(o) {
+  if (!lines.has(o.id)) {
+    const board = new Chess();
+    lines.set(o.id, o.line.split(" ").map((san) => { const m = board.move(san); return { uci: m.from + m.to + (m.promotion || ""), san: m.san }; }));
+  }
+  return lines.get(o.id);
+}
 
 let app = null;       // { view, setNav, Board, toast, track, MINE, THEIRS, openCourse }
 let data = null;      // Promise of courses/openings.json
 let engine = null;    // a Stockfish of its own, so the page never waits behind game analysis
-let b = null;         // { moves: [{uci, san, fen}], at, flipped }
+let b = null;         // { moves: [{uci, san, fen}], at, flipped, opening }
 let seen = 0;         // which position the engine is busy with
 let result = null;    // { fen, lines, deep } for the position on the board
 let loaded = null;    // the data once it is in, for words() (which must not wait for it)
@@ -57,7 +104,7 @@ function loadData() {
 function restore() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
-  const out = { moves: [], at: 0, flipped: Boolean(saved.flipped) };
+  const out = { moves: [], at: 0, flipped: Boolean(saved.flipped), opening: typeof saved.opening === "string" ? saved.opening : "" };
   const board = new Chess();
   for (const uci of Array.isArray(saved.moves) ? saved.moves : []) {
     let m = null;
@@ -69,7 +116,7 @@ function restore() {
   return out;
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped })); } catch (err) { /* a convenience */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped, opening: b.opening })); } catch (err) { /* a convenience */ }
 }
 
 function play(uci) {
@@ -93,7 +140,13 @@ export function showBoard(deps) {
   app.setNav("board");
   document.getElementById("app").dataset.view = "puzzle";
   app.track("view-board");
+  const option = (o) => `<option value="${o.id}"${o.id === b.opening ? " selected" : ""}>${esc(o.label)}</option>`;
   app.view.innerHTML = `<div class="puzzle analysis-board" id="an-board"><div class="stage">
+    <select class="an-pick" id="an-opening" aria-label="Opening">
+      <option value="">Free play</option>
+      <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
+      <optgroup label="Black">${OPENINGS.filter((o) => o.side === "b").map(option).join("")}</optgroup>
+    </select>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -134,6 +187,7 @@ export function showBoard(deps) {
     draw();
   };
   document.getElementById("an-reset").onclick = () => { b.moves = []; go(0); };
+  document.getElementById("an-opening").onchange = (e) => pickOpening(e.target.value);
   document.getElementById("an-moves").onclick = (e) => {
     const chip = e.target.closest("[data-at]");
     if (chip) go(Number(chip.dataset.at));
@@ -149,7 +203,37 @@ export function showBoard(deps) {
     if (btn) app.openCourse(btn.dataset.course);
   };
   draw();
-  loadData().then(() => { if (here()) words(); }, () => {});
+  loadData().then(() => { if (here()) { app.Board.mark(arrows(), fenNow()); words(); } }, () => {});
+}
+
+// An opening from the list: the board turns to its side and its moves show as arrows.
+// A game already in that opening stays; anything else starts again from move 1.
+function pickOpening(id) {
+  b.opening = id;
+  const o = picked();
+  if (o) {
+    const stay = b.at > 0 && (guide(loaded, fenNow()) || []).length > 0;
+    if (!stay) { b.moves = []; b.at = 0; }
+    b.flipped = o.side === "b";
+    app.track("board-opening");
+  }
+  save();
+  app.Board.mount({ fen: fenNow(), legal: [], flipped: b.flipped, last: null, interactive: false, onMove: moved });
+  draw();
+}
+
+// The picked opening's moves from here: the main line while you follow it, then
+// the book and course moves that keep the game inside the opening. null = none picked.
+function guide(d, fen) {
+  const o = picked();
+  if (!o) return null;
+  const line = lineOf(o);
+  const played = b.moves.slice(0, b.at).map((m) => m.uci);
+  if (played.length < line.length && played.every((u, i) => u === line[i].uci)) return [line[played.length].uci];
+  if (!d) return [];
+  const open = opening(d);
+  if (!open || !fits(open.name, o.names)) return [];
+  return bookMoves(d, fen, open).filter((m) => !m.full || fits(m.full, o.names)).slice(0, 3).map((m) => m.uci);
 }
 
 function go(at) {
@@ -220,7 +304,7 @@ function bookMoves(d, fen, current) {
     if (name && current && name === current.name) name = "";
     else if (name && current && name.startsWith(current.name + ", ")) name = name.slice(current.name.length + 2);
     else if (name && current && name.split(":")[0] === current.name.split(":")[0]) name = name.split(":").slice(1).join(":").trim();
-    out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, name, w });
+    out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, name, full: Array.isArray(p) ? p[2] : "", w });
   }
   return out.sort((x, y) => y.w - x.w).slice(0, BOOK);
 }
@@ -270,6 +354,15 @@ function plainWhy(fen, uci) {
     const eyes = [f - 1, f + 1].filter((x) => x >= 0 && x < 8).map((x) => "abcdefgh"[x] + ahead);
     return ahead >= 1 && ahead <= 8 ? `The pawn takes control of ${eyes.join(" and ")}.` : "";
   }
+  // It was attacked where it stood.
+  const start = new Chess(fen);
+  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
+  const hitters = start.attackers(m.from, me === "w" ? "b" : "w").map((sq) => ({ sq, p: start.get(sq) }));
+  const guarded = start.attackers(m.from, me).length > 0;
+  const threat = hitters.sort((x, y) => VAL[x.p.type] - VAL[y.p.type])[0];
+  if (threat && (!guarded || VAL[threat.p.type] < VAL[m.piece])) {
+    return `Your ${PIECE[m.piece]} on ${m.from} was attacked by the ${PIECE[threat.p.type]} on ${threat.sq}, so it moves to ${m.to}${m.captured ? ` and takes the ${PIECE[m.captured]}` : ""}.`;
+  }
   const before = (() => { try { return new Chess(fen).moves({ square: m.from }).length; } catch (err) { return 0; } })();
   const after = reach(m.to);
   return after > before ? `Your ${PIECE[m.piece]} gets more room: ${after} squares from ${m.to}.` : `Your ${PIECE[m.piece]} finds a better square on ${m.to}.`;
@@ -303,7 +396,9 @@ function words() {
     varEl.textContent = rest.join(":").trim();
   } else { nameEl.textContent = d ? "Unnamed opening" : ""; varEl.textContent = ""; }
   const inBook = !b.at || (d && (weightOf(d.p[keyOf(fen)]) || (d.m[keyOf(fen)] || []).length || d.plan[keyOf(fen)]));
-  ecoEl.textContent = [open && open.eco, d && !inBook ? "Out of book" : ""].filter(Boolean).join(" · ") || "\u00a0";
+  const guided = guide(d, fen);
+  const left = guided && !guided.length && b.at > 0;
+  ecoEl.textContent = [open && open.eco, d && !inBook ? "Out of book" : left ? `Left the ${picked().label}` : ""].filter(Boolean).join(" · ") || "\u00a0";
 
   // The game is over.
   const over = board.isCheckmate() ? `Checkmate. ${board.turn() === "w" ? "Black" : "White"} wins.`
@@ -319,7 +414,15 @@ function words() {
   const said = [];
   let course = null;
   if (over) said.push(over);
-  else if (d) {
+  else if (guided && guided.length) {
+    // The picked opening's move, and why it is played.
+    const c = d ? courseSays(d, fen) : {};
+    if (c.lastNote) said.push(`**${numbered(b.at > 1 ? b.moves[b.at - 2].fen : START, b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
+    const uci = guided[0];
+    const note = d && (d.m[keyOf(fen)] || []).find((x) => x[0] === uci && x[1]);
+    said.push(`**${numbered(fen, core.sanOf(fen, uci))}** ${note ? note[1] : ideas(fen, uci, board.turn()).words || plainWhy(fen, uci)}`.trim());
+    if (note) course = d.courses[note[2]];
+  } else if (d) {
     const c = courseSays(d, fen);
     if (c.lastNote) said.push(`**${numbered(b.at > 1 ? b.moves[b.at - 2].fen : START, b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
     if (c.next) {
@@ -330,7 +433,7 @@ function words() {
       course = d.courses[c.plan[1]];
     }
   }
-  if (!over && !(said.length && course)) {
+  if (!over && !(guided && guided.length) && !(said.length && course)) {
     const urgent = danger(fen);
     if (urgent) said.push(urgent);
     const best = result && result.lines[0] && result.lines[0].pv[0];
@@ -382,6 +485,8 @@ function linesList() {
 
 function arrows() {
   const fen = fenNow();
+  const guided = guide(loaded, fen);
+  if (guided && guided.length) return guided.map((uci, i) => ({ uci, color: GUIDE, opacity: i ? 0.5 : 0.9 }));
   if (!result || result.fen !== fen) return [];
   return result.lines.slice(0, 2).map((l, i) => ({ uci: l.pv[0], color: i ? app.THEIRS : app.MINE, opacity: i ? 0.55 : 0.85 }));
 }
