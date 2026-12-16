@@ -41,6 +41,7 @@ export const NEW = [
   { id: "quest-face-offs", date: "2026-12-15", view: "quest" },
   { id: "course-rep-ruy", date: "2026-12-16", view: "courses" },
   { id: "quest-greats", date: "2026-12-16", view: "quest" },
+  { id: "course-positions", date: "2026-12-16", view: "courses" },
   { id: "quest-coach-why", date: "2026-12-16", view: "quest" },
 ];
 
