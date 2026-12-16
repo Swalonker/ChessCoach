@@ -1543,7 +1543,17 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-book img { width: 30px; height: 30px; flex: none; }
 .q-opening h2 { margin-bottom: 2px; }
 .q-op-course + .q-op-course { margin-top: 26px; }
-.q-op-course h3 { font-family: var(--display); font-size: 1rem; margin: 18px 0 8px; }
+.q-op-ch { border-top: 1px solid var(--card-edge); }
+.q-op-ch:last-of-type { border-bottom: 1px solid var(--card-edge); margin-bottom: 4px; }
+.q-op-ch summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 13px 2px; cursor: pointer;
+  font-family: var(--display); font-size: 1rem; font-weight: 700; }
+.q-op-ch summary::-webkit-details-marker { display: none; }
+.q-op-ch summary span { flex: 1; min-width: 0; }
+.q-op-ch summary small { font-family: var(--body); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.q-op-ch summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: translateY(-3px) rotate(45deg); transition: transform 0.2s ease; }
+.q-op-ch[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.q-op-ch .q-op-lines { padding-bottom: 12px; }
 .q-op-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .q-op-line { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; text-align: left;
   font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 9px 10px; cursor: pointer; }
@@ -1554,6 +1564,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-op-line[aria-expanded="true"] { border-color: var(--accent); }
 .q-op-board { margin: 8px 0 6px; }
 .q-op-course > .btn { margin-top: 14px; }
+.q-op-course > .muted { margin-bottom: 10px; }
 .q-opening > .btn { margin-top: 22px; }
 .q-legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .q-legend li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }

@@ -7053,16 +7053,20 @@ async function questOpening(n) {
   }).join(" ");
   const part = ({ course, lines }) => {
     const here = new Set(lines), done = course.lines.filter((l) => learned.has(l.id)).length;
+    // The chapters fold (Sebastian, 2026-12-16: "make the repetoire foldable"); the one you are learning now is open.
+    const next = course.lines.find((l) => here.has(l.id) && !learned.has(l.id)) || course.lines.find((l) => here.has(l.id));
+    const openAt = next ? next.chapter : 0;
     return `<section class="q-op-course">
         <h2>${esc(course.title)}</h2>
         <p class="muted">${done} of ${course.lines.length} lines learned</p>
-        ${course.chapters.map((ch, c) => `<h3>${esc(ch.title)}</h3>
-          <ul class="q-op-lines">${course.lines.filter((l) => l.chapter === c).map((l) => `<li>
+        ${course.chapters.map((ch, c) => { const ls = course.lines.filter((l) => l.chapter === c), got = ls.filter((l) => learned.has(l.id)).length;
+          return `<details class="q-op-ch"${c === openAt ? " open" : ""}><summary><span>${esc(ch.title)}</span><small>${got}/${ls.length}</small></summary>
+          <ul class="q-op-lines">${ls.map((l) => `<li>
             <button class="q-op-line${learned.has(l.id) ? " done" : ""}${here.has(l.id) ? "" : " other"}" data-course="${esc(course.id)}" data-line="${esc(l.id)}" aria-expanded="false">
               <span class="q-op-mark">${learned.has(l.id) ? "✓" : ""}</span>
               <span><b>${esc(l.name)}</b><span class="q-op-san">${esc(san(l))}</span></span>
             </button>
-            <div class="q-op-board" hidden></div></li>`).join("")}</ul>`).join("")}
+            <div class="q-op-board" hidden></div></li>`).join("")}</ul></details>`; }).join("")}
         <button class="btn secondary" data-open-course="${esc(course.id)}">Open the course</button>
       </section>`;
   };
