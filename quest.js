@@ -13,8 +13,8 @@
 export const QUEST_KEY = "chess-coach.quest-story";
 const OLD_QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261216b";
-import { loadCourse } from "./courses.js?v=20261216b";
+const V = "20261216c";
+import { loadCourse } from "./courses.js?v=20261216c";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -702,12 +702,84 @@ function eraLayout(n, count = LESSONS_PER_MAP) {
 /** The champion asks for an opening too (chapter one: the Ruy Lopez). */
 export const championWantsOpening = (level) => level === 1;
 
-/** What a tile is: { kind: puzzle | lesson | review | rift | challenger | champion | machine, ... }. */
+// No puzzles on the path (Sebastian, 2026-12-16: "it should only be abou the opening and
+// endgame courses. end game like two rooks and pawns"): the stones between the opening tiles
+// teach endgames, three at a time: an endgame, a review of an opening line learned earlier on
+// the map, then an endgame from memory. Each map brings a few new endgame lines (in the order
+// of ENDGAMES, through the eras); the other endgame stones review the ones learned so far.
+export const ENDGAMES = ["endgame-essentials", "endgame-rooks", "endgame-pawns"];
+let endgameN = 26;          // the endgame lines in ENDGAMES (counted again once they load)
+const newEndgames = (level) => (level === 1 ? 8 : 2);
+/** Where a map starts in the endgame lines (the maps before it took the earlier ones). */
+function endgameStart(level) {
+  let s = 0;
+  for (let l = 1; l < level; l++) s += newEndgames(l);
+  return s;
+}
+const endgameLists = {};
+function withEndgames(level, base) {
+  const key = `${level}`;
+  if (endgameLists[key]) return endgameLists[key];
+  const kinds = { ...base.kinds }, free = base.puzzles.slice();
+  const fresh = newEndgames(level), known = Math.min(endgameN, endgameStart(level) + fresh), items = [];
+  let c = 0;
+  // A review index counts back from the newest line learned (negative: an earlier map's line).
+  const back = () => fresh - 1 - (c++ % known);
+  for (let i = 0; items.length < free.length; i++) {
+    if (i < fresh) items.push({ eg: i, first: true }, { open: true }, { eg: i });
+    else items.push({ eg: back() }, { open: true }, { eg: back() });
+  }
+  let lastLesson = -1, reviews = 0;
+  for (let t = 1; t < tilesOf(level); t++) {
+    const k = kinds[t];
+    if (k && k.kind === "lesson") { lastLesson = Math.max(lastLesson, k.index); continue; }
+    if (k || !free.includes(t)) continue;
+    // An opening review needs a line learned before it; until then the next endgame item comes first.
+    let at = 0;
+    while (at < items.length && items[at].open && lastLesson < 0) at++;
+    const it = items.splice(Math.min(at, items.length - 1), 1)[0] || { eg: 0 };
+    if (it.open) kinds[t] = { kind: "review", index: reviews++ % (lastLesson + 1) };
+    else kinds[t] = { kind: it.first ? "lesson" : "review", index: it.eg, eg: true };
+  }
+  return (endgameLists[key] = { kinds, puzzles: [], champFrom: base.champFrom });
+}
+const endgameAll = { p: null };
+async function endgameLines() {
+  if (!endgameAll.p) {
+    endgameAll.p = (async () => {
+      const out = [];
+      for (const id of ENDGAMES) {
+        const course = await loadCourse(id);
+        for (let c = 0; c < course.chapters.length; c++) for (const line of course.lines) if (line.chapter === c) out.push({ course, line });
+      }
+      endgameN = out.length;
+      return out;
+    })();
+    endgameAll.p.catch(() => { endgameAll.p = null; });
+  }
+  return endgameAll.p;
+}
+/** The endgame line of an endgame tile: { course, line }. */
+export async function endgameLine(level, index) {
+  const all = await endgameLines();
+  return all.length ? all[(((endgameStart(level) + index) % all.length) + all.length) % all.length] : null;
+}
+function mapLayout(level) {
+  const n = tilesOf(level);
+  return withEndgames(level, isBasics(level) ? chapterOne(n) : eraLayout(n, (ERA_OPENINGS[level] || {}).n || LESSONS_PER_MAP));
+}
+
+/** What a tile is: { kind: lesson | review | rift | challenger | champion | machine, index, eg (an endgame line) }. */
 export function tileKind(level, t) {
-  const n = tilesOf(level), L = isBasics(level) ? chapterOne(n) : eraLayout(n, (ERA_OPENINGS[level] || {}).n || LESSONS_PER_MAP);
+  const n = tilesOf(level), L = mapLayout(level);
   if (t > n) return { kind: "machine" };
   if (t === n) return { kind: "champion" };
-  if (L.kinds[t]) return { ...L.kinds[t] };
+  if (L.kinds[t]) {
+    const k = { ...L.kinds[t] };
+    // An endgame lesson whose line an earlier map already taught comes back as a review.
+    if (k.eg && k.kind === "lesson" && endgameStart(level) + k.index >= endgameN) k.kind = "review";
+    return k;
+  }
   const k = L.puzzles.indexOf(t);
   // On the first map the puzzles go through the six tactics, each starting with its idea.
   if (isBasics(level)) {
@@ -825,7 +897,7 @@ function fixedLine(level, t, slot, prefer = null, allowed = null) {
     pick = from[Math.floor(Math.random() * from.length)];
   } else {
     let index = 0;
-    for (let s = 1; s < t; s++) { const k = tileKind(level, s); if (k.kind === "lesson") index = k.index; }
+    for (let s = 1; s < t; s++) { const k = tileKind(level, s); if (k.kind === "lesson" && !k.eg) index = k.index; }
     const got = (eraLinesNow[level] || [])[index];
     if (got) pick = { c: got.course.id, l: got.line.id, n: level };
   }
