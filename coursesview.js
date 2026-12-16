@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261214w";
-import * as aiCoach from "./aicoach.js?v=20261214w";
-import { newTag } from "./whatsnew.js?v=20261214w";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214w";
+import * as core from "./core.js?v=20261214x";
+import * as aiCoach from "./aicoach.js?v=20261214x";
+import { newTag } from "./whatsnew.js?v=20261214x";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214x";
 
-const V = "20261214w";
+const V = "20261214x";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -522,7 +522,7 @@ function step(o) {
     dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first ? "disabled" : ""}>Back</button>
       <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
       "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } },
-      "step-next": () => { if (end) return run.routine && !run.teach ? replay(o) : drill(o); o.page += 1; show(true); },
+      "step-next": () => { if (end) return drill(o); o.page += 1; show(true); },
     });
   };
   o.page = first;
@@ -579,7 +579,7 @@ async function whyNot(o, k, bad, back) {
   dock(`<div><button class="btn quiet" id="why-back">Back to the line</button></div>`, { "why-back": () => back(false) });
   const ucis = [bad.uci, ...bad.line.map((m) => m.uci)];
   const el = document.getElementById("so-far");
-  if (el) el.innerHTML = `${written(line, k - 1, true)} <b class="bad-move">${esc(label)}</b> ${esc(bad.line.map((m) => m.san).join(" "))}`;
+  if (el) el.innerHTML = `${written(line, k - 1, true)} <b class="bad-move">${esc(label)}</b>`;
   let fen = before;
   app.Board.show({ fen: before, legal: [], interactive: false, last: k > 1 ? squares(line.moves[k - 2].uci) : null });
   for (let i = 0; i < ucis.length; i += 1) {
@@ -607,37 +607,54 @@ function replay(o) {
 }
 const line0 = (o) => o.line.start;
 
-// ---- Learn, part two: start at a random point of the line and play the next
-// few moves of yours. DRILL_RIGHT parts right in a row and the line is learned.
-const DRILL_RIGHT = 3, PART_MOVES = 3;
+// ---- Learn, part two: random positions from the line (Sebastian, 2026-12-16:
+// "after you went through the line make sure you get random positions so you
+// really drill the position"). The board jumps to a random spot of the line and
+// you play the next PART_MOVES moves of yours from there. Every one of your moves
+// comes up, in random order, until each has been played without a slip; a move
+// you slip on goes back in the pile and comes again later. At least MIN_PARTS spots.
+// In a Review, the moves you slipped on come back the same way after the line.
+const PART_MOVES = 2, MIN_PARTS = 3;
 
-function drill(o) {
+/** `only`: the moves to drill (a Review's slips); all of yours when left out. */
+function drill(o, only = null) {
+  const { line } = o;
   o.phase = "drill";
-  o.streak = 0;
+  o.mine = line.moves.map((m, i) => i).filter((i) => mineAt(line, i));
+  o.ticked = new Set(only ? o.mine.filter((i) => !only.has(i)) : []);
+  o.minParts = only ? 0 : MIN_PARTS;
+  o.parts = 0;
   o.lastFrom = -1;
   coach("", "");
+  whyChips(o, 0);
   nextPart(o);
 }
 
+// One dot per move of yours: filled once you have played it from a random spot.
 function drillLabel(o) {
-  setPhase(`Practise · ${"●".repeat(o.streak)}${"○".repeat(DRILL_RIGHT - o.streak)}`);
+  setPhase(`Practise · ${o.mine.map((i) => (o.ticked.has(i) ? "●" : "○")).join("")}`);
 }
 
+const drillDone = (o) => o.ticked.size >= o.mine.length && o.parts >= o.minParts;
+
 async function nextPart(o) {
-  const { line } = o;
-  const mine = line.moves.map((m, i) => i).filter((i) => mineAt(line, i));
-  if (!mine.length) return finish(o);
-  const choices = mine.length > 1 ? mine.filter((i) => i !== o.lastFrom) : mine;
+  const { line, mine } = o;
+  if (!mine.length) return o.review ? reviewDone(o) : finish(o);
+  // A random move of yours that still has to be played; not the spot you just had, when there is another.
+  const open = mine.filter((i) => !o.ticked.has(i));
+  const pool = open.length ? open : mine;
+  const choices = pool.length > 1 ? pool.filter((i) => i !== o.lastFrom) : pool;
   const own = choices[Math.floor(Math.random() * choices.length)];
   // Start on the opponent's move before it, when there is one, so you see what you answer.
   const from = own > 0 && !mineAt(line, own - 1) ? own - 1 : own;
   const after = mine.filter((i) => i >= own).slice(0, PART_MOVES);
   o.lastFrom = own;
   o.from = from;
+  o.part = after;
   o.to = after[after.length - 1] + 1;
   o.at = from;
   o.tries = 0;
-  o.partSlips = 0;
+  o.partMissed = new Set();
   o.hintAt = null;
   drillLabel(o);
   dock("");
@@ -653,15 +670,34 @@ async function nextPart(o) {
 }
 
 function partDone(o) {
-  const clean = o.partSlips === 0;
-  o.streak = clean ? o.streak + 1 : 0;
+  const clean = o.partMissed.size === 0;
+  for (const i of o.part) { if (o.partMissed.has(i)) o.ticked.delete(i); else o.ticked.add(i); }
+  o.parts += 1;
   drillLabel(o);
-  const done = o.streak >= DRILL_RIGHT;
-  app.setNote(clean ? "Right." : "Again from somewhere else.");
-  const part = o.from;
-  // After a mate the beaten king gets its moment before the next part.
-  const mated = o.line.moves[o.to - 1].san.endsWith("#");
-  setTimeout(() => { if (still(o) && o.from === part && o.phase === "drill") (done ? wholeLine : nextPart)(o); }, mated ? 3300 : clean ? 700 : 1300);
+  const done = drillDone(o);
+  app.setNote(clean ? "Right." : "That one comes back.");
+  // The next spot waits for you, so there is time to read the coach's why.
+  const part = o.from, n = o.parts;
+  const then = done ? (o.review ? reviewDone : wholeLine) : nextPart;
+  dock(`<div><button class="btn" id="part-next">${done ? (o.review ? "Done" : "Whole line") : "Next position"}</button></div>`, {
+    "part-next": () => { if (still(o) && o.from === part && o.parts === n && o.phase === "drill") then(o); },
+  });
+}
+
+// A Review with slips: those moves again from random spots, then the result as it was.
+function reviewDrill(o) {
+  o.review = { slips: o.slips, revealed: o.revealed };
+  setTimeout(() => { if (still(o)) drill(o, new Set(o.missed)); }, 900);
+}
+function reviewDone(o) {
+  o.slips = o.review.slips;
+  o.revealed = o.review.revealed;
+  o.drilled = true;
+  o.phase = "play";
+  o.at = o.line.moves.length;
+  app.Board.show({ fen: fenAt(o.line, o.at), legal: [], interactive: false, last: squares(o.line.moves[o.at - 1].uci) });
+  soFar(o.line, o.at);
+  finish(o);
 }
 
 // ---- Learn, part three: after the parts, the whole line once from the first move.
@@ -675,6 +711,7 @@ function wholeLine(o) {
   o.hintAt = null;
   o.practiceSlips = o.slips;
   o.slips = 0;
+  o.missed = new Set();
   o.hints = 0;
   o.times = [];
   dock("");
@@ -792,7 +829,8 @@ function nudge(o, at) {
 
 function slip(o) {
   o.slips += 1;
-  if (o.phase === "drill") o.partSlips += 1;
+  (o.missed ||= new Set()).add(o.at);
+  if (o.phase === "drill") o.partMissed.add(o.at);
 }
 
 function played(uci) {
@@ -818,12 +856,15 @@ function played(uci) {
     o.asking = false;
     hush();
     o.at += 1;
+    // Right after your move the coach says why it is played (Sebastian, 2026-12-16:
+    // "knowing the maths instead of remembering the equation").
+    const why = Boolean(m.note && uci === m.uci);
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci),
-      arrows: run.mode === "review" && m.note && uci === m.uci ? drawn(line, o.at - 1) : [] });
+      arrows: why ? drawn(line, o.at - 1) : [] });
     soFar(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
-    if (run.mode === "review" && m.note) say(m.note);
+    if (why) coach(moveLabel(line, o.at - 1), m.note);
     else if (o.why) coach("", "");
     o.why = false;
     dock("");
@@ -871,17 +912,6 @@ function freeMoves(fen) {
   const other = otherSide(fen);
   return core.legalMoves(fen).concat(other ? core.legalMoves(other) : []);
 }
-// "6.Ne5 Bxd1 7.Bxf7+" from a position.
-function sequence(fen, ucis) {
-  const out = [];
-  for (const uci of ucis) {
-    const san = core.sanOf(fen, uci);
-    if (!san) break;
-    out.push(turn(fen) === "w" || !out.length ? numbered(fen, san) : san);
-    fen = core.fenAfter(fen, [uci]);
-  }
-  return out.join(" ");
-}
 // How the engine sees a position, in words: "White is better (+1.4)".
 function verdict(ev) {
   if (ev.mate) return `${ev.mate > 0 ? "White" : "Black"} mates`;
@@ -920,7 +950,9 @@ async function whatIf(o, fen, uci, back) {
       next = ev.pv.slice(0, 4);
       const loss = (side === "w" ? -1 : 1) * ev.cp;
       mark = ev.mate ? ((ev.mate > 0) === (side === "w") ? "" : "??") : loss >= 300 ? "??" : loss >= 150 ? "?" : loss >= 60 ? "?!" : "";
-      words = next.length ? `Then ${sequence(now, next)}: ${verdict(ev)}.` : `${verdict(ev)[0].toUpperCase()}${verdict(ev).slice(1)}.`;
+      // The follow-up is played out on the board, so the words only give the verdict
+      // (Sebastian, 2026-12-16: no what-if moves written out while they are played out).
+      words = `${verdict(ev)[0].toUpperCase()}${verdict(ev).slice(1)}.`;
     } catch (err) { words = ""; }
   }
   if (!live()) return;
@@ -955,6 +987,8 @@ function reveal(o, lead = "") {
 
 function finish(o) {
   if (run.routine) return routineFinish(o);
+  // The moves you slipped on come back from random spots before the result.
+  if (o.missed && o.missed.size && !o.drilled) return reviewDrill(o);
   const { line } = o;
   const learning = run.mode === "learn" && !run.again;
   const clean = learning || o.slips === 0;
