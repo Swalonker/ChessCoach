@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.14w";
+const VERSION = "2026.12.14x";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,33 +12,33 @@ const VERSION = "2026.12.14w";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214w";
-import * as core from "./core.js?v=20261214w";
-import { openArchive } from "./store.js?v=20261214w";
-import { PIECES } from "./pieces.js?v=20261214w";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214w";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261214w";
-import { playerProfile } from "./profile.js?v=20261214w";
-import { Chess } from "./chess.js?v=20261214w";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214w";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214w";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214w";
-import { showBots, mountBattle } from "./botsview.js?v=20261214w";
-import { buildBot } from "./bots.js?v=20261214w";
-import * as account from "./account.js?v=20261214w";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261214w";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214w";
-import * as quest from "./quest.js?v=20261214w";
-import * as aiCoach from "./aicoach.js?v=20261214w";
-import * as own from "./mypuzzles.js?v=20261214w";
-import { BotEngine, chooseMove } from "./bots.js?v=20261214w";
-import { showScout } from "./scoutview.js?v=20261214w";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261214w";
-import { showBoard } from "./board.js?v=20261214w";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214w";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261214w";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214w";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214w";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214x";
+import * as core from "./core.js?v=20261214x";
+import { openArchive } from "./store.js?v=20261214x";
+import { PIECES } from "./pieces.js?v=20261214x";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214x";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261214x";
+import { playerProfile } from "./profile.js?v=20261214x";
+import { Chess } from "./chess.js?v=20261214x";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214x";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214x";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214x";
+import { showBots, mountBattle } from "./botsview.js?v=20261214x";
+import { buildBot } from "./bots.js?v=20261214x";
+import * as account from "./account.js?v=20261214x";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261214x";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214x";
+import * as quest from "./quest.js?v=20261214x";
+import * as aiCoach from "./aicoach.js?v=20261214x";
+import * as own from "./mypuzzles.js?v=20261214x";
+import { BotEngine, chooseMove } from "./bots.js?v=20261214x";
+import { showScout } from "./scoutview.js?v=20261214x";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261214x";
+import { showBoard } from "./board.js?v=20261214x";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214x";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261214x";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214x";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214x";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4182,7 +4182,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214w" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214x" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4228,7 +4228,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214w" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214x" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -7375,6 +7375,14 @@ const FLASHES = {
     name: "The Ruy Lopez, Steinitz's defence 3...d6",
     san: "e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 Nf6 O-O Be7 Re1 exd4 Nxd4 O-O",
     spot: [0.025, 0.29],
+    why: {
+      4: "3.Bb5 attacks the knight that guards e5. That is the whole idea of the Ruy Lopez.",
+      5: "3...d6 is Steinitz's own defence: e5 gets a second guard, and Black accepts a little less space.",
+      6: "4.d4 hits e5 at once. The c6 knight is pinned, so it struggles to hold the centre.",
+      7: "4...Bd7 breaks the pin. Steinitz was happy to defend a cramped position, as long as it had no weak spots.",
+      13: "7...exd4: Black gives up the centre to free the pieces.",
+      15: "White has more space, Black has no weaknesses. Steinitz believed that was enough to hold, and showed it many times.",
+    },
     tell: "He played the Ruy Lopez all his life, from both sides. With Black he chose his own defence, 3...d6: a little less space, but a centre that never cracks.",
   },
   endgame: {
@@ -7383,6 +7391,14 @@ const FLASHES = {
     fen: "8/4k3/8/4K3/8/8/4P3/8 w - - 0 1",
     san: "e4 Ke8 Ke6 Kf8 Kf6 Ke8 e5 Kd7 e6 Kd8 Kf7 Kc7 e7 Kd6 e8=Q",
     spot: [0.03, 0.27],
+    why: {
+      0: "1.e4! The kings face each other. A pawn move passes the turn, so Black's king has to step aside.",
+      2: "2.Ke6: the king goes first, in front of its pawn.",
+      4: "3.Kf6: the king takes the squares the pawn needs. Black's king can only watch.",
+      6: "4.e5: only now does the pawn follow. The king has cleared the way.",
+      10: "6.Kf7 guards e8, the square where the pawn will become a queen.",
+      14: "A new queen. The king did the work: Steinitz's rule, the king is a strong piece.",
+    },
     tell: "In the endgame his king was a fighter, not a piece to hide. It walks in front of its pawn, pushes the other king aside and opens the way to a new queen.",
   },
   attack: {
@@ -7391,11 +7407,20 @@ const FLASHES = {
     before: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6",
     san: "d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+",
     spot: [0.03, 0.3],
+    why: {
+      0: "17.d5! gives up a pawn to free d4 for the knight, on its way to e6.",
+      4: "19.Ne6: the knight sits deep in Black's camp and keeps the king in a cage.",
+      6: "20.Qg4 threatens mate on g7. Black has to cover it.",
+      8: "21.Ng5+ drives the king back. Now the knight on e7 is the target.",
+      10: "22.Rxe7+!! Both captures lose: the queen to Rxc8+, the king to a mating attack.",
+      12: "The rook keeps checking. Taking it loses, because your queen on g4 is waiting to take Black's queen on d7.",
+      16: "25.Rxh7+. Here von Bardeleben left the hall without a word. Steinitz showed the audience a mate in ten.",
+    },
     tell: "A weak pawn, a better square, a king that cannot castle: he gathered them one by one, and then he struck. His rook on e7 checks and checks, and no one may take it. Von Bardeleben left the hall without a word.",
   },
 };
 // A board that plays a line once, the pieces sliding as on the front page.
-function flashBoard(el, { fen, before, san }, movesEl = null) {
+function flashBoard(el, { fen, before, san, why = {} }, movesEl = null, whyEl = null) {
   const board = fen ? new Chess(fen) : new Chess();
   for (const m of (before || "").split(" ").filter(Boolean)) board.move(m);
   const startFen = board.fen();
@@ -7436,6 +7461,7 @@ function flashBoard(el, { fen, before, san }, movesEl = null) {
     });
     hiFrom.style.opacity = hiTo.style.opacity = 0;
     marks.forEach((m) => m.classList.remove("on", "done"));
+    if (whyEl) whyEl.hidden = true;
     step = 0;
     timer = setTimeout(next, 900);
   };
@@ -7452,8 +7478,11 @@ function flashBoard(el, { fen, before, san }, movesEl = null) {
     place(hiFrom, m.from); place(hiTo, m.to);
     hiFrom.style.opacity = hiTo.style.opacity = 1;
     marks.forEach((x, i) => { x.classList.toggle("on", i === step); x.classList.toggle("done", i < step); });
+    // The coach says why on the moves that matter, and the board waits while you read.
+    const said = why[step];
+    if (whyEl && said) { whyEl.querySelector(".walk-say").textContent = said; whyEl.hidden = false; }
     step += 1;
-    timer = setTimeout(next, 1400);
+    timer = setTimeout(next, said ? Math.max(2800, 1200 + 45 * said.length) : 1300);
   };
   boardEl.onclick = reset;   // a tap plays it again
   reset();
@@ -7479,6 +7508,8 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
         <p class="q-flash-tag">Flashback · ${esc(fl.head)}</p>
         <p class="q-flash-name">${esc(fl.name)}</p>
         ${img ? stage(`<div class="q-cut-frame">${img}</div>`) : stage("")}
+        <div class="course-coach routine-say q-flash-coach" id="flash-why" hidden><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
+          <p class="walk-say"></p></div>
         <p class="q-cut-tell">${esc(fl.tell)}</p>
         <div class="pair">
           <button class="btn quiet" id="cut-skip">Skip</button>
@@ -7497,7 +7528,7 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
         </div>
       </div>`;
     const next = () => { window.scrollTo(0, 0); last ? then() : show(i + 1); };
-    if (line) flashBoard(document.getElementById("flash-board"), line, document.getElementById("flash-moves"));
+    if (line) flashBoard(document.getElementById("flash-board"), line, document.getElementById("flash-moves"), document.getElementById("flash-why"));
     const frame = document.getElementById("cut-next");
     if (frame) frame.onclick = next;
     document.getElementById("cut-go").onclick = next;

@@ -1659,3 +1659,4 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
   .q-flash-board.on-pic { position: absolute; margin: 0; max-width: none; z-index: 2;
     width: calc(100cqw * var(--w)); right: calc(100cqw * var(--r)); top: calc((100cqw * 0.5625 - 100cqw * var(--w)) / 2); }
 }
+.course-coach #say { white-space: pre-line; }

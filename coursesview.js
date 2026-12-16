@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261214w";
-import * as aiCoach from "./aicoach.js?v=20261214w";
-import { newTag } from "./whatsnew.js?v=20261214w";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214w";
+import * as core from "./core.js?v=20261214x";
+import * as aiCoach from "./aicoach.js?v=20261214x";
+import { newTag } from "./whatsnew.js?v=20261214x";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261214x";
 
-const V = "20261214w";
+const V = "20261214x";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -701,9 +701,17 @@ async function play(o) {
     await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
+    const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
     o.at += 1;
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: branchMarks(line, o.at) });
     soFar(line, o.at);
+    // From memory too, the coach says why: your move's reason stays, and the
+    // reply's reason comes under it (Sebastian, 2026-12-16: know why, not just the lines).
+    if (theirs && m.note && run.mode === "review" && !run.tactics) {
+      const told = o.told ? `${o.told.label}: ${o.told.note}\n` : "";
+      coach("", `${told}${numbered(before, m.san)}: ${m.note}`);
+      o.told = null;
+    }
     moved();
   }
   if (!still(o)) return;
@@ -765,6 +773,7 @@ function restart(o) {
   hush();
   app.setNote("");
   o.restarted = true;   // every move from the start, none played for you
+  o.told = null;
   replay(o);
 }
 
@@ -823,7 +832,7 @@ function played(uci) {
     soFar(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
-    if (run.mode === "review" && m.note) say(m.note);
+    if (run.mode === "review" && m.note) { o.told = { label: numbered(fen, m.san), note: m.note }; coach(o.told.label, m.note); }
     else if (o.why) coach("", "");
     o.why = false;
     dock("");
@@ -833,6 +842,8 @@ function played(uci) {
   o.tries += 1;
   if (run.routine && run.routine.strict) {
     slip(o);
+    // One try: the result says why the line's move, and why not yours when the course knows.
+    o.missed = { right: numbered(fen, m.san), note: m.note || "", mine: numbered(fen, san), bad: (m.bad || []).find((b) => b.uci === uci) };
     app.Board.react("bad");
     o.revealed = true;
     app.Board.show({ fen, legal: [], interactive: false, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
@@ -1014,6 +1025,8 @@ function routineFinish(o) {
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
+      ${o.missed && o.missed.note ? `<p class="course-plan"><b>Why ${esc(o.missed.right)}</b> ${esc(o.missed.note)}</p>` : ""}
+      ${o.missed && o.missed.bad ? `<p class="course-plan"><b>Why not ${esc(o.missed.mine)}</b> ${esc(o.missed.bad.why)}</p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>` : ""}
     </div>`;
   const r = run;
