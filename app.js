@@ -1397,6 +1397,9 @@ function miniBoard(el, { orientation, frames, start = 0 }) {
     for (const b of controls.querySelectorAll("[data-go]")) {
       b.onclick = () => { stop(); go(Number(b.dataset.go)); };
     }
+    // A one-row move list (the scene's game) keeps the current move in view.
+    const row = controls.querySelector(".moves"), cur = controls.querySelector(".chip.current");
+    if (row && cur && row.scrollWidth > row.clientWidth) row.scrollLeft = cur.offsetLeft - row.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
     const playButton = controls.querySelector("[data-play]");
     if (playButton) playButton.onclick = () => (timer ? (stop(), draw()) : play());
   }
@@ -6742,6 +6745,7 @@ function showQuest(level = null) {
           return `<option value="${k}" ${k === n ? "selected" : ""}>${quest.champion(k).year} · ${esc(quest.champion(k).name)}${mark}</option>`;
         }).join("")}</select></label>
         <button class="q-info" id="q-info" aria-label="What the symbols mean" aria-expanded="false" aria-controls="q-legend">i</button></div>
+        <p class="q-teach">Learn ${esc(quest.skillOf(n))} from ${esc(champ.name.split(" ").pop())}</p>
         <div id="q-legend" hidden>${questLegend(n)}</div>
         <button class="q-book" id="q-book">${TILE_ICON("lesson")}<span>The opening</span></button>
         ${!open ? `<p class="q-locked">🔒 Beat ${esc(quest.champion(n - 1).name)} to travel here.</p>`
@@ -7346,7 +7350,8 @@ const SCENES = {
     { caption: "1886" },
     { at: 40, say: "Hm? Someone has come to watch me think." },
     { at: 32, say: "I am Wilhelm Steinitz, the first world champion. I win with small advantages, gathered one by one." },
-    { at: 33, say: "Learn your opening well, traveler. When you know the London, come and sit at my board." },
+    { game: "bardeleben", say: "My game against von Bardeleben, Hastings 1895. Watch my rook on e7: nobody may take it, and it never stops checking." },
+    { at: 33, say: "Learn my opening well, traveler: the Ruy Lopez. When you know it, come and sit at my board." },
   ],
   18: [
     { caption: "Chennai, 2024" },
@@ -7355,6 +7360,35 @@ const SCENES = {
   ],
 };
 const hasScene = (n) => Boolean(SCENES[n]);
+// Famous games a champion shows you in his scene: the moves before `from` are set up,
+// the rest play out on a small board, a sentence on the moves that matter.
+const SCENE_GAMES = {
+  bardeleben: {
+    title: "Steinitz – von Bardeleben, Hastings 1895",
+    moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6 d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+",
+    from: 32,
+    notes: {
+      32: "Black's king never castled. Every white piece is ready.",
+      33: "17.d5! gives up a pawn to free d4 for the knight, on its way to e6.",
+      37: "The knight lands on e6, deep in Black's camp.",
+      43: "22.Rxe7+!! Both captures lose: the queen to Rxc8+, the king to a mating attack.",
+      45: "The rook keeps checking. Black's queen and rook watch, helpless.",
+      49: "25.Rxh7+. Von Bardeleben left the hall without a word. Steinitz showed the audience the mate in ten.",
+    },
+  },
+};
+function sceneFrames(key) {
+  const game = SCENE_GAMES[key], board = new Chess(), frames = [];
+  const sans = game.moves.split(" ");
+  sans.forEach((san, i) => {
+    if (i < game.from) { board.move(san); return; }
+    if (i === game.from) frames.push({ fen: board.fen(), label: "Start", caption: game.notes[i] || "" });
+    const m = board.move(san);
+    const no = Math.floor(i / 2) + 1;
+    frames.push({ fen: board.fen(), last: [m.from, m.to], label: i % 2 ? `${no}…${san}` : `${no}.${san}`, caption: game.notes[i + 1] || "" });
+  });
+  return { title: game.title, frames };
+}
 function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   questReset();
   const steps = SCENES[n], champ = quest.champion(n);
@@ -7364,11 +7398,15 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   track("quest-scene");
   const show = (i) => {
     const st = steps[i], last = i === steps.length - 1;
+    // Pictures are numbered without the game pages.
+    const pic = steps.slice(0, i + 1).filter((x) => !x.game).length;
+    const game = st.game ? sceneFrames(st.game) : null;
     view.innerHTML = `<div class="tmap-page q-cut">
+        ${game ? `<div class="q-cut-game"><p class="q-cut-title">${esc(game.title)}</p><div id="cut-board"></div></div>` : `
         <button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
-          <img src="art/scene-${n}-${i + 1}.webp?v=${ART_V}" alt="">
+          <img src="art/scene-${n}-${pic}.webp?v=${ART_V}" alt="">
           ${st.caption ? `<span class="q-cut-caption">${esc(st.caption)}</span>` : ""}
-        </button>
+        </button>`}
         ${st.say ? `<p class="q-cut-say" style="--tail:${st.at || 50}%"><b>${esc(champ.name)}</b>${esc(st.say)}</p>` : ""}
         <div class="pair">
           <button class="btn quiet" id="cut-skip">Skip</button>
@@ -7376,7 +7414,8 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
         </div>
       </div>`;
     const next = () => (last ? (window.scrollTo(0, 0), then()) : show(i + 1));
-    document.getElementById("cut-next").onclick = next;
+    if (game) miniBoard(document.getElementById("cut-board"), { orientation: "w", frames: game.frames });
+    else document.getElementById("cut-next").onclick = next;
     document.getElementById("cut-go").onclick = next;
     document.getElementById("cut-skip").onclick = () => { window.scrollTo(0, 0); then(); };
   };
@@ -7387,10 +7426,10 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
 // then the coach tells you how the journey works.
 const INTRO_STEPS = [
   ["Welcome, time traveler", "Your time machine brought you to 1886, the year of the first official World Championship. Every era of chess history is a map, and you walk it stone by stone."],
-  ["Learn the London", "In this chapter you learn the London System, line by line. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
+  ["Learn the Ruy Lopez", "Steinitz came to teach you his opening, the Ruy Lopez, and his way of playing: gather small advantages, one by one. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
   ["Time rifts", "A rift gives you one try to play a line you learned from memory. One slip and the map closes until tomorrow."],
-  ["Challengers", "Players of the era block the path. Beat them on the clock, and play the London line they ask for. Lose, and the map closes until tomorrow. With an account you may ask me three questions in every game."],
-  ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the London and the time machine takes you to the next era."],
+  ["Challengers", "Players of the era block the path. Beat them on the clock, and play the Ruy Lopez line they ask for. Lose, and the map closes until tomorrow. With an account you may ask me three questions in every game."],
+  ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the Ruy Lopez and the time machine takes you to the next era."],
 ];
 function questIntro() {
   questScene(1, () => {
@@ -7470,7 +7509,7 @@ const FACE_OPEN = [
 const FACE_AGAIN = ["Back again? Same terms as before.", "You again. I hoped you would come back.", "Ready for another try? So am I."];
 // The champions, each in their own voice: before the game, and how they set the board.
 const CHAMP_TALK = {
-  1: ["So you know the London now? Show me. I give nothing away for free.", "Small advantages, traveler. Gather them, or I will."],
+  1: ["So you know the Ruy Lopez now? Show me. I give nothing away for free.", "Small advantages, traveler. Gather them, or I will."],
   2: ["Chess is a fight, not a puzzle. I play the person across the board, and I am watching you.", "Show me how you handle trouble."],
   3: ["I rarely lose, and never in a hurry.", "Simple moves win games. Let us see yours."],
   4: ["I took the title from Capablanca by working harder than him. Are you ready to work?", "Then let us make it complicated."],

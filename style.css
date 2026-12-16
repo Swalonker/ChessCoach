@@ -1533,6 +1533,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 /* The era menu: the heading itself picks the time. */
 .tmap-head { text-align: center; }
 .q-era { position: relative; display: inline-block; max-width: 100%; }
+.q-teach { margin: 10px 0 0; color: var(--accent); font-weight: 600; }
 .tmap-bar { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .tmap-bar .q-era { flex: 0 1 auto; min-width: 0; }
 .q-info { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--card-edge); background: var(--card);
@@ -1640,3 +1641,9 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
    grow or shrink (scroll anchoring made the page jump on phones whenever the
    coach spoke). The board stays where you put it. */
 html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
+.q-cut-game { border: 1px solid var(--card-edge); border-radius: 14px; padding: 12px; background: var(--card); animation: fade 0.9s ease; }
+.q-cut-title { margin: 0 0 10px; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .q-cut-game { animation: none; } }
+.q-cut-game .replay .moves { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+.q-cut-game .replay .moves::-webkit-scrollbar { display: none; }
+.q-cut-game .replay .chip { flex: none; }
