@@ -10,8 +10,8 @@
 
 export const QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261214v";
-import { loadIndex, loadCourse } from "./courses.js?v=20261214v";
+const V = "20261214w";
+import { loadCourse } from "./courses.js?v=20261214w";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -261,7 +261,7 @@ export function loadQuest() {
     try { localStorage.removeItem(RUN_KEY); } catch (err) { /* rounds in progress were rated for the old levels */ }
   }
   return { v: 2, start: q.start || null, reach: q.reach || null, cells: q.cells || {}, mini: q.mini || {}, boss: q.boss || {}, at: q.at || null,
-    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null, scenes: q.scenes || {} };
+    equip: q.equip || null, map: q.map || {}, learned: Array.isArray(q.learned) ? q.learned : [], lock: q.lock || null, intro: q.intro || null, pr: q.pr || null, scenes: q.scenes || {}, met: q.met || {} };
 }
 
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.
@@ -592,11 +592,34 @@ export const CLOCKS = {
   blitz: { base: 180, inc: 2, name: "Blitz 3+2" },
   classical: { base: 900, inc: 10, name: "15+10" },
 };
-// The courses the lessons go through, one after the other (15 lines a map).
-export const COURSE_PATH = ["rep-london", "rep-caro", "e4-starter", "rep-french", "rep-d4", "rep-qgd", "rep-e4", "sicilian-dragon", "rep-kid"];
+// Each era teaches its champion's opening (Sebastian, 2026-12-16: "youre going to visit all the
+// greats to learn from them. learn what they did best"; plan doc "Quest: learn from the greats").
+// An era's lessons are the lines of these course chapters, in order, up to `n`. Era 1 is the whole
+// Ruy Lopez (his pick on 2026-12-16, in place of the London); era 19 reviews one line of each era.
+export const ERA_OPENINGS = {
+  1: { n: 20, src: [["rep-ruy"]] },
+  2: { n: 13, src: [["rep-qgd", [2]], ["rep-d4", [0]]] },               // Lasker: the Queen's Gambit Declined
+  3: { n: 14, src: [["rep-d4", [1, 3, 4]]] },                           // Capablanca: the Queen's Gambit, simple and clear
+  4: { n: 13, src: [["rep-e4", [8, 0, 1]]] },                           // Alekhine: the Alekhine, then attacking 1.e4
+  5: { n: 15, src: [["rep-d4", [2, 5, 6]]] },                           // Euwe: the Slav and the Indian defences
+  6: { n: 15, src: [["rep-french"]] },                                  // Botvinnik: the French
+  7: { n: 12, src: [["rep-english"]] },                                 // Smyslov: the English
+  8: { n: 15, src: [["sicilian-dragon", [0, 1, 2]]] },                  // Tal: the Sicilian
+  9: { n: 15, src: [["rep-caro"]] },                                    // Petrosian: the Caro-Kann
+  10: { n: 15, src: [["rep-e4", [2, 3]]] },                             // Spassky: open games and the Alapin
+  11: { n: 15, src: [["rep-e4", [4, 5, 6, 7]]] },                       // Fischer: 1.e4, best by test
+  12: { n: 15, src: [["rep-e5", [1, 0, 2]]] },                          // Karpov: the Ruy Lopez from Black's side
+  13: { n: 15, src: [["rep-kid"]] },                                    // Kasparov: the King's Indian
+  14: { n: 15, src: [["rep-qgd", [3, 0, 1]]] },                         // Kramnik: the Catalan and the Nimzo-Indian
+  15: { n: 15, src: [["rep-scandi"], ["rep-e4", [9]]] },                // Anand: the Scandinavian
+  16: { n: 15, src: [["rep-london"]] },                                 // Carlsen: the London
+  17: { n: 15, src: [["rep-qgd", [4, 5]]] },                            // Ding: 1.d4 and 1.c4 setups
+  18: { n: 15, src: [["rep-e5", [3]], ["e4-starter", [0]]] },           // Gukesh: 1...e5 and the Italian
+  19: { n: 15, review: [2, 16] },                                        // Sindarov: one line from each era 2-16
+};
 const OPENING_NAMES = { "rep-london": "the London", "rep-caro": "the Caro-Kann", "e4-starter": "1.e4", "rep-french": "the French",
   "rep-d4": "the Queen's Gambit", "rep-qgd": "the Nimzo-Indian and QGD", "rep-e4": "1.e4", "sicilian-dragon": "the Accelerated Dragon",
-  "rep-kid": "the King's Indian" };
+  "rep-kid": "the King's Indian", "rep-ruy": "the Ruy Lopez", "rep-e5": "1...e5", "rep-scandi": "the Scandinavian", "rep-english": "the English" };
 export const openingName = (courseId) => OPENING_NAMES[courseId] || "the opening";
 
 // The tiles of a map of n tiles: { kinds: { tile: { kind, index } }, puzzles: [tile], champFrom }.
@@ -620,12 +643,11 @@ function layout(n) {
   return (layouts[n] = { kinds, puzzles, champFrom: Math.round((CHAMP_FROM * n) / TILES) });
 }
 
-// Chapter one teaches the London (Sebastian, 2026-12-14: "the goal of this
-// campaign is that you learn things. preferably that at the end of it you know
-// the london"). Every line of the course is a lesson, each comes back as a
-// review a few stones later, puzzles sit in between; the rifts, the challengers
-// and the champion all ask for the London.
-export const CHAPTER_ONE = { course: "rep-london", lines: 23 };
+// Chapter one teaches Steinitz's Ruy Lopez (first the London, 2026-12-14: "the goal of this
+// campaign is that you learn things"; then, 2026-12-16, his pick "Switch 1886 to Ruy Lopez").
+// Every line of the course is a lesson, each comes back as a review a few stones later, puzzles
+// sit in between; the rifts, the challengers and the champion all ask for the Ruy Lopez.
+export const CHAPTER_ONE = { course: "rep-ruy", lines: 20 };
 const chapterLayouts = {};
 function chapterOne(n) {
   if (chapterLayouts[n]) return chapterLayouts[n];
@@ -650,17 +672,18 @@ function chapterOne(n) {
 // them to cover the opening courses because its quite difficult to learn"): each of the map's
 // lines is a lesson and comes back as a review after the next lesson; puzzles fill the gaps.
 const eraLayouts = {};
-function eraLayout(n) {
-  if (eraLayouts[n]) return eraLayouts[n];
+function eraLayout(n, count = LESSONS_PER_MAP) {
+  const key = `${n}.${count}`;
+  if (eraLayouts[key]) return eraLayouts[key];
   const base = layout(n), kinds = {};
   for (const [t, k] of Object.entries(base.kinds)) if (k.kind === "challenger" || k.kind === "rift") kinds[t] = k;
   const free = [];
   for (let t = 1; t < n; t++) if (!kinds[t]) free.push(t);
   // A long path (an era still on the park's 88 stones) reviews each line twice.
-  const twice = free.length - 2 * LESSONS_PER_MAP > 2 * LESSONS_PER_MAP, items = [];
-  for (let i = 0; i < LESSONS_PER_MAP + (twice ? 2 : 1); i++) {
-    if (i < LESSONS_PER_MAP) items.push({ kind: "lesson", index: i });
-    if (i && i <= LESSONS_PER_MAP) items.push({ kind: "review", index: i - 1 });
+  const twice = free.length - 2 * count > 2 * count, items = [];
+  for (let i = 0; i < count + (twice ? 2 : 1); i++) {
+    if (i < count) items.push({ kind: "lesson", index: i });
+    if (i && i <= count) items.push({ kind: "review", index: i - 1 });
     if (twice && i > 1) items.push({ kind: "review", index: i - 2 });
   }
   const r = Math.min(1, items.length / free.length), puzzles = [];
@@ -668,14 +691,14 @@ function eraLayout(n) {
     if (Math.ceil((s + 1) * r) > Math.ceil(s * r)) kinds[t] = items[Math.ceil((s + 1) * r) - 1];
     else puzzles.push(t);
   });
-  return (eraLayouts[n] = { kinds, puzzles, champFrom: base.champFrom });
+  return (eraLayouts[key] = { kinds, puzzles, champFrom: base.champFrom });
 }
-/** The champion asks for an opening too (chapter one: the London). */
+/** The champion asks for an opening too (chapter one: the Ruy Lopez). */
 export const championWantsOpening = (level) => level === 1;
 
 /** What a tile is: { kind: puzzle | lesson | review | rift | challenger | champion | machine, ... }. */
 export function tileKind(level, t) {
-  const n = tilesOf(level), L = isBasics(level) ? chapterOne(n) : eraLayout(n);
+  const n = tilesOf(level), L = isBasics(level) ? chapterOne(n) : eraLayout(n, (ERA_OPENINGS[level] || {}).n || LESSONS_PER_MAP);
   if (t > n) return { kind: "machine" };
   if (t === n) return { kind: "champion" };
   if (L.kinds[t]) return { ...L.kinds[t] };
@@ -726,20 +749,43 @@ export function addLearned(courseId, lineId, level) {
   saveQuest(q);
 }
 
-/** The course line a lesson tile teaches: { course, line } (the courses one after the other). */
-export async function lessonLine(level, index) {
-  const all = await loadIndex();
-  const path = COURSE_PATH.map((id) => all.find((c) => c.id === id)).filter(Boolean);
-  const total = path.reduce((a, c) => a + c.lines.length, 0);
-  let g = ((level === 1 ? 0 : CHAPTER_ONE.lines + (level - 2) * LESSONS_PER_MAP) + index) % total;
-  for (const c of path) {
-    if (g < c.lines.length) {
-      const course = await loadCourse(c.id);
-      return { course, line: course.lines.find((l) => l.id === c.lines[g].id) || course.lines[g] };
+/** The lines an era teaches, in order: [{ course, line }]. */
+const eraLinesCache = {};
+export function eraLines(level) {
+  if (eraLinesCache[level]) return eraLinesCache[level];
+  const spec = ERA_OPENINGS[level];
+  const p = (async () => {
+    if (!spec) return [];
+    if (spec.review) {
+      const out = [];
+      for (let e = spec.review[0]; e <= spec.review[1]; e++) { const first = (await eraLines(e))[0]; if (first) out.push(first); }
+      return out.slice(0, spec.n);
     }
-    g -= c.lines.length;
+    const out = [];
+    for (const [id, chapters] of spec.src) {
+      const course = await loadCourse(id);
+      for (const c of chapters || course.chapters.map((_, i) => i)) for (const line of course.lines) if (line.chapter === c) out.push({ course, line });
+    }
+    return out.slice(0, spec.n);
+  })();
+  eraLinesCache[level] = p;
+  p.catch(() => { delete eraLinesCache[level]; });
+  return p;
+}
+/** The course line a lesson tile teaches: { course, line }. */
+export async function lessonLine(level, index) {
+  return (await eraLines(level))[index] || null;
+}
+/** The openings a map teaches, in order: [{ id, name, lines: [line id] }] (Sebastian, 2026-12-15:
+ *  "make a button you can click on that shows everything from the opening you're learning"). */
+export async function mapCourses(level) {
+  const out = [];
+  for (const { course, line } of await eraLines(level)) {
+    let entry = out.find((x) => x.id === course.id);
+    if (!entry) out.push((entry = { id: course.id, name: openingName(course.id), lines: [] }));
+    entry.lines.push(line.id);
   }
-  return null;
+  return out;
 }
 /** A learned line, as { course, line }, or null when its course cannot load. */
 export async function lineOf(entry) {
@@ -836,7 +882,19 @@ export async function tilePuzzles(level, t, count, rating = null) {
 
 // Achievements: one per champion beaten, a badge (their card) and a title. You
 // equip one; the Profile shows it. Kept in the quest (q.equip), so it syncs.
-export const achievementTitle = (level) => `Conquered the ${champion(level).name.split(" ").pop()} era`;
+// What each champion teaches you, and the badge you take with you once you beat them
+// (Sebastian, 2026-12-16: "learn what they did best").
+export const SKILLS = {
+  1: ["positional play", "Steinitz's small advantages"], 2: ["practical play", "Lasker's practical play"],
+  3: ["simple technique", "Capablanca's clarity"], 4: ["attacking combinations", "Alekhine's combinations"],
+  5: ["logic and theory", "Euwe's logic"], 6: ["preparation", "Botvinnik's method"], 7: ["harmony of the pieces", "Smyslov's harmony"],
+  8: ["sacrifices", "Tal's sacrifices"], 9: ["prophylaxis", "Petrosian's prophylaxis"], 10: ["universal play", "Spassky's all-round game"],
+  11: ["precision", "Fischer's precision"], 12: ["the squeeze", "Karpov's squeeze"], 13: ["dynamic attack", "Kasparov's dynamism"],
+  14: ["solid defence", "Kramnik's wall"], 15: ["speed", "Anand's speed"], 16: ["the endgame grind", "Carlsen's grind"],
+  17: ["deep calculation", "Ding's calculation"], 18: ["calculation and nerve", "Gukesh's nerve"], 19: ["everything together", "The whole journey"],
+};
+export const skillOf = (level) => (SKILLS[level] || ["", ""])[0];
+export const achievementTitle = (level) => (SKILLS[level] || [])[1] || `Conquered the ${champion(level).name.split(" ").pop()} era`;
 export function achievements(q = loadQuest()) {
   const out = [];
   for (let n = 1; n <= LEVELS; n++) if (bossBeaten(q, n)) out.push({ level: n, id: champion(n).id, name: champion(n).name, title: achievementTitle(n), year: champion(n).year });

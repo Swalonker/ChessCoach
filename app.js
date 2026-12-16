@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.14v";
+const VERSION = "2026.12.14w";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,33 +12,33 @@ const VERSION = "2026.12.14v";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214v";
-import * as core from "./core.js?v=20261214v";
-import { openArchive } from "./store.js?v=20261214v";
-import { PIECES } from "./pieces.js?v=20261214v";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214v";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261214v";
-import { playerProfile } from "./profile.js?v=20261214v";
-import { Chess } from "./chess.js?v=20261214v";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214v";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214v";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214v";
-import { showBots, mountBattle } from "./botsview.js?v=20261214v";
-import { buildBot } from "./bots.js?v=20261214v";
-import * as account from "./account.js?v=20261214v";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261214v";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214v";
-import * as quest from "./quest.js?v=20261214v";
-import * as aiCoach from "./aicoach.js?v=20261214v";
-import * as own from "./mypuzzles.js?v=20261214v";
-import { BotEngine, chooseMove } from "./bots.js?v=20261214v";
-import { showScout } from "./scoutview.js?v=20261214v";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261214v";
-import { showBoard } from "./board.js?v=20261214v";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214v";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261214v";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214v";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214v";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261214w";
+import * as core from "./core.js?v=20261214w";
+import { openArchive } from "./store.js?v=20261214w";
+import { PIECES } from "./pieces.js?v=20261214w";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261214w";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261214w";
+import { playerProfile } from "./profile.js?v=20261214w";
+import { Chess } from "./chess.js?v=20261214w";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261214w";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261214w";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261214w";
+import { showBots, mountBattle } from "./botsview.js?v=20261214w";
+import { buildBot } from "./bots.js?v=20261214w";
+import * as account from "./account.js?v=20261214w";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261214w";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261214w";
+import * as quest from "./quest.js?v=20261214w";
+import * as aiCoach from "./aicoach.js?v=20261214w";
+import * as own from "./mypuzzles.js?v=20261214w";
+import { BotEngine, chooseMove } from "./bots.js?v=20261214w";
+import { showScout } from "./scoutview.js?v=20261214w";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261214w";
+import { showBoard } from "./board.js?v=20261214w";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261214w";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261214w";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261214w";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261214w";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4182,7 +4182,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214v" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214w" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4228,7 +4228,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214v" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261214w" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -6742,7 +6742,9 @@ function showQuest(level = null) {
           return `<option value="${k}" ${k === n ? "selected" : ""}>${quest.champion(k).year} · ${esc(quest.champion(k).name)}${mark}</option>`;
         }).join("")}</select></label>
         <button class="q-info" id="q-info" aria-label="What the symbols mean" aria-expanded="false" aria-controls="q-legend">i</button></div>
+        <p class="q-teach">Learn ${esc(quest.skillOf(n))} from ${esc(champ.name.split(" ").pop())}</p>
         <div id="q-legend" hidden>${questLegend(n)}</div>
+        <button class="q-book" id="q-book">${TILE_ICON("lesson")}<span>The opening</span></button>
         ${!open ? `<p class="q-locked">🔒 Beat ${esc(quest.champion(n - 1).name)} to travel here.</p>`
           : locked ? `<p class="q-locked">${q.lock.why === "loss" ? "You lost the game: this map is closed until tomorrow." : "The time rift closed this map until tomorrow."}</p>`
           : at > quest.tilesOf(n) ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>` : ""}
@@ -6754,6 +6756,12 @@ function showQuest(level = null) {
     </div>`;
   document.getElementById("q-intro").onclick = () => { window.scrollTo(0, 0); n === 1 ? questIntro() : hasScene(n) ? questScene(n) : questIntro(); };
   document.getElementById("q-era").onchange = (e) => { window.scrollTo(0, 0); showQuest(Number(e.target.value)); };
+  const book = document.getElementById("q-book");
+  book.onclick = () => { window.scrollTo(0, 0); questOpening(n); };
+  quest.mapCourses(n).then((list) => {
+    const label = book.querySelector("span");
+    if (list.length && label) label.textContent = list.length === 1 ? `Every line of ${list[0].name}` : "Every line of this era's openings";
+  }).catch(() => {});
   document.getElementById("q-info").onclick = (e) => {
     const legend = document.getElementById("q-legend"), show = legend.hidden;
     legend.hidden = !show;
@@ -7024,6 +7032,68 @@ const ICONS = {
   machine: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
 };
 
+// Everything in the opening a map teaches: every line of the course, chapter by chapter,
+// with the ones you learned on the path ticked; a line opens on a small board to replay.
+async function questOpening(n) {
+  questReset();
+  const champ = quest.champion(n);
+  const head = `<p class="eyebrow">Quest · ${champ.year} · ${esc(champ.name)}</p>`;
+  view.innerHTML = `<div class="card quest-card q-opening">${head}<p class="muted">Getting the opening…</p></div>`;
+  let list = [];
+  try {
+    list = await quest.mapCourses(n);
+    for (const c of list) c.course = await quest.lineOf({ c: c.id, l: c.lines[0] }).then((x) => x && x.course);
+  } catch (err) { list = []; }
+  if (document.getElementById("app").dataset.view !== "quest") return;
+  list = list.filter((c) => c.course);
+  if (!list.length) return questLoadFailed(n, () => questOpening(n));
+  const learned = new Set(quest.learnedLines(quest.loadQuest()).map((x) => x.l));
+  const san = (line) => line.moves.map((m, i) => {
+    const ply = i + (line.start.split(" ")[1] === "b" ? 1 : 0);
+    return ply % 2 === 0 ? `${ply / 2 + 1}.${m.san}` : i === 0 ? `${(ply + 1) / 2}...${m.san}` : m.san;
+  }).join(" ");
+  const part = ({ course, lines }) => {
+    const here = new Set(lines), done = course.lines.filter((l) => learned.has(l.id)).length;
+    // The chapters fold (Sebastian, 2026-12-16: "make the repetoire foldable"); the one you are learning now is open.
+    const next = course.lines.find((l) => here.has(l.id) && !learned.has(l.id)) || course.lines.find((l) => here.has(l.id));
+    const openAt = next ? next.chapter : 0;
+    return `<section class="q-op-course">
+        <h2>${esc(course.title)}</h2>
+        <p class="muted">${done} of ${course.lines.length} lines learned</p>
+        ${course.chapters.map((ch, c) => { const ls = course.lines.filter((l) => l.chapter === c), got = ls.filter((l) => learned.has(l.id)).length;
+          return `<details class="q-op-ch"${c === openAt ? " open" : ""}><summary><span>${esc(ch.title)}</span><small>${got}/${ls.length}</small></summary>
+          <ul class="q-op-lines">${ls.map((l) => `<li>
+            <button class="q-op-line${learned.has(l.id) ? " done" : ""}${here.has(l.id) ? "" : " other"}" data-course="${esc(course.id)}" data-line="${esc(l.id)}" aria-expanded="false">
+              <span class="q-op-mark">${learned.has(l.id) ? "✓" : ""}</span>
+              <span><b>${esc(l.name)}</b><span class="q-op-san">${esc(san(l))}</span></span>
+            </button>
+            <div class="q-op-board" hidden></div></li>`).join("")}</ul></details>`; }).join("")}
+        <button class="btn secondary" data-open-course="${esc(course.id)}">Open the course</button>
+      </section>`;
+  };
+  view.innerHTML = `<div class="card quest-card q-opening">${head}${list.map(part).join("")}
+      <button class="btn" id="q-back">Back to the map</button></div>`;
+  track("quest-opening");
+  document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(n); };
+  for (const b of view.querySelectorAll("[data-open-course]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(courseDeps(), b.dataset.openCourse); };
+  for (const b of view.querySelectorAll(".q-op-line")) b.onclick = () => {
+    const box = b.nextElementSibling, show = box.hidden;
+    box.hidden = !show;
+    b.setAttribute("aria-expanded", String(show));
+    if (!show || box.dataset.ready) return;
+    const { course } = list.find((c) => c.course.id === b.dataset.course);
+    const line = course.lines.find((l) => l.id === b.dataset.line);
+    const board = new Chess(line.start), frames = [{ fen: board.fen(), label: "Start", caption: "" }];
+    line.moves.forEach((m, i) => {
+      const mv = board.move(m.san);
+      if (!mv) return;
+      frames.push({ fen: board.fen(), last: [mv.from, mv.to], label: san({ ...line, moves: line.moves.slice(0, i + 1) }).split(" ").pop(), caption: m.note || "" });
+    });
+    miniBoard(box, { orientation: line.me === "b" ? "b" : "w", frames });
+    box.dataset.ready = "1";
+  };
+}
+
 // What each symbol on the map means (Sebastian, 2026-12-15: "add an information button at the quest part that explains what each symbol means").
 function questLegend(n) {
   const row = (sym, name, what) => `<li><span class="lg-sym">${sym}</span><span><b>${name}</b><span class="muted">${what}</span></span></li>`;
@@ -7273,19 +7343,121 @@ async function questRift(n, t, intro = true) {
 // without characters"): his pictures, art/scene-<era>-<n>.webp, each fading in, the
 // champion's words in a speech bubble, a tap for the next. Shown once on arrival.
 const SCENES = {
+  // Steinitz (Sebastian, 2026-12-16): arrival, Steinitz at the board with a short
+  // introduction, then a flashback of what he was known for, each with a board that
+  // plays itself, then the last picture: time to learn from the best.
   1: [
-    { caption: "1886" },
-    { at: 40, say: "Hm? Someone has come to watch me think." },
-    { at: 32, say: "I am Wilhelm Steinitz, the first world champion. I win with small advantages, gathered one by one." },
-    { at: 33, say: "Learn your opening well, traveler. When you know the London, come and sit at my board." },
+    { pic: 1, caption: "1886" },
+    { pic: 2, at: 40, say: "Hm? Someone has come to watch me think.",
+      tell: "This is Wilhelm Steinitz, born in Prague in 1836. In 1886 he beat Zukertort and became the first official world champion. He kept the title for eight years." },
+    { flash: "opening" },
+    { flash: "attack" },
+    { flash: "endgame" },
+    { pic: "learn", at: 30, caption: "Time to learn from the best", say: "Learn my opening well, traveler: the Ruy Lopez. When you know it, come and sit at my board.",
+      board: { san: "e4 e5 Nf3 Nc6 Bb5", spot: [0.035, 0.28] } },
   ],
   18: [
-    { caption: "Chennai, 2024" },
-    { at: 40, say: "A visitor from another time? I have been waiting at this board all night." },
-    { at: 30, say: "I became world champion at eighteen. Sit down, and show me what your journey has taught you." },
+    { pic: 1, caption: "Chennai, 2024" },
+    { pic: 2, at: 40, say: "A visitor from another time? I have been waiting at this board all night." },
+    { pic: 3, at: 30, say: "I became world champion at eighteen. Sit down, and show me what your journey has taught you." },
   ],
 };
 const hasScene = (n) => Boolean(SCENES[n]);
+// Flashback pages: what a champion was known for, told by the narrator, a board that
+// plays the moves once like the one on the front page. A picture of his own
+// (art/scene-<era>-<key>.webp, listed in FLASH_ART) leaves its right side free: the
+// board stands there (spot = [right, width] as parts of the picture's width), and
+// under the picture on a phone, where it would be too small to read.
+const FLASH_ART = new Set(["1-opening", "1-attack", "1-endgame"]);
+const FLASHES = {
+  opening: {
+    head: "He played this opening",
+    name: "The Ruy Lopez, Steinitz's defence 3...d6",
+    san: "e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 Nf6 O-O Be7 Re1 exd4 Nxd4 O-O",
+    spot: [0.025, 0.29],
+    tell: "He played the Ruy Lopez all his life, from both sides. With Black he chose his own defence, 3...d6: a little less space, but a centre that never cracks.",
+  },
+  endgame: {
+    head: "He was known for his endgames",
+    name: "His rule: the king is a strong piece",
+    fen: "8/4k3/8/4K3/8/8/4P3/8 w - - 0 1",
+    san: "e4 Ke8 Ke6 Kf8 Kf6 Ke8 e5 Kd7 e6 Kd8 Kf7 Kc7 e7 Kd6 e8=Q",
+    spot: [0.03, 0.27],
+    tell: "In the endgame his king was a fighter, not a piece to hide. It walks in front of its pawn, pushes the other king aside and opens the way to a new queen.",
+  },
+  attack: {
+    head: "He won with small advantages",
+    name: "Steinitz – von Bardeleben, Hastings 1895",
+    before: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6",
+    san: "d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+",
+    spot: [0.03, 0.3],
+    tell: "A weak pawn, a better square, a king that cannot castle: he gathered them one by one, and then he struck. His rook on e7 checks and checks, and no one may take it. Von Bardeleben left the hall without a word.",
+  },
+};
+// A board that plays a line once, the pieces sliding as on the front page.
+function flashBoard(el, { fen, before, san }, movesEl = null) {
+  const board = fen ? new Chess(fen) : new Chess();
+  for (const m of (before || "").split(" ").filter(Boolean)) board.move(m);
+  const startFen = board.fen();
+  const moves = san.split(" ").map((m) => board.move(m));
+  const place = (piece, sq) => {
+    piece.style.left = `${"abcdefgh".indexOf(sq[0]) * 12.5}%`;
+    piece.style.top = `${(8 - Number(sq[1])) * 12.5}%`;
+  };
+  const squares = Array.from({ length: 64 }, (_, i) => `<i class="${(Math.floor(i / 8) + i) % 2 ? "dark" : "light"}"></i>`).join("");
+  const [, side, , , , full] = startFen.split(" ");
+  let no = Number(full), html = "", black = side === "b";
+  moves.forEach((m, i) => {
+    if (!black) html += `<span class="pair"><span class="no">${no}.</span> `;
+    else if (i === 0) html += `<span class="pair"><span class="no">${no}…</span> `;
+    html += `<span class="mv">${esc(m.san)}</span> `;
+    if (black) { html += "</span> "; no += 1; }
+    black = !black;
+  });
+  if (black) html += "</span>";
+  el.innerHTML = `<div class="demo-board">${squares}<b class="demo-from"></b><b class="demo-to"></b></div>`
+    + (movesEl ? "" : `<p class="demo-moves" aria-hidden="true">${html}</p>`);
+  if (movesEl) movesEl.innerHTML = html;
+  const boardEl = el.querySelector(".demo-board"), marks = (movesEl || el).querySelectorAll(".mv");
+  const hiFrom = el.querySelector(".demo-from"), hiTo = el.querySelector(".demo-to");
+  let pieces = {}, step = 0, timer = null;
+  const reset = () => {
+    clearTimeout(timer);
+    for (const p of Object.values(pieces)) p.remove();
+    pieces = {};
+    startFen.split(" ")[0].split("/").forEach((row, r) => {
+      let file = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { file += Number(ch); continue; }
+        const sq = "abcdefgh"[file] + (8 - r), piece = document.createElement("div");
+        piece.className = "demo-piece"; piece.innerHTML = PIECES[ch]; place(piece, sq);
+        boardEl.appendChild(piece); pieces[sq] = piece; file += 1;
+      }
+    });
+    hiFrom.style.opacity = hiTo.style.opacity = 0;
+    marks.forEach((m) => m.classList.remove("on", "done"));
+    step = 0;
+    timer = setTimeout(next, 900);
+  };
+  const next = () => {
+    if (!el.isConnected || step >= moves.length) return;   // played once: the position stays
+    const m = moves[step];
+    const gone = m.flags.includes("e") ? m.to[0] + m.from[1] : m.to;
+    if (pieces[gone] && gone !== m.from) { const t = pieces[gone]; t.classList.add("taken"); setTimeout(() => t.remove(), 400); }
+    pieces[m.to] = pieces[m.from]; delete pieces[m.from]; place(pieces[m.to], m.to);
+    if (m.promotion) pieces[m.to].innerHTML = PIECES[m.color === "w" ? m.promotion.toUpperCase() : m.promotion];
+    const rook = { k: { w: ["h1", "f1"], b: ["h8", "f8"] }, q: { w: ["a1", "d1"], b: ["a8", "d8"] } };
+    const side = m.flags.includes("k") ? "k" : m.flags.includes("q") ? "q" : "";
+    if (side) { const [from, to] = rook[side][m.color]; pieces[to] = pieces[from]; delete pieces[from]; place(pieces[to], to); }
+    place(hiFrom, m.from); place(hiTo, m.to);
+    hiFrom.style.opacity = hiTo.style.opacity = 1;
+    marks.forEach((x, i) => { x.classList.toggle("on", i === step); x.classList.toggle("done", i < step); });
+    step += 1;
+    timer = setTimeout(next, 1400);
+  };
+  boardEl.onclick = reset;   // a tap plays it again
+  reset();
+}
 function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   questReset();
   const steps = SCENES[n], champ = quest.champion(n);
@@ -7295,19 +7467,39 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
   track("quest-scene");
   const show = (i) => {
     const st = steps[i], last = i === steps.length - 1;
-    view.innerHTML = `<div class="tmap-page q-cut">
-        <button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
-          <img src="art/scene-${n}-${i + 1}.webp?v=${ART_V}" alt="">
+    const fl = st.flash ? FLASHES[st.flash] : null, line = fl || st.board;
+    const pic = fl ? (FLASH_ART.has(`${n}-${st.flash}`) ? st.flash : "") : String(st.pic || i + 1);
+    const img = pic ? `<img src="art/scene-${n}-${pic}.webp?v=${ART_V}" alt="">` : "";
+    const [right, width] = (line && line.spot) || [0.03, 0.3];
+    // A picture with a board: the board stands on the picture's free side (under it on a phone).
+    const stage = (inner) => (img && line ? `<div class="q-flash-stage" style="--r:${right};--w:${width}">${inner}
+        <div class="demo q-flash-board on-pic" id="flash-board"></div></div><p class="demo-moves" id="flash-moves" aria-hidden="true"></p>`
+      : inner + (line ? `<div class="demo q-flash-board" id="flash-board"></div>` : ""));
+    view.innerHTML = fl ? `<div class="tmap-page q-cut q-flash">
+        <p class="q-flash-tag">Flashback · ${esc(fl.head)}</p>
+        <p class="q-flash-name">${esc(fl.name)}</p>
+        ${img ? stage(`<div class="q-cut-frame">${img}</div>`) : stage("")}
+        <p class="q-cut-tell">${esc(fl.tell)}</p>
+        <div class="pair">
+          <button class="btn quiet" id="cut-skip">Skip</button>
+          <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
+        </div>
+      </div>` : `<div class="tmap-page q-cut">
+        ${stage(`<button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
+          ${img}
           ${st.caption ? `<span class="q-cut-caption">${esc(st.caption)}</span>` : ""}
-        </button>
+        </button>`)}
         ${st.say ? `<p class="q-cut-say" style="--tail:${st.at || 50}%"><b>${esc(champ.name)}</b>${esc(st.say)}</p>` : ""}
+        ${st.tell ? `<p class="q-cut-tell">${esc(st.tell)}</p>` : ""}
         <div class="pair">
           <button class="btn quiet" id="cut-skip">Skip</button>
           <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
         </div>
       </div>`;
-    const next = () => (last ? (window.scrollTo(0, 0), then()) : show(i + 1));
-    document.getElementById("cut-next").onclick = next;
+    const next = () => { window.scrollTo(0, 0); last ? then() : show(i + 1); };
+    if (line) flashBoard(document.getElementById("flash-board"), line, document.getElementById("flash-moves"));
+    const frame = document.getElementById("cut-next");
+    if (frame) frame.onclick = next;
     document.getElementById("cut-go").onclick = next;
     document.getElementById("cut-skip").onclick = () => { window.scrollTo(0, 0); then(); };
   };
@@ -7318,10 +7510,10 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
 // then the coach tells you how the journey works.
 const INTRO_STEPS = [
   ["Welcome, time traveler", "Your time machine brought you to 1886, the year of the first official World Championship. Every era of chess history is a map, and you walk it stone by stone."],
-  ["Learn the London", "In this chapter you learn the London System, line by line. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
+  ["Learn the Ruy Lopez", "Steinitz came to teach you his opening, the Ruy Lopez, and his way of playing: gather small advantages, one by one. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
   ["Time rifts", "A rift gives you one try to play a line you learned from memory. One slip and the map closes until tomorrow."],
-  ["Challengers", "Players of the era block the path. Beat them on the clock, and play the London line they ask for. Lose, and the map closes until tomorrow. With an account you may ask me three questions in every game."],
-  ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the London and the time machine takes you to the next era."],
+  ["Challengers", "Players of the era block the path. Beat them on the clock, and play the Ruy Lopez line they ask for. Lose, and the map closes until tomorrow. With an account you may ask me three questions in every game."],
+  ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the Ruy Lopez and the time machine takes you to the next era."],
 ];
 function questIntro() {
   questScene(1, () => {
@@ -7382,7 +7574,106 @@ async function questFight(level, kind, t) {
   const me = rival.req ? rival.req.me : Math.random() < 0.5 ? "w" : "b";
   track(`quest-${kind}`);
   window.scrollTo(0, 0);
-  showCoachGame(me, rival);
+  questFaceOff(rival, () => { window.scrollTo(0, 0); showCoachGame(me, rival); });
+}
+
+// ---- face-offs
+// Before a game the opponent has a word with you (Sebastian, 2026-12-15: "When you face an
+// opponent I also want there to be a bit of dialogue"). The first meeting on a tile has two
+// lines, a rematch one.
+const pickOf = (list, key) => list[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % list.length];
+const FACE_OPEN = [
+  "A stranger on the road to {champ}? Nobody passes this stone without a game.",
+  "You are not from {year}, are you? Your clothes give you away.",
+  "So you are the traveler they talk about. Sit down.",
+  "{champ} only plays those who get past me. Few do.",
+  "I have waited all day for a real opponent. You will do.",
+  "Another visitor from the future. The last one lost on time.",
+];
+const FACE_AGAIN = ["Back again? Same terms as before.", "You again. I hoped you would come back.", "Ready for another try? So am I."];
+// The champions, each in their own voice: before the game, and how they set the board.
+const CHAMP_TALK = {
+  1: ["So you know the Ruy Lopez now? Show me. I give nothing away for free.", "Small advantages, traveler. Gather them, or I will."],
+  2: ["Chess is a fight, not a puzzle. I play the person across the board, and I am watching you.", "Show me how you handle trouble."],
+  3: ["I rarely lose, and never in a hurry.", "Simple moves win games. Let us see yours."],
+  4: ["I took the title from Capablanca by working harder than him. Are you ready to work?", "Then let us make it complicated."],
+  5: ["A teacher of mathematics and champion of the world. Logic first, my friend.", "Your move. Think it through."],
+  6: ["I prepare for every opponent. I have studied you too.", "Discipline wins. Begin."],
+  7: ["Harmony, traveler. The pieces want to work together. Do yours?", "Play well and the endgame will take care of itself."],
+  8: ["Shall we go into the forest? The paths in there are dark and full of sacrifices.", "Do not count my sacrifices. Just try to survive them."],
+  9: ["I see danger before it is born. Try to surprise me.", "Patience. Let us begin."],
+  10: ["I can play any kind of position. Choose your battle.", "Good. The board is yours."],
+  11: ["I don't believe in psychology. I believe in good moves.", "Let's play."],
+  12: ["I squeeze. Move by move, until nothing is left for you.", "Take your time. I have plenty."],
+  13: ["I sit down to win, not to draw. Do you?", "Then attack me. If you can."],
+  14: ["I took the title behind a wall nobody could break. Will you find the door?", "Begin, traveler."],
+  15: ["Fast or slow, I am ready. Are you?", "Good luck. You will need it."],
+  16: ["I play good moves and wait for mistakes. They always come.", "Your move."],
+  17: ["I have known doubt at this board, and I have known victory. Let us play.", "A calm mind. Begin."],
+  18: ["You made it all the way to me. Show me what the journey taught you.", "Let us play, traveler."],
+  19: ["The last champion of your journey. After me there is only your own time.", "Make it count."],
+};
+const fill = (text, map) => text.replace(/\{(\w+)\}/g, (_, k) => map[k] || "");
+function faceLines(rival) {
+  const { level, kind, who, req, clock, moveLimit } = rival, champ = quest.champion(level);
+  const vars = { champ: champ.name, year: String(champ.year), opening: req ? req.name : "" };
+  const q = quest.loadQuest(), key = `${level}.${rival.id}`, met = q.met && q.met[key];
+  if (kind === "boss") return met ? [CHAMP_TALK[level][1]] : CHAMP_TALK[level];
+  if (met) return [pickOf(FACE_AGAIN, who.id + key)];
+  const terms = clock && clock.base <= 180 ? `${Math.round(clock.base / 60)} minutes each. Think fast.`
+    : moveLimit ? `Beat me in under ${moveLimit} moves? Bold. Let us see.`
+    : req ? fill(pickOf(["{opening}? I know every trap in it. Your move.", "Play {opening}. Show me what you learned."], who.id), vars).replace(/^the/, "The")
+    : "Let the clock decide.";
+  return [fill(pickOf(FACE_OPEN, who.id + key), vars), terms];
+}
+// A pop-up over the map (Sebastian, 2026-12-15: "a pop up where the map is still in the back of
+// the screen. There is just the Leningrad architects saying somethings while his character is also
+// in the screen"): the opponent's card and their words, then the game.
+// Opponents with a pose of their own (Sebastian, 2026-12-15: "I do want new pictures because the
+// profiles don't look dynamic enough"): art/pose-<id>.webp, the character cut out on a transparent
+// background. Add the id here when the picture is in; the others show their card.
+const POSES = new Set([]);
+function questFaceOff(rival, play) {
+  const { level, who } = rival, lines = faceLines(rival);
+  const q = quest.loadQuest();
+  q.met = { ...(q.met || {}), [`${level}.${rival.id}`]: 1 };
+  quest.saveQuest(q);
+  if (!view.querySelector(".tmap")) showQuest(level);
+  const old = view.querySelector(".q-pop");
+  if (old) old.remove();
+  const pop = document.createElement("div");
+  pop.className = "q-pop";
+  pop.innerHTML = `<div class="q-pop-panel" role="dialog" aria-label="${esc(who.name)}">
+      <img class="q-pop-who${POSES.has(who.id) ? " pose" : rival.kind === "boss" ? " champ" : ""}" src="art/${POSES.has(who.id) ? "pose-" : ""}${esc(who.id)}.webp?v=${ART_V}" alt="">
+      <div class="q-pop-talk">
+        <p class="q-cut-say q-pop-say" id="pop-say"></p>
+        <div class="pair"><button class="btn quiet" id="pop-back">Not now</button><button class="btn" id="pop-go"></button></div>
+      </div>
+    </div>`;
+  view.appendChild(pop);
+  // A pose that is not there yet falls back to the card.
+  const img = pop.querySelector(".q-pop-who");
+  img.onerror = () => { img.onerror = null; img.className = "q-pop-who"; img.src = `art/${who.id}.webp?v=${ART_V}`; };
+  const close = () => pop.remove();
+  let i = 0;
+  const show = () => {
+    const say = document.getElementById("pop-say"), last = i === lines.length - 1;
+    say.innerHTML = `<b>${esc(who.name)}</b>${esc(lines[i])}`;
+    say.style.animation = "none"; say.getBoundingClientRect(); say.style.animation = "";
+    document.getElementById("pop-go").textContent = last ? "Play" : "Next";
+  };
+  document.getElementById("pop-go").onclick = () => { if (i < lines.length - 1) { i++; show(); } else { close(); play(); } };
+  document.getElementById("pop-back").onclick = close;
+  pop.onclick = (e) => { if (e.target === pop) close(); };
+  track("quest-face-off");
+  show();
+}
+// What the opponent says when the game is over.
+function faceAfter(level, kind, score, name) {
+  const say = kind === "boss"
+    ? (score === 1 ? "You have earned your place in history. The time machine is waiting." : score === 0.5 ? "Not bad. But a champion needs a win." : "Not yet, traveler. Study, and come back.")
+    : (score === 1 ? "Well played. The road is yours." : score === 0.5 ? "Half a point each. Again?" : "Come back tomorrow, traveler.");
+  return `<p class="q-cut-say q-after" style="--tail:14%"><b>${esc(name)}</b>${esc(say)}</p>`;
 }
 
 // What the coaching engine is told about you for a Quest game. Against a
@@ -7630,7 +7921,7 @@ async function questGameEnd(g, score, how) {
     track("quest-loss-closed");
     html += `<div class="verdict warning"><strong>The map is closed until tomorrow.</strong></div>`;
   }
-  document.getElementById("result").innerHTML = html + `<div id="q-review"></div>`;
+  document.getElementById("result").innerHTML = faceAfter(level, kind, score, who.name) + html + `<div id="q-review"></div>`;
   document.getElementById("dock").innerHTML = `<div class="${passed || lost ? "" : "pair"}">
       ${passed || lost ? "" : `<button class="btn quiet" id="q-rematch">Try again</button>`}
       <button class="btn" id="q-on">Back to the map</button></div>`;

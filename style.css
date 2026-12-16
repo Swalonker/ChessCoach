@@ -1516,16 +1516,57 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-cut-say::before { content: ""; position: absolute; top: -13px; left: var(--tail, 50%); width: 26px; height: 15px; background: inherit;
   clip-path: polygon(0 100%, 100% 100%, 18% 0); }
 .q-cut-say b { display: block; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a35; margin-bottom: 2px; }
+.q-pop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+  background: linear-gradient(to bottom, rgba(10, 8, 5, 0.35), rgba(10, 8, 5, 0.6) 45%, rgba(10, 8, 5, 0.94) 75%); animation: fade 0.3s ease; }
+.q-pop-panel { width: 100%; max-width: 520px; display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: 12px; align-items: end; }
+.q-pop-who { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); animation: fade 0.5s ease; }
+.q-pop-who.champ { border: 2px solid var(--accent); }
+.q-pop-who.pose { border-radius: 0; box-shadow: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); transform: scale(1.25); transform-origin: bottom center; }
+.q-pop-talk { min-width: 0; }
+.q-pop-say { margin: 0 0 10px; --tail: 0; }
+.q-pop-say::before { top: auto; bottom: 16px; left: -12px; width: 15px; height: 22px; clip-path: polygon(100% 0, 100% 100%, 0 70%); }
+.q-pop .pair { margin: 0; }
+.q-pop .btn { margin-top: 0; }
+.q-cut-say.q-after { margin: 16px 0 12px; }
 .q-cut .pair { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .q-cut-frame img, .q-cut-caption, .q-cut-say { animation: none; } }
 /* The era menu: the heading itself picks the time. */
 .tmap-head { text-align: center; }
 .q-era { position: relative; display: inline-block; max-width: 100%; }
+.q-teach { margin: 10px 0 0; color: var(--accent); font-weight: 600; }
 .tmap-bar { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .tmap-bar .q-era { flex: 0 1 auto; min-width: 0; }
 .q-info { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--card-edge); background: var(--card);
   color: var(--text); font: italic 700 17px / 1 Georgia, serif; cursor: pointer; }
 .q-info[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.q-book { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 6px 14px 6px 6px; border-radius: 999px;
+  border: 1px solid var(--card-edge); background: var(--bg); color: var(--text); font: 600 0.95rem / 1.2 var(--body); cursor: pointer; }
+.q-book img { width: 30px; height: 30px; flex: none; }
+.q-opening h2 { margin-bottom: 2px; }
+.q-op-course + .q-op-course { margin-top: 26px; }
+.q-op-ch { border-top: 1px solid var(--card-edge); }
+.q-op-ch:last-of-type { border-bottom: 1px solid var(--card-edge); margin-bottom: 4px; }
+.q-op-ch summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 13px 2px; cursor: pointer;
+  font-family: var(--display); font-size: 1rem; font-weight: 700; }
+.q-op-ch summary::-webkit-details-marker { display: none; }
+.q-op-ch summary span { flex: 1; min-width: 0; }
+.q-op-ch summary small { font-family: var(--body); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.q-op-ch summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: translateY(-3px) rotate(45deg); transition: transform 0.2s ease; }
+.q-op-ch[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.q-op-ch .q-op-lines { padding-bottom: 12px; }
+.q-op-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.q-op-line { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; text-align: left;
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 9px 10px; cursor: pointer; }
+.q-op-line b { display: block; font-size: 0.95rem; }
+.q-op-san { display: block; margin-top: 3px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.q-op-mark { color: var(--good); font-weight: 700; line-height: 1.3; }
+.q-op-line.other:not(.done) b { color: var(--muted); }
+.q-op-line[aria-expanded="true"] { border-color: var(--accent); }
+.q-op-board { margin: 8px 0 6px; }
+.q-op-course > .btn { margin-top: 14px; }
+.q-op-course > .muted { margin-bottom: 10px; }
+.q-opening > .btn { margin-top: 22px; }
 .q-legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .q-legend li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }
 .q-legend .lg-sym { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
@@ -1600,3 +1641,21 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
    grow or shrink (scroll anchoring made the page jump on phones whenever the
    coach spoke). The board stays where you put it. */
 html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
+/* Flashback pages in an era's scene: the narrator's words, a board that plays itself, a sepia tint. */
+.q-cut-tell { margin: 14px 2px; padding: 2px 0 2px 14px; border-left: 3px solid var(--accent); color: var(--text);
+  font-size: 1rem; line-height: 1.5; animation: fade 0.9s ease 0.3s both; }
+.q-flash-tag { margin: 4px 0 4px; text-align: center; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.q-flash-name { margin: 12px 0 10px; text-align: center; font: 600 0.95rem/1.3 var(--display); color: var(--muted); }
+.q-flash .q-cut-frame img, .q-flash-board .demo-board { filter: sepia(0.45) saturate(0.85); }
+.q-flash-board { animation: fade 0.9s ease; }
+.q-flash-board .demo-board { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .q-cut-tell, .q-flash-board { animation: none; } }
+/* His flashback pictures leave the right side free: the board stands there on a wide
+   screen; on a phone it sits under the picture, big enough to read. */
+.q-flash-stage { position: relative; container-type: inline-size; }
+.q-flash-board.on-pic { margin-top: 14px; }
+.q-flash-stage + .demo-moves { margin-top: 8px; }
+@container (min-width: 560px) {
+  .q-flash-board.on-pic { position: absolute; margin: 0; max-width: none; z-index: 2;
+    width: calc(100cqw * var(--w)); right: calc(100cqw * var(--r)); top: calc((100cqw * 0.5625 - 100cqw * var(--w)) / 2); }
+}
