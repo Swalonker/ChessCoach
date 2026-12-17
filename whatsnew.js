@@ -50,6 +50,7 @@ export const NEW = [
   { id: "story-home", date: "2026-12-17", view: "home" },
   { id: "story-off-book", date: "2026-12-17", view: "quest" },
   { id: "story-hint", date: "2026-12-17", view: "quest" },
+  { id: "plan-steps", date: "2026-12-17", view: "courses" },
 ];
 
 const DAYS = 21;
