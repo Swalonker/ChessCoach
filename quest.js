@@ -13,8 +13,8 @@
 export const QUEST_KEY = "chess-coach.quest-story";
 const OLD_QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261217q";
-import { loadCourse } from "./courses.js?v=20261217q";
+const V = "20261217r";
+import { loadCourse } from "./courses.js?v=20261217r";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -312,7 +312,9 @@ export const bossBeaten = (q, level) => Boolean(q.boss[level] && q.boss[level].w
 /** A level is open when you started at or above it, or beat the boss before it. */
 // Everyone starts in 1886 (Sebastian, 2026-12-14: "Make it so that everyone starts at
 // 1887"): an era opens when the champion before it is beaten, whatever was unlocked before.
-export const levelOpen = (q, level) => level === 1 || bossBeaten(q, level - 1);
+// Every era is open: you pick what to learn (Sebastian, 2026-12-17: "make every story unlocked so you can
+// just pick what to learn"). It was: level === 1 || bossBeaten(q, level - 1).
+export const levelOpen = (q, level) => level >= 1 && level <= LEVELS;
 /** The highest level you can play. */
 export function frontier(q) {
   let n = 1;
