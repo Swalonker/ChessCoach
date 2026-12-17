@@ -1659,6 +1659,17 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
   .q-flash-board.on-pic { position: absolute; margin: 0; max-width: none; z-index: 2;
     width: calc(100cqw * var(--w)); right: calc(100cqw * var(--r)); top: calc((100cqw * 0.5625 - 100cqw * var(--w)) / 2); }
 }
+/* On a phone the coach's why covers the picture (same size), so nothing below it moves. */
+@container (max-width: 559px) {
+  .q-flash-stage > .q-flash-coach { position: absolute; left: 0; right: 0; top: 0; z-index: 3; margin: 0; aspect-ratio: 16 / 9;
+    display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: rgba(20, 16, 12, 0.86); animation: fade 0.4s ease; }
+  .q-flash-stage > .q-flash-coach[hidden] { display: none; }
+  .q-flash-stage > .q-flash-coach .course-who { margin: 0; flex: none; }
+  .q-flash-stage > .q-flash-coach .course-face { width: 30cqw; height: 30cqw; }
+  .q-flash-stage > .q-flash-coach .walk-say { flex: 1; margin: 0; font-size: 0.92rem; }
+  .q-flash-stage > .q-flash-coach .walk-say::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .q-flash-stage > .q-flash-coach { animation: none; } }
 .course-coach #say { white-space: pre-line; }
 /* The opening board under "Every line of ..." on a Quest map: move the pieces yourself. */
 .q-explore { margin-top: 12px; text-align: left; }

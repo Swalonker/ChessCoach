@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.16c";
+const VERSION = "2026.12.16d";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,33 +12,33 @@ const VERSION = "2026.12.16c";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261216c";
-import * as core from "./core.js?v=20261216c";
-import { openArchive } from "./store.js?v=20261216c";
-import { PIECES } from "./pieces.js?v=20261216c";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261216c";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261216c";
-import { playerProfile } from "./profile.js?v=20261216c";
-import { Chess } from "./chess.js?v=20261216c";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261216c";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261216c";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261216c";
-import { showBots, mountBattle } from "./botsview.js?v=20261216c";
-import { buildBot } from "./bots.js?v=20261216c";
-import * as account from "./account.js?v=20261216c";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261216c";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261216c";
-import * as quest from "./quest.js?v=20261216c";
-import * as aiCoach from "./aicoach.js?v=20261216c";
-import * as own from "./mypuzzles.js?v=20261216c";
-import { BotEngine, chooseMove } from "./bots.js?v=20261216c";
-import { showScout } from "./scoutview.js?v=20261216c";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261216c";
-import { showBoard } from "./board.js?v=20261216c";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261216c";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261216c";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261216c";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261216c";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261216d";
+import * as core from "./core.js?v=20261216d";
+import { openArchive } from "./store.js?v=20261216d";
+import { PIECES } from "./pieces.js?v=20261216d";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261216d";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261216d";
+import { playerProfile } from "./profile.js?v=20261216d";
+import { Chess } from "./chess.js?v=20261216d";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261216d";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261216d";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261216d";
+import { showBots, mountBattle } from "./botsview.js?v=20261216d";
+import { buildBot } from "./bots.js?v=20261216d";
+import * as account from "./account.js?v=20261216d";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261216d";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261216d";
+import * as quest from "./quest.js?v=20261216d";
+import * as aiCoach from "./aicoach.js?v=20261216d";
+import * as own from "./mypuzzles.js?v=20261216d";
+import { BotEngine, chooseMove } from "./bots.js?v=20261216d";
+import { showScout } from "./scoutview.js?v=20261216d";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261216d";
+import { showBoard } from "./board.js?v=20261216d";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261216d";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261216d";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261216d";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261216d";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4182,7 +4182,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261216c" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261216d" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4228,7 +4228,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261216c" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261216d" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -7582,15 +7582,16 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
     const img = pic ? `<img src="art/scene-${n}-${pic}.webp?v=${ART_V}" alt="">` : "";
     const [right, width] = (line && line.spot) || [0.03, 0.3];
     // A picture with a board: the board stands on the picture's free side (under it on a phone).
-    const stage = (inner) => (img && line ? `<div class="q-flash-stage" style="--r:${right};--w:${width}">${inner}
+    // The coach's why sits over the picture on a phone, so the board below it never moves.
+    const why = `<div class="course-coach routine-say q-flash-coach" id="flash-why" hidden><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
+          <p class="walk-say"></p></div>`;
+    const stage = (inner) => (img && line ? `<div class="q-flash-stage" style="--r:${right};--w:${width}">${inner}${fl ? why : ""}
         <div class="demo q-flash-board on-pic" id="flash-board"></div></div><p class="demo-moves" id="flash-moves" aria-hidden="true"></p>`
-      : inner + (line ? `<div class="demo q-flash-board" id="flash-board"></div>` : ""));
+      : inner + (line ? `<div class="demo q-flash-board" id="flash-board"></div>` : "") + (fl ? why : ""));
     view.innerHTML = fl ? `<div class="tmap-page q-cut q-flash">
         <p class="q-flash-tag">Flashback · ${esc(fl.head)}</p>
         <p class="q-flash-name">${esc(fl.name)}</p>
         ${img ? stage(`<div class="q-cut-frame">${img}</div>`) : stage("")}
-        <div class="course-coach routine-say q-flash-coach" id="flash-why" hidden><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
-          <p class="walk-say"></p></div>
         <p class="q-cut-tell">${esc(fl.tell)}</p>
         <div class="pair">
           <button class="btn quiet" id="cut-skip">Skip</button>
@@ -7610,6 +7611,9 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
       </div>`;
     const next = () => { window.scrollTo(0, 0); last ? then() : show(i + 1); };
     if (line) flashBoard(document.getElementById("flash-board"), line, document.getElementById("flash-moves"), document.getElementById("flash-why"));
+    // A flashback on a phone opens at its title, so the picture and the whole board fit on the screen.
+    const tag = fl && window.innerWidth < 560 ? view.querySelector(".q-flash-tag") : null;
+    if (tag) window.scrollTo(0, Math.max(0, tag.getBoundingClientRect().top + window.scrollY - 8));
     const frame = document.getElementById("cut-next");
     if (frame) frame.onclick = next;
     document.getElementById("cut-go").onclick = next;
@@ -7622,7 +7626,7 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
 // then the coach tells you how the journey works.
 const INTRO_STEPS = [
   ["Welcome, time traveler", "Your time machine brought you to 1886, the year of the first official World Championship. Every era of chess history is a map, and you walk it stone by stone."],
-  ["Learn the Ruy Lopez", "Steinitz came to teach you his opening, the Ruy Lopez, and his way of playing: gather small advantages, one by one. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. Puzzles in between keep your tactics sharp."],
+  ["Learn the Ruy Lopez", "Steinitz came to teach you his opening, the Ruy Lopez, and his way of playing: gather small advantages, one by one. A stone with a book teaches you a line. A few stones later it comes back: play it from memory, cleanly. The stones in between teach you endgames, so you can finish what the opening starts."],
   ["Time rifts", "A rift gives you one try to play a line you learned from memory. One slip and the map closes until tomorrow."],
   ["Challengers", "Players of the era block the path. Beat them on the clock, and play the Ruy Lopez line they ask for. Lose, and the map closes until tomorrow. With an account you may ask me three questions in every game."],
   ["The champion", "At the end of the map Steinitz waits at the board. Beat him with the Ruy Lopez and the time machine takes you to the next era."],
