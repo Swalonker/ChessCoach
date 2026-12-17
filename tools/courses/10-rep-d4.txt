@@ -144,3 +144,17 @@ blurb: A full 1.d4 repertoire for White: the Queen's Gambit with the Exchange ag
 
 ## 1...g6
 1. d4 g6 2. c4 {Take more of the centre.} Bg7 3. Nc3 {Develop and prepare e4.} d6 4. e4 {Take the whole centre.} 4... Nc6 5. Be3 {Protect d4.} e5 6. d5 {Gain space with tempo.} Nce7 7. Nf3 {Develop. You have a big space advantage.}
+
+# Punish their mistakes
+> In the Queen's Gambit, Black's light-squared bishop is the piece most often lost or misplaced. Look at which squares your queen covers before Black develops it. Against the Grünfeld, a knight that retreats instead of trading gives you the whole centre for free.
+## The Exchange: 6...Bf5??
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. Qc2 Bf5?? {The usual square for the bishop, but your queen on c2 already covers f5 and nothing on Black's side guards it.} 7. Qxf5 {Take the bishop. You win a whole piece.}
+= You are a piece up. Develop with e3, Bd3 and Nf3, castle, and trade pieces.
+
+## The QGA: 3...Be6?
+1. d4 d5 2. c4 dxc4 3. e4 Be6? {Black tries to hold the c4 pawn with the bishop, but the bishop will be pushed around by your pawns.} 4. Nc3 {Develop and support d5. The bishop on e6 is in the way of your d-pawn.} 4... c6 5. d5 {Push with tempo on the bishop.} 5... cxd5 6. exd5 Bf5 {The bishop has moved twice and you have a passed pawn on d5.} 7. Bxc4 {Win the pawn back. You are well ahead in development with the strong d5 pawn.}
+= Play Nf3, O-O and Re1. Black's king is still in the centre and your d-pawn is very strong.
+
+## The Grünfeld: 5...Nf6?
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nf6? {The knight goes back instead of trading on c3. Now you keep both centre pawns and lose no time.} 6. Nf3 {Develop and guard d4 and e5.} 6... Bg7 7. Be2 {Develop and castle next. You have the full centre for nothing.}
+= Castle, then Be3, Qd2 and push e5 or d5 when it gains time. Black has no pawn in the centre.

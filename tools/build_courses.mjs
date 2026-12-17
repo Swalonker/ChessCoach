@@ -26,6 +26,12 @@
 //   - Nf1 | why               (optional, after "="): the plan as steps, your moves played one
 //   - ...Bxc6 | why             after another while the other side waits; "..." marks a reply of
 //                               the other side that the steps expect. Learn walks you through them.
+//   1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4? {why it is a mistake} 4. Nxe5 {how you punish it} ...
+//                                (a mark on one of the other side's moves: a mistake they
+//                                 often play. A chapter where every line has one is a
+//                                 "punish their mistakes" chapter: each mistake is offered
+//                                 on the main lines it leaves too. --check makes sure it costs
+//                                 them, --punish checks only those chapters.)
 // Lines are separated by a blank line. <...> after one of your moves is a
 // tempting mistake in its place: the bad move, the moves that punish it, and
 // after "|" the coach's why. --check makes sure the bad move really loses and
@@ -44,8 +50,9 @@ import { Chess } from "../chess.js";
 const ROOT = new URL("..", import.meta.url).pathname;
 const SRC = ROOT + "tools/courses/";
 const OUT = ROOT + "courses/";
-const CHECK = process.argv.includes("--check") || process.argv.includes("--bad");
+const CHECK = process.argv.includes("--check") || process.argv.includes("--bad") || process.argv.includes("--punish");
 const BAD_ONLY = process.argv.includes("--bad");          // check only the tempting mistakes
+const PUNISH_ONLY = process.argv.includes("--punish");    // check only the chapters of their mistakes
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 const DEPTH = Number(process.argv.find((a) => a.startsWith("--depth="))?.slice(8) || 18);
 
@@ -123,13 +130,19 @@ function build(course) {
           continue;
         }
         if (/^\d+\.+$/.test(tok) || /^\d+\.\.\./.test(tok)) continue;
-        const san = tok.replace(/^\d+\.+/, "");
+        // "6...Bg4?": a mistake of the other side's (a mark on one of their moves), which the line punishes.
+        const raw = tok.replace(/^\d+\.+/, ""), mark = (raw.match(/[?!]+$/) || [""])[0], san = raw.slice(0, raw.length - mark.length);
+        if (mark && !["?!", "?", "??"].includes(mark)) throw new Error(`${course.id}: mark ${mark} on ${san}: use ?!, ? or ??`);
         let made;
         try { made = board.move(san); } catch (e) { made = null; }
         if (!made) throw new Error(`${course.id}: illegal ${san} in "${src.title || src.text.slice(0, 60)}"`);
         if (san.endsWith("#") && !board.isCheckmate()) throw new Error(`${course.id}: ${san} is not mate in "${src.title}"`);
         if (san.endsWith("+") && !board.inCheck()) throw new Error(`${course.id}: ${san} is not check in "${src.title}"`);
         moves.push({ san: made.san, uci: made.from + made.to + (made.promotion || "") });
+        if (mark) {
+          if (made.color === (src.as || course.side)) throw new Error(`${course.id}: ${san}${mark} is a move of yours: marks go on the other side's mistakes`);
+          moves[moves.length - 1].mark = mark;
+        }
         Object.defineProperty(moves[moves.length - 1], "fen", { value: made.before, enumerable: false });
       }
       let name = src.title;
@@ -154,6 +167,26 @@ function build(course) {
       if (src.source) line.source = src.source;
       return line;
     });
+  }
+  // A chapter of the other side's mistakes (every line has a marked move of theirs):
+  // each mistake is also offered on the lines it leaves, at the move it replaces
+  // ("If 6...Bg4?" while you learn the main line), as { id, at, san, mark }.
+  const all = course.chapters.flatMap((c) => c.lines);
+  for (const chapter of course.chapters) {
+    chapter.punish = chapter.lines.length > 0 && chapter.lines.every((l) => l.moves.some((m) => m.mark)) || undefined;
+    if (!chapter.punish) continue;
+    for (const p of chapter.lines) {
+      const at = p.moves.findIndex((m) => m.mark), start = p.fen || null;
+      let hits = 0;
+      for (const other of all) {
+        if (other === p || (other.fen || null) !== start || other.moves.length <= at) continue;
+        if (other.moves.some((m) => m.mark)) continue;
+        if (other.moves[at].uci === p.moves[at].uci || !p.moves.slice(0, at).every((m, i) => m.uci === other.moves[i].uci)) continue;
+        const list = (other.moves[at].off ||= []);
+        if (!list.some((x) => x.uci === p.moves[at].uci)) { list.push({ id: p.id, san: p.moves[at].san, uci: p.moves[at].uci, mark: p.moves[at].mark }); hits += 1; }
+      }
+      if (!hits) console.log(`   (no main line reaches the mistake in ${p.name})`);
+    }
   }
   // A move written about once is explained the same way in every line that reaches it.
   const said = new Map(), at = (m) => m.fen.split(" ").slice(0, 4).join(" ") + m.uci;
@@ -373,6 +406,7 @@ const kind = (cp) => (cp >= 250 ? 1 : cp <= -250 ? -1 : 0);       // won, drawn 
 
 async function check(course, sf) {
   for (const chapter of course.chapters) for (const line of chapter.lines) {
+    if (PUNISH_ONLY && !chapter.punish) continue;
     const me = line.as || course.side;
     const board = line.fen ? new Chess(line.fen) : new Chess();
     const flags = [];
@@ -380,8 +414,8 @@ async function check(course, sf) {
       const before = board.fen();
       const mine = board.turn() === me;
       board.move(m.san);
-      if (!mine && !line.fen && i < 6) continue;             // the first opponent moves are a given
-      if (BAD_ONLY && !(mine && m.bad)) continue;
+      if (!mine && !line.fen && i < 6 && !m.mark) continue;  // the first opponent moves are a given
+      if (BAD_ONLY && !(mine && m.bad) && !m.mark) continue;
       const pre = await sf.score(before);
       const post = board.isCheckmate() ? { cp: -10000 } : board.isDraw() ? { cp: 0 } : await sf.score(board.fen());
       const label = `${m.san}`;
@@ -419,7 +453,12 @@ async function check(course, sf) {
         const off = after.cp - -hit.cp;
         if (off > 50) flags.push(`after mistake ${bad.san}, ${bad.line[0].san} is ${off} short of ${after.best}`);
       }
-      if (!mine && loss > 120) flags.push(`  [opp ${label} drops ${loss}]`);
+      if (m.mark) {
+        // Their marked mistake must really cost them: as much as one of yours would.
+        const need = { "?!": 20, "?": 60, "??": 150 }[m.mark];
+        if (loss < need) flags.push(`their mistake ${label}${m.mark} only costs ${loss} (needs ${need}, best ${pre.best})`);
+        else console.log(`     their mistake ${label}${m.mark}: costs ${loss}`);
+      } else if (!mine && loss > 120) flags.push(`  [opp ${label} drops ${loss}]`);
     }
     const end = board.isGameOver() ? null : await sf.score(board.fen());
     const forMe = end ? (board.turn() === me ? end.cp : -end.cp) : (board.isCheckmate() ? (board.turn() === me ? -10000 : 10000) : 0);

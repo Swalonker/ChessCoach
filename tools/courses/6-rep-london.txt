@@ -98,3 +98,13 @@ blurb: One setup for White against everything: d4, Bf4, e3, c3, Nf3 and Nbd2, wi
 
 ## The Englund Gambit
 1. d4 e5 {The Englund Gambit. Black gives a pawn for tricks.} 2. dxe5 {Take it.} 2... Nc6 3. Nf3 {Protect e5 and develop.} 3... Qe7 {Black wants to win back e5.} 4. Bg5 {Not 4.Bf4, which runs into ...Qb4+ and a trap. Bg5 gains time on the queen.} 4... f6 5. exf6 {Take. You stay a pawn up, and Black's kingside is loose.} Nxf6 6. Nc3 {Develop. You are a pawn up with an easy game.}
+
+# Punish their mistakes
+> Against the London, Black players love to hit your bishop on f4 or break with ...e5. Check what each move leaves behind: a knight on h5 is loose on the d1-h5 diagonal, and an early ...e5 can drop the pawn after the queens come off.
+## 3...Nh5??
+1. d4 d5 2. Bf4 Nf6 3. e3 Nh5?? {Black hits your bishop, but after e3 your queen sees all the way to h5.} 4. Qxh5 {Take the knight. Nothing on Black's side guards h5, so you win a whole piece.}
+= You are a piece up. Develop with Nf3, Bd3 and castle, and trade pieces.
+
+## 2...d6 and 3...e5?
+1. d4 Nf6 2. Bf4 d6 3. e3 e5? {Black pushes ...e5 before it is ready. The pawn on e5 will have nothing to guard it once the queens come off.} 4. dxe5 dxe5 {Black takes back, so the queens face each other.} 5. Qxd8+ Kxd8 {Black's king has to take back and loses the right to castle.} 6. Bxe5 {Now take the pawn. Your bishop was aiming at e5 the whole time.} 6... Nbd7 7. Nf3 {Develop and keep the extra pawn. Black's king stays in the centre.}
+= Play Nbd2, Bc4 or Bd3, and castle long or short. You are a pawn up in an endgame.

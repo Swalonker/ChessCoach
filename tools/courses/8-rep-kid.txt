@@ -107,3 +107,9 @@ blurb: A fighting answer to 1.d4, 1.c4 and 1.Nf3 for Black: the g7 bishop, ...d6
 
 ## 1.Nf3 transposing
 1. Nf3 Nf6 {Develop, the same as against 1.d4.} 2. c4 g6 {The fianchetto, as always.} 3. Nc3 Bg7 {The bishop goes to the long diagonal.} 4. e4 d6 {Keep e5 under control and open the c8 bishop.} 5. d4 O-O {Back in the King's Indian main lines.}
+
+# Punish their mistakes
+> Against the London, h3 is White's key move: it gives the f4 bishop a home on h2. Without it, ...Nh5 chases the bishop and wins the bishop pair.
+## The London: 6.O-O?!
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. O-O?! {White castles before h3, so the bishop on f4 has no safe retreat square.} 6... Nh5 {Hit the bishop. Without a square on h2, it has to go to g5 or g3, where it can be chased again.} 7. Bg5 h6 8. Bh4 g5 {Chase it once more. Your kingside pawns gain space with tempo.} 9. Nfd2 Nf4 {The knight jumps to f4 and will take the bishop or the e2 bishop. You get the bishop pair.}
+= Take on e2 or g3 when it suits you, play ...c5 and ...Nc6. The bishop pair and the space on the kingside give you the easier game.

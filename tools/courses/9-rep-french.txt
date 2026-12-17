@@ -93,3 +93,21 @@ blurb: A counterpunching answer to 1.e4 for Black: 1...e6 and 2...d5, with ...c5
 
 ## 2.c4
 1. e4 e6 2. c4 d5 {Strike at once.} 3. exd5 exd5 {Take back with the pawn.} 4. cxd5 Nf6 {Develop first. You win the pawn back soon.}
+
+# Punish their mistakes
+> In the French Advance, White's centre stands on d4. Most club mistakes stop guarding it: a bishop on d3 before the knight is on f3, an early b3, or a swap on c5. Count the attackers on d4 every move. When yours outnumber White's, take it.
+## The Advance: 4.dxc5?!
+1. e4 e6 2. d4 d5 3. e5 c5 4. dxc5?! {White gives up the d4 pawn, the base of the chain. Now e5 has no pawn behind it.} 4... Nc6 {Develop and hit e5 at once.} 5. Nf3 Bxc5 {Win the pawn back with a developing move. The bishop is strong on c5, aimed at f2.} 6. Bd3 f6 {Hit the e5 pawn again. With d4 gone, White cannot hold e5.}
+= Take on e5, castle and use the f-file. You have the better centre and the more active pieces.
+
+## The Advance: 5.Bd3?!
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Bd3?! {The bishop goes to d3 before the knight to f3, so nothing but the queen guards d4.} 5... cxd4 6. cxd4 Nxd4 {Take the pawn right away. If you play ...Qb6 first, Nf3 and a later Bb5+ can trap your queen.} 7. Nf3 Nxf3+ {Swap the knight off. You stay a pawn up and White's attackers on e5 and d4 are gone.} 8. Qxf3 Bd7 {Develop and guard b5. Next ...Ne7 and ...Nc6.}
+= Bring the g8 knight to c6, castle and use the half-open c-file. You are a clean pawn up.
+
+## The Advance: 6.b3?!
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. b3?! {White wants to guard c4, but the long diagonal to a1 and the c3 square get weak.} 6... cxd4 7. cxd4 Bb4+ {Check while the c3 square has no pawn. White has to block with the bishop.} 8. Bd2 Nxd4 {Take on d4. If the bishop takes on b4, your knight takes on f3 with check first.} 9. Bb5+ Bd7 10. Bxd7+ Kxd7 {Take back with the king. In this closed position it is safe, and you are a pawn up.}
+= Play ...Ne7 and ...Nc6, and bring a rook to the c-file. White's queenside is loose.
+
+## The Classical: 5.Qg4?!
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. Qg4?! {The queen jumps out at g7. It leaves d4 with less support.} 5... c5 {Hit d4 right away. This is the usual French break, and it comes with more force now.} 6. Nf3 cxd4 {Take on d4. The knight on c3 is attacked too.} 7. Qxd4 Nc6 {Develop with tempo on the queen. She has moved twice already.} 8. Qf4 a6 {Stop Nb5 and get ready for ...b5. White's queen is out in front while your pieces come out fast.}
+= Play ...Qc7 or ...Qb6, ...Bc5 or ...Be7, and castle. The e5 pawn will be your target.

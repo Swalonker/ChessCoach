@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261217b";
-import * as aiCoach from "./aicoach.js?v=20261217b";
-import { newTag } from "./whatsnew.js?v=20261217b";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261217b";
+import * as core from "./core.js?v=20261217d";
+import * as aiCoach from "./aicoach.js?v=20261217d";
+import { newTag } from "./whatsnew.js?v=20261217d";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261217d";
 
-const V = "20261217b";
+const V = "20261217d";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -32,7 +32,8 @@ function written(line, upTo, html = false) {
   const out = [], br = html ? line.branch : null;
   line.moves.slice(0, upTo).forEach((m, i) => {
     const white = (i % 2 === 0) !== black;
-    let move = white ? `${no}. ${m.san}` : i === 0 ? `${no}... ${m.san}` : m.san;
+    const san = m.san + (m.mark || "");
+    let move = white ? `${no}. ${san}` : i === 0 ? `${no}... ${san}` : san;
     if (!white) no += 1;
     if (html) move = br && br.at === i ? `<b class="branch-move">${esc(move)}</b>` : esc(move);
     out.push(move);
@@ -274,7 +275,7 @@ export async function showCourse(deps, id) {
       const done = chapter.lines.filter((l) => known(l.id)).length;
       return `<div class="card">
         <p class="eyebrow">Chapter ${c + 1} · ${done}/${chapter.lines.length}</p>
-        <h2>${esc(chapter.title)}</h2>
+        <h2>${esc(chapter.title)}${chapter.punish ? newTag("punish-mistakes") : ""}</h2>
         <div class="scenarios">${chapter.lines.map((line) => `<button class="scenario" data-line="${line.id}">
           <span class="what">${esc(line.name)}</span>${state(line)}</button>`).join("")}</div>
       </div>`;
@@ -394,7 +395,7 @@ const still = (o) => run && run.current === o && document.getElementById("so-far
 // "3...g6"
 function moveNo(line, at) {
   const fen = fenAt(line, at);
-  return `${Number(fen.split(" ")[5]) || 1}${fen.split(" ")[1] === "b" ? "..." : "."}${line.moves[at].san}`;
+  return `${Number(fen.split(" ")[5]) || 1}${fen.split(" ")[1] === "b" ? "..." : "."}${line.moves[at].san}${line.moves[at].mark || ""}`;
 }
 
 // What the board shows now, for the AI coach's questions.
@@ -500,7 +501,7 @@ function step(o) {
   }
   // Pages: the chapter's ideas (o.prefix, the first time you learn in a chapter),
   // one per move (o.prefix + 1 .. N), and the plan after the line (N + 1).
-  const intro = chapter.about && introDue(line) ? chapter.about : "";
+  const intro = chapter.about && !o.parent && introDue(line) ? chapter.about : "";
   const first = intro ? o.prefix : o.prefix + 1, lastPage = line.plan ? N + 1 : N;
   const show = (animate) => {
     if (!still(o)) return;
@@ -520,14 +521,17 @@ function step(o) {
     else if (intro) coach("The ideas", intro);
     else coach("", "");
     whyChips(o, onMove && mineAt(line, k - 1) ? k : 0, show);
+    offChips(o, onMove && !mineAt(line, k - 1) ? k : 0);
     moved();
     if (onMove && !o.lineTip) lineTip(o);
     else if (onMove && mineAt(line, k - 1)) tip("move");
     const end = page >= lastPage;
-    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first ? "disabled" : ""}>Back</button>
-      <button class="btn" id="step-next">${end ? "Practise it" : "Next"}</button></div>`, {
-      "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } },
-      "step-next": () => { if (end) return drill(o); o.page += 1; show(true); },
+    // A mistake of theirs opened from the main line ends back on the main line.
+    const home = () => backToLine(o);
+    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first && !o.parent ? "disabled" : ""}>Back</button>
+      <button class="btn" id="step-next">${end ? (o.parent ? "Back to the line" : "Practise it") : "Next"}</button></div>`, {
+      "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } else if (o.parent) home(); },
+      "step-next": () => { if (end) return o.parent ? home() : drill(o); o.page += 1; show(true); },
     });
   };
   o.page = first;
@@ -670,6 +674,42 @@ async function whyNot(o, k, bad, back) {
   if (!still(o) || !o.aside) return;
   app.Board.show({ fen, legal: [], interactive: false, last: squares(ucis[ucis.length - 1]),
     arrows: [{ uci: bad.uci, color: THREAT, dashed: true, opacity: 0.6 }, ...marksOf(bad.draw, line.me)] });
+}
+
+// Under one of their moves in Learn: a button for each mistake they often play
+// there instead, from the course's chapter of their mistakes (Sebastian, 2026-12-17:
+// "when i play online they almost never stick to the main line").
+function offChips(o, k) {
+  const box = document.getElementById("coach-why");
+  if (!box || !k) return;
+  const off = (o.line.moves[k - 1].off || []).filter((x) => run.course.lines.some((l) => l.id === x.id));
+  if (!off.length) return;
+  const before = fenAt(o.line, k - 1);
+  box.insertAdjacentHTML("beforeend", off.map((x, i) => `<button class="aid-pill why-chip off-chip" data-off="${i}">If ${esc(numbered(before, x.san))}${esc(x.mark)}</button>`).join(""));
+  for (const el of box.querySelectorAll("[data-off]")) el.onclick = () => offLine(o, k, off[Number(el.dataset.off)]);
+  box.hidden = false;
+  box.closest(".course-coach").hidden = false;
+}
+
+// Step through the line that punishes their mistake, from the move where it leaves
+// this line; "Back to the line" (or Back on its first move) returns to this page.
+function offLine(o, k, entry) {
+  const line = run.course.lines.find((l) => l.id === entry.id);
+  if (!line || !still(o)) return;
+  app.track("course-punish");
+  branchOf(run.course, line);
+  const at = line.moves.findIndex((m) => m.mark);
+  const sub = { line, at: 0, tries: 0, slips: 0, phase: "step", prefix: Math.max(0, at), times: [], hints: 0, parent: o, parentPage: o.page, lineTip: true };
+  o.aside = true;
+  run.current = sub;
+  step(sub);
+}
+function backToLine(sub) {
+  const o = sub.parent;
+  if (!run || run.current !== sub) return;
+  run.current = o;
+  o.page = sub.parentPage;
+  o.stepShow(false);
 }
 
 // In the routine, a new line you just stepped through is played once from memory.
@@ -824,7 +864,7 @@ async function play(o) {
     // reply's reason comes under it (Sebastian, 2026-12-16: know why, not just the lines).
     if (theirs && m.note && !run.tactics) {
       const told = o.told ? `${o.told.label}: ${o.told.note}\n` : "";
-      coach("", `${told}${numbered(before, m.san)}: ${m.note}`);
+      coach("", `${told}${numbered(before, m.san)}${m.mark || ""}: ${m.note}`);
       o.told = null;
     }
     moved();
