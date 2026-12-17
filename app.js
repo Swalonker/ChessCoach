@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.17a";
+const VERSION = "2026.12.17b";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,33 +12,33 @@ const VERSION = "2026.12.17a";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261217a";
-import * as core from "./core.js?v=20261217a";
-import { openArchive } from "./store.js?v=20261217a";
-import { PIECES } from "./pieces.js?v=20261217a";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261217a";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261217a";
-import { playerProfile } from "./profile.js?v=20261217a";
-import { Chess } from "./chess.js?v=20261217a";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261217a";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261217a";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261217a";
-import { showBots, mountBattle } from "./botsview.js?v=20261217a";
-import { buildBot } from "./bots.js?v=20261217a";
-import * as account from "./account.js?v=20261217a";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261217a";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261217a";
-import * as quest from "./quest.js?v=20261217a";
-import * as aiCoach from "./aicoach.js?v=20261217a";
-import * as own from "./mypuzzles.js?v=20261217a";
-import { BotEngine, chooseMove } from "./bots.js?v=20261217a";
-import { showScout } from "./scoutview.js?v=20261217a";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261217a";
-import { showBoard } from "./board.js?v=20261217a";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261217a";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261217a";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261217a";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261217a";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261217b";
+import * as core from "./core.js?v=20261217b";
+import { openArchive } from "./store.js?v=20261217b";
+import { PIECES } from "./pieces.js?v=20261217b";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261217b";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261217b";
+import { playerProfile } from "./profile.js?v=20261217b";
+import { Chess } from "./chess.js?v=20261217b";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261217b";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261217b";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261217b";
+import { showBots, mountBattle } from "./botsview.js?v=20261217b";
+import { buildBot } from "./bots.js?v=20261217b";
+import * as account from "./account.js?v=20261217b";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261217b";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261217b";
+import * as quest from "./quest.js?v=20261217b";
+import * as aiCoach from "./aicoach.js?v=20261217b";
+import * as own from "./mypuzzles.js?v=20261217b";
+import { BotEngine, chooseMove } from "./bots.js?v=20261217b";
+import { showScout } from "./scoutview.js?v=20261217b";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261217b";
+import { showBoard } from "./board.js?v=20261217b";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261217b";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261217b";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261217b";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261217b";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4198,7 +4198,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217a" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217b" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4244,7 +4244,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217a" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217b" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -7090,7 +7090,7 @@ async function questExplore(n) {
     const fen = fenNow(), here = tree.get(key(fen)) || [], last = ex.moves[ex.at - 1];
     const turn = fen.split(" ")[1];
     Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : null,
-      arrows: here.map((m) => ({ uci: m.uci, color: turn === me ? MINE : THEIRS })) });
+      arrows: here.length ? here.map((m) => ({ uci: m.uci, color: turn === me ? MINE : THEIRS })) : (last && last.arrows) || [] });
     document.getElementById("q-ex-moves").innerHTML = ex.moves.map((m, i) => `<button class="q-ex-mv${i < ex.at ? "" : " ahead"}${i === ex.at - 1 ? " on" : ""}" data-at="${i + 1}">${esc(i % 2 === 0 || m.before.split(" ")[1] === "b" && i === 0 ? numbered(m.before, m.san) : m.san)}</button>`).join(" ");
     const coach = document.getElementById("q-ex-coach");
     coach.hidden = !ex.said;
@@ -7106,21 +7106,72 @@ async function questExplore(n) {
     if (!m) return draw();
     const known = (tree.get(key(before)) || []).find((x) => x.uci === m.from + m.to + (m.promotion || ""));
     ex.moves = ex.moves.slice(0, ex.at);
-    ex.moves.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, fen: board.fen(), before });
+    const move = { uci: m.from + m.to + (m.promotion || ""), san: m.san, fen: board.fen(), before };
+    ex.moves.push(move);
     ex.at = ex.moves.length;
     const next = tree.get(key(board.fen())) || [];
-    ex.said = known ? `${numbered(before, m.san)}: ${known.note || `a move of ${name}.`}`
-      : `${numbered(before, m.san)} is not in the lines of ${name}.${next.length ? "" : " Go back and try another move."}`;
+    ex.said = known ? `${numbered(before, m.san)}: ${known.note || `a move of ${name}.`}` : `${numbered(before, m.san)} is not in the lines of ${name}. Let me look…`;
     if (known && !next.length && known.note) ex.said += " This line ends here.";
+    move.said = ex.said;
     track("quest-explore");
     draw();
+    if (!known) offBook(move);
   };
+  // Out of the lines (Sebastian, 2026-12-17: "give me the ideas what to do when a line is out of
+  // book. did they blunder? what is the follow up?"): the engine judges the move against the best
+  // one, the coach says what the lines play instead and what the best answer does, with arrows.
+  const PIECE = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen" };
+  const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  const material = (fen) => { let w = 0, b = 0; for (const ch of fen.split(" ")[0]) { const v = VALUE[ch.toLowerCase()]; if (v === undefined) continue; if (ch === ch.toUpperCase()) w += v; else b += v; } return w - b; };
+  const colour = (c) => (c === "w" ? "White" : "Black");
+  async function offBook(move) {
+    let pre, post;
+    try {
+      [pre, post] = [await state.engine.evaluate(move.before, 150000, 4000), await state.engine.evaluate(move.fen, 150000, 4000)];
+    } catch (err) { pre = post = null; }
+    const mover = move.before.split(" ")[1], sign = mover === "w" ? 1 : -1, label = numbered(move.before, move.san);
+    const book = (tree.get(key(move.before)) || []).map((x) => numbered(move.before, x.san));
+    const parts = [];
+    if (!pre || !post || !post.pv) {
+      parts.push(`${label} is not in the lines of ${name}.`);
+      if (book.length) parts.push(`The lines play ${book.join(" or ")}.`);
+    } else {
+      const loss = sign * (pre.cp - post.cp);
+      const mark = post.mate && (post.mate > 0) !== (mover === "w") ? "??" : loss >= 300 ? "??" : loss >= 150 ? "?" : loss >= 60 ? "?!" : "";
+      const pawns = Math.max(1, Math.round(loss / 100));
+      parts.push(`${label}${mark} leaves the lines of ${name}.`);
+      parts.push(mark === "??" ? (post.mate ? "A blunder: it allows mate." : `A blunder: it costs about ${pawns} pawn${pawns === 1 ? "" : "s"}.`)
+        : mark === "?" ? `A mistake: it gives away about ${pawns} pawn${pawns === 1 ? "" : "s"} of advantage.`
+        : mark === "?!" ? "An inaccuracy: not losing, but the position gets a little worse."
+        : "A fair move: the engine sees no harm in it.");
+      if (book.length) parts.push(`The lines play ${book.length > 3 ? `${book.slice(0, 3).join(", ")} and more` : book.join(" or ")}.`);
+      // The best answer, and what it does: material it wins, check, mate.
+      const reply = post.pv[0], replier = move.fen.split(" ")[1];
+      if (reply) {
+        const san = core.sanOf(move.fen, reply), after1 = core.fenAfter(move.fen, [reply]);
+        const deep = core.fenAfter(move.fen, post.pv.slice(0, 3));
+        const gain = (replier === "w" ? 1 : -1) * (material(deep) - material(move.fen));
+        const taken = new Chess(move.fen).get(reply.slice(2, 4));
+        let idea = "";
+        if (post.mate && (post.mate > 0) === (replier === "w")) idea = `, with mate in ${Math.abs(post.mate)}`;
+        else if (gain >= 2 && taken && PIECE[taken.type]) idea = `, winning the ${PIECE[taken.type]}`;
+        else if (gain >= 1) idea = `, winning ${gain >= 3 ? "a piece" : gain === 1 ? "a pawn" : "material"}`;
+        else if (san.includes("+")) idea = ", with check";
+        else if (taken && PIECE[taken.type]) idea = `, taking the ${PIECE[taken.type]}`;
+        parts.push(`${colour(replier)}'s best answer: ${numbered(move.fen, san)}${idea}.`);
+        move.arrows = [{ uci: reply, color: replier === me ? MINE : THEIRS }];
+        if (post.pv[1] && after1 !== move.fen) move.arrows.push({ uci: post.pv[1], color: replier === me ? THEIRS : MINE, dashed: true });
+      }
+    }
+    move.said = parts.join(" ");
+    if (ex.moves[ex.at - 1] === move) { ex.said = move.said; draw(); }
+  }
   Board.mount({ fen: start, legal: core.legalMoves(start), flipped: me === "b", last: null, interactive: true, onMove: played });
   // Go to a move of the list: the coach repeats its reason.
   const goTo = (at) => {
     ex.at = Math.max(0, Math.min(ex.moves.length, at));
-    const last = ex.moves[ex.at - 1], k = last && (tree.get(key(last.before)) || []).find((x) => x.uci === last.uci);
-    ex.said = last && k && k.note ? `${numbered(last.before, last.san)}: ${k.note}` : "";
+    const last = ex.moves[ex.at - 1];
+    ex.said = last ? last.said || "" : "";
     draw();
   };
   document.getElementById("q-ex-back").onclick = () => goTo(ex.at - 1);
@@ -7404,7 +7455,8 @@ async function questReviewTile(n, t, k) {
 function questLineHooks(n, t, extra) {
   return { stage: 0, stages: [""], label: "", hint: () => "", ring: "", patient: 1e9, ringAfter: 2e9, slowAfter: 1e9, quiet: () => true,
     top: `<div class="progress"><div class="track"><i style="width:${(100 * t) / quest.tilesOf(n)}%"></i></div><span class="label">Story · Tile ${t} of ${quest.tilesOf(n)}</span></div>`,
-    next: () => { setNav("quest"); showQuest(n); }, ...extra };
+    // A Hint lights up the piece to move (Sebastian, 2026-12-17); rifts stay one try without help.
+    hintButton: true, next: () => { setNav("quest"); showQuest(n); }, ...extra };
 }
 function questLoadFailed(n, retry) {
   view.innerHTML = `<div class="card"><p class="muted">This could not be loaded just now. Check your connection and try again.</p>

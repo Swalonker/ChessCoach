@@ -1311,6 +1311,23 @@ button.scenario .count.done { color: #74b37d; }
 .course-plan { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.45; }
 .course-plan b { color: var(--accent); margin-right: 4px; }
 .course-coach .walk-say[hidden] { display: none; }
+.plan-steps, .plan-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.92rem; line-height: 1.4; }
+.plan-steps[hidden] { display: none; }
+.plan-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid transparent; color: var(--muted); transition: background 0.2s, border-color 0.2s; }
+.plan-steps li b, .plan-list li b { color: var(--text); margin-right: 4px; }
+.plan-steps li.now { border-color: rgba(74, 143, 214, 0.6); background: rgba(74, 143, 214, 0.1); color: var(--text); }
+.plan-steps li.done { color: var(--text); }
+.plan-steps li.them { padding-left: 44px; font-size: 0.86rem; }
+.plan-steps .ps-tick { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.82rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.25); }
+.plan-steps li.now .ps-tick { border-color: #4a8fd6; color: #4a8fd6; }
+.plan-steps li.done .ps-tick { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
+.plan-steps li.them .ps-tick { display: none; }
+.plan-list { counter-reset: ps; }
+.plan-list li { padding-left: 26px; position: relative; }
+.plan-list li:not(.them)::before { counter-increment: ps; content: counter(ps) "."; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+.plan-list li.them { color: var(--muted); font-size: 0.86rem; }
 /* The line's note and the coach's own tip: one speech bubble, not two. */
 .course-coach .walk-say:not([hidden]) + .ai-said:not([hidden]) { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0;
   border-top: 1px solid rgba(36, 28, 19, 0.14); }
