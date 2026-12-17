@@ -1,0 +1,148 @@
+course: rep-london
+
+@ 1. d4 d5 2. Bf4
+? Why does the bishop come out before e3?
++ After e3 it would be shut in behind its own pawns
+- It attacks c7 and wins a pawn | c7 is guarded by the queen. The bishop just wants to be outside the pawn chain.
+- It prepares to castle long | You nearly always castle short in the London.
+! Your pawns go to c3, d4 and e3. A bishop left on c1 would be locked in behind them. On f4 it is outside and looks at e5.
+draw: s:f4
+after: w:f4e5 s:e3
+
+@ -
+? Which one is the London setup?
++ # 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Be7 7. Bd3 O-O
+- # 1. d4 d5 2. Nf3 Nf6 3. e3 e6 4. Bd3 c5 5. c3 Nc6 6. Nbd2 Be7 7. O-O O-O | Here the bishop is still on c1, shut in behind e3. That is the Colle.
+- # 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 c5 5. e3 Nc6 6. Bd3 Be7 7. O-O O-O | The c-pawn went to c4: a Queen's Gambit. In the London it stays behind d4, on c3.
+! Pawns on c3, d4 and e3, the bishop outside them on f4, and the other bishop on d3 aimed at h7.
+
+@ 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3
+? Black attacks d4. Why answer with c3?
++ A pawn holds d4, and the c3-d4-e3 pyramid is very hard to break
+- It prepares b4 and a queenside attack | Your attack is on the kingside. c3 is about holding the centre.
+- It opens a path for the queen to a4 | The queen can go to b3 when needed. But the point of c3 is d4.
+! If Black takes on d4 you take back with a pawn and the centre stands. With d4 safe, your pieces are free to look at the kingside.
+draw: b:c5d4
+after: w:c3d4 w:e3d4
+
+@ 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3
+? Black offered a bishop trade. Why step back to g3?
++ If Black takes on g3, hxg3 opens the h-file for your rook
+- The bishop is needed to guard your king | Your king is safe either way. Think about what a trade on g3 would open.
+- On g3 the bishop is safe from the knights | A knight can still come to h5. The point is the pawn that takes back.
+! You keep your best piece, and you leave the trade to Black. A trade on g3 gives your h1 rook a file straight at Black's king.
+draw: s:g3
+after: b:d6g3 w:h2g3
+
+@ 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 b6 9. Ne5
+? Why is e5 the key square of the London?
++ The knight is hard to drive off there, and f4 can back it up for an attack
+- It offers a knight trade to reach an endgame | You want the attack, not the endgame. The knight is there to stay.
+- It hits c6 and d7, nothing more | It does more: it stops ...e5 for good and leads the attack on the king.
+! Black's pawns cannot chase the knight, and your d4 pawn guards it. With the bishop on d3 behind it, your pieces all look at Black's king.
+draw: s:e5
+after: w:f2f4 w:d3h7 s:e5
+
+@ 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 b6 9. Ne5 Bb7 10. f4
+? The Stonewall setup. How does your game go on from here?
++ Castle, then Qf3 or a rook to f3 and h3 against Black's king
+- Push c4 and play on the queenside | The pyramid stays put. Your pieces point the other way.
+- Trade pieces and head for the endgame | With a knight on e5 and a bishop aimed at h7, keep the pieces on.
+! The knight on e5 cannot be removed, so the attack plays itself: queen and rook come to the h-file. Black's counterplay is ...Ne4 and the c-file.
+after: w:d1f3 w:f1f3 w:d3h7
+
+@ 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 O-O 6. Bd3 c5 7. c3 Nc6 8. Nbd2 b6 9. e4
+? You kept the centre closed so far. Why open it with e4 now?
++ All your pieces are out, and e5 will push the f6 knight away from Black's king
+- To trade queens on the d-file | No queen trade is coming. Look at the f6 knight.
+- The pyramid was about to fall | It was safe. You open the centre because you are ready, not because you must.
+! Opening the position favours the side that is better developed. After e5 the knight leaves f6, and h7 loses its guard.
+draw: s:e4
+after: w:e4e5 s:f6 w:d3h7
+
+// ...Qb6
+@ 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3
+? Why is Qb3 the answer to ...Qb6?
++ It guards b2, and a trade on b3 opens the a-file for your rook
+- It threatens to trap Black's queen | The queen is not trapped: she can trade or step away. The point is b2.
+- It gets ready to castle long | You castle short. Qb3 is about the pawn your bishop left behind.
+! b2 is the weak spot of the London: once the bishop leaves c1, nothing guards it. Qb3 holds it without weakening a single pawn.
+draw: b:b6b2
+after: w:b3b2 s:a1
+
+@ 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4
+? Black pushed ...c4. Where does the queen go?
++ Qc2
+- Qd1 | Back to d1 leaves b2 without a guard again. The queen takes it, and the c3 pawn falls next.
+- Qa4 | The queen has left b2 alone, and Black takes it.
+! Never leave b2 hanging. On c2 the queen still guards it, and she watches f5 and e4 as well.
+after: w:c2b2 w:c2f5
+
+@ 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 Bf5
+? A natural developing move. What did Black miss?
++ Qxf5
+- Qc1 | Look again at f5: who guards that bishop?
+- e4 | Look again at f5: who guards that bishop?
+! Nothing protects f5, so the queen takes a whole piece. That is why the queen went to c2: with her there, ...Bf5 needs ...g6 first.
+after: s:f5
+
+@ 1. d4 d5 2. Bf4 c5 3. e3 cxd4
+? Which way do you take back?
++ exd4
+- Qxd4 | The queen in the middle of the board is a target. ...Nc6 hits it with tempo, and Black develops for free.
+! Take back with the pawn. Your bishop on f4 stays free, the e-file is half open, and d4 is still a pawn.
+after: s:d4 s:f4
+
+// ...Bf5
+@ 1. d4 d5 2. Bf4 Bf5 3. e3 e6 4. c4
+? Black copied your bishop. Why switch to c4 here?
++ The bishop has left c8, so b7 is weak: c4 and Qb3 hit it
+- To trade off the centre pawns | A trade may come, but that is not the point. Look at what the bishop on f5 no longer guards.
+- To stop ...c5 | ...c5 is still possible. The target is b7.
+! A bishop on f5 cannot guard b7. Opening the c-file makes room for Qb3, and Black has to spend time on defence.
+after: w:d1b3 w:b3b7 s:b7
+
+@ 1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 4. c4 e6 5. Nc3 c6 6. Qb3 Qb6 7. c5
+? Why push c5 here?
++ It gains space with tempo: Black has to trade queens, and axb3 opens your a-file
+- It wins the queen | She can trade on b3. But the trade is on your terms.
+- It closes the position for a quiet draw | Not a draw: you get more space and an open file for the rook.
+! The queen is attacked, and going back loses b7. After ...Qxb3 axb3 your rook on a1 has an open file and you have more room on the queenside.
+after: w:c5b6 w:a2b3
+
+// King's Indian setups
+@ 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3
+? What is h3 for?
++ A home on h2: after ...Nh5 or ...e5 the bishop steps back and keeps its diagonal
+- It starts a pawn storm with g4 | No storm. Your own king will live there.
+- It keeps Black's knight out of g4 | A knight on g4 does little. h3 is about your own bishop.
+! Against ...g6 Black's plan is ...Nh5 or ...e5 to hunt the London bishop. With h2 free, it can never be won or traded for a knight.
+draw: s:h3
+after: w:f4h2 xb:f6h5
+
+@ 1. d4 g6 2. e4
+? Why leave the London setup here?
++ Black put no pawn in the centre, so you take all of it
+- The London is bad against a fianchetto | It is fine there too. But when the whole centre is free, take it.
+- e4 sets a trap for the g7 bishop | No trap. It is simply the biggest centre you can get.
+! This is the one time you leave the system. Black did not stop e4, and two pawns in the centre are worth more than a habit.
+after: s:d4 s:e4
+
+// Other setups
+@ 1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3
+? You left b2 hanging on purpose. What if Black takes it?
++ Nb5 threatens Nc7+, and the queen on b2 gets trapped
+- Rb1 wins the queen at once | After Rb1 the queen takes on c3 with check. Nb5 has to come first.
+- Nothing: it is a pawn for quick development | It is more than that. The queen does not get out.
+! After ...Qxb2, Nb5 forces ...Na6 to cover c7. Then a3 and Ra2: the queen has no squares left.
+draw: b:b6b2
+after: w:c3b5 w:b5c7
+
+@ 1. d4 Nf6 2. Bf4 c5 3. d5 d6 4. Nc3 g6 5. e4 Bg7 6. Nf3 O-O 7. a4
+? What does a4 stop?
++ ...b5, Black's way to get play on the queenside
+- ...Qa5 and a pin on the knight | The queen can still go to a5. The move to stop is a pawn move.
+- ...Na6 and ...Nb4 | The knight can still come round. a4 is aimed at the b-pawn.
+! In the Benoni structure Black lives on ...b5. Without it Black has no play, and you can bring a knight to c4 and push in the centre.
+draw: s:a4
+after: xb:b7b5 s:a4

@@ -1,0 +1,110 @@
+course: rep-english
+
+@ 1. c4
+? Which square is 1.c4 fighting for?
++ The d5 square
+- The b5 square | The pawn covers it, but nothing happens there. Think of the centre.
+- The e4 square | The c-pawn does not see e4. Think of the centre.
+! You fight for the centre from the side. The c-pawn, a knight on c3 and a bishop on g2 all look at d5, and none of your pieces is blocked.
+after: w:c4d5 s:d5
+
+@ -
+? Which one is the English?
++ # 1. c4 e5 2. Nc3
+- # 1. e4 c5 2. Nf3 | The Sicilian: here it is Black who plays the c-pawn.
+- # 1. d4 d5 2. c4 | The Queen's Gambit: White's d-pawn is already in the centre.
+- # 1. Nf3 d5 2. g3 | The c-pawn has not moved. The English starts with it.
+! Your c-pawn on c4 and no pawn of yours in the centre yet.
+
+// 1...e5
+@ 1. c4 e5
+? This is a Sicilian with the colours turned round. What is the difference?
++ You have an extra move
+- Nothing | Count the moves. It is your turn, and in the Sicilian it would be White's.
+- Your king is safer | The kings stand the same. Count the moves.
+! Black's ideas from the Sicilian are now yours, one move faster: the long diagonal, the half-open c-file, pawns rolling on the queenside.
+
+@ 1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2
+? Black's knight is about to step back from d5 to b6. Why?
++ When your f3 knight jumps, the bishop behind it hits d5 and the whole diagonal
+- It wants to attack the c4 square | Nothing stands on c4. Look at the line from g2 through f3.
+- It is on its way to a4 | It has no job there. Look at the line from g2 through f3.
+! The bishop waits behind your knight. One knight move uncovers it, so tricks on e5 are in the air. Black steps off the line, and b7 stays a target for the rest of the game.
+draw: s:d5
+after: xw:g2b7 s:f3 s:d5
+
+@ 1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. O-O Be7 8. a3 O-O 9. b4
+? What are a3 and b4 for?
++ Space on the queenside, and b5 will chase the knight that guards e5
+- An attack on Black's king | The king is on the other wing. Look at the knight on c6.
+- To trade off the b-pawn | You want it to move forward, not off the board. Look at the knight on c6.
+! Black has the centre, so you play where you have room. When the knight on c6 is pushed away, e5 gets weak and your bishop's diagonal gets longer.
+after: w:b4b5 s:c6 s:e5
+
+@ 1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 Bb4 5. Bg2 O-O 6. O-O e4 7. Ng5 Bxc3 8. bxc3
+? You took back with the b-pawn. What did you get out of the trade?
++ The bishop pair, and the b-file for your rook
+- A passed pawn | No pawn is passed. Count the bishops and look at the b-file.
+- A safer king | It was safe already. Count the bishops and look at the b-file.
+! Black gave a bishop for a knight. Your doubled pawns guard the centre squares, and the rook goes to b1 against b7.
+after: w:a1b1 xw:b1b7
+
+@ 1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 Bb4 5. Bg2 O-O 6. O-O e4 7. Ng5 Bxc3 8. bxc3 Re8 9. f3 e3 10. d3
+? A black pawn on e3, deep in your camp. What is it?
++ A weak pawn, cut off from its friends: you win it later
+- A wedge that wins the game for Black | It looks scary, but count who can protect it.
+- A pawn you have to take at once | No hurry. It cannot run and it cannot be helped.
+! Nothing of Black's can reach it in time. Finish your moves first, then the bishop takes it.
+draw: s:e3
+after: xw:c1e3 s:e3
+
+@ 1. c4 e5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. Rb1
+? Why the rook move so early?
++ It backs up b4, and it steps off the diagonal of the g7 bishop
+- To double rooks on the b-file | That is far off. Think about the pawn in front of it and the bishop on g7.
+- To guard b2 against the queen | No queen is coming. Think about the pawn in front of it and the bishop on g7.
+! Your attack is the b-pawn. With the rook behind it and off the long diagonal, b4 and b5 come with no tricks for Black.
+after: w:b2b4 xb:g7a1
+
+@ 1. c4 e5 2. Nc3 Bb4 3. Nd5
+? Black wanted to take on c3. Why does the knight jump?
++ It hits the bishop and lands on your best square, with gain of time
+- It threatens the c7 pawn | The queen guards c7. Look at the bishop on b4.
+- It makes room for the queen | The queen stays home. Look at the bishop on b4.
+! d5 is the square the English is played for. The bishop has to move again, and later the knight can take it for the bishop pair.
+after: w:d5b4 s:d5
+
+// 1...c5
+@ 1. c4 c5 2. Nf3 Nc6 3. Nc3 g6 4. g3 Bg7 5. Bg2 Nf6 6. O-O O-O 7. d4 cxd4 8. Nxd4
+? The centre is open now. Whom does that help?
++ You: the knight left f3, and your bishop's long diagonal is open
+- Black: the g7 bishop hits your knight | The knight is guarded. Look at your own bishop.
+- Nobody: the position is still a mirror | Not any more. Look at your own bishop.
+! With the same setup on both sides, the first to open the centre gets the active pieces. The knight on c6 and the b7 pawn behind it are under fire.
+after: xw:g2b7 s:c6 s:b7
+
+@ 1. c4 c5 2. Nf3 Nf6 3. Nc3 d5 4. cxd5 Nxd5 5. g3 Nc6 6. Bg2 Nc7 7. O-O e5 8. d3 Be7 9. Nd2
+? Where is this knight going?
++ To c4, to attack e5
+- To e4, to attack c5 | From e4 it is chased by the f-pawn. Look for a square that hits e5.
+- To b3, to attack c5 | c5 is easy to guard. Look for a square that hits e5.
+! From c4 it presses on e5 and d6. Chasing it with the b-pawn would open the long diagonal for your bishop. Then f4 strikes the centre from the side.
+after: w:d2c4 w:c4e5 xw:f2f4
+
+// 1...Nf6
+@ 1. c4 Nf6 2. Nc3 g6 3. g3 Bg7 4. Bg2 O-O 5. Nf3 d6 6. O-O e5 7. d3 Nc6 8. Rb1
+? Black will attack on the kingside. Where is your play?
++ On the queenside: b4 and b5, then a knight to d5
+- On the kingside too, with f4 | That opens lines where Black is stronger. Use your own wing.
+- In the centre, with d4 | That is another opening. Here your pawns point the other way.
+! Each side plays where it has space. Your b-pawn chases the knight from c6, and d5 becomes yours. Be quick.
+after: w:b2b4 w:c3d5 s:d5
+
+// Other first moves
+@ 1. c4 c6 2. Nf3 d5 3. e3 Nf6 4. Nc3 e6
+? Black's pawns on c6, d5 and e6 would block a bishop on g2. Where does your bishop go instead?
++ To b2, on the other long diagonal
+- To g2 anyway | There it bites on the d5 pawn. Find a diagonal that is open.
+- To a3 | Black's bishop trades it off. Find a long diagonal that is open.
+! Same idea, other side. From b2 the bishop aims at e5 and at Black's king, and no pawn stands in its way.
+after: w:b2b3 w:c1b2 xw:b2g7

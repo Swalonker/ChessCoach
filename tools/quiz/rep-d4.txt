@@ -1,0 +1,172 @@
+course: rep-d4
+
+@ 1. d4 d5 2. c4
+? What does 2.c4 offer, and why?
++ A wing pawn, to pull Black's d-pawn away from the centre
+- A pawn for a quick attack on the king | There is no attack on the king. Think about Black's pawn on d5.
+- Nothing: the pawn on c4 is guarded | Nothing guards c4. Black can take it. The question is what that costs Black.
+! If Black takes, the d5 pawn is gone and e4 gives you the whole centre. And the c4 pawn cannot be held for long.
+draw: s:c4
+after: xb:d5c4 w:e2e4
+
+@ -
+? Which one is the Carlsbad structure?
++ # 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5
+- # 1. d4 d5 2. c4 c6 3. cxd5 cxd5 | The Exchange Slav: the pawns are the same on both sides.
+- # 1. d4 d5 2. c4 dxc4 3. e4 | The Queen's Gambit Accepted: Black has no pawn on d5 at all.
+- # 1. d4 d5 2. c4 e6 3. Nc3 c5 4. cxd5 exd5 | The Tarrasch: Black's c-pawn is on c5, and d5 will be isolated.
+! Your c-pawn traded for Black's e-pawn. You have the half-open c-file, Black the half-open e-file, and Black's c-pawn will stand on c6.
+
+// The Queen's Gambit Declined
+@ 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. Qc2
+? Why Qc2 so early?
++ It stops ...Bf5, which would free Black's problem bishop
+- It prepares to castle long | You castle short in this line. Follow the queen's diagonal.
+- It attacks h7 | Not yet. Follow the queen's diagonal one square less far.
+! Black's light-squared bishop is the problem piece of this structure. On f5 it would be traded for your good bishop. Keep it locked in.
+draw: s:c2
+after: w:c2f5 xb:c8f5
+
+@ 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. Qc2 Be7 7. e3 Nbd7 8. Bd3 O-O 9. Nge2
+? Why e2 for this knight, and not f3?
++ The f-pawn stays free: f3 and e4 build a big centre
+- From e2 it goes to c1 and b3 | It stays on the kingside. Think about the f-pawn.
+- On f3 it would be pinned | Black's bishop cannot get out to pin it. Think about the f-pawn.
+! One of the two Carlsbad plans: f3, then e4. If Black takes, you own the centre, and e5 kicks the f6 knight away from the king.
+draw: s:e2
+after: w:f2f3 w:e3e4
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. cxd5 exd5 6. Bg5 c6 7. Qc2 Nbd7 8. e3 O-O 9. Bd3 Re8 10. O-O Nf8
+? The Carlsbad with your knight on f3. What is your plan on the queenside?
++ The minority attack: Rab1, b4 and b5 against the c6 pawn
+- a4 and a5, to gain space | The a-pawn does little. Look at what the b-pawn can hit.
+- Double rooks on the c-file and wait | The c-file is blocked by c6. Something has to attack that pawn first.
+! Two pawns attack three. After b5 Black either takes and is left with a weak d5 pawn, or lets you take and is left with a weak pawn on c6.
+after: w:b2b4 s:c6 w:a1b1
+
+@ 1. d4 d5 2. c4 e6 3. Nc3 c5 4. cxd5 exd5 5. Nf3 Nc6 6. g3
+? Why g3 against the Tarrasch?
++ From g2 the bishop presses on d5, the pawn that will be isolated
+- To castle one move sooner | It is no faster than e3. Think about where the bishop will look.
+- To stop ...Bg4 | ...Bg4 is still possible. Think about where the bishop will look.
+! Black accepts an isolated d-pawn for active pieces. Your whole setup is built against that pawn, starting with the bishop on the long diagonal.
+after: w:f1g2 w:g2d5 s:d5
+
+@ 1. d4 d5 2. c4 e6 3. Nc3 c5 4. cxd5 exd5 5. Nf3 Nc6 6. g3 Nf6 7. Bg2 Be7 8. O-O O-O 9. Bg5 cxd4 10. Nxd4 h6 11. Be3 Re8 12. Rc1
+? Black's d5 pawn is isolated. How do you play against it?
++ Keep the knight on d4 in front of it, aim your pieces at d5, and trade
+- Push e4 to trade it off | That frees Black. Keep the weak pawn on the board.
+- Leave it and attack the king | Your pieces are not set up for that. They all point at d5.
+! The square in front of an isolated pawn is the best square on the board: no pawn can chase your knight. And every trade makes the pawn weaker.
+draw: s:d5
+after: s:d4 w:g2d5
+
+// The Queen's Gambit Accepted
+@ 1. d4 d5 2. c4 dxc4 3. e4
+? Black took the pawn. Why e4, instead of winning it back at once?
++ c4 cannot be held: take the whole centre first, and Bxc4 wins it back with a developing move
+- It is a real gambit: the pawn is gone for good | Black cannot hold c4. You get it back while you develop.
+- To stop ...e5 | ...e5 is still possible. e4 is about your own centre.
+! Don't chase the pawn. With e4 the bishop already looks at c4, and you have two pawns in the centre.
+after: w:f1c4 s:d4 s:e4
+
+@ 1. d4 d5 2. c4 dxc4 3. e4 e5
+? Black hits back in the centre. What do you play?
++ Nf3
+- dxe5 | Black swaps queens with check. Your king can no longer castle, and the c4 pawn is still Black's.
+- Bxc4 | The queen takes on d4, and Black is a pawn up.
+! Develop and hit e5. After ...exd4 you take on c4 and castle: the d4 pawn can wait, your development cannot.
+after: w:f3e5
+
+// The Slav
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5
+? The pawns are the same on both sides. What is your edge?
++ The move, and an easy setup: Bf4, Rc1 and a knight on e5
+- Black's c8 bishop is shut in | In the Slav that bishop is free. Your edge is smaller than that.
+- The better pawn structure | The pawns mirror each other. Your edge is time.
+! In a symmetrical position the side to move is a step ahead. Nc3, Bf4, e3 and the open c-file: small edges add up.
+after: w:c1f4 s:c1
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 e5 5. dxe5 d4
+? Your knight is attacked. Where does it go?
++ Ne4
+- Nb5 | The knight has no way back from b5. The check on a5 hits it too, and Black wins a piece.
+! On e4 the knight is safe and eyes d6. After the check on a5 you block with Nd2 and stay a pawn up.
+after: w:e4d6
+
+// Other replies
+@ 1. d4 d5 2. c4 e5 3. dxe5 d4
+? The Albin Countergambit. How do you meet the pawn on d4?
++ Nf3
+- e3 | The Lasker Trap: after ...Bb4+ and ...dxe3, taking the bishop runs into ...exf2+ and a knight promotion with check.
+! Develop and hit d4, and keep the e-pawn at home for now. Then g3 and Bg2: the bishop aims at Black's queenside.
+after: w:f3d4
+
+// 3.Nf3
+@ 1. d4 Nf6 2. c4 e6 3. Nf3
+? Why 3.Nf3 and not 3.Nc3?
++ To avoid the Nimzo-Indian: with no knight on c3, ...Bb4 pins nothing
+- To stop ...d5 | ...d5 is still possible. Think about Black's f8 bishop.
+- To castle sooner | It is not about speed. Think about Black's f8 bishop.
+! After 3.Nc3 Bb4 the knight is pinned and e4 is hard to play. With Nf3 first, a check on b4 is simply blocked by the bishop.
+after: xb:f8b4 s:c3
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3
+? Black's bishop is going to b7. Why g3?
++ Your own bishop on g2 fights for the long diagonal and the e4 square
+- To attack on the kingside with h4 | No attack. Think about the diagonal from b7 to g2.
+- To guard the f3 knight | The knight is safe. Think about the diagonal from b7 to g2.
+! The Queen's Indian is a fight for e4. Bishop against bishop on the same diagonal, and whoever controls e4 has the better game.
+after: w:f1g2 s:e4
+
+// The Indian defences
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5
+? You closed the centre. Which side of the board is yours?
++ The queenside: your pawns point there, and c5 opens the c-file
+- The kingside: push g4 | That is Black's side. Your chain d5-e4 points the other way.
+- The centre: play f4 | The centre is locked. Play on the wing your pawns point to.
+! A pawn chain points to where you have space. Yours runs from e4 to d5, towards the queenside. Black's runs from d6 to e5 and points at your king.
+after: w:c4c5 s:d5
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1
+? Why retreat the knight to e1?
++ It goes to d3, where it supports c5; and the f-pawn is free for f3
+- To defend g2 | g2 is not attacked. Follow the knight one more step.
+- To trade it for the g7 bishop | It cannot reach that bishop. Follow the knight one more step.
+! On f3 the knight had nothing to do in a closed centre. From d3 it backs up your queenside break, and f3 can hold e4 against ...f5.
+draw: s:e1
+after: w:e1d3 w:c4c5
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3 f5 11. f3
+? Why hold e4 with f3, instead of taking on f5?
++ A closed centre keeps Black's pieces shut in while you break through on the queenside
+- exf5 would lose a pawn | No pawn is lost. But it opens lines for Black's knight and the g7 bishop.
+- f3 prepares g4 | Your king is there. f3 only holds the centre.
+! After exf5 a knight lands on f5 and the g7 bishop wakes up. Keep the chain, and be quick with c5: Black is coming with ...f4 and ...g5.
+after: s:e4 w:c4c5
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Bc4 c5 8. Ne2
+? Why e2 for the knight in the Grünfeld?
++ On f3 it could be pinned by ...Bg4, and d4 would lose a defender
+- To go to g3 and attack | It stays near the centre. Think about what Black attacks.
+- To make room for the queen on f3 | The queen stays. Think about what Black attacks.
+! Black's whole game is pressure on d4. On e2 the knight guards it, cannot be pinned, and leaves the f-pawn free.
+after: xb:c8g4 w:e2d4 s:d4
+
+@ 1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. Nf3 Bg7 8. Be2 O-O 9. O-O Re8 10. Nd2
+? Where is this knight going?
++ To c4, to attack the pawn on d6
+- To b3, to stop ...b5 | a4 does that job. The knight has a target.
+- To f1 and g3 | The kingside is quiet. The knight has a target.
+! d6 is the weak point of the Benoni: no pawn can guard it. Nc4 and Bf4 hit it, a4 stops ...b5, and e5 breaks through when Black runs out of moves.
+draw: s:d2
+after: w:d2c4 w:c4d6
+
+// The Dutch
+@ 1. d4 f5 2. g3 Nf6 3. Bg2 e6 4. Nf3 d5
+? The Stonewall. Which square has Black given up for good?
++ The e5 square: no black pawn can ever attack it
+- The e4 square | e4 is exactly what Black's pawns control. Look at the square next to it.
+- The c5 square | The b-pawn can still cover c5. Look at e5.
+! The d- and f-pawns have both gone past e5. Put a knight there and keep it there: Black can only remove it with pieces.
+after: s:e5 w:f3e5

@@ -1,0 +1,117 @@
+course: rep-scandi
+
+@ 1. e4 d5 2. exd5 Qxd5
+? White will gain a move by hitting your queen. What do you get for it?
++ An open game: no pawn of yours stands in front of your bishops
+- A lead in development | It is White who gains the move. Look at your bishops.
+- An attack on White's king | Not for a long time. Look at your bishops.
+! The e4 pawn is gone and your d-pawn too. Both bishops come out freely, and you know your setup from move one.
+after: b:c8f5 b:f8b4
+
+@ -
+? Which one is the Scandinavian?
++ # 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5
+- # 1. e4 c6 2. d4 d5 | The Caro-Kann: Black prepares ...d5 with a pawn first.
+- # 1. e4 Nf6 2. e5 Nd5 | Alekhine's Defence: a knight is chased, not the queen.
+- # 1. e4 e5 2. d4 exd4 3. Qxd4 | Here it is White's queen that came out early.
+! Your queen on a5, and no pawn of yours in the centre yet. The c3 knight is the one that chased her.
+
+// The main line
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5
+? Why does the queen go to a5?
++ It is out of reach there, and it will pin the knight on c3
+- To give check on e5 next | A check that helps White develop. The queen wants a quiet square.
+- To attack the a2 pawn | a2 is guarded by the rook. The queen wants a quiet square.
+! Once the d-pawn moves, the c3 knight is pinned to the king. And from a5 the queen watches the whole fifth rank.
+after: xb:a5e1 s:c3
+
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6
+? A small pawn move. What is it for?
++ It gives the queen a way home to c7 or d8
+- It prepares ...b5 | That comes much later, if at all. Think about your queen.
+- It prepares ...c5 in one more move | Then the pawn would have gone there at once. Think about your queen.
+! A queen out early needs a way back. The pawn also covers b5 and d5, the squares White's knight wants.
+after: b:a5c7 b:a5d8 s:b5 s:d5
+
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5
+? The bishop comes out before ...e6. Why that order?
++ After ...e6 it would be shut in behind its own pawns
+- It attacks c2 at once | c2 is guarded. Think about what ...e6 does to this bishop.
+- It stops White from castling | White can castle. Think about what ...e6 does to this bishop.
+! Bishop out, then ...e6 behind it. You get a solid pawn wall and no bad bishop.
+after: b:e7e6 s:f5
+
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6 8. Nd5
+? The knight jumped, and the bishop behind it hits your queen. Where does she go?
++ Qd8
+- Qa4 | The queen no longer guards c7. Nc7+ forks your king and rook.
+- Qxd2+ | That gives the queen for two small pieces. Not enough.
+! Home, and from there she attacks the knight on d5 once more. Now you see what ...c6 was for.
+after: b:d8d5 s:c7
+
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6 8. Nd5 Qd8 9. Nxf6+ Qxf6 10. Qe2 Nd7 11. O-O-O Be7
+? White castled long. Where does your king go?
++ Short: then your queenside pawns are free to attack
+- Long as well | Then nobody attacks, and White has more space.
+- It stays in the middle | The e-file can open. A king needs a home.
+! Kings on opposite sides: your pawns can run at White's king, and ...b5 comes with gain of time on the bishop.
+after: b:b7b5 s:c1
+
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Nf3 Nf6 5. Bc4 c6 6. d3 Bg4 7. Bd2 e6 8. h3 Qh5
+? The bishop was attacked, and you moved the queen. Why?
++ The pin stays, and g4 to break it would wreck White's kingside
+- You threaten mate on h3 | No mate yet. Think about the pin on f3.
+- You want to trade queens | The queens stay on. Think about the pin on f3.
+! If the pawn takes the bishop, your queen takes the rook on h1. So the knight on f3 stays pinned, and White has to loosen the king to get free.
+after: b:g4f3 xb:h5h1
+
+// Other third moves
+@ 1. e4 d5 2. exd5 Qxd5 3. d4 e5
+? Against 3.Nc3 you would never play this. Why does it work now?
++ No knight has chased your queen, so she stands strong in the centre
+- White cannot take on e5 | White can. Look at what your queen is doing on d5.
+- You are ahead in development | Not yet. Look at what your queen is doing on d5.
+! White spent the move on a pawn instead of hitting the queen. From d5 she backs up the strike at d4.
+after: b:d5d4 s:d4
+
+@ 1. e4 d5 2. exd5 Qxd5 3. d4 e5 4. dxe5 Qxd1+ 5. Kxd1 Nc6
+? You are a pawn down. Why is that fine?
++ White's king is stuck in the middle, and the e5 pawn cannot be held
+- You have the bishop pair | So has White. Look at the king on d1.
+- The endgame is a draw anyway | You want more than a draw. Look at the king on d1.
+! White cannot castle any more. You develop with threats, castle long with check, and the pawn comes back.
+draw: s:d1
+after: b:c6e5 xb:e8c8 s:e5
+
+@ 1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 4. Be2 Nc6 5. d4 O-O-O
+? Why castle long here?
++ The rook lands on the d-file and hits d4 at once
+- The king is safer on the queenside | It is no safer there. Look at what the rook does.
+- To push the kingside pawns | No pawn storm here. Look at what the rook does.
+! One move, two jobs: the king is out of the centre and the rook joins queen and knight against d4.
+after: b:d8d4 s:d4
+
+// Second-move tries
+@ 1. e4 d5 2. e5 Bf5 3. d4 e6
+? This looks like a French. What is the difference?
++ Your light-squared bishop is outside the pawn chain
+- You have more space | White has the space. Look at the bishop on f5.
+- White can no longer castle | White can. Look at the bishop on f5.
+! All the French plans work: ...c5, ...Nc6, ...Qb6 against d4. And the problem piece of the French is already out.
+after: s:f5 b:c7c5
+
+@ 1. e4 d5 2. Nc3 d4
+? Why push past instead of taking on e4?
++ It gains space and chases the knight
+- Taking would lose a pawn | It would not. But it brings White's knight to the centre for free.
+- It opens the d-file | The file is closed now. Think about the knight on c3.
+! The knight has to move again, and to a worse square. Then ...e5 gives you a big centre for nothing.
+after: b:e7e5 s:c3
+
+@ 1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3 5. Nxf3 e6
+? White gave a pawn for an attack. How do you play?
++ Solid and simple: develop, castle, give no targets
+- Grab more pawns | One is enough. Every pawn you take costs a move you need.
+- Attack White's king yourself | You are behind in development. First get safe.
+! A gambit lives on open lines and lost time. Give neither, and the extra pawn is still there in the endgame.
+after: b:f8e7 xb:e8g8
