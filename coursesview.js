@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261217i";
-import * as aiCoach from "./aicoach.js?v=20261217i";
-import { newTag } from "./whatsnew.js?v=20261217i";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261217i";
+import * as core from "./core.js?v=20261217j";
+import * as aiCoach from "./aicoach.js?v=20261217j";
+import { newTag } from "./whatsnew.js?v=20261217j";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261217j";
 
-const V = "20261217i";
+const V = "20261217j";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -930,12 +930,19 @@ function hint(o) {
   app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: at ? squares(line.moves[at - 1].uci) : null, arrows: hintMarks(o) });
 }
 
-// Back to the start of the line, same attempt: what went wrong so far still counts.
+// Back to the start of the line for a fresh go: a clean run after Start again counts as
+// clean (Sebastian, 2026-12-17: "if you reset ... you do pass it if you pass it after the reset").
 function restart(o) {
   if (!still(o)) return;
   clearTimeout(o.nudge);
   o.asking = false;
   o.tries = 0;
+  o.slips = 0;
+  o.missed = new Set();
+  o.revealed = false;
+  o.hints = 0;
+  o.hintAt = null;
+  o.times = [];
   hush();
   app.setNote("");
   o.restarted = true;   // every move from the start, none played for you
