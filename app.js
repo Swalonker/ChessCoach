@@ -6767,7 +6767,6 @@ function showQuest(level = null) {
         }).join("")}</select></label>
         <button class="q-info" id="q-info" aria-label="What the symbols mean" aria-expanded="false" aria-controls="q-legend">i</button></div>
         <div id="q-legend" hidden>${questLegend(n)}</div>
-        <button class="q-book" id="q-book">${TILE_ICON("lesson")}<span>The opening</span></button>
         ${!open ? `<p class="q-locked">🔒 Beat ${esc(quest.champion(n - 1).name)} to travel here.</p>`
           : locked ? `<p class="q-locked">${q.lock.why === "loss" ? "You lost the game: this map is closed until tomorrow." : "The time rift closed this map until tomorrow."}</p>`
           : at > quest.tilesOf(n) ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>` : ""}
@@ -6784,8 +6783,6 @@ function showQuest(level = null) {
     </div>`;
   document.getElementById("q-intro").onclick = () => { window.scrollTo(0, 0); n === 1 ? questIntro() : hasScene(n) ? questScene(n) : questIntro(); };
   document.getElementById("q-era").onchange = (e) => { window.scrollTo(0, 0); showQuest(Number(e.target.value)); };
-  const book = document.getElementById("q-book");
-  book.onclick = () => { window.scrollTo(0, 0); questOpening(n); };
   // The opening board folds away (Sebastian, 2026-12-17); it stays as you left it.
   if (storyBoardOpen()) questExplore(n);
   document.getElementById("q-ex-toggle").onclick = (e) => {
@@ -6796,10 +6793,6 @@ function showQuest(level = null) {
     if (show && !box.childElementCount) questExplore(n);
     if (!show) document.getElementById("tmap-info")?.classList.remove("flat");
   };
-  quest.mapCourses(n).then((list) => {
-    const label = book.querySelector("span");
-    if (list.length && label) label.textContent = list.length === 1 ? `Every line of ${list[0].name}` : "Every line of this era's openings";
-  }).catch(() => {});
   document.getElementById("q-info").onclick = (e) => {
     const legend = document.getElementById("q-legend"), show = legend.hidden;
     legend.hidden = !show;
