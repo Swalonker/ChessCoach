@@ -1,0 +1,162 @@
+course: rep-qgd
+
+@ -
+? Which one is the Nimzo-Indian?
++ # 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
+- # 1. d4 Nf6 2. c4 e6 3. Nf3 d5 | The Queen's Gambit Declined: the pawn holds d5, and no pin.
+- # 1. d4 Nf6 2. c4 e6 3. g3 d5 | The Catalan: White's bishop is going to g2.
+- # 1. d4 Nf6 2. c4 e6 3. Nf3 b6 | The Queen's Indian: White put the knight on f3, so there was nothing to pin.
+! White's knight on c3 and your bishop on b4, pinning it.
+
+// The Nimzo-Indian
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
+? What does the pin on c3 stop?
++ e4: the pinned knight no longer guards that square
+- White from castling | White can still castle. Think about what the c3 knight was supporting.
+- White's c-pawn from moving | The c-pawn is free. Think about what the c3 knight was supporting.
+! White played Nc3 to get e4 in. With the knight pinned, your f6 knight controls e4, and White has no big centre.
+draw: b:b4c3
+after: xw:e2e4 s:e4 b:f6e4
+
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. a3 Bxc3+ 5. bxc3 c5
+? You gave a bishop for a knight. What did you get?
++ Doubled c-pawns: no pawn can ever guard c4, and ...c5 fixes it in place
+- The bishop pair | That is what White got. Look at White's pawns.
+- A lead in development and nothing else | You get more: a target that stays for the whole game.
+! The pawn on c4 cannot move forward and has no pawn beside it. You go after it with ...b6, ...Ba6 and a knight on a5.
+draw: s:c4
+after: s:c4 s:c3
+
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. a3 Bxc3+ 5. bxc3 c5 6. e3 Nc6 7. Bd3 O-O 8. Ne2 b6
+? What is ...b6 for?
++ ...Ba6, to attack the weak pawn on c4
+- ...Bb7, to fight for e4 | A good square in other lines. Here there is a target: c4.
+- To stop a4 and a5 | White's a-pawn is not the worry. Look at c4.
+! Bishop to a6, knight to a5: two attackers on a pawn that no pawn can guard. White has to defend it with pieces.
+after: b:c8a6 b:a6c4 b:c6a5
+
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3
+? White asks the bishop. What do you play?
++ Bxc3+
+- Be7 | Going back wastes the move you spent on ...Bb4. White plays e4 and gets the big centre you wanted to stop.
+- Ba5 | After b4 and c5 the bishop is trapped on b6.
+! Take. White keeps healthy pawns and gets two bishops, but the queen has moved twice and you are ahead in development.
+after: s:e4
+
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3
+? White has two bishops and healthy pawns. What do you have?
++ A lead in development: open the centre with ...d5 while White is behind
+- The better pawn structure | The pawns are equal here. Count the pieces that are out.
+- Nothing yet: defend and wait | Waiting lets the bishops grow. Use your time now.
+! White has only the queen out, and she has moved twice. You are castled. Open the game before White catches up.
+after: b:d7d5
+
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. Nf3 c5 7. O-O dxc4
+? Why take on c4 only now?
++ The bishop already moved to d3: it must move again to take back, and you gain a tempo
+- To open the d-file for a queen trade | No queen trade is near. Count the bishop's moves.
+- To win a pawn | White takes back at once. Count the bishop's moves.
+! Take on c4 after the f1 bishop has moved. It goes f1, d3, c4: two moves to reach one square. The same idea comes back all over the Queen's Gambit.
+after: w:d3c4
+
+@ 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Bg5 h6 5. Bh4 c5 6. d5 d6 7. e3 Bxc3+ 8. bxc3 e5
+? You gave up a bishop. Why close the centre with ...e5?
++ In a closed position knights are better than bishops
+- To win the d5 pawn | d5 is well guarded. Think about which pieces like closed positions.
+- To open the f-file | The f-file stays closed. Think about which pieces like closed positions.
+! Bishops need open lines. With the pawns locked, White's two bishops have little to do and your knights can go after the weak c-pawns.
+after: s:e5 s:d5 s:c4
+
+// The Queen's Gambit Declined
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5
+? Which piece is your problem piece in the Queen's Gambit Declined?
++ The c8 bishop, shut in behind the e6 pawn
+- The f8 bishop | It comes out to e7 at once. Look at the other bishop.
+- The b8 knight | It has d7. Look at what the e6 pawn blocks.
+! The d5 pawn holds the centre, but e6 locks the bishop in. Free it with ...b6 and ...Bb7, or with ...dxc4 and then ...e5 or ...c5.
+after: s:c8 s:e6
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6 8. cxd5 Nxd5
+? Why take back with the knight?
++ To trade pieces: trades help the side with less space
+- To win the c3 knight | It is guarded. Think about how much room your pieces have.
+- To keep the e-file closed | The e-file is not the point. Think about how much room your pieces have.
+! Two pairs of pieces come off, and your position can breathe. After ...exd5 later, the c8 bishop has a free diagonal as well.
+after: b:d5c3 w:h4e7
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bxf6 Bxf6 8. Rc1 c6 9. Bd3 Nd7 10. O-O dxc4 11. Bxc4 e5
+? What does ...e5 do for you?
++ It frees the c8 bishop, and with open lines your two bishops count
+- It wins the d4 pawn | d4 is guarded. Look at your bishop on c8.
+- It starts an attack on White's king | No attack yet. Look at your bishop on c8.
+! First ...dxc4, then ...e5: the standard way to free your game. The diagonal from c8 opens, and bishops love open positions.
+after: b:c8g4 s:e5
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. cxd5 exd5 5. Nc3 c6 6. Bg5 Be7 7. Qc2
+? What is 7.Qc2 aimed at?
++ It takes f5 away from your c8 bishop, its best square
+- It attacks the c6 pawn | c6 is safe behind its own pieces. Follow the queen's diagonal.
+- It only prepares castling long | It does more. Follow the queen's diagonal.
+! After ...exd5 your bishop is free and wants f5. The queen on c2 stops that: ...Bf5 would just lose the bishop.
+draw: s:c2
+after: w:c2f5 xb:c8f5
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. cxd5 exd5 5. Nc3 c6 6. Bg5 Be7 7. Qc2 Nbd7 8. e3 O-O 9. Bd3 Re8 10. O-O Nf8
+? Why bring the knight to f8?
++ It guards h7 against the queen and bishop, and can go on to g6 or e6
+- It had no other squares | It had b6 too. Look at White's queen and bishop.
+- To trade it on d7 | Nothing comes to d7. Look at White's queen and bishop.
+! White's queen and bishop are lined up on h7. With the knight on f8 your king is safe, and the knight can join the game from g6 or e6.
+after: w:d3h7 b:f8h7
+
+@ 1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. cxd5 exd5 5. Nc3 c6 6. Bg5 Be7 7. Qc2 Nbd7 8. e3 O-O 9. Bd3 Re8
+? White often pushes b4 and b5 in this structure. What is that aimed at?
++ Your c6 pawn: after a trade on c6 it is left weak
+- Your king | The king is on the other side. Follow the b-pawn.
+- The a7 pawn | a7 is not the target. Follow the b-pawn to where it lands.
+! The minority attack: two pawns against three. Meet it with ...a6 and keep c6 strong, while your own play is on the kingside.
+after: w:b2b4 s:c6
+
+// The Catalan
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7
+? Why is b7 the right square for your bishop against the Catalan?
++ It faces the g2 bishop, so White no longer owns the long diagonal
+- It guards the a6 pawn | a6 is not in danger. Look along the long diagonal.
+- It wins the g2 bishop | Nothing is won. But look along the long diagonal.
+! The Catalan lives on the g2 bishop pressing on your queenside. With ...a6, ...b5 and ...Bb7 you gained time on the queen and put a bishop right in its way.
+after: b:b7g2
+
+// 1.d4 without 2.c4
+@ 1. d4 Nf6 2. Bf4 e6 3. e3 c5
+? What is your setup against the London, the Torre and the Colle?
++ ...e6, ...c5 and ...d5: hit d4 early and watch b2
+- A fianchetto with ...g6 | This repertoire keeps one setup: pawns on e6, c5 and d5.
+- Copy White's moves | You hit the centre instead. Pawns on e6, c5 and d5.
+! One setup against all of them. You develop behind the pawns, castle, and look for ...Qb6 when White's bishop has left c1.
+after: b:c5d4 s:b2
+
+@ 1. d4 Nf6 2. Nf3 e6 3. Bg5 c5 4. e3 h6 5. Bh4 Qb6
+? Why ...Qb6?
++ White's bishop left c1, so nothing guards b2
+- To trade queens | No trade is offered. Look at b2.
+- To pin the d4 pawn | Nothing is pinned. Look at b2.
+! Every system with an early Bf4 or Bg5 leaves b2 behind. White has to spend a move on it, and you take over on the queenside.
+after: b:b6b2 s:c1
+
+@ 1. d4 Nf6 2. Nc3 d5 3. e4 dxe4 4. f3 exf3 5. Nxf3
+? You are a pawn up. Why the modest ...e6, and not ...Bg4?
++ After ...Bg4, h3 the bishop gets traded: White has two bishops and open lines to attack
+- ...Bg4 loses a piece | No piece is lost. But the bishop is chased and traded, and that helps White.
+- ...e6 wins a second pawn | No second pawn. It is about keeping your king safe.
+! White gave a pawn for open lines. Keep your light-squared bishop for defence, play ...e6, ...Be7 and castle. The extra pawn stays.
+draw: xb:c8g4
+after: b:e7e6 xb:c8g4
+
+// Flank openings
+@ 1. Nf3 Nf6 2. g3 d5 3. Bg2 e6 4. O-O Be7 5. d3 O-O 6. Nbd2 c5 7. e4 Nc6 8. Re1 b5
+? White will push e5 and attack on the kingside. Where do you play?
++ On the queenside: ...b5 gains space where your pawns already point
+- On the kingside too | Your pawns point the other way. Play where you are stronger.
+- In the centre, with ...e5 | White's pieces are ready for that. Your space is on the queenside.
+! When the centre is closed, play on the wing where your pawns lead. White goes for your king, you go for the queenside, and speed matters.
+after: b:b5b4 b:a7a5

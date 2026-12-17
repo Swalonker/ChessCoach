@@ -7,15 +7,19 @@
 import * as core from "./core.js?v=20261216d";
 import * as aiCoach from "./aicoach.js?v=20261216d";
 import { newTag } from "./whatsnew.js?v=20261216d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261216d";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261216d";
 
 const V = "20261216d";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
+const QUIZ_SIZE = 8;              // questions in one Quiz session
+const CHECK_NEW = 2;              // questions after a line you just learned (one after a review)
 
 let app = null;                   // { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard }
 let run = null;                   // the session on the board
+let quizzes = null;               // courses/quiz.json once loaded: {course id: [question...]}
+const quizReady = () => loadQuiz().then((all) => { quizzes = all; return all; }).catch(() => (quizzes || {}));
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -253,9 +257,10 @@ export async function showCourse(deps, id) {
   app = deps;
   stop();
   app.setNav("courses");
-  const course = await loadCourse(id);
+  const [course, quizAll] = await Promise.all([loadCourse(id), quizReady()]);
   if (run) return;
   const s = status(course), now = Date.now();
+  const questions = quizAll[course.id] || [];
   const pct = Math.round((100 * s.learned) / s.total);
   const state = (line) => {
     const k = known(line.id);
@@ -268,6 +273,7 @@ export async function showCourse(deps, id) {
       <h2>${esc(course.title)}</h2>
       <div class="progress"><div class="track"><i style="width:${pct}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
       ${buttons(course, s)}
+      ${questions.length ? `<button class="btn secondary spaced quiz-start" id="course-quiz"><span>Quiz${newTag("course-quiz")}</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button>` : ""}
       <button class="btn quiet spaced" id="all-courses">All courses</button>
     </div>
     ${course.chapters.map((chapter, c) => {
@@ -281,6 +287,7 @@ export async function showCourse(deps, id) {
     }).join("")}`;
   wire([course]);
   document.getElementById("all-courses").onclick = () => showCourses(app);
+  if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
   for (const row of app.view.querySelectorAll("[data-line]")) row.onclick = () => {
     const line = course.lines.find((l) => l.id === row.dataset.line);
     const k = known(line.id);
@@ -294,6 +301,7 @@ function startLearn(course, lines) {
   if (!lines.length) return;
   app.track("course-learn");
   run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
+  quizReady();
   showLine();
 }
 
@@ -302,6 +310,7 @@ function startReview(course, lines, practice = false) {
   if (!lines.length) return;
   app.track("course-review");
   run = { course, lines, pos: 0, mode: "review", practice, results: [], seen: new Set(), intros: new Set() };
+  quizReady();
   showLine();
 }
 
@@ -324,6 +333,7 @@ export function routineLine(deps, course, line, hooks) {
   const mode = teach ? "learn" : k || tactics || hooks.memory ? "review" : "learn";
   run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, teach, results: [], seen: new Set(), intros: new Set(), routine: hooks };
   window.scrollTo(0, 0);
+  quizReady();
   showLine();
 }
 
@@ -997,9 +1007,12 @@ function reveal(o, lead = "") {
 }
 
 function finish(o) {
-  if (run.routine) return routineFinish(o);
   // The moves you slipped on come back from random spots before the result.
-  if (o.missed && o.missed.size && !o.drilled) return reviewDrill(o);
+  if (!run.routine && o.missed && o.missed.size && !o.drilled) return reviewDrill(o);
+  // Then the line's questions: do you know why, not only which move.
+  const ask = checkFor(o);
+  if (ask.length) return check(o, ask);
+  if (run.routine) return routineFinish(o);
   const { line } = o;
   const learning = run.mode === "learn" && !run.again;
   const clean = learning || o.slips === 0;
@@ -1109,6 +1122,180 @@ function summary() {
       <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
       <button class="btn" id="to-course">Back to the course</button>
     </div>${streakCard()}`;
+  document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
+}
+
+// ------------------------------------------------------------ the quiz
+// Multiple choice questions on a picture of the board (Sebastian, 2026-12-17:
+// "multiple choice questions that really make you learn the opening ... with
+// screenshots"). They ask why: the idea of a move, the plan, what a mistake
+// allows. One answer, then the coach's why. They come after a line (check) and
+// as a Quiz of their own on the course page.
+
+function shuffled(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
+/**
+ * Put one question on the screen: the board picture (the page's #board) and,
+ * in #quiz-box, the question with its answers in random order. `done(right)`
+ * is called once it is answered and the coach's why is shown.
+ */
+function question(q, { eyebrow, side, done }) {
+  const box = document.getElementById("quiz-box"), wrap = document.querySelector(".course-board .board-wrap");
+  if (!box || !wrap) return;
+  const last = q.last ? squares(q.last) : null;
+  wrap.hidden = !q.fen;
+  for (const el of wrap.querySelectorAll(".finale-banner")) el.remove();
+  if (q.fen) {
+    app.Board.mount({ fen: q.fen, legal: [], flipped: side === "b", last, interactive: false, onMove: () => {} });
+    app.Board.show({ fen: q.fen, legal: [], interactive: false, last, arrows: marksOf(q.draw, side) });
+  }
+  app.setNote("");
+  const boards = Boolean(q.o[0].f);
+  box.innerHTML = `<div class="card quiz-card">
+    <p class="eyebrow">${esc(eyebrow)}</p>
+    <h2>${esc(q.q)}</h2>
+    <div class="quiz-opts${boards ? " boards" : ""}">${shuffled(q.o.map((x, i) => i)).map((i) =>
+      `<button class="quiz-opt" data-o="${i}">${boards ? app.stillBoard(q.o[i].f, side) : `<span>${esc(q.o[i].t)}</span>`}</button>`).join("")}</div>
+    <div class="course-coach quiz-why" hidden>
+      <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move"></p></div>
+      <p class="walk-say"></p>
+    </div>
+  </div>`;
+  const opts = box.querySelector(".quiz-opts");
+  for (const b of opts.querySelectorAll(".quiz-opt")) b.onclick = () => {
+    if (opts.classList.contains("done")) return;
+    const i = Number(b.dataset.o), right = i === 0, picked = q.o[i];
+    opts.classList.add("done");
+    for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
+    if (!right) b.classList.add("wrong");
+    answered(q.id, right);
+    if (q.fen) {
+      // The right move is played on the picture; the drawings show the why.
+      const move = q.o[0].u, fen = move ? core.fenAfter(q.fen, [move]) : q.fen;
+      app.Board.show({ fen, legal: [], interactive: false, last: move ? squares(move) : last, arrows: marksOf(q.after || q.draw, side) });
+      app.Board.react(right ? "good" : "bad");
+    }
+    const why = box.querySelector(".quiz-why");
+    why.querySelector(".course-move").textContent = right ? "Right" : "Not quite";
+    why.querySelector(".walk-say").textContent = `${!right && picked.s ? picked.s + "\n" : ""}${q.why}`;
+    why.classList.toggle("missed", !right);
+    why.hidden = false;
+    done(right);
+  };
+}
+
+// ---- After a line: its questions. Two after a line you just learned, one after a review.
+function checkFor(o) {
+  if (o.checked || !quizzes || !run || run.again || run.tactics) return [];
+  if (run.routine && run.routine.strict) return [];
+  const mine = (quizzes[run.course.id] || []).filter((q) => q.line === o.line.id);
+  if (!mine.length) return [];
+  return quizPick(mine, run.mode === "learn" ? CHECK_NEW : 1);
+}
+
+function check(o, list) {
+  const { line } = o;
+  o.checked = true;
+  o.asking = false;
+  o.phase = "check";
+  clearTimeout(o.nudge);
+  const prompt = document.getElementById("prompt"), ai = document.getElementById("ai-coach");
+  const box = document.createElement("div");
+  box.id = "quiz-box";
+  const page = document.querySelector(".course-board");
+  prompt.hidden = true;
+  if (ai) ai.hidden = true;
+  prompt.after(box);
+  page.classList.add("quiz-board");
+  let k = 0;
+  const next = () => {
+    if (!still(o)) return;
+    if (k >= list.length) {
+      // Back to the line as it ended, and on to its result.
+      box.remove();
+      page.classList.remove("quiz-board");
+      prompt.hidden = false;
+      if (ai) ai.hidden = false;
+      document.querySelector(".course-board .board-wrap").hidden = false;
+      const end = line.moves.length;
+      app.Board.mount({ fen: fenAt(line, end), legal: [], flipped: line.me === "b", last: squares(line.moves[end - 1].uci), interactive: false, onMove: played });
+      o.phase = "play";
+      return finish(o);
+    }
+    const q = list[k];
+    k += 1;
+    dock("");
+    question(q, { eyebrow: list.length > 1 ? `Question ${k} of ${list.length}` : "Question", side: line.me,
+      done: () => dock(`<div><button class="btn" id="quiz-next">Next</button></div>`, { "quiz-next": next }) });
+  };
+  next();
+}
+
+// ---- The Quiz of a course: QUIZ_SIZE questions, the ones you miss once more at the end.
+function startQuiz(course, questions) {
+  const list = quizPick(questions, QUIZ_SIZE);
+  if (!list.length) return;
+  app.track("course-quiz");
+  run = { course, lines: [], pos: 0, mode: "quiz", results: [], quiz: { all: questions, list, at: 0, right: 0, total: list.length, missed: [], second: false } };
+  window.scrollTo(0, 0);
+  app.setNav(null);
+  document.getElementById("app").dataset.view = "puzzle";
+  app.view.innerHTML = `<div class="puzzle course-board quiz-board"><div class="stage">
+    <div class="progress"><div class="track"><i id="quiz-track"></i></div><span class="label" id="quiz-label"></span></div>
+    <p class="category" id="quiz-chapter"></p>
+    <div class="board-wrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="board-note" id="note"></p>
+    </div><div class="side"><div class="scroll"><div id="quiz-box"></div></div>
+    <div class="dock"><div id="dock"></div></div></div></div>`;
+  quizNext(run);
+}
+
+function quizNext(r) {
+  if (run !== r) return;
+  const z = r.quiz;
+  if (z.at >= z.list.length) {
+    // The ones you missed come once more, then the result.
+    if (z.second || !z.missed.length) return quizSummary(r);
+    z.second = true;
+    z.list = z.missed;
+    z.at = 0;
+  }
+  const q = z.list[z.at], n = z.at + 1;
+  z.at += 1;
+  const chapter = q.ch == null ? "" : r.course.chapters[q.ch].title;
+  document.getElementById("quiz-track").style.width = `${(100 * (z.second ? z.total : n - 1)) / z.total}%`;
+  document.getElementById("quiz-label").textContent = z.second ? `Again ${n} of ${z.list.length}` : `Question ${n} of ${z.total}`;
+  document.getElementById("quiz-chapter").textContent = `${r.course.title}${chapter ? ` · ${chapter}` : ""}`;
+  dock("");
+  window.scrollTo(0, 0);
+  question(q, { eyebrow: "", side: r.course.side, done: (right) => {
+    if (!z.second) { if (right) z.right += 1; else z.missed.push(q); }
+    const last = z.at >= z.list.length && (z.second || !z.missed.length);
+    dock(`<div><button class="btn" id="quiz-next">${last ? "Finish" : "Next"}</button></div>`, { "quiz-next": () => quizNext(r) });
+  } });
+}
+
+function quizSummary(r) {
+  const z = r.quiz;
+  run = null;
+  practised(r.course.id);
+  app.setNav("courses");
+  const more = z.all.length > z.total;
+  app.view.innerHTML = `<div class="card">
+      <p class="eyebrow">${esc(r.course.title)} · Quiz</p>
+      <h2>${z.right} of ${z.total} right</h2>
+      ${z.missed.length ? `<ul>${z.missed.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>` : ""}
+      <button class="btn" id="quiz-more">${more ? "More questions" : "Again"}</button>
+      <button class="btn quiet" id="to-course">Back to the course</button>
+    </div>${streakCard()}`;
+  document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all);
   document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
 }
 

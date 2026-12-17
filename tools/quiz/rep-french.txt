@@ -1,0 +1,138 @@
+course: rep-french
+
+@ 1. e4 e6 2. d4 d5
+? The French has one problem piece. Which one?
++ The bishop on c8
+- The knight on g8 | It finds work on f6, e7 or h6. Look at what the e6 pawn blocks.
+- The queen | She gets out on the queenside. Look at what the e6 pawn blocks.
+! The e6 pawn shuts its diagonal, and your centre pawns stand on its colour. A lot of your plans are about swapping it or getting it out.
+draw: s:c8
+after: s:c8 s:e6
+
+@ -
+? Which one is the French Advance?
++ # 1. e4 e6 2. d4 d5 3. e5
+- # 1. e4 c6 2. d4 d5 3. e5 | The Caro-Kann: the pawn is on c6, so the c8 bishop is still free.
+- # 1. e4 e6 2. d4 d5 3. exd5 exd5 | The Exchange: the e-pawns are gone.
+- # 1. e4 e6 2. d4 d5 3. Nc3 | White keeps the tension. The pawn has not gone to e5.
+! White's pawn on e5, and your pawns on e6 and d5. The centre is closed, so the play moves to the wings.
+
+// The Advance
+@ 1. e4 e6 2. d4 d5 3. e5
+? White's pawn chain is d4 and e5. Where do you hit it?
++ At d4, with the c-pawn
+- At e5, with the f-pawn | That weakens e6 and the light squares around your king. Start at the other end.
+- Nowhere yet: the knight goes to c6 first | Then the knight stands in front of your c-pawn, and the chain is never attacked from the side.
+! e5 stands on d4. Attack the base and the whole chain shakes. The pawn first, then the knight behind it.
+after: b:c7c5 s:d4
+
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6
+? The queen is a third attacker on d4. What else does it do?
++ It ties the c1 bishop to the b2 pawn
+- It threatens a check on b4 | That check does nothing here. Look along the b-file.
+- It gets ready to castle long | Your king is not in a hurry. Look along the b-file.
+! If the bishop comes out, b2 falls. So White's most natural developing move is not on, and d4 stays short of guards.
+after: b:b6d4 b:b6b2
+
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 c4
+? You let d4 off the hook. What do you get for it?
++ The b3 square, for a knight coming from a5
+- A passed pawn on c4 | The pawn is not passed: White's b-pawn can still stop it.
+- An attack on White's king | The king is far away. Look at the square White's a-pawn left behind.
+! White wanted b4. Now that push can be taken in passing, the queenside is locked, and b3 is a hole in White's camp.
+after: s:b3 b:c6a5 b:a5b3
+
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Be2 cxd4 7. cxd4 Nh6
+? Where is this knight going?
++ To f5, to attack d4 a fourth time
+- To g4, to attack e5 | e5 is the head of the chain. Your pieces are all aimed at its base.
+- To f7, after ...f6 | That is a slow plan. Your pieces are all aimed at d4.
+! Queen, knight, and soon a second knight: everything points at d4. The knight goes round the edge because e7 would block the bishop.
+after: b:h6f5 b:f5d4 s:d4
+
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4
+? The d4 pawn looks free. What do you play?
++ Bd7
+- Nxd4 | After the trade on d4 your queen stands there, and Bb5+ uncovers White's queen. Yours is lost.
+! The bishop on d3 stands between the queens. If it moves away with check, your queen on d4 is gone. Cover b5 first, then take.
+after: s:b5 xw:d3b5
+
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4 10. Nc3
+? You are a pawn up, and e5 hangs too. Why not take it?
++ It opens the e-file while your king is still in the middle
+- The queen would be trapped | She has squares. The trouble is the file that opens.
+- White wins it straight back | Not at once. The trouble is the file that opens.
+! One pawn is enough. A rook comes to e1, a knight to b5, and your queen is chased while the king waits in the centre. Keep the knight off b5 and develop.
+draw: s:e5
+after: xw:f1e1 xw:c3b5 s:e8
+
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 5. Nf3 Bd7 6. Be2 Bb5
+? Why do you want to trade this bishop?
++ Your pawns stand on light squares, so it has little to do. White's is their good one.
+- To win the b2 pawn | b2 is guarded. Think about which bishop is worth more.
+- To castle long sooner | Castling is not the point. Think about which bishop is worth more.
+! The French bishop for White's best bishop: a fine deal. After it the light squares in White's camp are short of a guard.
+after: b:b5e2
+
+// The Classical
+@ 1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7
+? The knight had to leave f6. Why d7?
++ From d7 it backs up ...c5
+- It is on its way to b6 and c4 | That takes too long. Think about your first pawn break.
+- It makes room for ...f5 | You hit the base of the chain, not the head. Think about your first pawn break.
+! The plan is the same as in the Advance: hit d4. From d7 the knight takes back on c5 and keeps an eye on e5.
+after: b:c7c5 s:d4
+
+@ 1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. Bxe7 Qxe7 7. f4 a6
+? You want ...c5. Why ...a6 first?
++ It keeps the knight off b5, where it heads for d6 and c7
+- It stops a bishop check on b5 | The bishop is not the piece to fear. Look at the knight on c3.
+- It gets the king ready to castle long | Your king usually goes short here. Look at the knight on c3.
+! Your queen left d8, so c7 has lost its guard, and d6 is a hole right next to your king. One small pawn move, and ...c5 comes next without a worry.
+draw: s:a6
+after: xw:c3b5 s:d6 s:c7
+
+@ 1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6 7. Be3 a6 8. Qd2 b5
+? What are the queenside pawns going to do?
++ Chase the c3 knight with ...b4, then ...a5 and ...Ba6 to swap the bad bishop
+- Make a passed pawn on the a-file | Too far off. Think about the knight on c3 and your bishop on c8.
+- Open the b-file for a mating attack | White's king is not there yet. Think about the knight on c3 and your bishop on c8.
+! White's pieces are tied to d4, so your pawns roll. Watch for one thing on the other side: the f-pawn pushing to f5.
+after: b:b5b4 b:c8a6 xw:f4f5
+
+// The Tarrasch
+@ 1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 Qxd5
+? Against 3.Nc3 the queen would not take back on d5. Why is it fine here?
++ The knight on d2 cannot attack her from c3
+- White has to trade queens | No trade is forced. Look at where White's knight went.
+- White's bishop on c1 is blocked | It is, but that is not what keeps your queen safe. Look at where White's knight went.
+! A queen in the centre is only bad when it gets chased. The knight chose d2, so nothing hits her with gain of time.
+draw: s:d2
+after: s:c3 s:d5
+
+@ 1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 exd5 5. Ngf3 Nc6 6. Bb5 Bd6 7. dxc5 Bxc5
+? Your d-pawn is alone. How do you play with it?
++ Keep the pieces on and stay active
+- Trade pieces to reach an endgame | With every trade the pawn gets weaker. In an endgame it is only a target.
+- Push it to d4 at once | There it is easier to attack. Let your pieces use the squares it gives them first.
+! The pawn gives your pieces open lines and good squares. That counts while the board is full. So no easy trades.
+draw: s:d5
+after: s:d5 b:c8g4
+
+// The Exchange
+@ 1. e4 e6 2. d4 d5 3. exd5 exd5
+? White traded in the centre. What changed for you?
++ The c8 bishop has an open diagonal
+- Nothing | Look at your e-pawn. It is no longer on e6.
+- You have more space | The pawns are a mirror: the space is equal.
+! The French bishop is free. Develop fast, and pin a knight with it on g4 when you can.
+after: b:c8g4 s:c8
+
+// Sidelines
+@ 1. e4 e6 2. d3 d5 3. Nd2 Nf6 4. Ngf3 c5 5. g3 Nc6 6. Bg2 Be7 7. O-O O-O
+? White will attack on the kingside. Where is your play?
++ On the queenside, with ...b5, ...a5 and ...b4
+- On the kingside too, with ...f5 | That opens lines in front of your own king, where White is stronger.
+- In the centre, by trading on e4 | That helps White's pieces out. Your space is on the other wing.
+! Each side attacks where it has more room. It is a race, so do not spend moves on defence you do not need.
+after: b:b7b5 b:a7a5

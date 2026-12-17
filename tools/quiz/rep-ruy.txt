@@ -1,0 +1,184 @@
+course: rep-ruy
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5
+? What is the point of 3.Bb5?
++ It puts pressure on the knight that guards e5
+- It pins the knight to the king | The d7 pawn stands between the knight and the king. Nothing is pinned yet.
+- It wins the e5 pawn next move | Not yet: after Bxc6 dxc6 Nxe5, ...Qd4 wins the pawn back.
+! The c6 knight is the only guard of e5. You do not win the pawn at once, but Black has to watch it for the whole game.
+draw: w:b5c6 s:e5
+
+@ -
+? Which one is the Berlin Defence?
++ # 1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6
+- # 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6
+- # 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6
+- # 1. e4 e5 2. Nf3 Nc6 3. Bb5 f5
+! The Berlin is 3...Nf6: Black hits e4 at once. 3...d6 is Steinitz's defence, 3...a6 leads to the main lines, and 3...f5 is the Schliemann.
+
+// Steinitz's defence
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4
+? Why is 4.d4 so strong right after 3...d6?
++ The c6 knight is now pinned, so e5 is hard to hold
+- It opens the d-file for an early queen trade | Trades help Black, who is short of space. You want to keep the pieces on.
+- Black cannot take on d4 | Black can take, and often does. You take back with the knight and own the centre.
+! ...d6 opened the line from b5 to the king. The pinned knight cannot do two jobs at once: recapture on d4 and guard e5.
+draw: w:d4e5
+after: w:d4e5 w:b5c6 s:e8
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 Bd7 5. Nc3 Nf6 6. O-O Be7 7. Re1 exd4
+? Black took on d4. Why not take back with the queen?
++ The c6 knight is no longer pinned, and it takes the queen
+- The queen would be chased by ...c5 | That would only chase it. Something worse comes first.
+- It leaves e4 without a guard | e4 is still held by the c3 knight and the e1 rook.
+! ...Bd7 broke the pin. Take back with the knight: it sits in the middle of the board, and Black has fewer squares.
+draw: xw:d1d4
+after: b:c6d4 s:d7
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 Bd7 5. Nc3 Nf6 6. O-O Be7 7. Re1 O-O
+? Black castled, a natural move. How does Tarrasch's trap begin?
++ Bxc6 first: with the knight gone, e5 has one guard too few
+- dxe5 at once, to open the d-file | After dxe5 Nxe5 Black has traded a pair of pieces and holds. The guard has to go first.
+- Nd5, to trade knights | That trade helps Black, who is short of space. Look at e5.
+! e5 is attacked three times. After Bxc6 Bxc6, dxe5 dxe5, Qxd8 and Nxe5 the pawn falls. Black can take e4 back, but then that knight is pinned on the e-file.
+draw: s:e5
+after: w:b5c6 w:d4e5 w:f3e5
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 Bd7 5. Nc3 Nf6 6. O-O Be7 7. Re1 exd4 8. Nxd4 O-O 9. Bxc6
+? Why give up the bishop for the knight here?
++ Black's best defender of the centre goes, and your d4 knight rules the board
+- It wins a pawn | No pawn falls. The trade is about who controls the centre.
+- The bishop had no squares left | It could go back to f1 or a4. You trade it because the knight was worth more.
+! Black gave up the centre with ...exd4. Without the c6 knight nothing can challenge your knight on d4, and your pieces have all the space.
+after: s:d4
+
+// The Closed Ruy
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O
+? You castled and left e4 to the knight. Why is that fine?
++ The pawn is only lent: Re1 and d4 win it back while Black's king is in the middle
+- The a4 bishop guards e4 | The bishop looks at c6, not at e4.
+- A knight on e4 would be trapped | It is not trapped. It is hit by Re1 and d4, with the king behind it.
+! Taking on e4 opens the e-file in front of Black's own king. That is why most players leave the pawn alone and play 5...Be7.
+draw: b:f6e4
+after: b:f6e4 w:f1e1 w:d2d4
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3
+? What is 8.c3 for?
++ It prepares d4 and gives the bishop a retreat on c2
+- It makes room for the queen on b3 | The bishop stands on b3. The pawn move is about the centre.
+- It starts a pawn storm on the queenside | No storm. You build a centre first, then look at the kingside.
+! c3 and d4 give you two pawns in the centre, as Steinitz liked. And when ...Na5 hits the bishop, it steps back to c2 and keeps its aim.
+after: w:d2d4 w:b3c2
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3
+? Why h3 before d4?
++ It stops ...Bg4, a pin on the knight that supports d4
+- It gives the king an escape square | A bonus. The reason is the f3 knight: pinned by ...Bg4, it can no longer hold d4.
+- It prepares g4 and a pawn storm | Your own king lives there. h3 is a quiet guard move.
+! Your centre needs the f3 knight. With g4 taken from the bishop, d4 comes next and stays.
+draw: s:h3
+after: xb:c8g4 s:f3 w:d2d4
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5
+? The knight attacks your bishop. What do you play?
++ Bc2
+- Bxf7+ | A bishop for one pawn. The rook simply takes, and e5 is still guarded by the d6 pawn.
+- d4 | ...Nxb3 takes the bishop that points at Black's king. Keep it.
+! The bishop steps back to the square c3 kept free. It looks shut in, but it still aims at Black's king and wakes up when the centre opens.
+after: w:b3c2 w:c2h7
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 12. Nbd2
+? Where is this knight going?
++ To f1 and g3, then f5: towards Black's king
+- To b3, to trade the a5 knight | A trade there helps Black. The knight has a bigger job on the other wing.
+- To c4, to hit d6 | The b5 pawn covers c4.
+! The long trip d2, f1, g3. That is why the rook went to e1 early: f1 is free. From g3 the knight eyes f5 and h5.
+draw: s:d2
+after: w:d2f1 w:f1g3 w:g3f5
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8
+? Breyer's 9...Nb8 looks like a retreat. What is the idea?
++ The knight goes to d7: it guards e5 and frees the c-pawn and the b7 bishop
+- Black wants to trade it on a6 or c6 later | From b8 it goes to d7. There it holds e5 for good.
+- It makes room for the queen on c6 | The queen stays home. This is about the knight finding a better square.
+! On c6 the knight stood in the way of the c-pawn and the long diagonal. On d7 it supports e5 and blocks nothing. You use the time to play d4.
+draw: s:b8
+after: b:b8d7 b:d7e5
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Be6 10. d4 Bxb3 11. Qxb3
+? Black traded off your b3 bishop. What do you have in return?
++ The light squares: Black has no bishop left to guard d5 and f7
+- An extra pawn | Material is level. Look at the colour of the squares Black can no longer cover.
+- An open a-file | You took back with the queen, so the a-file is still closed.
+! Black's light-squared bishop is gone too. Your queen already eyes f7 and b5, and d5 can become a home for your pieces.
+after: w:b3f7 w:b3b5 s:d5
+
+// Avoiding the Marshall
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. h3
+? Black castled before ...d6. Why 8.h3 and not 8.c3?
++ After 8.c3 Black has ...d5, the Marshall Attack: a pawn for a lasting attack
+- 8.c3 would lose the e4 pawn | e4 is guarded by the rook. The danger is a pawn Black gives, not one Black takes.
+- ...Bg4 was a threat that had to be stopped first | Not yet a threat. The move order is about ...d5.
+! With the c-pawn at home, ...d5 does not come with the same force. You play d3, then c3 and Nbd2, and reach the same kind of game without the attack.
+draw: xb:d7d5
+
+// The Open Ruy
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4
+? A pawn down, you push another one. Why 6.d4?
++ It opens the centre while Black's king is still in the middle
+- It wins the e5 pawn by force | Winning it back is not the point yet. Look at Black's king.
+- It traps the knight on e4 | The knight has squares. But it is loose, and the e-file is about to open.
+! Black's knight on e4 and pawn on e5 are both loose, and Re1 is coming. Black has no time to keep everything.
+after: w:f1e1 s:e8 s:e4
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6
+? What does your pawn on e5 do for you?
++ It cramps Black's kingside: no knight can come back to f6
+- It is a passed pawn | The f7 pawn can still meet it, so it is not passed. Its job is to take squares.
+- Nothing much: trade it as soon as you can | Keep it. It takes f6 and d6 from Black for the whole game.
+! The pawn on e5 is the heart of the Open Ruy. Black's king has fewer defenders, and your pieces aim at the d5 pawn behind it.
+draw: s:e5
+after: s:e5 s:f6 s:d5
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 exd4 7. Re1 d5
+? Black holds the knight with ...d5. Why is it still in trouble?
++ It is pinned to the king on the e-file and cannot run
+- The d5 pawn can simply be taken | d5 is guarded by the queen. The problem is the file behind the knight.
+- It blocks Black's bishops | The bishops are not the issue. Look at the rook, the knight and the king in one line.
+! The knight cannot move without leaving the king in check. Take back on d4, then Nxc6 and f3 win it.
+draw: s:e4
+after: w:e1e4 s:e8 w:f2f3
+
+// The Berlin
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3
+? Why 4.d3 against the Berlin?
++ It guards e4 and keeps the pieces on: no early queen trade
+- It prepares a quick d4 | d4 comes later, after c3. First e4 needs a guard.
+- It gets ready to castle long | You castle short. d3 is about the e4 pawn.
+! The famous Berlin endgame starts with 4.O-O Nxe4 and an early queen trade. With 4.d3 you keep a long fight: c3, castle, and build slowly.
+draw: w:d3e4
+
+// Other third moves
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4
+? Black offers a knight trade and e5 looks free. What do you play?
++ Nxd4
+- Nxe5 | ...Qg5 hits the knight on e5 and the g2 pawn at once. Black wins back more than the pawn.
+- c3 | ...Nxb5 takes your bishop. You lose it for nothing.
+! Take the knight. Black's pawn lands on d4, where it gets in Black's own way and becomes a target for c3.
+after: w:f3d4
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. d3 fxe4 5. dxe4
+? What did ...f5 cost Black?
++ The king's shelter: the diagonal to g8 is open for good
+- A pawn | Material is level. Look at what used to stand in front of Black's king.
+- The centre: e5 now falls | e5 is still guarded by the knight. The damage is around the king.
+! Without the f-pawn Black's king has no safe home on the kingside. Bc4 or Qd3 use the weak squares e6 and g8.
+after: w:b5c4 w:c4g8
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 Nf6 5. O-O O-O 6. d4
+? 6.d4 comes with a bonus here. Which one?
++ It hits the c5 bishop, so you take the centre with tempo
+- It wins the e5 pawn | e5 is guarded by the knight. The bonus is time.
+- It opens the d-file for your queen | The file stays closed. Look at what the pawn attacks.
+! That is what 4.c3 prepared. The bishop has to move again, and your two centre pawns stand.
+after: w:d4c5

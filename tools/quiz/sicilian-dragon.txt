@@ -1,0 +1,181 @@
+course: sicilian-dragon
+
+// The Open Sicilian
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6
+? Why ...g6 before ...d6?
++ The d-pawn stays at home, so ...d5 can come in one move
+- To castle one move sooner | Castling takes just as long either way. Think about the d-pawn.
+- To stop a knight from coming to b5 | ...g6 does nothing about b5. Think about the d-pawn.
+! That is the whole idea of the Accelerated Dragon. In the normal Dragon the pawn goes to d6 first and ...d5 costs two moves. Here it costs one.
+draw: s:d7
+after: b:d7d5 b:f8g7
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7
+? What makes the g7 bishop so valuable?
++ It shields your king and presses on d4 and b2 along the long diagonal
+- It stops White from castling long | White can castle either way. Look at the diagonal and at your own king.
+- It can be traded for a knight whenever you like | You almost never want that trade. Keep it.
+! Treat it as your best piece. It defends and attacks at once, so White's plan is often Bh6 to trade it off. Allow that only on your terms.
+draw: s:g7
+after: b:g7d4 b:g7b2
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be2
+? A natural developing move. What did White miss?
++ Nxd4
+- Nf6 | A good move most days. But look at d4: who guards that knight?
+- d6 | Too quiet. Look at d4: who guards that knight?
+! The knight on d4 is guarded only by the queen. If the queen takes back, your g7 bishop takes the queen. Always look for ...Nxd4.
+after: b:g7d4 s:d1
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3
+? Why not break with 6...d5 at once?
++ Without a knight on f6 nothing guards d5: White just takes the pawn
+- ...d5 is never good in the Dragon | It is the main idea of this opening. It only has to be prepared.
+- It would lose the g7 bishop | The bishop is safe. Count the guards of d5.
+! Prepare the break first: ...Nf6 and castle. Then ...d5 comes with full force, if White has not stopped it.
+draw: xb:d7d5
+after: xb:d7d5 b:g8f6 s:d5
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. f3 O-O 8. Qd2
+? White plays f3 and Qd2 without Bc4. What do you play?
++ d5
+- d6 | Solid, but you miss your chance: no white bishop watches d5.
+- a6 | Too slow. No white bishop watches d5: use it.
+! This is why you waited with the d-pawn. ...d5 opens the centre before White's attack has started, and your g7 bishop looks straight at d4.
+after: s:d5 b:g7d4
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. Bb3
+? Why not chase the bishop with 8...Na5?
++ e5 hits the f6 knight, and with c6 empty White breaks through
+- The knight would be trapped on a5 | It has squares. The trouble is what it stopped guarding.
+- White trades it and wins a pawn | No pawn is lost that way. Think about e5.
+! The c6 knight covers e5 and d4. When it leaves, e5 chases your f6 knight and tactics on f7 and e6 follow. Fischer won a famous game like this.
+draw: xb:c6a5
+after: w:e4e5 s:f6 s:f7
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 d6 9. f3 Bd7 10. Qd2 Nxd4 11. Bxd4 b5
+? White will come with h4 and h5. What is your answer?
++ A counterattack: ...b5, ...a5-a4 and the c-file. Whoever attacks first usually wins
+- Defend with ...h5 and wait | Waiting loses here. You have your own attack on the other wing.
+- Trade queens as fast as possible | White will not let you. Use your own attack.
+! Kings on opposite sides: it is a race. Your pawns chase the b3 bishop and the c3 knight, and the rook comes to c8.
+after: b:b5b4 b:a7a5 s:c8
+
+// The exchange on c6
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nxc6 bxc6
+? Why take back with the b-pawn?
++ Towards the centre: the b-file opens for your rook and c6 covers d5
+- ...dxc6 would lose a pawn | No pawn is lost. But the queens come off with check and your king is stuck in the middle.
+- To attack the knight on c3 | There is no knight on c3 yet. Think about files and the d5 square.
+! Take towards the centre. Your pawns on c6 and d7 control d5 and e5, and b2 will feel your rook and the g7 bishop.
+after: s:d5 b:a8b8
+
+// The Maroczy Bind
+@ -
+? Which one is the Maroczy Bind?
++ # 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4
+- # 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 | The Open Sicilian: the c-pawn is still on c2.
+- # 1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 | The Rossolimo: the bishop on b5, and no d4.
+- # 1. e4 c5 2. c3 Nf6 | The Alapin: the pawn went to c3.
+! White's pawns on c4 and e4, side by side. Together they take d5 away from you.
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4
+? What do the pawns on c4 and e4 stop?
++ ...d5 and ...b5, your two freeing breaks
+- Castling | You castle as always. Think about your pawn breaks.
+- ...Bg7 | The bishop still goes to g7. Think about your pawn breaks.
+! White gets more space. So you do not fight for space, you fight for squares: trade a pair of knights and press on c4.
+after: xb:d7d5 xb:b7b5
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Be2 Nxd4
+? Why trade knights in the Maroczy?
++ You have less space: every trade gives your pieces more room
+- To win the d4 square for good | White's queen takes back. The gain is room for your pieces.
+- To double White's pawns | White takes back with the queen. No pawns are doubled.
+! The cramped side wants trades. And the queen that takes back on d4 is hit at once by ...Bg7.
+after: b:f8g7
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Be2 Nxd4 8. Qxd4 Bg7 9. Be3 O-O 10. Qd2 Be6 11. O-O Qa5 12. Rac1 Rfc8 13. b3 a6
+? All your pieces point at the queenside. Which break are you preparing?
++ ...b5, to break the bind on c4
+- ...d5 | d5 is still covered by both white pawns. Look at the other break.
+- ...e5 | That leaves a hole on d5 and shuts in your g7 bishop.
+! Bishop on e6, queen on a5, rooks on the c-file, then ...b5. When c4 goes, the bind is gone and your pieces come alive.
+after: b:b7b5 s:c4
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Be3
+? A natural move by White. Which piece did it leave loose?
++ The e3 bishop: ...Ng4 hits it, and the queen cannot take the knight
+- The d4 knight | It is guarded by the queen and the bishop. Look at e3.
+- The e4 pawn | The c3 knight guards it. Look at e3.
+! After ...Ng4, Qxg4 loses the queen to your c8 bishop: d7 is empty. White has to give up the bishop pair.
+after: b:f6g4 b:c8g4 s:e3
+
+// The Rossolimo
+@ 1. e4 c5 2. Nf3 Nc6 3. Bb5 g6
+? White threatens Bxc6. Why is the fianchetto a good answer?
++ After Bxc6 you have the bishop pair, with a bishop on the long diagonal
+- It stops Bxc6 | White can still take. But then you are happy.
+- It prepares ...Nd4 | The knight stays. Think about what White gives up by taking.
+! Doubled pawns are a small price for two bishops. And on g7 your bishop has an open diagonal that the white bishop can no longer fight for.
+after: b:f8g7
+
+@ 1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. Bxc6 dxc6
+? Against Nxc6 you took with the b-pawn. Why the d-pawn here?
++ White's pawn is still on d2, so no queen trade: you get the open d-file and a free c8 bishop
+- ...bxc6 would lose the c5 pawn | c5 would be safe. The d-pawn simply gives you more.
+- To keep the b-pawn for ...b5 | ...b5 is not the plan here. Look at the d-file and the c8 bishop.
+! The rule is not "always towards the centre". Ask what each capture opens. Here the d-pawn frees your bishop at once and nothing bad follows.
+after: b:c8g4 s:d2
+
+@ 1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. c3 Nf6 5. e5 Nd5 6. d4 cxd4 7. cxd4
+? White took back with the pawn. What do you play?
++ Qa5+
+- d6 | A good idea, but there is a piece to win. Look at the bishop on b5.
+- Bg7 | There is a piece to win first. Look at the bishop on b5.
+! Check, and the queen also attacks the bishop. White cannot deal with both. Whenever a bishop stands unprotected on b5, look for ...Qa5+.
+after: b:a5e1 b:a5b5
+
+// The Alapin
+@ 1. e4 c5 2. c3 Nf6
+? Why hit e4 at once?
++ White cannot guard it with Nc3: the pawn took that square
+- To trade knights | No knight trade is near. Look at c3.
+- To stop d4 | d4 still comes. But first White has to deal with e4.
+! The pawn on c3 stands where the knight wants to be. So White has to push e5, and your knight gets the fine square d5.
+draw: b:f6e4 s:c3
+
+@ 1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 10. Nxd7 Qxd7 11. Nc3 e6
+? White has an isolated pawn on d4. How do you play against it?
++ Blockade it with a knight on d5, and trade pieces
+- Attack it at once with everything | It is guarded for now. First stop it from moving.
+- Push ...e5 to trade it off | That frees White's game. Keep the weak pawn on the board.
+! A piece on d5 stops the pawn and cannot be chased by a pawn. Every trade then helps you: in an endgame the d4 pawn is only weak.
+draw: s:d4
+after: s:d5 s:d4
+
+// The Smith-Morra
+@ 1. e4 c5 2. d4 cxd4 3. c3
+? White offers a pawn. What is the calm answer?
++ ...Nf6: hit e4, and the game goes like the Alapin
+- ...dxc3, taking everything | That is the gambit White wants: fast development and open lines.
+- ...d3, giving the pawn back | It gives the pawn back for nothing. Hit e4 instead.
+! You know the Alapin already. After ...Nf6, e5 Nd5 you are back in it, and White's prepared attack never starts.
+after: b:g8f6 s:e4
+
+// The Closed Sicilian and the Grand Prix
+@ 1. e4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. f4 e6 7. Nf3 Nge7
+? Why does the knight go to e7 and not to f6?
++ It blocks neither the g7 bishop nor the f-pawn, so ...f5 can stop White's attack
+- On f6 it would be lost to e5 | e5 is covered by your d6 pawn. Think about what a knight on f6 would block.
+- To guard the c6 knight | The c6 knight is safe. Think about the bishop and the f-pawn.
+! White wants f5. With the knight on e7 your bishop keeps its diagonal, f5 is covered, and ...f5 is ready if you need it.
+after: b:g7c3 s:f5
+
+@ 1. e4 c5 2. Nc3 Nc6 3. f4 g6 4. Nf3 Bg7 5. Bc4 e6
+? The bishop aimed at f7. What does ...e6 do?
++ It shuts the bishop's diagonal and prepares ...Nge7 and ...d5
+- It frees the f8 bishop | That bishop already stands on g7. Look at the c4 bishop's diagonal.
+- It prepares a queen check on h4 | No check is planned. Look at the c4 bishop's diagonal.
+! The Grand Prix attack lives on the bishop and f5. With e6 in the way the bishop hits a wall, and ...d5 will chase it with tempo.
+after: xw:c4f7 b:d7d5

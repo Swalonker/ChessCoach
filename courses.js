@@ -229,3 +229,58 @@ export function used(lines, side, games) {
   return { games: count, score: count ? Math.round((100 * points) / count) : 0,
     move: count ? Math.ceil(plies / count / 2) : 0, left };
 }
+
+// ------------------------------------------------------------ the quiz
+// courses/quiz.json: multiple choice questions per course ({id: [question...]}),
+// built from tools/quiz/*.txt by tools/build_quiz.mjs. A question has a position
+// (`fen`, `last`), the question `q`, the answers `o` (the first one is right;
+// `u` = the answer is this move, `f` = the answer is this board, `s` = what the
+// coach says when this wrong answer is picked), the coach's `why`, drawings for
+// the board (`draw` with the question, `after` with the answer) and the `line`
+// and chapter `ch` of the course it belongs to.
+//
+// What you answered is kept in localStorage chess-coach.course-quiz as
+// { [question id]: { r: times right in a row, t: when } }: a flat object, like the lines.
+const QUIZ_KEY = "chess-coach.course-quiz";
+let quiz = null;
+export function loadQuiz() {
+  if (!quiz) quiz = fetch(new URL(`./courses/quiz.json?v=${V}`, import.meta.url))
+    .then((res) => { if (!res.ok) throw new Error(`quiz: ${res.status}`); return res.json(); })
+    .catch((err) => { quiz = null; throw err; });
+  return quiz;
+}
+function readQuiz() {
+  try { const v = JSON.parse(localStorage.getItem(QUIZ_KEY)); return v && typeof v === "object" ? v : {}; } catch (err) { return {}; }
+}
+
+/** A question answered: right adds to its row of right answers, wrong starts it again. */
+export function answered(id, right, now = Date.now()) {
+  const all = readQuiz();
+  all[id] = { r: right ? ((all[id] && all[id].r) || 0) + 1 : 0, t: now };
+  try { localStorage.setItem(QUIZ_KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
+}
+
+/** How many of these questions you got right the last time they came up. */
+export function quizRight(questions) {
+  const all = readQuiz();
+  return questions.filter((q) => all[q.id] && all[q.id].r > 0).length;
+}
+
+/**
+ * Up to `n` questions to ask now. The questions of lines you have learned come
+ * first (all of them when you have learned none); among those the ones you
+ * missed, then the ones never asked in the course's order, then the rest,
+ * longest ago first.
+ */
+export function quizPick(questions, n) {
+  const all = readQuiz(), lines = read();
+  const anyKnown = questions.some((q) => q.line && lines[q.line]);
+  const rank = (q) => {
+    const k = all[q.id];
+    const far = anyKnown && q.line && !lines[q.line] ? 3 : 0;
+    return far + (!k ? 1 : k.r === 0 ? 0 : 2);
+  };
+  return questions.map((q, i) => ({ q, i, rank: rank(q), t: all[q.id] ? all[q.id].t : 0 }))
+    .sort((x, y) => x.rank - y.rank || (x.rank % 3 === 1 ? x.i - y.i : x.t - y.t))
+    .slice(0, n).map((x) => x.q);
+}
