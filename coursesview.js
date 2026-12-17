@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261217a";
-import * as aiCoach from "./aicoach.js?v=20261217a";
-import { newTag } from "./whatsnew.js?v=20261217a";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261217a";
+import * as core from "./core.js?v=20261217b";
+import * as aiCoach from "./aicoach.js?v=20261217b";
+import { newTag } from "./whatsnew.js?v=20261217b";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261217b";
 
-const V = "20261217a";
+const V = "20261217b";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -314,7 +314,7 @@ function startReview(course, lines, practice = false) {
  * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next(), teach }.
  * The Quest adds `top` (its own line over the board instead of the steps),
  * `memory` (from memory even when new) and `strict` (one try: the first wrong
- * move ends the line, and there is no "Show me").
+ * move ends the line, and there is no "Show me"). `hintButton`: a Hint button beside "Show me".
  */
 export function routineLine(deps, course, line, hooks) {
   app = deps;
@@ -770,8 +770,8 @@ function ask(o) {
   if (run.routine && run.routine.strict) return dock("");
   // In the routine's opening line you can go back to the first move and play it again.
   const reset = run.routine && !run.tactics && o.phase === "play" && o.at > 0;
-  // The Warm up's opening has a hint: the piece to move lights up.
-  if (run.teach) {
+  // The Warm up's opening and the Story's lines have a hint: the piece to move lights up.
+  if (run.teach || (run.routine && run.routine.hintButton)) {
     const buttons = [reset && `<button class="btn quiet" id="line-reset">Start again</button>`,
       `<button class="btn quiet" id="line-hint">Hint</button>`, `<button class="btn quiet" id="show-move">Show me</button>`].filter(Boolean);
     dock(`<div class="pair${buttons.length > 2 ? " three" : ""}">${buttons.join("")}</div>`,
