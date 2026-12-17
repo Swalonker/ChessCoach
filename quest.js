@@ -13,8 +13,8 @@
 export const QUEST_KEY = "chess-coach.quest-story";
 const OLD_QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261217r";
-import { loadCourse } from "./courses.js?v=20261217r";
+const V = "20261217s";
+import { loadCourse } from "./courses.js?v=20261217s";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -628,6 +628,13 @@ export const ERA_OPENINGS = {
 const OPENING_NAMES = { "rep-london": "the London", "rep-caro": "the Caro-Kann", "e4-starter": "1.e4", "rep-french": "the French",
   "rep-d4": "the Queen's Gambit", "rep-qgd": "the Nimzo-Indian and QGD", "rep-e4": "1.e4", "sicilian-dragon": "the Accelerated Dragon",
   "rep-kid": "the King's Indian", "rep-ruy": "the Ruy Lopez", "rep-e5": "1...e5", "rep-scandi": "the Scandinavian", "rep-english": "the English" };
+// What an era teaches, short, for the era menu (Sebastian, 2026-12-17: "put what youre learning next
+// to the name in the drop down"). Keep in step with ERA_OPENINGS.
+const ERA_LEARNS = { 1: "Ruy Lopez", 2: "Queen's Gambit Declined", 3: "Queen's Gambit", 4: "Alekhine, Italian", 5: "Slav, Indians",
+  6: "French", 7: "English", 8: "Accelerated Dragon", 9: "Caro-Kann", 10: "Open games, Alapin", 11: "1.e4 against the rest",
+  12: "Ruy Lopez as Black", 13: "King's Indian", 14: "Catalan, Nimzo", 15: "Scandinavian", 16: "London",
+  17: "Against 1.c4, 1.d4", 18: "1...e5, Italian", 19: "Every opening" };
+export const eraLearns = (level) => ERA_LEARNS[level] || "";
 export const openingName = (courseId) => OPENING_NAMES[courseId] || "the opening";
 
 // The tiles of a map of n tiles: { kinds: { tile: { kind, index } }, puzzles: [tile], champFrom }.
