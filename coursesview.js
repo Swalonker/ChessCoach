@@ -259,6 +259,7 @@ export async function showCourse(deps, id) {
   app.setNav("courses");
   const [course, quizAll] = await Promise.all([loadCourse(id), quizReady()]);
   if (run) return;
+  window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
   const s = status(course), now = Date.now();
   const questions = quizAll[course.id] || [];
   const pct = Math.round((100 * s.learned) / s.total);
@@ -1309,7 +1310,8 @@ function check(o, list) {
     k += 1;
     dock("");
     question(q, { eyebrow: list.length > 1 ? `Question ${k} of ${list.length}` : "Question", side: line.me,
-      done: () => dock(`<div><button class="btn" id="quiz-next">Next</button></div>`, { "quiz-next": next }) });
+      // Next is the player's own tap, so the page may go back up to the board.
+      done: () => dock(`<div><button class="btn" id="quiz-next">Next</button></div>`, { "quiz-next": () => { window.scrollTo(0, 0); next(); } }) });
   };
   next();
 }
