@@ -1465,7 +1465,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   .tmap-page > .tmap-panel { grid-row: 1; grid-column: 1; align-self: stretch; max-width: none; margin: 0 0 16px; position: relative; z-index: 12; pointer-events: none; }
   .tmap-page .tmap-panel > .card { position: absolute; margin: 0; pointer-events: auto; border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
   .tmap-page .tmap-panel > .tmap-side { left: 48px; top: 50%; transform: translateY(-50%); width: 312px; padding: 12px; }
-  .tmap-page .tmap-panel > .tmap-head { top: 12px; left: 50%; transform: translateX(-50%); width: 370px; padding: 10px; }
+  .tmap-page .tmap-panel > .tmap-head { top: 12px; left: 50%; transform: translateX(-50%); width: 402px; padding: 10px; }
   .tmap-panel .tmap-bar { gap: 6px; }
   .tmap-panel .q-era { flex: 1 1 auto; }
   .tmap-panel .q-era select { width: 100%; margin: 0; font-size: 0.86rem; padding: 6px 28px 6px 10px; text-overflow: ellipsis; }
