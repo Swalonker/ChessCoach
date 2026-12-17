@@ -88,3 +88,17 @@ blurb: A solid answer to 1.e4 for Black: 1...c6 and 2...d5, with ...Bf5 against 
 ## 2.d3
 1. e4 c6 2. d3 d5 {Take the centre with the pawn.} 3. Nd2 e5 {Take the centre. White is playing slowly, so you can have more space.} 4. Ngf3 Bd6 {Develop and protect e5.} 5. g3 Nf6 {Develop. Castle next.} 6. Bg2 O-O {Castle. Black has a free and easy position.} 7. O-O Re8 {Protect e5. Black has a good game.}
 = You have a free hand: ...Nbd7, ...a5 and ...a4 on the queenside, and ...dxe4 when it helps you.
+
+# Punish their mistakes
+> Against the Caro-Kann, White players online often put a bishop on d3 or c4 too early. That leaves the d4 pawn or the bishop itself without enough cover, and your queen or a pawn move can take advantage at once.
+## The Classical: 5.Bd3?!
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Bd3?! {White defends the knight with the bishop, but the d4 pawn is now guarded only by the queen.} 5... Qxd4 {Take the pawn. Your queen also hits the e4 knight, which your bishop attacks too.} 6. Nf3 {White hits the queen to save the knight.} 6... Qd8 {Go back home. You are a clean pawn up and the queen is safe.}
+= Develop with ...Nf6, ...e6 and ...Nd7, then castle. Trade pieces when you can: every trade brings the extra pawn closer to a win.
+
+## 3.Bd3?!
+1. e4 c6 2. d4 d5 3. Bd3?! {The bishop guards e4, but it can be swapped off by your pawn and then hit again.} 3... dxe4 {Take on e4. The bishop has to take back and becomes a target.} 4. Bxe4 Nf6 {Develop with a threat to the bishop. It must move a second time.} 5. Bd3?! {Back to d3, but again d4 is guarded only by the queen.} 5... Qxd4 {Take the pawn. Your queen is safe in the centre for now.} 6. Nf3 Qd8 {Go back. You are a pawn up with an easy position.}
+= Play ...Bg4 or ...Bf5, ...e6 and castle. White has nothing for the pawn.
+
+## 2.Bc4?!
+1. e4 c6 2. Bc4?! {The bishop aims at f7, but your next move hits it.} 2... d5 {Strike at once. The pawn attacks the bishop and the e4 pawn.} 3. exd5 cxd5 {Take back with the c-pawn. Now you have a pawn in the centre and the bishop must move again.} 4. Bb5+ Bd7 {Block and offer to trade. Your light-squared bishop is not needed for much here.} 5. Bxd7+ Qxd7 {Take back with the queen. You have the centre pawn and quick development.}
+= Play ...Nc6, ...e5 or ...e6, and castle. You have the better centre and more space.

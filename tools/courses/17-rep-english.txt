@@ -63,3 +63,13 @@ blurb: Open with 1.c4 and fight for d5 from the side. One setup against almost e
 ## 1...e6 2...d5
 1. c4 e6 2. Nc3 {Develop.} 2... d5 3. d4 {Take the centre. This is now a Queen's Gambit.} 3... Nf6 4. cxd5 {Swap the pawns.} 4... exd5 5. Bg5 {Pin the knight.}
 = Play e3, Bd3, Qc2 and Nge2, then castle. The minority attack with b4-b5 is your plan.
+
+# Punish their mistakes
+> Against the English, Black often plays the moves that work against 1.d4 or 1.e4 without asking whether they fit. An early ...d5 lets you take and win time on the queen; an early ...e4 sends a pawn forward that your knight can win.
+## 1...d5?!
+1. c4 d5?! {Black offers to swap a centre pawn for your c-pawn. After you take, the queen has to recapture and can be hit.} 2. cxd5 Qxd5 {The queen takes back in the middle of the board.} 3. Nc3 {Develop with tempo on the queen.} 3... Qd8 4. d4 {Take the centre with the pawn. You have a pawn on d4 against none on d5, and two moves of development more.} 4... Nf6 5. Nf3 {Develop. Next e4 or g3 and Bg2.}
+= Push e4 to take the whole centre, then develop the bishops and castle. Black's queen trip cost three moves.
+
+## 3...e4?! and 4...h6?
+1. c4 e5 2. Nc3 Nf6 3. Nf3 e4?! {Black pushes the pawn forward before it is supported.} 4. Ng5 {Hit the pawn. The knight jumps to g5 so it can attack e4 a second time.} 4... h6? {Black chases the knight, but the e4 pawn falls.} 5. Ngxe4 Nxe4 6. Nxe4 {Take the pawn. Your knight sits in the centre and you are a pawn up.} 6... d5 7. cxd5 Qxd5 8. Nc3 {Take back and develop with tempo on the queen. You keep the extra pawn.}
+= Play g3, Bg2 and castle. Black's queen has to move again, and you are a clean pawn up.

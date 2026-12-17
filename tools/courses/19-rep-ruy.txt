@@ -154,3 +154,21 @@ blurb: Steinitz's opening: 3.Bb5 hits the knight that guards e5, and White build
 - Bc2 | The bishop guards e4 a second time and keeps its aim at Black's king.
 - Nf1 | Out of the c1 bishop's way and on towards g3.
 - Ng3 | From g3 the knight guards e4 and eyes f5 and h5.
+
+# Punish their mistakes
+> In the Ruy Lopez, the usual club mistakes are an early queen on f6 and a quick ...d5 or ...Nd4 that leaves e5 weak. The answer is the same in each: develop with tempo, open the centre with d4 or e5, and use the pin on c6.
+## 3...Qf6?!
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Qf6?! {The queen comes out early and takes the best square from the g8 knight.} 4. Nc3 {Develop. Nd5 can hit the queen later, and e4 is safe.} 4... Nge7 {The knight has to go to e7, where it blocks the bishop.} 5. O-O {Castle. Your king is safe and the rook is ready for e1 or f1.} 5... Nd4 {Black swaps a pair of knights to free the position.} 6. Nxd4 exd4 7. Ne2 {Hit the pawn on d4. Black's queen and knights are clumsy, and you are ahead in development.}
+= Play d3, Nf4 or Ng3, and f4 later. Black's queen is in the way of its own pieces.
+
+## 3...Bc5 4.c3 Qf6?!
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 Qf6?! {Black guards e5 with the queen and aims at f2, but the queen can be hit.} 5. d4 {Hit the bishop and open the centre.} 5... exd4 6. e5 {Push with tempo on the queen. The queen must leave the f6 square.} 6... Qg6 7. cxd4 {Take back. You have two strong centre pawns and the c5 bishop is attacked.} 7... Bb4+ 8. Nc3 {Block with a developing move. Next O-O and Black's queen and bishop are both loose.}
+= Castle, then d5 or Bd3 with tempo on the queen. Your centre gives you the better game.
+
+## The Berlin: 4...d5?
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 d5? {Black opens the centre, but the knight on c6 is pinned and no longer really guards e5.} 5. Nxe5 {Take the pawn. The c6 knight cannot take back because it would leave the king open to your bishop.} 5... Bd7 {Black breaks the pin.} 6. Nxd7 Nxd7 7. exd5 {Take another pawn. The c6 knight is still pinned.} 7... Nd4 8. Bxd7+ Qxd7 9. c3 {Kick the knight. You are a clean pawn up.}
+= Castle, play d4 and Re1. Keep the extra pawn and trade pieces.
+
+## The Berlin: 4...Nd4?!
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Nd4?! {Black moves the same knight twice to trade it, and loses time.} 5. Nxd4 exd4 6. e5 {Push with tempo on the f6 knight. It has no good square.} 6... Nd5 7. O-O {Castle first. The knight on d5 can be hit later by c4 or Re1 tricks.} 7... Nb6 8. Re1 {Put the rook behind the e5 pawn. Black's king is still in the centre and its pieces are on the edge.}
+= Play Qf3 or Qg4, Bf4 and Nd2. You are well ahead in development.
