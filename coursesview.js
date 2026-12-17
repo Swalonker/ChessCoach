@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261217a";
-import * as aiCoach from "./aicoach.js?v=20261217a";
-import { newTag } from "./whatsnew.js?v=20261217a";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261217a";
+import * as core from "./core.js?v=20261217b";
+import * as aiCoach from "./aicoach.js?v=20261217b";
+import { newTag } from "./whatsnew.js?v=20261217b";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used } from "./courses.js?v=20261217b";
 
-const V = "20261217a";
+const V = "20261217b";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -315,7 +315,7 @@ function startReview(course, lines, practice = false) {
  * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next(), teach }.
  * The Quest adds `top` (its own line over the board instead of the steps),
  * `memory` (from memory even when new) and `strict` (one try: the first wrong
- * move ends the line, and there is no "Show me").
+ * move ends the line, and there is no "Show me"). `hintButton`: a Hint button beside "Show me".
  */
 export function routineLine(deps, course, line, hooks) {
   app = deps;
@@ -374,6 +374,7 @@ function showLine() {
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
+        <ol class="plan-steps" id="plan-steps" hidden></ol>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
         <div class="course-why" id="coach-why" hidden></div>
       </div>
@@ -440,6 +441,8 @@ function coach(move, text, tag = "") {
   const say = document.getElementById("say");
   say.textContent = text || "";
   say.hidden = !text;
+  const steps = document.getElementById("plan-steps");
+  if (steps) steps.hidden = true;
   hush();
   // The page never scrolls by itself here (Sebastian, 2026-12-15: on a phone it
   // kept jumping away from the board whenever the coach spoke).
@@ -503,6 +506,8 @@ function step(o) {
   const show = (animate) => {
     if (!still(o)) return;
     o.aside = false;
+    if (o.page > N && line.plan.steps) return planShow(o, () => { o.walk = null; o.page -= 1; show(false); });
+    o.walk = null;
     const page = o.page, k = Math.min(page, N);
     const last = k ? line.moves[k - 1] : null;
     const onMove = page > o.prefix && page <= N;
@@ -534,6 +539,79 @@ function step(o) {
   if (intro) { run.intros.add(line.chapter); show(true); return; }
   // The first move comes straight away, so the coach has something to say.
   setTimeout(() => { if (!still(o)) return; show(true); }, o.at ? 300 : 450);
+}
+
+// The plan as a checklist the coach walks you through (Sebastian, 2026-12-17:
+// "when you give these whole new ideas i need the coach to run you through the
+// check list"): each step is on the list with its why, the board shows it as an
+// arrow, and you play it. The other side waits, or makes the reply the plan expects.
+function planShow(o, leave) {
+  if (!still(o)) return;
+  const { line } = o, steps = line.plan.steps, N = line.moves.length;
+  const w = (o.walk ||= { i: 0 });
+  const s = steps[w.i], prev = steps[w.i - 1], done = !s;
+  const fen = prev ? core.fenAfter(prev.fen, [prev.uci]) : steps[0].fen;
+  o.at = N;
+  app.Board.show({ fen, legal: s && !s.them ? core.legalMoves(fen) : [], interactive: Boolean(s && !s.them),
+    last: prev ? squares(prev.uci) : squares(line.moves[N - 1].uci),
+    arrows: [...(prev ? marksOf(prev.draw, line.me) : []), ...(s && !s.them ? [{ uci: s.uci, color: IDEA }] : [])] });
+  soFar(line, N);
+  const mine = steps.filter((x) => !x.them).length, no = steps.slice(0, w.i).filter((x) => !x.them).length;
+  // The plan's words first; after each of your steps, why that move (it then stays short on the list).
+  const said = prev && !prev.them ? `${prev.san}: ${prev.why}` : line.plan.text;
+  coach(done ? "The plan · done" : `The plan · step ${no + 1} of ${mine}`, done ? line.plan.text : said);
+  const box = document.getElementById("plan-steps");
+  if (box) {
+    box.innerHTML = steps.map((x, i) => {
+      const tick = x.them ? "" : i < w.i ? "✓" : String(steps.slice(0, i + 1).filter((y) => !y.them).length);
+      const who = i < w.i ? "done" : i === w.i ? "now" : "";
+      const why = i < w.i && !x.them && !done ? "" : ` ${esc(x.why)}`;
+      return `<li class="${who}${x.them ? " them" : ""}"><span class="ps-tick">${tick}</span><span><b>${x.them ? "…" : ""}${esc(x.san)}</b>${why}</span></li>`;
+    }).join("");
+    box.hidden = false;
+  }
+  whyChips(o, 0);
+  app.setNote("");
+  const token = (w.token = (w.token || 0) + 1);
+  if (s && s.them) setTimeout(() => { if (still(o) && o.walk === w && w.token === token) { w.i += 1; planShow(o, leave); } }, 900);
+  dock(`<div class="pair"><button class="btn quiet" id="step-back">Back</button>
+    <button class="btn" id="step-next" ${s && s.them ? "disabled" : ""}>${done ? "Practise it" : "Show me"}</button></div>`, {
+    "step-back": () => {
+      let j = w.i - 1;
+      while (j >= 0 && steps[j].them) j -= 1;
+      if (j < 0) return leave();
+      w.i = j;
+      planShow(o, leave);
+    },
+    "step-next": () => {
+      if (done) return drill(o);
+      w.i += 1;
+      planShow(o, leave);
+    },
+  });
+}
+
+// A move on the board during the plan: the step on the list, or a word on which it is.
+function planMove(o, uci) {
+  const w = o.walk, s = o.line.plan.steps[w.i];
+  if (!s || s.them) return;
+  if (uci === s.uci) {
+    app.Board.react("good");
+    w.i += 1;
+    return planShow(o, () => { o.walk = null; o.page -= 1; o.stepShow && o.stepShow(false); });
+  }
+  const san = core.sanOf(s.fen, uci);
+  if (!san) return;
+  app.Board.react("bad");
+  app.Board.show({ fen: s.fen, legal: core.legalMoves(s.fen), interactive: true, last: null, arrows: [{ uci: s.uci, color: IDEA }] });
+  app.setNote(`Not ${san}. The plan plays ${s.san} now.`);
+}
+
+// The plan's steps on the finish card.
+function planList(line) {
+  const steps = (line.plan && line.plan.steps) || [];
+  if (!steps.length) return "";
+  return `<ol class="plan-list">${steps.map((x) => `<li${x.them ? ' class="them"' : ""}><b>${x.them ? "…" : ""}${esc(x.san)}</b> ${esc(x.why)}</li>`).join("")}</ol>`;
 }
 
 // The chapter's ideas come before the first line you learn in it.
@@ -810,8 +888,8 @@ function ask(o) {
   if (run.routine && run.routine.strict) return dock("");
   // In the routine's opening line you can go back to the first move and play it again.
   const reset = run.routine && !run.tactics && o.phase === "play" && o.at > 0;
-  // The Warm up's opening has a hint: the piece to move lights up.
-  if (run.teach) {
+  // The Warm up's opening and the Story's lines have a hint: the piece to move lights up.
+  if (run.teach || (run.routine && run.routine.hintButton)) {
     const buttons = [reset && `<button class="btn quiet" id="line-reset">Start again</button>`,
       `<button class="btn quiet" id="line-hint">Hint</button>`, `<button class="btn quiet" id="show-move">Show me</button>`].filter(Boolean);
     dock(`<div class="pair${buttons.length > 2 ? " three" : ""}">${buttons.join("")}</div>`,
@@ -886,6 +964,7 @@ function played(uci) {
   const o = run && run.current;
   if (!o) return;
   const { line } = o, m = line.moves[o.at], fen = fenAt(line, o.at);
+  if (o.phase === "step" && o.walk) return planMove(o, uci);
   // While stepping through, the line's own move turns the page; any other move is a "what if".
   if (o.phase === "step") {
     const next = document.getElementById("step-next");
@@ -1064,7 +1143,7 @@ function finish(o) {
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
-      ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>` : ""}
+      ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
     </div>`;
   const r = run;
   dock(`<div class="pair"><button class="btn quiet" id="again">Again</button><button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`, {
@@ -1101,7 +1180,7 @@ function routineFinish(o) {
       <p class="muted">${written(line, line.moves.length, true)}</p>
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.bad ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> ${esc(o.riftMiss.bad.why)}</p>` : ""}
-      ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>` : ""}
+      ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
     </div>`;
   const r = run;
   routineFinishDock(r, h);
