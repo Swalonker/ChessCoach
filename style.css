@@ -1457,10 +1457,10 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
    opening board (Sebastian, 2026-12-17: "i want everything in there including the dropdown with the timeline.
    so only the banner and the quests remain"). The coach and the symbols guide open beside the panel. */
 @media (min-width: 1100px) {
-  .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; width: min(1200px, calc(100vw - 48px)); margin-left: calc(50% - min(600px, 50vw - 24px)); }
+  .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; --bw: min(1200px, calc(100vw - 48px)); width: var(--bw); margin-left: calc(50% - min(600px, 50vw - 24px)); }
   .tmap-page > * { width: 100%; max-width: 560px; }
   .tmap-page > .tmap-banner { grid-row: 1; grid-column: 1; max-width: none; aspect-ratio: 3 / 1; align-self: stretch; min-height: 400px; margin: 0 0 16px; }
-  .tmap-page > .tmap-panel { grid-row: 1; grid-column: 1; justify-self: start; align-self: center; width: 312px; margin: 10px 0 26px 16px; padding: 12px; position: relative; z-index: 12;
+  .tmap-page > .tmap-panel { grid-row: 1; grid-column: 1; justify-self: start; align-self: center; width: 312px; margin: 10px 0 26px 48px; padding: 12px; position: relative; z-index: 12;
     border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
   .tmap-page .tmap-panel > .card { background: none; border: 0; padding: 0; margin: 0; }
   .tmap-panel .tmap-bar { gap: 6px; }
@@ -1475,9 +1475,14 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   .tmap-panel .q-ex-moves { font-size: 0.8rem; margin-top: 4px; min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tmap-panel .q-explore .q-ex-nav { gap: 4px; margin-top: 4px; }
   .tmap-panel .q-explore .q-ex-nav .btn { font-size: 0.74rem; padding: 6px 2px; min-height: 0; }
-  .tmap-panel .q-ex-coach, .tmap-panel #q-legend { position: absolute; left: calc(100% + 12px); top: 0; width: 320px; margin: 0; padding: 12px; text-align: left;
+  .tmap-panel #q-legend { position: absolute; left: calc(100% + 12px); top: 0; width: 320px; margin: 0; padding: 12px; text-align: left;
     border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.94); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+  /* The reason for a move is the champion's speech bubble: it sits left of him on the banner, tail towards him
+     (Sebastian, 2026-12-17: "make it so that it looks like the champ is giving you the advice"). */
+  .tmap-panel .q-ex-coach { position: absolute; left: calc(var(--bw) * 0.64 - 340px); top: 84px; width: 300px; margin: 0; padding: 0; background: none; border: 0; }
   .tmap-panel .q-ex-coach .course-who { display: none; }
+  .tmap-panel .q-ex-coach .walk-say { margin: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+  .tmap-panel .q-ex-coach .walk-say::before { top: 26px; left: auto; right: -13px; width: 14px; height: 18px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .tmap-side .q-ex-toggle { display: none; }
   .tmap-side .q-explore .board-wrap { max-width: 214px; margin-left: auto; margin-right: auto; }
   .tmap-panel #q-legend { z-index: 2; background: var(--card); }
