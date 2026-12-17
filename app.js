@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.17j";
+const VERSION = "2026.12.17k";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,33 +12,33 @@ const VERSION = "2026.12.17j";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261217j";
-import * as core from "./core.js?v=20261217j";
-import { openArchive } from "./store.js?v=20261217j";
-import { PIECES } from "./pieces.js?v=20261217j";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261217j";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261217j";
-import { playerProfile } from "./profile.js?v=20261217j";
-import { Chess } from "./chess.js?v=20261217j";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261217j";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261217j";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261217j";
-import { showBots, mountBattle } from "./botsview.js?v=20261217j";
-import { buildBot } from "./bots.js?v=20261217j";
-import * as account from "./account.js?v=20261217j";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261217j";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261217j";
-import * as quest from "./quest.js?v=20261217j";
-import * as aiCoach from "./aicoach.js?v=20261217j";
-import * as own from "./mypuzzles.js?v=20261217j";
-import { BotEngine, chooseMove } from "./bots.js?v=20261217j";
-import { showScout } from "./scoutview.js?v=20261217j";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261217j";
-import { showBoard } from "./board.js?v=20261217j";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261217j";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261217j";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261217j";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261217j";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261217k";
+import * as core from "./core.js?v=20261217k";
+import { openArchive } from "./store.js?v=20261217k";
+import { PIECES } from "./pieces.js?v=20261217k";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261217k";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261217k";
+import { playerProfile } from "./profile.js?v=20261217k";
+import { Chess } from "./chess.js?v=20261217k";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261217k";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261217k";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261217k";
+import { showBots, mountBattle } from "./botsview.js?v=20261217k";
+import { buildBot } from "./bots.js?v=20261217k";
+import * as account from "./account.js?v=20261217k";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261217k";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261217k";
+import * as quest from "./quest.js?v=20261217k";
+import * as aiCoach from "./aicoach.js?v=20261217k";
+import * as own from "./mypuzzles.js?v=20261217k";
+import { BotEngine, chooseMove } from "./bots.js?v=20261217k";
+import { showScout } from "./scoutview.js?v=20261217k";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261217k";
+import { showBoard } from "./board.js?v=20261217k";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261217k";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261217k";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261217k";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261217k";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4204,7 +4204,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217j" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217k" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4250,7 +4250,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217j" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261217k" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -6767,11 +6767,13 @@ function showQuest(level = null) {
         <p class="q-teach">Learn ${esc(quest.skillOf(n))} from ${esc(champ.name.split(" ").pop())}</p>
         <div id="q-legend" hidden>${questLegend(n)}</div>
         <button class="q-book" id="q-book">${TILE_ICON("lesson")}<span>The opening</span></button>
-        <button class="q-ex-toggle" id="q-ex-toggle" aria-controls="q-explore" aria-expanded="${storyBoardOpen() ? "true" : "false"}"><span>Opening board</span><span class="q-ex-chev" aria-hidden="true">▾</span></button>
-        <div class="q-explore" id="q-explore" ${storyBoardOpen() ? "" : "hidden"}></div>
         ${!open ? `<p class="q-locked">🔒 Beat ${esc(quest.champion(n - 1).name)} to travel here.</p>`
           : locked ? `<p class="q-locked">${q.lock.why === "loss" ? "You lost the game: this map is closed until tomorrow." : "The time rift closed this map until tomorrow."}</p>`
           : at > quest.tilesOf(n) ? `<p class="q-cleared">★ ${esc(quest.achievementTitle(n))}</p>` : ""}
+      </div>
+      <div class="card quest-card tmap-side">
+        <button class="q-ex-toggle" id="q-ex-toggle" aria-controls="q-explore" aria-expanded="${storyBoardOpen() ? "true" : "false"}"><span>Opening board</span><span class="q-ex-chev" aria-hidden="true">▾</span></button>
+        <div class="q-explore" id="q-explore" ${storyBoardOpen() ? "" : "hidden"}></div>
       </div>
       ${tmapHtml(n, at, !open)}
       <div class="card quest-card tmap-info" id="tmap-info"></div>
@@ -7074,6 +7076,9 @@ const ICONS = {
 // new move"). Green arrows show the lines' moves from here; after a move the coach
 // says why it is played, or that the lines go another way.
 const STORY_BOARD_KEY = "chess-coach.story-board";
+// From this width the opening board sits in the empty space left of the map
+// (Sebastian, 2026-12-17: "put the board on the empty spacy at the left side"); keep in step with style.css.
+const STORY_SIDE = window.matchMedia("(min-width: 1100px)");
 function storyBoardOpen() {
   try { return localStorage.getItem(STORY_BOARD_KEY) !== "closed"; } catch (err) { return true; }
 }
@@ -7204,7 +7209,8 @@ async function questExplore(n) {
   if (info && "IntersectionObserver" in window) {
     const seen = new IntersectionObserver((entries) => {
       if (!document.body.contains(box)) return seen.disconnect();
-      info.classList.toggle("flat", entries.some((e) => e.isIntersecting));
+      // On a wide screen the board stands beside the map, so the tile card can keep floating.
+      info.classList.toggle("flat", !STORY_SIDE.matches && entries.some((e) => e.isIntersecting));
     }, { threshold: 0.15 });
     seen.observe(box);
   }
