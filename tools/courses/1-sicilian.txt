@@ -180,3 +180,21 @@ blurb: A full answer to 1.e4 for Black: 1...c5 and ...g6 before ...d6, against t
 
 ## The Wing Gambit: 3.d4
 1. e4 c5 2. b4 cxb4 3. d4 d5 {Hit the centre right away.} 4. e5 Nc6 {Develop and put pressure on d4. You are a pawn up and White's centre is weak.}
+
+# Punish their mistakes
+> Most players with White leave the main lines of the Sicilian early. The punishments are the same few ideas: a knight on c6 that hits d4, the ...Nxe4 and ...d5 fork when a white bishop sits loose on c4, and ...d5 or ...Ng4 in one go when White spends a move on something slow.
+## 4.Qxd4??
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Qxd4?? {White takes back with the queen, but the knight on c6 already covers d4.} 4... Nxd4 {Take the queen. Your knight was guarding d4 all along.} 5. Nxd4 {White gets a knight back, nothing more.} 5... e6 {Keep it simple: ...e6, ...Nf6 and a bishop out, then castle. With a queen for a knight you do not need tricks, only safe development.}
+= Develop calmly, castle and trade pieces. A queen for a knight wins on its own.
+
+## 8.O-O?! and the ...Nxe4 fork trick
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. O-O?! {Natural, but the bishop on c4 is loose and e4 has only the c3 knight to guard it.} 8... Nxe4 {Take the pawn. If the knight takes back, ...d5 hits two pieces at once.} 9. Nxe4 d5 {The fork. The pawn hits the knight on e4 and the bishop on c4, so you get the piece back with a free centre.} 10. Nxc6 bxc6 {Take back towards the centre. Your pawn on d5 still hits two pieces.} 11. Bd3 dxe4 {Win the piece back. You have the bishop pair and an open long diagonal for g7.} 12. Bxe4 Be6 {Develop with an eye on the queenside. White's pawn on b2 is under your g7 bishop.}
+= You have the bishop pair and a strong g7 bishop. Put a rook on b8 and press on b2.
+
+## 8.Qd2?! and ...d5 in one go
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Be2 O-O 8. Qd2?! {A slow move. In the Accelerated Dragon, every slow White move is a chance for ...d5 in one step.} 8... d5 {Strike in the centre with one move instead of two. This is the whole point of leaving the pawn on d7.} 9. exd5 Nxd5 {Take back with the knight. It hits c3 and the bishop on e3 is in your g7 bishop's way.} 10. Nxc6 bxc6 {Take towards the centre. The b-file opens for your rook.} 11. Nxd5 cxd5 {Now you have two centre pawns against none, and the g7 bishop sees all the way to b2.}
+= Play ...Bb7 or ...e5 and a rook to b8. Your centre is free and White's queenside is under pressure.
+
+## 9.Qd2?! and the ...Ng4 trick
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 d6 9. Qd2?! {Without f3 first, the g4 square is free for your knight.} 9... Ng4 {Hit the e3 bishop. If it stays, you take it and keep the bishop pair.} 10. Nxc6 bxc6 {Take towards the centre. The b-file opens.} 11. Bf4 Qb6 {The queen hits b2 and f2 at once. White's queen on d2 cannot cover both.}
+= Follow with ...Be6 or ...Ne5 and a rook to b8. You have the initiative and White has to answer threats.

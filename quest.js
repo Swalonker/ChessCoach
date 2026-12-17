@@ -842,7 +842,9 @@ export function eraLines(level) {
     const out = [];
     for (const [id, chapters] of spec.src) {
       const course = await loadCourse(id);
-      for (const c of chapters || course.chapters.map((_, i) => i)) for (const line of course.lines) if (line.chapter === c) out.push({ course, line });
+      // A course's chapter of the other side's mistakes is not a lesson of its own:
+      // its lines come up on the lesson board, at the move each mistake replaces.
+      for (const c of chapters || course.chapters.map((_, i) => i).filter((i) => !course.chapters[i].punish)) for (const line of course.lines) if (line.chapter === c) out.push({ course, line });
     }
     return out.slice(0, spec.n);
   })();

@@ -124,3 +124,25 @@ blurb: Meet 1.e4 with 1...e5 like the world champions do: the Giuoco Piano again
 ## The Ponziani: 3.c3
 1. e4 e5 2. Nf3 Nc6 3. c3 {The Ponziani. White prepares d4.} 3... d5 {Hit the centre at once, before d4 comes.} 4. Qa4 {Pin the knight on c6.} 4... f6 {Protect e5 so the knight can move.} 5. Bb5 Ne7 {Unpin. The knight on e7 protects c6 and can go to g6.} 6. exd5 Qxd5 {Take back. Your queen is strong in the centre.} 7. d4 Bg4 {Pin the knight that protects d4.} 8. c4 Qe4+ {Check, and the queen hits the c4 pawn too.} 9. Be3 Bxf3 {Take the knight that protects d4.} 10. Nd2 Qg6 {Keep the piece. The queen is safe on g6.} 11. gxf3 exd4 {Take. You are a pawn up.}
 = Castle long with ...O-O-O. White's king has no safe home after gxf3.
+
+# Punish their mistakes
+> Online, White often goes for quick tricks against 1...e5: the queen out on move two, a knight jump at f7, a cheap fork in the centre. The answer is almost always to develop with a threat: every piece you bring out should hit something.
+## 2.Qh5?!
+1. e4 e5 2. Qh5?! {The queen comes out on move two. She hits e5 and eyes f7, but she will be a target for your pieces.} 2... Nc6 {Guard e5 and develop. Your pieces come out while the queen has to keep moving.} 3. Bc4 {Now White threatens mate on f7.} 3... g6 {Block the queen's line to f7 with tempo: the queen must move again.} 4. Qf3 {The queen goes back to f7 again.} 4... Nf6 {Block the f-file with a developing move. f7 is safe and your knight is out.} 5. Ne2 Bg7 {Finish the kingside so you can castle.} 6. Nbc3 d6 {Open the c8 bishop and guard e5 once more.} 7. d3 Bg4 {Hit the queen again. White has moved her three times and still has to step away.}
+= Castle and play ...Nd4 or ...Na5. You gained time on every move the queen made.
+
+## The Italian: 4.Ng5??
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Ng5?? {White goes for f7 again, but the knight on g5 has no guard. Your queen's diagonal to g5 is open.} 4... Qxg5 {Take the knight. The e7 square is empty, so the queen reaches g5 in one move.} 5. O-O Qg6 {Bring the queen back to a safe square where she still eyes e4 and g2.}
+= You are a piece up. Develop with ...Nf6 and ...d6, castle, and trade pieces.
+
+## The Italian: 4.Nxe5?? and the fork trick
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Nxe5?? {White gives the knight for a pawn, hoping for a pawn fork on d4.} 4... Nxe5 {Take it. You are a piece up for now.} 5. d4 {The fork: the pawn hits your bishop and your knight.} 5... Bb4+ {Check first. Do not take on d4: that lets the queen take back in the middle.} 6. c3 Nxc4 {Take the bishop with the knight that was attacked. Now your bishop on b4 is hit, but White has lost a bishop too.} 7. cxb4 d5 {Hit e4 and open the c8 bishop. You are still a piece up for a pawn.}
+= Castle and develop. White has two pawns for the piece and nothing else.
+
+## The Scotch: 6.Nb5?!
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. Nb5?! {The knight eyes c7, but it leaves the bishop on e3 with no guard but the f-pawn.} 6... Bxe3 {Trade first, to pull the f-pawn away from the king.} 7. fxe3 Qh4+ {Check on the open diagonal.} 8. g3 Qxe4 {Take the pawn, and hit the rook on h1 and c2 at the same time.}
+= Your queen is hitting h1 and the knight on b5 is far away. Play ...Kd8 if Nxc7+ comes, and take on h1.
+
+## The Ruy Exchange: 5.Nxe5?!
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. Nxe5?! {White takes the pawn, but the e4 pawn has nothing left to guard it.} 5... Qd4 {Hit the knight and the e4 pawn at once.} 6. Nf3 Qxe4+ {Take the pawn back with check. The material is level and you have the two bishops.} 7. Qe2 Qxe2+ 8. Kxe2 Bf5 {Develop with a threat to c2. White's king is stuck in the middle and your bishops are free.}
+= Castle long and use the open files. The bishop pair is your edge in the endgame.
