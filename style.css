@@ -1453,12 +1453,14 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .tmap-side .q-ex-toggle { margin-top: 0; }
 /* The era's banner above the map (Sebastian, 2026-12-17: "put the banner on there and have the board with the opening at the left of the banner"). */
 .tmap-banner { aspect-ratio: 3 / 1; margin-bottom: 10px; border-radius: 14px; border: 1px solid var(--card-edge); background-color: var(--card); background-size: cover; background-position: right center; }
-/* Wide screens: the banner runs across the page and the opening board sits on its left. */
+/* Wide screens: the banner runs across the page with the era card on its left (Sebastian, 2026-12-17:
+   "put the story with the info where the openingboard now is"); the opening board stands left of the map. */
 @media (min-width: 1100px) {
-  .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; width: min(1080px, calc(100vw - 48px)); margin-left: calc(50% - min(540px, 50vw - 24px)); }
-  .tmap-page > * { width: 100%; max-width: 560px; }
-  .tmap-page > .tmap-banner { grid-row: 1; grid-column: 1; max-width: none; aspect-ratio: auto; align-self: stretch; min-height: 360px; margin: 0 0 16px; }
-  .tmap-page > .tmap-side { grid-row: 1; grid-column: 1; justify-self: start; max-width: 420px; margin: 16px 0 32px 16px; position: relative; z-index: 1; background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+  .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px 560px minmax(0, 1fr); column-gap: 24px; align-items: start; width: min(1080px, calc(100vw - 48px)); margin-left: calc(50% - min(540px, 50vw - 24px)); }
+  .tmap-page > * { grid-column: 3; }
+  .tmap-page > .tmap-banner { grid-column: 1 / -1; grid-row: 1; aspect-ratio: auto; align-self: stretch; min-height: 340px; margin: 0 0 16px; }
+  .tmap-page > .tmap-head { grid-column: 2; grid-row: 1; align-self: center; justify-self: start; width: 480px; max-width: none; margin: 24px 0 40px; position: relative; z-index: 1; background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+  .tmap-page > .tmap-side { grid-column: 2; grid-row: 2 / span 6; align-self: start; position: sticky; top: 16px; margin: 0; }
   .tmap-side .q-explore .board-wrap { max-width: none; }
 }
 .tmap-head { margin-bottom: 10px; }
