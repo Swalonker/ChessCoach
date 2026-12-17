@@ -23,6 +23,9 @@
 //   1. e4 c5 {a note on c5} 2. Nf3 ...
 //   ... 6. Qc2 {note} <Bd3? Bf5 | Why 6.Bd3 is worse: what Black's Bf5 does.>
 //   = The plan once the line is over: what you do next (optional, after the moves)
+//   - Nf1 | why               (optional, after "="): the plan as steps, your moves played one
+//   - ...Bxc6 | why             after another while the other side waits; "..." marks a reply of
+//                               the other side that the steps expect. Learn walks you through them.
 // Lines are separated by a blank line. <...> after one of your moves is a
 // tempting mistake in its place: the bad move, the moves that punish it, and
 // after "|" the coach's why. --check makes sure the bad move really loses and
@@ -68,12 +71,12 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, rating = null, source = null;
+  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null;
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; plan = null; rating = null; source = null; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, rating, source });
-    buf = []; title = null; fen = null; as = null; plan = null; rating = null; source = null;
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source });
+    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null;
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
@@ -84,6 +87,7 @@ function parse(text) {
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
+    if (line.startsWith("- ") && buf.length) { steps.push(line.slice(2).trim()); continue; }
     if (line.startsWith("=") && buf.length) { plan = ((plan || "") + " " + line.slice(1).trim()).trim(); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
     if ((m = line.match(/^as:\s*([wb])$/))) { as = m[1]; continue; }
@@ -140,6 +144,10 @@ function build(course) {
       ids.add(id);
       const line = { id, name, moves };
       if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan);
+      if (src.steps.length) {
+        if (!src.plan) throw new Error(`${course.id}: plan steps without a plan in "${name}"`);
+        line.plan.steps = planSteps(`${course.id}: "${name}"`, board.fen(), src.as || course.side, src.steps);
+      }
       if (src.fen) line.fen = start;
       if (src.as && src.as !== course.side) line.as = src.as;
       if (src.rating) line.rating = src.rating;
@@ -216,6 +224,34 @@ function planDrawings(fen, me, note) {
   }
   const keep = arrows.slice(0, 3);
   return { text, draw: [...keep, ...rings.slice(0, Math.max(1, 4 - keep.length - 1))].slice(0, 4) };
+}
+
+// "- Nf1 | why" lines: the plan's moves one by one, the other side waiting
+// (or replying, for a "...") in between. Each step keeps the position it is
+// played from, with the mover to move, so the board can walk through them.
+function planSteps(where, fen, me, list) {
+  let pos = fen;
+  return list.map((raw) => {
+    const [mv, ...whyParts] = raw.split("|");
+    const why = whyParts.join("|").trim().replace(/\s+/g, " ");
+    const them = /^\d*\.\.\./.test(mv.trim());
+    const san = mv.trim().replace(/^\d*\.+/, "");
+    if (!why) throw new Error(`${where}: plan step ${san} needs a why: - ${raw}`);
+    const side = them ? (me === "w" ? "b" : "w") : me;
+    const f = pos.split(" ");
+    if (f[1] !== side) { f[1] = side; f[3] = "-"; }
+    const before = f.join(" ");
+    let m = null, b;
+    try { b = new Chess(before); m = b.move(san); } catch (e) { m = null; }
+    if (!m) throw new Error(`${where}: plan step ${san} is not legal`);
+    pos = b.fen();
+    const uci = m.from + m.to + (m.promotion || "");
+    const { text, draw } = drawings(before, uci, why);
+    const out = { san: m.san, uci, why: text, fen: before };
+    if (them) out.them = true;
+    if (draw.length) out.draw = draw;
+    return out;
+  });
 }
 
 // ---------------------------------------------------------------- drawings

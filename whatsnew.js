@@ -47,6 +47,10 @@ export const NEW = [
   { id: "board-openings", date: "2026-12-16", view: "board" },
   { id: "quest-endgames", date: "2026-12-16", view: "quest" },
   { id: "course-endgame-rooks", date: "2026-12-16", view: "courses" },
+  { id: "story-home", date: "2026-12-17", view: "home" },
+  { id: "story-off-book", date: "2026-12-17", view: "quest" },
+  { id: "story-hint", date: "2026-12-17", view: "quest" },
+  { id: "plan-steps", date: "2026-12-17", view: "courses" },
   { id: "course-quiz", date: "2026-12-17", view: "courses" },
 ];
 
