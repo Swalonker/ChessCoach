@@ -1465,7 +1465,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   .tmap-page > .tmap-panel { grid-row: 1; grid-column: 1; align-self: stretch; max-width: none; margin: 0 0 16px; position: relative; z-index: 12; pointer-events: none; }
   .tmap-page .tmap-panel > .card { position: absolute; margin: 0; pointer-events: auto; border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
   .tmap-page .tmap-panel > .tmap-side { left: 48px; top: 50%; transform: translateY(-50%); width: 312px; padding: 12px; }
-  .tmap-page .tmap-panel > .tmap-head { top: 12px; left: 50%; transform: translateX(-50%); width: 410px; padding: 10px; }
+  .tmap-page .tmap-panel > .tmap-head { top: 12px; left: 50%; transform: translateX(-50%); width: 402px; padding: 10px; }
   .tmap-panel .tmap-bar { gap: 6px; }
   .tmap-panel .q-era { flex: 1 1 auto; }
   .tmap-panel .q-era select { width: 100%; margin: 0; font-size: 0.86rem; padding: 6px 28px 6px 10px; text-overflow: ellipsis; }
@@ -1638,14 +1638,14 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-era select { appearance: none; -webkit-appearance: none; max-width: 100%; margin: 2px 0 0; padding: 6px 34px 6px 12px; border-radius: var(--radius);
   border: 1px solid var(--card-edge); background: var(--bg); color: var(--text); font: 700 1.05rem / 1.2 var(--display, var(--body)); cursor: pointer;
   text-overflow: ellipsis; }
-/* Phone: the menu takes a full row so "year · champion · opening" fits; the i and the opening button share the next. */
+/* Phone: the menu fills the row beside the i so "year · champion · opening" fits. */
 @media (max-width: 1099px) {
-  .tmap-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .tmap-page .tmap-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
   .tmap-head .tmap-bar { display: contents; }
-  .tmap-head .q-era { flex: 1 0 100%; }
-  .tmap-head .q-era select { width: 100%; margin: 0; font-size: 0.8rem; padding: 8px 28px 8px 10px; }
-  .tmap-head .q-book { order: 1; margin: 0; flex: 0 1 auto; min-width: 0; font-size: 0.9rem; padding-right: 12px; }
-  .tmap-head .q-info { order: 2; }
+  .tmap-head .q-era { flex: 1 1 0; min-width: 0; }
+  .tmap-head .q-era select { width: 100%; margin: 0; font-size: 0.76rem; padding: 9px 22px 9px 8px; }
+  .tmap-head .q-era::after { right: 9px; }
+  .tmap-head .q-info { width: 30px; height: 30px; font-size: 15px; }
   .tmap-head #q-legend { order: 3; flex: 1 0 100%; }
   .tmap-head .q-locked, .tmap-head .q-cleared { order: 4; flex: 1 0 100%; margin: 0; }
 }
