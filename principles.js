@@ -18,7 +18,7 @@
 // No imports: the build tool and the tests load this file in Node.
 
 export const BOOKS = {
-  capablanca: { author: "Capablanca", title: "Chess Fundamentals", year: 1921, source: "Project Gutenberg ebook 33870 (public domain)" },
+  capablanca: { author: "Capablanca", name: "José Capablanca", face: "art/champ-jose-capablanca-s.webp", title: "Chess Fundamentals", year: 1921, source: "Project Gutenberg ebook 33870 (public domain)" },
 };
 
 // id      never reused; the browser sends ids to the coach function
@@ -426,5 +426,5 @@ export function broken(fen, me, uci, best) {
     .sort((x, y) => y.w - x.w).slice(0, 2).map((p) => ({ id: p.id, text: p.text, book: p.book, at: p.at }));
 }
 
-/** "Capablanca": whose principle it is, for the page. */
-export const authorOf = (item) => (BOOKS[item.book] ? BOOKS[item.book].author : "");
+/** Whose principle it is, for the page: { author, name, face, ... }. */
+export const bookOf = (item) => BOOKS[item.book] || null;
