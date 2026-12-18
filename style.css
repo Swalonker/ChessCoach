@@ -1684,6 +1684,8 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .an-variation { margin: 0; color: var(--accent); font-weight: 600; }
 .an-variation:empty { display: none; }
 .an-say p { margin: 0; }
+.an-champ { --coach-face: 84px; margin-top: 16px; }
+.an-champ[hidden] { display: none; }
 .an-say p + p { margin-top: 8px; }
 .an-course:empty { display: none; }
 .an-course { margin-top: 10px; }

@@ -7,12 +7,12 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261217u";
-import { Chess } from "./chess.js?v=20261217u";
-import { ideas } from "./advice.js?v=20261217u";
-import { pick as bookPick, authorOf } from "./principles.js?v=20261217u";
+import * as core from "./core.js?v=20261217v";
+import { Chess } from "./chess.js?v=20261217v";
+import { ideas } from "./advice.js?v=20261217v";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261217v";
 
-const V = "20261217u";
+const V = "20261217v";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -161,6 +161,7 @@ export function showBoard(deps) {
       <div class="course-coach" id="an-coach" hidden>
         <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="an-to-move"></p></div>
         <div class="walk-say an-say" id="an-say"></div>
+        <div class="an-champ" id="an-champ" hidden></div>
         <div class="an-course" id="an-course"></div>
       </div>
     </div>
@@ -433,7 +434,7 @@ function words() {
   bookEl.innerHTML = book.map((m) => `<button class="an-book-move" data-uci="${m.uci}"><b>${esc(m.san)}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("");
 
   const said = [];
-  let course = null;
+  let course = null, champ = null;      // champ: the author of a book principle, who says it himself
   if (over) said.push(over);
   else if (guided && guided.length) {
     // The picked opening's move, and why it is played.
@@ -462,13 +463,17 @@ function words() {
       const why = ideas(fen, best, board.turn()).words || plainWhy(fen, best);
       said.push(`**${numbered(fen, core.sanOf(fen, best))}** ${why}`.trim());
       const rule = fromBook(fen, result.lines);
-      if (rule) said.push(`**${authorOf(rule)}.** ${rule.text}`);
+      if (rule && bookOf(rule)) champ = { ...bookOf(rule), text: rule.text };
     } else if (!said.length) {
       const tip = principle(fen);
       if (tip) said.push(tip);
     }
   }
   say.innerHTML = said.map((t) => `<p>${bold(t)}</p>`).join("");
+  const champEl = document.getElementById("an-champ");
+  champEl.hidden = !champ;
+  champEl.innerHTML = champ ? `<div class="course-who"><span class="q-face course-face"><img src="${esc(champ.face)}?v=${V}" alt=""></span><p class="course-move">${esc(champ.name)}</p></div>
+    <div class="walk-say an-say"><p>${esc(champ.text)}</p></div>` : "";
   courseEl.innerHTML = course ? `<button class="aid-pill" data-course="${esc(course[0])}">${esc(course[1])} &#8250;</button>` : "";
   coach.hidden = !said.length;
   linesList();
