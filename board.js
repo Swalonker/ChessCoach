@@ -7,11 +7,12 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261217t";
-import { Chess } from "./chess.js?v=20261217t";
-import { ideas } from "./advice.js?v=20261217t";
+import * as core from "./core.js?v=20261217u";
+import { Chess } from "./chess.js?v=20261217u";
+import { ideas } from "./advice.js?v=20261217u";
+import { pick as bookPick, authorOf } from "./principles.js?v=20261217u";
 
-const V = "20261217t";
+const V = "20261217u";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -337,6 +338,26 @@ function principle(fen) {
   return "";
 }
 
+// What the chess books say about the engine's move (principles.js). Only a
+// principle that Stockfish's first choice follows is shown, and not the same
+// one again a few moves later.
+const bookSaid = [];
+function fromBook(fen, lines) {
+  const sign = fen.split(" ")[1] === "w" ? 1 : -1;      // the board's engine scores for White
+  let fit = [];
+  try {
+    fit = bookPick(fen, fen.split(" ")[1], { max: 8,
+      lines: lines.map((l) => ({ cp: l.mate == null ? l.cp * sign : null, mate: l.mate == null ? null : l.mate * sign, pv: l.pv })) });
+  } catch (err) { return null; }
+  const key = keyOf(fen);
+  const recent = bookSaid.filter((x) => x.key !== key).slice(-6).map((x) => x.id);
+  const rule = fit.find((p) => p.best && !recent.includes(p.id));
+  const had = bookSaid.findIndex((x) => x.key === key);
+  if (had >= 0) bookSaid.splice(had, 1);
+  if (rule) bookSaid.push({ key, id: rule.id });
+  return rule || null;
+}
+
 // What a quiet move does, when advice.js ideas() finds nothing sharper.
 const PIECE = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 function plainWhy(fen, uci) {
@@ -440,6 +461,8 @@ function words() {
     if (best) {
       const why = ideas(fen, best, board.turn()).words || plainWhy(fen, best);
       said.push(`**${numbered(fen, core.sanOf(fen, best))}** ${why}`.trim());
+      const rule = fromBook(fen, result.lines);
+      if (rule) said.push(`**${authorOf(rule)}.** ${rule.text}`);
     } else if (!said.length) {
       const tip = principle(fen);
       if (tip) said.push(tip);

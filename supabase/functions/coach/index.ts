@@ -50,6 +50,8 @@ const IDEAS = `Teach chess ideas, not single moves. First see what the position 
 
 const DRAW = `After your words, add one last line that starts with DRAW: and lists what to show on the board for what you said. Write an arrow as two squares, such as d4-d5 (a pawn break, a piece heading to a square, an attack). Put ! in front of an arrow for something the opponent threatens, such as !f6-g4. Circle a square with @, such as @f5 (an outpost, a weak square, a loose piece). Example: DRAW: d4-d5 !f6-g4 @f5. Use at most three arrows and three squares, only for things you just wrote about, and start each arrow on a square where a piece stands now. Write DRAW: with nothing after it when a drawing would not help.`;
 
+const BOOKS = `The block may list principles from classic chess books that fit this kind of position. They give your explanation a reason the player can remember and use again in other games. Use at most one, in your own words, and only when it agrees with the engine's lines; you may say in passing whose it is, such as "Capablanca's rule: ...". The engine has the last word: when its best move goes against a principle, leave that principle out and do not mention it, and never use a principle to recommend a move the engine does not support.`;
+
 // Advice the player did not ask for must leave the solving to them.
 const UNASKED = `This is advice the player did not ask for, so it must not solve the position for them. Explain the tactic or idea in general terms: name it and say what makes it possible, such as a king boxed in on its back rank, an overloaded defender, a loose piece, a pin, or two pieces standing on one line. Never name a move, never say which piece should move or where it should go, and never describe the solving move in other words (not "a rook check on the first rank", not "take the knight"). Point at the pieces that create the chance or the danger. In the DRAW line, only circle those pieces with @, and draw no arrows.`;
 
@@ -62,6 +64,8 @@ Every message comes with a <position> block: the moves so far, Stockfish's best 
 The player reads you on a phone while the clock of their attention is running. Answer in one to three short sentences of plain text: no markdown, no lists, no headings. Match your words to the player's rating, which is in the block; skip jargon for players under about 1200.
 
 ${IDEAS}
+
+${BOOKS}
 
 You are a coach, so help the player see it for themselves. Point at what matters and leave the move to them. If they ask straight out which move to play, give the idea and Stockfish's first choice as its example, in one or two sentences. When they ask for a hint, show the moves worth looking at: draw Stockfish's best candidate moves as arrows and say in a few words what each one aims at. Two exceptions, and in both you never give away the move or the square it goes to, even when asked, and you draw no arrow or circle on its squares. When the block says the best move is easy to find, tell the player that this one they can find themselves, with at most a nudge about where to look (for example "something of theirs is not defended"). When the block says an alert is running, the site is testing the player on this very move; give a hint about the idea instead.
 
@@ -78,6 +82,8 @@ Every message comes with a <position> block: the moves up to the position on the
 The player reads you on a phone, right under the board. Answer in one to three short sentences of plain text: no markdown, no lists, no headings. Describe evaluations in words, such as winning, about equal or a piece down, and leave the numbers out unless the player asks for them. Match your words to the player's rating when the block gives one; skip jargon for players under about 1200.
 
 ${IDEAS}
+
+${BOOKS}
 
 When there is no question, explain the move on the board through the idea behind it. For a mistake, say which idea it went against or what it allowed (a piece left undefended, the king kept in the centre, a weak square given away, development neglected) and what idea the better move followed. For a strong move, say what idea made it strong. For a mistake by the opponent, say what chance it gave the player and whether the game's next move took it. The page already shows the label, so do not repeat it. The game is over, so name moves freely.
 
@@ -96,6 +102,8 @@ The player reads you on a phone, right under the board. Answer in one to three s
 The course's moves are what the player is memorising, so help them understand those: the idea behind a move, the plan it belongs to, what it prevents, and the typical pawn structure or technique of the line. An idea is what makes a line stick in memory. Build on the course's note, but do not just repeat it. When the player asks about other moves, use Stockfish's lines in the block to say how they compare and what idea the course's move serves that the others do not; for a move the block does not cover, speak about its idea and say you cannot be sure of its exact value. When Stockfish clearly prefers another move to the course's, say so honestly, and say the course's move is still fine when the evaluations show that.
 
 ${IDEAS}
+
+${BOOKS}
 
 Advice of your own is one or two sentences and must add something the course's note does not already say: the idea or plan to keep in mind, the structure to remember, or why a tempting move fails. When the player has just tried a wrong move, say what that move misses or allows, kindly and concretely, using Stockfish's evaluation of it, and point them back towards the idea of the course's move.
 
@@ -130,6 +138,60 @@ const ALERTS: Record<string, string> = {
   moment: "a tactic the player practised before", chance: "a chance for the player",
   danger: "a threat the player must handle", only_move: "only one move holds the position",
 };
+
+// What the chess books teach, in the site's own words: id -> [book, principle].
+// The browser picks the ones that fit the position and sends their ids.
+// BOOK:START (written by tools/build_principles.mjs from principles.js; do not edit by hand)
+const BOOK: Record<string, [string, string]> = {
+  "cap-develop": ["Capablanca, Chess Fundamentals", "In the opening the main thing is to get your pieces out fast: a piece still on its first square is not in the game yet."],
+  "cap-knights-first": ["Capablanca, Chess Fundamentals", "Bring out at least one knight before the bishops: the knight's best square is clear from the start, and the bishop can then choose its square with more information."],
+  "cap-once": ["Capablanca, Chess Fundamentals", "Until your development is finished, do not move the same piece twice unless it wins material or frees your game: every repeat move leaves another piece waiting at home."],
+  "cap-pieces-not-pawns": ["Capablanca, Chess Fundamentals", "In the opening move pieces rather than pawns. Rook-pawn moves like h3 and a3 are the usual offenders: they cost a move and bring nothing into play."],
+  "cap-centre": ["Capablanca, Chess Fundamentals", "Fight for the four centre squares: whoever controls them has room for their pieces and usually the initiative, and no attack succeeds without at least two of them."],
+  "cap-castle-rook": ["Capablanca, Chess Fundamentals", "Castling is also a developing move: besides sheltering the king it brings a rook towards the centre, where the files will open."],
+  "cap-bishop-for-knight": ["Capablanca, Chess Fundamentals", "Giving a bishop for a knight in the opening is generally a bad trade unless you get something for it, such as damaged pawns or a lead in development."],
+  "cap-initiative": ["Capablanca, Chess Fundamentals", "The initiative is an advantage in itself: keep making the opponent answer your moves, and only give it up in return for material or a lasting positional gain."],
+  "cap-attack-all": ["Capablanca, Chess Fundamentals", "An attack on the king must be made with every piece you have: it is often the last piece to arrive that breaks the defence, and an attack that stalls halfway usually loses."],
+  "cap-threat": ["Capablanca, Chess Fundamentals", "A threat is often stronger kept than carried out: while it hangs there, the opponent's pieces stay tied to it. Cash it in only when it wins something at once."],
+  "cap-switch-wings": ["Capablanca, Chess Fundamentals", "Press on one wing to draw the defenders there, then switch quickly to the other: the side with the more mobile pieces gets there first."],
+  "cap-weakness": ["Capablanca, Chess Fundamentals", "A weak pawn is something to tie the opponent down with: attack it so their big pieces have to guard it, and while they stand passive, improve your position elsewhere or create a second weakness."],
+  "cap-material-storm": ["Capablanca, Chess Fundamentals", "When you have won material and the opponent attacks in return, first weather the storm, then use all your forces. Be ready to give some material back if that breaks the attack."],
+  "cap-cut-off": ["Capablanca, Chess Fundamentals", "A piece shut out of play is as good as missing: play where it cannot help, and there you are in effect a piece up."],
+  "cap-g-pawn": ["Capablanca, Chess Fundamentals", "After castling kingside, pushing the g-pawn one square leaves holes next to your king that enemy pieces can settle on. Keep that pawn at home unless a bishop fills the gap."],
+  "cap-outpost": ["Capablanca, Chess Fundamentals", "A square in the opponent's camp that none of their pawns can ever attack is a hole. A knight planted there cannot be driven away and dominates the position."],
+  "cap-their-outpost": ["Capablanca, Chess Fundamentals", "An enemy knight sitting on a hole in your camp only gets stronger with time: exchange it while you can. When you are cramped, fewer pieces on the board make the defence easier."],
+  "cap-backward": ["Capablanca, Chess Fundamentals", "A backward pawn on an open file is a lasting target: control the square in front of it so it cannot advance, then bring your heavy pieces to the file."],
+  "cap-duo": ["Capablanca, Chess Fundamentals", "Two pawns side by side are at their strongest: together they guard every square in front of them. Pushing one of a centre pair to the fifth rank fixes the character of the game, so do it only for a clear reason."],
+  "cap-passed-trade": ["Capablanca, Chess Fundamentals", "A passed pawn gains strength as pieces leave the board: with fewer defenders left to block it, it ties down more of the opponent's army. With one, exchanges tend to favour you."],
+  "cap-chain-defend": ["Capablanca, Chess Fundamentals", "Against an advanced pawn centre, strike at its base with the c-pawn and aim your pieces at the pawn left behind: pressure on the centre is the best answer to an attack on your king."],
+  "cap-chain-attack": ["Capablanca, Chess Fundamentals", "Your advanced centre pawns give you space on the kingside: the f-pawn's advance opens lines there. It only works while the centre holds, so keep the pawn behind the head of the chain well defended."],
+  "cap-pawn-wins": ["Capablanca, Chess Fundamentals", "Between players of equal strength an extra pawn is often enough to win. You do not need a mating attack: keep your pieces working together and make the pawn count."],
+  "cap-bishop-pair": ["Capablanca, Chess Fundamentals", "Two bishops are almost always stronger than two knights or bishop and knight: together they cover squares of both colours from a distance. Keep the pair and give them open lines."],
+  "cap-open-file": ["Capablanca, Chess Fundamentals", "Holding the open file is an advantage: from it a rook can step forward and swing to either wing, while the enemy rooks stay tied to defence."],
+  "cap-plan": ["Capablanca, Chess Fundamentals", "Play with a plan you can actually carry out with the pieces you have. The side that only answers the needs of the moment is usually the side that loses."],
+  "cap-pawn-needs-pieces": ["Capablanca, Chess Fundamentals", "A pawn advance in an attack is only strong when your pieces can follow it up. An advance on its own blocks your own lines and gives the defender time."],
+  "cap-stay-alert": ["Capablanca, Chess Fundamentals", "A winning position still has to be won. Most games are thrown away just when everything looks safe, so check what the opponent threatens before every move."],
+  "cap-king-active": ["Capablanca, Chess Fundamentals", "In the endgame the king turns from a piece to hide into a piece that fights: bring it to the centre, or towards the pawns that can be attacked or pushed."],
+  "cap-king-before-pawn": ["Capablanca, Chess Fundamentals", "With king and pawn against king, the king goes first: get it in front of the pawn with a square between them, and advance the pawn only when it needs protection. A pawn that runs ahead of its king gets blocked."],
+  "cap-block-pawn": ["Capablanca, Chess Fundamentals", "Defending against king and pawn, keep your king directly in front of the pawn; when you cannot, stand in front of the enemy king. Stepping aside lets their king take the lead and the pawn queens."],
+  "cap-opposition": ["Capablanca, Chess Fundamentals", "In king and pawn endings the opposition decides: when the kings face each other with one square between, the side that has to move must give way. Arrange for it to be the opponent."],
+  "cap-count": ["Capablanca, Chess Fundamentals", "In a pawn race, count instead of guessing: how many moves does each pawn need, can a king catch it, and does the first new queen control the other pawn's queening square?"],
+  "cap-free-pawn": ["Capablanca, Chess Fundamentals", "In a pawn majority, advance the pawn that has no enemy pawn in front of it first. Lead with another one and a single enemy pawn can hold two of yours."],
+  "cap-strong-side": ["Capablanca, Chess Fundamentals", "With pawns on both wings, act at once on the side where you have more: your majority makes a passed pawn that pulls the enemy king away, and your king wins the pawns on the other side."],
+  "cap-bishop-colour": ["Capablanca, Chess Fundamentals", "Keep your pawns on squares of the other colour than your bishop. Pawns on its own colour stand in its way, and the squares of the other colour are left to the enemy pieces."],
+  "cap-bishop-beats-knight": ["Capablanca, Chess Fundamentals", "With pawns on both wings a bishop is better than a knight: it works on both sides at once from the middle of the board, while the knight needs several moves to cross. Keep play going on both wings, and a passed pawn makes the difference bigger."],
+  "cap-knight-needs-block": ["Capablanca, Chess Fundamentals", "A knight only outplays a bishop when the position is blocked and the pawns are all on one wing. With knight against bishop, keep the position closed and avoid a fight on two fronts."],
+  "cap-wrong-bishop": ["Capablanca, Chess Fundamentals", "Bishop and rook pawn cannot win when the queening square is not the bishop's colour and the defending king reaches that corner: the bishop can never drive it out. Everything depends on who gets to the corner first."],
+  "cap-two-knights": ["Capablanca, Chess Fundamentals", "Two knights alone cannot force mate: they can only stalemate the king. Keep a pawn on the board if you want to win."],
+  "cap-basic-mate": ["Capablanca, Chess Fundamentals", "To mate a lone king, drive it to the edge of the board, and use your own king: bring it close and keep it facing theirs, so the king takes away the squares the other piece cannot. Watch for stalemate at the end."],
+  "cap-bishop-knight-mate": ["Capablanca, Chess Fundamentals", "Bishop and knight can only mate in a corner of the bishop's colour. First drive the king to the edge, then walk it along to the right corner: your king follows closely while the knight guards the squares the bishop cannot."],
+  "cap-queen-vs-rook": ["Capablanca, Chess Fundamentals", "Queen against rook is won by forcing the rook away from its king: once they are apart, a queen check picks the rook up. Long checks along the diagonals do most of the work, and beware of stalemate tricks."],
+  "cap-rook-free": ["Capablanca, Chess Fundamentals", "In rook endings the active rook wins: keep your own rook free to move and tie the enemy rook to the defence of a pawn. A rook that only defends is half a rook."],
+  "cap-rook-counter": ["Capablanca, Chess Fundamentals", "A worse rook ending is not held by waiting. Take the initiative: threaten something with your rook, so the opponent has to defend too."],
+  "cap-rook-cut": ["Capablanca, Chess Fundamentals", "Rook and pawn against rook is generally won when your rook cuts the enemy king off two files from the pawn and the pawn can reach the fourth rank before the enemy rook starts checking from the front."],
+  "cap-fix-pawns": ["Capablanca, Chess Fundamentals", "Doubled pawns cannot make a passed pawn by themselves once they are stopped. Fix them where they stand first, then create your own passed pawn on the other side."],
+};
+// BOOK:END
 
 type Any = Record<string, unknown>;
 const obj = (v: unknown): Any => (v && typeof v === "object" && !Array.isArray(v) ? v as Any : {});
@@ -417,6 +479,20 @@ function positionText(raw: unknown): Position | null {
     if (easySan && WHY[String(easy.why)]) {
       lines.push(`\nThe best move here is easy to find for this player: ${WHY[String(easy.why)]}. It is ${easySan}. Do not name it or its squares; tell the player they can find this one themselves.`);
       hide(easySan, easy.uci);
+    }
+  }
+  // What the books say about this kind of position. Left out while the player
+  // must find a move alone: a principle could point straight at it.
+  if (!hidden.length) {
+    const known = (v: unknown) => (typeof obj(v).id === "string" && BOOK[obj(v).id as string] ? BOOK[obj(v).id as string] : null);
+    const broke = review ? list(on.broke, 2).map(known).filter(Boolean) as [string, string][] : [];
+    if (broke.length && onSan) {
+      lines.push(`\n${onSan} went against ${broke.length > 1 ? "these principles" : "this principle"} from the chess books, and the engine agrees it was not the best move:`, ...broke.map(([book, text]) => `- ${book}: ${text}`));
+    }
+    const fit = list(f.principles, 3).map((v) => ({ entry: known(v), san: move(obj(v).move) })).filter((x) => x.entry && !broke.includes(x.entry));
+    if (fit.length) {
+      lines.push("\nPrinciples from the chess books that fit this kind of position (the engine's lines above decide whether one applies here):",
+        ...fit.map((x) => `- ${x.entry![0]}: ${x.entry![1]}${x.san ? ` ${engine}'s move ${x.san} follows it.` : ""}`));
     }
   }
   return { text: lines.join("\n"), hidden, squares, review, course, board: boardOf(f.fen) };
