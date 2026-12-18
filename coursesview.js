@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261218a";
-import * as aiCoach from "./aicoach.js?v=20261218a";
-import { newTag } from "./whatsnew.js?v=20261218a";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261218a";
+import * as core from "./core.js?v=20261218b";
+import * as aiCoach from "./aicoach.js?v=20261218b";
+import { newTag } from "./whatsnew.js?v=20261218b";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261218b";
 
-const V = "20261218a";
+const V = "20261218b";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -525,7 +525,7 @@ function step(o) {
     const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...drawn(line, k - 1), ...branchMarks(line, k)] : [];
     o.at = k;
     if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
-    app.Board.show({ fen: fenAt(line, k), legal: freeMoves(fenAt(line, k)), interactive: true, both: true, last: last ? squares(last.uci) : null, arrows });
+    app.Board.show({ fen: fenAt(line, k), legal: freeMoves(fenAt(line, k), line, k), interactive: true, both: true, last: last ? squares(last.uci) : null, arrows });
     soFar(line, k);
     if (page > N) coach("The plan", line.plan.text);
     else if (onMove) coach(moveLabel(line, k - 1), noteFor(line, k - 1), branchTag(line, k - 1));
@@ -892,7 +892,7 @@ async function play(o) {
 // Your move: the board takes your move, or one of theirs to see what it would do.
 function ask(o) {
   const { line } = o, fen = fenAt(line, o.at);
-  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
+  app.Board.show({ fen, legal: freeMoves(fen, line, o.at), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(o.tries ? "One more try." : "Your move.");
   o.asking = true;
   moved();
@@ -927,7 +927,7 @@ function hint(o) {
   const { line } = o, at = o.at, fen = fenAt(line, at);
   o.hintAt = at;
   o.hints += 1;
-  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: at ? squares(line.moves[at - 1].uci) : null, arrows: hintMarks(o) });
+  app.Board.show({ fen, legal: freeMoves(fen, line, at), interactive: true, both: true, last: at ? squares(line.moves[at - 1].uci) : null, arrows: hintMarks(o) });
 }
 
 // Back to the start of the line for a fresh go: a clean run after Start again counts as
@@ -1033,7 +1033,7 @@ function played(uci) {
   if (o.tries === 1) { slip(o); if (!bad) tip("slip", { san, uci }); }
   app.Board.react("bad");
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
-  app.Board.show({ fen, legal: freeMoves(fen), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
+  app.Board.show({ fen, legal: freeMoves(fen, line, o.at), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(`Not ${san}. One more try.`);
 }
 
@@ -1056,9 +1056,19 @@ function otherSide(fen) {
   const p = fen.split(" ");
   return [p[0], p[1] === "w" ? "b" : "w", p[2], "-", p[4], p[5]].join(" ");
 }
-function freeMoves(fen) {
-  const other = otherSide(fen);
-  return core.legalMoves(fen).concat(other ? core.legalMoves(other) : []);
+// Every move you may try on the board: the side to move's, and the other side's. The other side has
+// just moved, so its moves are the ones it had INSTEAD of that last move (whatIf takes the move back):
+// the piece that moved is offered from where it stands now. Before the first move: as if it were to move.
+function freeMoves(fen, line, at) {
+  const mine = core.legalMoves(fen);
+  if (!line || !at) { const other = otherSide(fen); return mine.concat(other ? core.legalMoves(other) : []); }
+  const last = line.moves[at - 1].uci, from = last.slice(0, 2), to = last.slice(2, 4);
+  const theirs = [];
+  for (const u of core.legalMoves(fenAt(line, at - 1))) {
+    if (u.slice(0, 2) !== from) theirs.push(u);
+    else if (u.slice(2, 4) !== to) theirs.push(to + u.slice(2));
+  }
+  return mine.concat(theirs);
 }
 // How the engine sees a position, in words: "White is better (+1.4)".
 function verdict(ev) {
@@ -1071,7 +1081,16 @@ function verdict(ev) {
 async function whatIf(o, fen, uci, back) {
   const token = (o.wi = (o.wi || 0) + 1);
   const { line } = o, side = mover(fen, uci);
-  const start = side === turn(fen) ? fen : otherSide(fen);
+  // A piece of the side that has just moved: its last move goes back and this one is played in its
+  // place, so that side does not get two moves in a row (Sebastian, 2026-12-18). The piece that just
+  // moved sets off from where it stood before. Only a move that was not possible then is a second move.
+  let start = fen, at = o.at;
+  if (side !== turn(fen)) {
+    const prev = o.at > 0 ? fenAt(line, o.at - 1) : null, lastMove = prev ? line.moves[o.at - 1].uci : "";
+    const alt = prev && uci.slice(0, 2) === lastMove.slice(2, 4) ? lastMove.slice(0, 2) + uci.slice(2) : uci;
+    if (prev && core.legalMoves(prev).some((x) => x === alt || x.slice(0, 4) === alt)) { start = prev; at = o.at - 1; uci = alt; }
+    else start = otherSide(fen);
+  }
   if (!start) return back();
   o.asking = false;
   hush();
@@ -1087,10 +1106,10 @@ async function whatIf(o, fen, uci, back) {
   moved();
   // What follows: the course's own line when it has this move, else the engine's.
   let next = [], words = "", mark = "";
-  const inCourse = start === fen && run.course.lines.find((l) => l.start === line.start && l.moves.length > o.at
-    && l.moves[o.at].uci === uci && l.moves.slice(0, o.at).every((x, i) => x.uci === line.moves[i].uci));
+  const inCourse = start === fenAt(line, at) && run.course.lines.find((l) => l.start === line.start && l.moves.length > at
+    && l.moves[at].uci === uci && l.moves.slice(0, at).every((x, i) => x.uci === line.moves[i].uci));
   if (inCourse) {
-    next = inCourse.moves.slice(o.at + 1, o.at + 5).map((x) => x.uci);
+    next = inCourse.moves.slice(at + 1, at + 5).map((x) => x.uci);
     words = `In the course: ${inCourse.name}.`;
   } else {
     try {
