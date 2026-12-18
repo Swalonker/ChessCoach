@@ -12,6 +12,8 @@
 //                                 styles it suits, as on the Profile page; for "For your style")
 //   against: e4                  (optional, Black courses: the first move it answers)
 //   feel: Open games, quick attacks   (optional: a few words on the games it gives)
+//   teacher: capablanca          (optional: whose portrait teaches the course, a key of BOOKS in
+//                                 principles.js; with "group: book" the course is listed under Books)
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
 //   kind: Middlegame tactics     (optional: what the course card calls it; tactics courses
@@ -90,7 +92,7 @@ function parse(text) {
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
@@ -486,10 +488,10 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const all = course.chapters.flatMap((c) => c.lines);
   const tactics = Boolean(course.kind && /tactics/i.test(course.kind));
   index.push({ id: course.id, title: course.title, side: course.side, group: tactics ? "tactics" : course.group || "course", level: course.level,
-    cover: course.cover, kind: course.kind, style: styleOf(course.style), against: course.against, feel: course.feel, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
+    cover: course.cover, kind: course.kind, style: styleOf(course.style), against: course.against, feel: course.feel, teacher: course.teacher, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
   // The moves of each opening line, so your own games can be matched to the courses.
   const moves = all.filter((l) => !l.fen && !(l.as && l.as !== course.side)).map((l) => l.moves.map((m) => m.uci).join(" "));
-  if (moves.length) book[course.id] = moves;
+  if (moves.length && course.group !== "book") book[course.id] = moves;   // a book's openings are examples, not a repertoire
   if (ONLY && course.id !== ONLY) continue;
   const lines = course.chapters.reduce((n, c) => n + c.lines.length, 0);
   console.log(`== ${course.id}: ${course.chapters.length} chapters, ${lines} lines`);

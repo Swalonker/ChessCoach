@@ -57,6 +57,8 @@ export const NEW = [
   { id: "story-board-plays", date: "2026-12-17", view: "quest" },
   { id: "course-quiz", date: "2026-12-17", view: "courses" },
   { id: "book-principles", date: "2026-12-18", view: "board" },
+  { id: "books", date: "2026-12-18", view: "courses" },
+  { id: "course-book-capablanca", date: "2026-12-18", view: "courses" },
 ];
 
 const DAYS = 21;

@@ -1289,6 +1289,7 @@ button.course-top { display: flex; align-items: center; gap: 14px; width: 100%; 
   background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .course-cover { flex: 0 0 84px; }
 .course-cover .mini-board { box-shadow: 0 0 0 3px #4a3524; }
+.course-author img { display: block; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); }
 .course-name { flex: 1; min-width: 0; }
 .course-name .eyebrow { display: block; }
 .course-name h2 { margin: 0; }

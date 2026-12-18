@@ -4,12 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261218b";
-import * as aiCoach from "./aicoach.js?v=20261218b";
-import { newTag } from "./whatsnew.js?v=20261218b";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261218b";
+import * as core from "./core.js?v=20261218c";
+import * as aiCoach from "./aicoach.js?v=20261218c";
+import { newTag } from "./whatsnew.js?v=20261218c";
+import { BOOKS } from "./principles.js?v=20261218c";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261218c";
 
-const V = "20261218b";
+const V = "20261218c";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -18,6 +19,12 @@ const CHECK_NEW = 2;              // questions after a line you just learned (on
 
 let app = null;                   // { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard }
 let run = null;                   // the session on the board
+
+// Whose portrait speaks in the coach's place: a book course is taught by its author.
+function teacherImg() {
+  const t = run && run.course && BOOKS[run.course.teacher];
+  return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
+}
 let quizzes = null;               // courses/quiz.json once loaded: {course id: [question...]}
 const quizReady = () => loadQuiz().then((all) => { quizzes = all; return all; }).catch(() => (quizzes || {}));
 
@@ -119,18 +126,20 @@ export async function showCourses(deps) {
   }
   if (run) return;
   const side = sideFilter();
-  const shown = all.filter((c) => side === "all" || c.endgames || c.group === "tactics" || c.side === side);
+  const shown = all.filter((c) => side === "all" || c.endgames || c.group === "tactics" || c.group === "book" || c.side === side);
   const reps = shown.filter((c) => c.group === "repertoire"), tactics = shown.filter((c) => c.group === "tactics");
-  const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics");
+  const books = shown.filter((c) => c.group === "book");
+  const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics" && c.group !== "book");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
     + `<div id="for-style"></div><div id="my-rep"></div>`
+    + (books.length ? `<h3 class="section">Books${newTag("books")}</h3>${books.map(card).join("")}` : "")
     + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
     + (tactics.length ? `<h3 class="section">Tactics${newTag("tactics-courses")}</h3>${tactics.map(card).join("")}` : "")
-    + (rest.length ? `<h3 class="section">${reps.length || tactics.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
+    + (rest.length ? `<h3 class="section">${reps.length || tactics.length || books.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
   wire(all);
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
-  myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && (side === "all" || c.side === side)));
+  myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book" && (side === "all" || c.side === side)));
   forYourStyle(all, side);
 }
 
@@ -221,7 +230,8 @@ function card(course) {
   const pct = Math.round((100 * s.learned) / s.total);
   return `<div class="card course-card">
     <button class="course-top" data-open="${course.id}">
-      ${course.cover ? `<span class="course-cover">${app.stillBoard(course.cover, course.side)}</span>` : ""}
+      ${BOOKS[course.teacher] ? `<span class="course-cover course-author"><img src="${BOOKS[course.teacher].face}?v=${V}" alt="${BOOKS[course.teacher].name}"></span>`
+        : course.cover ? `<span class="course-cover">${app.stillBoard(course.cover, course.side)}</span>` : ""}
       <span class="course-name"><span class="eyebrow">${kindOf(course)} · ${plural(s.total, "line")}</span>
         <h2>${esc(course.title)}${newTag(`course-${course.id}`)}</h2></span>
       <span class="course-go" aria-hidden="true">›</span>
@@ -383,7 +393,7 @@ function showLine() {
       <p class="eyebrow" id="phase"></p>
       <h2>${run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
-        <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="coach-move"></p></div>
+        <div class="course-who"><span class="q-face course-face">${teacherImg()}</span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
         <ol class="plan-steps" id="plan-steps" hidden></ol>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
@@ -1212,7 +1222,7 @@ function routineFinish(o) {
   document.getElementById("prompt").remove();
   app.setNote("");
   document.getElementById("result").innerHTML = `
-    <div class="course-coach routine-say"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span></div>
+    <div class="course-coach routine-say"><div class="course-who"><span class="q-face course-face">${teacherImg()}</span></div>
       <p class="walk-say">${esc(words)}</p></div>
     <div class="card">
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
@@ -1244,7 +1254,7 @@ function routineAgainDone(o, clean) {
   document.getElementById("prompt").remove();
   app.setNote("");
   document.getElementById("result").innerHTML = `
-    <div class="course-coach routine-say"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span></div>
+    <div class="course-coach routine-say"><div class="course-who"><span class="q-face course-face">${teacherImg()}</span></div>
       <p class="walk-say">${esc(words)}</p></div>
     <div class="card">
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
@@ -1305,7 +1315,7 @@ function question(q, { eyebrow, side, done }) {
   const boards = Boolean(q.o[0].f);
   box.innerHTML = `<div class="card quiz-card">
     <div class="course-coach quiz-why quiz-ask">
-      <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move">${esc(eyebrow)}</p></div>
+      <div class="course-who"><span class="q-face course-face">${teacherImg()}</span><p class="course-move">${esc(eyebrow)}</p></div>
       <p class="walk-say">${esc(q.q)}</p>
     </div>
     <div class="quiz-opts${boards ? " boards" : ""}">${shuffled(q.o.map((x, i) => i)).map((i) =>
