@@ -13,11 +13,12 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261217t";
-import * as account from "./account.js?v=20261217t";
-import { Engine } from "./core.js?v=20261217t";
-import { Chess } from "./chess.js?v=20261217t";
-import { ask as engineAsk } from "./coachgame.js?v=20261217t";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261217u";
+import * as account from "./account.js?v=20261217u";
+import { Engine } from "./core.js?v=20261217u";
+import { Chess } from "./chess.js?v=20261217u";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261217u";
+import { ask as engineAsk } from "./coachgame.js?v=20261217u";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -218,6 +219,21 @@ function toSan(fen, ucis, max) {
   return out;
 }
 
+/**
+ * What the chess books say about this kind of position (principles.js), as ids
+ * for the function. The engine's lines for the side to move decide: a principle
+ * its best move goes against is not sent.
+ */
+function bookFacts(fen, me, lines) {
+  try {
+    const mine = fen.split(" ")[1] === me;
+    return bookPick(fen, me, { lines: mine ? lines : [], max: 3 }).map((p) => {
+      const san = p.backed ? toSan(fen, [p.backed], 1)[0] : "";
+      return san ? { id: p.id, move: san } : { id: p.id };
+    });
+  } catch (err) { return []; }
+}
+
 const flip = (s) => ({ cp: s.cp == null ? null : -s.cp, mate: s.mate == null ? null : -s.mate });
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
@@ -310,6 +326,8 @@ export async function gatherFacts(g) {
     lines: now.lines.map((l) => ({ ...view(l, toMove), pv: toSan(fen, l.pv, 6) })).filter((l) => l.pv.length),
   };
 
+  facts.principles = bookFacts(fen, g.me, now.lines);
+
   // The player's last move: what the engine thought before and after it.
   const mine = ply - 1 - (toMove === g.me ? 1 : 0);
   if (mine >= 0) {
@@ -357,7 +375,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261217t" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261217u" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -572,6 +590,7 @@ async function reviewFacts(r, i) {
   };
   const rating = ai.hooks.rating ? Math.round(ai.hooks.rating()) : 0;
   if (rating) facts.rating = rating;
+  facts.principles = bookFacts(fen, me, now.lines);
   const board = new Chess(fen);
   if (board.isCheckmate()) facts.over = "checkmate";
   else if (board.isGameOver()) facts.over = "draw";
@@ -589,6 +608,10 @@ async function reviewFacts(r, i) {
     if (now.lines.length) facts.shown.after = view(now.lines[0], toMove);
     // What the page shows as the better move (the green arrow), when it calls this move a slip.
     if (SLIPS.includes(m.class) && m.best_line && m.best_line.length) facts.shown.better = m.best_line.slice(0, 5);
+    // A slip that went against a book principle, when Stockfish's own choice did not.
+    if (SLIPS.includes(m.class) && p.uci && before.lines.length) {
+      try { facts.shown.broke = bookBroken(p.before, mover, p.uci, before.lines[0].pv[0]).map((x) => ({ id: x.id })); } catch (err) { /* no book facts */ }
+    }
   }
 
   if (!facts.over) {
@@ -701,6 +724,7 @@ async function courseFacts(c, p = c.spot()) {
     lines: now.lines.map((l) => ({ ...view(l), pv: toSan(fen, l.pv, 6) })).filter((l) => l.pv.length),
     course: { title: p.course, chapter: p.chapter, line: p.line, test: Boolean(p.test) },
   };
+  facts.principles = bookFacts(fen, p.me, now.lines);
   if (p.shown) facts.course.shown = { san: p.shown.san, mine: p.shown.mine, note: p.shown.note || "" };
   // While the player is being tested on the next move, its note stays home: it may name the move.
   if (p.next) facts.course.next = { san: p.next.san, uci: p.next.uci, mine: p.next.mine, note: p.test ? "" : p.next.note || "" };
