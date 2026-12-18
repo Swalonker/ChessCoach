@@ -4,12 +4,12 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261217v";
-import * as aiCoach from "./aicoach.js?v=20261217v";
-import { newTag } from "./whatsnew.js?v=20261217v";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261217v";
+import * as core from "./core.js?v=20261218a";
+import * as aiCoach from "./aicoach.js?v=20261218a";
+import { newTag } from "./whatsnew.js?v=20261218a";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261218a";
 
-const V = "20261217v";
+const V = "20261218a";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1267,7 +1267,9 @@ function shuffled(list) {
 
 /**
  * Put one question on the screen: the board picture (the page's #board) and,
- * in #quiz-box, the question with its answers in random order. `done(right)`
+ * in #quiz-box, the coach asking the question in his speech bubble (Sebastian, 2026-12-18: "make it so
+ * the coach ask the question") with the answers in random order under it; once answered the same bubble
+ * holds his why. `done(right)`
  * is called once it is answered and the coach's why is shown.
  */
 function question(q, { eyebrow, side, done }) {
@@ -1283,14 +1285,12 @@ function question(q, { eyebrow, side, done }) {
   app.setNote("");
   const boards = Boolean(q.o[0].f);
   box.innerHTML = `<div class="card quiz-card">
-    <p class="eyebrow">${esc(eyebrow)}</p>
-    <h2>${esc(q.q)}</h2>
+    <div class="course-coach quiz-why quiz-ask">
+      <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move">${esc(eyebrow)}</p></div>
+      <p class="walk-say">${esc(q.q)}</p>
+    </div>
     <div class="quiz-opts${boards ? " boards" : ""}">${shuffled(q.o.map((x, i) => i)).map((i) =>
       `<button class="quiz-opt" data-o="${i}">${boards ? app.stillBoard(q.o[i].f, side) : `<span>${esc(q.o[i].t)}</span>`}</button>`).join("")}</div>
-    <div class="course-coach quiz-why" hidden>
-      <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move"></p></div>
-      <p class="walk-say"></p>
-    </div>
   </div>`;
   const opts = box.querySelector(".quiz-opts");
   for (const b of opts.querySelectorAll(".quiz-opt")) b.onclick = () => {
@@ -1310,7 +1310,7 @@ function question(q, { eyebrow, side, done }) {
     why.querySelector(".course-move").textContent = right ? "Right" : "Not quite";
     why.querySelector(".walk-say").textContent = `${!right && picked.s ? picked.s + "\n" : ""}${q.why}`;
     why.classList.toggle("missed", !right);
-    why.hidden = false;
+    why.classList.remove("quiz-ask");
     done(right);
   };
 }
@@ -1356,7 +1356,7 @@ function check(o, list) {
     const q = list[k];
     k += 1;
     dock("");
-    question(q, { eyebrow: list.length > 1 ? `Question ${k} of ${list.length}` : "Question", side: line.me,
+    question(q, { eyebrow: list.length > 1 ? `Question ${k} of ${list.length}` : "", side: line.me,
       // Next is the player's own tap, so the page may go back up to the board.
       done: () => dock(`<div><button class="btn" id="quiz-next">Next</button></div>`, { "quiz-next": () => { window.scrollTo(0, 0); next(); } }) });
   };
