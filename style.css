@@ -1796,7 +1796,8 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .quiz-opts.boards { grid-template-columns: 1fr 1fr; gap: 10px; }
 .quiz-opts.boards .quiz-opt, .quiz-opts.boards.done .quiz-opt { padding: 6px; }
 .quiz-opts.boards .quiz-opt::after { right: 10px; top: 10px; transform: none; width: 22px; height: 22px; border-radius: 50%; background: var(--card); text-align: center; line-height: 22px; font-size: 0.85rem; z-index: 2; }
-.quiz-why { margin: 14px 0 0; animation: fade 160ms ease-out; }
+.quiz-why { margin: 0 0 14px; }
+.quiz-why:not(.quiz-ask) .walk-say { animation: fade 160ms ease-out; }
 .quiz-why[hidden] { display: none; }
 .quiz-why .walk-say { white-space: pre-line; }
 .quiz-why.missed .course-move { color: #e88a84; }
@@ -1808,7 +1809,7 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 @media (max-width: 959px) {
   /* A phone: the picture is smaller, so the question and its answers fit under it. */
   .quiz-board .board-wrap { max-width: min(516px, 42dvh); margin-top: 2px; margin-bottom: 10px; }
-  .quiz-why { --coach-face: 88px; }
+  .quiz-why { --coach-face: 64px; }
   .quiz-why .course-who { gap: 12px; }
 }
 .quiz-start { display: flex; justify-content: space-between; align-items: center; }
