@@ -82,23 +82,24 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [];
+  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [];
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read });
-    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = [];
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read, after, puzzles });
+    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = [];
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher|unit):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
-    if (line.startsWith("| ") && chapter && !buf.length) { (title ? read : (chapter.read ||= [])).push(line.slice(2).trim()); continue; }
+    if (/^\|[_?]? /.test(line) && chapter) { (buf.length ? after : title ? read : (chapter.read ||= [])).push(line.slice(1)); continue; }
+    if (line.startsWith("! ") && buf.length) { puzzles.push(line.slice(2).trim()); continue; }
     if (line.startsWith("- ") && buf.length) { steps.push(line.slice(2).trim()); continue; }
     if (line.startsWith("=") && buf.length) { plan = ((plan || "") + " " + line.slice(1).trim()).trim(); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
@@ -111,6 +112,47 @@ function parse(text) {
   return course;
 }
 
+// One piece of a book's running text: " words" a paragraph, "_ words" a principle the author
+// stresses, "? <where> ; <moves> ; <caption>" a side line on its own small board. <where> is
+// "@N" (after N half-moves of this example), a FEN, or either with " b"/" w" first for the side
+// the board is seen from.
+function bookItem(raw, where, start, moves, me) {
+  const kind = raw[0], text = raw.slice(1).trim();
+  if (kind === " ") return text;
+  if (kind === "_") return { rule: text };
+  let [at, line = "", cap = ""] = text.split(";").map((x) => x.trim());
+  let side = me;
+  const m = at.match(/^([wb]) (.*)$/);
+  if (m) { side = m[1]; at = m[2]; }
+  let board;
+  if (at.startsWith("@")) {
+    if (!moves) throw new Error(`${where}: a side line in the chapter text needs a FEN`);
+    board = new Chess(start);
+    for (const mv of moves.slice(0, Number(at.slice(1)))) board.move(mv.san);
+  } else if (!line) return { fen: at, moves: [], me: side, cap };      // a plain diagram (it may have no kings)
+  else board = new Chess(at);
+  const fen = board.fen(), list = [];
+  for (const tok of line.split(/\s+/).filter(Boolean)) {
+    if (/^\d+\.+$/.test(tok)) continue;
+    const san = tok.replace(/^\d+\.+/, "");
+    let made; try { made = board.move(san); } catch (e) { made = null; }
+    if (!made) throw new Error(`${where}: illegal ${san} in side line "${line}"`);
+    if (san.endsWith("#") && !board.isCheckmate()) throw new Error(`${where}: ${san} is not mate in side line "${line}"`);
+    list.push({ san: made.san, uci: made.from + made.to + (made.promotion || "") });
+  }
+  return { fen, moves: list, me: side, cap };
+}
+
+// "! <at> <n> | question | right answer | wrong answer ~ why not | ..." : a puzzle at the end of
+// the chapter, from this example after <at> half-moves, <n> half-moves long.
+function bookPuzzle(raw, where, moves) {
+  const [head, q, ...opts] = raw.split("|").map((x) => x.trim());
+  const [at, n] = head.split(/\s+/).map(Number);
+  if (!(at >= 0) || !(n > 0) || at + n > moves.length) throw new Error(`${where}: puzzle "${head}" does not fit the line`);
+  if (!q || opts.length < 2) throw new Error(`${where}: puzzle "${head}" needs a question and answers`);
+  return { at, n, q, o: opts.map((t) => { const [text, s] = t.split("~").map((x) => x.trim()); return s ? { t: text, s } : { t: text }; }) };
+}
+
 function build(course) {
   const ids = new Set();
   if (course.cover) {                    // the board on the course card: a FEN, or moves from the start
@@ -118,6 +160,7 @@ function build(course) {
     else { const b = new Chess(); b.loadPgn(course.cover); course.cover = b.fen(); }
   }
   for (const chapter of course.chapters) {
+    if (chapter.read) chapter.read = chapter.read.map((t) => bookItem(t, `${course.id}: "${chapter.title}"`, null, null, course.side));
     chapter.lines = chapter.lines.map((src) => {
       const board = src.fen ? new Chess(src.fen) : new Chess();
       const start = board.fen();
@@ -170,7 +213,10 @@ function build(course) {
       if (src.as && src.as !== course.side) line.as = src.as;
       if (src.rating) line.rating = src.rating;
       if (src.source) line.source = src.source;
-      if (src.read && src.read.length) line.read = src.read;
+      const where = `${course.id}: "${name}"`, me = src.as || course.side;
+      if (src.read && src.read.length) line.read = src.read.map((t) => bookItem(t, where, start, moves, me));
+      if (src.after && src.after.length) line.after = src.after.map((t) => bookItem(t, where, start, moves, me));
+      if (src.puzzles && src.puzzles.length) line.puzzles = src.puzzles.map((t) => bookPuzzle(t, where, moves));
       return line;
     });
   }

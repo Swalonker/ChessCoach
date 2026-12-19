@@ -1848,3 +1848,12 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .book-steps { margin-top: 0; }
 .book-foot .pair { margin-bottom: 10px; }
 .book-ex .pair, .book-foot .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.book-text > p { font-family: var(--display); font-size: 1.06rem; line-height: 1.65; margin: 0 0 0.9em; }
+.book-text > p.book-rule { border-left: 3px solid var(--accent); padding-left: 12px; font-style: italic; color: var(--accent); }
+.book-after { margin-top: 18px; }
+.book-side { margin: 0 0 1.1em; padding: 12px; border: 1px solid var(--card-edge); border-radius: 10px; }
+.book-side .book-board { max-width: 300px; margin: 0 auto 8px; }
+.book-side .book-cap { margin: 0 0 8px; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+.book-side .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.book-puzzle .book-opts { margin-top: 10px; }
+.book-puzzle .book-note { white-space: pre-line; }
