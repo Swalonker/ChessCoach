@@ -5,8 +5,8 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { Chess } from "./chess.js?v=20261218g";
-import { drillIds } from "./strategy.js?v=20261218g";
+import { Chess } from "./chess.js?v=20261218i";
+import { drillIds } from "./strategy.js?v=20261218i";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
 const cache = new Map();
