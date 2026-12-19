@@ -1,0 +1,86 @@
+id: book-nimzowitsch
+title: Nimzowitsch's My System
+side: w
+group: book
+kind: Interactive book
+teacher: nimzowitsch
+level: All levels
+cover: r1bqk2r/pppp1ppp/1bn2n2/8/2BPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7
+blurb: The 1925 classic on how chess really works, played on the board: one idea at a time, with the reason behind every move.
+// Source: Aron Nimzowitsch, Mein System (Berlin 1925). The author died in 1935, so the German
+// original is in the public domain in the EU. This course follows the ideas of its first chapter
+// (the centre and development). Every note is written for this site in our own words; nothing is
+// quoted or translated from any edition. The lines are well-known opening lines chosen to show each
+// idea of the chapter (several are the ones the chapter itself uses); they were not transcribed
+// from the book, and every one is checked with Stockfish.
+
+# Pieces, not pawns
+> Development is a race to bring your pieces to the front. Each move should put a new piece to work. A pawn move does not develop anything by itself: it only counts when it opens a line for a piece or takes a share of the centre. So measure every opening move the same way: how many pieces do I have out, and how many do they?
+## One move wasted
+source: My System, chapter 1: the centre and development
+1. e4 {A pawn move that earns its place: it takes the centre and opens lines for the queen and the bishop.} 1... e5 {Black does the same.} 2. Nf3 {A new piece, and it attacks e5 on the way.} 2... Nc6 {Black defends with a new piece. So far it is one piece each.} 3. Bc4 {The third move, the second piece. The king is almost ready to castle.} 3... h6 {Here is the wasted move. It opens no line and brings no piece nearer the centre. Black is afraid of a knight on g5 that has not even thought of going there.} 4. d4 {You are a move ahead, so open the game. Open lines are worth more to the side with more pieces out.} 4... exd4 {Black takes.} 5. Nxd4 {Recapture with a piece. Count now: you have two pieces and a centre pawn in play against one piece.} 5... Nf6 {Black develops at last and attacks e4.} 6. Nc3 {Defend the pawn with a new piece, never with a piece that is already out.} 6... d6 {A pawn move, but a useful one: the bishop on c8 gets its diagonal.} 7. O-O {The king is safe and the rook comes towards the centre files.} 7... Be7 {Black has to prepare castling first.} 8. Bf4 {The last minor piece, on a square where it looks at d6.} 8... O-O {Black's king gets away in time.} 9. Re1 {The rook stands behind the e-pawn. Every one of your nine moves did something for a piece or for the centre. Black's bishop on c8 is still at home: that is the move spent on h6.}
+= Ask of every opening move: which piece does this bring out, or which line does it open? If the answer is none, find another move.
+
+## The bishop that came out twice
+source: My System, chapter 1: the centre and development
+1. e4 {The centre first.} 1... e5 {Black matches it.} 2. d4 {A second centre pawn. Black can hardly let it stand.} 2... exd4 {Black takes.} 3. c3 {You offer a pawn to get a pawn on d4 with gain of time.} 3... Bc5 {It looks like development: a piece comes out and defends d4. But the piece stands in the way of a centre pawn, and that costs time.} 4. cxd4 {The pawn takes back and attacks the bishop. A centre pawn has gained a move against a piece.} 4... Bb4+ {The bishop must move a second time. The check does not help: you answer it with a new piece.} 5. Nc3 {Block with development. You have a full centre and a knight out; Black has one bishop that moved twice.} 5... Nf6 {Black attacks e4.} 6. Bd3 {Defend it with another new piece.} 6... d5 {Black strikes at the centre, which is the right idea, only a move late.} 7. e5 {Do not trade. The pawn moves on and drives the knight away: the centre takes time from the pieces in its path.} 7... Ne4 {The knight jumps in, looking at c3.} 8. Ne2 {The knight on c3 is attacked twice, so give it a second defender, and get ready to castle.} 8... O-O {Black castles.} 9. O-O {You are fully developed behind a pawn chain that takes away f6 and d6 from Black's pieces. The move the bishop lost on c5 was never recovered.}
+= A piece that can be chased by a centre pawn has not really been developed: it will have to move again, and the pawn gains ground for free.
+
+# Trade to gain time
+> A capture can win time. When your opponent has to recapture with a piece that then stands badly, you bring out a piece that attacks it, and it must move again. You make a developing move, they make none. The queen is the usual victim: every small piece may attack her, and she has to run each time.
+## The queen in the open
+source: My System, chapter 1: the centre and development
+1. e4 {The usual start.} 1... d5 {Black attacks the pawn at once.} 2. exd5 {Take. Black can only recapture with the queen, and that is the point.} 2... Qxd5 {The queen stands in the middle of the board on move two.} 3. Nc3 {This is the gain of time: a piece comes out and the queen has to move again.} 3... Qa5 {She finds a square where no piece can reach her yet.} 4. d4 {The centre pawn, and the bishop on c1 can come out.} 4... Nf6 {Black develops.} 5. Nf3 {Another piece.} 5... c6 {Black gives the queen a way home. A pawn move made for the queen's sake.} 6. Bc4 {The bishop to its best diagonal.} 6... Bf5 {Black brings the bishop out before closing it in with the e-pawn.} 7. Bd2 {A quiet developing move with a point. The bishop now stands behind the knight, looking at the queen.} 7... e6 {Black goes on.} 8. Nd5 {The knight steps away and the bishop attacks the queen. The knight cannot be taken, because the queen would be lost.} 8... Qd8 {Back to her first square. She has made three moves to get nowhere.} 9. Nxf6+ {Take the knight with check.} 9... Qxf6 {The queen moves a fourth time.} 10. Qe2 {You can castle on either side and every piece is out. Black still has to move the bishop on f8 and the knight on b8.}
+= Trade when the piece that recaptures can be attacked by a piece you still have to develop: your move brings a piece out, their move only saves one.
+
+## Develop against the queen
+as: b
+source: My System, chapter 1: the centre and development
+1. e4 {White takes the centre.} 1... e5 {And so do you.} 2. d4 {White opens the game at once.} 2... exd4 {Take. If White wants the pawn back, the queen has to come out.} 3. Qxd4 {She recaptures in the middle of the board.} 3... Nc6 {The trade has paid off: you develop a knight and the queen must move again.} 4. Qe3 {The queen steps back, in front of her own bishop.} 4... Nf6 {Another piece, with an eye on e4.} 5. Nc3 {White defends the pawn.} 5... Bb4 {Pin the defender. Now e4 is in danger again.} 6. Bd2 {White breaks the pin.} 6... O-O {King safe, and the rook is ready for the e-file, where the white queen and king stand.} 7. O-O-O {White castles long.} 7... Re8 {A rook on the same file as the queen. The pawn on e4 is attacked twice.} 8. Qg3 {The queen moves a third time and gives up the pawn's defence.} 8... Rxe4 {Take it. If the knight captures the rook, your knight takes back and attacks the queen and the bishop on d2 at once.}
+= When the enemy queen comes out early, do not chase her for the sake of it: bring out pieces that happen to attack her.
+
+# Clear the centre, then develop
+> Sometimes the centre is crowded and your pieces are short of room, or your opponent's pawns threaten to roll forward. Then simplify: trade the centre pawns off. The tension goes, lines open for your pieces, and you can finish development in peace. The pawn break with the d-pawn is the usual way for Black to do it.
+## Break the pawn pair
+as: b
+source: My System, chapter 1: the centre and development
+1. e4 {The centre.} 1... e5 {Your share of it.} 2. Nf3 {White attacks e5.} 2... Nc6 {Defend with a piece.} 3. Bc4 {The bishop aims at f7.} 3... Bc5 {And yours at f2.} 4. c3 {White prepares d4, to build two pawns side by side in the centre.} 4... Nf6 {Develop with an attack on e4. Do not let White build in peace.} 5. d4 {The pawn attacks your bishop and your e-pawn.} 5... exd4 {Take first.} 6. cxd4 {White has the pawn pair. If it starts to roll, your pieces will be driven back.} 6... Bb4+ {So gain a move with a check. The bishop leaves the pawn's path and White must answer.} 7. Bd2 {White blocks.} 7... Bxd2+ {Trade. A defender of the centre goes, and the knight that recaptures stands worse than on c3.} 8. Nbxd2 {White takes back.} 8... d5 {The key move. Hit the pawn pair before it moves. One of the two pawns must go.} 9. exd5 {White takes.} 9... Nxd5 {Recapture with the knight. In front of the lonely pawn on d4 it cannot be attacked by any pawn.} 10. Qb3 {White attacks the knight twice.} 10... Nce7 {Defend it with the other knight. The square d5 stays yours.} 11. O-O {White castles.} 11... O-O {And so do you. The proud centre is one isolated pawn, and your knight stands in front of it.}
+= When two enemy pawns stand side by side in the centre, strike at them with your d-pawn before they advance.
+
+## Free your game
+as: b
+source: My System, chapter 1: the centre and development
+1. e4 {The centre.} 1... e5 {The same.} 2. Nf3 {A knight out.} 2... Nc6 {And yours.} 3. Nc3 {White develops quietly.} 3... Nf6 {So do you.} 4. d4 {White opens the centre.} 4... exd4 {Take. Holding e5 would only cramp your pieces.} 5. Nxd4 {White's knight is in the middle.} 5... Bb4 {Develop with a threat: the knight on c3 is pinned, so e4 hangs.} 6. Nxc6 {White trades to gain time for the defence of e4.} 6... bxc6 {Take towards the centre. The new pawn on c6 will support your d-pawn.} 7. Bd3 {White covers e4.} 7... d5 {The freeing move. White's last centre pawn is challenged and your bishop on c8 gets air.} 8. exd5 {White takes.} 8... cxd5 {Now you have the only pawn in the centre.} 9. O-O {White castles.} 9... O-O {You have the same number of pieces out and nothing to fear in the centre. The opening is over, and you are fully equal.}
+= The d-pawn's two-square advance is Black's freeing move in the open games: prepare it, and play it as soon as it is safe.
+
+# The centre drives pieces away
+> Why does the centre matter so much? Because a pawn that advances there chases pieces. A knight attacked by a pawn has to move, and the move is lost. But a centre is only strong while it can move. If you give yours up, you have not lost the game: hold the enemy pawn in place and put pressure on it.
+## The rolling centre
+source: My System, chapter 1: the centre and development
+1. e4 {The centre.} 1... e5 {Black's share.} 2. Nf3 {Attack e5.} 2... Nc6 {Black defends.} 3. Bc4 {The bishop comes out.} 3... Bc5 {And Black's.} 4. c3 {Prepare d4.} 4... Nf6 {Black attacks e4.} 5. d4 {The pawn pair, with an attack on the bishop.} 5... exd4 {Black takes.} 6. cxd4 {Two pawns side by side.} 6... Bb6 {The mistake. In the last chapter Black checked on b4 and broke the centre with the d-pawn. Now nothing holds the pawns back.} 7. d5 {The first pawn moves and the knight must leave.} 7... Ne7 {On the edge it would stand even worse.} 8. e5 {The second pawn, and the other knight is chased.} 8... Ng4 {It has no good square.} 9. d6 {A wedge. The pawn attacks the knight and cuts Black's position in two.} 9... cxd6 {Black takes.} 10. exd6 {The pawn on d6 stops Black's d-pawn, and with it the bishop on c8 and the whole queenside.} 10... Nc6 {The knight goes back where it came from. It has used three moves.} 11. Qe2+ {A check on the open file.} 11... Kf8 {The king has to move, since a piece on e7 would be taken by the pawn. Black will never castle.} 12. h3 {Chase the other knight too.} 12... Nf6 {Its third move as well.} 13. O-O {You castle, and Black cannot. Two pawns did this: each step forward cost Black a move.}
+= A pawn pair in the centre that is free to advance takes time from every piece it attacks: let it roll when nothing can hit back.
+
+## Give up the centre, not the game
+as: b
+source: My System, chapter 1: the centre and development
+1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {White attacks e5.} 2... d6 {A modest defence.} 3. d4 {White attacks it again.} 3... exd4 {You give up your centre pawn. That is allowed, as long as you know what to do next.} 4. Nxd4 {White has a pawn on e4 and you have none on the fourth rank.} 4... Nf6 {The plan starts here: attack the pawn. A centre pawn that needs guarding cannot advance.} 5. Nc3 {White defends.} 5... Be7 {Develop and get ready to castle.} 6. Be2 {White does the same.} 6... O-O {Castle. The rook is needed on the e-file.} 7. O-O {White castles.} 7... Re8 {The rook looks at e4 through your own bishop.} 8. f4 {White supports the pawn's advance.} 8... Bf8 {Clear the file. Now rook and knight both press on e4, and the pawn has to be watched by White's pieces.} 9. Bf3 {A bishop goes to guard the pawn.} 9... c6 {Take the square d5 from White's knight. White has more room, but the e-pawn is held and needs pieces to guard it. Your position is solid.}
+= If you give up your centre pawn, restrain the enemy one: attack it so that it cannot advance, and it becomes a target, not a weapon.
+
+# No time for pawn hunting
+> In the opening there is no time to win pawns on the wing. A pawn costs two or three moves, and in those moves your opponent brings out two or three pieces. There is one exception: a centre pawn. Taking it also takes the centre, so that pawn is worth the time.
+## Leave the gambit pawns
+as: b
+source: My System, chapter 1: the centre and development
+1. e4 {The centre.} 1... e5 {The same.} 2. d4 {White offers a trade.} 2... exd4 {A centre pawn: take it.} 3. c3 {Now White offers a real pawn, and a second one on b2 behind it.} 3... d5 {Do not go hunting. Taking on c3 and then on b2 wins two pawns and hands White two bishops aimed at your king, with every line open. Hit the centre and develop.} 4. exd5 {White takes.} 4... Qxd5 {Here the queen is safe in the middle: the knight cannot attack her from c3 while a pawn stands there.} 5. cxd4 {White takes back the pawn.} 5... Nc6 {Develop with an attack on d4.} 6. Nf3 {White defends.} 6... Bg4 {Pin the defender. Every move of yours brings a piece and a threat.} 7. Be2 {White breaks the pin.} 7... Bb4+ {Another piece with check.} 8. Nc3 {White blocks.} 8... Bxf3 {Take the knight that guards d4.} 9. Bxf3 {White recaptures and attacks your queen.} 9... Qc4 {The queen steps aside to a square where she stops White from castling short. Your pieces came out faster and the pawn on d4 is weak.}
+= When a pawn is offered on the wing in the opening, ask what it costs in moves; the answer is usually too much.
+
+## Four queen moves for one pawn
+source: My System, chapter 1: the centre and development
+1. d4 {The centre.} 1... Nf6 {Black develops.} 2. Bg5 {A bishop out on move two, ready to take the knight.} 2... c5 {Black hits the centre from the side.} 3. d5 {Go past. The pawn gains room.} 3... Qb6 {The queen comes out to attack b2, which the bishop has left alone.} 4. Nc3 {Let her take it. You develop instead.} 4... Qxb2 {The hunt. Black has won a pawn with the only piece that is out.} 5. Bd2 {The bishop comes back to guard the knight. Now the queen is short of squares.} 5... Qb6 {She runs home: her third move.} 6. e4 {The centre. Black has no piece there to stop it.} 6... d6 {Black holds the pawn back from e5 for a moment.} 7. f4 {A third pawn joins. The centre is ready to roll.} 7... g6 {Black tries to develop.} 8. e5 {And the pawn chases the knight, as in the last chapter.} 8... dxe5 {Black takes.} 9. fxe5 {The f-file opens for your rook.} 9... Nfd7 {The knight goes back.} 10. Nf3 {Now the pieces follow the pawns.} 10... Bg7 {Black aims at e5.} 11. Rb1 {A rook comes out with an attack on the queen. This is what the pawn on b2 really bought Black: an open file for your rook.} 11... Qd8 {Her fourth move, back to where she started.} 12. e6 {The pawn goes on and attacks the knight. Black's position is cut in two, and taking the pawn would let your knight into g5. You are a pawn down with every piece coming out, and Black's queen has gone on a journey to nowhere. Stockfish has you well ahead.}
+= A pawn on b2 costs the queen move after move: let your opponent pay that price and spend the time on your pieces and your centre.
+
+## A centre pawn is different
+as: b
+source: My System, chapter 1: the centre and development
+1. e4 {The centre.} 1... e5 {The same.} 2. Nf3 {A knight out.} 2... Nc6 {And yours.} 3. Bc4 {The bishop.} 3... Nf6 {Attack e4.} 4. Nc3 {White defends it with a knight. It looks safe.} 4... Nxe4 {Take it anyway. This is a centre pawn, and there is a way to get the piece back.} 5. Nxe4 {White takes the knight.} 5... d5 {The fork: the pawn attacks bishop and knight, and one of them is lost.} 6. Bd3 {White saves the bishop and guards the knight.} 6... dxe4 {Take the piece back.} 7. Bxe4 {Material is level, but White's centre pawn is gone and yours stands on e5.} 7... Bd6 {Defend e5 and develop.} 8. d4 {White strikes at your pawn.} 8... exd4 {Take.} 9. Bxc6+ {White gives up the bishop to win the pawn back.} 9... bxc6 {Recapture.} 10. Qxd4 {The queen takes.} 10... O-O {Castle. You have two bishops on an open board, and it began with taking a centre pawn.}
+= Leave the wing pawns, but look twice at a centre pawn: winning it, even for a moment, can break up the enemy centre.
