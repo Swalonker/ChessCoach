@@ -4,7 +4,7 @@
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   view  the page it lives on (a data-view of a #nav button: home, routine,
-//         courses, board, coach, quest, scout, strategy, profile, news). That menu item and,
+//         courses, books, board, coach, quest, scout, strategy, profile, news). That menu item and,
 //         for Train pages, the Train tab show "New" until the user opens the page.
 // On the page itself, put newTag("<id>") after a heading to label the new part for
 // that first visit. Nothing else is needed. A new course: id "course-<course id>" labels its card.
@@ -57,11 +57,13 @@ export const NEW = [
   { id: "story-board-plays", date: "2026-12-17", view: "quest" },
   { id: "course-quiz", date: "2026-12-17", view: "courses" },
   { id: "book-principles", date: "2026-12-18", view: "board" },
-  { id: "books", date: "2026-12-18", view: "courses" },
-  { id: "course-book-capablanca", date: "2026-12-18", view: "courses" },
-  { id: "course-book-nimzowitsch", date: "2026-12-18", view: "courses" },
-  { id: "book-reader", date: "2026-12-19", view: "courses" },
+  { id: "books", date: "2026-12-18", view: "books" },
+  { id: "course-book-capablanca", date: "2026-12-18", view: "books" },
+  { id: "course-book-nimzowitsch", date: "2026-12-18", view: "books" },
+  { id: "book-reader", date: "2026-12-19", view: "books" },
   { id: "course-rep-open-sicilian", date: "2026-12-19", view: "courses" },
+  { id: "books-menu", date: "2026-12-19", view: "books" },
+  { id: "book-puzzles", date: "2026-12-19", view: "books" },
 ];
 
 const DAYS = 21;
