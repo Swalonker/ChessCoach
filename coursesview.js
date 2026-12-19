@@ -273,6 +273,7 @@ export async function showCourse(deps, id) {
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
   const s = status(course), now = Date.now();
   const questions = quizAll[course.id] || [];
+  if (course.group === "book") return showBook(course, questions);
   const pct = Math.round((100 * s.learned) / s.total);
   const state = (line) => {
     const k = known(line.id);
@@ -306,6 +307,107 @@ export async function showCourse(deps, id) {
     if (!k) startLearn(course, [line]);
     else startReview(course, [line], k.d > Date.now());
   };
+}
+
+// ------------------------------------------------------------ a book you read
+// A book course opens as a book: one chapter at a time, its running text, and
+// every example as a board you play through on the page (Next, or make the
+// move on the board yourself). "From memory" opens the usual lesson.
+const bookKey = (course) => `chess-coach.book.${course.id}`;
+function bookAt(course) {
+  let at = 0;
+  try { at = Number(localStorage.getItem(bookKey(course))) || 0; } catch (e) { /* private mode */ }
+  return Math.min(Math.max(at, 0), course.chapters.length - 1);
+}
+
+function showBook(course, questions, to = null) {
+  if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
+  const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
+  const who = BOOKS[course.teacher];
+  const text = chapter.read && chapter.read.length ? chapter.read : chapter.about ? [chapter.about] : [];
+  const state = (line) => {
+    const k = known(line.id);
+    return !k ? "" : k.d <= now ? `<span class="count">Due</span>` : `<span class="count done">✓ Learned</span>`;
+  };
+  app.view.innerHTML = `<div class="card wide course-head book-head">
+      <div class="book-title">${who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
+        <span><p class="eyebrow">${kindOf(course)}${newTag("book-reader")}</p><h2>${esc(course.title)}</h2></span></div>
+      <div class="progress"><div class="track"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
+      <div class="book-chapters">${course.chapters.map((ch, i) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"><b>${i + 1}</b> ${esc(ch.title)}</button>`).join("")}</div>
+    </div>
+    <div class="card wide book-text">
+      <p class="eyebrow">Chapter ${c + 1} of ${course.chapters.length}</p>
+      <h2>${esc(chapter.title)}</h2>
+      ${text.map((t) => `<p>${esc(t)}</p>`).join("")}
+    </div>
+    ${chapter.lines.map((line) => `<div class="card wide book-ex" data-ex="${line.id}">
+      <div class="book-ex-top"><h3>${esc(line.name)}</h3>${state(line)}</div>
+      ${(line.read || []).map((t) => `<p class="book-lead">${esc(t)}</p>`).join("")}
+      <div class="book-board"></div>
+      <p class="course-move book-move"></p>
+      <p class="book-note"></p>
+      <div class="pair book-steps"><button class="btn secondary" data-step="-1">Back</button><button class="btn" data-step="1">Next</button></div>
+      <button class="btn quiet spaced" data-memory hidden>Play it from memory</button>
+    </div>`).join("")}
+    <div class="card wide book-foot">
+      <div class="pair">${c > 0 ? `<button class="btn secondary" data-chapter="${c - 1}">Previous chapter</button>` : ""}${c < course.chapters.length - 1 ? `<button class="btn" data-chapter="${c + 1}">Next chapter</button>` : ""}</div>
+      ${buttons(course, s)}
+      ${questions.length ? `<button class="btn secondary spaced quiz-start" id="course-quiz"><span>Quiz</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button>` : ""}
+      <button class="btn quiet spaced" id="all-courses">All courses</button>
+    </div>`;
+  wire([course]);
+  document.getElementById("all-courses").onclick = () => showCourses(app);
+  if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
+  for (const b of app.view.querySelectorAll("[data-chapter]")) b.onclick = () => { showBook(course, questions, Number(b.dataset.chapter)); window.scrollTo(0, 0); };
+  for (const box of app.view.querySelectorAll("[data-ex]")) bookExample(course, chapter.lines.find((l) => l.id === box.dataset.ex), box);
+}
+
+/** One example of a book: the board on the page, stepped with Back and Next or by making the book's move. */
+function bookExample(course, line, box) {
+  const full = course.lines.find((l) => l.id === line.id) || line;
+  const board = box.querySelector(".book-board"), label = box.querySelector(".book-move"), note = box.querySelector(".book-note");
+  const [back, next] = box.querySelectorAll("[data-step]"), memory = box.querySelector("[data-memory]");
+  const flipped = full.me === "b", n = full.moves.length;
+  let at = 0, from = null;
+  const say = (text) => {
+    note.textContent = text;
+    note.style.minHeight = "";                       // the card only grows: the board below never jumps up
+    const h = note.offsetHeight; if (h > (note._h || 0)) note._h = h; note.style.minHeight = `${note._h}px`;
+  };
+  const draw = (miss = "") => {
+    from = null;
+    board.innerHTML = app.stillBoard(fenAt(full, at), full.me, at ? squares(full.moves[at - 1].uci) : []);
+    [...board.querySelectorAll(".sq")].forEach((el, i) => {
+      const row = Math.floor(i / 8), col = i % 8;
+      el.dataset.sq = flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
+    });
+    label.textContent = at ? `${mineAt(full, at - 1) ? "Your move" : "Their move"} · ${moveNo(full, at - 1)}` : `You are ${sideName(full.me)}`;
+    const plan = at === n && full.plan ? full.plan.text : "";
+    say(miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
+    back.disabled = at === 0;
+    next.textContent = at === n ? "Again" : at === 0 ? "Start" : "Next";
+    memory.hidden = at !== n;
+  };
+  back.onclick = () => { at = Math.max(0, at - 1); draw(); };
+  next.onclick = () => { at = at === n ? 0 : at + 1; draw(); };
+  memory.onclick = () => {
+    const k = known(full.id);
+    if (!k) startLearn(course, [full]); else startReview(course, [full], k.d > Date.now());
+  };
+  board.onclick = (ev) => {
+    const el = ev.target.closest(".sq");
+    if (!el || at === n) return;
+    const sq = el.dataset.sq, move = full.moves[at];
+    if (from && from !== sq) {
+      const uci = from + sq;
+      if (move.uci.startsWith(uci) || (move.also || []).some((u) => u.startsWith(uci))) { at += 1; draw(); return; }
+      if (!el.querySelector(".piece")) { draw("The book plays another move here."); return; }
+    }
+    for (const x of board.querySelectorAll(".sq.selected")) x.classList.remove("selected");
+    if (from === sq || !el.querySelector(".piece")) { from = null; return; }
+    from = sq; el.classList.add("selected");
+  };
+  draw();
 }
 
 // ------------------------------------------------------------ the board

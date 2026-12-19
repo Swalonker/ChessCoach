@@ -22,6 +22,8 @@
 //   rating: 1250                 (optional, after fen: how hard the line is, for the daily routine)
 //   source: <where it is from>   (optional, after fen)
 //   > The ideas of the chapter, in the coach's words (optional, under "# Chapter")
+//   | A paragraph of the book's running text (optional, books only): under "# Chapter" it is
+//                                 read before the examples, under "## Line" it leads into that example.
 //   1. e4 c5 {a note on c5} 2. Nf3 ...
 //   ... 6. Qc2 {note} <Bd3? Bf5 | Why 6.Bd3 is worse: what Black's Bf5 does.>
 //   = The plan once the line is over: what you do next (optional, after the moves)
@@ -80,12 +82,12 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null;
+  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [];
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source });
-    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null;
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read });
+    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = [];
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
@@ -96,6 +98,7 @@ function parse(text) {
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
+    if (line.startsWith("| ") && chapter && !buf.length) { (title ? read : (chapter.read ||= [])).push(line.slice(2).trim()); continue; }
     if (line.startsWith("- ") && buf.length) { steps.push(line.slice(2).trim()); continue; }
     if (line.startsWith("=") && buf.length) { plan = ((plan || "") + " " + line.slice(1).trim()).trim(); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
@@ -167,6 +170,7 @@ function build(course) {
       if (src.as && src.as !== course.side) line.as = src.as;
       if (src.rating) line.rating = src.rating;
       if (src.source) line.source = src.source;
+      if (src.read && src.read.length) line.read = src.read;
       return line;
     });
   }

@@ -1824,3 +1824,27 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 }
 .quiz-start { display: flex; justify-content: space-between; align-items: center; }
 .quiz-count { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+/* ---- a book you read: chapter text and examples played on the page ---- */
+.book-title { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.book-title h2 { margin: 0; }
+.book-chapters { display: flex; flex-direction: column; gap: 6px; }
+.book-chapter { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--muted); background: none;
+  border: 1px solid var(--card-edge); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+.book-chapter b { color: var(--accent); min-width: 1ch; }
+.book-chapter.on { color: var(--text); border-color: var(--accent); }
+.book-text p, .book-lead { font-family: var(--display); font-size: 1.06rem; line-height: 1.65; margin: 0 0 0.9em; }
+.book-text p:last-child { margin-bottom: 0; }
+.book-ex-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.book-ex-top h3 { margin: 0 0 8px; font-size: 1.2rem; }
+.book-ex-top .count { color: var(--accent); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.book-ex-top .count.done { color: #74b37d; }
+.book-ex, .book-text, .book-foot { display: block; }
+.book-board { width: 100%; max-width: 440px; margin: 4px auto 12px; }
+.book-board .mini-board { box-shadow: 0 0 0 3px #4a3524; }
+.book-board .sq { cursor: pointer; }
+.book-move { margin: 0 0 4px; }
+.book-note { margin: 0 0 12px; line-height: 1.5; }
+.book-steps { margin-top: 0; }
+.book-foot .pair { margin-bottom: 10px; }
+.book-ex .pair, .book-foot .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
