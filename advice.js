@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261218e";
-import { isAttack, openingOf } from "./strategy.js?v=20261218e";
+import { Chess } from "./chess.js?v=20261218g";
+import { isAttack, openingOf } from "./strategy.js?v=20261218g";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -1086,23 +1086,37 @@ export function sinceLastTime(games, seen) {
   const moves = gameMoves(bestGame);
   if (moves.length) {
     const me = colourOf(bestGame);
-    const from = Math.max(0, moves.length - 4);
-    const ucis = moves.slice(from).map((m) => m.uci);
     const ending = load(moves[moves.length - 1].after);
     const mate = ending && ending.isCheckmate();
+    // What to show: the mate when you gave one, else the move that won you the
+    // most material (counted after the reply), else the last moves.
+    let at = -1, gain = 0;
+    if (!(mate && bestGame.result === "Win")) {
+      const bad = new Set(bestGame.mistakes.map((m) => m.fen));
+      const lead = (fen) => { const b = load(fen); return b ? balance(b, me) : 0; };
+      moves.forEach((m, i) => {
+        if (m.color !== me || bad.has(m.before)) return;
+        const won = lead((moves[i + 1] || m).after) - lead(m.before);
+        if (won >= 2 && won >= gain) { at = i; gain = won; }
+      });
+    }
+    const from = at >= 0 ? Math.max(0, at - 1) : Math.max(0, moves.length - 3);
+    const ucis = moves.slice(from, from + 3).map((m) => m.uci);
+    const last = from + ucis.length === moves.length;
     const decorate = (b, i) => {
       const rings = impactRings(b, i);
-      if (i === ucis.length && mate) rings.push({ square: kingSquare(b, b.turn()), color: INK.played });
-      return { arrows: i === 0 ? ucis.slice(0, 2).map((u, k) =>
-        arrow(u, moves[from + k].color === me ? INK.best : INK.reply, { label: String(k + 1), dashed: k > 0 })) : [], rings };
+      if (i === ucis.length && last && mate) rings.push({ square: kingSquare(b, b.turn()), color: INK.played });
+      return { arrows: [], rings };
     };
     const word = bestGame.result === "Win" ? "win" : bestGame.result === "Draw" ? "draw" : "game";
+    const won = gain >= 9 ? "you won the queen" : gain >= 5 ? "you won a rook" : gain >= 3 ? "you won a piece" : "you won material";
     board = {
       orientation: me,
+      key: bestGame.key,
       title: `Your best ${word}: against ${bestGame.opponent}`,
-      caption: `${bestGame.mistakes.length ? plural(bestGame.mistakes.length, "mistake") : "No mistakes"} in ${plural(bestGame.moves, "move")}${mate && bestGame.result === "Win" ? ", finished with mate" : ""}. Here is how it ended.`,
+      caption: `${bestGame.mistakes.length ? plural(bestGame.mistakes.length, "mistake") : "No mistakes"} in ${plural(bestGame.moves, "move")}${mate && bestGame.result === "Win" ? ", finished with mate" : ""}.`,
       frames: frames(moves[from].before, ucis, me, [
-        "**Green**: your moves. **Gold**: your opponent's. Step through the finish.",
+        at >= 0 ? `Move ${Math.floor(at / 2) + 1}: ${won}.` : "The last moves of the game.",
       ], decorate),
     };
   }

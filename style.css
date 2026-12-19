@@ -318,7 +318,10 @@ h3.section { font-family: var(--body); }
   #app[data-view] #view > .card.lesson > .lesson-board { align-self: start; }
 
   /* Wide cards use the width: text beside the board, text beside the buttons. */
-  #app[data-view="home"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  #app[data-view="home"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  #app[data-view="home"] .progress-card.with-board .progress-text { display: flex; flex-direction: column; }
+  #app[data-view="home"] .progress-card.with-board .best-game { margin-top: auto; }
+  #app[data-view="home"] .progress-card.with-board .lesson-board { align-self: center; }
   #app[data-view="home"] .progress-card.with-board .lesson-board { margin: 0; }
   #app[data-view="home"] .progress-card.with-board .mini { margin-top: 0; }
   #view > :is(.span, .wide) .recommends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
@@ -428,6 +431,12 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .progress-card { border-top: 2px solid var(--good); }
 .progress-card ul.wins { margin: 8px 0 10px; padding-left: 20px; }
 .progress-card ul.wins li { margin: 6px 0; }
+.progress-card .best-game p { margin: 10px 0; }
+.progress-card .best-game-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.progress-card .best-game-buttons .btn { flex: 1 1 120px; width: auto; margin: 0; padding: 12px 14px; }
+.progress-card .replay { justify-content: center; }
+.progress-card .replay .moves { display: none; }
+.progress-card .replay-caption { min-height: 1.5em; }
 
 /* Shown by CSS alone after 10 seconds, so it appears even when no script runs.
    The start-up check and the app remove it as soon as they run. */
