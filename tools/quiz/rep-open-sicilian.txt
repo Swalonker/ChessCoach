@@ -1,0 +1,167 @@
+course: rep-open-sicilian
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4
+? You traded your d-pawn for Black's c-pawn. What did you get for it?
++ Faster development and open lines for your pieces
+- An extra pawn in the centre | Black has that: two centre pawns against your one.
+- A safer king | Nothing has changed around either king yet.
+! Black keeps the extra centre pawn for later. You are ahead in development now, so you have to use it before Black catches up.
+draw: s:d4
+
+@ -
+? Which one is the Najdorf?
++ # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6
+- # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6
+- # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6
+- # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e6
+! The Najdorf is 5...a6. 5...g6 is the Dragon, 5...Nc6 the Classical and 5...e6 the Scheveningen.
+
+// The English Attack
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5
+? Black gained space with ...e5. What did it cost?
++ The d5 square can never be guarded by a pawn again
+- The d6 pawn is lost | It is guarded by the bishop and the queen. It is weak, not lost.
+- The c8 bishop is shut in | Its diagonal is open: the bishop comes to e6 next.
+! Black's c-pawn is gone and the e-pawn has passed d5. Only pieces can fight for that square now, and that is what your whole plan is about.
+draw: s:d5
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3
+? What is 8.f3 for?
++ It guards e4, stops ...Ng4 and supports g4
+- It opens the f-file for your rook | The pawn is still on the f-file. Nothing has opened.
+- It makes room for the king on f2 | Your king is going the other way: you castle long.
+! One pawn move, three jobs. The e3 bishop is safe from the knight, e4 is solid, and the g-pawn has its support.
+draw: w:f3e4 w:f3g4
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 Be7 9. Qd2 O-O 10. O-O-O Nbd7 11. g4
+? Why does the g-pawn run?
++ g5 drives away the f6 knight, which guards d5 and the king
+- To win the h7 pawn | The g-pawn never attacks h7. It is after the knight.
+- To make room for your own king | Your king is on c1, far from these pawns. That is why they can go.
+! The f6 knight is Black's best defender. Once it is pushed back, d5 is yours and the h-pawn can open the king.
+draw: w:g4g5 s:f6
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 Ng4 7. Bg5 h6 8. Bh4 g5 9. Bg3
+? Black chased your bishop with ...h6 and ...g5. What did that cost?
++ The squares f5 and h5 are weak for good
+- A pawn | Material is still level.
+- The right to castle | Black may still castle. The trouble is that neither side is safe.
+! Pawns do not move backwards. A knight on f5 can no longer be driven off by a pawn, and Black's king has no quiet home.
+draw: s:f5 s:h5
+
+// The Dragon
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2
+? Which black piece do you most want to trade off?
++ The bishop on g7
+- The knight on f6 | It defends too, but you push it away with your pawns. It is not the piece that hurts you.
+- The bishop on c8 | That bishop is not doing much yet.
+! The g7 bishop guards Black's king and aims at your queenside at the same time. Queen and bishop line up for Bh6 to get rid of it.
+draw: s:g7
+after: w:e3h6 s:g7
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. O-O-O d5 10. exd5 Nxd5 11. Nxc6 bxc6
+? You can win the d5 pawn here. Why leave it?
++ Taking it opens the b-file and the c-file toward your king
+- The pawn is guarded too well to take | You can take it: knight takes, pawn takes, queen takes. The trouble starts after that.
+- Your queen would be trapped on d5 | The queen can get away. Your king is the one in danger.
+! A pawn is not worth two open files against your own king. Trade off the g7 bishop instead and keep the queenside closed.
+draw: s:d5
+after: xb:b8b2 xb:c8c2
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. O-O-O Nxd4 10. Bxd4 Be6 11. Kb1
+? What is the point of the quiet 11.Kb1?
++ After ...Qa5, a queen trade on d2 is no longer check, so Nd5 works
+- It frees c1 for a rook | The rook is already on d1, where it belongs.
+- The king is on its way to a1 | It stays on b1. One step is enough.
+! With the king on c1, ...Qxd2 would be check and you would have to take back at once. From b1 you can play Nxe7+ first and win a pawn.
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Ng4
+? Black hunts your bishop a move early. What is wrong with it?
++ A bishop check on b5 comes first, and Black loses material
+- Nothing: you have to give up the bishop | Look at Black's king first. The diagonal from b5 to e8 is open.
+- The knight gets trapped on g4 | It can always take on e3. The problem is somewhere else.
+! Black has not castled and d7 is empty. After the check on b5 every way of blocking costs something.
+after: w:f1b5 s:e8
+
+// The Classical
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6
+? Against the Classical the bishop goes to g5, not e3. Why?
++ After Be3 Black can play ...Ng4 and hunt the bishop
+- Be3 would leave the d4 knight hanging | On e3 the bishop guards that knight.
+- On e3 the bishop blocks the e-file | The e-file is closed by your own e4 pawn anyway.
+! You have not played f3 yet, so g4 is open to Black's knight. From g5 the bishop pins that knight instead.
+draw: xb:f6g4
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bg5 e6 7. Qd2 Be7 8. O-O-O O-O 9. f4 Nxd4 10. Qxd4 Qa5 11. Bc4 Bd7 12. e5 dxe5 13. fxe5 Bc6
+? The f6 knight is attacked by your pawn. Why not take it?
++ The pawn would leave the fifth rank, and the queen takes on g5 with check
+- The knight is guarded twice | It is, but a pawn for a knight is still a good trade. That is not the reason.
+- It opens the e-file for Black's rook | Black has no rook on the e-file.
+! Your e5 pawn is the only thing between Black's queen and your bishop. Move the bishop to safety first, and the knight is still hanging.
+after: xb:a5g5 s:e5
+
+// The Sveshnikov
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5
+? Your knight is attacked. Why does it go forward to b5 and not back?
++ It threatens a check on d6 that would cost Black the dark-squared bishop
+- It attacks the a7 pawn | That pawn is guarded by the rook.
+- It wins the e5 pawn | Nothing attacks e5 from b5.
+! A retreat gives Black a free move. From b5 the knight makes a threat, so Black has to spend a move on ...d6.
+after: w:b5d6 s:d6
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Nd5 Be7
+? Why do you give up the bishop for the knight on f6?
++ So that the knight cannot trade itself for your knight on d5
+- To double Black's pawns | The bishop takes back, and the pawns stay whole.
+- To win the e5 pawn | It is still guarded by the d6 pawn and the c6 knight.
+! The d5 knight is your best piece. Black's f6 knight is the one piece that could trade it off, so it goes first.
+draw: s:d5 xb:f6d5
+
+// 2...e6 and the bind
+@ 1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 a6 5. Bd3 Nf6 6. O-O Qc7 7. Qe2 d6 8. c4
+? What do your pawns on c4 and e4 take away from Black?
++ The freeing moves ...b5 and ...d5
+- The c6 square for the knight | The knight can still go there.
+- The right to castle | Nothing stops Black from castling.
+! Those two pawn moves are how Black gets space in the Sicilian. Without them Black has to sit and wait.
+draw: s:b5 s:d5
+
+@ 1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Bb4 6. e5 Nd5 7. Bd2 Nxc3 8. bxc3 Be7
+? Black's bishop has gone back and forth. Where do you hit?
++ The g7 pawn
+- The f7 pawn | The king guards it, and nothing of yours aims at it yet.
+- The d7 pawn | It is well guarded, by the queen and two more pieces.
+! The bishop left f8 and no knight can come to f6 because of your e5 pawn. The queen goes to g4 and g7 has no good defence.
+after: w:d1g4 s:g7
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6
+? Here you play c4 before Nc3. Why is there time for that?
++ Black has not attacked e4, so the knight is not needed on c3 yet
+- Because the bishop is not on g7 yet | The bishop does not matter here. Look at what is attacking e4.
+- Because c4 wins a pawn | It wins nothing. It takes squares away.
+! In the other lines ...Nf6 forces Nc3 at once. Here Black chose ...g6 first, so the c-pawn can get in front of the knight.
+draw: w:c2c4
+
+@ 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Bg7 6. Be3 Nf6 7. Nc3 O-O 8. Be2 d6 9. O-O Bd7 10. Qd2 Nxd4 11. Bxd4 Bc6 12. f3 a5 13. b3 Nd7
+? Black offers to trade bishops. Why do you step back to e3?
++ You have more space, and trades help the side that is cramped
+- The bishop would be lost on d4 | It is guarded by the queen.
+- To attack the h6 square | That is not the plan here. Your king is on the kingside too.
+! With less room, every piece Black trades makes life easier. Keep the pieces on and Black keeps stepping on its own toes.
+
+// Sidelines and mistakes
+@ 1. e4 c5 2. Nf3 a6
+? Why not the usual 3.d4 against 2...a6?
++ After the trade on d4 and ...e5, your knight cannot go to b5
+- It loses a pawn | No pawn is lost. The knight just runs out of good squares.
+- Black takes over the centre with ...d5 | That is not the point of ...a6.
+! The b5 square is what makes ...e5 risky for Black in the other lines. With ...a6 already played, you build a pawn centre with c3 instead.
+draw: s:b5
+
+@ 1. e4 c5 2. Nf3 d5 3. exd5 Qxd5
+? Black's queen is out early. How do you use that?
++ Develop a knight with an attack on the queen
+- Give a bishop check | Black blocks with a developing move and has lost nothing.
+- Trade queens as soon as you can | Not yet. First win time by chasing the queen.
+! Every time the queen has to move, you get a free developing move. That is how a lead in development is built.
+after: w:b1c3

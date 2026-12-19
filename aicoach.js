@@ -13,12 +13,12 @@
 // login, who may use the coach, and a daily limit. So the coach exists for
 // signed-in accounts only, and only those the function lets in.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261218g";
-import * as account from "./account.js?v=20261218g";
-import { Engine } from "./core.js?v=20261218g";
-import { Chess } from "./chess.js?v=20261218g";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261218g";
-import { ask as engineAsk } from "./coachgame.js?v=20261218g";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261218i";
+import * as account from "./account.js?v=20261218i";
+import { Engine } from "./core.js?v=20261218i";
+import { Chess } from "./chess.js?v=20261218i";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261218i";
+import { ask as engineAsk } from "./coachgame.js?v=20261218i";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -375,7 +375,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261218g" alt="Coach"></span>`;
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261218i" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
