@@ -2270,3 +2270,9 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
   .recommend:has(.rec-banner) button.rec-tile { background: rgba(24, 19, 14, 0.55); }
   .recommend:has(.rec-banner) .rec-ladder .rung { background: rgba(24, 19, 14, 0.6); }
 }
+/* Phones: no empty strip above the ladder; the picture moves up with the cards so the king
+   stays in the same place between them (Sebastian, 2026-12-21: "crop it a little bit from the top"). */
+@media (max-width: 700px) {
+  .recommend:has(.rec-banner) { padding-top: 16px; }
+  .recommend .rec-banner { top: -48px; bottom: auto; height: calc(100% + 48px); }
+}
