@@ -2193,3 +2193,42 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
   .rec-ladder button.rung:first-child:hover::after { left: 0; transform: none; }
   .rec-ladder button.rung:last-child:hover::after { left: auto; right: 0; transform: none; }
 }
+/* One big board beside the book's pages: the example's game, a side line or a puzzle plays on it,
+   and the bar above it says which one. On a phone it sits above the page. */
+.book-desk { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.book-desk .book-stage { width: auto; margin: 0; }
+.book-desk.two { display: grid; grid-template-columns: minmax(320px, 46%) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 900px) { .book-desk { width: min(1120px, calc(100vw - 40px)); margin-left: calc((100% - min(1120px, calc(100vw - 40px))) / 2); } }
+.book-panel { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: 10px; }
+.book-desk.two .book-panel { position: sticky; top: 8px; }
+.book-desk.bare .book-panel { display: none; }
+.book-where { display: flex; align-items: center; gap: 8px; min-height: 30px; margin-bottom: 8px; }
+.book-tag { flex: none; display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+.book-panel[data-kind="side"] .book-where .book-tag { background: #c46a2b; color: #fff; }
+.book-panel[data-kind="puzzle"] .book-where .book-tag { background: #3f7d4a; color: #fff; }
+.book-what { flex: 1; min-width: 0; font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-home { flex: none; border: 1px solid var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.book-home:hover { background: var(--accent); color: var(--accent-ink); }
+.book-panel .book-board { width: 100%; max-width: min(100%, 38vh); aspect-ratio: 1; margin: 0 auto; }
+.book-desk.two .book-panel .book-board { max-width: min(100%, calc(100vh - 340px)); }
+.book-panel[data-kind="side"] .book-board { outline: 3px solid #c46a2b; outline-offset: 2px; border-radius: 4px; }
+.book-ctl { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin-top: 8px; }
+.book-ctl .btn { margin: 0; padding: 8px 0; font-size: 1.3rem; line-height: 1; width: 100%; }
+.book-ctl .book-move { margin: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-panel .book-note { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.4; color: var(--muted); height: 4.2em; overflow-y: auto; }
+.book-desk.two .book-panel .book-note { height: auto; min-height: 4.2em; }
+.book-panel [data-memory] { margin-top: 8px; }
+.book-body .book-game, .book-body .book-line { margin: 0 0 1em; padding: 8px 10px; border: 1px solid var(--card-edge); border-radius: 8px; background: rgba(255, 255, 255, 0.28); cursor: pointer; }
+.book-body .book-game .book-tag, .book-body .book-line .book-tag { margin-bottom: 4px; background: #d9c9a5; color: var(--text); }
+.book-body .book-line .book-tag { background: #ecc9a8; }
+.book-body .book-game.onboard { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.book-body .book-line.onboard { border-color: #c46a2b; box-shadow: inset 4px 0 0 #c46a2b; }
+.book-body .book-game.onboard .book-tag { background: var(--accent); color: var(--accent-ink); }
+.book-body .book-line.onboard .book-tag { background: #c46a2b; color: #fff; }
+.book-body .book-game.onboard .book-tag::after, .book-body .book-line.onboard .book-tag::after { content: " · on the board"; }
+.book-body .book-line .book-cap { margin: 0 0 4px; font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+.book-body .book-line .book-score, .book-body .book-game .book-score { margin: 0 !important; }
+.book-body .book-puzzle.onboard { box-shadow: inset 4px 0 0 #3f7d4a; padding-left: 12px; }
+.book-line .book-mv.on, .book-game .book-mv.on { background: var(--accent); color: var(--accent-ink); }
+.book-line .book-mv.on { background: #c46a2b; color: #fff; }
+.book-body .book-puzzle .book-move { display: none; }
