@@ -75,8 +75,15 @@ source: Analysis of Chess, first party, moves 24 to 40
 ## First back game
 | First back game, to the first party, on the twelfth move of the Black. This time Black trades the bishops himself.
 fen: rnbqnrk1/pp4pp/1bp5/3pp3/3P4/2NBB3/PP1QNPPP/R3K2R w KQ - 0 12
-source: Analysis of Chess, first party, first back game
-12. dxe5 12... Bxe3 {He takes your bishop.} 13. Qxe3 13... Be6 14. Nf4 {The same knight move as before.} 14... Qe7 15. Nxe6 15... Qxe6 16. O-O 16... Nd7 17. f4 {The same plan: the f-pawn next to the e-pawn.} 17... g6 18. h3 18... Ng7 19. g4 {And the g-pawn to back f5.} 19... c5 20. Ne2 {The knight goes round to g3.} 20... d4 21. Qd2 21... Nb6 22. Ng3 22... Nd5 23. Rae1 23... Ne3 {Again the knight comes in.} 24. Rxe3 {And again the rook takes it.} 24... dxe3 25. Qxe3 25... Qxa2 26. f5 {This time the pawns go at once.} 26... Qxb2 27. f6 {The pawn shuts his king in.} 27... Ne8 28. g5 {Three pawns in a wedge.} 28... Qd4 29. Qxd4 29... cxd4 30. e6 30... Nd6 31. Ne4 {The knight comes to trade off the only piece that blocks the pawns.} 31... Nf5 32. Rxf5 {A second rook for a knight.} 32... gxf5 33. Nd6 33... f4 {Philidor: or any move indifferently, the game being unavoidably lost.} 34. e7 34... Rfb8 35. Bc4+ {Check: the king has but one place.} 35... Kh8 36. Nf7+ 36... Kg8 37. Nd8+ {The knight uncovers the bishop's check and guards the pawn's last step.} 37... Kh8 38. e8=Q# {The king's pawn becomes a queen, and gives checkmate.}
+source: Analysis of Chess, first party, first back game, moves 12 to 25
+12. dxe5 12... Bxe3 {He takes your bishop.} 13. Qxe3 13... Be6 14. Nf4 {The same knight move as before.} 14... Qe7 15. Nxe6 15... Qxe6 16. O-O 16... Nd7 17. f4 {The same plan: the f-pawn next to the e-pawn.} 17... g6 18. h3 18... Ng7 19. g4 {And the g-pawn to back f5.} 19... c5 20. Ne2 {The knight goes round to g3.} 20... d4 21. Qd2 21... Nb6 22. Ng3 22... Nd5 23. Rae1 23... Ne3 {Again the knight comes in.} 24. Rxe3 {And again the rook takes it.} 24... dxe3 25. Qxe3 25... Qxa2
+= The same set-up, the same sacrifice of the rook for the knight.
+
+## First back game: the pawns arrive
+| The first back game goes on. The knight is gone, and nothing stands in front of the pawns.
+fen: r4rk1/pp4np/6p1/2p1P3/5PP1/3BQ1NP/qP6/5RK1 w - - 0 26
+source: Analysis of Chess, first party, first back game, moves 26 to 38
+26. f5 {This time the pawns go at once.} 26... Qxb2 27. f6 {The pawn shuts his king in.} 27... Ne8 28. g5 {Three pawns in a wedge.} 28... Qd4 29. Qxd4 29... cxd4 30. e6 30... Nd6 31. Ne4 {The knight comes to trade off the only piece that blocks the pawns.} 31... Nf5 32. Rxf5 {A second rook for a knight.} 32... gxf5 33. Nd6 33... f4 {Philidor: or any move indifferently, the game being unavoidably lost.} 34. e7 34... Rfb8 35. Bc4+ {Check: the king has but one place.} 35... Kh8 36. Nf7+ 36... Kg8 37. Nd8+ {The knight uncovers the bishop's check and guards the pawn's last step.} 37... Kh8 38. e8=Q# {The king's pawn becomes a queen, and gives checkmate.}
 = The same pawns win again, and this time two rooks are given for two knights to clear their way.
 ## Second back game
 | Second back game, to the first party, on the thirty-seventh move of the Black. The king goes to the bishop's square instead.
