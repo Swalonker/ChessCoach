@@ -2090,3 +2090,49 @@ button.rec-tile:hover { border-color: var(--accent); }
 .book-score .book-mv { color: var(--text); border-bottom: 0; padding: 1px 3px; border-radius: 3px; }
 .book-score .book-mv.on { background: var(--accent); color: var(--accent-ink); }
 .book-body .book-main.tight .book-score { font-size: 0.8rem; line-height: 1.55; }
+
+/* The analysis board's move tree folds to its trunk; "+N more" closes again. */
+.an-fold { flex: none; position: sticky; left: 0; z-index: 1; width: 30px; height: 30px; margin-right: 8px; border: 1px solid var(--card-edge); border-radius: 8px;
+  background: var(--card); color: var(--muted); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.an-fold:hover { border-color: var(--accent); color: var(--text); }
+.an-tree.folded { min-height: 0; }
+.an-less { flex: none; align-self: center; margin-left: 8px; }
+
+/* Courses page: every part is a drop-down, a course is one row. */
+details.fold { margin: 10px 0 0; }
+details.fold > summary { display: flex; align-items: center; gap: 10px; padding: 13px 14px; cursor: pointer; list-style: none;
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); font-weight: 700; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold .fold-name { flex: 1; min-width: 0; }
+details.fold .fold-count { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+details.fold .fold-caret { color: var(--muted); transition: transform 0.15s; }
+details.fold:not([open]) .fold-caret { transform: rotate(-90deg); }
+details.fold[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+details.fold > .card { margin: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.rep-due { font-style: normal; font-weight: 700; color: var(--accent); }
+.rep-cover.course-author img { display: block; width: 100%; border-radius: 6px; }
+#app[data-view="courses"] #view > :is(details.fold, #my-rep, #for-style) { grid-column: 1 / -1; }
+#my-rep:empty, #for-style:empty { display: none; }
+@media (min-width: 900px) {
+  details.fold > .card.my-rep { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  details.fold > .card.my-rep > .eyebrow { grid-column: 1 / -1; }
+}
+/* Puzzles page */
+.puzzles-go { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.puzzles-go .btn { margin: 0; }
+.puzzles-card .plan-chips { margin-top: 14px; }
+.puzzles-card + .combo-card { margin-top: 14px; }
+
+/* Home: the small import card beside the game history. */
+.home-mid { grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); align-items: start; margin-top: 0; }
+.home-mid + .card { margin-top: 14px; }
+.import-card .main-load { flex-direction: column; align-items: stretch; gap: 8px; }
+.import-card .main-load select, .import-card .main-load input[type="text"], .import-card .main-load .btn { width: 100%; flex: none; margin: 0; }
+.import-card .btn.quiet { margin-bottom: 0; }
+@media (max-width: 1000px) {
+  .home-mid { grid-template-columns: 1fr; }
+  .import-card .main-load { flex-direction: row; flex-wrap: wrap; }
+  .import-card .main-load select { width: auto; }
+  .import-card .main-load input[type="text"] { flex: 1 1 130px; width: auto; }
+}
+@media (min-width: 900px) { details.fold .rep-num { white-space: nowrap; } }

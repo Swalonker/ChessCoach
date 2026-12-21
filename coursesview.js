@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221n";
-import * as aiCoach from "./aicoach.js?v=20261221n";
-import { newTag } from "./whatsnew.js?v=20261221n";
-import { BOOKS } from "./principles.js?v=20261221n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221n";
+import * as core from "./core.js?v=20261221o";
+import * as aiCoach from "./aicoach.js?v=20261221o";
+import { newTag } from "./whatsnew.js?v=20261221o";
+import { BOOKS } from "./principles.js?v=20261221o";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221o";
 
-const V = "20261221n";
+const V = "20261221o";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -135,14 +135,47 @@ export async function showCourses(deps) {
   const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics" && c.group !== "book");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
-    + `<div id="for-style"></div><div id="my-rep"></div>`
-    + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
-    + (tactics.length ? `<h3 class="section">Tactics${newTag("tactics-courses")}</h3>${tactics.map(card).join("")}` : "")
-    + (rest.length ? `<h3 class="section">${reps.length || tactics.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
+    + `<div id="my-rep"></div><div id="for-style"></div>`
+    + (reps.length ? fold("reps", "Repertoires", reps.length, rows(reps)) : "")
+    + (tactics.length ? fold("tactics", `Tactics${newTag("tactics-courses")}`, tactics.length, rows(tactics)) : "")
+    + (rest.length ? fold("rest", reps.length || tactics.length ? "More courses" : "Courses", rest.length, rows(rest)) : "");
   wire(all);
+  wireFolds();
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
   myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book" && (side === "all" || c.side === side)));
   forYourStyle(all, side);
+}
+
+// ---- Every part of the Courses page is a drop-down that remembers whether it was
+// open (Sebastian, 2026-12-21: "there's too much. I need that the repertoire is also
+// a drop down, and it just has to be a little bit more compact"). A course is one row.
+const FOLDS_KEY = "chess-coach.course-folds";
+function folds() { try { return JSON.parse(localStorage.getItem(FOLDS_KEY)) || {}; } catch (err) { return {}; } }
+function fold(id, title, count, body, open = false) {
+  const saved = folds()[id];
+  return `<details class="fold" data-fold="${id}"${(saved === undefined ? open : saved) ? " open" : ""}>
+    <summary><span class="fold-name">${title}</span>${count ? `<span class="fold-count">${count}</span>` : ""}<span class="fold-caret" aria-hidden="true">▾</span></summary>
+    ${body}</details>`;
+}
+function wireFolds(root = app.view) {
+  for (const d of root.querySelectorAll("details.fold")) d.ontoggle = () => {
+    const all = folds();
+    all[d.dataset.fold] = d.open;
+    try { localStorage.setItem(FOLDS_KEY, JSON.stringify(all)); } catch (err) { /* this visit only */ }
+  };
+}
+function rows(courses) {
+  return `<div class="card my-rep">${courses.map((c) => {
+    const s = status(c), book = BOOKS[c.teacher];
+    return `<button class="rep-row" data-open="${c.id}">
+      ${book ? `<span class="rep-cover course-author"><img src="${book.face}?v=${V}" alt="${book.name}"></span>`
+        : c.cover ? `<span class="rep-cover">${app.stillBoard(c.cover, c.side)}</span>` : ""}
+      <span class="rep-what"><b>${esc(c.title)}${newTag(`course-${c.id}`)}</b>
+        <span class="rep-bar learned"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></span>
+        <span class="rep-num">${kindOf(c)} · ${s.learned}/${s.total} lines${s.due.length ? ` · <em class="rep-due">Review ${s.due.length}</em>` : ""}</span></span>
+      <span class="course-go" aria-hidden="true">›</span>
+    </button>`;
+  }).join("")}</div>`;
 }
 
 // ---- For your style: per colour (and per first move for Black) the repertoire
@@ -160,7 +193,7 @@ function forYourStyle(all, side) {
     return list.length ? { c: list.reduce((a, b) => (far(b) < far(a) ? b : a)), label } : null;
   }).filter(Boolean);
   if (!picks.length) return;
-  box.innerHTML = `<h3 class="section">For your style${newTag("style-openings")}</h3><div class="card my-rep for-style">
+  box.innerHTML = fold("style", `For your style${newTag("style-openings")}`, 0, `<div class="card my-rep for-style">
     <p class="eyebrow">${esc(me.name)} · like ${esc(me.gm)}</p>
     ${picks.map(({ c, label }) => {
       const s = status(c);
@@ -172,7 +205,8 @@ function forYourStyle(all, side) {
       </span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
-    }).join("")}</div>`;
+    }).join("")}</div>`);
+  wireFolds(box);
   for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
@@ -192,7 +226,7 @@ async function myRepertoire(courses) {
     .sort((x, y) => (y.u.games + y.s.learned) - (x.u.games + x.s.learned));
   if (!rows.length) { box.innerHTML = ""; return; }
   const most = Math.max(1, ...rows.map((r) => r.u.games));
-  box.innerHTML = `<h3 class="section">Your repertoire${newTag("your-repertoire")}</h3><div class="card my-rep">${rows.map((r) => {
+  box.innerHTML = fold("mine", `Your repertoire${newTag("your-repertoire")}`, rows.length, `<div class="card my-rep">${rows.map((r) => {
     const practice = [`${r.s.learned}/${r.s.total} lines`];
     const play = r.u.games ? [plural(r.u.games, "game"), `${r.u.score}% score`, `book to move ${r.u.move}`] : ["Not in your games yet"];
     const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
@@ -203,7 +237,8 @@ async function myRepertoire(courses) {
         <span class="rep-bar played"><i style="width:${Math.round((100 * r.u.games) / most)}%"></i></span><span class="rep-num">${parts(play)}</span></span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
-  }).join("")}</div>`;
+  }).join("")}</div>`, true);
+  wireFolds(box);
   for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
@@ -284,10 +319,9 @@ export async function showCourse(deps, id) {
       <h2>${esc(course.title)}${newTag("chapter-pictures")}</h2>
       <div class="progress"><div class="track"><i style="width:${pct}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
       ${buttons(course, s)}
-      ${questions.length ? `<button class="btn secondary spaced quiz-start" id="course-quiz"><span>Quiz${newTag("course-quiz")}</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button>` : ""}
-      ${tree ? `<button class="btn secondary spaced quiz-start" id="course-tree"><span>${sideName(them(course))}'s replies${newTag("reply-tree")}</span><span class="quiz-count">›</span></button>` : ""}
       <button class="btn quiet spaced" id="all-courses">All courses</button>
     </div>
+    ${tree ? fold(`replies-${course.id}`, `${sideName(them(course))}'s replies${newTag("reply-tree")}`, 0, `<div class="card tree-head" id="tree-box"></div>`, treeOpen === course.id).replace('class="fold"', 'class="fold wide"') : ""}
     <div class="card wide chapters">${course.chapters.map((chapter, c) => {
       const done = chapter.lines.filter((l) => known(l.id)).length, pic = chapterPicture(chapter);
       return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
@@ -320,8 +354,14 @@ export async function showCourse(deps, id) {
   }
   wire([course]);
   document.getElementById("all-courses").onclick = () => showCourses(app);
-  if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
-  if (tree) document.getElementById("course-tree").onclick = () => showTree(course);
+  if (tree) {
+    // Its own drop-down near the top (Sebastian, 2026-12-21), drawn when it opens.
+    const box = document.getElementById("tree-box"), el = box.closest("details");
+    const draw = () => { if (!box.childElementCount) treeInto(box, course); };
+    el.ontoggle = () => { if (el.open) draw(); };
+    if (el.open) draw();
+    if (treeOpen === course.id) { treeOpen = null; el.scrollIntoView({ block: "start" }); }
+  }
 }
 
 // ---- The pictures on a course page.
@@ -418,13 +458,16 @@ function treeMoves(node) {
 // Your one answer to the move that led to `kid` (null when the line ends there or you have a choice).
 const answerTo = (kid) => (kid.kids.length === 1 && kid.kids[0].mine !== kid.mine ? kid.kids[0] : null);
 
-function showTree(course, at = null) {
+let treeOpen = null;   // the course whose replies drop-down opens on its page (after "Test me")
+function showTree(course) {
+  treeOpen = course.id;
+  return showCourse(app, course.id);
+}
+
+function treeInto(box, course, at = null) {
   const tree = replyTree(course);
-  if (!tree) return showCourse(app, course.id);
-  stop();
-  app.setNav("courses", { deep: true });
   const fork = nextFork(at || tree), flipped = course.side === "b", now = Date.now();
-  if (!fork.kids.length) return showCourse(app, course.id);
+  if (!fork.kids.length) { box.innerHTML = ""; return; }
   const yours = fork.kids[0].mine;
   // The road here, one stop per fork passed.
   const crumbs = [];
@@ -443,27 +486,21 @@ function showTree(course, at = null) {
       </span></button>`;
   };
   const side = sideName(them(course));
-  app.view.innerHTML = `<div class="card wide tree-head">
-      <p class="eyebrow">${esc(course.title)}</p>
-      <h2>${yours ? "What you can play" : `What ${side} can play`}</h2>
+  box.innerHTML = `<h2>${yours ? "What you can play" : `What ${side} can play`}</h2>
       ${fork.ply ? `<p class="tree-sofar">${esc(treeMoves(fork))}</p>` : ""}
       ${crumbs.length ? `<div class="tree-crumbs"><button class="chip" data-crumb="-1">Start</button>${crumbs.map((n, i) =>
         `<button class="chip${i === crumbs.length - 1 ? " on" : ""}" data-crumb="${i}">${esc(treeMove(n))}</button>`).join("")}</div>` : ""}
       <div class="tree-opts">${fork.kids.map(option).join("")}</div>
-      ${treeQuestions(course).length ? `<button class="btn spaced" id="tree-test">Test me</button>` : ""}
-      <button class="btn quiet spaced" id="to-course">Back to the course</button>
-    </div>`;
-  window.scrollTo(0, 0);
-  document.getElementById("to-course").onclick = () => showCourse(app, course.id);
-  const test = document.getElementById("tree-test");
+      ${treeQuestions(course).length ? `<button class="btn spaced" id="tree-test">Test me</button>` : ""}`;
+  const test = box.querySelector("#tree-test");
   if (test) test.onclick = () => startQuiz(course, treeQuestions(course), "replies");
-  for (const b of app.view.querySelectorAll("[data-crumb]")) b.onclick = () => {
+  for (const b of box.querySelectorAll("[data-crumb]")) b.onclick = () => {
     const i = Number(b.dataset.crumb);
-    if (i < crumbs.length - 1) showTree(course, i < 0 ? tree : crumbs[i]);
+    if (i < crumbs.length - 1) treeInto(box, course, i < 0 ? tree : crumbs[i]);
   };
-  for (const b of app.view.querySelectorAll("[data-kid]")) b.onclick = () => {
+  for (const b of box.querySelectorAll("[data-kid]")) b.onclick = () => {
     const kid = fork.kids[Number(b.dataset.kid)], below = nextFork(answerTo(kid) || kid);
-    if (below.kids.length > 1) showTree(course, kid);
+    if (below.kids.length > 1) treeInto(box, course, kid);
     else openLine(course, kid.lines[0]);
   };
 }
