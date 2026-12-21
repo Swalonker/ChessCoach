@@ -1848,3 +1848,31 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .book-steps { margin-top: 0; }
 .book-foot .pair { margin-bottom: 10px; }
 .book-ex .pair, .book-foot .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+
+/* ---- the other side's replies: one fork of the course's tree, a small board per move ---- */
+.tree-head h2 { margin-bottom: 6px; }
+.tree-sofar { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.tree-crumbs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.tree-crumbs .chip { border: 1px solid var(--card-edge); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 0.85rem; font-weight: 600;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.tree-crumbs .chip.on { color: #e8913a; border-color: #e8913a; cursor: default; }
+.tree-opts { display: grid; gap: 10px; margin-top: 4px; }
+.tree-opt { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; text-align: left; font: inherit; color: var(--text);
+  background: transparent; border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px; cursor: pointer; }
+.tree-board { position: relative; display: block; }
+.tree-board .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+.tree-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tree-move { font-weight: 700; font-size: 1.02rem; line-height: 1.25; }
+.tree-move.theirs { color: #e8913a; }
+.tree-move.mine { color: #6fa8e6; margin-top: 5px; }
+.tree-move.mine:first-child { margin-top: 0; }
+.tree-move small { display: block; color: var(--text); font-size: 0.86rem; font-weight: 600; }
+.tree-why { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+.tree-on { margin-top: 6px; }
+.tree-on .count { color: var(--accent); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.tree-on .count.new { color: var(--muted); }
+.tree-on .count.done { color: #74b37d; }
+@media (min-width: 960px) {
+  .tree-opt { grid-template-columns: 208px minmax(0, 1fr); padding: 12px; gap: 16px; }
+}
+@media (hover: hover) { .tree-opt:hover { border-color: var(--accent); } }

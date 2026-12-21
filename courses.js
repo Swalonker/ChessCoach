@@ -10,7 +10,7 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-const V = "20261218i";
+const V = "20261221a";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -283,4 +283,74 @@ export function quizPick(questions, n) {
   return questions.map((q, i) => ({ q, i, rank: rank(q), t: all[q.id] ? all[q.id].t : 0 }))
     .sort((x, y) => x.rank - y.rank || (x.rank % 3 === 1 ? x.i - y.i : x.t - y.t))
     .slice(0, n).map((x) => x.q);
+}
+
+// ------------------------------------------------------------ the tree of replies
+// Every opening line of a course laid over the others: a tree of moves that
+// forks wherever the other side (or, rarely, you) has more than one move.
+
+/**
+ * The tree of a course's opening lines, or null when it never forks.
+ * A node: { move, ply, up, kids, lines, mine } (the root has no move); `mine`
+ * says whether the move that led here was yours.
+ */
+export function replyTree(course) {
+  if (course.tree !== undefined) return course.tree;
+  const root = { move: null, ply: 0, up: null, kids: [], lines: [], mine: false };
+  let forks = 0;
+  for (const line of course.lines) {
+    if (line.start !== START || line.me !== course.side) continue;
+    let node = root;
+    root.lines.push(line);
+    line.moves.forEach((move, i) => {
+      let kid = node.kids.find((k) => k.move.uci === move.uci);
+      if (!kid) {
+        kid = { move, ply: i + 1, up: node, kids: [], lines: [], mine: (i % 2 === 0) === (course.side === "w") };
+        node.kids.push(kid);
+        if (node.kids.length === 2) forks += 1;
+      }
+      kid.lines.push(line);
+      node = kid;
+    });
+  }
+  // The other side's mistakes come after its good moves.
+  (function sort(node) { node.kids.sort((x, y) => Boolean(x.move.mark) - Boolean(y.move.mark)); node.kids.forEach(sort); })(root);
+  course.tree = forks ? root : null;
+  return course.tree;
+}
+
+/** From `node` down the only road to the next fork (or to the end of the line). */
+export function nextFork(node) {
+  while (node.kids.length === 1) node = node.kids[0];
+  return node;
+}
+
+/** "3...a6", the move that led to `node`. */
+export const treeMove = (node) => `${Math.ceil(node.ply / 2)}${node.ply % 2 ? "." : "..."}${node.move.san}${node.move.mark || ""}`;
+
+const british = (name) => name.replace(/Defense/g, "Defence");
+const opAbove = (node) => { for (let n = node.up; n && n.move; n = n.up) if (n.move.op) return n.move.op; return ""; };
+
+/**
+ * What the move that led to `node` is called, without what the position was
+ * called already: "Morphy Defence" for 3...a6 in the Ruy Lopez. A chapter the
+ * move stands for, or the one line it leads to, names it when the opening
+ * books have no name of their own for it. "" when nothing does.
+ */
+export function treeName(course, node) {
+  if (node.move.mark) return "";
+  const op = node.move.op || "", above = opAbove(node);
+  if (op && op !== above) {
+    let name = op;
+    if (above && (op.startsWith(above + ": ") || op.startsWith(above + ", "))) name = op.slice(above.length + 2);
+    else if (above.includes(": ") && op.startsWith(above.split(": ")[0] + ": ")) name = op.slice(above.split(": ")[0].length + 2).split(", ").pop();
+    return british(name);
+  }
+  const named = (title) => { const head = title.split(":")[0].trim(); return /\d\.|^Other |^Punish /.test(head) ? "" : head; };
+  const chapters = [...new Set(node.lines.map((l) => l.chapter))];
+  if (chapters.length === 1) {
+    const all = course.lines.filter((l) => l.chapter === chapters[0] && l.start === START);
+    if (all.length === node.lines.length) return named(course.chapters[chapters[0]].title);
+  }
+  return node.lines.length === 1 ? named(node.lines[0].name) : "";
 }

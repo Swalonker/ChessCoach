@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261218i";
-import * as aiCoach from "./aicoach.js?v=20261218i";
-import { newTag } from "./whatsnew.js?v=20261218i";
-import { BOOKS } from "./principles.js?v=20261218i";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick } from "./courses.js?v=20261218i";
+import * as core from "./core.js?v=20261221a";
+import * as aiCoach from "./aicoach.js?v=20261221a";
+import { newTag } from "./whatsnew.js?v=20261221a";
+import { BOOKS } from "./principles.js?v=20261221a";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221a";
 
-const V = "20261218i";
+const V = "20261221a";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -275,18 +275,15 @@ export async function showCourse(deps, id) {
   const questions = quizAll[course.id] || [];
   if (course.group === "book") return showBook(course, questions);
   const pct = Math.round((100 * s.learned) / s.total);
-  const state = (line) => {
-    const k = known(line.id);
-    if (!k) return `<span class="count new">New</span>`;
-    if (k.d <= now) return `<span class="count">Due</span>`;
-    return `<span class="count done">✓ ${shortWait(k.d - now)}</span>`;
-  };
+  const state = (line) => lineState(line, now);
+  const tree = replyTree(course);
   app.view.innerHTML = `<div class="card wide course-head">
       <p class="eyebrow">${kindOf(course)}</p>
       <h2>${esc(course.title)}</h2>
       <div class="progress"><div class="track"><i style="width:${pct}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
       ${buttons(course, s)}
       ${questions.length ? `<button class="btn secondary spaced quiz-start" id="course-quiz"><span>Quiz${newTag("course-quiz")}</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button>` : ""}
+      ${tree ? `<button class="btn secondary spaced quiz-start" id="course-tree"><span>${sideName(them(course))}'s replies${newTag("reply-tree")}</span><span class="quiz-count">›</span></button>` : ""}
       <button class="btn quiet spaced" id="all-courses">All courses</button>
     </div>
     ${course.chapters.map((chapter, c) => {
@@ -301,12 +298,131 @@ export async function showCourse(deps, id) {
   wire([course]);
   document.getElementById("all-courses").onclick = () => showCourses(app);
   if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
-  for (const row of app.view.querySelectorAll("[data-line]")) row.onclick = () => {
-    const line = course.lines.find((l) => l.id === row.dataset.line);
-    const k = known(line.id);
-    if (!k) startLearn(course, [line]);
-    else startReview(course, [line], k.d > Date.now());
+  if (tree) document.getElementById("course-tree").onclick = () => showTree(course);
+  for (const row of app.view.querySelectorAll("[data-line]")) row.onclick = () => openLine(course, course.lines.find((l) => l.id === row.dataset.line));
+}
+
+// New, Due, or learned and when it comes back.
+function lineState(line, now = Date.now()) {
+  const k = known(line.id);
+  if (!k) return `<span class="count new">New</span>`;
+  if (k.d <= now) return `<span class="count">Due</span>`;
+  return `<span class="count done">✓ ${shortWait(k.d - now)}</span>`;
+}
+
+// A line you tap: learned if it is new, else reviewed.
+function openLine(course, line) {
+  const k = known(line.id);
+  if (!k) startLearn(course, [line]);
+  else startReview(course, [line], k.d > Date.now());
+}
+
+// ------------------------------------------------------------ the other side's replies
+// The course as a tree (Sebastian, 2026-12-21: "a tree where you see the possible
+// options where to go from what position that black plays"). One fork at a time:
+// every move the other side can play there as a small board, its move an orange
+// arrow and your answer a blue one, and under it the why of both. An option with
+// more forks below opens the next one; an option that is one line opens that line.
+const them = (course) => (course.side === "w" ? "b" : "w");
+
+// An arrow on a small board (an 8 by 8 drawing laid over it).
+function miniArrow(uci, color, flipped) {
+  const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
+  const [x1, y1] = at(uci.slice(0, 2)), [x2, y2] = at(uci.slice(2, 4));
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  const bx = x2 - ux * 0.42, by = y2 - uy * 0.42, w = 0.26;       // where the head starts
+  const p = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
+  return `<g fill="${color}" stroke="none" opacity="0.92"><path d="M${p(x1 + ux * 0.3, y1 + uy * 0.3)} L${p(bx, by)}" stroke="${color}" stroke-width="0.17" stroke-linecap="round"/>
+    <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
+}
+
+// The moves from the first one to `node`, written out: "1. e4 e5 2. Nf3".
+function treeMoves(node) {
+  const line = node.lines[0];
+  return line ? written(line, node.ply) : "";
+}
+
+// Your one answer to the move that led to `kid` (null when the line ends there or you have a choice).
+const answerTo = (kid) => (kid.kids.length === 1 && kid.kids[0].mine !== kid.mine ? kid.kids[0] : null);
+
+function showTree(course, at = null) {
+  const tree = replyTree(course);
+  if (!tree) return showCourse(app, course.id);
+  stop();
+  app.setNav("courses");
+  const fork = nextFork(at || tree), flipped = course.side === "b", now = Date.now();
+  if (!fork.kids.length) return showCourse(app, course.id);
+  const yours = fork.kids[0].mine;
+  // The road here, one stop per fork passed.
+  const crumbs = [];
+  for (let n = fork; n.up; n = n.up) if (n.up.kids.length > 1) crumbs.unshift(n);
+  const option = (kid, i) => {
+    const reply = answerTo(kid), fen = fenAt(kid.lines[0], kid.ply), name = treeName(course, kid);
+    const below = nextFork(reply || kid), more = below.kids.length > 1;
+    const arrows = miniArrow(kid.move.uci, kid.mine ? IDEA : BRANCH, flipped) + (reply ? miniArrow(reply.move.uci, IDEA, flipped) : "");
+    return `<button class="tree-opt${kid.move.mark ? " slip" : ""}" data-kid="${i}">
+      <span class="tree-board">${app.stillBoard(fen, course.side, squares(kid.move.uci))}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows}</svg></span>
+      <span class="tree-text">
+        <span class="tree-move ${kid.mine ? "mine" : "theirs"}">${esc(treeMove(kid))}${name ? `<small>${esc(name)}</small>` : ""}</span>
+        ${kid.move.note ? `<span class="tree-why">${esc(kid.move.note)}</span>` : ""}
+        ${reply ? `<span class="tree-move mine">${esc(treeMove(reply))}</span>${reply.move.note ? `<span class="tree-why">${esc(reply.move.note)}</span>` : ""}` : ""}
+        <span class="tree-on">${more ? `<span class="count">${plural(kid.lines.length, "line")} ›</span>` : lineState(kid.lines[0], now)}</span>
+      </span></button>`;
   };
+  const side = sideName(them(course));
+  app.view.innerHTML = `<div class="card wide tree-head">
+      <p class="eyebrow">${esc(course.title)}</p>
+      <h2>${yours ? "What you can play" : `What ${side} can play`}</h2>
+      ${fork.ply ? `<p class="tree-sofar">${esc(treeMoves(fork))}</p>` : ""}
+      ${crumbs.length ? `<div class="tree-crumbs"><button class="chip" data-crumb="-1">Start</button>${crumbs.map((n, i) =>
+        `<button class="chip${i === crumbs.length - 1 ? " on" : ""}" data-crumb="${i}">${esc(treeMove(n))}</button>`).join("")}</div>` : ""}
+      <div class="tree-opts">${fork.kids.map(option).join("")}</div>
+      ${treeQuestions(course).length ? `<button class="btn spaced" id="tree-test">Test me</button>` : ""}
+      <button class="btn quiet spaced" id="to-course">Back to the course</button>
+    </div>`;
+  window.scrollTo(0, 0);
+  document.getElementById("to-course").onclick = () => showCourse(app, course.id);
+  const test = document.getElementById("tree-test");
+  if (test) test.onclick = () => startQuiz(course, treeQuestions(course), "replies");
+  for (const b of app.view.querySelectorAll("[data-crumb]")) b.onclick = () => {
+    const i = Number(b.dataset.crumb);
+    if (i < crumbs.length - 1) showTree(course, i < 0 ? tree : crumbs[i]);
+  };
+  for (const b of app.view.querySelectorAll("[data-kid]")) b.onclick = () => {
+    const kid = fork.kids[Number(b.dataset.kid)], below = nextFork(answerTo(kid) || kid);
+    if (below.kids.length > 1) showTree(course, kid);
+    else openLine(course, kid.lines[0]);
+  };
+}
+
+// "Black played 3...f5. Your reply?": one question per move the other side can
+// play at a fork, the wrong answers being your replies to its other moves there.
+function treeQuestions(course) {
+  if (course.treeQuiz) return course.treeQuiz;
+  const out = [], side = sideName(them(course));
+  (function walk(node) {
+    const fork = nextFork(node);
+    if (fork.kids.length < 2) return;
+    for (const kid of fork.kids) {
+      const reply = answerTo(kid);
+      if (reply && !kid.mine) {
+        const fen = fenAt(kid.lines[0], kid.ply), legal = new Set(core.legalMoves(fen));
+        const right = new Set([reply.move.uci, ...(reply.move.also || [])]), wrong = [];
+        for (const other of fork.kids) {
+          const r = other === kid ? null : answerTo(other);
+          if (!r || right.has(r.move.uci) || !legal.has(r.move.uci) || wrong.some((w) => w.u === r.move.uci)) continue;
+          if (core.sanOf(fen, r.move.uci) !== r.move.san) continue;
+          wrong.push({ t: treeMove(r), u: r.move.uci, s: `${treeMove(r)} is the reply to ${treeMove(other)}.` });
+        }
+        if (wrong.length) out.push({ id: `tree-${kid.lines[0].id}-${kid.ply}`, fen, last: kid.move.uci, line: kid.lines[0].id, ch: kid.lines[0].chapter,
+          q: `${side} played ${treeMove(kid)}. Your reply?`, o: [{ t: treeMove(reply), u: reply.move.uci }, ...wrong.slice(0, 3)],
+          why: reply.move.note || "", draw: [], after: reply.move.draw || [] });
+      }
+      walk(kid);
+    }
+  })(replyTree(course));
+  course.treeQuiz = out;
+  return out;
 }
 
 // ------------------------------------------------------------ a book you read
@@ -1495,11 +1611,11 @@ function check(o, list) {
 }
 
 // ---- The Quiz of a course: QUIZ_SIZE questions, the ones you miss once more at the end.
-function startQuiz(course, questions) {
+function startQuiz(course, questions, kind = "quiz") {
   const list = quizPick(questions, QUIZ_SIZE);
   if (!list.length) return;
-  app.track("course-quiz");
-  run = { course, lines: [], pos: 0, mode: "quiz", results: [], quiz: { all: questions, list, at: 0, right: 0, total: list.length, missed: [], second: false } };
+  app.track(kind === "quiz" ? "course-quiz" : "course-replies");
+  run = { course, lines: [], pos: 0, mode: "quiz", results: [], quiz: { kind, all: questions, list, at: 0, right: 0, total: list.length, missed: [], second: false } };
   window.scrollTo(0, 0);
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
@@ -1548,14 +1664,14 @@ function quizSummary(r) {
   app.setNav("courses");
   const more = z.all.length > z.total;
   app.view.innerHTML = `<div class="card">
-      <p class="eyebrow">${esc(r.course.title)} · Quiz</p>
+      <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
       <h2>${z.right} of ${z.total} right</h2>
       ${z.missed.length ? `<ul>${z.missed.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>` : ""}
       <button class="btn" id="quiz-more">${more ? "More questions" : "Again"}</button>
-      <button class="btn quiet" id="to-course">Back to the course</button>
+      <button class="btn quiet" id="to-course">${z.kind === "replies" ? "Back to the replies" : "Back to the course"}</button>
     </div>${streakCard()}`;
-  document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all);
-  document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
+  document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all, z.kind);
+  document.getElementById("to-course").onclick = () => (z.kind === "replies" ? showTree(r.course) : showCourse(app, r.course.id));
 }
 
 // ------------------------------------------------------------ first login
