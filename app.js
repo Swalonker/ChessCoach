@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21x";
+const VERSION = "2026.12.21y";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,35 @@ const VERSION = "2026.12.21x";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221x";
-import * as core from "./core.js?v=20261221x";
-import { openArchive } from "./store.js?v=20261221x";
-import { PIECES } from "./pieces.js?v=20261221x";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221x";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221x";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221x";
-import { playerProfile } from "./profile.js?v=20261221x";
-import { Chess } from "./chess.js?v=20261221x";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221x";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221x";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221x";
-import { showBots, mountBattle } from "./botsview.js?v=20261221x";
-import { buildBot } from "./bots.js?v=20261221x";
-import * as account from "./account.js?v=20261221x";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221x";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221x";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221x";
-import * as quest from "./quest.js?v=20261221x";
-import * as aiCoach from "./aicoach.js?v=20261221x";
-import * as own from "./mypuzzles.js?v=20261221x";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221x";
-import { showScout } from "./scoutview.js?v=20261221x";
-import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221x";
-import { showBoard } from "./board.js?v=20261221x";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221x";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221x";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221x";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221x";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221y";
+import * as core from "./core.js?v=20261221y";
+import { openArchive } from "./store.js?v=20261221y";
+import { PIECES } from "./pieces.js?v=20261221y";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221y";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221y";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221y";
+import { playerProfile } from "./profile.js?v=20261221y";
+import { Chess } from "./chess.js?v=20261221y";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221y";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221y";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221y";
+import { showBots, mountBattle } from "./botsview.js?v=20261221y";
+import { buildBot } from "./bots.js?v=20261221y";
+import * as account from "./account.js?v=20261221y";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221y";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221y";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221y";
+import * as quest from "./quest.js?v=20261221y";
+import * as aiCoach from "./aicoach.js?v=20261221y";
+import * as own from "./mypuzzles.js?v=20261221y";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221y";
+import { showScout } from "./scoutview.js?v=20261221y";
+import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221y";
+import { showBoard } from "./board.js?v=20261221y";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221y";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221y";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221y";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221y";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1201,7 +1201,7 @@ function showWeakSpots() {
 function mainCard(plan, saved, favButton, mistakes, compact = false) {
   const games = state.games.length, puzzles = mistakes.length;
   const fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
-  const site = remembered("site", "chesscom"), username = remembered("username", "");
+  const site = remembered("site", "chesscom"), username = siteUser(site);
   const step = (n, title, note, done) => `<li class="${done ? "done" : ""}"><b>${done ? "✓" : n}</b>
     <span><strong>${title}</strong>${note ? `<small>${note}</small>` : ""}</span></li>`;
   const flow = `<ol class="flow">
@@ -1267,7 +1267,12 @@ function wireMain() {
   const load = document.getElementById("main-load");
   if (!load) return wireFresh();
   const site = document.getElementById("main-site"), user = document.getElementById("main-user");
-  site.onchange = () => remember("site", site.value);
+  site.onchange = () => {
+    if (user.value.trim() && USERNAME.test(user.value.trim())) remember("username-" + remembered("site", "chesscom"), user.value.trim());
+    user.value = siteUser(site.value);
+    remember("site", site.value);
+    if (user.value) remember("username", user.value);
+  };
   load.onclick = quickLoad;
   user.onkeydown = (event) => { if (event.key === "Enter") quickLoad(); };
   const waitDrop = document.getElementById("main-wait-drop");
@@ -1307,8 +1312,7 @@ async function quickLoad() {
   };
   if (!USERNAME.test(username)) { say("Type your username first."); document.getElementById("main-user").focus(); return; }
   if (state.importing) { say("Your games are already being analysed."); return; }
-  remember("site", site);
-  remember("username", username);
+  rememberUser(site, username);
   button.disabled = true;
   const controller = new AbortController();
   let busy = false;
@@ -1680,7 +1684,7 @@ async function morning() {
 
   // 1. New games from the account used for the last import, where this page may download.
   let fresh = [];
-  const site = remembered("site", ""), username = remembered("username", "");
+  const site = remembered("site", ""), username = site ? siteUser(site) : "";
   if (canFetch() && USERNAME.test(username) && site) {
     try {
       say(`Looking for your new games on ${site === "lichess" ? "Lichess" : "Chess.com"}…`, 8);
@@ -2139,6 +2143,19 @@ function remember(key, value) {
   try { localStorage.setItem("chess-coach." + key, value); } catch (err) { /* a convenience only */ }
 }
 
+// Each site keeps its own username, so switching Chess.com / Lichess fills the right one.
+function siteUser(site) {
+  const own = remembered("username-" + site, "");
+  if (own) return own;
+  return remembered("site", "chesscom") === site ? remembered("username", "") : "";
+}
+
+function rememberUser(site, username) {
+  remember("site", site);
+  remember("username", username);
+  remember("username-" + site, username);
+}
+
 function downloadLinks(site, username) {
   if (!USERNAME.test(username)) {
     return `<p class="muted">Type your username to get the download links.</p>`;
@@ -2255,7 +2272,7 @@ function showImport() {
   setNav("home", { deep: true });
   track("import-opened");
   const site = remembered("site", "chesscom");
-  const username = remembered("username", "");
+  const username = siteUser(site);
   const direct = canFetch();
   const canOpenApp = state.install === "installed" && state.desktop && state.desktop.install.open;
   const appOffer = state.install === "available" || canOpenApp
@@ -2314,10 +2331,13 @@ function showImport() {
     const chosenSite = document.getElementById("site").value;
     const typed = document.getElementById("username").value.trim();
     remember("site", chosenSite);
-    if (USERNAME.test(typed)) remember("username", typed);
+    if (USERNAME.test(typed)) rememberUser(chosenSite, typed);
     document.getElementById("links").innerHTML = downloadLinks(chosenSite, typed);
   };
-  document.getElementById("site").onchange = refresh;
+  document.getElementById("site").onchange = () => {
+    document.getElementById("username").value = siteUser(document.getElementById("site").value);
+    refresh();
+  };
   document.getElementById("username").oninput = refresh;
   const getApp = document.getElementById("get-app");
   if (getApp) getApp.onclick = () => {
@@ -4584,7 +4604,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221x" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221y" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4630,7 +4650,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221x" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221y" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
