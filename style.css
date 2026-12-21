@@ -2209,7 +2209,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-what { flex: 1; min-width: 0; font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .book-home { flex: none; border: 1px solid var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 .book-home:hover { background: var(--accent); color: var(--accent-ink); }
-.book-panel .book-board { width: 100%; max-width: min(100%, 38vh); aspect-ratio: 1; margin: 0 auto; }
+.book-panel .book-board { width: 100%; max-width: min(100%, 36vh); aspect-ratio: 1; margin: 0 auto; }
 .book-desk.two .book-panel .book-board { max-width: min(100%, calc(100vh - 340px)); }
 .book-panel[data-kind="side"] .book-board { outline: 3px solid #c46a2b; outline-offset: 2px; border-radius: 4px; }
 .book-ctl { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin-top: 8px; }
@@ -2237,3 +2237,16 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-board .sq.book-lit::after { content: ""; position: absolute; inset: 0; background: rgba(214, 160, 58, 0.5); box-shadow: inset 0 0 0 2px rgba(134, 86, 26, 0.85); }
 .book-board .book-dot { position: absolute; left: 50%; top: 50%; width: 9%; height: 9%; transform: translate(-50%, -50%); border-radius: 50%; background: #b3382f; box-shadow: 0 0 0 2px #fff6e3; z-index: 3; }
 .book-board .book-border { position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%); background: #b3382f; z-index: 3; }
+/* On a phone the board takes the left of the panel and its bar and buttons stand beside it,
+   so the page under it keeps room for the text. */
+.book-desk:not(.two) .book-panel { display: grid; grid-template-columns: minmax(0, 63%) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 10px;
+  grid-template-areas: "board where" "board ." "board ctl" "note note" "mem mem"; }
+.book-desk:not(.two) .book-panel .book-board { grid-area: board; max-width: none; }
+.book-desk:not(.two) .book-where { grid-area: where; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; }
+.book-desk:not(.two) .book-what { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 0.8rem; line-height: 1.3; }
+.book-desk:not(.two) .book-home { padding: 5px 8px; font-size: 0.78rem; text-align: left; }
+.book-desk:not(.two) .book-ctl { grid-area: ctl; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.book-desk:not(.two) .book-ctl .book-move { grid-column: 1 / -1; grid-row: 1; white-space: normal; font-size: 0.85rem; text-align: left; }
+.book-desk:not(.two) .book-panel .book-note { grid-area: note; height: 3.9em; font-size: 0.86rem; }
+.book-desk:not(.two) .book-panel [data-memory] { grid-area: mem; }
+.book-desk.bare, .book-desk.bare.two { display: block; }
