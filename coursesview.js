@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221h";
-import * as aiCoach from "./aicoach.js?v=20261221h";
-import { newTag } from "./whatsnew.js?v=20261221h";
-import { BOOKS } from "./principles.js?v=20261221h";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221h";
+import * as core from "./core.js?v=20261221i";
+import * as aiCoach from "./aicoach.js?v=20261221i";
+import { newTag } from "./whatsnew.js?v=20261221i";
+import { BOOKS } from "./principles.js?v=20261221i";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221i";
 
-const V = "20261221h";
+const V = "20261221i";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1518,7 +1518,15 @@ function finish(o) {
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
     </div>`;
   const r = run;
-  dock(`<div class="pair"><button class="btn quiet" id="again">Again</button><button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`, {
+  // An ending of a "play" course can be played out against the engine from its first position.
+  const out = r.course.play && line.fen && app.playOut;
+  dock(`<div class="${out ? "trio" : "pair"}"><button class="btn quiet" id="again">Again</button>${out ? `<button class="btn quiet" id="play-out">Play it out</button>` : ""}<button class="btn" id="next-line">${last ? "Finish" : "Next line"}</button></div>`, {
+    "play-out": () => {
+      const course = r.course, d = app;
+      stop();
+      d.playOut({ name: line.name, fen: line.fen, ideas: [course.chapters[line.chapter].about, line.plan && line.plan.text].filter(Boolean),
+        back: () => showCourse(d, course.id) });
+    },
     again: () => { r.results.pop(); r.again = true; showLine(); },
     "next-line": () => { r.pos += 1; r.again = false; window.scrollTo(0, 0); showLine(); },
   });
