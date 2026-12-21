@@ -86,6 +86,7 @@ export const NEW = [
   { id: "course-book-kling-horwitz", date: "2026-12-21", view: "books" },
   { id: "course-book-steinitz", date: "2026-12-21", view: "books" },
   { id: "learn-tab", date: "2026-12-21", view: "courses" },
+  { id: "book-diagrams", date: "2026-12-21", view: "books" },
 ];
 
 const DAYS = 21;

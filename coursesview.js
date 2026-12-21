@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221z";
-import * as aiCoach from "./aicoach.js?v=20261221z";
-import { newTag } from "./whatsnew.js?v=20261221z";
-import { BOOKS } from "./principles.js?v=20261221z";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221z";
+import * as core from "./core.js?v=20261222a";
+import * as aiCoach from "./aicoach.js?v=20261222a";
+import { newTag } from "./whatsnew.js?v=20261222a";
+import { BOOKS } from "./principles.js?v=20261222a";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222a";
 
-const V = "20261221z";
+const V = "20261222a";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -597,7 +597,9 @@ function bookMoves(text, line) {
   let last = -2;
   return text.split(" ").map((word) => {
     const cut = word.match(/^([("“]*)(.*?)([.,;:!?)”"]*)$/), pre = cut[1], core = cut[2], post = cut[3];
-    const num = core.match(/^(\d+)(\.\.\.|\.)(.+)$/);
+    const num = core.match(/^(\d+)(\.\.\.|\.)(.+)$/), pic = core.match(/^[Dd]iagram\u00a0(\d+)$/);
+    const at = pic && (line.dia || []).find(([d]) => d === Number(pic[1]));
+    if (at) { last = -2; return `${esc(pre)}<span class="book-mv" data-ex="${line.id}" data-ply="${at[1]}">${esc(core)}</span>${esc(post)}`; }
     if (num) {
       const ply = (Number(num[1]) - first) * 2 + (num[2] === "..." ? 1 : 0) - black;
       if (line.moves[ply] && bare(line.moves[ply].san) === bare(num[3])) { last = ply; return mark(pre, core, post, ply); }
@@ -875,11 +877,24 @@ function bookSide(item, box) {
   let at = 0;
   const draw = () => {
     bookDraw(board, fens[at], item.me, at ? squares(item.moves[at - 1].uci) : []);
+    if (item.mark) bookMarks(board, item.mark);
     cap.textContent = item.cap + (at ? ` · ${sanNo(fens[at - 1], item.moves[at - 1].san)}` : "");
     if (back) { back.disabled = at === 0; next.textContent = at === n ? "Again" : "Next"; }
   };
   if (back) { back.onclick = () => { at = Math.max(0, at - 1); draw(); }; next.onclick = () => { at = at === n ? 0 : at + 1; draw(); }; }
   draw();
+}
+
+// What a diagram of the book points at, drawn over the board: "lit d4 e4" lights squares,
+// "dot" marks the midpoint of the board, "border" draws the line between the two halves.
+function bookMarks(board, mark) {
+  const grid = board.querySelector(".mini-board") || board;
+  let lit = false;
+  for (const w of mark.split(/\s+/)) {
+    if (w === "lit") { lit = true; continue; }
+    if (w === "dot" || w === "border") { lit = false; const el = document.createElement("i"); el.className = `book-${w}`; grid.append(el); continue; }
+    if (lit && /^[a-h][1-8]$/.test(w)) board.querySelector(`[data-sq="${w}"]`)?.classList.add("book-lit");
+  }
 }
 
 /** One example of a book: the board on the page, stepped with Back and Next or by making the book's move. */
@@ -901,7 +916,9 @@ function bookExample(course, line, box) {
     bookDraw(board, fenAt(full, at), full.me, at ? squares(full.moves[at - 1].uci) : []);
     label.textContent = at ? `${mineAt(full, at - 1) ? "Your move" : "Their move"} · ${moveNo(full, at - 1)}` : `You are ${sideName(full.me)}`;
     const plan = at === n && full.plan ? full.plan.text : "";
-    if (auto) { label.textContent = at ? moveNo(full, at - 1) : `You are ${sideName(full.me)}`; note.textContent = ""; }      // while it plays itself: the moves only
+    const dia = (full.dia || []).find(([, k]) => k === at);
+    if (dia) label.textContent = `Diagram ${dia[0]} · ${label.textContent}`;
+    if (auto) { label.textContent = (dia ? `Diagram ${dia[0]} · ` : "") + (at ? moveNo(full, at - 1) : `You are ${sideName(full.me)}`); note.textContent = ""; }      // while it plays itself: the moves only
     else say(miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
     if (score) [...score.children].forEach((el, i) => el.classList.toggle("on", i + 1 === at));
     back.disabled = at === 0;
