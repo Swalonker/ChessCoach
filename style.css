@@ -2173,3 +2173,10 @@ details.fold .rep-num { white-space: normal; }
 .recommend:has(.rec-banner) button.rec-tile { background: rgba(24, 19, 14, 0.78); }
 .recommend:has(.rec-banner) .rec-what { padding: 12px; border-radius: var(--radius); background: rgba(24, 19, 14, 0.62); }
 .recommend:has(.rec-banner) .rec-what .count { color: var(--text); }
+
+/* The rating ladder: each rung opens its practice; no rating marker above it. */
+.rec-ladder { margin-top: 4px; }
+.recommend:has(.rec-banner) > .rec-ladder, .recommend > .rec-ladder:first-child { margin-top: 0; }
+button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; cursor: pointer; margin: 0; }
+@media (hover: hover) { button.rung:hover { color: var(--text); background: rgba(207, 168, 90, 0.2); } }
+.recommend:has(.rec-banner) button.rung:hover { background: rgba(70, 54, 24, 0.9); }
