@@ -2258,3 +2258,11 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 
 /* Phones get his tall study picture (art/recommend-banner-phone.webp, 2:3); keep its middle in view. */
 @media (max-width: 700px) { .recommend .rec-banner { object-position: 50% 55%; } }
+/* Phones: the lit desk (candle, board, book) shows as a scene at the top of the card, fading into
+   the card below, instead of disappearing behind the course tiles (Sebastian, 2026-12-21). */
+@media (max-width: 700px) {
+  .recommend:has(.rec-banner) { padding-top: 236px; }
+  .recommend .rec-banner { inset: 0 0 auto 0; height: 320px; object-position: 50% 86%;
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+  .recommend:has(.rec-banner)::before { background: none; }
+}
