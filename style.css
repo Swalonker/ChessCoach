@@ -1918,3 +1918,13 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 @media (hover: hover) { .line-tile:hover { border-color: var(--accent); } }
 .home-course[hidden] { display: none !important; }
 .home-course .progress { margin: 4px 0 14px; }
+
+/* Opening sparring: what your opponents play, on the Coach page. */
+.spar-card { margin-top: 12px; }
+.spar-card .colour-picks.two { grid-template-columns: repeat(2, 1fr); }
+.spar-card .colour-pick { flex-direction: row; justify-content: center; gap: 10px; }
+.spar-card .colour-swatch { width: 22px; height: 22px; }
+.spar-share { display: block; height: 6px; border-radius: 3px; background: var(--card-edge); overflow: hidden; margin-top: 4px; }
+.spar-share i { display: block; height: 100%; background: #e8913a; border-radius: 3px; }
+.spar-card .tree-why b { color: var(--text); }
+.spar-card .wdl { margin-top: 6px; }
