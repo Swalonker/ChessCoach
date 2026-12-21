@@ -1929,6 +1929,24 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .spar-card .tree-why b { color: var(--text); }
 .spar-card .wdl { margin-top: 6px; }
 
+/* Game review: the phases of the game, and the drop-down under a slip */
+.rv-phases { display: flex; gap: 2px; margin: 0 0 6px; }
+.rv-phase { flex: 1 1 0; min-width: 0; font: inherit; font-size: 0.72rem; font-weight: 600; padding: 4px 2px; cursor: pointer; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; color: var(--muted); background: rgba(255, 255, 255, 0.05); border: 0; border-top: 2px solid var(--card-edge); border-radius: 0 0 5px 5px; }
+.rv-phase.current { color: var(--text); border-top-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
+.rv-part { grid-column: 1 / -1; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  padding: 6px 2px 2px; border-bottom: 1px solid var(--card-edge); }
+.rv-caret { margin-left: auto; font-size: 0.7rem; font-weight: 400; color: var(--muted); }
+.rv-mv[aria-expanded="true"] .rv-caret { transform: rotate(180deg); }
+.rv-why { grid-column: 1 / -1; border-left: 3px solid var(--c); background: rgba(255, 255, 255, 0.04); border-radius: 0 6px 6px 0; padding: 8px 10px; margin: 2px 0 4px; font-size: 0.88rem; }
+.rv-why p { margin: 0 0 6px; }
+.rv-why-class { color: var(--c); font-weight: 700; margin-left: 4px; }
+.rv-var { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; margin-top: 4px; }
+.rv-var-name { flex: 0 0 100%; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.rv-step { font: inherit; font-size: 0.88rem; color: var(--text); background: none; border: 1px solid transparent; border-radius: 5px; padding: 3px 5px; cursor: pointer; }
+.rv-step span { color: var(--muted); margin-right: 3px; }
+.rv-step:hover, .rv-step.current { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
+.game-review.picking .rv-why { display: none; }
 /* Game review: the rating each side played at, and playing on from a move against a bot. */
 .rv-elo { font-size: 0.85rem; font-weight: 700; color: var(--muted, #a89c8a); margin-right: 4px; white-space: nowrap; }
 .rv-play { margin: 4px 0 10px; width: 100%; }

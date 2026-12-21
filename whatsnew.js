@@ -66,6 +66,7 @@ export const NEW = [
   { id: "spar", date: "2026-12-21", view: "coach" },
   { id: "chapter-pictures", date: "2026-12-21", view: "courses" },
   { id: "board-tree", date: "2026-12-21", view: "board" },
+  { id: "review-phases", date: "2026-12-21", view: "home" },
   { id: "course-endgame-five-pawns", date: "2026-12-21", view: "courses" },
   { id: "review-play", date: "2026-12-21", view: "home" },
 ];
