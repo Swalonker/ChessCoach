@@ -1,0 +1,43 @@
+id: endgame-five-pawns
+title: Five-pawn endings
+side: w
+level: All levels
+play: win
+cover: 4n1k1/p4ppp/8/8/8/3B4/PP3PPP/6K1 w - - 0 1
+blurb: Two pawns on the left, your king and three on the right: the ending you reach most, with and without pieces.
+
+# Kings and pawns
+> Two pawns on the left against one, three against three on the right. The two on the left can make a passed pawn, and Black's king has to stop it. Your king goes to the centre first; the pawns move when the king stands in front of them.
+## King first
+fen: 6k1/p4ppp/8/8/8/8/PP3PPP/6K1 w - - 0 1
+1. Kf1 {Start with the king, and leave the pawns where they are. In a pawn ending the king is your strongest piece, and the centre is five steps away.} (f3) (f4) 1... Kf8 {Black's king runs to the centre too.} 2. Ke2 {Straight on. From the centre your king can go left to help the two pawns or right to attack the three.} (Ke1) 2... Ke7 {Black keeps pace.} 3. Kd3 {Towards the left side, where you have a pawn more.} (Ke3) 3... Kd6 {The black king stands in the way.} 4. Kd4 {Face it. Your king takes the middle of the board and Black's king has to step aside.} (Kc4) 4... Kc6 {Black goes to guard the queenside. [%cal Rc6b5]} 5. a4 {The a-pawn first: it takes b5 away from the black king. Your two pawns go up side by side, behind your king. [%csl Yb5]} <b4? Kb5 Kc3 Ka4 | Black's king jumps to b5 and on to a4, behind your pawns. They are stuck and one of them falls: the win is gone. [%cal Rb5a4] [%csl Yb4,Ya2]> 5... Kd6 {Black can only wait.} 6. b4 {Now the b-pawn joins. Two pawns next to each other guard all the squares in front of them. [%csl Ya5,Yb5,Yc5]} 6... Kc6 {Black watches the pawns.} 7. Kc4 {The king stands next to its pawns. Everything is ready for b5.} 7... Kb6 {Black blocks as well as it can.}
+= King to the centre, then a4 and b4 side by side, then the king next to them. Next the pawns push through.
+
+## The pawn is bait
+fen: 8/p4ppp/1k6/8/PPK5/8/5PPP/8 w - - 0 1
+1. b5 {Push with the king right behind. The pawn takes c6 and a6 from the black king. [%csl Yc6,Ya6]} 1... Kc7 {Black steps back to keep your king out.} 2. Kc5 {Your king goes in front of the pawns and pushes the black king back.} 2... Kb7 {Black stays in front of the pawns.} 3. a5 {Bring the second pawn up. Next comes b6, and one of them gets through.} 3... Kc7 {Black waits.} 4. b6+ {The pawns trade, and what is left is a passed pawn on b6.} 4... axb6+ {Black has to take.} 5. axb6+ {Take back. Your pawn is two steps from a queen.} 5... Kb7 {The king blocks it. But now the black king is stuck on the left edge, far from its own pawns. [%csl Yf7,Yg7,Yh7]} 6. Kd6 {This is why you made the passed pawn: leave it. While Black's king takes it, your king walks to the three pawns on the right. [%cal Gd6e7,Ge7f7]} 6... Kxb6 {Black takes the bait.} 7. Ke7 {Your king is in. The black king needs four moves to get back; you need one to start taking.} 7... f5 {The pawns run from your king.} 8. Kf7 {Follow them. Attack g7.} 8... g5 {Running again.} 9. Kg7 {Now h7.} 9... h5 {All three have moved, and none guards another.} 10. Kg6 {Your king hits g5 and h5 at once. The pawns fall one after another, and your three walk to the other side.}
+= The passed pawn on the left is bait: Black's king takes it, your king takes the right side.
+
+# One piece each
+> With a piece each, the plan stays the same: king to the centre, then the two pawns on the left. A bishop likes this ending, because it works on both sides of the board at once. Every trade of pieces brings you closer to the pawn ending you already know.
+## Bishop against knight
+fen: 4n1k1/p4ppp/8/8/8/3B4/PP3PPP/6K1 w - - 0 1
+1. Kf1 {The same first step as without pieces: the king walks to the centre.} (f3) (f4) 1... Kf8 {Black's king comes too.} 2. Ke2 {Keep walking.} (Be4) 2... Nf6 {The knight looks for work. It is a short-range piece: it can watch one side of the board, never both.} 3. Ke3 {Up the board. Your bishop already watches both sides from d3: a6 on the left, h7 on the right. [%cal Gd3a6,Gd3h7]} 3... Ke7 {Black's king heads for the queenside.} 4. Kd4 {The centre is yours. From d4 the king is close to both sides.} 4... g6 {Black takes the pawn off h7's diagonal.} 5. b4 {Now the pawns, with the king beside them.} (a4) 5... Kd6 {The black king faces yours.} 6. a4 {Side by side again, just like in the pawn ending.} 6... Nd7 {The knight comes over to help stop the pawns. Now nothing guards f7. [%csl Yf7]} 7. Bc4 {So the bishop switches sides in one move and hits f7. The knight can't do that: it has to choose a side.} 7... f6 {The pawn steps away, onto a dark square your bishop can't attack. But every pawn move leaves holes for your king.}
+= Push a5 and b5 to make the passed pawn. The knight must stop it, and your bishop and king go after the other side.
+
+## Bishop against bishop
+fen: 5bk1/5ppp/p7/8/8/4B3/PP3PPP/6K1 w - - 0 1
+1. Kf1 {King to the centre, as always.} 1... Bd6 {The bishop attacks h2.} 2. h3 {One step and the pawn is safe. On a light square the dark bishop can never touch it.} (g3) 2... Kf8 {Black's king sets off.} 3. Ke2 {Yours too.} (Bd4) 3... Ke7 {Both kings go to the queenside, where the pawns will decide.} 4. Kd3 {Towards your two pawns.} (Bd4) 4... Kd7 {Black follows.} 5. Kc4 {The king stands in front of the pawns and leads them.} (Bd4) 5... Kc6 {Black blocks the way.} 6. b4 {The pawn steps up next to your king.} (a3) (Bd4) 6... Be7 {The bishop watches b4 and c5.} 7. Bd4 {Your bishop takes the centre and hits g7. Black has to answer that first.} (a3) (a4) 7... g6 {The pawn steps out of the bishop's way.} 8. Bc5 {Offer the trade. If Black takes, you take back with the pawn and the pawn ending is won: Black's king can't stop the pawns and guard the right side too.} (a3) (a4) 8... Bg5 {So Black has to run from the trade, and your bishop owns the diagonal.}
+= When you are a pawn up, offer piece trades. Next come a4 and b5+ to make the passed pawn.
+
+# More pieces
+> With more pieces on the board the extra pawn is harder to see. Make it simple: trade pieces, not pawns. Every pair that leaves the board makes your extra pawn bigger. A rook is the exception: an active rook is often worth more than a trade.
+## Two pieces each
+fen: 6k1/p4ppp/4b3/3n4/8/1PN5/P3BPPP/6K1 w - - 0 1
+1. Nxd5 {Trade the knights. You are a pawn up, so every trade helps you: fewer pieces means fewer ways for Black to make trouble.} 1... Bxd5 {Black takes back.} 2. Bc4 {And offer the bishops right away. The pawn on b3 guards your bishop. If Black takes, you take back with the pawn and the pawn ending is won.} (g3) (Kf1) 2... Bc6 {Black steps away to keep the bishops on. It looks down the long diagonal at g2. [%cal Rc6g2]} 3. g3 {Put the pawn on a dark square. Black's bishop only sees light squares, so now it has nothing to attack on your right side.} (Kf1) 3... Kf8 {The kings start walking.} 4. Kf1 {To the centre.} 4... Ke7 {Black comes too.} 5. Ke2 {One step closer.} (b4) 5... f6 {Black also puts a pawn on a dark square, away from your bishop.} 6. b4 {The two pawns on the left start to move. Your bishop on c4 covers the squares in front of them.} (Kd3) (Ke3) 6... Kd6 {The black king heads for the pawns.}
+= Trade when you are ahead, and keep your pawns off the colour of the enemy bishop. Then king to the centre and a passed pawn on the left.
+
+## Rook and bishop
+fen: 2r2nk1/5ppp/p7/8/8/4B3/PP3PPP/3R2K1 w - - 0 1
+1. Rd6 {The rook goes forward and attacks a6. An active rook is the strongest thing you can have in an ending. [%cal Gd6a6]} (Kf1) 1... Ra8 {Black's rook has to guard the pawn from the corner. That is all it does now.} 2. Kf1 {With the black rook tied down, your king is free to walk.} (a4) 2... Ne6 {The knight comes to the middle.} 3. Ke2 {King to the centre.} (a4) (h4) 3... Kf8 {Black's king as well.} 4. a4 {The pawns on the left start. They are safe: Black's rook can't leave a8.} (Rb6) 4... Ke7 {The king attacks your rook.} 5. Rb6 {The rook stays on the 6th rank, still hitting a6. It also stands ready to go behind your pawns.} 5... f6 {Black gives the king a square.} 6. h4 {Space on the right side as well. Black can't do anything, so you improve everything first.} (g3) (b4) 6... a5 {The pawn steps away from the rook, but it is fixed now, a target for good. [%csl Ya5]} 7. Kd3 {The king comes over to the pawns. Rook, bishop and king all work; Black's rook still sits in the corner.} (g3) (Rb7+)
+= Make your rook active and tie the enemy rook to a weak pawn. Then the king walks in and the two pawns on the left push.
