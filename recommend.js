@@ -5,7 +5,7 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Chess } from "./chess.js?v=20261221v";
+import { Chess } from "./chess.js?v=20261221w";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first.
 export const BANDS = [
