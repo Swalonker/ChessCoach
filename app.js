@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21w";
+const VERSION = "2026.12.21x";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,35 @@ const VERSION = "2026.12.21w";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221w";
-import * as core from "./core.js?v=20261221w";
-import { openArchive } from "./store.js?v=20261221w";
-import { PIECES } from "./pieces.js?v=20261221w";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221w";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221w";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221w";
-import { playerProfile } from "./profile.js?v=20261221w";
-import { Chess } from "./chess.js?v=20261221w";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221w";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221w";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221w";
-import { showBots, mountBattle } from "./botsview.js?v=20261221w";
-import { buildBot } from "./bots.js?v=20261221w";
-import * as account from "./account.js?v=20261221w";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221w";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221w";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221w";
-import * as quest from "./quest.js?v=20261221w";
-import * as aiCoach from "./aicoach.js?v=20261221w";
-import * as own from "./mypuzzles.js?v=20261221w";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221w";
-import { showScout } from "./scoutview.js?v=20261221w";
-import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221w";
-import { showBoard } from "./board.js?v=20261221w";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221w";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221w";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221w";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221w";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221x";
+import * as core from "./core.js?v=20261221x";
+import { openArchive } from "./store.js?v=20261221x";
+import { PIECES } from "./pieces.js?v=20261221x";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221x";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221x";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221x";
+import { playerProfile } from "./profile.js?v=20261221x";
+import { Chess } from "./chess.js?v=20261221x";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221x";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221x";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221x";
+import { showBots, mountBattle } from "./botsview.js?v=20261221x";
+import { buildBot } from "./bots.js?v=20261221x";
+import * as account from "./account.js?v=20261221x";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221x";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221x";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221x";
+import * as quest from "./quest.js?v=20261221x";
+import * as aiCoach from "./aicoach.js?v=20261221x";
+import * as own from "./mypuzzles.js?v=20261221x";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221x";
+import { showScout } from "./scoutview.js?v=20261221x";
+import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221x";
+import { showBoard } from "./board.js?v=20261221x";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221x";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221x";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221x";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221x";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4584,7 +4584,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221w" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221x" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4630,7 +4630,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221w" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221x" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -4842,7 +4842,7 @@ async function coachGameEnd(g, score, how) {
   result.insertAdjacentHTML("beforeend", html);
   const open = (pick) => { window.scrollTo(0, 0);
     showGameReview({ moves: g.moves, me: g.me, title: g.spar ? `Sparring · level ${g.elo}` : g.from ? `From your game · bot ${g.elo}` : `You vs the coach · level ${g.elo}`, review, back: again, backLabel: g.from ? "Try again" : "Play again",
-      pick, source: `${g.spar ? "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null }); };
+      pick, source: `${g.spar ? "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null, oppElo: g.elo }); };
   const full = document.getElementById("coach-full-review");
   if (full) full.onclick = () => open(false);
   const make = document.getElementById("coach-make-puzzle");
@@ -4899,7 +4899,7 @@ function playedLike(acc) {
 
 // Opens the review: moves are UCI or SAN from the starting position; me is "w" or "b".
 // `pick` opens it ready to cut a puzzle; `source` and `gameId` say where its puzzles are from.
-async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null, at = null }) {
+async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null, at = null, oppElo = null }) {
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
@@ -4945,7 +4945,8 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   const r = { plies, me, flipped, phases: reviewPhases(plies), open: 0, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
     layers: aidLayers(), pick: null, source: source || title, gameId,
     back: back || showHome, backLabel: back ? backLabel : "Back to Training",
-    reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at }) };
+    reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at, oppElo }) };
+  r.oppElo = Number(oppElo) > 0 ? Number(oppElo) : null;
   state.review = r;
   reviewDock(r);
   if (!review || !review.evals || review.moves.length !== plies.length) {
@@ -4963,7 +4964,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   }
   if (state.review !== r) return;
   r.review = review;
-  // How each side played this game, as a rating; the bot you play on against has the opponent's.
+  // How each side played this game, as a rating (shown in the head; the bot uses your own rating).
   const sideAcc = review.accuracy_by_side || {};
   r.rating = { me: playedLike(sideAcc[me === "w" ? "white" : "black"]), them: playedLike(sideAcc[me === "w" ? "black" : "white"]) };
   reviewHead(r);
@@ -5279,9 +5280,13 @@ function reviewPlayStart(r, i) {
   const c = new Chess(start ? r.plies[start - 1].after : new Chess().fen());
   return c.isGameOver() || c.turn() !== r.me ? null : start;
 }
+// The bot plays at your opponent's real rating in that game (their Elo on Lichess/Chess.com, or
+// the level of the bot you played), not a guess from how well they played: that guess sent
+// Sebastian to a 2150 bot (2026-12-21: "I want the bot to be set to my opponent's rating").
+// Without one (a PGN with no Elo tags), your own rating.
 function reviewBotLevel(r) {
-  const rating = r.rating && r.rating.them;
-  return rating ? Math.max(LEVEL_MIN, Math.min(COACH_TOP, rating)) : null;
+  const rating = r.oppElo || myRating();
+  return rating ? Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)) : null;
 }
 function reviewPlayButton(r, i) {
   const elo = reviewBotLevel(r);
@@ -5302,7 +5307,12 @@ function reviewPlayFrom(r, i) {
 function reviewLoadedGame(game) {
   window.scrollTo(0, 0);
   showGameReview({ moves: gamePlies(game).map((p) => p.uci), me: game.colour === "Black" ? "b" : "w",
-    title: `You vs ${game.opponent}${game.date ? ` · ${game.date}` : ""}` });
+    title: `You vs ${game.opponent}${game.date ? ` · ${game.date}` : ""}`, oppElo: opponentElo(game) });
+}
+// The opponent's rating in an imported game, from the PGN's Elo tag.
+function opponentElo(game) {
+  const m = new RegExp(`\\[${game.colour === "Black" ? "WhiteElo" : "BlackElo"} "(\\d+)"\\]`).exec(game.pgn || "");
+  return m ? Number(m[1]) : null;
 }
 
 function sanToUci(fen, san) {
@@ -5884,7 +5894,7 @@ function wireOwnLists(again, backLabel) {
     window.scrollTo(0, 0);
     const name = g.who || "the coach";
     showGameReview({ moves: own.gameMoves(g), me: g.me, title: `You vs ${name} · level ${g.elo}`, back: again, backLabel,
-      source: `${g.who || "Coach"} · level ${g.elo}`, gameId: g.id });
+      source: `${g.who || "Coach"} · level ${g.elo}`, gameId: g.id, oppElo: g.elo });
   };
 }
 
@@ -7246,6 +7256,11 @@ view.addEventListener("error", (e) => {
   const img = e.target;
   if (img && img.tagName === "IMG" && img.closest(".q-face, .medal, .q-intro")) img.remove();
 }, true);
+
+/** Your rating for picking a bot: your games' Elo tags first, then what the app has learnt. */
+function myRating() {
+  return gameRating(state.games) || questRating() || coachLevel();
+}
 
 /** Your playing strength as far as the app knows it, or null. */
 function questRating() {
@@ -8710,7 +8725,7 @@ async function questGameEnd(g, score, how) {
   if (!review || state.coachGame !== g || !slot) return;
   slot.innerHTML = `<button class="btn secondary" id="q-full-review">Review the game · accuracy ${review.accuracy}%</button>`;
   document.getElementById("q-full-review").onclick = () => { window.scrollTo(0, 0);
-    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: "The map" }); };
+    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: "The map", oppElo: who.elo }); };
 }
 
 /** The achievement you equipped, at the top of the Profile ("" for none). */
