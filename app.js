@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21a";
+const VERSION = "2026.12.21d";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,33 +12,33 @@ const VERSION = "2026.12.21a";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221a";
-import * as core from "./core.js?v=20261221a";
-import { openArchive } from "./store.js?v=20261221a";
-import { PIECES } from "./pieces.js?v=20261221a";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221a";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261221a";
-import { playerProfile } from "./profile.js?v=20261221a";
-import { Chess } from "./chess.js?v=20261221a";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221a";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221a";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221a";
-import { showBots, mountBattle } from "./botsview.js?v=20261221a";
-import { buildBot } from "./bots.js?v=20261221a";
-import * as account from "./account.js?v=20261221a";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221a";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221a";
-import * as quest from "./quest.js?v=20261221a";
-import * as aiCoach from "./aicoach.js?v=20261221a";
-import * as own from "./mypuzzles.js?v=20261221a";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221a";
-import { showScout } from "./scoutview.js?v=20261221a";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221a";
-import { showBoard } from "./board.js?v=20261221a";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221a";
-import { dueCount, started as coursesStarted } from "./courses.js?v=20261221a";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221a";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221a";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221d";
+import * as core from "./core.js?v=20261221d";
+import { openArchive } from "./store.js?v=20261221d";
+import { PIECES } from "./pieces.js?v=20261221d";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221d";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261221d";
+import { playerProfile } from "./profile.js?v=20261221d";
+import { Chess } from "./chess.js?v=20261221d";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221d";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221d";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221d";
+import { showBots, mountBattle } from "./botsview.js?v=20261221d";
+import { buildBot } from "./bots.js?v=20261221d";
+import * as account from "./account.js?v=20261221d";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221d";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221d";
+import * as quest from "./quest.js?v=20261221d";
+import * as aiCoach from "./aicoach.js?v=20261221d";
+import * as own from "./mypuzzles.js?v=20261221d";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221d";
+import { showScout } from "./scoutview.js?v=20261221d";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221d";
+import { showBoard } from "./board.js?v=20261221d";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221d";
+import { dueCount, started as coursesStarted } from "./courses.js?v=20261221d";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221d";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221d";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3512,18 +3512,22 @@ function openingSummary() {
 // Three tries a move, then the engine's move is shown.
 const ENDGAME_NODES = 60000, ENDGAME_DROP = 15, ENDGAME_TRIES = 3;
 
-async function showEndgame(index) {
-  const sc = SCENARIOS[index];
+// `which` is a number in SCENARIOS, or a scenario of its own with a way back
+// ({ name, fen, ideas, back }): a course ending played out from its first position.
+async function showEndgame(which) {
+  const own = typeof which === "object" && which;
+  const index = own ? -1 : which;
+  const sc = own ? { goal: "win", until: "ahead", cap: 60, task: "", ...own } : SCENARIOS[index];
   if (!sc) return showPractice();
   state.puzzle = null;
   state.replay = null;
   const me = sc.fen.split(" ")[1];
-  const g = { sc, index, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
+  const g = { sc, index, which, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
   state.endgame = g;
-  setNav(null);
+  setNav(own ? "courses" : null);
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle"><div class="stage">
-    <p class="category">Endgame practice · ${index + 1} of ${SCENARIOS.length} · goal: ${sc.goal === "win" ? "win" : "draw"}</p>
+    <p class="category">${own ? "Play it out" : `Endgame practice · ${index + 1} of ${SCENARIOS.length}`} · goal: ${sc.goal === "win" ? "win" : "draw"}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -3533,7 +3537,7 @@ async function showEndgame(index) {
     <div class="card prompt" id="prompt">
       <p class="eyebrow">${sc.goal === "win" ? "Win this" : "Hold the draw"}</p>
       <h2>${esc(sc.name)}</h2>
-      <p>${esc(sc.task)} You are ${me === "w" ? "White" : "Black"}, and the engine defends as well as it can.</p>
+      <p>${sc.task ? `${esc(sc.task)} ` : ""}You are ${me === "w" ? "White" : "Black"}, and the engine defends as well as it can.</p>
     </div>
     <div id="result"></div>
     <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div><div class="body">
@@ -3560,7 +3564,7 @@ function endgameTurn(g, note, same = false) {
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-restart">Start over</button>
       <button class="btn quiet" id="end-show">Show me a move</button></div>`;
-  document.getElementById("end-restart").onclick = () => showEndgame(g.index);
+  document.getElementById("end-restart").onclick = () => showEndgame(g.which);
   document.getElementById("end-show").onclick = () => endgameReveal(g, "");
 }
 
@@ -3628,6 +3632,10 @@ async function endgameMove(uci) {
   if (sc.until === "promote" && now.chances >= 90 && (uci[4] || (!theirs.test(pieces) && heavy.test(pieces)))) {
     return endgameDone(g, true, uci[4] ? `${san}: the pawn has queened.` : `${san}: only the basic mate is left.`);
   }
+  // A course ending: won once a pawn has queened safely or you are a piece further ahead than at the start.
+  if (sc.until === "ahead" && now.chances >= 90 && (uci[4] || materialLead(after, g.me) - materialLead(sc.fen, g.me) >= 3)) {
+    return endgameDone(g, true, uci[4] ? `${san}: the pawn has queened.` : `${san}: you have won material and the rest is easy.`);
+  }
   // The engine replies.
   await wait(450);
   if (!still()) return;
@@ -3656,21 +3664,21 @@ async function endgameMove(uci) {
 function endgameDone(g, reached, how) {
   const { sc } = g;
   const clean = reached && g.slips === 0;
-  if (reached) recordEndgame(sc.id, clean);
+  if (reached && !sc.back) recordEndgame(sc.id, clean);
   state.endgame = null;
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote("");
-  const next = SCENARIOS[g.index + 1];
+  const next = sc.back ? null : SCENARIOS[g.index + 1];
   document.getElementById("result").innerHTML = `
     <div class="verdict ${clean ? "success" : reached ? "warning" : "error"}"><strong>${reached ? (sc.goal === "win" ? "Won." : "Draw held.") : "Not this time."}</strong>
       ${esc(how)} ${reached ? (clean ? `Done in ${g.moves} move${g.moves === 1 ? "" : "s"}, without a slip.`
         : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-again">Play it again</button>
-      <button class="btn" id="end-next">${next ? "Next endgame" : "Back to Practice"}</button></div>`;
-  document.getElementById("end-again").onclick = () => showEndgame(g.index);
-  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else showPractice(); };
+      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? "Back to the course" : "Back to Practice"}</button></div>`;
+  document.getElementById("end-again").onclick = () => showEndgame(g.which);
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else showPractice(); };
 }
 
 // ------------------------------------------------------ play the coach
@@ -4206,7 +4214,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221a" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221d" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4252,7 +4260,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221a" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221d" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -8364,6 +8372,8 @@ function openBots() {
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
 function courseDeps() {
   return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
+    // A course ending played out against the engine from its first position.
+    playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
     engine: () => state.engine,
     // Your playing style (Profile), for "For your style": {key, name, at, gm} or null.
     style: () => {
