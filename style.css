@@ -2258,3 +2258,15 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 
 /* Phones get his tall study picture (art/recommend-banner-phone.webp, 2:3); keep its middle in view. */
 @media (max-width: 700px) { .recommend .rec-banner { object-position: 50% 55%; } }
+/* Phones: his tall spiral-staircase picture fills the card and shows between the panels
+   (Sebastian, 2026-12-21: "a visual feature ... so it does show something in between the cards");
+   a window at the top for the moonlit king, see-through panels, room between them. */
+@media (max-width: 700px) {
+  .recommend:has(.rec-banner) { padding-top: 64px; }
+  .recommend .rec-banner { object-position: 50% 0%; }
+  .recommend:has(.rec-banner)::before { background: linear-gradient(180deg, rgba(20, 16, 12, 0) 0%, rgba(20, 16, 12, 0.1) 40%, rgba(20, 16, 12, 0.3) 100%); }
+  .recommend:has(.rec-banner) .rec-main { margin-top: 18px; margin-bottom: 18px; }
+  .recommend:has(.rec-banner) .rec-what { background: rgba(24, 19, 14, 0.55); }
+  .recommend:has(.rec-banner) button.rec-tile { background: rgba(24, 19, 14, 0.55); }
+  .recommend:has(.rec-banner) .rec-ladder .rung { background: rgba(24, 19, 14, 0.6); }
+}
