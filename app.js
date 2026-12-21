@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21d";
+const VERSION = "2026.12.21f";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,34 +12,34 @@ const VERSION = "2026.12.21d";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221d";
-import * as core from "./core.js?v=20261221d";
-import { openArchive } from "./store.js?v=20261221d";
-import { PIECES } from "./pieces.js?v=20261221d";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221d";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261221d";
-import { playerProfile } from "./profile.js?v=20261221d";
-import { Chess } from "./chess.js?v=20261221d";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221d";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221d";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221d";
-import { showBots, mountBattle } from "./botsview.js?v=20261221d";
-import { buildBot } from "./bots.js?v=20261221d";
-import * as account from "./account.js?v=20261221d";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221d";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221d";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221d";
-import * as quest from "./quest.js?v=20261221d";
-import * as aiCoach from "./aicoach.js?v=20261221d";
-import * as own from "./mypuzzles.js?v=20261221d";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221d";
-import { showScout } from "./scoutview.js?v=20261221d";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221d";
-import { showBoard } from "./board.js?v=20261221d";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221d";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221d";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221d";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221d";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221f";
+import * as core from "./core.js?v=20261221f";
+import { openArchive } from "./store.js?v=20261221f";
+import { PIECES } from "./pieces.js?v=20261221f";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221f";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261221f";
+import { playerProfile } from "./profile.js?v=20261221f";
+import { Chess } from "./chess.js?v=20261221f";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221f";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221f";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221f";
+import { showBots, mountBattle } from "./botsview.js?v=20261221f";
+import { buildBot } from "./bots.js?v=20261221f";
+import * as account from "./account.js?v=20261221f";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221f";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221f";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221f";
+import * as quest from "./quest.js?v=20261221f";
+import * as aiCoach from "./aicoach.js?v=20261221f";
+import * as own from "./mypuzzles.js?v=20261221f";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221f";
+import { showScout } from "./scoutview.js?v=20261221f";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221f";
+import { showBoard } from "./board.js?v=20261221f";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221f";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221f";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221f";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4341,7 +4341,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221d" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221f" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4387,7 +4387,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221d" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221f" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -4618,6 +4618,30 @@ const CLASS_INFO = {
   blunder: { name: "Blunder", mark: "??", colour: "#d9534f" },
 };
 const REVIEW_DEPTH = 8;
+const CLASS_TIP = { best: "Best move", good: "Good move", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
+const SLIPS = ["inaccuracy", "mistake", "blunder"];
+
+// Where the opening, the middlegame and the endgame of a game begin (the way Lichess
+// divides a game): the middlegame once pieces have come off or a back rank has emptied,
+// the endgame once six pieces or fewer are left beside the kings and pawns.
+function reviewPhases(plies) {
+  let mid = -1, end = -1;
+  plies.forEach((p, k) => {
+    const rows = p.before.split(" ")[0].split("/");
+    const pieces = (rows.join("").match(/[nbrq]/gi) || []).length;
+    const count = (row, re) => (row.match(re) || []).length;
+    if (mid < 0 && (pieces <= 10 || count(rows[7], /[A-Z]/g) < 4 || count(rows[0], /[a-z]/g) < 4 || k >= 28)) mid = k;
+    if (end < 0 && pieces <= 6) end = k;
+  });
+  if (end >= 0 && (mid < 0 || mid > end)) mid = end;
+  const parts = [{ name: "Opening", from: 0 }];
+  if (mid > 0 && mid !== end) parts.push({ name: "Middlegame", from: mid });
+  if (end > 0) parts.push({ name: "Endgame", from: end });
+  if (mid === 0 || end === 0) parts[0].name = end === 0 ? "Endgame" : "Middlegame";   // a game from a later position
+  parts.forEach((part, n) => { part.to = n + 1 < parts.length ? parts[n + 1].from : plies.length; });
+  return parts.filter((part) => part.to > part.from);
+}
+const phaseOf = (r, k) => { const part = r.phases.find((x) => k >= x.from && k < x.to); return part ? part.name : ""; };
 
 // Opens the review: moves are UCI or SAN from the starting position; me is "w" or "b".
 // `pick` opens it ready to cut a puzzle; `source` and `gameId` say where its puzzles are from.
@@ -4664,7 +4688,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     if (!done) break;
     plies.push({ uci: done.from + done.to + (done.promotion || ""), san: done.san, before: done.before, after: done.after });
   }
-  const r = { plies, me, flipped, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
+  const r = { plies, me, flipped, phases: reviewPhases(plies), open: 0, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
     layers: aidLayers(), pick: null, source: source || title, gameId,
     back: back || showHome, backLabel: back ? backLabel : "Back to Training",
     reopen: () => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId }) };
@@ -4807,7 +4831,9 @@ function reviewHead(r) {
     <h2>Your accuracy ${acc[mine] != null ? acc[mine] : rv.accuracy}%</h2>
     ${row("You", mine)}${row("Opponent", theirs)}
     <div class="rv-graph-wrap">${evalGraph(r)}</div>
+    <div class="rv-phases">${r.phases.map((x) => `<button class="rv-phase" data-from="${x.from}" style="flex-grow:${x.to - x.from}">${x.name}</button>`).join("")}</div>
     <p class="muted small">Tap the graph to jump to a move.</p>`;
+  for (const b of document.querySelectorAll(".rv-phase")) b.onclick = () => r.go(Number(b.dataset.from) + 1);
   const svg = document.getElementById("rv-graph");
   svg.onclick = (e) => {
     const box = svg.getBoundingClientRect();
@@ -4828,6 +4854,7 @@ function evalGraph(r) {
     <rect x="0" y="0" width="${W}" height="${H}" fill="#2b2623"/>
     <polygon points="0,${H} ${pts.join(" ")} ${W},${H}" fill="#ece4d6"/>
     <line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#8a7d6c" stroke-width="0.6" stroke-dasharray="3 3"/>
+    ${r.phases.slice(1).map((x) => `<line x1="${(x.from / n * W).toFixed(1)}" x2="${(x.from / n * W).toFixed(1)}" y1="0" y2="${H}" stroke="#8a7d6c" stroke-width="0.8"/>`).join("")}
     ${dots}
     <line id="rv-cursor" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--accent)" stroke-width="1.6"/>
   </svg>`;
@@ -4838,13 +4865,76 @@ function reviewList(r) {
   let html = `<div class="card rv-list"><p class="eyebrow">All moves</p><div class="rv-moves">`;
   for (let i = 0; i < rv.moves.length; i += 2) {
     const w = rv.moves[i], b = rv.moves[i + 1];
-    const cell = (m, k) => m ? `<button class="rv-mv${m.mine ? " mine" : ""}" data-ply="${k + 1}" style="--c:${CLASS_INFO[m.class].colour}">
-        <i>${CLASS_INFO[m.class].mark}</i>${esc(r.plies[k].san)}</button>` : "<span></span>";
+    const part = r.phases.find((x) => x.from === i || (x.from === i + 1 && b));
+    if (part) html += `<span class="rv-part">${part.name}</span>`;
+    const cell = (m, k) => {
+      if (!m) return "<span></span>";
+      const slip = SLIPS.includes(m.class);
+      return `<button class="rv-mv${m.mine ? " mine" : ""}${slip ? " slip" : ""}" data-ply="${k + 1}" style="--c:${CLASS_INFO[m.class].colour}"
+        title="${CLASS_TIP[m.class]}"${slip ? ` aria-expanded="false"` : ""}>
+        <i title="${CLASS_TIP[m.class]}">${CLASS_INFO[m.class].mark}</i>${esc(r.plies[k].san)}${slip ? `<b class="rv-caret">▾</b>` : ""}</button>`;
+    };
     html += `<span class="rv-no">${Math.floor(i / 2) + 1}.</span>${cell(w, i)}${cell(b, i + 1)}`;
   }
   html += `</div></div>`;
   document.getElementById("rv-list").innerHTML = html;
-  for (const b of document.querySelectorAll(".rv-mv")) b.onclick = () => r.go(Number(b.dataset.ply));
+  // A tap goes to the move. A second tap (or a double click) on a slip opens what was
+  // better and what the move allowed, right under it.
+  for (const b of document.querySelectorAll(".rv-mv")) b.onclick = (e) => {
+    const ply = Number(b.dataset.ply);
+    const was = r.index === ply;
+    if (!was) r.go(ply);
+    if (!b.classList.contains("slip") || r.pick) return;
+    if (e.detail >= 2) reviewWhy(r, ply, true);
+    else if (was) reviewWhy(r, ply, r.open !== ply);
+  };
+}
+
+// A line of moves as buttons: a tap puts that position on the board.
+function reviewLine(fen, sans, label) {
+  const c = new Chess(fen);
+  let html = "";
+  sans.forEach((san, n) => {
+    const [, turn, , , , no] = c.fen().split(" ");
+    let done = null;
+    try { done = c.move(san.replace(/[?!]+$/, "")); } catch (err) { done = null; }
+    if (!done) return;
+    const num = turn === "w" ? `${no}.` : n === 0 ? `${no}...` : "";
+    html += `<button class="rv-step" data-fen="${esc(done.after)}" data-uci="${done.from + done.to + (done.promotion || "")}">${num ? `<span>${num}</span>` : ""}${esc(done.san)}</button>`;
+  });
+  return html ? `<div class="rv-var"><span class="rv-var-name">${esc(label)}</span>${html}</div>` : "";
+}
+
+// The drop-down under a slip in the list of moves: why it was one, the better line,
+// and the line the move allowed.
+function reviewWhy(r, ply, open) {
+  const list = document.querySelector(".rv-moves");
+  if (!list) return;
+  for (const old of list.querySelectorAll(".rv-why")) old.remove();
+  for (const b of list.querySelectorAll(".rv-mv.slip")) b.setAttribute("aria-expanded", "false");
+  r.open = 0;
+  const cell = list.querySelector(`.rv-mv[data-ply="${ply}"]`);
+  if (!open || !cell) return;
+  const p = r.plies[ply - 1], m = r.review.moves[ply - 1], next = r.review.moves[ply];
+  const info = CLASS_INFO[m.class];
+  const why = m.mine ? (m.explanation || "").trim() : "";
+  const box = document.createElement("div");
+  box.className = "rv-why";
+  box.style.setProperty("--c", info.colour);
+  box.innerHTML = `<p><b>${esc(m.number)} ${esc(p.san)}${info.mark}</b> <span class="rv-why-class">${info.name}</span></p>
+    ${why ? `<p>${esc(why)}</p>` : ""}
+    ${reviewLine(p.before, m.best_line || [], "Better")}
+    ${next && next.best_line && next.best_line.length ? reviewLine(p.after, next.best_line, `After ${p.san}`) : ""}`;
+  const last = ply % 2 ? cell.nextElementSibling : cell;      // the end of this row of the grid
+  (last || cell).after(box);
+  cell.setAttribute("aria-expanded", "true");
+  r.open = ply;
+  for (const b of box.querySelectorAll(".rv-step")) b.onclick = () => {
+    for (const x of box.querySelectorAll(".rv-step")) x.classList.toggle("current", x === b);
+    Board.show({ fen: b.dataset.fen, legal: [], interactive: false, last: squaresOf(b.dataset.uci), arrows: [{ uci: b.dataset.uci, color: MINE }] });
+    r.insight = null;
+    drawReviewAids(r);
+  };
 }
 
 function reviewAidBar(r) {
@@ -4875,6 +4965,8 @@ async function renderReviewMove(r) {
   const cursor = document.getElementById("rv-cursor");
   if (cursor) { const x = (i / Math.max(1, plies.length)) * 300; cursor.setAttribute("x1", x); cursor.setAttribute("x2", x); }
   for (const b of document.querySelectorAll(".rv-mv")) b.classList.toggle("current", Number(b.dataset.ply) === i);
+  for (const b of document.querySelectorAll(".rv-phase")) b.classList.toggle("current", phaseOf(r, Math.max(0, i - 1)) === b.textContent);
+  for (const x of document.querySelectorAll(".rv-step.current")) x.classList.remove("current");
   const box = document.getElementById("rv-move");
   if (i === 0) {
     Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
@@ -4898,7 +4990,7 @@ async function renderReviewMove(r) {
     : bad ? `${m.best_san ? `Better was ${m.best_san}.` : ""} ${m.class === "blunder" ? "A chance for you: look at what it allows." : ""}`
       : "";
   box.innerHTML = `<div class="card rv-now" style="--c:${info.colour}">
-      <p class="eyebrow">Move ${Math.ceil(i / 2)} · ${who}</p>
+      <p class="eyebrow">Move ${Math.ceil(i / 2)} · ${who}${phaseOf(r, i - 1) ? ` · ${phaseOf(r, i - 1)}` : ""}</p>
       <h2><span class="rv-badge">${info.mark}</span> ${esc(m.number)} ${esc(p.san)} <small>${info.name}</small></h2>
       ${explanation.trim() ? `<p>${esc(explanation.trim())}</p>` : ""}
       ${bad && m.best_line.length ? `<p><strong>Better:</strong> ${esc(m.best_line.slice(0, 5).join(" "))} <span class="muted">(green arrow)</span></p>` : ""}
