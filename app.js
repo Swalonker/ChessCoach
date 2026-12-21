@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21g";
+const VERSION = "2026.12.21h";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,34 +12,34 @@ const VERSION = "2026.12.21g";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221g";
-import * as core from "./core.js?v=20261221g";
-import { openArchive } from "./store.js?v=20261221g";
-import { PIECES } from "./pieces.js?v=20261221g";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221g";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261221g";
-import { playerProfile } from "./profile.js?v=20261221g";
-import { Chess } from "./chess.js?v=20261221g";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221g";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221g";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221g";
-import { showBots, mountBattle } from "./botsview.js?v=20261221g";
-import { buildBot } from "./bots.js?v=20261221g";
-import * as account from "./account.js?v=20261221g";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221g";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221g";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221g";
-import * as quest from "./quest.js?v=20261221g";
-import * as aiCoach from "./aicoach.js?v=20261221g";
-import * as own from "./mypuzzles.js?v=20261221g";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221g";
-import { showScout } from "./scoutview.js?v=20261221g";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221g";
-import { showBoard } from "./board.js?v=20261221g";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221g";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221g";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221g";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221g";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221h";
+import * as core from "./core.js?v=20261221h";
+import { openArchive } from "./store.js?v=20261221h";
+import { PIECES } from "./pieces.js?v=20261221h";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221h";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261221h";
+import { playerProfile } from "./profile.js?v=20261221h";
+import { Chess } from "./chess.js?v=20261221h";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221h";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221h";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221h";
+import { showBots, mountBattle } from "./botsview.js?v=20261221h";
+import { buildBot } from "./bots.js?v=20261221h";
+import * as account from "./account.js?v=20261221h";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221h";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221h";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221h";
+import * as quest from "./quest.js?v=20261221h";
+import * as aiCoach from "./aicoach.js?v=20261221h";
+import * as own from "./mypuzzles.js?v=20261221h";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221h";
+import { showScout } from "./scoutview.js?v=20261221h";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221h";
+import { showBoard } from "./board.js?v=20261221h";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221h";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221h";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221h";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221h";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -4351,7 +4351,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221g" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221h" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4397,7 +4397,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221g" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221h" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
