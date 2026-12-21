@@ -7,11 +7,11 @@ teacher: nimzowitsch
 unit: Section
 level: All levels
 cover: r1bqk2r/pppp1ppp/1bn2n2/8/2BPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7
-blurb: The 1925 classic on how chess really works. Chapter one, on the centre and development: what he explains, with every one of his examples on a board.
+blurb: The 1925 classic on how chess really works. Chapter one, the centre and development, page by page: every paragraph, every diagram and every game of his on a board.
 // Source: Aron Nimzowitsch, Mein System (Berlin 1925), part I, chapter 1 (the centre and
 // development). The author died in 1935. The seven sections of his chapter are the chapters here
-// (his section 6a has its own). Every example, every side variation and the order of the argument
-// are his. The words are ours: the "|" text retells his explanation section by section and is not
+// (his section 6a has its own). Every example, every side variation, every diagram ("dia:" gives his
+// diagram numbers, 1 to 38) and the order of the argument are his. The words are ours: the "|" text retells his explanation section by section and is not
 // quoted or translated from any edition. The notes on the moves, the "=" summaries and the "!"
 // puzzles are written for this site. Where Stockfish finds something the book did not, the note
 // says so.
@@ -19,8 +19,11 @@ blurb: The 1925 classic on how chess really works. Chapter one, on the centre an
 # What development is
 > Development is the march of all your pieces to the middle of the board. It is a matter for the whole army: one move for each piece, and then that piece stays where it is.
 | Nimzowitsch names eight elements of chess strategy: the centre, play in open files, play on the seventh and eighth ranks, the passed pawn, the pin, the discovered check, exchanging, and the pawn chain. His book takes them one at a time. He starts with the centre, and in this first chapter he writes for the less experienced player.
-| First come two definitions. Draw a line across the board between the fourth and the fifth rank. He calls it the frontier. The point where the two long diagonals cross is the midpoint of the board, and the four squares around it, d4, e4, d5 and e5, are the centre.
-|? w 8/8/8/3pp3/3PP3/8/8/8 w - - 0 1 ; ; The centre: the four squares around the midpoint. The frontier runs between the two pairs of pawns.
+| He also explains why he treats the centre twice. Here, in part one, for the less experienced player. Later, in part two on positional play, from a higher point of view. The centre was exactly the point over which the chess revolution of 1911 to 1913 broke out: his articles of those years attacked the old way of looking at the centre and started what he calls the neo-romantic school. So for teaching's sake, two passes over the same ground.
+| First come two definitions. Draw a line straight across the middle of the board, between the fourth and the fifth rank. That is diagram 1. He calls it the border, and he means a line in the sense of geometry, not a file or a rank you can play along.
+|? w 8/8/8/8/8/8/8/8 w - - 0 1 ; ; Diagram 1. The border: the line between the two halves of the board. ; border
+| The dot in diagram 2 is the absolute centre of the board, again in the sense of geometry. You find it where the two long diagonals cross. The centre in the chess sense is the smallest group of squares around that point: e4, d4, e5 and d5.
+|? w 8/8/8/8/8/8/8/8 w - - 0 1 ; ; Diagram 2. The dot is the midpoint, where the long diagonals cross. The lit squares, e4, d4, e5 and d5, are the centre. ; lit d4 e4 d5 e5 dot
 |_ Development is the strategic advance of the troops to the frontier.
 | He compares it to the first days of a war. Both armies hurry to the border, because the one that gets there first can carry the fight into the other's country.
 | Development is something the whole army does. Two or three pieces out does not mean that you are developed. Every piece has to come. He asks for a democratic spirit: it would be unfair to send one officer on a long walking tour while the others sit at home and are bored. So each piece makes one move, and digs itself in.
@@ -32,14 +35,18 @@ blurb: The 1925 classic on how chess really works. Chapter one, on the centre an
 ## The advance without pawns is wrecked
 | White brings out three pieces and keeps his centre pawns at home. The pawn on e3 does not count, because it has not gone to the centre. You are Black and you simply take the centre.
 as: b
+| In the book: Diagram 3 · Diagram 4 · Diagram 5.
 source: My System, chapter 1, section 2
+dia: 3@3 4@7 5@10
 1. Nf3 {A piece, and nothing is wrong with it yet.} 1... Nc6 {You answer with a piece.} 2. e3 {The pawn stops short of the centre. Nimzowitsch still calls White's play pawnless.} 2... e5 {Your pawn does go to the centre.} 3. Nc3 {Another piece. White has no pawn on the four centre squares.} 3... Nf6 {You develop too, and you already have the pawn on e5.} 4. Bc4 {The mistake. The bishop stands where a centre pawn can hit it.} 4... d5 {The second centre pawn comes with an attack on the bishop. This is what a pawn centre does: it drives pieces back.} 5. Bb3 {The bishop has moved twice.} 5... d4 {And now the knight on c3 is hit. Nimzowitsch calls White's game uncomfortable, above all for a player with little experience. Stockfish would push the e-pawn here and finds that White can just hold on with the knight to g5, but the picture is what counts: two centre pawns drive three pieces.}
 = Pieces that come out with no pawn centre behind them are driven back by the other side's centre pawns.
 ! 7 1 | White has three pieces out and no pawn in the centre. His bishop has just come to c4. What do you do? | Push the d-pawn two squares: it takes the centre and hits the bishop | Bring the bishop to c5 ~ A good square, but it lets White off. The pawn move gains a whole move against the bishop on c4. | Pin nothing and castle later, first h6 ~ A rook pawn move does nothing for the centre. In an open game it is a move lost.
 ## Nimzowitsch against an amateur
 | A game Nimzowitsch played giving the odds of his queen's rook, with his a-pawn on a3. Black lets his centre go and then has nothing to stop White's two pawns. Nimzowitsch says Black's development has become pawnless.
 fen: rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/1NBQKBNR w Kkq - 0 1
+| In the book: Diagram 6 · Diagram 7 · Diagram 8.
 source: My System, chapter 1, section 2 (Nimzowitsch v. amateur, odds of the queen's rook)
+dia: 6@12 7@21 8@25
 1. e4 {You are a rook down from the start, so you need the centre more than ever.} 1... e5 {Black takes his share.} 2. Nf3 {A piece, with an attack on e5.} 2... Nc6 {Defended by a piece.} 3. Bc4 {The bishop aims at f7.} 3... Bc5 {Black does the same.} 4. c3 {A pawn move that belongs to the centre: it prepares d4.} 4... Nf6 {Nimzowitsch says Black should have played d6 here, to give e5 a pawn's support.} 5. d4 {The second centre pawn, with an attack on the bishop and on e5.} 5... exd4 {Black has to give up his pawn in the centre.} 6. cxd4 {Now you have two centre pawns side by side and Black has none.} 6... Bb6 {The bishop steps back. Nothing holds your pawns now.} 7. d5 {The centre starts to roll. The knight on c6 has to go.} 7... Ne7 {It finds only a poor square.} 8. e5 {The other pawn drives the other knight.} 8... Ne4 {The knight jumps forward, because it has no way back.} 9. d6 {The pawn is offered so that it can land on d6, where it locks in Black's whole queen's side.} 9... cxd6 {Black takes.} 10. exd6 {The wedge is in. The knight on e7 is attacked and Black's bishop on c8 and rook on a8 cannot get out.} 10... Nxf2 {Black wins a second rook: the knight forks the queen and the rook on h1.} 11. Qb3 {You let the rook go. The queen joins the bishop against f7, and Black's pieces are too shut in to defend it.} 11... Nxh1 {Black is two rooks up.} 12. Bxf7+ {The king is driven out.} 12... Kf8 {The only square.} 13. Bg5 {The knight on e7 is pinned to the queen and attacked twice. Black resigned. With the pawn on d6 across his position, two extra rooks were no help.}
 = A centre that is free to advance drives the pieces away and then cuts the board in two.
 | From the rule it follows which pawn moves are allowed while you develop: those that help to occupy the centre, and those that are logically tied to it, such as a move that guards your own centre or attacks the enemy's. In the open game after 1.e4 e5, the move of the d-pawn one or two squares is always correct, now or later.
@@ -53,7 +60,9 @@ source: My System, chapter 1, section 2 (Nimzowitsch v. amateur, odds of the que
 | If you were running a race, he says, you would not stop to wipe a smudge off your nose. There is nothing wrong with wiping your nose, only this is not the time. But if you can get the other runner to stop for something like it, you gain on him.
 | In chess the wasted time is a piece that moves back and forth. You make your opponent do that when your developing move attacks a piece he has already moved. He shows the plainest case there is.
 ## The queen is hit
+| In the book: Diagram 9.
 source: My System, chapter 1, section 3
+dia: 9@5
 1. e4 {A centre pawn.} 1... d5 {Black attacks it at once.} 2. exd5 {You take, because only the queen can take back.} 2... Qxd5 {She stands in the middle of the board on move two.} 3. Nc3 {A developing move that attacks her. She must move a second time, and you have gained a move.}
 = Develop with an attack on a piece that has already moved.
 ! 2 3 | Black has attacked your e-pawn with his d-pawn. How do you get a move ahead? | Take the pawn, and when the queen takes back, bring a knight out against her | Push the e-pawn past ~ That keeps the pawn but gains no time, and it gives Black's pieces the square f5. | Defend the pawn with the knight ~ Then Black chooses when to trade. Taking first puts his queen where your knight can hit her.
@@ -64,7 +73,9 @@ source: My System, chapter 1, section 3
 | He calls this a compound manoeuvre and thinks it one of the most useful things a student can learn, so he gives more examples.
 ## Take in the centre first
 | The same idea with the queen's pawn. Whichever piece takes back, your next move develops and hits it.
+| In the book: Diagram 10.
 source: My System, chapter 1, section 4
+dia: 10@4
 1. d4 {A centre pawn.} 1... d5 {Black matches it.} 2. c4 {A pawn move tied to the centre: it attacks d5.} 2... Nf6 {Black defends with a piece. That gives you the trade.} 3. cxd5 {Take. Whatever takes back will stand on d5, in the open.} 3... Nxd5 {The knight recaptures.} 4. e4 {A full developing move in Nimzowitsch's sense: a pawn takes the centre, and the knight has to wander.}
 = Before you trade, look at the piece that will take back. If your next developing move can attack it, the trade wins a move.
 |? @5 ; Qxd5 Nc3 ; If the queen takes back instead, the knight comes out against her.
@@ -72,7 +83,9 @@ source: My System, chapter 1, section 4
 ! 4 3 | Black has defended his d-pawn with the knight. What is the idea now? | Trade pawns on d5, then push the e-pawn against the piece that takes back | Bring the knight to c3 first ~ A good move, but the trade is there now: after it your e-pawn gains a move against whatever stands on d5. | Push the c-pawn past ~ That lets go of d5, and Black's centre pawn is safe for good.
 ## The knight that eats moves
 | A king's gambit. The black knight is drawn into the centre and then hunted by the pawns.
+| In the book: Diagram 11 · Diagram 12.
 source: My System, chapter 1, section 4
+dia: 11@8 12@13
 1. e4 {The centre.} 1... e5 {And Black's share.} 2. f4 {The king's gambit: the f-pawn attacks e5.} 2... Nf6 {Black counterattacks e4.} 3. fxe5 {Take first. Black must win the pawn back, and only the knight can do it.} 3... Nxe4 {Forced, or Black is a pawn down for nothing.} 4. Nf3 {A piece comes out and the queen check on h4 is stopped.} 4... Nc6 {Black develops.} 5. d3 {The second half of the trade on e5: a centre pawn hits the knight.} 5... Nc5 {The knight moves a third time.} 6. d4 {And is hit again.} 6... Ne4 {A fourth move, back to e4.} 7. d5 {Now the other knight is driven home.} 7... Nb8 {Back to its first square.} 8. Bd3 {You develop and attack the knight on e4 once more. Nimzowitsch gives this move or the knight to d2. Stockfish finds the queen to e2 stronger than either.}
 = A piece that has made many moves carries all that time with it. Drive it, or trade it for a piece that has made one move.
 |? @14 ; Nbd2 Nxd2 Bxd2 ; The other way. The knight that has made four moves is traded for one that has just come out.
@@ -80,27 +93,34 @@ source: My System, chapter 1, section 4
 | Stockfish takes a calmer view of this line than the book. It would rather play 4...d5 for Black and keep the knight on e4.
 ## A check in between
 | An intermezzo can come in the middle of the manoeuvre. It changes nothing.
+| In the book: Diagram 13.
 source: My System, chapter 1, section 4
+dia: 13@17
 1. e4 {The centre.} 1... e5 {Black's share.} 2. f4 {The king's gambit.} 2... d5 {Black hits back in the centre.} 3. exd5 {Take, and the queen will have to come out.} 3... Qxd5 {She recaptures.} 4. Nc3 {A piece out, and she moves again.} 4... Qe6 {She steps back and pins the e-file a little.} 5. fxe5 {The exchange: the queen is pulled to e5, an exposed square.} 5... Qxe5+ {But she takes with check, so you cannot attack her at once.} 6. Be2 {You simply cover the check with a developing move. The attack on the queen comes one move later. Nimzowitsch adds that the queen to e2 is stronger still.} 6... Bg4 {Black develops and pins the bishop.} 7. d4 {The centre pawn hits the queen. Not the knight to f3: see the side line.} 7... Bxe2 {Black trades.} 8. Ngxe2 {You take back with a new piece.} 8... Qe6 {The queen has to move again.} 9. O-O {Count it as he does. You have both knights out, a rook in play, a pawn in the centre and a safe king: five moves' worth. Black has the queen on e6, and she will be chased again by a knight on f4.}
 = Exchange, a check in between, gain of a move. The exchange and the gain belong together. The check in between alters nothing.
+| To make the point stick he tells a story about Russian peasants. Now and then a couple had five or six children between their engagement and their wedding. Those children were only an intermezzo: nobody doubted that the engagement and the wedding belonged together. The same here. Exchange, check in between, gain of a move: the exchange and the gain are one whole, and the check changes nothing.
 |? @12 ; Nf3 Bxf3 gxf3 ; Why not 7.Nf3: Black takes the knight, the bishop on e2 is pinned and cannot take back, and the queen never has to move.
 ! 10 3 | The queen has taken on e5 with check. Has your trade failed? | No: cover the check with the bishop, and hit the queen with the d-pawn a move later | Yes: move the king out of check ~ The king move gives up castling. The check is only a pause, so answer it with a developing move. | Cover with the queen and offer the trade ~ Nimzowitsch does rate the queen to e2 highly, but the idea to learn is the one in two steps: develop on the check, then gain the move.
 
 # Liquidation
 > When your development is about to be held up, do not defend and do not run. Trade off what causes the trouble, and use the next move to develop or to free your game.
 |_ Liquidation, followed by development or by freeing the game.
-| A merchant who sees that his business is not doing well closes it down and puts the money into a better one. Nimzowitsch means the same thing on the board: when your development threatens to get stuck, take the radical cure. Half measures will not do.
+| A businessman who sees that an investment is going badly does well to sell it off and put what is left into something better. The unlucky one borrows instead, to pay the debt, and goes on borrowing here and there until the day comes when he cannot pay at all. Nimzowitsch means the same thing on the board: when your development threatens to get stuck, take the radical cure. Stopgaps will not do.
 ## Trade the piece that pins you down
 | Black copies White's d-pawn move, which is questionable. His queen comes out and is in trouble. You are Black: find the way out.
 as: b
+| In the book: Diagram 14 · Diagram 15.
 source: My System, chapter 1, section 5
+dia: 14@6 15@11
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {White attacks e5.} 2... Nc6 {Defended.} 3. d4 {White opens the centre.} 3... d5 {The book marks this as doubtful: the second player should not copy so bold a move at once. It is played here to show the cure.} 4. exd5 {White takes.} 4... Qxd5 {The queen recaptures and is exposed.} 5. Nc3 {A piece comes out against her.} 5... Bb4 {You hold your ground for a moment: the knight is pinned and the queen stays.} 6. Bd2 {The pin is broken and the queen is threatened again. Moving her would cost a move.} 6... Bxc3 {So liquidate. The piece that attacks the queen is traded off.} 7. Bxc3 {White takes back.} 7... exd4 {The same idea again: trade in the centre. No defending move and no move that runs away. There is no time for either while you are developing.} 8. Nxd4 {White recaptures.} 8... Nf6 {Now you just develop. The tension in the centre is gone and, as he counts it, you are not behind. Stockfish likes White more than the book does, by about a pawn, because of the two bishops on an open board. That is the price of the doubtful third move.}
 = Liquidation means an exchange that takes the tension out of the centre. After it you develop in peace.
 |? @13 ; Bg4 dxe5 ; A defending move instead of 7...exd4: the tension stays, White takes on e5 and has the better game.
 ! 11 3 | White has unpinned his knight, and your queen on d5 is attacked again. What is the cure? | Trade the bishop for the knight, then trade pawns on d4 | Move the queen to a safe square ~ That is the move White wants. The queen has moved twice already, and a third move puts you further behind. | Defend e5 with the bishop on g4 ~ A defending move leaves all the tension in the centre. White takes on e5 and has the better game.
 ## The bishop to b5
 | After the same doubtful third move White has something better than taking: he can put the bishop on b5. The threat is to take on e5 with the knight.
+| In the book: Diagram 16.
 source: My System, chapter 1, section 5
+dia: 16@7
 1. e4 {The centre.} 1... e5 {Black's share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {The defender.} 3. d4 {The centre is opened.} 3... d5 {The doubtful copy.} 4. Bb5 {You pin the knight that guards e5. Black is not developed and already has a real threat to meet.} 4... Bg4 {A defending move by a pin. It does nothing about the tension in the centre.} 5. h3 {Here the rook pawn's move is forcing, so it costs no time.} 5... Bxf3 {Best, while he still can.} 6. Qxf3 {The queen takes back and from f3 she bears down on the centre.} 6... Nf6 {Black develops.} 7. exd5 {You take, and the knight on c6 is still pinned.} 7... e4 {Otherwise a pawn is lost.} 8. Qe3 {The queen keeps an eye on e4 and stays on the e-file.} 8... Qxd5 {Black wins the pawn back.} 9. c4 {A pawn tied to the centre, with an attack on the queen. White has a clear advantage.}
 = Against an undeveloped opponent, a move that both develops and threatens is worth more than a capture.
 |? @7 ; Bd7 exd5 Nxd4 Bxd7+ Qxd7 Nxd4 exd4 Qxd4 ; The other defending move, 4...Bd7, loses a valuable pawn.
@@ -109,14 +129,18 @@ source: My System, chapter 1, section 5
 ## The right answer: take
 | The best that Black has against the bishop on b5 is to liquidate at once by taking on e4. He cannot afford to keep the centre unsettled. You are Black.
 as: b
+| In the book: Diagram 17.
 source: My System, chapter 1, section 5
+dia: 17@26
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. d4 {The centre opens.} 3... d5 {The doubtful move again.} 4. Bb5 {The strong reply.} 4... dxe4 {Liquidate. One of the two tensions in the centre is gone.} 5. Nxe5 {White takes the pawn with the knight.} 5... Bd7 {A developing move that unpins, and it threatens to win a piece by taking the knight on e5.} 6. Bxc6 {White trades.} 6... Bxc6 {You take back with a piece that is already developed.} 7. Nc3 {White develops and looks at e4.} 7... Bb4 {You develop with a pin.} 8. O-O {White castles.} 8... Bxc3 {The knight that attacks e4 is removed.} 9. bxc3 {White takes back.} 9... Ne7 {The knight comes out and gets ready to cover c6.} 10. Qg4 {The queen attacks g7 and e4.} 10... O-O {The king is safe. You let the e-pawn go.} 11. Nxc6 {White trades the knights.} 11... Nxc6 {You take back.} 12. Qxe4 {White has won a pawn.} 12... Re8 {But you take the open e-file with gain of time.} 13. Qf3 {The queen moves away.} 13... Na5 {Development is over and manoeuvring begins. The knight heads for c4, and with the pawn on c6 and the queen on d5 you take the weak white squares c4 and d5. Nimzowitsch thinks Black stands better, pawn down or not. Stockfish gives White a small edge.}
 = A timely liquidation puts a doubtful opening back on the right track.
 |? @12 ; O-O Bd6 Nxc6 bxc6 Nc3 f5 ; The other line he gives: Black is well developed and does not stand badly.
 ## The well-known line of the Giuoco Piano
 | White gets two centre pawns. Before you can break them up, your bishop has to be out of danger. You are Black.
 as: b
+| In the book: Diagram 18 · Diagram 19.
 source: My System, chapter 1, section 5
+dia: 18@13 19@16
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. Bc4 {The bishop aims at f7.} 3... Bc5 {Yours aims at f2.} 4. c3 {White prepares d4.} 4... Nf6 {You develop and attack e4.} 5. d4 {The pawn hits the bishop and e5.} 5... exd4 {You are forced to give up the centre.} 6. cxd4 {White has two strong pawns.} 6... Bb4+ {The bishop gets out of their way with check.} 7. Bd2 {White covers. Your bishop is now under a small threat: White can take on f7 with check and then win the bishop with a queen check on b3.} 7... Bxd2+ {So first liquidate the threat to the bishop.} 8. Nbxd2 {White takes back.} 8... d5 {And now the freeing move. The strong pawn centre is broken up.} 9. exd5 {White takes.} 9... Nxd5 {The knight recaptures in the centre.} 10. Qb3 {White attacks the knight twice.} 10... Nce7 {The other knight holds it. Black has equalised.}
 = First trade off what is in danger, then make the freeing move.
 |? @13 ; d5 exd5 Nxd5 Bxb4 Ndxb4 Qb3 ; The freeing move at once, with the bishop still on b4, and White stands better.
@@ -125,7 +149,9 @@ source: My System, chapter 1, section 5
 | He adds a strong warning against trading blindly. To move a piece several times so as to exchange it for an enemy piece that has not moved at all is a typical beginner's mistake. Exchange only in those two cases.
 ## An exchange with no reason
 | White offers a gambit and Black, who has heard that one should not hunt pawns, plays the bishop out instead. Take what he gives you.
+| In the book: Diagram 20.
 source: My System, chapter 1, section 5
+dia: 20@5
 1. e4 {The centre.} 1... e5 {Black's share.} 2. d4 {The centre is opened.} 2... exd4 {Black takes.} 3. c3 {You offer a pawn.} 3... Bc5 {The mistake. Nimzowitsch finds it curious that this is the beginner's first or second thought: the bishop stands where the pawn will hit it.} 4. cxd4 {A centre pawn comes with an attack on the bishop.} 4... Bb4+ {The bishop moves again. The book says the retreat to b6 was better than this.} 5. Bd2 {You cover with a developing move.} 5... Bxd2+ {Black is now forced to trade the piece that has moved three times.} 6. Nxd2 {You take back with a new piece. Nimzowitsch counts three moves gained: two centre pawns and a knight against nothing.}
 = The piece that moved three times has left the board, and its three moves went with it.
 |? @7 ; Bb6 ; The lesser evil on move four: the bishop stays on the board.
@@ -136,11 +162,13 @@ source: My System, chapter 1, section 5
 ## The knight holds its ground
 | White's e-pawn is ready to march and waits only for a knight to show itself on f6. Nimzowitsch says: let it come. Every beginner should try this, to learn what an advance in the centre leads to. You are Black.
 as: b
+| In the book: Diagram 21 · Diagram 26.
 source: My System, chapter 1, section 6
+dia: 21@7 26@11
 1. e4 {The centre.} 1... e5 {Your share.} 2. d4 {The centre opens.} 2... exd4 {You take.} 3. c3 {White offers a pawn.} 3... Nf6 {You develop and let the pawn come.} 4. e5 {It attacks the knight.} 4... Ne4 {Forward, into the centre. Here, he says, the knight can stay.} 5. Bd3 {White attacks it.} 5... d5 {And you hold it with a developing move of full value: a centre pawn that also opens the bishop's line.} 6. cxd4 {White takes the pawn back. A knight move to c3 with gain of time is in the air.} 6... Nc6 {So you develop and attack at once: the knight looks at d4.} 7. Nf3 {White defends.} 7... Bg4 {Another piece, and d4 is under fire again.}
 = A knight driven by the e-pawn looks for a square in the centre where a pawn of its own can support it.
 |? @9 ; Nc5 cxd4 Nxd3+ Qxd3 ; A further wandering. The knight has moved four times only to be traded, and White is four moves ahead.
-|? @7 ; Nd5 Qxd4 c6 Bc4 Nb6 Nf3 ; On d5 the knight finds no rest. White has six moves to show against one and a half.
+|? @7 ; Nd5 Qxd4 c6 Bc4 Nb6 Nf3 ; Diagram 22. On d5 the knight finds no rest. White has six moves to show against one and a half.
 |? @11 ; Bb4+ Bd2 ; The illogical check. Black is forced into a trade that loses a move.
 |? @11 ; c5 ; He also gives this: attack the centre at once.
 | In the second side line he counts the pawn on c6 as only half a move, since it is not a centre pawn, and the knight on b6 is no better placed than it was on f6.
@@ -149,14 +177,18 @@ source: My System, chapter 1, section 6
 ## A knight on the edge, for once
 | The same question in the king's gambit. Here the centre square does not work, and the edge does. Nimzowitsch calls it an exception: as a rule the edge squares are bad for knights. You are Black.
 as: b
+| In the book: Diagram 23 · Diagram 24.
 source: My System, chapter 1, section 6
+dia: 23@7 24@8
 1. e4 {The centre.} 1... e5 {Your share.} 2. f4 {The king's gambit.} 2... exf4 {You take. The book counts this as a loss of time.} 3. Nf3 {White develops.} 3... Nf6 {You develop and attack e4.} 4. e5 {The pawn drives the knight.} 4... Nh5 {To the edge, where it guards the pawn on f4 and cannot be driven further.} 5. d4 {White takes the centre.} 5... d5 {You take your share at once. Nimzowitsch also gives the d-pawn one square, to force White's e-pawn off the board. Black does not stand badly.}
 = Before a driven knight moves, ask where it can stay.
 |? @7 ; Ne4 d3 Nc5 d4 ; Here the centre square fails: the knight is hit again and again.
 ## Call the d-pawn to help
 | In general the knight wants a square in the centre and only rarely one on the side. When it cannot hold a centre square by itself, a pawn helps it. You are Black.
 as: b
+| In the book: Diagram 25.
 source: My System, chapter 1, section 6
+dia: 25@11
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. Bc4 {The bishop comes out.} 3... Bc5 {And yours.} 4. c3 {An awkward move: it plans d4, to disturb you while you develop.} 4... Nf6 {You develop with an attack on e4.} 5. d4 {The pawn hits your bishop.} 5... exd4 {You take.} 6. e5 {White drives the knight before taking back.} 6... d5 {The knight cannot hold e4 alone, so the d-pawn comes first, with an attack on the bishop.} 7. Bb3 {The bishop steps back.} 7... Ne4 {And now the knight settles on e4, with the pawn on d5 behind it.}
 = A counter-blow with the d-pawn turns a hunted knight into a knight with a home.
 |? @11 ; Ne4 Bd5 ; The knight to e4 at once is a mistake: the bishop comes to d5 and attacks it, and nothing supports it.
@@ -165,7 +197,9 @@ source: My System, chapter 1, section 6
 ## Hold it with a pawn
 | How to keep the pawn on e5 when the d-pawn attacks it. You are Black.
 as: b
+| In the book: Diagram 27.
 source: My System, chapter 1, section 6
+dia: 27@7
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. Bc4 {The bishop comes out.} 3... Be7 {Quite playable, the book says, though the bishop on c5 is more active.} 4. d4 {The d-pawn attacks e5 a second time.} 4... d6 {A pawn supports the centre. A pawn is a born defender: it does this work without feeling tied down.} 5. dxe5 {White trades.} 5... dxe5 {You take back with the pawn, and there is still a pawn on e5. White's centre cannot move.}
 = Guard a centre pawn with a pawn. A piece that has to guard is a piece held back.
 |? @7 ; Bf6 dxe5 Nxe5 Nxe5 Bxe5 f4 ; Guarding with a piece. It holds the pawn for a moment but not the centre: White trades and gains a move with the f-pawn.
@@ -177,8 +211,10 @@ source: My System, chapter 1, section 6
 ## Restraint
 | In the Scotch game Black does best to take on d4. Then White has a free pawn on e4, and the real problem begins. You are Black.
 as: b
+| In the book: Diagram 28 · Diagram 29 · Diagram 30.
 source: My System, chapter 1, section 6a
-1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. d4 {The centre opens.} 3... exd4 {Right. Holding with the d-pawn is uncomfortable here: see the first side line.} 4. Nxd4 {White has a free pawn on e4 and you have none in the centre.} 4... d6 {Restraint begins. The pawn takes e5 away from White's pawn.} 5. Be2 {White develops.} 5... Nf6 {The knight watches e4.} 6. Nc3 {White guards the pawn.} 6... Be7 {The bishop makes room for castling.} 7. O-O {White castles.} 7... O-O {And so do you.} 8. f4 {White does all he can to make the e-pawn mobile.} 8... Re8 {The rook comes to the e-file and looks at the pawn. Not the d-pawn forward yet: see the third side line.} 9. Be3 {White develops.} 9... Bf8 {The bishop clears the file for the rook.} 10. Bf3 {Both sides are fully mobilised. White will try to force the e-pawn forward and you will try to stop it.}
+dia: 28@7 29@15 30@20
+1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. d4 {The centre opens.} 3... exd4 {Right. Holding with the d-pawn is uncomfortable here: see the first side line.} 4. Nxd4 {White has a free pawn on e4 and you have none in the centre.} 4... d6 {Restraint begins. The pawn takes e5 away from White's pawn.} 5. Be2 {White develops.} 5... Nf6 {The knight watches e4.} 6. Nc3 {White guards the pawn.} 6... Be7 {The bishop makes room for castling.} 7. O-O {White castles.} 7... O-O {And so do you.} 8. f4 {White does all he can to make the e-pawn mobile.} 8... Re8 {The rook comes to the e-file and looks at the pawn. Not the d-pawn forward yet: see the third side line.} 9. Be3 {White develops.} 9... Bf8 {The bishop clears the file for the rook.} 10. Bf3 {White develops the last minor piece behind the pawns.} 10... Bd7 {And so do you. Both sides are fully mobilised: White will try to force the e-pawn forward to e5, and you will try to stop it. Stockfish gives White the easier game here, which fits what he says next: restraint is hard work.}
 = Restraint: the d-pawn one square, the knight on f6, the bishop to e7, castle, the rook to e8 and the bishop back to f8. The e-pawn is watched from every side.
 |? @5 ; d6 dxe5 dxe5 Qxd8+ Kxd8 ; Holding the centre here costs Black the right to castle, and with it the easy way to connect his rooks.
 |? @7 ; Nf6 Nxc6 bxc6 e5 Ne4 Bd3 d5 ; The knight can come out at once: if the pawn drives it, it holds e4 with the d-pawn's help. But this solves only the knight's small problem.
@@ -186,19 +222,24 @@ source: My System, chapter 1, section 6a
 | The knight's development is the small problem. The large one is the centre itself, and for that he lays down two rules.
 |_ A free, mobile centre pawn in the enemy's hands must be looked on as a dangerous criminal. All our efforts must be turned against it.
 |_ Such a pawn must either be executed or be put under restraint.
-| So the criminal is sentenced to death or to prison for life. The two can be combined: sentence him to death and then commute it to life, or, more often, keep him locked up until he is quite harmless and only then carry out the sentence, with the d-pawn to d5 and a capture on e4.
+| So the criminal is sentenced to death or to prison for life. The two can even be combined, he jokes, like fifteen years in prison followed by the death sentence: sentence him to death and then commute it to life, or, more often, keep him locked up until he is crippled and backward, and only then show what you are made of and carry out the sentence, with the d-pawn to d5 and a capture on e4.
+| The restraint is begun by the d-pawn one square and carried on by the knight to f6, the bishop to e7, castling, the rook to e8 and the bishop to f8. White meanwhile does everything to make the criminal mobile, with the f-pawn to f4 and the rook to e1 at the right moment.
 | The position at the end leads to very interesting fights. He advises you to play it in practice games from both sides in turn, for and against the centre, because that sharpens your feeling for position.
 ## Execution: the Scotch
 | Restraint is not easy. Killing the pawn looks simpler, though the chance does not come often. Here it does. You are Black.
 as: b
+| In the book: Diagram 31.
 source: My System, chapter 1, section 6a
+dia: 31@13
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. d4 {The centre opens.} 3... exd4 {You give up the centre.} 4. Nxd4 {White has the free e-pawn.} 4... Nf6 {You attack it at once.} 5. Nc3 {White guards it.} 5... Bb4 {The guard is pinned, so e4 is attacked again.} 6. Nxc6 {White trades so that he can guard the pawn with the bishop next.} 6... bxc6 {You take back towards the centre: the c-pawn will support d5.} 7. Bd3 {The pawn is guarded.} 7... d5 {No siege is needed. The d-pawn strikes at once.} 8. exd5 {White has to take.} 8... cxd5 {The disturber of the peace has disappeared, and you have a centre pawn of your own.}
 = When your d-pawn can reach d5 safely, the free e-pawn is traded off and the problem is over.
 ! 13 1 | White has guarded his free e-pawn with the bishop. Do you start the long siege with the d-pawn one square? | No: the d-pawn goes two squares and trades the e-pawn off at once | Yes: one square, then castle and the rook to e8 ~ That is restraint, and it is hard work. Here the blow is on straight away, so the pawn can be removed. | Castle first ~ Not bad, but White gets a move to prepare. The blow is safe now, because the pawn on c6 supports it.
 ## Lee v. Nimzowitsch, Ostend 1907
 | His own game. White has built a proud centre with pawns on d4 and e4. Two moves later the e-pawn is gone. You are Black.
 as: b
+| In the book: Diagram 32.
 source: My System, chapter 1, section 6a (Lee v. Nimzowitsch, Ostend 1907)
+dia: 32@14
 1. d4 {A centre pawn.} 1... Nf6 {You develop and hold back e4 for a move.} 2. Nf3 {White develops.} 2... d6 {The pawn prepares e5.} 3. Nbd2 {White supports e4.} 3... Nbd7 {The knight supports e5.} 4. e4 {White has both centre pawns.} 4... e5 {You put a pawn in the centre and hold it with the d-pawn.} 5. c3 {White supports d4.} 5... Be7 {You develop.} 6. Bc4 {The bishop comes out.} 6... O-O {The king is safe.} 7. O-O {White castles too.} 7... exd4 {Now you give up the centre, with a plan.} 8. cxd4 {White has two free centre pawns.} 8... d5 {At a blow the e-pawn, for all its freedom, is done for: it is attacked and so is the bishop.} 9. Bd3 {The bishop steps back and guards e4.} 9... dxe4 {The pawn is removed.} 10. Nxe4 {White takes back.} 10... Nxe4 {You trade knights.} 11. Bxe4 {The bishop recaptures on an exposed square.} 11... Nf6 {The exchange that wins a move: you develop and the bishop must go.} 12. Bd3 {It goes back.} 12... Nd5 {The knight settles in front of the lonely d-pawn, where no pawn can attack it.} 13. a3 {White stops the knight coming to b4.} 13... Bf6 {The bishop attacks the weak d-pawn. Black stands better.}
 = Give up the centre, strike with the d-pawn, and the pawn that is left to White is a weakness.
 |? @16 ; exd5 Nb6 Bb3 Nbxd5 ; If White takes on d5, the knight comes to b6 and wins the pawn back. The bishop move to b3 is our own, to show the recapture.
@@ -206,7 +247,9 @@ source: My System, chapter 1, section 6a (Lee v. Nimzowitsch, Ostend 1907)
 ## Yates v. Nimzowitsch, Baden-Baden 1925
 | A third case, from another of his games. White gets a free d-pawn. Nimzowitsch does not restrain it. He kills it. You are Black.
 as: b
+| In the book: Diagram 33.
 source: My System, chapter 1, section 6a (Yates v. Nimzowitsch, Baden-Baden 1925)
+dia: 33@18
 1. e4 {The centre.} 1... Nc6 {Nimzowitsch's own defence.} 2. Nf3 {White develops.} 2... Nf6 {You invite the e-pawn forward.} 3. Nc3 {White declines and develops.} 3... d5 {You strike in the centre.} 4. exd5 {White takes.} 4... Nxd5 {The knight recaptures.} 5. d4 {White has set up a free centre pawn.} 5... Bf5 {You develop.} 6. a3 {White keeps the knight out of b4.} 6... g6 {The bishop will go to g7, to bear on the d-pawn. The other way was restraint, with the e-pawn one square and play on the d-file.} 7. Bc4 {The bishop attacks the knight.} 7... Nb6 {The knight steps back with an attack on the bishop.} 8. Ba2 {It keeps its diagonal.} 8... Bg7 {The bishop bears on d4.} 9. Be3 {White defends the pawn.} 9... e5 {So you have played to kill the d-pawn and not to restrain it.} 10. Qe2 {White develops and does not take yet.} 10... O-O {The king is safe.} 11. dxe5 {White takes the pawn.} 11... Bg4 {Black won the pawn back with the freer game: the knight on f3, which guards e5, is pinned. Stockfish prefers White here, so trust this line for its idea more than for its result.}
 = A free centre pawn can be attacked by a pawn from the side as well as from the front.
 |? @4 ; e5 Nd5 c4 Nb6 d4 d6 e6 fxe6 ; If White pushes on move three, Black threatens to win back the three moves he has given up, though the pawn sacrifice at the end gives White attacking chances.
@@ -215,12 +258,15 @@ source: My System, chapter 1, section 6a (Yates v. Nimzowitsch, Baden-Baden 1925
 > Never play to win a pawn while your development is unfinished. The one exception is a centre pawn.
 | Bringing the pieces out is by far the most important thing in the opening. To anyone who knows that, it looks comic when the less experienced player throws himself into a side issue of no importance, which is what pawn hunting is.
 | He explains it by psychology. The young player wants an outlet for his energy and finds it in collecting the scalps of harmless pawns. The older player wants to show how young he still is. Both come to grief.
+| Then a picture. Imagine a six-year-old walking into the stock exchange one morning and buying shares with a serious face. Everyone would laugh. Grown-ups may buy shares, but what does a child want with them? In the same way, what does a game that has not yet developed want with winning pawns? A young organism has to grow, and nobody can do that for it, not a parent and not the prime minister. Business can wait for later.
 |_ Never play to win a pawn while your development is unfinished.
 | There is one exception, which comes at the end. First he shows the best way to decline a gambit, briefly, because the cases are like the ones you have seen.
 ## Declining the centre gambit
 | You may take on d4. The pawn offered on c3 you leave alone. You are Black.
 as: b
+| In the book: Diagram 34.
 source: My System, chapter 1, section 7
+dia: 34@5
 1. e4 {The centre.} 1... e5 {Your share.} 2. d4 {The centre opens.} 2... exd4 {This capture is right.} 3. c3 {White offers a pawn for a lead in development.} 3... Nc6 {You develop and let it stand. The knight to f6 is as good. Any developing move will do, except the bishop to c5.} 4. cxd4 {White takes the pawn back.} 4... d5 {And you strike at the centre at once.}
 = Answer a gambit with a developing move and a blow in the centre.
 |? @5 ; c6 cxd4 d5 ; Even the c-pawn may move, because here it is tied to the centre: it supports the d-pawn.
@@ -228,7 +274,9 @@ source: My System, chapter 1, section 7
 ## Declining the Evans gambit
 | White offers his b-pawn to gain time against the bishop. You are Black.
 as: b
+| In the book: Diagram 35.
 source: My System, chapter 1, section 7
+dia: 35@7
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. Bc4 {The bishop comes out.} 3... Bc5 {And yours.} 4. b4 {The Evans gambit: a pawn for time.} 4... Bb6 {Declined. The bishop has moved twice, yet you have lost no time, because White's b-pawn move develops nothing: it has no tie to the centre.} 5. b5 {White makes a virtue of necessity and drives the knight.} 5... Nd4 {The knight jumps into the centre.} 6. Nxe5 {White hunts a pawn.} 6... Qg5 {With a strong attack: the queen hits the knight and the pawn on g2 together.}
 = A wing pawn's move develops nothing, so stepping aside from it costs nothing.
 |? @7 ; Bxb4 c3 Ba5 d4 ; If the pawn is taken, the bishop is driven about the board and White builds his centre with gain of time.
@@ -237,7 +285,9 @@ source: My System, chapter 1, section 7
 ## Declining the king's gambit
 | For the beginner he recommends the bishop to c5 on move two, or the plain move of the d-pawn, which he thinks better than its name. You are Black.
 as: b
+| In the book: Diagram 36.
 source: My System, chapter 1, section 7
+dia: 36@12
 1. e4 {The centre.} 1... e5 {Your share.} 2. f4 {The king's gambit.} 2... d6 {The pawn guards the centre.} 3. Nf3 {White develops.} 3... Nc6 {You develop.} 4. Bc4 {The bishop comes out.} 4... Be6 {You offer to trade bishops. If he takes, the pawns are doubled, and you do not mind.} 5. Bxe6 {White trades.} 5... fxe6 {The f-file is open for your rook.} 6. fxe5 {White trades again.} 6... dxe5 {Good development and two open files for the rooks, the d-file and the f-file. Nimzowitsch thinks Black stands better in spite of the doubled pawns. Stockfish gives White a small edge.}
 = Open files for the rooks are worth more than a tidy pawn line.
 |? @3 ; Bc5 ; The other way to decline that he recommends to the beginner.
@@ -249,9 +299,17 @@ source: My System, chapter 1, section 7
 |_ A centre pawn should always be taken, if it can be done without too much danger.
 | You are Black.
 as: b
+| In the book: Diagram 37.
 source: My System, chapter 1, section 7a
+dia: 37@7
 1. e4 {The centre.} 1... e5 {Your share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. Bc4 {The bishop comes out.} 3... Nf6 {You develop and attack e4.} 4. c3 {White prepares d4 and forgets his e-pawn.} 4... Nxe4 {Take it. This is a centre pawn, and winning it is worth a move.}
 = A pawn won on the wing brings no joy. A pawn won in the middle gives you room to expand just where the opening is fought.
-| It matters less whether you keep the pawn. The gain he means is an ideal one: the conquest of the centre is not dear at the price of one move. Win a pawn somewhere on the side and you have nothing to be glad about. Win one in the middle and you have something to boast of, because you can now expand on the very spot around which the opening fight turns.
-| With this the first chapter of his book ends.
+| It matters less whether you keep the pawn. The gain he means is an ideal one: the conquest of the centre is not dear at the price of one move. Win a pawn somewhere on the side and you have nothing to be glad about. Win one in the middle and you have room to spread your wings on the very spot where the opening fight is thickest. Americans, he says, call this elbow room: so in cases like these, let your knights become Americans.
 ! 7 1 | White has played his c-pawn and left the pawn on e4 without a guard. The rule says no pawn hunting. Do you take? | Yes: a centre pawn is the exception, and it is worth a move | No: develop the bishop to c5 ~ A good move at other times. Here a centre pawn is free, and the centre is what the opening is about. | No: attack the bishop with the knight on a5 ~ That moves a developed piece twice and lets White guard his pawn.
+## Let your knights become Americans
+| Diagram 38 shows the same rule from White's side. Black has put his bishop on c5 a little early, and the pawn on e5 is guarded only by the knight on c6.
+source: My System, chapter 1, section 7a
+dia: 38@6
+1. e4 {The centre.} 1... e5 {Black's share.} 2. Nc3 {A knight comes out.} 2... Nc6 {Black answers with a knight.} 3. Nf3 {The second knight.} 3... Bc5 {The bishop comes out, and now e5 has only the knight on c6 to guard it.} 4. Nxe5 {Take the centre pawn. The knight is only lent to Black for a move.} 4... Nxe5 {Black takes the knight.} 5. d4 {The fork: the d-pawn attacks the bishop and the knight at once. White wins the piece back and keeps a pawn in the centre.} 5... Bd6 {The bishop steps back and guards the knight.} 6. dxe5 {White takes the knight.} 6... Bxe5 {Black takes back. The trade has left White with the pawn on e4 alone in the centre and the freer game.}
+= When a centre pawn can be won with a small combination, win it: the pawn in the middle is worth the trouble.
+| This brings his first chapter to an end. He sends the reader on to the first two games in the games section, which follows chapter three.

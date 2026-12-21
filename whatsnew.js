@@ -90,6 +90,7 @@ export const NEW = [
   { id: "course-book-mason-principles", date: "2026-12-21", view: "books" },
   { id: "course-book-morphy", date: "2026-12-21", view: "books" },
   { id: "learn-tab", date: "2026-12-21", view: "courses" },
+  { id: "book-diagrams", date: "2026-12-21", view: "books" },
 ];
 
 const DAYS = 21;
