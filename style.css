@@ -1931,5 +1931,5 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 
 /* Game review: the rating each side played at, and playing on from a move against a bot. */
 .rv-elo { font-size: 0.85rem; font-weight: 700; color: var(--muted, #a89c8a); margin-right: 4px; white-space: nowrap; }
-.rv-play { margin-top: 10px; width: 100%; }
+.rv-play { margin: 4px 0 10px; width: 100%; }
 .rv-play span { font-weight: 500; opacity: 0.85; }

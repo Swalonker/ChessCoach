@@ -4917,10 +4917,10 @@ async function renderReviewMove(r) {
   box.innerHTML = `<div class="card rv-now" style="--c:${info.colour}">
       <p class="eyebrow">Move ${Math.ceil(i / 2)} · ${who}</p>
       <h2><span class="rv-badge">${info.mark}</span> ${esc(m.number)} ${esc(p.san)} <small>${info.name}</small></h2>
+      ${reviewPlayButton(r, i)}
       ${explanation.trim() ? `<p>${esc(explanation.trim())}</p>` : ""}
       ${bad && m.best_line.length ? `<p><strong>Better:</strong> ${esc(m.best_line.slice(0, 5).join(" "))} <span class="muted">(green arrow)</span></p>` : ""}
       <p class="muted small">Evaluation ${evalText(r.review.evals[i - 1])} → ${evalText(r.review.evals[i])}</p>
-      ${reviewPlayButton(r, i)}
     </div>`;
   const play = document.getElementById("rv-play");
   if (play) play.onclick = () => reviewPlayFrom(r, i);
@@ -4955,7 +4955,7 @@ function reviewPlayButton(r, i) {
   if (!elo || r.pick || reviewPlayStart(r, i) == null) return "";
   const m = r.review.moves[i - 1];
   const slip = m.mine && ["inaccuracy", "mistake", "blunder"].includes(m.class);
-  return `<button class="btn${slip ? "" : " secondary"} rv-play" id="rv-play">${slip ? "Try again from here" : "Play from here"} <span>vs a ${elo} bot</span>${newTag("review-play")}</button>`;
+  return `<button class="btn${slip ? "" : " secondary"} rv-play" id="rv-play">${slip ? "Try again from here" : "Play from here"} <span>vs a ${elo} bot</span></button>`;
 }
 function reviewPlayFrom(r, i) {
   const start = reviewPlayStart(r, i), elo = reviewBotLevel(r);
