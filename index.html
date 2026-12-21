@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="Chess Coach">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261221t">
+  <link rel="stylesheet" href="style.css?v=20261221u">
 </head>
 <body>
   <div id="app">
@@ -90,28 +90,31 @@
       </div>
     </header>
     <nav id="nav" class="nav" hidden>
-      <button id="train-tab" aria-haspopup="true" aria-expanded="false" aria-controls="train-menu">Train <span class="caret" aria-hidden="true">&#9662;</span></button>
+      <button id="learn-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="learn-menu">Learn <span class="caret" aria-hidden="true">&#9662;</span></button>
+      <button id="train-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="train-menu">Train <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button data-view="scout">Scout</button>
-      <button data-view="strategy">Strategy</button>
       <button data-view="profile">Profile</button>
       <button data-view="news">Media</button>
       <button data-view="bots" hidden>Bots</button>
+      <div id="learn-menu" class="train-menu" hidden>
+        <button data-view="courses">Courses <span id="courses-due" class="menu-due" hidden></span></button>
+        <button data-view="books">Books</button>
+        <button data-view="quest">Story</button>
+      </div>
       <div id="train-menu" class="train-menu" hidden>
         <button data-view="home">Training</button>
         <button data-view="puzzles">Puzzles</button>
         <button data-view="routine">Daily routine</button>
-        <button data-view="courses">Courses <span id="courses-due" class="menu-due" hidden></span></button>
-        <button data-view="books">Books</button>
         <button data-view="endgames">Endgames</button>
         <button data-view="board">Analysis board</button>
         <button data-view="coach">Coach</button>
-        <button data-view="quest">Story</button>
+        <button data-view="strategy">Your openings</button>
       </div>
     </nav>
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js?v=20261221t"></script>
+  <script type="module" src="app.js?v=20261221u"></script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

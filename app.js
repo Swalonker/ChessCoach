@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21t";
+const VERSION = "2026.12.21u";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,35 @@ const VERSION = "2026.12.21t";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221t";
-import * as core from "./core.js?v=20261221t";
-import { openArchive } from "./store.js?v=20261221t";
-import { PIECES } from "./pieces.js?v=20261221t";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221t";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221t";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221t";
-import { playerProfile } from "./profile.js?v=20261221t";
-import { Chess } from "./chess.js?v=20261221t";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221t";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221t";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221t";
-import { showBots, mountBattle } from "./botsview.js?v=20261221t";
-import { buildBot } from "./bots.js?v=20261221t";
-import * as account from "./account.js?v=20261221t";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221t";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221t";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221t";
-import * as quest from "./quest.js?v=20261221t";
-import * as aiCoach from "./aicoach.js?v=20261221t";
-import * as own from "./mypuzzles.js?v=20261221t";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221t";
-import { showScout } from "./scoutview.js?v=20261221t";
-import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221t";
-import { showBoard } from "./board.js?v=20261221t";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221t";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221t";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221t";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221t";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221u";
+import * as core from "./core.js?v=20261221u";
+import { openArchive } from "./store.js?v=20261221u";
+import { PIECES } from "./pieces.js?v=20261221u";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221u";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221u";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221u";
+import { playerProfile } from "./profile.js?v=20261221u";
+import { Chess } from "./chess.js?v=20261221u";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221u";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221u";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221u";
+import { showBots, mountBattle } from "./botsview.js?v=20261221u";
+import { buildBot } from "./bots.js?v=20261221u";
+import * as account from "./account.js?v=20261221u";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221u";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221u";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221u";
+import * as quest from "./quest.js?v=20261221u";
+import * as aiCoach from "./aicoach.js?v=20261221u";
+import * as own from "./mypuzzles.js?v=20261221u";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221u";
+import { showScout } from "./scoutview.js?v=20261221u";
+import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221u";
+import { showBoard } from "./board.js?v=20261221u";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221u";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221u";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221u";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221u";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1541,7 +1541,7 @@ function lessonCards(list, limit = Infinity) {
       <div class="lesson-board" data-lesson="${i}"></div>
       <p>${rich(lesson.example)}</p>
       <p class="habit">${rich(lesson.habit)}</p>
-    </div>`).join("") + (more ? `<button class="btn quiet" id="all-lessons">See all ${list.length} lessons on the Strategy page</button>` : "");
+    </div>`).join("") + (more ? `<button class="btn quiet" id="all-lessons">See all ${list.length} lessons</button>` : "");
 }
 
 function progressCard(report, buttons = true) {
@@ -1777,15 +1777,19 @@ function rememberSeenGames() {
 }
 
 // ------------------------------------------------------------ strategy
-// Training, Courses, Coach and the rest share one tab: it opens a menu with them.
-const TRAIN = ["home", "puzzles", "routine", "practice", "courses", "books", "endgames", "board", "coach", "quest"];
+// Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
+const LEARN = ["courses", "books", "quest"];
+const TRAIN = ["home", "puzzles", "routine", "practice", "endgames", "board", "coach", "strategy"];
+const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN]];
 function setNav(current, opts) {
   routeTo(current, opts);
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
   }
-  const tab = document.getElementById("train-tab");
-  if (tab) tab.classList.toggle("current", TRAIN.includes(current));
+  for (const [id, , views] of MENUS) {
+    const tab = document.getElementById(id);
+    if (tab) tab.classList.toggle("current", views.includes(current));
+  }
   closeTrainMenu();
   if (current) openedView(current);
   markNew();
@@ -1890,7 +1894,7 @@ function markNew() {
     } else if (!on && tag) tag.remove();
   };
   for (const button of document.querySelectorAll("#nav button[data-view]")) put(button, viewIsNew(button.dataset.view));
-  put(document.getElementById("train-tab"), TRAIN.some(viewIsNew));
+  for (const [id, , views] of MENUS) put(document.getElementById(id), views.some(viewIsNew));
 }
 
 function startDrill(ids, label) {
@@ -1906,8 +1910,7 @@ function showStrategy() {
   track("view-strategy");
   if (!state.games.length) {
     view.innerHTML = `<div class="card"><h2>No games yet</h2>
-      <p class="muted">Import your games first. This page then shows the openings you play,
-      the standard plans for each, and the attacking chances you missed in them.</p>
+      <p class="muted">Import your games to see the openings you play.</p>
       <button class="btn" id="import">Import games</button></div>`;
     document.getElementById("import").onclick = showImport;
     return;
@@ -4563,7 +4566,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221t" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221u" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4609,7 +4612,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221t" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221u" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -5759,7 +5762,7 @@ function tacticSummary() {
       <h2>${clean} of ${results.length} solved first time</h2>
       <p class="muted">${clean === results.length ? "A clean sweep." : "The ones with a wrong try are worth another look: the theme is still the same."}</p>
       ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
-      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? (run.back === "strategy" ? "Strategy" : "Practice") : run && run.home ? "Endgames" : "Training"}</button></div>`;
+      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? (run.back === "strategy" ? "Your openings" : "Practice") : run && run.home ? "Endgames" : "Training"}</button></div>`;
   const more = document.getElementById("more-tactics");
   if (more) more.onclick = () => (run.weak ? weakTactics(run.weak) : startTactics(run.angle, run.name, run.home));
   document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? (run.back === "strategy" ? showStrategy : showPractice) : (run && run.home) || showHome)(); };
@@ -8726,21 +8729,30 @@ view.addEventListener("click", (event) => {
 });
 
 function closeTrainMenu() {
-  const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
-  if (!tab || !menu) return;
-  menu.hidden = true;
-  tab.setAttribute("aria-expanded", "false");
+  for (const [id, menuId] of MENUS) {
+    const tab = document.getElementById(id), menu = document.getElementById(menuId);
+    if (!tab || !menu) continue;
+    menu.hidden = true;
+    tab.setAttribute("aria-expanded", "false");
+  }
 }
-{
-  const tab = document.getElementById("train-tab"), menu = document.getElementById("train-menu");
+for (const [id, menuId] of MENUS) {
+  const tab = document.getElementById(id), menu = document.getElementById(menuId);
+  if (!tab || !menu) continue;
   tab.onclick = (event) => {
     event.stopPropagation();
     const open = menu.hidden;
-    document.dispatchEvent(new Event("click"));   // closes the Options menu, and this one
+    document.dispatchEvent(new Event("click"));   // closes the Options menu and both tab menus
     menu.hidden = !open;
     tab.setAttribute("aria-expanded", String(open));
+    if (open) {                                   // under its own tab, inside the tab row
+      const nav = document.getElementById("nav");
+      menu.style.left = Math.max(0, Math.min(tab.offsetLeft, nav.clientWidth - menu.offsetWidth)) + "px";
+    }
   };
   menu.onclick = (event) => event.stopPropagation();
+}
+{
   document.addEventListener("click", closeTrainMenu);
   const options = document.getElementById("options-button");
   if (options) options.addEventListener("click", closeTrainMenu);
