@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21d";
+const VERSION = "2026.12.21e";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,34 +12,34 @@ const VERSION = "2026.12.21d";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221d";
-import * as core from "./core.js?v=20261221d";
-import { openArchive } from "./store.js?v=20261221d";
-import { PIECES } from "./pieces.js?v=20261221d";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221d";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261221d";
-import { playerProfile } from "./profile.js?v=20261221d";
-import { Chess } from "./chess.js?v=20261221d";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221d";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221d";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221d";
-import { showBots, mountBattle } from "./botsview.js?v=20261221d";
-import { buildBot } from "./bots.js?v=20261221d";
-import * as account from "./account.js?v=20261221d";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221d";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221d";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221d";
-import * as quest from "./quest.js?v=20261221d";
-import * as aiCoach from "./aicoach.js?v=20261221d";
-import * as own from "./mypuzzles.js?v=20261221d";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221d";
-import { showScout } from "./scoutview.js?v=20261221d";
-import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221d";
-import { showBoard } from "./board.js?v=20261221d";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221d";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221d";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221d";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221d";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221e";
+import * as core from "./core.js?v=20261221e";
+import { openArchive } from "./store.js?v=20261221e";
+import { PIECES } from "./pieces.js?v=20261221e";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221e";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261221e";
+import { playerProfile } from "./profile.js?v=20261221e";
+import { Chess } from "./chess.js?v=20261221e";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221e";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221e";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221e";
+import { showBots, mountBattle } from "./botsview.js?v=20261221e";
+import { buildBot } from "./bots.js?v=20261221e";
+import * as account from "./account.js?v=20261221e";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221e";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221e";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221e";
+import * as quest from "./quest.js?v=20261221e";
+import * as aiCoach from "./aicoach.js?v=20261221e";
+import * as own from "./mypuzzles.js?v=20261221e";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221e";
+import { showScout } from "./scoutview.js?v=20261221e";
+import { showCourses, showCourse, showFirstLines, routineLine } from "./coursesview.js?v=20261221e";
+import { showBoard } from "./board.js?v=20261221e";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221e";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221e";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221e";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221e";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -3892,7 +3892,9 @@ function sparReply(g) {
 // `routine`: the game that closes the daily routine ({ elo, say, over(score), stage, stages }).
 // `spar`: opening sparring ({ me, moves, book }): the game starts after `moves` and the
 // bot opens from `book`, the moves your own opponents played.
-async function showCoachGame(colour = null, rival = null, routine = null, spar = null) {
+// `from`: a position out of a game review ({ me, moves, elo, back }): the game starts
+// after `moves`, against a bot as strong as the opponent played in that game.
+async function showCoachGame(colour = null, rival = null, routine = null, spar = null, from = null) {
   state.puzzle = null;
   state.replay = null;
   state.endgame = null;
@@ -3900,14 +3902,14 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   const saved = loadCoach();
   const profile = rival ? questProfile(rival) : buildProfile(state.games, allMistakes(), state.stats.player);
   const pref = saved.colour || "w";
-  const me = spar ? spar.me : routine && routine.start ? routine.start.me : colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
-  if (!rival && !spar) saveCoach({ ...saved, lastColour: me });
-  const elo = rival ? rival.who.elo : routine ? routine.elo : coachLevel(profile);
+  const me = from ? from.me : spar ? spar.me : routine && routine.start ? routine.start.me : colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
+  if (!rival && !spar && !from) saveCoach({ ...saved, lastColour: me });
+  const elo = from ? from.elo : rival ? rival.who.elo : routine ? routine.elo : coachLevel(profile);
   const g = { me, elo, profile, routine, chess: new Chess(), moves: [], last: null, moment: null,
     found: 0, missed: 0, remembered: [], busy: false, over: false,
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0,
-    spar: spar ? { ...spar, left: false } : null, preset: spar ? spar.moves.length : 0,
-    quest: rival, who: rival ? rival.who.name : spar ? "The sparring bot" : "The coach", noHelp: Boolean(rival && rival.kind !== "character" && rival.kind !== "match"),
+    spar: spar ? { ...spar, left: false } : null, from, preset: from ? from.moves.length : spar ? spar.moves.length : 0,
+    quest: rival, who: rival ? rival.who.name : spar ? "The sparring bot" : from ? "The bot" : "The coach", noHelp: Boolean(rival && rival.kind !== "character" && rival.kind !== "match"),
     alertOnly: Boolean(rival && (rival.kind === "mini" || rival.kind === "t1")),
     req: rival && rival.req ? { ...rival.req, failed: false } : null,
     clock: rival && rival.clock ? { base: rival.clock.base, inc: rival.clock.inc * 1000, left: { w: rival.clock.base * 1000, b: rival.clock.base * 1000 }, side: null, since: 0, timer: null, paused: 0 } : null };
@@ -3916,7 +3918,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}"><div class="stage">
     ${routine ? routineStrip(routine) : ""}
-    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "Daily routine" : spar ? `Sparring · level ${elo}` : `Coach · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
+    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "Daily routine" : spar ? `Sparring · level ${elo}` : from ? `From your game · bot ${elo}` : `Coach · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
     ${g.clock ? `<div class="g-clock them" id="clock-them"><span>${esc(rival.who.name)}</span><b></b></div>` : ""}
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
@@ -3928,7 +3930,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
     </div><div class="side"><div class="scroll">
     <div id="walk"></div>
     <div id="ai-coach"></div>
-    ${rival ? questGameIntro(rival) : routine ? `<div class="course-coach routine-say" id="prompt"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(routine.say)}</p></div>` : spar ? "" : `<div class="card prompt" id="prompt">
+    ${rival ? questGameIntro(rival) : routine ? `<div class="course-coach routine-say" id="prompt"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(routine.say)}</p></div>` : spar || from ? "" : `<div class="card prompt" id="prompt">
       <p class="eyebrow">A game against the coach</p>
       <h2>Level ${elo}</h2>
       ${levelPicker("game", elo)}
@@ -3952,7 +3954,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
       closeWalk(g);
       redrawAids(g, [...new Set([...activeLayers(g), ...step.layers])]);
     } });
-  if (!rival && !routine && !spar) wireLevelPicker("game", () => {
+  if (!rival && !routine && !spar && !from) wireLevelPicker("game", () => {
     // Before your first move the game simply restarts at the new level;
     // later on, it applies from the next game.
     if (g.moves.filter((_, i) => (i % 2 === 0) === (g.me === "w")).length === 0) return showCoachGame(g.me);
@@ -3965,7 +3967,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   // The routine's game starts from the first move: you play the opening line you just
   // practised yourself, and the coach answers with the line's moves while you follow it.
   if (routine && routine.start) g.book = routine.start.moves;
-  if (spar) for (const uci of spar.moves) coachGamePlay(g, uci);
+  if (spar || from) for (const uci of (spar || from).moves) coachGamePlay(g, uci);
   if (g.clock) { clockDraw(g); clockStart(g); }
   coachGameTurn(g);
 }
@@ -4341,7 +4343,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221d" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221e" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4387,7 +4389,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221d" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221e" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -4533,7 +4535,7 @@ async function coachGameEnd(g, score, how) {
   g.busy = true;
   aiCoach.finish(g);
   // Kept in "Your games" on the Coach menu, to review and to cut puzzles from.
-  const kept = own.saveCoachGame({ me: g.me, elo: g.elo, score, moves: g.moves, who: g.quest ? g.quest.who.name : g.spar ? "Sparring" : "" });
+  const kept = g.from && g.moves.length <= g.preset ? null : own.saveCoachGame({ me: g.me, elo: g.elo, score, moves: g.moves, who: g.quest ? g.quest.who.name : g.spar ? "Sparring" : g.from ? "From your game" : "" });
   if (g.quest) return questGameEnd(g, score, how);
   Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
   const wrap = document.getElementById("coach-wrap");
@@ -4550,11 +4552,11 @@ async function coachGameEnd(g, score, how) {
   // With the coach card on screen, the routine's last word goes in his bubble there.
   if (g.routine && aiCoach.say(g, g.routine.over(score))) result.querySelector(".routine-say").remove();
   document.getElementById("dock").innerHTML = `<div class="pair">
-      <button class="btn quiet" id="coach-strategy">Coach menu</button>
-      <button class="btn" id="coach-again">Play again</button></div>`;
-  const again = () => (g.spar ? showCoachGame(null, null, null, { me: g.spar.me, moves: g.spar.moves, book: g.spar.book }) : showCoachGame());
+      <button class="btn quiet" id="coach-strategy">${g.from ? "Back to the review" : "Coach menu"}</button>
+      <button class="btn" id="coach-again">${g.from ? "Try again" : "Play again"}</button></div>`;
+  const again = () => (g.from ? showCoachGame(null, null, null, null, g.from) : g.spar ? showCoachGame(null, null, null, { me: g.spar.me, moves: g.spar.moves, book: g.spar.book }) : showCoachGame());
   document.getElementById("coach-again").onclick = () => { window.scrollTo(0, 0); again(); };
-  document.getElementById("coach-strategy").onclick = () => { window.scrollTo(0, 0); showCoachSetup(); };
+  document.getElementById("coach-strategy").onclick = () => { window.scrollTo(0, 0); if (g.from) { state.coachGame = null; g.from.back(); } else showCoachSetup(); };
   if (g.routine) {
     document.getElementById("dock").innerHTML = `<div><button class="btn" id="routine-done">Done</button></div>`;
     document.getElementById("routine-done").onclick = () => { window.scrollTo(0, 0); go(showRoutine); };
@@ -4563,7 +4565,8 @@ async function coachGameEnd(g, score, how) {
   track(`coach-game-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
 
   let profile = g.profile;
-  try {
+  // A game from a review position does not move the coach's level.
+  if (!g.from) try {
     const rec = await ask({ cmd: "record_game", profile, engine_elo: g.elo, score,
       moments_found: g.found, moments_missed: g.missed, remembered: g.remembered });
     profile = rec.profile;
@@ -4583,7 +4586,7 @@ async function coachGameEnd(g, score, how) {
   if (waitEl) waitEl.remove();
   const fixedLevel = loadCoach().fixed;
   const next = fixedLevel ? null : loadCoach().next;
-  let html = fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
+  let html = g.from ? "" : fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
   if (review) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
@@ -4597,8 +4600,8 @@ async function coachGameEnd(g, score, how) {
   } else if (g.moves.length >= 2) html += `<button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button>`;
   result.insertAdjacentHTML("beforeend", html);
   const open = (pick) => { window.scrollTo(0, 0);
-    showGameReview({ moves: g.moves, me: g.me, title: g.spar ? `Sparring · level ${g.elo}` : `You vs the coach · level ${g.elo}`, review, back: again, backLabel: "Play again",
-      pick, source: `${g.spar ? "Sparring" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null }); };
+    showGameReview({ moves: g.moves, me: g.me, title: g.spar ? `Sparring · level ${g.elo}` : g.from ? `From your game · bot ${g.elo}` : `You vs the coach · level ${g.elo}`, review, back: again, backLabel: g.from ? "Try again" : "Play again",
+      pick, source: `${g.spar ? "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null }); };
   const full = document.getElementById("coach-full-review");
   if (full) full.onclick = () => open(false);
   const make = document.getElementById("coach-make-puzzle");
@@ -4619,9 +4622,19 @@ const CLASS_INFO = {
 };
 const REVIEW_DEPTH = 8;
 
+// The rating a side played at in one game, read from its accuracy (rounded to 50).
+const PLAYED_LIKE = [[0, 300], [40, 400], [60, 700], [70, 1000], [80, 1400], [88, 1800], [94, 2200], [100, 2700]];
+function playedLike(acc) {
+  if (acc == null || Number.isNaN(Number(acc))) return null;
+  const a = Math.max(0, Math.min(100, Number(acc)));
+  const k = Math.max(1, PLAYED_LIKE.findIndex((p) => p[0] >= a));
+  const [a0, r0] = PLAYED_LIKE[k - 1], [a1, r1] = PLAYED_LIKE[k];
+  return Math.round((r0 + (r1 - r0) * (a - a0) / (a1 - a0)) / 50) * 50;
+}
+
 // Opens the review: moves are UCI or SAN from the starting position; me is "w" or "b".
 // `pick` opens it ready to cut a puzzle; `source` and `gameId` say where its puzzles are from.
-async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null }) {
+async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null, at = null }) {
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
@@ -4667,7 +4680,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   const r = { plies, me, flipped, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
     layers: aidLayers(), pick: null, source: source || title, gameId,
     back: back || showHome, backLabel: back ? backLabel : "Back to Training",
-    reopen: () => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId }) };
+    reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at }) };
   state.review = r;
   reviewDock(r);
   if (!review || !review.evals || review.moves.length !== plies.length) {
@@ -4685,6 +4698,9 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   }
   if (state.review !== r) return;
   r.review = review;
+  // How each side played this game, as a rating; the bot you play on against has the opponent's.
+  const sideAcc = review.accuracy_by_side || {};
+  r.rating = { me: playedLike(sideAcc[me === "w" ? "white" : "black"]), them: playedLike(sideAcc[me === "w" ? "black" : "white"]) };
   reviewHead(r);
   reviewList(r);
   const go = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); renderReviewMove(r); };
@@ -4698,7 +4714,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen) });
   // Start at your first real mistake, if there is one.
   const first = review.moves.findIndex((m) => m.mine && ["mistake", "blunder"].includes(m.class));
-  go(first >= 0 ? first + 1 : 1);
+  go(at != null ? at : first >= 0 ? first + 1 : 1);
   reviewDock(r);
   if (pick) startPick(r);
 }
@@ -4800,6 +4816,7 @@ function reviewHead(r) {
     const c = reviewCounts(rv, colour);
     return `<div class="rv-side"><span class="rv-who"><i class="dot ${colour[0]}"></i>${esc(name)}</span>
       <b class="rv-acc">${acc[colour] != null ? acc[colour] : "–"}%</b>
+      ${playedLike(acc[colour]) ? `<span class="rv-elo" title="Played like a ${playedLike(acc[colour])}">≈ ${playedLike(acc[colour])}</span>` : ""}
       ${["best", "good", "inaccuracy", "mistake", "blunder"].map((k) =>
         `<span class="rv-count" style="--c:${CLASS_INFO[k].colour}" title="${CLASS_INFO[k].name}">${CLASS_INFO[k].mark} ${c[k]}</span>`).join("")}</div>`;
   };
@@ -4903,7 +4920,10 @@ async function renderReviewMove(r) {
       ${explanation.trim() ? `<p>${esc(explanation.trim())}</p>` : ""}
       ${bad && m.best_line.length ? `<p><strong>Better:</strong> ${esc(m.best_line.slice(0, 5).join(" "))} <span class="muted">(green arrow)</span></p>` : ""}
       <p class="muted small">Evaluation ${evalText(r.review.evals[i - 1])} → ${evalText(r.review.evals[i])}</p>
+      ${reviewPlayButton(r, i)}
     </div>`;
+  const play = document.getElementById("rv-play");
+  if (play) play.onclick = () => reviewPlayFrom(r, i);
   // Visual aids: what was going on in the position after this move.
   r.insight = null;
   reviewAidBar(r);
@@ -4916,6 +4936,34 @@ async function renderReviewMove(r) {
     r.insight = ins;
     drawReviewAids(r);
   } catch (err) { /* game over or engine busy: no aids for this one */ }
+}
+
+// Play on from the move on the board, against a bot as strong as the opponent played in
+// this game. On a move of yours the game starts just before it, so you get to do it again.
+function reviewPlayStart(r, i) {
+  const p = r.plies[i - 1];
+  const start = p.before.split(" ")[1] === r.me ? i - 1 : i;
+  const c = new Chess(start ? r.plies[start - 1].after : new Chess().fen());
+  return c.isGameOver() || c.turn() !== r.me ? null : start;
+}
+function reviewBotLevel(r) {
+  const rating = r.rating && r.rating.them;
+  return rating ? Math.max(LEVEL_MIN, Math.min(COACH_TOP, rating)) : null;
+}
+function reviewPlayButton(r, i) {
+  const elo = reviewBotLevel(r);
+  if (!elo || r.pick || reviewPlayStart(r, i) == null) return "";
+  const m = r.review.moves[i - 1];
+  const slip = m.mine && ["inaccuracy", "mistake", "blunder"].includes(m.class);
+  return `<button class="btn${slip ? "" : " secondary"} rv-play" id="rv-play">${slip ? "Try again from here" : "Play from here"} <span>vs a ${elo} bot</span>${newTag("review-play")}</button>`;
+}
+function reviewPlayFrom(r, i) {
+  const start = reviewPlayStart(r, i), elo = reviewBotLevel(r);
+  if (start == null || !elo) return;
+  track("review-play-from");
+  window.scrollTo(0, 0);
+  state.review = null;
+  showCoachGame(null, null, null, null, { me: r.me, moves: r.plies.slice(0, start).map((x) => x.uci), elo, back: () => r.reopen(i) });
 }
 
 function reviewLoadedGame(game) {
