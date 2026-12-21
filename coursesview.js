@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221t";
-import * as aiCoach from "./aicoach.js?v=20261221t";
-import { newTag } from "./whatsnew.js?v=20261221t";
-import { BOOKS } from "./principles.js?v=20261221t";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221t";
+import * as core from "./core.js?v=20261221u";
+import * as aiCoach from "./aicoach.js?v=20261221u";
+import { newTag } from "./whatsnew.js?v=20261221u";
+import { BOOKS } from "./principles.js?v=20261221u";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221u";
 
-const V = "20261221t";
+const V = "20261221u";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -132,15 +132,19 @@ export async function showCourses(deps) {
   const side = sideFilter();
   const shown = all.filter((c) => c.group !== "book" && (side === "all" || c.endgames || c.group === "tactics" || c.side === side));
   const reps = shown.filter((c) => c.group === "repertoire"), tactics = shown.filter((c) => c.group === "tactics");
-  const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics" && c.group !== "book");
+  const ends = shown.filter((c) => c.endgames && c.group !== "repertoire" && c.group !== "tactics");
+  const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics" && c.group !== "book" && !ends.includes(c));
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
     + `<div id="my-rep"></div><div id="for-style"></div>`
     + (reps.length ? fold("reps", "Repertoires", reps.length, rows(reps)) : "")
     + (tactics.length ? fold("tactics", `Tactics${newTag("tactics-courses")}`, tactics.length, rows(tactics)) : "")
+    + fold("endgames", "Endgames", ends.length + 1, endRows(ends))
     + (rest.length ? fold("rest", reps.length || tactics.length ? "More courses" : "Courses", rest.length, rows(rest)) : "");
   wire(all);
   wireFolds();
+  const lib = document.getElementById("endgame-library");
+  if (lib && app.endgames) lib.onclick = app.endgames;
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
   myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book" && (side === "all" || c.side === side)));
   forYourStyle(all, side);
@@ -176,6 +180,17 @@ function rows(courses) {
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
   }).join("")}</div>`;
+}
+
+// Endgames sit with the courses (Sebastian, 2026-12-21): the endgame courses, then
+// the Endgames page (endings played out against the engine) as the last row.
+const LIBRARY_FEN = "8/8/8/4k3/8/8/3PK3/8 w - - 0 1";
+function endRows(courses) {
+  return rows(courses).replace(/<\/div>$/, `<button class="rep-row" id="endgame-library">
+      <span class="rep-cover">${app.stillBoard(LIBRARY_FEN, "w")}</span>
+      <span class="rep-what"><b>Endgame library</b><span class="rep-num">Play them out against the engine</span></span>
+      <span class="course-go" aria-hidden="true">›</span>
+    </button></div>`);
 }
 
 // ---- For your style: per colour (and per first move for Black) the repertoire
