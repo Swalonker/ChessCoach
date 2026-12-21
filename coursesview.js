@@ -96,6 +96,10 @@ function branchMarks(line, k) {
   return out;
 }
 
+// The other side's last move as an orange arrow, so you see which piece went where
+// (Sebastian, 2026-12-21). `k` = moves on the board.
+const theirArrow = (line, k) => (k > 0 && !mineAt(line, k - 1) ? [{ uci: line.moves[k - 1].uci, color: BRANCH, opacity: 0.85 }] : []);
+
 // "instead of 6.Be2" on the move that leaves the main line, "against 6.Be3" on your answer.
 function branchTag(line, at) {
   const br = line.branch;
@@ -697,7 +701,30 @@ function showLine() {
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
   run.ask = { spot: () => spot(o) };
   aiCoach.mountCourse(run.ask, { track: app.track, mark: (list, fen) => app.Board.mark(list, fen), say: coachSays, onReady: () => lineTip(o) });
-  if (o.phase === "step") step(o); else play(o);
+  if (o.phase === "step") step(o); else if (showsFirst()) showFirst(o); else play(o);
+}
+
+// ---- A line you already know (a Review, a line you practise, "Again") goes in
+// the same order as a new one (Sebastian, 2026-12-21: "At the beginning, show it,
+// and then at the end, after you've done all the positions again and again, then
+// ask to do the whole line from memory"): the line plays itself once with its
+// arrows, then the random positions, then the whole line, which is what counts.
+const showsFirst = () => !run.routine && !run.tactics && run.course.group !== "book" && !run.course.endgames && !run.current.line.fen;
+
+async function showFirst(o) {
+  const { line } = o;
+  o.phase = "show";
+  setPhase("Watch");
+  dock(`<div><button class="btn" id="show-skip">Practise it</button></div>`, { "show-skip": () => { if (still(o) && o.phase === "show") drill(o); } });
+  for (let k = 1; k <= line.moves.length; k += 1) {
+    await wait(k === 1 ? 500 : mineAt(line, k - 2) && noteFor(line, k - 2) ? 1500 : 700);
+    if (!still(o) || o.phase !== "show") return;
+    o.at = k;
+    app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: squares(line.moves[k - 1].uci), arrows: [...theirArrow(line, k), ...drawn(line, k - 1), ...branchMarks(line, k)] });
+    soFar(line, k);
+    coach(moveLabel(line, k - 1), noteFor(line, k - 1), branchTag(line, k - 1));
+    moved();
+  }
 }
 
 const still = (o) => run && run.current === o && document.getElementById("so-far");
@@ -821,7 +848,7 @@ function step(o) {
     const page = o.page, k = Math.min(page, N);
     const last = k ? line.moves[k - 1] : null;
     const onMove = page > o.prefix && page <= N;
-    const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...drawn(line, k - 1), ...branchMarks(line, k)] : [];
+    const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...theirArrow(line, k), ...drawn(line, k - 1), ...branchMarks(line, k)] : [];
     o.at = k;
     if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
     app.Board.show({ fen: fenAt(line, k), legal: freeMoves(fenAt(line, k), line, k), interactive: true, both: true, last: last ? squares(last.uci) : null, arrows });
@@ -1139,6 +1166,7 @@ function wholeLine(o) {
   o.hintAt = null;
   o.practiceSlips = o.slips;
   o.slips = 0;
+  o.drilled = true;       // the whole line is the end: no more positions after it
   o.missed = new Set();
   o.hints = 0;
   o.times = [];
@@ -1168,7 +1196,7 @@ async function play(o) {
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
     o.at += 1;
-    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: branchMarks(line, o.at) });
+    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: [...theirArrow(line, o.at), ...branchMarks(line, o.at)] });
     soFar(line, o.at);
     // From memory too, the coach says why: your move's reason stays, and the
     // reply's reason comes under it (Sebastian, 2026-12-16: know why, not just the lines).
@@ -1216,7 +1244,7 @@ function ask(o) {
 
 // The board's drawings while you look for a move, with the hint's ring once asked.
 function hintMarks(o) {
-  const marks = branchMarks(o.line, o.at);
+  const marks = [...theirArrow(o.line, o.at), ...branchMarks(o.line, o.at)];
   return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
 }
 
