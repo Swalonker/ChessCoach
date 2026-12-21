@@ -4,7 +4,7 @@
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   view  the page it lives on (a data-view of a #nav button: home, routine,
-//         courses, books, board, coach, quest, scout, strategy, profile, news). That menu item and,
+//         courses, books, endgames, board, coach, quest, scout, strategy, profile, news). That menu item and,
 //         for Train pages, the Train tab show "New" until the user opens the page.
 // On the page itself, put newTag("<id>") after a heading to label the new part for
 // that first visit. Nothing else is needed. A new course: id "course-<course id>" labels its card.
@@ -77,6 +77,7 @@ export const NEW = [
   { id: "recommend", date: "2026-12-21", view: "home" },
   { id: "book-move-links", date: "2026-12-21", view: "books" },
   { id: "puzzles-page", date: "2026-12-21", view: "puzzles" },
+  { id: "endgame-library", date: "2026-12-21", view: "endgames" },
   { id: "course-book-staunton", date: "2026-12-21", view: "books" },
   { id: "course-book-philidor", date: "2026-12-21", view: "books" },
   { id: "course-book-capablanca-career", date: "2026-12-21", view: "books" },
