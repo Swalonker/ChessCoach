@@ -2276,3 +2276,6 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
   .recommend:has(.rec-banner) { padding-top: 16px; }
   .recommend .rec-banner { top: -48px; bottom: auto; height: calc(100% + 48px); }
 }
+/* Book board pictures: who controls each square, the piece the text sends somewhere */
+.book-board .sq .book-heat { position: absolute; inset: 0; pointer-events: none; }
+.book-board .sq.book-from::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 0 3px rgba(74, 143, 214, 0.95); pointer-events: none; z-index: 2; }
