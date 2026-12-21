@@ -2136,3 +2136,19 @@ details.fold > .card { margin: 0; border-top: 0; border-top-left-radius: 0; bord
   .import-card .main-load input[type="text"] { flex: 1 1 130px; width: auto; }
 }
 @media (min-width: 900px) { details.fold .rep-num { white-space: nowrap; } }
+/* ---- Endgames: every kind of ending as a drop-down of boards to play out ---- */
+.endgame-about { color: var(--muted); font-size: 0.92rem; line-height: 1.45; margin: 0 0 12px; }
+.endgame-more { display: grid; gap: 10px; padding-bottom: 14px; }
+.endgame-learn { display: grid; gap: 8px; }
+.endgame-learn[hidden] { display: none; }
+.endgame-learn .eyebrow { margin: 4px 0 0; }
+.endgame-book { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; font: inherit; color: var(--text);
+  background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 8px 12px 8px 8px; cursor: pointer; }
+.endgame-book .course-cover { width: 52px; }
+.endgame-book b { display: block; line-height: 1.25; }
+.endgame-book small { color: var(--muted); font-size: 0.82rem; }
+.endgame-book .course-go { color: var(--accent); font-size: 1.5rem; line-height: 1; }
+@media (hover: hover) { .endgame-book:hover { border-color: var(--accent); } }
+@media (min-width: 700px) { .endgame-learn { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .endgame-learn .eyebrow { grid-column: 1 / -1; } }
+/* A set ending starts with most pieces gone: the rows of captured pieces say nothing there. */
+.endgame-play .cap-above, .endgame-play .cap-below { display: none; }
