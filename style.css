@@ -2232,3 +2232,8 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-line .book-mv.on, .book-game .book-mv.on { background: var(--accent); color: var(--accent-ink); }
 .book-line .book-mv.on { background: #c46a2b; color: #fff; }
 .book-body .book-puzzle .book-move { display: none; }
+/* what a book's diagram points at: lit squares, the midpoint dot, the border between the halves */
+.book-board .mini-board { position: relative; }
+.book-board .sq.book-lit::after { content: ""; position: absolute; inset: 0; background: rgba(214, 160, 58, 0.5); box-shadow: inset 0 0 0 2px rgba(134, 86, 26, 0.85); }
+.book-board .book-dot { position: absolute; left: 50%; top: 50%; width: 9%; height: 9%; transform: translate(-50%, -50%); border-radius: 50%; background: #b3382f; box-shadow: 0 0 0 2px #fff6e3; z-index: 3; }
+.book-board .book-border { position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%); background: #b3382f; z-index: 3; }

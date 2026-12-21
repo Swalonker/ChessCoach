@@ -605,7 +605,9 @@ function bookMoves(text, line) {
   let last = -2;
   return text.split(" ").map((word) => {
     const cut = word.match(/^([("“]*)(.*?)([.,;:!?)”"]*)$/), pre = cut[1], core = cut[2], post = cut[3];
-    const num = core.match(/^(\d+)(\.\.\.|\.)(.+)$/);
+    const num = core.match(/^(\d+)(\.\.\.|\.)(.+)$/), pic = core.match(/^[Dd]iagram\u00a0(\d+)$/);
+    const at = pic && (line.dia || []).find(([d]) => d === Number(pic[1]));
+    if (at) { last = -2; return `${esc(pre)}<span class="book-mv" data-ex="${line.id}" data-ply="${at[1]}">${esc(core)}</span>${esc(post)}`; }
     if (num) {
       const ply = (Number(num[1]) - first) * 2 + (num[2] === "..." ? 1 : 0) - black;
       if (line.moves[ply] && bare(line.moves[ply].san) === bare(num[3])) { last = ply; return mark(pre, core, post, ply); }
@@ -903,6 +905,18 @@ function bookDraw(el, fen, side, last = []) {
 }
 const sanNo = (fen, san) => `${Number(fen.split(" ")[5]) || 1}${fen.split(" ")[1] === "b" ? "..." : "."}${san}`;
 
+// What a diagram of the book points at, drawn over the board: "lit d4 e4" lights squares,
+// "dot" marks the midpoint of the board, "border" draws the line between the two halves.
+function bookMarks(board, mark) {
+  const grid = board.querySelector(".mini-board") || board;
+  let lit = false;
+  for (const w of mark.split(/\s+/)) {
+    if (w === "lit") { lit = true; continue; }
+    if (w === "dot" || w === "border") { lit = false; const el = document.createElement("i"); el.className = `book-${w}`; grid.append(el); continue; }
+    if (lit && /^[a-h][1-8]$/.test(w)) board.querySelector(`[data-sq="${w}"]`)?.classList.add("book-lit");
+  }
+}
+
 /**
  * The big board beside the book's pages. One owner at a time uses it: an example's game,
  * a side line or a puzzle. Each owner has kind, draw(), step(d), click(sq) and leave().
@@ -968,6 +982,8 @@ function bookGame(course, full, panel) {
       bookDraw(panel.board, fenAt(full, at), full.me, at ? squares(full.moves[at - 1].uci) : []);
       panel.head("The game", full.name, null);
       panel.label.textContent = at ? (g.auto ? moveNo(full, at - 1) : `${mineAt(full, at - 1) ? "Your move" : "Their move"} · ${moveNo(full, at - 1)}`) : `You are ${sideName(full.me)}`;
+      const dia = (full.dia || []).find(([, k]) => k === at);
+      if (dia) panel.label.textContent = `Diagram ${dia[0]} · ${panel.label.textContent}`;
       const plan = at === n && full.plan ? full.plan.text : "";
       panel.say(g.auto ? "" : miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
       panel.back.disabled = at === 0;
@@ -1016,6 +1032,7 @@ function bookBranch(item, k, game, panel) {
     draw() {
       panel.drawn();
       bookDraw(panel.board, fens[s.at], item.me, s.at ? squares(item.moves[s.at - 1].uci) : []);
+      if (item.mark) bookMarks(panel.board, item.mark);
       panel.head(n ? "Side line" : "Diagram", game ? "Not the game" : "", game ? () => { panel.use(game); game.go(back >= 0 ? back : game.at); } : null);
       panel.label.textContent = s.at ? sanNo(fens[s.at - 1], item.moves[s.at - 1].san) : n ? "Start of the side line" : "";
       panel.say(item.cap);
