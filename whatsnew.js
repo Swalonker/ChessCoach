@@ -74,6 +74,10 @@ export const NEW = [
   { id: "book-nimzowitsch-whole", date: "2026-12-21", view: "books" },
   { id: "book-pages", date: "2026-12-21", view: "books" },
   { id: "course-book-lasker", date: "2026-12-21", view: "books" },
+  { id: "course-book-staunton", date: "2026-12-21", view: "books" },
+  { id: "course-book-philidor", date: "2026-12-21", view: "books" },
+  { id: "course-book-capablanca-career", date: "2026-12-21", view: "books" },
+  { id: "course-book-mason", date: "2026-12-21", view: "books" },
 ];
 
 const DAYS = 21;

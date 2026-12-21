@@ -1,0 +1,86 @@
+id: book-philidor
+title: Philidor's Analysis of Chess
+side: w
+group: book
+kind: Interactive book
+teacher: philidor
+unit: Party
+level: All levels
+cover: r4rk1/1p1n4/2p1q1pp/1p2P3/3p1PP1/1P1Bn1NP/P2Q4/4RRK1 w - - 3 24
+blurb: The book of 1749 that said pawns are the soul of chess. Philidor plays a whole game for you and tells you at every step why the pawns go where they go. The first party, with its two back games.
+// Source: François-André Danican Philidor, Analysis of Chess, in the English edition printed in
+// "Studies of Chess" (London, 1803 and later; Project Gutenberg ebook 78804). Philidor died in
+// 1795 and the edition is more than two hundred years old, so the text is in the public domain.
+// The "|" lines are the book's own words: Philidor's lettered notes, with the moves they name
+// rewritten in modern notation in the heading of each note. The notes on the moves, the "="
+// summaries and the "!" puzzles are written for this site in our own words. Philidor made these
+// games up to teach, and Black does not always defend well: where Stockfish disagrees, the note
+// says so.
+// The first party and its two back games are complete. Parties 2 to 4, the gambits and the
+// endings are still to come.
+
+# The first party
+> Philidor's most famous lesson. White builds two pawns side by side in the centre, keeps them together, backs them with pieces, and walks them down the board. Every note of his is about one thing: how to treat your pawns.
+| It is to be observed, that in the Notes, the reader is addressed as the player supposed to move the white pieces, and the player of the blacks, an imaginary antagonist of the reader, is spoken of in the third person, to avoid equivocation.
+## Two pawns in a front line
+| Philidor's own games. First party, with two back games; the first beginning from the twelfth, and the second from the thirty-seventh move, of the Black.
+source: Analysis of Chess, first party, moves 1 to 11
+1. e4 {The king's pawn two squares.} 1... e5 {The same.} 2. Bc4 {The bishop looks at f7.} 2... Bc5 {The same.} 3. c3 {This pawn prepares to put a second pawn in the centre.} 3... Nf6 4. d4 {Two reasons, says Philidor: it stops his bishop from attacking f2, and it brings your pawns into the centre.} 4... exd4 5. cxd4 {Now you have two pawns in a front line. Do not push either of them until he offers to trade one.} 5... Bb6 {The bishop steps back. Stockfish would check on b4 first, and Philidor's note says what you do then.} 6. Nc3 {A knight comes out and guards e4.} 6... O-O 7. Nge2 {The knight goes to e2, not f3, so that the f-pawn stays free to move. Stockfish would push the e-pawn at once here; Philidor is teaching a way of setting up, not the sharpest move.} 7... c6 {He gets ready to hit your centre with his d-pawn.} 8. Bd3 {The bishop steps out of the way before the d-pawn attacks it. Otherwise you would have to take, and your pawns would be split.} 8... d5 {He attacks one of the two pawns.} 9. e5 {He offered to change, so now you push the attacked pawn past.} 9... Ne8 10. Be3 {Another piece behind the pawns.} 10... f6 {He attacks the head of your pawns to open the file for his rook.} 11. Qd2 {You do not take. If he takes on e5, your d-pawn takes back and the pawn chain stays whole, and later the f-pawn comes to support it.} 11... fxe5
+= Two pawns side by side in the centre: leave them there until one is attacked, then push it past.
+| (a) On 4.d4: This pawn is pushed two steps, for two reasons: the first, to hinder the adversary's king's bishop from attacking your king's bishop's pawn; the second, to bring the strength of your pawns into the centre of the chess-board.
+| (b) On 5.cxd4: When you find your game in the present situation, viz. two pawns in a front line, you must take care not to push either of them, before your adversary proposes to change one for the other: which you will then avoid, by pushing forwards the attacked pawn.
+| (c) On 5...Bb6: If, instead of being withdrawn, this bishop gives check, you are to cover the check with the bishop; and, in case he takes your bishop, you must take his bishop with your knight, who will then defend your king's pawn.
+|? @9 ; Bb4+ Bd2 Bxd2+ Nxd2 ; Note (c): if the bishop checks, cover with the bishop, and take back with the knight, which then guards the king's pawn.
+| (d) On 7.Nge2: Before the bishop's pawn has been pushed two squares, avoid playing the knight at the bishop's 3d, when it will answer the purpose to play him any where else; for the obstruction which the knight gives to the motion of the pawn, is sometimes inconvenient in its consequences.
+| (e) On 8.Bd3: The bishop retires, to avoid being attacked by the adversary's queen's pawn, because that would force you to take his pawn with yours, and separate your pawns.
+| (f) On 10...f6: He plays this pawn to give an opening to the rook; and this cannot be hindered, whether he or you take.
+| (g) On 11.Qd2: You should not take the pawn which is offered you, because your king's pawn would then lose its file; whereas, leaving yours to be taken, you supply its place by the pawn of your queen, and sustain it afterwards with your king's bishop's pawn. These two pawns united will undoubtedly win the game.
+| (h) On 11...fxe5: He takes the pawn to pursue his design of giving an opening to his rook.
+! 14 3 | His d-pawn is about to attack your bishop on c4, and you have two pawns side by side in the centre. What is the idea? | Step back with the bishop first; then, when the d-pawn attacks your e-pawn, push that pawn past | Take on d5 when the pawn comes ~ That trades one of your two centre pawns and splits them. | Push the e-pawn at once ~ Philidor: do not push either pawn before he proposes a change.
+
+## The pawns go forward together
+| The pawn has been taken on e5. You take back with the queen's pawn, and the king's bishop's pawn will come to stand next to it.
+fen: rnbqnrk1/pp4pp/1bp5/3pp3/3P4/2NBB3/PP1QNPPP/R3K2R w KQ - 0 12
+source: Analysis of Chess, first party, moves 12 to 23
+12. dxe5 {The queen's pawn takes the place of the king's pawn.} 12... Be6 {He guards his d-pawn and wants to push the c-pawn next.} 13. Nf4 {The knight attacks that bishop: it must be taken or moved.} 13... Qe7 14. Bxb6 {His bishop looked down the diagonal at f2 and your king. You trade it off for your own bishop.} 14... axb6 15. O-O {You castle on this side so that the rook stands behind the f-pawn.} 15... Nd7 16. Nxe6 16... Qxe6 17. f4 {There it is: the second pawn next to the first.} 17... Nc7 18. Rae1 {The rook backs the e-pawn, so that the f-pawn is free to go on.} 18... g6 {He must stop f5.} 19. h3 {A small move that prepares g4, and g4 prepares f5.} 19... d4 20. Ne4 {The knight takes a strong square in front of his pawn.} 20... h6 {He keeps the knight out of g5.} 21. b3 21... b5 22. g4 {The pawns come up in a row: e5, f4, g4.} 22... Nd5 23. Ng3 {The knight makes room and backs f5: rook, bishop and knight will all support the push.} 23... Ne3 {His knight jumps into the middle of your position, to cut your pieces apart.}
+= Pieces go behind the pawns, and every piece move prepares the next pawn move.
+| (i) On 12...Be6: He plays this bishop to add to the security of his queen's pawn, and to enable him to push afterwards his queen's bishop's pawn: you could, it is true, oblige him to double a pawn in the knight's file, by taking his king's bishop with your queen's bishop, but this would make an opening to his king's rook: besides a doubled pawn, when connected with others, as his would be, is by no means disadvantageous; however, the present attitude of the pieces will be the subject of a back game, making him take your queen's bishop with that of his king.
+| (k) On 13.Nf4: Your king's pawn being as yet in no danger, your knight attacks his bishop, in order to take him, or have him removed.
+| (l) On 14.Bxb6: It is always dangerous to let the adversary's king's bishop command the diagonal of your king's bishop's pawn; and therefore when your queen's pawn cannot form a bar to his action, it is necessary to oppose him with your queen's bishop, and to exchange him for that piece, if you cannot procure him for a smaller.
+| (m) On 15.O-O: You castle on that side, in order to sustain and strengthen your king's bishop's pawn, which you will advance two squares as soon as your king's pawn is attacked.
+| (n) On 18...g6: He is forced to push this pawn, to hinder you from playing your king's bishop's pawn upon his queen, which would give you two pawns in a front line upon his field.
+| (o) On 19.h3: This pawn is played to enable you to push your king's knight's pawn two steps.
+| (p) On 20...h6: He plays this pawn to hinder your knight entering his game, and forcing his queen to remove, which would immediately make an opening for your pawns.
+| (q) On 23.Ng3: You play this knight to enable yourself to push your king's bishop's pawn next, which will be then supported by three pieces, the rook, the bishop, and the knight.
+| (r) On 23...Ne3: He plays this knight, in order to cut off the communication between your pieces, and break the strength of your pawns; which he would undoubtedly do, by pushing his king's knight's pawn; but you prevent his design, by sacrificing your rook.
+! 10 3 | Your e-pawn stands alone on e5 and his queen blocks it on e6. Your rook is behind the f-pawn. What is the idea? | Bring the f-pawn up beside the e-pawn, then put a rook behind the e-pawn so the f-pawn can go on | Attack on the queen's side with the b-pawn ~ Your strength is in the centre pawns. They need company first. | Trade queens ~ There is no trade on offer, and your pawns want the pieces behind them.
+
+## The rook for the knight
+| His knight has landed on e3, between your pieces. Philidor gives up a rook for it, so that nothing stands in the way of the pawns.
+fen: r4rk1/1p1n4/2p1q1pp/1p2P3/3p1PP1/1P1Bn1NP/P2Q4/4RRK1 w - - 3 24
+source: Analysis of Chess, first party, moves 24 to 40
+24. Rxe3 {The rook takes the knight. A rook for a knight is a price worth paying for free pawns.} 24... dxe3 25. Qxe3 25... Rxa2 26. Re1 {The rook guards the e-pawn first. If the f-pawn ran ahead, the e-pawn would be left without enough support.} 26... Qxb3 27. Qe4 {The queen and bishop line up against g6 and his king.} 27... Qe6 {She has to come back to stop the mate.} 28. f5 {The pawns roll.} 28... gxf5 29. gxf5 29... Qd5 {He offers the queens, to break the attack.} 30. Qxd5+ 30... cxd5 31. Bxb5 {The bishop takes the pawn in his way.} 31... Nb6 32. f6 {Bishop on white squares, pawns on black squares: his pieces cannot get in between them.} 32... Rb2 33. Bd3 33... Kf7 34. Bf5 {The bishop guards e6, the next square for the pawn.} 34... Nc4 35. Nh5 {The knight guards f6 and heads for f4.} 35... Rg8+ 36. Bg4 {The bishop covers the check.} 36... Nd2 37. e6+ {A pawn check.} 37... Kg6 38. f7 {Two pawns on the sixth and seventh, side by side.} 38... Rf8 39. Nf4+ 39... Kg7 40. Bh5 {The bishop guards the queening square. Black plays anywhere, and a pawn queens.}
+= Free pawns side by side are worth more than a rook. Put the pawns on the squares your bishop does not cover.
+| (s) On 26.Re1: You play the rook to support your king's pawn, which would be left without adequate support, were you to push your king's bishop's pawn.
+| (t) On 27...Qe6: The queen returns to this square, in order to hinder the check-mate, now prepared.
+| (u) On 29...Qd5: The queen offers to be exchanged with the other queen, in order to break the scheme of a check-mate, by the adverse bishop and queen.
+| (x) On 32.f6: You are to observe, that
+|_ when your bishop runs upon the white squares, you must put your pawns upon the black ones; or, if your bishop runs upon the black, you must have your pawns upon the white; by which course the bishop prevents the adversary's pieces from intruding between your pawns.
+| This rule is hardly ever to be dispensed with, in case you attack, and have some pawns advanced; but, in case of a defence, the rule must be reversed, and the pawns set upon the bishop's colour.
+| (y) On 34.Bf5: Here is an example of the above note: if your bishop run black, your adversary's king might insinuate between your two pawns.
+| (z) On 37...Kg6: As the king may retire to his bishop's square, we will make it the subject of a second back game.
+| 40.Bh5. Black plays any where: the white pushes to queen.
+! 0 1 | His knight on e3 splits your position in two and blocks your pawns. It attacks the rook on f1. What is the idea? | Take the knight with the rook from e1: the pawns are worth more than the exchange | Move the attacked rook away ~ The knight stays, and next he pushes the g-pawn and breaks up your pawns. | Take the pawn on d4 ~ It is guarded, and the knight is still there.
+
+## First back game
+| First back game, to the first party, on the twelfth move of the Black. This time Black trades the bishops himself.
+fen: rnbqnrk1/pp4pp/1bp5/3pp3/3P4/2NBB3/PP1QNPPP/R3K2R w KQ - 0 12
+source: Analysis of Chess, first party, first back game
+12. dxe5 12... Bxe3 {He takes your bishop.} 13. Qxe3 13... Be6 14. Nf4 {The same knight move as before.} 14... Qe7 15. Nxe6 15... Qxe6 16. O-O 16... Nd7 17. f4 {The same plan: the f-pawn next to the e-pawn.} 17... g6 18. h3 18... Ng7 19. g4 {And the g-pawn to back f5.} 19... c5 20. Ne2 {The knight goes round to g3.} 20... d4 21. Qd2 21... Nb6 22. Ng3 22... Nd5 23. Rae1 23... Ne3 {Again the knight comes in.} 24. Rxe3 {And again the rook takes it.} 24... dxe3 25. Qxe3 25... Qxa2 26. f5 {This time the pawns go at once.} 26... Qxb2 27. f6 {The pawn shuts his king in.} 27... Ne8 28. g5 {Three pawns in a wedge.} 28... Qd4 29. Qxd4 29... cxd4 30. e6 30... Nd6 31. Ne4 {The knight comes to trade off the only piece that blocks the pawns.} 31... Nf5 32. Rxf5 {A second rook for a knight.} 32... gxf5 33. Nd6 33... f4 {Philidor: or any move indifferently, the game being unavoidably lost.} 34. e7 34... Rfb8 35. Bc4+ {Check: the king has but one place.} 35... Kh8 36. Nf7+ 36... Kg8 37. Nd8+ {The knight uncovers the bishop's check and guards the pawn's last step.} 37... Kh8 38. e8=Q# {The king's pawn becomes a queen, and gives checkmate.}
+= The same pawns win again, and this time two rooks are given for two knights to clear their way.
+## Second back game
+| Second back game, to the first party, on the thirty-seventh move of the Black. The king goes to the bishop's square instead.
+fen: 6r1/1p3k2/5P1p/3pP2N/6B1/7P/1r1n4/4R1K1 w - - 9 37
+source: Analysis of Chess, first party, second back game
+37. e6+ 37... Kf8 {The king steps in front of the pawns.} 38. Ra1 {The rook leaves the pawns to themselves and threatens to come in on a8.} 38... Rb1+ 39. Rxb1 39... Nxb1 40. Kh2 {Out of the way of checks.} 40... Nc3 41. Nf4 {The knight comes back for the d-pawn and for g6.} 41... Ne4 42. Nxd5 42... Rg5 43. e7+ {The pawn checks.} 43... Kf7 44. Be6+ {The bishop gives itself up to pull the king off the queening square.} 44... Kxe6 45. e8=Q+ {The king's pawn becomes a queen, and wins the game.}
+= Two pawns on the sixth beat a rook: one of them will always find a way through.
