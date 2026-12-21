@@ -914,8 +914,10 @@ function showPuzzles() {
   const mistakes = allMistakes(), plan = core.planSession(mistakes);
   if (!state.games.length) {
     view.innerHTML = `<div class="card"><p class="eyebrow">Puzzles</p><h2>Your mistakes become puzzles</h2>
-      <button class="btn" id="puzzles-load">Load your games</button></div>`;
+      <button class="btn" id="puzzles-load">Load your games</button>
+      <button class="btn secondary" id="puzzles-routine">Daily routine</button></div>`;
     document.getElementById("puzzles-load").onclick = () => { window.scrollTo(0, 0); showHome(); };
+    document.getElementById("puzzles-routine").onclick = () => { window.scrollTo(0, 0); go(showRoutine); };
     return;
   }
   const saved = state.run && !state.run.drop && !state.run.walk && state.run.pos < state.run.ids.length ? state.run : loadRun();
@@ -932,6 +934,7 @@ function showPuzzles() {
         ${plan.ids.length ? `<button class="btn ${saved ? "secondary" : ""}" id="start">Practise ${plan.ids.length} puzzles</button>` : ""}
         ${favourites.length ? `<button class="btn secondary" id="favourites">★ Favourites (${favourites.length})</button>` : ""}
         ${ownCount ? `<button class="btn secondary" id="own-puzzles">✂ Your own (${ownCount})</button>` : ""}
+        <button class="btn secondary" id="puzzles-routine">Daily routine</button>
       </div>
       ${cats.length ? `<div class="plan-chips">${cats.map((c, i) => `<button class="plan-chip" data-kind="${i}">${c.icon} ${esc(c.name)} <span>${c.count}</span></button>`).join("")}</div>` : ""}
     </div>
@@ -963,6 +966,7 @@ function showPuzzles() {
   if (favs) favs.onclick = () => startDrill(favourites, "Favourites");
   const ownPlay = document.getElementById("own-puzzles");
   if (ownPlay) ownPlay.onclick = () => startOwnPuzzles(null, showPuzzles);
+  document.getElementById("puzzles-routine").onclick = () => { window.scrollTo(0, 0); go(showRoutine); };
   for (const b of view.querySelectorAll("[data-kind]")) b.onclick = () => practiseWeak(cats[Number(b.dataset.kind)]);
   document.getElementById("drop-in").onclick = () => { window.scrollTo(0, 0); startDrop(); };
   for (const sel of view.querySelectorAll("[data-pick]")) sel.onchange = () => writeJson(PICK_KEY, { ...dropPick(), [sel.dataset.pick]: sel.value });
@@ -1778,8 +1782,8 @@ function rememberSeenGames() {
 
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
-const LEARN = ["courses", "books", "quest"];
-const TRAIN = ["home", "puzzles", "routine", "practice", "endgames", "board", "coach", "strategy"];
+const LEARN = ["courses", "endgames", "books", "quest"];
+const TRAIN = ["home", "puzzles", "routine", "practice", "board", "coach", "strategy"];
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN]];
 function setNav(current, opts) {
   routeTo(current, opts);
@@ -8877,6 +8881,7 @@ function openBots() {
 function courseDeps() {
   return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
+    endgames: () => { window.scrollTo(0, 0); go(showEndgames); },
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
     engine: () => state.engine,
     // Your playing style (Profile), for "For your style": {key, name, at, gm} or null.
