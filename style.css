@@ -1684,12 +1684,29 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .g-clock.running.low b { background: var(--bad); border-color: var(--bad); color: #fff; }
 
 /* ------------------------------------------------------------ analysis board (board.js) */
-.an-moves { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0 0; padding-bottom: 2px; scrollbar-width: none; }
-.an-moves::-webkit-scrollbar { display: none; }
-.an-moves .chip { flex: none; font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text);
-  background: var(--card); border: 1px solid var(--card-edge); border-radius: 4px; padding: 6px 9px; cursor: pointer; }
-.an-moves .chip.current { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
-.an-moves .chip.ahead { color: var(--muted); }
+/* The move tree above the analysis board: a trunk of played moves, then a fork of
+   the moves from here. Its height is fixed (5 rows) so the board never jumps. */
+.an-tree { display: flex; align-items: center; min-height: 146px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
+.an-tree::-webkit-scrollbar { display: none; }
+.an-trunk { display: flex; align-items: center; flex: none; }
+.an-node { flex: none; position: relative; margin-right: 12px; font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text);
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.an-node::after { content: ""; position: absolute; left: 100%; top: 50%; width: 13px; margin-left: 1px; border-top: 2px solid var(--card-edge); }
+.an-node:last-child { margin-right: 0; }
+.an-node:last-child::after { display: none; }
+.an-node.root { width: 14px; height: 14px; padding: 0; }
+.an-node.current { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.an-twigs { flex: none; display: block; }
+.an-twigs path { fill: none; stroke: var(--card-edge); stroke-width: 2; }
+.an-fork { flex: none; display: grid; gap: 4px; padding-right: 2px; }
+.an-opt { display: flex; align-items: center; gap: 8px; height: 26px; max-width: 250px; font: inherit; font-size: 0.85rem; text-align: left; color: var(--text);
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: 8px; padding: 0 10px; cursor: pointer; }
+.an-opt:hover { border-color: var(--accent); }
+.an-opt b { flex: none; font-variant-numeric: tabular-nums; }
+.an-opt span { min-width: 0; font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-opt.guide { border-color: #84a9c8; box-shadow: inset 3px 0 0 #84a9c8; }
+.an-opt.ahead { border-color: var(--accent); }
+.an-opt.more { justify-self: start; }
 .analysis-board .prompt h2 { margin-bottom: 2px; }
 .an-variation { margin: 0; color: var(--accent); font-weight: 600; }
 .an-variation:empty { display: none; }
@@ -1701,11 +1718,6 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .an-course { margin-top: 10px; }
 .an-course .aid-pill { font-size: 0.85rem; padding: 6px 12px; }
 .an-card .eyebrow { margin-bottom: 8px; }
-.an-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.an-book-move { font: inherit; text-align: left; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge);
-  border-radius: var(--radius); padding: 8px 10px; cursor: pointer; min-width: 0; }
-.an-book-move b { display: block; font-size: 1rem; }
-.an-book-move span { display: block; font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .an-lines { display: grid; gap: 6px; }
 .an-line { display: flex; gap: 10px; align-items: baseline; font: inherit; text-align: left; color: var(--text); background: var(--bg);
   border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; min-width: 0; }
