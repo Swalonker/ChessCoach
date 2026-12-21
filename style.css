@@ -1904,3 +1904,5 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .line-tile .count.done { color: #74b37d; }
 @media (min-width: 700px) { .line-tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
 @media (hover: hover) { .line-tile:hover { border-color: var(--accent); } }
+.home-course[hidden] { display: none !important; }
+.home-course .progress { margin: 4px 0 14px; }

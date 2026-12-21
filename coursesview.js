@@ -1069,7 +1069,9 @@ const line0 = (o) => o.line.start;
 // comes up, in random order, until each has been played without a slip; a move
 // you slip on goes back in the pile and comes again later. At least MIN_PARTS spots.
 // In a Review, the moves you slipped on come back the same way after the line.
-const PART_MOVES = 2, MIN_PARTS = 3;
+// (Sebastian, 2026-12-21: one position at a time, back to back, never the same
+// one or the one right after it twice running, and no button between them.)
+const PART_MOVES = 1, MIN_PARTS = 3, PART_PAUSE = 1100;
 
 /** `only`: the moves to drill (a Review's slips); all of yours when left out. */
 function drill(o, only = null) {
@@ -1098,7 +1100,9 @@ async function nextPart(o) {
   // A random move of yours that still has to be played; not the spot you just had, when there is another.
   const open = mine.filter((i) => !o.ticked.has(i));
   const pool = open.length ? open : mine;
-  const choices = pool.length > 1 ? pool.filter((i) => i !== o.lastFrom) : pool;
+  const near = (i) => i === o.lastFrom || i === mine[mine.indexOf(o.lastFrom) + 1];
+  const apart = pool.filter((i) => !near(i)), other = pool.filter((i) => i !== o.lastFrom);
+  const choices = apart.length ? apart : other.length ? other : pool;
   const own = choices[Math.floor(Math.random() * choices.length)];
   // Start on the opponent's move before it, when there is one, so you see what you answer.
   const from = own > 0 && !mineAt(line, own - 1) ? own - 1 : own;
@@ -1134,9 +1138,10 @@ function partDone(o) {
   // The next spot waits for you, so there is time to read the coach's why.
   const part = o.from, n = o.parts;
   const then = done ? (o.review ? reviewDone : wholeLine) : nextPart;
-  dock(`<div><button class="btn" id="part-next">${done ? (o.review ? "Done" : "Whole line") : "Next position"}</button></div>`, {
-    "part-next": () => { if (still(o) && o.from === part && o.parts === n && o.phase === "drill") then(o); },
-  });
+  const go = () => { if (still(o) && o.from === part && o.parts === n && o.phase === "drill") then(o); };
+  // Right: straight on to the next position. A slip waits for you, so you can read why.
+  if (clean) { dock(""); setTimeout(go, PART_PAUSE); return; }
+  dock(`<div><button class="btn" id="part-next">${done ? (o.review ? "Done" : "Whole line") : "Next position"}</button></div>`, { "part-next": go });
 }
 
 // A Review with slips: those moves again from random spots, then the result as it was.
