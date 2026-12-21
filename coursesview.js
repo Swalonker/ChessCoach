@@ -720,10 +720,12 @@ function showBook(course, questions, to = null, at = null) {
     }
   }
   let paras = 0;
+  const paraText = [];                                 // the text of each paragraph, to find it in the voice's timings
   blocks.forEach((el, i) => {
     el.dataset.block = i;
     if (el.tagName !== "P" || el.children.length || el.hasAttribute("data-keep")) return;
     const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
+    paraText.push(el.textContent);
     const raw = el.textContent.split(" ");
     // A move the text names plays on the big board, a square it names lights up there. Each word
     // has its number, so the voice that reads the section can light the word it is saying.
@@ -905,7 +907,7 @@ function showBook(course, questions, to = null, at = null) {
     if (p === reader.p && w === reader.w) return;
     reader.p = p; reader.w = w;
     for (const x of stage.querySelectorAll(".w.reading")) x.classList.remove("reading");
-    const span = stage.querySelector(`[data-para="${p}"] .w[data-w="${w}"]`);
+    const span = stage.querySelector(`[data-para="${reader.dom[p]}"] .w[data-w="${w}"]`);
     if (!span) return;
     span.classList.add("reading");
     const n = pages.indexOf(span.closest(".book-page"));
@@ -933,7 +935,7 @@ function showBook(course, questions, to = null, at = null) {
   reader.from = (span) => {
     const d = reader.data, box = span && span.closest("[data-para]");
     if (!d || !box) return;
-    const para = d.paras[Number(box.dataset.para)];
+    const para = d.paras.find((x) => x.t === paraText[Number(box.dataset.para)]);
     if (!para) return;
     reader.audio.currentTime = para.w[Number(span.dataset.w)] ?? para.s;
     reader.p = reader.w = -1;
@@ -945,6 +947,7 @@ function showBook(course, questions, to = null, at = null) {
         const r = await fetch(`${base}.json?v=${V}`);
         if (!r.ok) throw new Error(String(r.status));
         reader.data = await r.json();
+        reader.dom = reader.data.paras.map((x) => paraText.indexOf(x.t));
       } catch (e) { if (readBtn) { readBtn.disabled = true; readBtn.textContent = "No voice here yet"; } return; }
       reader.audio = new Audio(`${base}.mp3?v=${V}`);
       reader.audio.preload = "auto";
