@@ -16,6 +16,8 @@
 //                                 principles.js; with "group: book" the course is listed under Books)
 //   play: win                    (optional, endgame courses: after a line, "Play it out" against
 //                                 the engine from the line's first position until it is won)
+//   audio: bm_lewis              (optional, books: sections are read aloud from books/audio/<id>/<n>.mp3
+//                                 and <n>.json, made by tools/book_audio.py with this voice)
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
 //   kind: Middlegame tactics     (optional: what the course card calls it; tactics courses
@@ -96,7 +98,7 @@ function parse(text) {
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher|play|unit):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher|play|unit|audio):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
