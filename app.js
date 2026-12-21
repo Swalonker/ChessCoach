@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.21r";
+const VERSION = "2026.12.21s";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,35 @@ const VERSION = "2026.12.21r";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221r";
-import * as core from "./core.js?v=20261221r";
-import { openArchive } from "./store.js?v=20261221r";
-import { PIECES } from "./pieces.js?v=20261221r";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221r";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221r";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221r";
-import { playerProfile } from "./profile.js?v=20261221r";
-import { Chess } from "./chess.js?v=20261221r";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221r";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221r";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221r";
-import { showBots, mountBattle } from "./botsview.js?v=20261221r";
-import { buildBot } from "./bots.js?v=20261221r";
-import * as account from "./account.js?v=20261221r";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261221r";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221r";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221r";
-import * as quest from "./quest.js?v=20261221r";
-import * as aiCoach from "./aicoach.js?v=20261221r";
-import * as own from "./mypuzzles.js?v=20261221r";
-import { BotEngine, chooseMove } from "./bots.js?v=20261221r";
-import { showScout } from "./scoutview.js?v=20261221r";
-import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221r";
-import { showBoard } from "./board.js?v=20261221r";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221r";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221r";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221r";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221r";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261221s";
+import * as core from "./core.js?v=20261221s";
+import { openArchive } from "./store.js?v=20261221s";
+import { PIECES } from "./pieces.js?v=20261221s";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261221s";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261221s";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261221s";
+import { playerProfile } from "./profile.js?v=20261221s";
+import { Chess } from "./chess.js?v=20261221s";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261221s";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261221s";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261221s";
+import { showBots, mountBattle } from "./botsview.js?v=20261221s";
+import { buildBot } from "./bots.js?v=20261221s";
+import * as account from "./account.js?v=20261221s";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261221s";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261221s";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261221s";
+import * as quest from "./quest.js?v=20261221s";
+import * as aiCoach from "./aicoach.js?v=20261221s";
+import * as own from "./mypuzzles.js?v=20261221s";
+import { BotEngine, chooseMove } from "./bots.js?v=20261221s";
+import { showScout } from "./scoutview.js?v=20261221s";
+import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261221s";
+import { showBoard } from "./board.js?v=20261221s";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261221s";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261221s";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261221s";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261221s";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -735,20 +735,6 @@ const STORAGE_NOTE = {
 // one by one: Lasker's cafe, then the other eras on 2026-12-17: "just a banner of that time
 // with the champ"); Steinitz keeps the first one, and a missing file falls back to it.
 const STORY_BANNER = "story-banner", ERA_BANNERS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-function storyBanner() {
-  // Always where you are in the story, not the era you last looked at
-  // (Sebastian, 2026-12-17: looking at Kasparov's era made the home page say "continue" there).
-  const q = quest.loadQuest(), n = quest.frontier(q), champ = quest.champion(n);
-  const started = Boolean(q.intro);
-  return `<button class="card wide story-banner" id="to-story">
-      <img src="art/${started && ERA_BANNERS.has(n) ? `${STORY_BANNER}-${n}` : STORY_BANNER}.webp?v=${ART_V}" alt="" width="1800" height="600"
-        onerror="this.onerror=null; this.src='art/${STORY_BANNER}.webp?v=${ART_V}'">
-      <span class="sb-text"><span class="eyebrow">Story</span>
-        <span class="sb-title">${started ? `${champ.year} · ${esc(champ.name)}` : "Chess through time"}</span>
-        <span class="btn sb-go">${started ? "Continue" : "Start the story"}</span></span>
-    </button>`;
-}
-
 // The course to go on with, on the home page: the one with lines due, else the
 // one you practised last, else a first repertoire; with its board and one button.
 async function homeCourse() {
@@ -796,7 +782,9 @@ async function homeRecommend() {
   const pic = top && example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess
     && categoryOf(m, g.colour === "White" ? "w" : "b") === top.key)));
 
-  box.innerHTML = `<p class="eyebrow">Recommended for you${newTag("recommend")}</p>
+  // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
+  // explaining lines (his words: "this over explaining ... don't do that").
+  box.innerHTML = `<img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="2048" height="512" onerror="this.remove()">
     <div class="rec-ladder">${BANDS.map((b, i) => `<span class="rung${i === band ? " now" : i < band ? " done" : ""}">
       ${i === band && rating ? `<em>You · ${rating}</em>` : ""}<b>${b.name}</b><small>${b.range}</small></span>`).join("")}</div>
     ${top ? `<div class="rec-main">
@@ -805,7 +793,6 @@ async function homeRecommend() {
         <h2>${top.icon} ${esc(top.name)}</h2>
         <div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, top.share)}%"></i></div>
           <div class="line"><span class="count">${top.share}% of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
-        ${pic ? `<p class="rec-played">You played <strong>${esc(pic.san)}?</strong></p>` : ""}
         <button class="btn" id="rec-practise">Practise ${esc(top.name.toLowerCase())}</button></div>
     </div>` : ""}
     <div class="rec-tiles">${list.map((p) => {
@@ -833,7 +820,9 @@ function showHome() {
   const mistakes = allMistakes();
   const plan = core.planSession(mistakes);
 
-  let html = storyBanner();
+  // Recommended for you leads the page (Sebastian, 2026-12-21: "more important to improving
+  // your game"); the Story banner lives on the Story page only.
+  let html = `<div class="card wide recommend" id="home-recommend" hidden></div>`;
 
   const report = sinceLastTime(state.games, state.seenBefore);
   state.finale = null;
@@ -849,8 +838,7 @@ function showHome() {
     html += progressCard(report);
   }
 
-  html += `<div class="card wide home-course" id="home-course" hidden></div>
-    <div class="card wide recommend" id="home-recommend" hidden></div>`;
+  html += `<div class="card wide home-course" id="home-course" hidden></div>`;
 
   if (state.engineState === "failed") {
     html += `<div class="verdict error"><strong>The chess engine could not start in this browser.</strong>
@@ -871,7 +859,6 @@ function showHome() {
   homeCourse();
   homeRecommend();
   mountBoards(view, [], report);
-  document.getElementById("to-story").onclick = () => { window.scrollTo(0, 0); setNav("quest"); showQuest(quest.frontier(quest.loadQuest())); };
   const demo = document.getElementById("demo");
   if (demo) demoBoard(demo);
 
@@ -4576,7 +4563,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221r" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221s" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4622,7 +4609,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221r" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261221s" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }

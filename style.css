@@ -288,17 +288,17 @@ h3.section { font-family: var(--body); }
    board on the left with the coach in a panel beside it. */
 @media (min-width: 960px) {
   #app { max-width: 640px; }
-  #app[data-view="home"], #app[data-view="strategy"], #app[data-view="practice"], #app[data-view="profile"], #app[data-view="weak"] { max-width: 1080px; }
+  #app[data-view="home"], #app[data-view="puzzles"], #app[data-view="strategy"], #app[data-view="practice"], #app[data-view="profile"], #app[data-view="weak"] { max-width: 1080px; }
   #app[data-view="puzzle"] { max-width: 1240px; padding-bottom: 16px; }
   .nav { max-width: 560px; }
 
   /* A grid, not newspaper columns: cards pair up row by row, so tops and
      bottoms line up and both columns end together. */
-  #app[data-view="home"] #view, #app[data-view="strategy"] #view, #app[data-view="practice"] #view, #app[data-view="profile"] #view, #app[data-view="weak"] #view {
+  #app[data-view="home"] #view, #app[data-view="puzzles"] #view, #app[data-view="strategy"] #view, #app[data-view="practice"] #view, #app[data-view="profile"] #view, #app[data-view="weak"] #view {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px; align-items: stretch; margin-top: 12px;
   }
-  #app[data-view="home"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="practice"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
+  #app[data-view="home"] #view > *, #app[data-view="puzzles"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="practice"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
   #app[data-view] #view > h3.section { margin: 12px 4px -4px; }
@@ -2152,3 +2152,16 @@ details.fold > .card { margin: 0; border-top: 0; border-top-left-radius: 0; bord
 @media (min-width: 700px) { .endgame-learn { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .endgame-learn .eyebrow { grid-column: 1 / -1; } }
 /* A set ending starts with most pieces gone: the rows of captured pieces say nothing there. */
 .endgame-play .cap-above, .endgame-play .cap-below { display: none; }
+
+/* Puzzles page: as wide as the home page, so its three columns have room. */
+#app[data-view="puzzles"] .combo-card .drop-phases .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1000px) { #app[data-view="puzzles"] .combo-col.best-col .mini-board { max-width: 300px; margin-left: auto; margin-right: auto; } }
+@media (max-width: 480px) { .drop-phases .btn { font-size: 0.88rem; } }
+
+/* Home: the picture across the top of the recommendations card. */
+.recommend { overflow: hidden; }
+.rec-banner { display: block; width: calc(100% + 2 * var(--rec-pad, 16px)); max-width: none; height: auto; aspect-ratio: 4 / 1; object-fit: cover;
+  margin: calc(-1 * var(--rec-pad, 16px)) calc(-1 * var(--rec-pad, 16px)) 0; }
+.recommend > .rec-ladder:first-child { margin-top: 20px; }
+@media (min-width: 900px) { .rec-banner { aspect-ratio: 5 / 1; } }
+.rec-banner { object-position: 50% 8%; }
