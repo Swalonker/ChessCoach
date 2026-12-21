@@ -784,9 +784,9 @@ async function homeRecommend() {
 
   // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
   // explaining lines (his words: "this over explaining ... don't do that").
-  box.innerHTML = `<img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="2048" height="512" onerror="this.remove()">
-    <div class="rec-ladder">${BANDS.map((b, i) => `<span class="rung${i === band ? " now" : i < band ? " done" : ""}">
-      ${i === band && rating ? `<em>You · ${rating}</em>` : ""}<b>${b.name}</b><small>${b.range}</small></span>`).join("")}</div>
+  box.innerHTML = `<img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()">
+    <div class="rec-ladder">${BANDS.map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}">
+      <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
     ${top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
@@ -806,6 +806,20 @@ async function homeRecommend() {
   box.hidden = false;
   const practise = document.getElementById("rec-practise");
   if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
+  // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
+  // you to end game, the relevant things that you can practice it on").
+  for (const b of box.querySelectorAll("[data-rung]")) b.onclick = () => {
+    track("recommend-rung");
+    window.scrollTo(0, 0);
+    const i = Number(b.dataset.rung);
+    if (i === 0) {
+      const loose = spots && spots.cats.find((c) => c.key === "hanging" || c.key === "free");
+      return loose ? practiseWeak(loose) : showPuzzles();
+    }
+    if (i === 1) return showPuzzles();
+    if (i === 2) return startPlans(null, "Every opening");
+    return showEndgames();
+  };
   for (const b of box.querySelectorAll("[data-rec]")) b.onclick = () => {
     track("recommend-course");
     window.scrollTo(0, 0);
