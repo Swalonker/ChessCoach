@@ -10,6 +10,7 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
+import { logAttempt } from "./traininglog.js?v=20261222d";
 const V = "20261222d";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -67,6 +68,7 @@ export function learned(id, now = Date.now()) {
   const all = read();
   all[id] = { b: 1, d: now + WAIT[1] };
   write(all);
+  logAttempt("learn", id, true);
   return WAIT[1];
 }
 
@@ -76,6 +78,7 @@ export function reviewed(id, clean, now = Date.now()) {
   const b = clean ? Math.min(TOP, ((all[id] && all[id].b) || 0) + 1) : 1;
   all[id] = { b, d: now + WAIT[b] };
   write(all);
+  logAttempt("course", id, clean);
   return { box: b, wait: WAIT[b] };
 }
 
@@ -257,6 +260,7 @@ function readQuiz() {
 export function answered(id, right, now = Date.now()) {
   const all = readQuiz();
   all[id] = { r: right ? ((all[id] && all[id].r) || 0) + 1 : 0, t: now };
+  logAttempt("quiz", id, right);
   try { localStorage.setItem(QUIZ_KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
 }
 

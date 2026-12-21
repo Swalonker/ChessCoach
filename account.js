@@ -307,6 +307,15 @@ export async function signIn(email, password) {
   if (error) fail(error);
 }
 
+/** Calls one of the account's SQL functions (the Stats page's stats_* functions). */
+export async function rpc(name, args) {
+  if (!enabled || !acct.user) throw new Error("Not signed in.");
+  const c = await client();
+  const { data, error } = await c.rpc(name, args || {});
+  if (error) throw error;
+  return data;
+}
+
 /** Log out on this device. The games and progress stay in this browser. */
 /** The signed-in person's access token, for the site's own server functions (the AI coach). */
 export async function accessToken() {

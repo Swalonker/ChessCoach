@@ -1,0 +1,42 @@
+// The training log: one entry per puzzle, course line, drill, quiz question,
+// endgame or Daily routine stage, so the Stats page can set what you practised
+// next to how your games went.
+//
+// Kept in localStorage, one list per month (chess-coach.log-YYYY-MM), so the
+// account sync sends it like any other progress list and the warehouse
+// (supabase/warehouse.sql) turns it into the training_attempts table.
+// Entry: { id, t (ms), k (kind), r (what), ok, n (tries), ms (time taken) }.
+
+const PREFIX = "chess-coach.log-";
+const MAX = 6000;   // entries per month; the oldest go first
+
+const monthOf = (t) => new Date(t).toISOString().slice(0, 7);
+
+export function logAttempt(kind, ref, ok, extra = {}) {
+  try {
+    const t = Date.now(), key = PREFIX + monthOf(t);
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(key)) || []; } catch (err) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    const entry = { id: t.toString(36) + Math.random().toString(36).slice(2, 6), t, k: kind, r: String(ref || "").slice(0, 80), ok: Boolean(ok) };
+    if (Number.isFinite(extra.n)) entry.n = extra.n;
+    if (Number.isFinite(extra.ms)) entry.ms = Math.round(extra.ms);
+    list.push(entry);
+    if (list.length > MAX) list = list.slice(list.length - MAX);
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch (err) { /* the log is a convenience only */ }
+}
+
+/** Every logged attempt on this device, oldest first. */
+export function attempts() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(PREFIX)) continue;
+      const list = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(list)) out.push(...list);
+    }
+  } catch (err) { /* nothing readable */ }
+  return out.sort((a, b) => a.t - b.t);
+}

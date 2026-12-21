@@ -38,6 +38,8 @@ import { showScout } from "./scoutview.js?v=20261222d";
 import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261222d";
 import { showBoard } from "./board.js?v=20261222d";
 import { createRoutine, doneToday, greeting } from "./routine.js?v=20261222d";
+import { logAttempt } from "./traininglog.js?v=20261222d";
+import { showStats } from "./statsview.js?v=20261222d";
 import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261222d";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261222d";
 import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261222d";
@@ -1801,7 +1803,7 @@ function rememberSeenGames() {
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
 const LEARN = ["courses", "endgames", "books", "quest"];
-const TRAIN = ["home", "puzzles", "routine", "practice", "board", "coach", "strategy"];
+const TRAIN = ["home", "puzzles", "routine", "practice", "board", "coach", "strategy", "stats"];
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN]];
 function setNav(current, opts) {
   routeTo(current, opts);
@@ -1833,7 +1835,7 @@ function setNav(current, opts) {
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
 const PATHS = { home: "", puzzles: "puzzles", routine: "routine", courses: "courses", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
-  quest: "story", scout: "scout", strategy: "strategy", profile: "profile", news: "media", account: "account" };
+  quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
   let parts = [];
@@ -3013,6 +3015,7 @@ async function finish() {
       : core.reschedule(mistake.box, result.correct, false));
     state.stats.attempts += 1;
     state.stats.correct += result.correct ? 1 : 0;
+    logAttempt("puzzle", mistake.id, result.correct && clean);
   }
   (game.lichess ? Promise.resolve(true) : persist(() => state.store.saveGame(game)))
     .then((ok) => ok && (game.lichess || p.practice || persist(() => state.store.saveStats(state.stats))))
@@ -8898,6 +8901,7 @@ document.querySelector('#nav [data-view="endgames"]').onclick = () => go(showEnd
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
 document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRoutine);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
+document.querySelector('#nav [data-view="stats"]').onclick = () => go(openStats);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
@@ -8912,6 +8916,15 @@ function openAccount() {
   showAccount({ view, setNav, toast, gameCount: () => state.games.length });
 }
 mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
+
+// The Stats page lives in statsview.js: SQL over your games and training, from the account's warehouse.
+function openStats() {
+  state.puzzle = null;
+  track("view-stats");
+  showStats({ view, setNav, account, stillBoard, Chess, newTag,
+    login: () => { window.scrollTo(0, 0); go(openAccount); },
+    gameCount: () => state.games.length });
+}
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
