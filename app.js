@@ -735,20 +735,6 @@ const STORAGE_NOTE = {
 // one by one: Lasker's cafe, then the other eras on 2026-12-17: "just a banner of that time
 // with the champ"); Steinitz keeps the first one, and a missing file falls back to it.
 const STORY_BANNER = "story-banner", ERA_BANNERS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-function storyBanner() {
-  // Always where you are in the story, not the era you last looked at
-  // (Sebastian, 2026-12-17: looking at Kasparov's era made the home page say "continue" there).
-  const q = quest.loadQuest(), n = quest.frontier(q), champ = quest.champion(n);
-  const started = Boolean(q.intro);
-  return `<button class="card wide story-banner" id="to-story">
-      <img src="art/${started && ERA_BANNERS.has(n) ? `${STORY_BANNER}-${n}` : STORY_BANNER}.webp?v=${ART_V}" alt="" width="1800" height="600"
-        onerror="this.onerror=null; this.src='art/${STORY_BANNER}.webp?v=${ART_V}'">
-      <span class="sb-text"><span class="eyebrow">Story</span>
-        <span class="sb-title">${started ? `${champ.year} · ${esc(champ.name)}` : "Chess through time"}</span>
-        <span class="btn sb-go">${started ? "Continue" : "Start the story"}</span></span>
-    </button>`;
-}
-
 // The course to go on with, on the home page: the one with lines due, else the
 // one you practised last, else a first repertoire; with its board and one button.
 async function homeCourse() {
@@ -796,7 +782,9 @@ async function homeRecommend() {
   const pic = top && example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess
     && categoryOf(m, g.colour === "White" ? "w" : "b") === top.key)));
 
-  box.innerHTML = `<p class="eyebrow">Recommended for you${newTag("recommend")}</p>
+  // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
+  // explaining lines (his words: "this over explaining ... don't do that").
+  box.innerHTML = `<img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="2400" height="600" onerror="this.remove()">
     <div class="rec-ladder">${BANDS.map((b, i) => `<span class="rung${i === band ? " now" : i < band ? " done" : ""}">
       ${i === band && rating ? `<em>You · ${rating}</em>` : ""}<b>${b.name}</b><small>${b.range}</small></span>`).join("")}</div>
     ${top ? `<div class="rec-main">
@@ -805,7 +793,6 @@ async function homeRecommend() {
         <h2>${top.icon} ${esc(top.name)}</h2>
         <div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, top.share)}%"></i></div>
           <div class="line"><span class="count">${top.share}% of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
-        ${pic ? `<p class="rec-played">You played <strong>${esc(pic.san)}?</strong></p>` : ""}
         <button class="btn" id="rec-practise">Practise ${esc(top.name.toLowerCase())}</button></div>
     </div>` : ""}
     <div class="rec-tiles">${list.map((p) => {
@@ -833,7 +820,9 @@ function showHome() {
   const mistakes = allMistakes();
   const plan = core.planSession(mistakes);
 
-  let html = storyBanner();
+  // Recommended for you leads the page (Sebastian, 2026-12-21: "more important to improving
+  // your game"); the Story banner lives on the Story page only.
+  let html = `<div class="card wide recommend" id="home-recommend" hidden></div>`;
 
   const report = sinceLastTime(state.games, state.seenBefore);
   state.finale = null;
@@ -849,8 +838,7 @@ function showHome() {
     html += progressCard(report);
   }
 
-  html += `<div class="card wide home-course" id="home-course" hidden></div>
-    <div class="card wide recommend" id="home-recommend" hidden></div>`;
+  html += `<div class="card wide home-course" id="home-course" hidden></div>`;
 
   if (state.engineState === "failed") {
     html += `<div class="verdict error"><strong>The chess engine could not start in this browser.</strong>
@@ -871,7 +859,6 @@ function showHome() {
   homeCourse();
   homeRecommend();
   mountBoards(view, [], report);
-  document.getElementById("to-story").onclick = () => { window.scrollTo(0, 0); setNav("quest"); showQuest(quest.frontier(quest.loadQuest())); };
   const demo = document.getElementById("demo");
   if (demo) demoBoard(demo);
 

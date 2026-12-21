@@ -2157,3 +2157,10 @@ details.fold > .card { margin: 0; border-top: 0; border-top-left-radius: 0; bord
 #app[data-view="puzzles"] .combo-card .drop-phases .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1000px) { #app[data-view="puzzles"] .combo-col.best-col .mini-board { max-width: 300px; margin-left: auto; margin-right: auto; } }
 @media (max-width: 480px) { .drop-phases .btn { font-size: 0.88rem; } }
+
+/* Home: the picture across the top of the recommendations card. */
+.recommend { overflow: hidden; }
+.rec-banner { display: block; width: calc(100% + 2 * var(--rec-pad, 16px)); max-width: none; height: auto; aspect-ratio: 4 / 1; object-fit: cover;
+  margin: calc(-1 * var(--rec-pad, 16px)) calc(-1 * var(--rec-pad, 16px)) 0; }
+.recommend > .rec-ladder:first-child { margin-top: 20px; }
+@media (min-width: 900px) { .rec-banner { aspect-ratio: 5 / 1; } }
