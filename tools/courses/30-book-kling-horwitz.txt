@@ -1,0 +1,175 @@
+id: book-kling-horwitz
+title: Kling and Horwitz: Chess Studies
+side: w
+group: book
+kind: Interactive book
+teacher: klinghorwitz
+unit: Part
+level: All levels
+cover: 8/8/8/2p5/2Pp4/3K2Pk/7P/8 w - - 0 1
+blurb: The first great book of endgames, from 1851. Seventeen of its studies to play out: pawn endings, bishops, a rook against pawns, rook endings and a queen against a pawn.
+// Source: J. Kling and B. Horwitz, "Chess Studies; or, Endings of Games" (London 1851), scan at
+// archive.org (chessstudiesore00horwgoog). Josef Kling died in 1876 and Bernhard Horwitz in 1885,
+// so the book is in the public domain. The book is a collection of diagrams, each with its moves
+// and at most a line or two of remark. The positions were read from the page scans and every
+// line was replayed and checked with Stockfish. The "|" lines are the book's own words; the
+// notes on the moves, the "=" summaries, the "!" puzzles and the captions are written for this
+// site. The book counts Black's ranks from Black's side; the moves here are in modern notation.
+// Done so far: King and Pawns I-VI, VIII, X, XIV; Bishops and Pawns II, III; Rook against Pawns
+// I-III; Rook against Rook I-III; Queen against Pawns I. (Queen against Pawns No. II is left out: Stockfish finds a draw for Black with 1...c2.) The other 190 studies are still to come.
+
+# King and pawns
+> Nine pawn endings from the first pages of the book. Almost every one turns on the same thing: which king has to move when the two kings face each other.
+## One pawn each: only a draw
+| King and Pawns against King and Pawns, No. I. White can only draw.
+fen: 3k4/3p4/3K4/8/8/8/3P4/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. I
+1. d4 {Two squares at once. Your king already stands as well as it can.} 1... Kc8 {He steps aside and lets your king in.} 2. Ke7 {You attack his pawn.} 2... d5 {The book: the only move to draw. He gives the pawn up at once, so that his king gets back in front of yours in time.} 3. Ke6 {You go after it.} 3... Kd8 4. Kxd5 {You have won the pawn.} 4... Kd7 {But his king stands straight in front of yours with you to move. That is the opposition, and it holds the draw.}
+= Winning a pawn is not winning the game: if his king takes the opposition in front of your pawn, it is a draw.
+! 0 3 | His king blocks your pawn's road and your king is already on the sixth rank. What can you still try? | Push the pawn two squares and go round with the king to attack his pawn | Play the king to e6 and wait ~ Waiting gives him nothing to worry about. The try is to attack his pawn from e7. | Push the pawn one square only ~ The slow push changes nothing. His king still gets in front in time.
+
+## Losing a move with the king
+| No. II. White wins.
+| White, by the mode of play adopted, gains either the opposition and wins with his Queen's Pawn, or else gains the Black Pawn, and then wins easily.
+fen: 8/3k4/1p1P4/1P1K4/8/8/8/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. II
+1. Ke5 {If it were Black's move here he would be lost at once. So you walk a triangle, e5, d4, e4 and back, to hand him the move.} 1... Kd8 {He has only two squares, d8 and d7, to shuffle between.} 2. Kd4 {The second corner of the triangle.} 2... Kc8 {The book: or to e8.} 3. Ke4 {The third corner.} 3... Kd8 4. Ke5 {Back on e5.} 4... Kd7 5. Kd5 {The first position again, but now Black has to move.} 5... Kd8 {Whatever he plays, he leaves c6 or e6 open.} 6. Kc6 {In.} 6... Ke8 7. Kxb6 {The pawn falls and your b pawn runs.} 7... Kd7 8. Kc5 {You keep both pawns. The rest is easy.}
+= Your king has three squares to walk round, his has two. So you can give him the move whenever you need to.
+|? @0 ; Kc4 Kxd6 ; Why not go for his pawn at once: your pawn on d6 falls first, and it is only a draw.
+! 0 5 | The position would be won if only Black had to move. What is the idea? | Walk the king in a triangle, e5, d4, e4 and back, so the same position comes with Black to move | Push the pawn to d7 at once ~ His king simply stays in front of it and you have nothing left to try. | Go to c4 and round to his b pawn ~ You leave your d pawn alone and he takes it.
+
+## Two pawns that cannot win
+| No. III. Black with the move cannot win.
+| White has only to wait for Black to play to his King's third, and to answer either K to d4, or f4.
+fen: 8/4k3/3p1p2/8/4P3/4K3/8/8 b - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. III
+1... Ke6 {He comes forward. Now you take a square next to your pawn.} 2. Kd4 {Your king and pawn hold d5, e5 and f5. He cannot come in.} 2... Kd7 {He goes back to try the other side.} 3. Kd5 {You follow him.} 3... Ke7 4. Kc4 {You step back and wait.} 4... Ke6 5. Kd4 {The same position again. He makes no progress.}
+= A pawn down is not lost while your king and pawn stand together and keep his king out.
+
+## The pawn gives itself up to open a road
+| No. IV. White wins.
+| Should White, on his first move, play his King, the game would be drawn; and on his second move White must play his King in opposition to the Black King. For example, should Black play K to c8, White's reply must be, K to e4.
+fen: 3k4/3p4/8/3P4/3P4/3K4/8/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. IV
+1. d6 {The front pawn goes to d6 and fixes his pawn on d7. That pawn is now your target.} 1... Ke8 {He goes one way.} 2. Kc4 {So you go the other.} 2... Kf7 3. Kb5 {Round the back.} 3... Ke6 {He attacks your pawn.} 4. Kc5 {You guard it, and he has to give way again.} 4... Kf7 5. Kb6 {Next comes c7, and his pawn on d7 falls.}
+= Fix his pawn, then walk your king round to it on the side his king has left.
+|? @1 ; Kc8 Ke4 Kd8 Kf5 Ke8 Ke5 ; If he goes to c8 you go to e4, as the book says, and come in on the other side.
+
+## Rook's pawn and knight's pawn: a draw
+| No. V. White can only draw.
+fen: 8/6kp/8/6KP/8/8/6P1/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. V
+1. g3 {One square.} 1... Kh8 {He waits in the corner.} 2. Kh6 2... Kg8 3. g4 3... Kh8 4. g5 4... Kg8 {His king steps between g8 and h8, and it is on g8 at the wrong moment for you.} 5. g6 5... hxg6 {He takes, and you have to take back.} 6. hxg6 6... Kh8 7. g7+ {The pawn comes to the seventh rank with check.} 7... Kg8 8. Kg6 {Stalemate. Black has no move.}
+= Count the squares: your pawn must reach g6 when his king is on h8, not on g8.
+
+## The same pawns, and White wins
+| No. VI. White wins.
+| In the preceding diagram Black having obtained the opposition draws, but in the present example White wins from being first enabled to command the opposition.
+fen: 8/6kp/8/7P/7K/8/6P1/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. VI
+1. Kg5 {Your king comes to g5 with Black to move. In the last position it was your move here.} 1... Kf7 2. Kh6 {Into the hole.} 2... Kg8 3. g3 {Now you choose: one square or two. One square makes the count come out right.} 3... Kh8 4. g4 4... Kg8 5. g5 5... Kh8 6. g6 {This time his king is in the corner when the pawn arrives.} 6... hxg6 7. hxg6 7... Kg8 8. g7 {Without check. He has to step out and the pawn queens.}
+= A pawn still on its first square lets you choose between one step and two. That choice wins the count.
+|? @1 ; Kg8 Kh6 Kh8 g4 Kg8 g5 Kh8 g6 ; If he goes to g8 at once, the pawn goes two squares, and again it reaches g6 with his king on h8.
+! 4 7 | Your king is on h6 and the pawn is still on g2. His king is on g8. How far does the pawn go? | One square, to g3, so that it arrives on g6 when his king is in the corner | Two squares, to g4 ~ Then the pawn arrives on g6 with his king on g8, he takes, and the end is stalemate. | It does not matter ~ It decides the game. Count where his king will be when the pawn gets to g6.
+
+## The only move to win
+| No. VIII. White to move and win.
+fen: 8/8/3pkp2/8/8/3PK3/5P2/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. VIII
+1. Ke4 {The book: the only move to win. Your king takes the opposition.} 1... d5+ {He pushes you back with a check.} 2. Kf4 {The book: had White played to d4, Black would have drawn. From f4 you threaten to come in on f5.} 2... Kd6 3. Kf5 {You attack the f pawn.} 3... Kc5 {He runs for your d pawn.} 4. Kxf6 4... Kd4 5. Ke6 {Back towards the d pawns. He takes yours, and you take his.} 5... Kxd3 6. Kxd5 {And your last pawn, still on f2, wins.}
+= The f pawn stayed at home on f2. That spare move is what wins: see the next position.
+|? @5 ; Ke7 d4 Kf7 f4 ; If he defends the f pawn instead, your pawns step up, and the spare move by the f pawn makes him give way.
+
+## The same position, one pawn further: a draw
+| No. X. White with the move can only draw.
+| White having advanced his f pawn, cannot win as in problem No. 8.
+fen: 8/8/3pkp2/8/8/3PKP2/8/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. X
+1. Ke4 1... d5+ 2. Kf4 2... f5 {With your pawn on f3 he has this move: your king cannot go to f5.} 3. Kg5 3... Ke5 4. f4+ 4... Kd4 {He goes for your d pawn.} 5. Kxf5 5... Kxd3 {Each side has one pawn left and each will queen. A draw.}
+= Do not push a pawn before you have to. On f2 it won, on f3 it only draws.
+|? @0 ; Kf4 Kd5 Kf5 Kd4 Kxf6 Kxd3 ; The book's other try: the king goes round at once, and again the pawns come off together.
+
+## A long march
+| No. XIV. White to move and win.
+fen: 8/8/8/2p5/2Pp4/3K2Pk/7P/8 w - - 0 1
+source: Chess Studies, King and Pawns against King and Pawns, No. XIV
+1. Ke4 {His king attacks your h pawn. Your king comes over to the pawns.} 1... Kg4 2. h4 {Two squares. Now the pawns guard each other.} 2... Kh5 3. Kf4 3... Kh6 4. g4 4... Kg6 5. h5+ {The pawns go up together with the king beside them.} 5... Kh6 6. Ke4 {A waiting walk. You must keep an eye on his passed d pawn too.} 6... Kg5 7. Kf3 7... Kh6 8. Kf4 {Back again, and now he is the one who has to move.} 8... Kh7 9. g5 9... Kg7 10. g6 {The book: had White played the rook's pawn, Black would have drawn.} 10... Kh6 11. Kg4 11... Kg7 12. Kg5 {Now he has no king move that does not lose, so his pawn has to run.} 12... d3 13. h6+ 13... Kh8 14. Kf6 {You let his pawn go. Your attack is faster.} 14... d2 15. Kf7 15... d1=Q 16. g7+ 16... Kh7 17. g8=Q+ 17... Kxh6 18. Qg6# {Mate. He queened first and it did not help him.}
+= Two pawns side by side with the king next to them drive his king back. Count the race at the end: you queen with check.
+! 0 3 | His king is about to take your h pawn. What do you do? | King to e4, towards the pawns, and then the h pawn goes two squares so that the pawns guard each other | Push the g pawn to g4 ~ His king takes it, and the h pawn falls next. | King to c2, to get round his d pawn ~ His king takes on h2, and then it wins the g pawn too.
+
+# Bishops and pawns
+> A bishop is a long-range piece, but it is only one piece. Three pawns can be too many for it, and with a new queen it helps to weave a mate.
+## Three pawns beat the bishop
+| Bishops and Pawns, No. II. Black wins.
+| White with his King and Bishop is not able to stop the advance of Black's pawns, as Black can sacrifice the Pawns on the King and Knight's file, and win with the Bishop's Pawn.
+fen: 8/8/8/8/8/5p1k/4p1p1/4B1K1 b - - 0 1
+as: b
+source: Chess Studies, Bishops and Pawns, No. II
+1... Kg4 {Your king sets off on a long walk round to d1.} 2. Kf2 2... Kf4 3. Bd2+ 3... Ke4 4. Ba5 {The bishop can only wait. It has to keep guarding e1.} 4... Kd3 5. Bb4 5... Kc2 6. Ba5 6... Kd1 {Your king has arrived next to the queening square.} 7. Bb4 7... e1=Q+ {The first pawn gives itself up.} 8. Bxe1 8... g1=Q+ {And the second, to pull his king away.} 9. Kxg1 9... Kxe1 {The bishop is gone. Your last pawn is two steps from queening and his king cannot stop it.}
+= Bring the king round to help, then give up two pawns to queen the third.
+! 0 5 | Your three pawns are held by the bishop and the king. What is the idea? | Walk the king round to d1, then give up the e pawn and the g pawn so that the f pawn wins | Queen the g pawn or the e pawn at once ~ Neither can move: the king and the bishop stand on their queening squares. | Push the f pawn with check ~ The bishop takes it, and two pawns alone do not win.
+
+## Queen and bishop weave a mate
+| No. III. White to move and win.
+| White without the Bishop could not win.
+fen: 3B4/4P3/8/8/8/3K4/p7/1k6 w - - 0 1
+source: Chess Studies, Bishops and Pawns, No. III
+1. e8=Q {Both sides queen.} 1... a1=Q 2. Qe1+ {But you move first, and his king stands badly in the corner.} 2... Ka2 3. Qe6+ 3... Kb1 {The book: best.} 4. Bf6 {The bishop joins in with an attack on his queen.} 4... Qa3+ 5. Bc3 {It blocks the check and takes b2 and a1 from him.} 5... Qa4 6. Qe1+ 6... Ka2 7. Qa1+ {The bishop guards the queen.} 7... Kb3 8. Qb2# {Mate.}
+= When both sides queen, the one who checks first with a piece near by usually wins.
+
+# A rook against pawns
+> Two pawns on the sixth and seventh rank can be stronger than a rook, unless your king is close. Three studies on how close is close enough.
+## He has to take a knight
+| Rook against Pawns, No. I. White to move and win.
+| White, by playing Rook to h8, and afterwards taking Bishop's Pawn, compels Black to Knight his Pawn, and the position then becomes one of interest and instruction.
+fen: 8/8/8/8/k1K5/2p5/1p5R/8 w - - 0 1
+source: Chess Studies, Rook against Pawns, No. I
+1. Rh8 {You threaten mate on a8. His king has to step out.} 1... Ka5 2. Kxc3 {Now a new queen on b1 would be lost to a rook check and Rb8.} 2... b1=N+ {So he takes a knight, with check.} 3. Kb2 {You attack it.} 3... Nd2 4. Rh4 {The rook cuts the knight off from its king.} 4... Kb5 5. Kc3 5... Nb1+ 6. Kc2 6... Na3+ 7. Kb3 7... Nb1 8. Rh2 {The knight has no square left. It is lost.}
+= A knight far from its king is hunted down: take away its squares one by one.
+! 0 3 | He threatens to queen on b1. Your rook stands on h2. What is the idea? | Rook to h8 first, with a mate threat on a8, and then the king takes on c3 | Take on b2 with the rook ~ His c pawn takes the rook. | King takes c3 at once ~ He queens on b1 and you are the one fighting for a draw.
+
+## The king runs beside his king
+| No. II. White to move and draw.
+fen: 8/8/5K2/7k/8/p7/1p6/1R6 w - - 0 1
+source: Chess Studies, Rook against Pawns, No. II
+1. Kf5 {Your rook holds the pawns for now. His king wants to come round to help them, so you walk beside it.} 1... Kh4 2. Kf4 2... Kh3 3. Kf3 3... Kh2 4. Ke3 {Now you turn towards the pawns.} 4... Kg3 5. Rg1+ {A check to push him back.} 5... Kh2 6. Rb1 {And home again. He cannot make progress.}
+= Keep the rook in front of the pawns and shut his king out with your own.
+
+## The rook gives itself up for stalemate
+| No. III. White to move and draw.
+fen: 8/5R2/8/8/8/2kp4/3p1K2/8 w - - 0 1
+source: Chess Studies, Rook against Pawns, No. III
+1. Rc7+ {Checks from behind drive his king across the board, away from the pawns' left side.} 1... Kd4 2. Rd7+ 2... Ke4 3. Re7+ 3... Kf5 {The book: had the king gone to f4, the rook would check on f7, and on the g file he would even lose.} 4. Re1 {The point. The rook stands on the square his pawn attacks.}
+= When his king is on the wrong side of its pawns, give the rook for the front pawn: king against king and pawn is a draw here.
+|? @7 ; dxe1=Q+ Kxe1 Ke4 Kd2 ; If he takes, your king stands in front of the last pawn, and that is a draw.
+
+# Rook endings
+> Rook and pawn against rook: how to win when your king is in front of the pawn, and how to draw when you are the one defending.
+## A check, and the king steps out
+| Rook with and without Pawns against similar forces, No. I. White to move and win.
+fen: 4K3/2k1P3/8/8/8/8/3R4/4r3 w - - 0 1
+source: Chess Studies, Rook against Rook, No. I
+1. Rc2+ {Your king is shut in front of its own pawn. The check makes his king choose a side.} 1... Kd6 {He comes towards the pawn.} 2. Kd8 {Your king steps out and threatens to queen.} 2... Rxe7 {He has to take.} 3. Rd2+ {The check pushes his king off the rook.} 3... Ke6 4. Re2+ {And this wins the rook.}
+= Check first to make his king choose, then step out with yours on the side he left.
+|? @1 ; Kb7 Rf2 Rh1 Kf7 Rh7+ Ke6 Rh8 Kd7 Rh7 Kd8 ; If his king goes the other way, your rook shelters the king on the f file and the pawn queens.
+! 0 3 | Your pawn is on the seventh rank but your own king stands in front of it. What is the idea? | Check on the c file, so his king has to choose a side, and then bring your king out | Move the king to f8 at once ~ His rook checks from f1 and your king has to go back. | Play the rook to d7 with check and keep checking ~ That wins too in the end, but the book's check on c2 is the clear way: it frees the king.
+
+## The only move to draw
+| No. II. White to move and draw.
+| All similar positions on the King's side with the Pawn so far advanced are drawn, but the case differs when the pieces are on the Queen's side, as in the following example.
+fen: 8/8/8/8/2K4R/3p4/2k5/3r4 w - - 0 1
+source: Chess Studies, Rook against Rook, No. II
+1. Rh3 {The book: the only move to draw. The rook pins his pawn down from the side.} 1... Rd2 2. Rg3 {You wait. There is room on the third rank.} 2... Rd1 3. Rh3 3... d2 {He pushes. Now the checks begin.} 4. Rc3+ 4... Kb2 5. Rb3+ 5... Ka2 6. Kc3 {Your king attacks the pawn and his rook is tied to it. A draw.}
+= Attack the pawn from the side with the rook, and check from the side when it steps forward.
+|? 8/8/8/8/3K3R/4p3/3k4/4r3 w - - 0 1 ; Rh3 Ra1 ; No. III, one file to the right: Black wins. His rook now has room on the a file to get out with checks.
+
+# A queen against a pawn
+> The queen stops the pawn by herself, but she cannot win it by herself. The king has to come.
+## The king walks up
+| Queen against Pawns, No. I. White to move and win.
+| In this position White has only to advance his King, unless Black pushes on his Pawn.
+fen: 8/7Q/6p1/5k2/8/8/8/K7 w - - 0 1
+source: Chess Studies, Queen against Pawns, No. I
+1. Kb2 {No check. The queen already holds the pawn, so the king sets off.} 1... Kf6 2. Kc3 {One step nearer with every move.} 2... g5 {He pushes. Now the queen has a move to make.} 3. Qe4 {She cuts his king off from the centre and stays behind the pawn. Then the king walks on.}
+= Queen against pawn: hold the pawn with the queen and spend every free move on the king.
+! 0 3 | Your queen holds his pawn, and your king is far away in the corner. What is the idea? | Walk the king up the board, one step each move | Check with the queen again and again ~ Checks win nothing here. His king just stays near the pawn. | Attack the pawn with the queen from g8 ~ His king guards it. The queen cannot win it alone.

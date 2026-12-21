@@ -1,0 +1,105 @@
+id: book-lasker-manual
+title: Lasker's Manual of Chess
+side: w
+group: book
+kind: Interactive book
+teacher: lasker
+unit: Part
+level: Club
+cover: 4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/3P1PPP/R1B2RK1 b - - 0 1
+blurb: The world champion's great textbook. From its Third Book, The Combination: what a combination is, why it must have an idea, and how Morphy found his queen sacrifice. The first seven examples.
+// Source: Emanuel Lasker, Lasker's Manual of Chess (English edition written by the author,
+// 1927). Lasker died in 1941, so the book is in the public domain in the EU, and (published
+// 1927) in the US. Text and diagrams from the scan at archive.org (lasker-s-manual-of-chess);
+// the positions were read from the diagrams and replayed. This file starts with the Third Book,
+// "The Combination": its opening pages and examples 1 to 7 (book pages 109 to 114). The "|"
+// lines are the book's own words, with the moves rewritten in modern notation; the notes on the
+// moves, the "=" summaries and the "!" puzzles are written for this site in our own words.
+// Still to come: the rest of the Third Book (the motifs), the Fourth Book on position play, and
+// the other books of the Manual.
+
+# What a combination is
+> Lasker's definition. Every position has violent moves: checks, captures, threats. Usually they lead to nothing. In the rare case that a chain of them forces a good result, that chain is a combination, and it always has an idea.
+| After these researches which have been enriched by the work of many generations and varied minds and which, therefore, cannot be, as yet, homogeneous, we now turn to systematic investigation. This must not be a mosaic, heterogeneously composed though in every detail beautiful; it has to be a unit, made so by reason, the business of which is not beauty but truth. To this end we begin by illuminating a concept which has to throw light upon the modern period of Chess evolution.
+| In every situation one easily discovers moves of violent, forceful and immediate effect. Their purpose is to produce a change in valuation, so as to humiliate that which is strong and to put into the foreground that which had been but slightly esteemed. Such moves are a Checkmate, the capture of a piece, the promotion of a Pawn, simultaneous attacks, Checks to King or Queen: in short, all moves which contain a menace sudden and brutal.
+| Such violent moves are opposed by moves equally violent. Attack and parry and counter-attack form therefore a chain. If in this chain link joins link in simple sequence, it is called a "variation" or a "variant." But the chain has often branches, connecting in points where two or more threats or parries continue the sequence. In that case, one speaks in the plural, "variations," and usually of a "maze" of variations.
+| In his analysis of the position the Chess-player has to see through the maze of variants in order to ascertain whether or not by forceful moves the game may be brought at once to a conclusion. He makes these investigations often, he makes them always when the hostile forces have approached each other for mortal combat. Otherwise, he might let slip a favourable opportunity or fail in vigilance and lose thereby in a moment of inattention what he has gained in an hour of concentration.
+| Nevertheless, ordinarily his work is merely prophylactic. Ordinarily, his labour remains a mere attempt, his investigation is ordinarily not made visible by his deed. The move that he chooses reflects none of his preparatory work because it is seldom that the net of variants contains a satisfactory solution.
+|_ In the rare instances that the player can detect a variation or net of them which leads to a desirable issue by force, the totality of these variations and their logical connections, their structure, are named a "combination."
+| And he who follows in his play such a chain of moves is said to "make a combination." Let us elucidate this concept by a variety of examples.
+## One variation
+| 1. White to play. White makes a combination consisting of but one variation.
+fen: 5rk1/3q1ppp/3p4/5PQ1/8/7P/6PK/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 1
+1. f6 {The pawn threatens mate on g7.} 1... g6 {The only parry.} 2. Qh6 {A new threat of mate on g7, and this one cannot be guarded: neither his queen nor his rook can cover g7.} 2... Qxh3+ {Lasker: Black has only this useless check to delay the mate.} 3. Kxh3 3... Re8 {Any move.} 4. Qg7# {Mate.}
+= Threat, forced answer, new threat: when each link is forced, there is only one line to calculate.
+| It starts with f6 threatening Mate. Only one parry is possible, g6. Hereupon Qh6, a new threat of Mate which cannot be guarded, because neither Queen nor Rook can cover the point g7. Black has only the useless Qxh3+ to delay the Mate and is lost.
+! 0 3 | Your queen stands on g5 in front of his king, and your f-pawn is next to her. His g7 is guarded only by the king. What is the idea? | Push the pawn to f6 to threaten mate on g7; after the pawn blocks on g6, the queen goes round to h6 | Check on d8 with the queen ~ There is no such check: the rook guards the back rank. | Push the h-pawn to open his king ~ Far too slow. The f-pawn does it in one move.
+
+## Two variants and an idea
+| 2. White to play. White, though the exchange behind, can force a win by a combination which has two variants.
+fen: r2q1rk1/ppp2ppp/3p4/3N4/3PQ3/4R3/PPP2PPP/6K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 2
+1. Ne7+ {The knight checks and attacks nothing else, but it takes g8 and g6 from the king and opens the way.} 1... Kh8 {If the queen takes the knight, your queen takes back and you are ahead: see the small board.} 2. Qxh7+ {The idea: the queen is given up to open the h-file.} 2... Kxh7 3. Rh3# {Mate. The knight guards g8 and g6, and the rook has the file.}
+= The knight on e7 and a rook on the h-file mate a king on h7. To get there, the queen may be given away.
+| It begins with 1.Ne7+. If the Knight is captured the Queen recaptures and White wins by superiority. And if 1...Kh8 2.Qxh7+ Kxh7 3.Rh3 Mate. This second variant embodies the "idea" of the combination, the sacrifice of the Queen.
+|? @1 ; Qxe7 Qxe7 ; The first variant: if the queen takes the knight, your queen takes the queen.
+! 2 3 | Your knight on e7 holds g8 and g6. His king is in the corner behind the h-pawn, and your rook can reach the h-file. What is the idea? | Give the queen on h7: the king must take, and the rook mates on h3 | Bring the rook to h3 first ~ Then he has time for the pawn to h6 or g6, and the mate is gone. | Take the pawn on b7 with the queen ~ A pawn, when there is mate in two.
+
+## Is it worth making?
+| 3. White to play. White would here calculate the sequence of moves beginning with 1.Qxf7.
+fen: 5r1k/5rpp/4Q3/1q6/p7/P6P/1P2R1PK/4R3 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 3
+1. Qxf7 {The queen takes a rook. If the rook takes back, your rook checks on e8 and mates: the first small board.} 1... Qb8+ {Black's counter-thrust: a check in between, so that his queen guards the back rank.} 2. g3 {The pawn blocks. A king move does as well.} 2... Rxf7 {Now he takes the queen.} 3. Re8+ {The same check.} 3... Rf8 {The right answer. Taking the rook with the queen would be bad: the second small board.} 4. Rxb8 4... Rxb8 {The calculation is at an end: a queen and a rook have been traded on each side.}
+= A combination can be forced and still win nothing. Calculate it to the end, then judge whether it is worth making.
+| If then 1...Rxf7 2.Re8+, forcing a Checkmate shortly. This is one variant, but there are others to be taken into consideration. Perhaps Black replies with a counter-thrust? 1...Qb8+ 2.K moves or g3. Thereupon 2...Rxf7. Now 3.Re8+. Here again the variation splits into two variants, either 3...Qxe8, which would be bad, and finally 3...Rf8, whereupon the calculation soon comes to an end. Shall White enter upon this course? The combination forces exchange of Rook and Queen. It depends upon his judgment whether he considers the combination worth making or not.
+|? @1 ; Rxf7 Re8+ Rf8 Rxf8# ; If the rook takes the queen at once, the back rank is open.
+|? @5 ; Qxe8 Rxe8+ Rf8 Rxf8# ; If the queen takes the rook on e8, the second rook does the same.
+## Capablanca gains a pawn
+| 4. Capablanca to play (against Yates). White makes a combination by which he gains an important Pawn.
+fen: 8/3b2kp/4p1p1/pr1n4/N1N4P/1P4P1/1K3P2/3R4 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 4 (Capablanca v Yates, New York 1924)
+1. Nc3 {The knight attacks the rook, which must keep guarding the a-pawn.} 1... Rc5 {The only square from which it still guards a5.} 2. Ne4 {Attacked again.} 2... Rb5 {Back again.} 3. Ned6 {And again. The knights gain time with every move.} 3... Rc5 4. Nb7 {Now the knight attacks the rook and the pawn together.} 4... Rb5 5. Nbxa5 {The pawn falls. Nothing was sacrificed: the combination is only a chain of threats.}
+= A piece tied to one duty can be chased until it has to give the duty up.
+| 1.Nc3 Rc5 2.Ne4 Rb5 3.Ned6 Rc5 4.Nb7 Rb5 5.Nbxa5.
+! 0 9 | His rook on b5 guards the a-pawn and has only two squares to do it from. You have two knights nearby. What is the idea? | Attack the rook again and again with the knights, each time coming nearer, until a knight attacks rook and pawn at once | Take the a-pawn at once ~ The rook takes the knight. | Attack the pawn with the rook from a1 ~ The rook guards it, and you have only tied your own rook down.
+
+## The idea that saves
+| 5. Black to play. Black saves this apparently hopeless position by a combination.
+fen: 7k/6p1/6P1/5n2/4q3/2B1R3/1P4P1/3Q3K b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 5
+1... Qxg2+ {You are a rook down and your queen is attacked. She gives herself up with check.} 2. Kxg2 2... Nxe3+ {The knight forks king and queen.} 3. Kf3 3... Nxd1 {Now you have a knight against a bishop and two pawns.} 4. Bd4 4... Nxb2 {The knight takes the pawn and is lost for it.} 5. Bxb2 {White has a bishop and a pawn more, and cannot win: your king sits in the corner, the pawn on g6 is blocked, and the bishop is on the wrong colour to drive you out. Stalemate or a draw.}
+= Know your drawn endings: they give the combination its target.
+| 1...Qxg2+ 2.Kxg2 Nxe3+ 3.K moves Nxd1 4.Bd4 Nxb2 5.Bxb2 and White cannot drive the King out of the corner. The game ends in a Stalemate or a Draw.
+| Already these few instances prove that a combination must always have a "point," an "idea." One may recognise this idea by the surprise which it causes the spectator and by the feeling of freedom which its conception gives to the player. The idea solves a riddle at one stroke.
+## The smothered king
+| 6. White to play.
+fen: 1q3r1k/6pp/8/4N3/8/1Q5P/6P1/7K w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 6
+1. Nf7+ {The rook must not take the knight, because of the back rank. So the king is driven onto the queen's diagonal.} 1... Kg8 2. Nh6+ {Double check, from knight and queen. Only a double check works here, because your queen is attacked by his.} 2... Kh8 3. Qg8+ {The idea. The queen is offered on the one square where the king could have escaped.} 3... Rxg8 {Forced.} 4. Nf7# {Mate. The king is shut in by its own rook and pawns.}
+= Block the king's last square with one of his own pieces, and a knight can mate alone.
+| White sees easily that after 1.Nf7+ the Rook must not capture the Knight and therefore the King is driven into the diagonal of the Queen. By moving the Knight Check by discovery of the Queen is given, but since the Queen is attacked by the hostile Queen no Check by discovery would avail except a Double Check. 2.Nh6+, whereupon again Kh8. So far so good, but how can White win? Certainly, after 3.Nf7+, King must again move to g8; this, however, leads only to a Draw by Perpetual Check, or no? Suddenly White grasps an idea and, delivered from the pain of laborious search, he jubilantly announces a Checkmate in four moves. The idea is to block the only square where the Black King could escape, by offering a surprising sacrifice. 1.Nf7+ Kg8 2.Nh6+ Kh8 3.Qg8+ Rxg8 (forced) 4.Nf7 Mates.
+! 4 3 | Knight on h6, queen on the diagonal to g8, his king in the corner. The knight checks only repeat the position. What is the idea? | Put the queen on g8 with check: the rook must take, and then the knight mates on f7 | Go on checking with the knight ~ That is a draw by perpetual check. | Take his queen ~ Your own queen is attacked too, and after the trade you have nothing left.
+
+# Morphy thinks
+> One famous position, and Lasker's guess at what went through Morphy's head before he gave up his queen.
+## Paulsen v Morphy
+| 7. Young Morphy, in the New York tournament of 1857, playing against Louis Paulsen, has the move. He had blocked the d-pawn with his Queen and thus cramped White's queen's Rook and queen's Bishop, but now White attacks that Queen and proposes to exchange.
+| He ponders. Shall I exchange? but no! for I should then have to provide against Bg4 which would afterwards deprive me of my fine queen's Bishop. Shall I protect the Queen with Rook so as to block with Rook? The Rook might be driven off by that Bishop. And the King looks weak. A pity that Qxf1+ won't finish the game right off. Maybe Bxf2+ goes? No, King takes and unfortunately I have no diagonal Check with Queen so as to drive the King into the open. But there ought to be something, I feel it. How about Qxf3? Why, there would be a Check with the Rook and Bh3, he cannot guard the threatened Mate by Rg1, of course: well, I should like to see him stop that attack. Morphy does not cogitate further, the rest of the combination with him is a matter of intuition.
+fen: 4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/3P1PPP/R1B2RK1 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 7 (Paulsen v Morphy, New York 1857)
+1... Qxf3 {The queen takes the bishop that guards the king. White's queen, rook and bishop on the other side are shut in by his own d-pawn and cannot help.} 2. gxf3 2... Rg6+ {The rook checks on the opened file.} 3. Kh1 3... Bh3 {The bishop threatens mate on g2. The rook cannot guard it from g1: the first small board.} 4. Rd1 {Lasker: not the best defence. He shows that the queen to d3, attacking the rook on g6, made it harder.} 4... Bg2+ 5. Kg1 5... Bxf3+ {A discovered check from the rook, and the bishop takes a pawn on the way.} 6. Kf1 6... Bg2+ {Lasker: still stronger was the rook to g2, and White is in a mating net.} 7. Kg1 7... Bh3+ 8. Kh1 8... Bxf2 {The other bishop joins in and threatens mate on g2 again.} 9. Qf1 {The queen gives herself up to stop it.} 9... Bxf1 {Lasker: and Morphy won easily.}
+= A king with only pawns in front of it and its own pieces shut in on the other wing: there the violent moves are worth calculating first.
+| Paulsen, surprised by the combination, does not render the strongest resistance. The game proceeds 1...Qxf3 2.gxf3 Rg6+ 3.Kh1 Bh3 4.Rd1. Not the best defence! True, 4.Rg1 was out of the question, because of 4...Rxg1+ 5.Kxg1 Re1+, and mate next move.
+|? @5 ; Rg1 Rxg1+ Kxg1 Re1+ Qf1 Rxf1# ; Why 4.Rg1 does not help: the rooks are traded and the other rook mates on the back rank.
+| There was, however, another method to parry the threat, namely, by attacking the formidable Rook on g6 with 4.Qd3. If then 4...Bg2+ 5.Kg1 Bxf3+ 6.Qxg6 hxg6 7.d4 Re4 8.h3 and White would win, therefore: 4...f5.
+|? @5 ; Qd3 Bg2+ Kg1 Bxf3+ Qxg6 hxg6 d4 Re4 h3 ; After 4.Qd3 the same checks fail: the queen takes the rook, and White would win.
+| After this not 5.Qc4+ Kf8! (preventing 6.Qf7) but 5.Rd1 Bxf2 6.Qf1 and White can still struggle; or 5...Bg2+ 6.Kg1 Bxf3+ 7.Kf1 Bxd1 8.Qc4+ Kf8 9.d4, whereupon Black would surely win the ending with 9...Be2+ 10.Qxe2 Rg1+, etc. But in any case, White should have made it harder for Black.
+|? @5 ; Qd3 f5 Rd1 Bxf2 Qf1 ; So after 4.Qd3 Black shuts the queen out with the f-pawn, and White can still struggle.
+| 4...Bg2+ 5.Kg1 Bxf3+ 6.Kf1 Bg2+. Still stronger 6...Rg2, whereupon White is driven into a "Mating net." 7.Kg1 Bh3+ 8.Kh1 Bxf2 9.Qf1 Bxf1 and Morphy won easily.
+|? @10 ; Rg2 ; Lasker's stronger move: the rook to g2, with a mating net.
+| The consideration of forcible moves is necessary because in this way a short road to victory, provided it is on the board, can be discerned. The method is also practical because it eliminates all consideration of the immense multitude of non-violent moves and concentrates the attention upon a few possibilities which the human mind can easily digest. If a combination forcing a win has been found, nothing avails the opponent, for the demonstration of the win can be grasped.
+| In Life it is different. There the struggles are not so indubitably terminated as in a game. The game gives us a satisfaction that Life denies us. And for the Chess-player the success which crowns his work, the great dispeller of sorrows, is named "combination."
+! 0 5 | White offers to trade queens. His king has only pawns in front of it, the bishop on f3 holds them together, and his queen's side pieces are shut in. What is the idea? | Take the bishop on f3 with the queen: the g-file opens for a rook check, and the bishop comes to h3 with a threat of mate | Trade queens on a6 ~ Then the attack is gone and White frees his pieces with the bishop to g4. | Take on f2 with the bishop, check ~ The king takes, and there is no queen check on a diagonal to follow.
