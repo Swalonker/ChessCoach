@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221j";
-import * as aiCoach from "./aicoach.js?v=20261221j";
-import { newTag } from "./whatsnew.js?v=20261221j";
-import { BOOKS } from "./principles.js?v=20261221j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221j";
+import * as core from "./core.js?v=20261221l";
+import * as aiCoach from "./aicoach.js?v=20261221l";
+import { newTag } from "./whatsnew.js?v=20261221l";
+import { BOOKS } from "./principles.js?v=20261221l";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221l";
 
-const V = "20261221j";
+const V = "20261221l";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -399,7 +399,7 @@ function openLine(course, line) {
 const them = (course) => (course.side === "w" ? "b" : "w");
 
 // An arrow on a small board (an 8 by 8 drawing laid over it).
-function miniArrow(uci, color, flipped) {
+export function miniArrow(uci, color, flipped) {
   const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
   const [x1, y1] = at(uci.slice(0, 2)), [x2, y2] = at(uci.slice(2, 4));
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
