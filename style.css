@@ -1889,6 +1889,36 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 }
 @media (hover: hover) { .tree-opt:hover { border-color: var(--accent); } }
 
+/* ---- a course's chapters: numbered drop-downs, a board picture per chapter and per line ---- */
+.chapters { padding-top: 6px; padding-bottom: 6px; }
+.chapter + .chapter { border-top: 1px solid var(--card-edge); }
+.chapter > summary { display: grid; grid-template-columns: auto 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; cursor: pointer; list-style: none; }
+.chapter > summary::-webkit-details-marker { display: none; }
+.chapter-no { width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem;
+  border: 2px solid var(--accent); color: var(--accent); font-variant-numeric: tabular-nums; }
+.chapter.done .chapter-no { background: var(--accent); color: var(--accent-ink); }
+.chapter-pic { position: relative; display: block; }
+.chapter-pic .mini-board, .line-tile .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+.chapter-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chapter-name b { line-height: 1.25; }
+.chapter-count { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.chapter-chev { color: var(--accent); font-size: 1.5rem; line-height: 1; transition: transform 0.15s; }
+.chapter[open] .chapter-chev { transform: rotate(90deg); }
+.line-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 2px 0 14px; }
+.line-tile { display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 8px; cursor: pointer; min-width: 0; }
+.line-tile .tree-board { margin-bottom: 5px; }
+.line-tile .tree-move { font-size: 0.95rem; }
+.line-tile .tree-move.mine { margin-top: 0; }
+.line-name { font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
+.line-tile .count { color: var(--accent); font-size: 0.82rem; font-weight: 600; margin-top: auto; padding-top: 3px; }
+.line-tile .count.new { color: var(--muted); }
+.line-tile .count.done { color: #74b37d; }
+@media (min-width: 700px) { .line-tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+@media (hover: hover) { .line-tile:hover { border-color: var(--accent); } }
+.home-course[hidden] { display: none !important; }
+.home-course .progress { margin: 4px 0 14px; }
+
 /* Opening sparring: what your opponents play, on the Coach page. */
 .spar-card { margin-top: 12px; }
 .spar-card .colour-picks.two { grid-template-columns: repeat(2, 1fr); }
