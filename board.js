@@ -7,17 +7,20 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261221b";
-import { Chess } from "./chess.js?v=20261221b";
-import { ideas } from "./advice.js?v=20261221b";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261221b";
+import * as core from "./core.js?v=20261221c";
+import { Chess } from "./chess.js?v=20261221c";
+import { ideas } from "./advice.js?v=20261221c";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261221c";
 
-const V = "20261221b";
+const V = "20261221c";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
-const BOOK = 4;                              // book moves shown
+const BOOK = 4;                              // book moves the picked opening looks through
+const FORK = 5;                              // rows of the move tree's fork; more sit behind "+N more"
+const ROW = 26, GAP = 4;                     // a fork row and the space between two, in px (as in style.css)
+const WIDE = 9;                              // book moves in the fork once "+N more" is open
 const GUIDE = "#84a9c8";                     // arrows of the opening picked in the list
 
 // The openings in the Analysis board's picker: label, side, main line (SAN), and
@@ -148,11 +151,11 @@ export function showBoard(deps) {
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
       <optgroup label="Black">${OPENINGS.filter((o) => o.side === "b").map(option).join("")}</optgroup>
     </select>
+    <div class="an-tree" id="an-tree"></div>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
     </div>
-    <div class="an-moves" id="an-moves"></div>
     </div><div class="side"><div class="scroll">
     <div class="card prompt">
       <p class="eyebrow" id="an-eco"></p>
@@ -164,10 +167,6 @@ export function showBoard(deps) {
         <div class="an-champ" id="an-champ" hidden></div>
         <div class="an-course" id="an-course"></div>
       </div>
-    </div>
-    <div class="card an-card" id="an-book-card" hidden>
-      <p class="eyebrow">Book moves</p>
-      <div class="an-book" id="an-book"></div>
     </div>
     <div class="card an-card">
       <p class="eyebrow">Stockfish</p>
@@ -190,15 +189,16 @@ export function showBoard(deps) {
   };
   document.getElementById("an-reset").onclick = () => { b.moves = []; go(0); };
   document.getElementById("an-opening").onchange = (e) => pickOpening(e.target.value);
-  document.getElementById("an-moves").onclick = (e) => {
-    const chip = e.target.closest("[data-at]");
-    if (chip) go(Number(chip.dataset.at));
-  };
   const pick = (e) => {
     const btn = e.target.closest("[data-uci]");
     if (btn && play(btn.dataset.uci)) { save(); draw(); }
   };
-  document.getElementById("an-book").onclick = pick;
+  document.getElementById("an-tree").onclick = (e) => {
+    const node = e.target.closest("[data-at]");
+    if (node) return go(Number(node.dataset.at));
+    if (e.target.closest("[data-more]")) { treeOpen = fenNow(); return tree(); }
+    pick(e);
+  };
   document.getElementById("an-lines").onclick = pick;
   document.getElementById("an-course").onclick = (e) => {
     const btn = e.target.closest("[data-course]");
@@ -261,22 +261,48 @@ function draw() {
   document.getElementById("an-back").disabled = b.at === 0;
   document.getElementById("an-next").disabled = b.at >= b.moves.length;
   document.getElementById("an-reset").disabled = !b.moves.length;
-  moveList();
   words();
   analyse(fen);
 }
 
-function moveList() {
-  const el = document.getElementById("an-moves");
-  if (!b.moves.length) { el.innerHTML = ""; return; }
-  el.innerHTML = b.moves.map((m, i) => {
+// The move tree above the board: the moves played so far as a trunk, then a fork
+// with every book move from here (each opens the next fork). Out of book the
+// fork holds Stockfish's moves, so the tree never ends.
+let treeOpen = "";    // the position whose "+N more" was opened
+let treeAt = "";      // the position the tree last scrolled to
+function tree(open, over) {
+  const el = document.getElementById("an-tree");
+  if (!el) return;
+  const fen = fenNow(), d = loaded;
+  if (open === undefined) { open = d ? opening(d) : null; over = new Chess(fen).isGameOver(); }
+  const trunk = [`<button class="an-node root${b.at ? "" : " current"}" data-at="0" aria-label="Start"></button>`];
+  b.moves.slice(0, b.at).forEach((m, i) => {
     const white = m.fen.split(" ")[1] === "b";
     const n = Number(m.fen.split(" ")[5]) - (white ? 0 : 1);
-    const label = white ? `${n}.${m.san}` : i === 0 ? `${n}...${m.san}` : m.san;
-    return `<button class="chip${i + 1 === b.at ? " current" : ""}${i + 1 > b.at ? " ahead" : ""}" data-at="${i + 1}">${esc(label)}</button>`;
-  }).join("");
-  const current = el.querySelector(".current");
-  if (current) el.scrollLeft = Math.max(0, current.offsetLeft - el.clientWidth + current.offsetWidth + 24);
+    trunk.push(`<button class="an-node${i + 1 === b.at ? " current" : ""}" data-at="${i + 1}">${esc(white ? `${n}.${m.san}` : m.san)}</button>`);
+  });
+  let opts = d && !over ? bookMoves(d, fen, open, WIDE) : [];
+  const ahead = b.moves[b.at];
+  if (ahead && !opts.some((m) => m.uci === ahead.uci)) opts.push({ uci: ahead.uci, san: ahead.san, name: "" });
+  if (!opts.length && !over && result && result.fen === fen) {
+    opts = result.lines.map((l) => ({ uci: l.pv[0], san: core.sanOf(fen, l.pv[0]), name: evalText(l), engine: true }));
+  }
+  const guided = guide(d, fen) || [];
+  const extra = treeOpen === fen || opts.length <= FORK ? 0 : opts.length - (FORK - 1);
+  if (extra) {
+    // The picked opening's move and the move you played before stay in sight.
+    const keep = (m) => guided.includes(m.uci) || (ahead && ahead.uci === m.uci);
+    opts = [...opts.filter(keep), ...opts.filter((m) => !keep(m))].slice(0, FORK - 1);
+  }
+  const rows = opts.length + (extra ? 1 : 0);
+  const height = rows * ROW + Math.max(0, rows - 1) * GAP;
+  const y = (i) => i * (ROW + GAP) + ROW / 2;
+  const twigs = Array.from({ length: rows }, (_, i) => `<path d="M0 ${height / 2}C11 ${height / 2} 11 ${y(i)} 22 ${y(i)}"/>`).join("");
+  const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" aria-hidden="true">${twigs}</svg>
+    <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
+  el.innerHTML = `<div class="an-trunk">${trunk.join("")}</div>${fork}`;
+  const mark = fen + (rows ? "+" : "");      // again once the engine's moves come in
+  if (treeAt !== mark) { treeAt = mark; el.scrollLeft = el.scrollWidth; }
 }
 
 // ------------------------------------------------------------ opening and coach
@@ -291,7 +317,7 @@ function opening(d) {
 const weightOf = (p) => (Array.isArray(p) ? p[0] : p || 0);
 
 // Book moves from here, most played first: [{uci, san, name}].
-function bookMoves(d, fen, current) {
+function bookMoves(d, fen, current, max = BOOK) {
   const out = [];
   const board = new Chess(fen);
   for (const m of board.moves({ verbose: true })) {
@@ -308,7 +334,7 @@ function bookMoves(d, fen, current) {
     else if (name && current && name.split(":")[0] === current.name.split(":")[0]) name = name.split(":").slice(1).join(":").trim();
     out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, name, full: Array.isArray(p) ? p[2] : "", w });
   }
-  return out.sort((x, y) => y.w - x.w).slice(0, BOOK);
+  return out.sort((x, y) => y.w - x.w).slice(0, max);
 }
 
 // The note the course has on the move just played, and on the course move from here.
@@ -406,7 +432,6 @@ function words() {
   const nameEl = document.getElementById("an-name"), varEl = document.getElementById("an-variation");
   const ecoEl = document.getElementById("an-eco"), coach = document.getElementById("an-coach");
   const say = document.getElementById("an-say"), courseEl = document.getElementById("an-course");
-  const bookCard = document.getElementById("an-book-card"), bookEl = document.getElementById("an-book");
   const toMove = document.getElementById("an-to-move");
   const score = result && result.lines.length ? ` · ${evalText(result.lines[0])}` : "";
   const d = loaded;
@@ -429,9 +454,7 @@ function words() {
     : board.isThreefoldRepetition() ? "The same position a third time. It is a draw." : "";
   toMove.textContent = over ? "" : `${sideName(fen)} to move${score}`;
 
-  const book = d && !over ? bookMoves(d, fen, open) : [];
-  bookCard.hidden = !book.length;
-  bookEl.innerHTML = book.map((m) => `<button class="an-book-move" data-uci="${m.uci}"><b>${esc(m.san)}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("");
+  tree(open, Boolean(over));
 
   const said = [];
   let course = null, champ = null;      // champ: the author of a book principle, who says it himself
