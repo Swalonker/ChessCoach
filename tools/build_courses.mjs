@@ -150,6 +150,11 @@ function build(course) {
         }
         Object.defineProperty(moves[moves.length - 1], "fen", { value: made.before, enumerable: false });
       }
+      if (!src.fen) {
+        // The opening's name where a move gives the position one ("Ruy Lopez: Berlin Defense"), for the tree of replies.
+        const b = new Chess();
+        for (const m of moves) { b.move(m.san); const hit = NAMES.get(b.fen().split(" ").slice(0, 4).join(" ")); if (hit) m.op = hit.name; }
+      }
       let name = src.title;
       if (!name) {
         const b = new Chess(); let best = null;
