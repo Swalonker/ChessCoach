@@ -23,6 +23,8 @@ export const BOOKS = {
   lasker: { author: "Lasker", name: "Emanuel Lasker", face: "art/champ-emanuel-lasker-s.webp", title: "Common Sense in Chess", year: 1896, source: "Common Sense in Chess (London 1896), public domain: the author died in 1941" },
   staunton: { author: "Staunton", name: "Howard Staunton", face: "art/teacher-howard-staunton-s.webp", title: "The Blue Book of Chess", year: 1910, source: "The Blue Book of Chess (Philadelphia 1910, Project Gutenberg ebook 16377), public domain: Staunton died in 1874" },
   philidor: { author: "Philidor", name: "François-André Philidor", face: "art/teacher-philidor-s.webp", title: "Analysis of Chess", year: 1749, source: "Analysis of Chess in Studies of Chess (London 1803, Project Gutenberg ebook 78804), public domain: the author died in 1795" },
+  klinghorwitz: { author: "Kling & Horwitz", name: "Kling and Horwitz", face: "art/teacher-kling-horwitz-s.webp", title: "Chess Studies", year: 1851, source: "Chess Studies; or, Endings of Games (London 1851), public domain: Josef Kling died in 1876, Bernhard Horwitz in 1885" },
+  steinitz: { author: "Steinitz", name: "Wilhelm Steinitz", face: "art/champ-wilhelm-steinitz-s.webp", title: "The Modern Chess Instructor", year: 1889, source: "The Modern Chess Instructor, Part I (New York 1889), public domain: the author died in 1900" },
   mason: { author: "Mason", name: "James Mason", face: "art/teacher-james-mason-s.webp", title: "The Art of Chess", year: 1895, source: "The Art of Chess (London 1895), public domain: the author died in 1905" },
 };
 
