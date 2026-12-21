@@ -2164,3 +2164,4 @@ details.fold > .card { margin: 0; border-top: 0; border-top-left-radius: 0; bord
   margin: calc(-1 * var(--rec-pad, 16px)) calc(-1 * var(--rec-pad, 16px)) 0; }
 .recommend > .rec-ladder:first-child { margin-top: 20px; }
 @media (min-width: 900px) { .rec-banner { aspect-ratio: 5 / 1; } }
+.rec-banner { object-position: 50% 8%; }
