@@ -1,0 +1,152 @@
+id: book-capablanca-primer
+title: Capablanca's Primer of Chess
+side: w
+group: book
+kind: Interactive book
+teacher: capablanca
+unit: Part
+level: Beginner
+cover: 1brrn1k1/pb1q1ppp/1pp1p3/4P3/2P5/1P1N1N2/PBQ2PPP/1B2R1K1 w - - 0 1
+blurb: Capablanca's last book, written for players who know the moves. How to attack the king in the middle game, how to use your king in the ending, and why being one move ahead so often decides it. With his own game against Schroeder.
+// Source: José Raúl Capablanca, A Primer of Chess (New York, 1935), as scanned at archive.org
+// (aprimerofchess). Capablanca died in 1942, so the book is in the public domain in the EU.
+// This file is Part I, Chapter III from "The Middle Game" to the end of "The End Game"
+// (pages 53 to 70, diagrams 38 to 51). The positions were read from the scanned diagrams and
+// every line was replayed; Stockfish agrees with the main moves. The "|" lines are the book's
+// own words, with the moves rewritten in modern notation; the notes on the moves, the "="
+// summaries and the "!" puzzles are written for this site in our own words.
+// Still to come: Part I chapters I to III before the middle game (first principles, simple
+// mates, the openings) and Part II.
+
+# The middle game: attack the king
+> Capablanca's advice for the middle game: go for the king, give a pawn or a minor piece to get there, but be very careful with a rook or the queen.
+| In the middle game, the player should strive for combinations leading to a direct attack against the King, whenever possible. This is not exactly the point of view of the expert, who will conspire for positional or material advantage of any kind, irrespective of whether the attack is made against the King or any other piece, but the beginner should practise mostly combinations involving attacks against the King. It will bring him more enjoyment because of the type of game involved, and at the same time it will give him very much needed practice for the day when he will reach a more advanced stage.
+| In making a direct attack against the King, or in building up the combinations leading to such an attack, the beginner should not hesitate to sacrifice material to the extent of a Pawn, or even a Knight or Bishop; but he should be extremely careful if the sacrifice involves as much as a Rook, to say nothing of the Queen, since these pieces can be sacrificed only when there is an immediate mate to follow; otherwise the chances of success are practically zero.
+|_ Sacrifice a Pawn, a Knight or a Bishop for the attack; a Rook or the Queen only when mate follows at once.
+| I give below some illustrations covering these points.
+
+## The open file and the pawn push
+| This is a simple position. The material is the same on both sides, but White has the advantage of having taken possession of the open file, and also of having the Queen and Bishop placed in an attacking position against the King. If it were Black's move he could quickly equalize the game by playing either ...Ne5 or one of the Rooks to d8. It is therefore evident that White must anticipate this by playing 1.e5.
+fen: r3r1k1/2b2pp1/pqn1p2p/1p6/4P3/1P1Q1NP1/P4P1P/1B1R1RK1 w - - 0 1
+source: A Primer of Chess, Diagram 38, page 54
+1. e5 {The pawn takes e5 away from the knight and opens the long diagonal of your queen and bishop to h7.} 1... Nxe5 {Black takes the pawn. This is the mistake.} 2. Nxe5 2... Bxe5 3. Qh7+ {Queen and bishop together: the king has to run.} 3... Kf8 4. Rd7 {The rook comes to the seventh on the open file. Qh8+ is coming, and the only way to stop it, ...g6, lets the queen take on f7 with mate.}
+= Use the open file and the queen and bishop aimed at the king; push the pawn that blocks their way before Black can close it.
+| ...and mate follows since Black can prevent the check at h8 only by advancing his g-pawn and then White would play Qxf7 mate. This is a very simple case, and of course Black should not have taken the pawn offered by White. But let us go back to the diagram and assume that Black plays the best move. Then we have 1.e5 g6 2.Qe4 Rad8 3.Qf4, and White has an excellent attack against the King.
+|? @1 ; g6 Qe4 Rad8 Qf4 ; Black's best: 1...g6 closes the diagonal, but after 2.Qe4 and 3.Qf4 the queen eyes h6 and f6 and White has an excellent attack.
+| In fact I am inclined to think that with proper playing White should evolve a win from that position. At present, however, the student should not concern himself with this aspect of the subject, but only with the way to work his pieces into an attacking position. In the next examples we shall go deeper into the matter.
+! 0 1 | It is your move. If Black could play ...Ne5 or ...Rd8 he would be equal. What is the idea? | Push the e-pawn to e5: it takes that square from the knight and opens the bishop's line to h7 | Play a rook to d7 at once ~ The rook is not protected there yet, and Black plays ...Ne5 with a good game. | Play the queen to d7 ~ The queen trade helps Black: your attack is the reason you stand better.
+
+# Capablanca against Schroeder, 1915
+> His own game from the Rice Memorial Tournament in New York: the safe line would win a pawn, the attack wins the game. "Very often it pays to be enterprising."
+## The safe way
+| The above example is taken from a game Capablanca-Schroeder played at the end of 1915 in the Rice Memorial Tournament. It is given to show that the safest course is not always the best, and that very often it pays to be enterprising. The beginner is not expected to play accurately, but it is his style that we are concerned with at present; hence the insistence upon showing positions to be won by direct and violent attacks against the King. In the position of the diagram White could have played safely as follows:
+fen: r3rk2/5ppQ/p3p2p/q1b3N1/Pp6/1P2P3/5PPP/2R1K2R w K - 0 1
+source: A Primer of Chess, Diagrams 39 and 40, pages 55 and 56
+1. Ne4 {The knight comes back and hits the bishop.} 1... Bb6 {Best, says Capablanca.} 2. Rc6 2... Qf5 {Much the best: any other move gives White an easy win.} 3. Qxf5 3... exf5 4. Nd6 4... Reb8 5. Nxf5 {The pawn comes back: White is a pawn up.} 5... Rc8 6. Rxc8 6... Rxc8 7. Kd2 {The king stops ...Rc2 and makes room for the rook.}
+= The safe line trades queens and wins a pawn. It should win, but slowly.
+| To prevent Rc2 and to make room at the same time for the Rook, so that if Black plays ...Rc3 White can answer with Rb1 defending the Pawn. The result of all this would be an ending with a Pawn ahead, and to be sure White could win with proper play; but it would take some time and a great deal of care.
+
+## The attack: Black's pieces are tied up
+| Instead of all this, White played for the attack as follows (go back to diagram 39):
+fen: r3rk2/5ppQ/p3p2p/q1b3N1/Pp6/1P2P3/5PPP/2R1K2R w K - 0 1
+source: A Primer of Chess, Diagrams 39 and 41, pages 56 and 57
+1. Qh8+ {The queen goes in with check first.} 1... Ke7 2. Qxg7 {She takes the g-pawn and stays near the king. Your knight hangs, and Capablanca lets it go.} 2... hxg5 3. Qxg5+ {A pawn and an attack for the knight, and the black king has to walk.} 3... Kd6 {The king has to go to the protection of the bishop and thus becomes exposed to the attack of all the White pieces.} 4. Ke2 {Your king steps off the back rank so the rooks are connected.} 4... Rac8 5. Rc4 {Both rooks will press on the bishop on c5.} 5... Kc6 {Black wants to go over to safety with his king while he has a chance.} 6. Rhc1 6... Kb6 {Now everything is safe for Black, for the moment.} 7. h4 {Black's pieces are tied to the bishop, so your free h-pawn simply walks up the board.} 7... f5 8. Qg7 {In order to come back to e5, keeping Black's pieces tied up and protecting h8, where the pawn is going to queen.} 8... Re7 9. Qe5 9... Rc6 {A gross error, but Black's game was hopeless.} 10. Rxc5 {Black resigns.}
+= When all of your opponent's pieces are tied to one point, you have time: use it to march a free pawn.
+| White takes advantage of the fact that all the Black pieces are "pinned" or "blocked"; that is, the Black Queen cannot move at all, the King cannot move without losing the Bishop and the Rook at c8 cannot leave the defence of the Bishop, nor can the Bishop move because it will lose a Rook. Black's pieces can now be said to be fixed, and with plenty of time White begins advancing his free Pawn so as to take it to the eighth row and Queen it.
+| 10.Rxc5 and Black resigns, because if he plays ...Rxc5 White will answer 11.Qd6+, King moves; 12.Rxc5 attacking the Queen and the other Rook will also go.
+|? @19 ; Rxc5 Qd6+ Kb7 Rxc5 ; If Black takes back on c5, the check on d6 and the rook's capture on c5 win the queen or the other rook.
+! 12 1 | The black queen, king, rook and bishop are all tied to the bishop on c5. What is the idea? | Push the free h-pawn: Black has no time to stop it | Take the bishop on c5 now ~ It is guarded twice: the trade frees Black's pieces. | Check on d8 with the queen ~ After the king steps away you have only let him out of the bind.
+
+## Black's best defence
+| But suppose that we go back to the diagram, and that Black instead of 7...f5 had played his best move 7...Rc7, then we should have:
+fen: 2r1r3/5p2/pk2p3/q1b3Q1/PpR4P/1P2P3/4KPP1/2R5 b - - 0 1
+source: A Primer of Chess, Diagrams 41 and 42, pages 57 to 59
+1... Rc7 {The best: the rook doubles behind its partner.} 2. h5 2... Rec8 3. h6 3... Bd6 {This is the only place where the bishop can go without losing a rook.} 4. Qxa5+ {Trade the queens, and everything on the c-file comes off.} 4... Kxa5 5. Rxc7 5... Rxc7 {Not ...Bxc7, because then Rc6 would paralyse all the black pieces.} 6. Rxc7 6... Bxc7 {Diagram 42. Black is ahead in material, but his king is on the wrong side.} 7. f4 7... Bd8 {Black places his bishop where it can watch h8.} 8. g4 8... Bf6 9. g5 9... Bh8 10. e4 {Your e-pawn joins in to break through.} 10... Kb6 {The king begins to move over to the king's side; it is too far and cannot arrive in time.} 11. f5 11... exf5 12. exf5 12... Kc5 13. g6 13... fxg6 14. fxg6 {Black has no defence against g7.}
+= In a pawn ending, a king far from the action may as well be off the board. Count the moves and break through on the side where it is not.
+| Now we have a most interesting situation. Black has come out of the battle ahead in material, but his King is over on the Queen's side, while the issue is going to be decided on the King's side; and in an end game, with practically no pieces on the board except Pawns, it is generally fatal to have the King away from the scene of action. White must now try to Queen his Pawn before Black can bring his King over.
+| This shows how an apparently dull game may suddenly become very lively and exciting. It shows also the great importance of the element of time in the endings, and the important part that the King plays in the end games.
+! 11 1 | Black has a bishop for two pawns, but his king is on a5, far from your pawns. What is the idea? | Push the pawns on the king's side at once: break through before his king can get there | Bring your king to the queen's side first ~ That gives Black's king time to come back. | Attack the a-pawn with your king ~ Wrong side: your winning chance is the h-pawn.
+
+# Co-ordinating the pieces
+> A long position study: what is good and bad about each piece, then a knight sacrifice that opens the king and a hunt that ends in mate.
+| Let us analyse the above situation in the light of what has gone before. The material is even except for the fact that Black has a Rook for a Knight. That is already a decided advantage; more than enough to win, provided there be no immediate danger. But with regard to position the spectacle changes at once. Black has taken the open file by putting both his Queen and his Rook on it. White blocks the immediate action by the position of his Knight at d3; but that is purely defensive and if there were no other compensation the preponderance of material on Black's side would decide the issue. White, however, has the move, and the rest of his pieces are better posted than Black's. He can therefore take advantage of the element of time as well as of the element of position.
+| Let us consider further the position of the pieces on both sides. Black has his two Bishops blocked, one by the White Pawn at e5 and the other by his own Pawn at c6. His Rook at c8 is doing nothing at present and needs time to be manoeuvred into a position of attack or defence. His Knight at e8 is in a purely defensive position. Yet the fact that it is the one piece placed defensively near the King makes the position good from a defensive point of view. The one bad feature of the position of Black's Knight is that it blocks the moves of his own pieces and prevents them from going over to the defence of the King. All in all, a look at the board will show that Black's position is cramped.
+| If it were Black's move, he could relieve his position considerably by playing ...c5, and at the same time begin an attack. By that move he would threaten ...Bxf3, breaking up White's King's side and reducing the attacking forces of White. It is therefore needful for White to prevent the advance of that Pawn.
+|_ First survey every piece on both sides; the move to play comes out of that survey.
+| Let us look now to the White side of the question. All of White's pieces are fairly well posted. With the exception of the Bishop at b1 all the pieces have plenty of mobility and can be quickly shifted from one side of the board to the other. Furthermore the Bishop at b1 supports the Queen in the masked attack against the Black King, an attack which will develop as soon as the Knight at d3 is moved forward.
+| This completes the general survey of the position and from it we gather that there are two main objects to consider: viz., to prevent the advance of Black's c-pawn and to move forward White's Knight at d3. The first object could be easily accomplished by c5. This would be a good move but rather slow in its effect.
+## Reading the position
+| The second object could be accomplished by moving the Knight to b4, f4 or c5. The first move would leave the Knight alone on the Queen's side, doing nothing. The second would bring the Knight over to the attack on the King's side; Black, however, by playing ...g6, would be able to defend the position. The third move, Nc5, is the one that accomplishes the desired object. It blocks the advance of Black's c-pawn, and by attacking the Queen it prevents Black from defending the attack on his King. It is true that the Knight is given up, but we have already recommended such tactics whenever there is a chance of success.
+fen: 1brrn1k1/pb1q1ppp/1pp1p3/4P3/2P5/1P1N1N2/PBQ2PPP/1B2R1K1 w - - 0 1
+source: A Primer of Chess, Diagrams 43 to 45, pages 59 to 62
+1. Nc5 {The knight blocks the c-pawn, hits the queen and gets out of the line of your queen and bishop.} 1... bxc5 2. Qxh7+ {Diagonal open: the queen comes in with check.} 2... Kf8 {Diagram 44.} 3. Ba3 {White can already draw by perpetual check; instead he goes for more. The bishop threatens Bxc5+.} 3... Bd6 {The only way to avoid immediate disaster.} 4. exd6 4... Nxd6 5. Bxc5 {You have your material back with interest.} 5... Ke7 6. Ne5 6... Qe8 7. Rd1 7... Qh8 8. Qxh8 8... Rxh8 9. Rxd6 9... Rhd8 {Diagram 45.}
+= Give a knight to block their best pawn and open the line to the king; then take the material back with interest.
+| White can already do as he pleases. He can draw the game by perpetual check, since after Qh8+ Ke7, Qh4+, Black could do nothing better than to go back with his King to f8, and thus White could keep on checking for ever. Under these conditions White can now consider whether or not there is something better to do, and he finds that by playing Ba3 he will get back all his material with interest.
+| On 4.exd6: Rd1 would also win, but it would lead to more complications; and once the game is won the best procedure is to finish in the simplest way in order to avoid the chance of errors.
+|_ Once the game is won, finish in the simplest way.
+|? @4 ; Qh8+ Ke7 Qh4+ Kf8 Qh8+ ; The perpetual check he could take at any time: the black king has nowhere better than f8.
+! 0 1 | Black threatens ...c5 and ...Bxf3. Your knight on d3 blocks your queen and bishop from h7. What is the idea? | Knight to c5: it stops the c-pawn, hits the queen and opens the diagonal to h7 | Knight to f4 ~ A fine attacking square, but ...g6 holds the king's side. | Pawn to c5 ~ Good but slow, and Black may defend in time.
+
+## The hunt to mate
+| The position has been carried to the very end so that the student may see what co-ordination of the action of the pieces will do.
+fen: 2rr4/pb2kpp1/2pRp3/2B1N3/2P5/1P6/P4PPP/1B4K1 w - - 0 1
+source: A Primer of Chess, Diagram 45, page 62
+1. Rd7+ {If ...Ke8, Re7+ and then the rook takes the bishop on b7 with check.} 1... Kf6 2. Rxf7+ 2... Kg5 {If ...Kxe5, f4 is mate.} 3. Be3+ 3... Kh4 4. Rf4+ 4... Kh5 5. Bg6+ {The bishop from b1 joins in at last.} 5... Kg5 6. h4+ 6... Kh6 7. Rf7 {The rook steps away and the bishop on e3 gives mate. Any rook move along the f-file does it.}
+= Every white piece takes part: rook, both bishops, knight and even the h-pawn. That is co-ordination.
+| Co-ordinating the action of the pieces is the main feature of the middle game, especially when carrying a direct attack against the King. With this example we leave, for the time being, the middle game, and pass on to the end game, where the time element is often of paramount importance.
+|? @3 ; Kxe5 f4# ; If the king takes the knight, the f-pawn mates.
+! 12 1 | Black's king is on h6, your rook on f4 stands between your bishop on e3 and the king. What is the idea? | Move the rook off the line: the bishop gives check, and it is mate | Push the g-pawn to g4 ~ Too slow: the king slips out to h7. | Check with the knight on f7 ~ The king escapes to h7.
+
+# The end game: the king and time
+> In the ending, the king becomes a fighting piece and one move can decide everything. Two king and pawn endings and the trick of counting the king's moves.
+| In the ending, the element of time is of great importance. Material also counts for more, because with the lesser number of pieces the percentage represented by a single Pawn is much greater. The King, which during the opening and middle-game stage is often a burden because it has to be defended, becomes in the end game a very important and aggressive piece, and the beginner should realize this, and utilize his King as much as possible.
+| In end games where Kings and Pawns only are left on the board the King should usually be marched forward to the centre of the board. Even in endings where Rooks or small pieces only are involved, the King often should be marched forward toward the centre. The beginner is generally afraid to utilize his King for such purposes and is therefore handicapped when facing a more experienced opponent. The fact is that many endings are decided by the respective positions of the Kings or the ability of the Kings to march forward toward the centre of the board.
+|_ In the end game, march your King toward the centre.
+| The following illustrations cover these points.
+
+## One square too far
+| In the above position, White wins because the Black King is one square too far from the Queen's side Pawns. Were the Black King at g8 instead of h8, or were Black to move first, so that he could play ...Kg8 before White started to advance his Pawns, the ending would be in favour of Black, although, with skilful playing on White's part, the game would probably be a draw. All this shows clearly the importance of the element of time in the endings. In fact it is only the move that decides the issue, not the position nor the material.
+fen: 7k/6p1/pp5p/8/PP6/8/2P2P1K/8 w - - 0 1
+source: A Primer of Chess, Diagram 46, page 65
+1. c4 1... Kg8 2. c5 2... bxc5 3. b5 {This is the point of the whole thing. If White retakes the pawn, Black arrives on time with his king.} 3... axb5 4. axb5 {White could also play a5, queening one square farther still from the black king; it is not necessary, and it would leave Black with a larger force.} 4... Kf8 5. b6 5... Ke8 6. b7 {Queening on the next move and winning easily.}
+= Three pawns against two: sacrifice one so that the last pawn queens as far from the enemy king as possible.
+| By advancing the pawn, White goes to queen on the b-file, one square farther away from the Black King, and that is enough to win.
+|? @5 ; Kf8 bxa6 Ke7 a7 Kd7 a8=Q ; If Black does not take, your pawn takes on a6 and queens long before his king arrives.
+! 4 1 | Black has just taken on c5. If you take back, his king comes in time. What is the idea? | Push the b-pawn to b5: whatever he takes, a pawn is left that queens farther from his king | Take back on c5 ~ That is exactly what Black wants: his king arrives on time. | Bring your king over ~ Your king is too far away to help.
+
+## The king rushes in
+| In the above position it is again possession of the move that wins for White. This time the position and forces are practically balanced on both sides. The fact that Black's Pawns on the King's side are united is an advantage, but too small in this case to be of any consequence. The position of the White Pawns on the Queen's side is offensively an advantage, but defensively a disadvantage. Offensively the Pawns are strongest the farther away they are from their base of operation; defensively they are strongest the nearer they are to that base. What decides the issue in this ending is the respective positions of the Kings. With the move, Black by playing ...Kg8 would be in a position to meet the rush of the White King, but without the move, he will be helpless in a short time.
+fen: 7k/6p1/pp5p/8/PP6/8/5PKP/8 w - - 0 1
+source: A Primer of Chess, Diagram 47, page 66
+1. Kf3 1... Kg8 2. Ke4 2... Kf7 3. Kd5 3... Ke7 4. Kc6 {White will win the two black pawns for nothing.}
+= In a king and pawn ending the king that gets to the enemy pawns first wins. Being one move ahead is the whole difference.
+| In this example is shown the important part that the King can play in an end game, as well as the importance of the element of time; since having the move, that is, being one move ahead (which is being one time ahead) is what decides the issue.
+| It will be convenient now to call attention to the fact that because of the nature of the chess board and of the way the King moves, the square a8 marked on the following diagram can be reached by the White King in the same number of moves no matter where, on the bottom rank, the King may be placed.
+|? 8/8/8/8/8/8/8/7K w - - 0 1 ; ; Diagram 48: from h1, or from any other square on the first rank, the king needs seven moves to reach a8.
+| Similarly in the following diagram both the Kings can reach the square marked c6 in the same number of moves.
+|? 7k/8/8/8/8/8/8/7K w - - 0 1 ; ; Diagram 49: from h1 and from h8, each king needs five moves to reach c6.
+| Accuracy as to the time it takes for the King to reach a given square is of the utmost importance in the end game. King and Pawn endings occur very frequently, and therefore the student would do well to become proficient in them: it will score many a game for him.
+|_ Count the King's moves: a diagonal walk is as fast as a straight one.
+! 0 1 | Both kings are on the king's side; the black pawns on a6 and b6 are far away. What is the idea? | Run with your king to the queen's side at once: you get to his pawns first | Push your pawns on the queen's side ~ That only gives his king the time to come back. | Push the f- or h-pawn ~ A wasted move: the race is decided by the kings.
+
+# Rooks and the king
+> Two rook endings: whoever moves first takes the open file, and a king that marches forward with its rook wins pawns.
+| Let us now look at endings where Rooks are involved.
+
+## Whoever moves first
+| In the above diagram, once more, having the move decides the issue. The position of the pieces is exactly alike on both sides. It is the time element alone that counts. Whoever moves first plays Re1 (or ...Re8) and obtains a winning game.
+fen: r7/p4ppk/1pp4p/3p4/3P4/1PP4P/P4PPK/R7 w - - 0 1
+source: A Primer of Chess, Diagram 50, page 69
+1. Re1 {The only open file: take it first.} 1... Kg6 2. Re7 {The rook goes to the seventh and attacks the pawns.} 2... c5 3. dxc5 3... bxc5 4. Rd7 {White wins a pawn.}
+= In a rook ending, the first rook to an open file and then to the seventh rank wins pawns.
+| ...usually sufficient to win the game among players of the same strength, provided they have learned how to handle their King.
+! 0 1 | The pawns and pieces are the same on both sides, and there is one open file. What is the idea? | Rook to e1: take the open file before Black does | Push the a-pawn ~ It does nothing: Black takes the e-file. | King to g3 ~ Black plays ...Re8 first and the file is his.
+
+## The king helps the rook
+| Let us look now at an example where the King is used in conjunction with the Rook. In the above diagram the material is even, but White has an advantage in position. The Black Rook cannot leave the second line because White will then take the a-pawn. Furthermore, as soon as the Black Rook leaves the b-file, White will be able to play b5, threatening to win a Pawn. Black in fact has not very much to do except to mark time and wait for White. With all this, White could not win if it were not because of the intervention of his own King.
+fen: 8/pr5p/R1pk4/3p1p1P/1P6/2PKP3/5P2/8 w - - 0 1
+source: A Primer of Chess, Diagram 51, pages 69 and 70
+1. Kd4 {The king walks forward first.} 1... h6 2. f4 {Black must move his rook or his king. The king can only go to d7 or c7, and then Ke5 wins the f-pawn.} 2... Re7 3. b5 3... Rc7 {Black could also check on e4; after Kd3 he would have to defend c6 with ...Rc4, much the same position.} 4. bxc6 {Not Rxc6+, because after the rooks come off and the king takes back, Black's passed a-pawn would have an excellent chance.} 4... Rxc6 {If the king moved to e6, White would play Kc5; if the rook moved along the second rank, c7+ wins at least one more pawn.} 5. Rxa7 5... Rc4+ {To drive back the king.} 6. Kd3 6... Rc7 {White threatened Rh7, winning the h-pawn.} 7. Ra8 {White could also trade rooks and win the king and pawn ending, but this shows the rook and king working together.} 7... Rh7 {White threatened Rh8, winning the pawn on h6.} 8. Kd4 8... Ke6 9. Re8+ 9... Kd6 10. Rd8+ {White wins the d-pawn as well.}
+= The rook ties the enemy down; the king marches in and wins what the rook alone could not.
+| ...and White wins the d-pawn; and with two Pawns to the good he should have no trouble in winning the game.
+! 0 1 | Black can only wait. Your rook holds the a-pawn, but the rook alone cannot win. What is the idea? | Walk your king forward to d4 to help the rook | Take the c-pawn with check at once ~ Nothing is gained yet: the king has to come first. | Push the b-pawn at once ~ Without the king in front, Black's rook and king hold everything.
