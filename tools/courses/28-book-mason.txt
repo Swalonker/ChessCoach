@@ -1,0 +1,121 @@
+id: book-mason
+title: Mason's Art of Chess
+side: w
+group: book
+kind: Interactive book
+teacher: mason
+unit: Part
+level: Club
+cover: 1R1N4/3bk1p1/r2p4/2pP1p2/4pP1p/P3P3/6PP/6K1 b - - 0 1
+blurb: The middle game, where the contest is usually decided. James Mason shows positions from master games and plays out the combination that wins each one. The first ten of his examples.
+// Source: James Mason, The Art of Chess (London; first edition 1895, text and diagrams from the
+// fourth edition as scanned at archive.org, artofchess00maso). Mason died in 1905, so the book
+// is in the public domain. This file starts with the part of the book called "The Middle
+// Game": its introduction and the first ten "Combination" positions (pages 167 to 178). The
+// positions were read from the scanned diagrams and replayed; Stockfish agrees with the first
+// move in most of them, and where it does not, the note says so. The "|" lines are the book's
+// own words, with the moves rewritten in modern notation; the notes on the moves, the "="
+// summaries and the "!" puzzles are written for this site in our own words.
+// Still to come: the rest of the combinations, Book I (endings) and Book III (openings).
+
+# The middle game
+> Mason's view of the middle game in two pages: it is where games are decided, an attack needs an advantage to stand on, and studying master combinations is the best training for your judgment of a position.
+| Certainly the greater or at all events the more impressive transactions on the chess board take place during what is called the Middle Game. It is in this vast region, lying vaguely and variably between the ending and opening, that the contest is usually decided; absolutely or virtually, by combination effecting direct mate or inflicting other loss meaning the same thing in the end.
+| Now, the one being a compound or involution of the other, skill in the middle game is a logical and natural consequence of skill in the ending; i.e., skill in the various forms of Ending, with a capital E, such as we have already considered. Combination in the middle game immediately resulting in mate is the exception in actual play, at least between understanding players. The probable supervening ending must be had in contemplation as the criterion by which the earlier combination must be judged. And this accounts for many combinations losing straight off, or, perhaps winning in the same way; quite independently of the deadly exhaustion of an unfavourable ending, which then of course never arrives. Some slight error in development, later misjudgment, or what not, may be "the little rift within the lute," against whose slow but certainly fatal action even apparently over hazardous combination may offer the most likely protection. By means of a stubborn systematic defence, one may often greatly prolong a contest, but with the least possible hope of escaping ultimate discomfiture; whereas, by boldly courting the fortune of war, through a vigorous though probably unsound attacking combination, he could not possibly fare worse.
+| In the following examples of masterly combination in the middle game, the original position is in every case so far differentiated as to admit or invite specific operations whereby the game is in a manner determined. For in a perfectly level or equal position there can be no valid exclusive claim to winning attack by either party. In such a position, any such claim expressed in aggressive combination must be unsound; but the claim of equal position in respect of adequate defence must of course be allowed to be sound and irrefragable.
+|_ The rule is that attack not based upon existing advantage should fail.
+| The value of attentive study of combination in the middle game nearly goes without saying. It affords excellent training in "judgment of position," and is the best possible substitute for first-class practice over the board, far better than indifferent practice, implying an inferior style of play, easily acquired, but dropped (if ever) with the greatest difficulty. Finally, as to an intelligent appreciation of the Opening, for this a good knowledge of combination is indeed a sine qua non.
+
+# Combinations 1 to 5
+> Five positions from master games. In each one, look first for what is already wrong in the loser's position: an exposed king, a pinned piece, pawns that can be made to run.
+## The pawns break through
+| From a Queen Pawn Opening:
+fen: 1r6/R2bk1pp/1pp5/3pPp2/1P1P4/2N1P3/6PP/6K1 w - - 0 1
+source: The Art of Chess, Combination, page 169
+1. b5 {Your rook pins the bishop to the king. This pawn offers itself to pull the c-pawn away from d5.} 1... cxb5 2. Nxd5+ {Now the knight takes with check, and your d-pawn is free to run.} 2... Kd8 3. Nf4 {The knight guards e6 and waits for the pawns.} 3... Rc8 4. d5 {Two pawns side by side on the fifth rank.} 4... Rc4 5. d6 {The pawn goes on and leaves the knight to be taken. The pawns are worth more.} 5... Rxf4 6. Ra8+ {Check: the bishop has to block, and it will be pinned on c8.} 6... Bc8 7. e6 {The pawns stand on the sixth, and the bishop cannot move.} 7... Rc4 8. d7 {It attacks the pinned bishop.} 8... b4 9. dxc8=Q+ 9... Rxc8 10. e7+ {The last pawn forks king and rook and queens.}
+= A pin on the seventh rank and two centre pawns: open their way with a pawn sacrifice, and do not count the pieces while they run.
+| Black is badly off, because he cannot prevent the loss of a Pawn or two, however he plays. The King Pawn is very powerful, and when the Queen Pawn becomes free, the position is virtually won for White. The well-timed 1.b5 is the shortest way to victory; but 1.Na4 would also win by a slower process.
+! 0 3 | Your rook pins his bishop on the seventh rank. His c-pawn guards d5 and blocks your d-pawn. What is the idea? | Offer the b-pawn to pull the c-pawn away, then take on d5 with check and free the d-pawn | Take on d5 with the knight at once ~ The c-pawn takes the knight, and your pawns are still blocked. | Trade rooks on b7 ~ That lets go of the pin, which is the best thing in your position.
+
+## The trap that fails
+| From a Scotch Game; Black won:
+fen: 7k/ppp3rp/3r4/3n1p2/3P1p2/P4P2/1P3B1P/4RR1K w - - 0 1
+as: b
+source: The Art of Chess, Combination, page 170
+1. Re5 {White attacks your knight.} 1... Ne3 {The knight jumps forward and attacks the rook on f1. It is guarded by the pawn on f4.} 2. d5 {A trap. If you take the rook on f1, White mates in three; if the rook takes on d5, you lose the exchange.} 2... Kg8 {The quiet answer. The king steps off the long diagonal and off the back rank, and both tricks are gone.} 3. Re1 3... Rxd5 {Now you can take the pawn.} 4. Re8+ 4... Kf7 5. Bxe3 {He takes the knight, and his rook on e8 is attacked by your king.} 5... Kxe8 6. Bxf4+ {A discovered check from the rook on e1.} 6... Re7 {You block, and you are the exchange up.} 7. Rc1 7... c5 {Your extra pawns on the queen's side start to move.} 8. Rc2 8... Rd4 {The rook attacks the bishop and takes the fourth rank.} 9. Bb8 9... b6 10. Kg2 10... f4 {Mason: winning easily.}
+= When a move looks like a trap, ask what it threatens, and look for the one quiet move that answers all of it.
+| The move 2.d5 was in the nature of a trap, as if 2...Nxf1, White would have mated in three, while 2...Rxd5 would have lost the exchange. Properly, however, White should have played 2.Bxe3, 3.Rxe3, and 4.Re2, with a view to a likely draw in the ensuing Rook and Pawn ending. If 4.Rxe3 fxe3 5.Rxd5 exf2; Black wins by Pawn position after forcing the exchange of Rooks.
+! 3 1 | White has pushed his pawn to d5 and left his rook on f1 to be taken. Your king is in the corner on the long diagonal of his bishop. What is the idea? | Step aside with the king first; the rook and the pawn can both be taken later | Take the rook on f1 ~ That is the trap: with your king in the corner White mates in three. | Take the pawn on d5 with the rook ~ The rook on e5 takes back and you have lost the exchange.
+
+## The king on the back rank
+| From a Ruy Lopez:
+fen: 4rk2/r3n1p1/1p3n1p/pP2Np2/2P5/1B3P2/6PP/R2R2K1 w - - 0 1
+source: The Art of Chess, Combination, page 171
+1. c5 {The pawn opens the bishop's diagonal to g8, and the black king is caught between the bishop and your knight.} 1... bxc5 2. Rd6 {The rook comes in. It threatens the knight on f6, which the g-pawn cannot defend without opening the king.} 2... Rb8 3. Rad1 {The second rook takes the open file.} 3... Raa8 4. b6 {Now the freed b-pawn runs.} 4... a4 5. Bxa4 5... Kg8 {The king escapes the bishop's line at last. Mason thinks the bishop to c4 was even stronger than taking the pawn.} 6. Nc6 {The knight trades off a defender of the queening square.} 6... Nxc6 7. Bxc6 7... Ne8 8. b7 {The pawn attacks the rook, and the knight is tied to d6.} 8... Ra7 9. Rd8 {The rook pins the knight and the pawn queens. White wins.}
+= Open a line at the king, bring both rooks in, and the passed pawn you got on the way decides.
+| White makes the most of the perilous situation of his opponent's King; at all events he does so up to move 5, when it is possible Bc4, still holding the King, would be even stronger. Because, then, 6.b7, gaining a Piece at least, would be threatened.
+## The king's walk
+| White wins:
+fen: 3rr3/2b1n3/p1b3k1/1p1p2Pp/3B4/2P1NBP1/PP3K2/3RR3 w - - 0 1
+source: The Art of Chess, Combination, page 172
+1. Rh1 {The black king stands in front of his pawns. The rook comes to the h-file, and the g-pawn is offered as bait.} 1... Kxg5 2. Rxh5+ {The rook takes with check.} 2... Kg6 3. Rdh1 {Both rooks on the open file.} 3... Ng8 {The knight guards h6.} 4. Rh7 {The rook goes in on the seventh rank and threatens mate on g7 with the bishop's help.} 4... Re7 5. R1h6+ {The other rook gives itself up to pull the knight away.} 5... Nxh6 6. Rxe7 {And the rook on e7 falls. Mason: winning a piece and the game.}
+= A king in front of its own pawns is a target for rooks on an open file.
+| The position was evidently much against Black; yet the manner of its loss is remarkable.
+! 0 3 | The black king stands on g6 in front of his pawns, and your rooks are on the centre files. What is the idea? | Rook to h1: if the king takes the g-pawn, the rook takes on h5 with check and both rooks come to the h-file | Guard the g-pawn with the bishop on e3 ~ There is no such move, and guarding only waits. The open h-file is what matters. | Take on d5 with the knight ~ The bishop takes back and the king is left in peace.
+
+## The wrong capture
+| An Evans, won by White:
+fen: r5r1/1ppb1k2/1p1p2Np/5n1P/6p1/8/P4PP1/1RB1R1K1 w - - 0 1
+source: The Art of Chess, Combination, page 173
+1. Bxh6 {White is a piece down, so he has to keep the attack going. The bishop takes a pawn and dares the knight to take it. Stockfish says Black is still better here if he keeps calm.} 1... Bc6 2. Rb4 {The rook swings along the fourth rank towards f4.} 2... Nxh6? {Black takes the bishop, and this is the mistake. Mason: he should have offered the trade of rooks on a4.} 3. Rf4+ {Check.} 3... Kg7 4. Re7+ {The second rook comes in with check.} 4... Nf7 5. Rexf7+ 5... Kh6 6. Ne7 {A quiet move. The knight takes g8 and g6 and f5 from the king's defenders, and mate is threatened.} 6... Rge8 7. R4f6+ 7... Kg5 8. Rg6+ 8... Kh4 9. Nf5+ {The king is driven up the board.} 9... Kxh5 10. Rfg7 {Mason: and mates in four moves.}
+= When you are behind in material, every move must be a threat; and when you are ahead, give some back to trade pieces.
+| Black misses it in not proposing an exchange, 2...Ra4, instead of accepting the Bishop. If 7...Kxh5, mate in two follows.
+|? @3 ; Ra4 ; Mason's move for Black: offer the rooks at once. With a pair of rooks gone the attack is over.
+
+# Combinations 6 to 10
+> Five more: a trapped knight that cannot be won for nothing, Morphy's famous pawn, and three kings in trouble.
+## The imprisoned knight
+| The question is as to the imprisoned Knight:
+fen: r3kb1N/4n1p1/p1p1b2p/1p2P3/4p3/1P6/1PP2PPP/R1B1R1K1 w - - 0 1
+source: The Art of Chess, Combination, page 174
+1. Rd1 {Your knight is shut in on h8, and Black needs two or three moves to collect it. You use the time: the rook takes the open file.} 1... g5 2. Rd6 {The rook goes in on the sixth and attacks bishop and pawns.} 2... Bf5 3. g4 {The bishop is pushed off its diagonal.} 3... Bh7 4. h4 4... Bg7 5. h5 {This pawn fixes his king's side. The bishop on h7 is now shut in too.} 5... Nc8 6. Rxc6 {A pawn for the knight.} 6... Bxh8 7. Rxh6 {And another, with an attack on two bishops.} 7... Ra7 8. Be3 {The last piece comes out with a threat to the rook.} 8... Rd7 9. Raxa6 {Three pawns for the knight, and both rooks deep in his position.} 9... Kf8 10. Ra8 {The rook pins the knight.} 10... Rc7 11. Rxh7 {The rook takes the bishop to pull the rook away from the knight's defence.} 11... Rxh7 12. Rxc8+ {And wins: the bishop on h8 falls as well.}
+= If a piece of yours is going to be lost, use the moves he spends on winning it to do damage somewhere else.
+| Fine play on both sides, but the position was against Black. The Knight could not be surrounded and cut off with impunity, as the event proved. The initial R to d1 followed by R to d6 give evidence of White's position judgment.
+! 0 3 | Your knight on h8 cannot get out, and Black will win it in a few moves. What is the idea? | Do not try to save it: take the open d-file with the rook and go in on the sixth rank while he spends time on the knight | Rescue the knight through g6 ~ The bishop simply takes it there. | Guard the knight with the bishop ~ Nothing can guard it; the time is better spent on the rook.
+
+## Morphy's pawn
+| Black (Morphy) moves and wins:
+fen: 1R1N4/3bk1p1/r2p4/2pP1p2/4pP1p/P3P3/6PP/6K1 b - - 0 1
+as: b
+source: The Art of Chess, Combination, page 175 (Harrwitz v Morphy, Paris 1858)
+1... c4 {The passed pawn simply runs. White's pieces are far away on the eighth rank and his king is far away on g1.} 2. Kf2 {The king hurries over.} 2... c3 3. Ke2 3... Rxa3 {The rook takes a pawn and gets behind your own pawn's path.} 4. Nc6+ {He gives the knight to shut the c-file.} 4... Bxc6 5. dxc6 5... c2 {One step from queening.} 6. Kd2 6... Rc3 {The famous move. The rook is offered on c3: if the king takes it, the pawn queens.} 7. Kc1 7... Rxc6 {The rook picks up the other pawn and holds your own. You are two pawns up.} 8. Rb3 8... Kf6 {Now the king goes to the other side, where White has nothing.} 9. Ra3 9... g5 {Open a road for the king.} 10. g3 10... hxg3 11. hxg3 11... gxf4 12. gxf4 12... Kg6 13. Ra5 13... Rc5 {Guard f5 and offer the rooks.} 14. Ra6 14... Rc3 {The rook goes to the e-pawn instead.} 15. Rxd6+ 15... Kh5 16. Rd2 16... Kg4 17. Rg2+ 17... Kf3 {The king comes in among the pawns.} 18. Rg5 18... Rc5 19. Rh5 19... Kxe3 20. Rh4 20... Kf3 {Mason: and so on, winning easily.}
+= A passed pawn runs fastest when the other side's pieces are busy elsewhere. Then the king finishes the work.
+| A splendid piece of play. The direct advance of the Pawn, with the surprising 6...Rc3, renders this a model of its kind, unsurpassed in all the annals of Chess. (Match Morphy v. Harrwitz, Paris, 1858.)
+! 8 3 | Your pawn stands on c2, one step from queening. His king blocks it from d2 and his pawn on c6 is loose. What is the idea? | Put the rook on c3, behind the pawn: the king cannot take it, and next the rook takes on c6 | Check with the rook on a2 ~ The king goes to c1 and sits in front of the pawn; you have won nothing. | Queen the pawn at once ~ The king just takes it.
+
+## Greed for a rook
+| Black won, a French Defence:
+fen: 5rk1/p5pp/1pbNp3/4P3/1r3P2/1P2p1P1/P6P/R2R2K1 b - - 0 1
+as: b
+source: The Art of Chess, Combination, page 176
+1... g5 {You hit the pawn that holds his centre together, and open the f-file for your rook.} 2. Rac1 2... e2 {The passed pawn goes to the seventh and attacks the rook.} 3. Re1 3... Bf3 {The bishop guards the pawn and takes the light squares round his king.} 4. Rc3 4... Bg4 5. Rd3 5... gxf4 6. a3 {He attacks your rook, hoping you will move it.} 6... fxg3 {You leave the rook where it is and take another pawn. Now mate threatens on the f-file.} 7. axb4? {He takes the rook, and loses. Mason: the rook should have taken on g3.} 7... Rf1+ {The rook gives itself up.} 8. Rxf1 8... gxh2+ {Check from the pawn.} 9. Kg2 9... exf1=Q+ {A new queen with check. Black wins.}
+= Before you take a piece that is offered, look at what the other side does with the move you give him.
+| White was intent on gaining the Rook. Instead of taking it, however, at move 7, he should have simply played Rxg3, which would have saved the game; 7.Rxg3 Rd4 8.Rxe2, &c. Or, 7.hxg3 Rf1+ 8.Rxf1 exf1=Q+ 9.Kxf1 Bh3+ 10.Kf2 Rg4 11.Ne8, &c., would perhaps have been more advantageous.
+|? @11 ; Rxg3 Rd4 Rxe2 ; Mason: 7.Rxg3 would have saved the game.
+|? @11 ; hxg3 Rf1+ Rxf1 exf1=Q+ Kxf1 Bh3+ Kf2 Rg4 Ne8 ; Or 7.hxg3, which Mason thinks perhaps better still.
+## The open files
+| The open files are against Black in a Vienna:
+fen: 2kr3r/pp4p1/2q1p3/2ppP2p/3P4/2P1Q3/P1P3PP/1R3RK1 w - - 0 1
+source: The Art of Chess, Combination, page 177
+1. Rf7 {The rook takes the seventh rank on the open file. Stockfish rates the position about level; Mason's point is how hard it is to defend.} 1... Rd7 2. Rbf1 {The second rook follows.} 2... Rhd8 3. Qg5 {The queen looks at g7 and d8.} 3... cxd4 4. cxd4 4... Rxf7 5. Rxf7 5... Qxc2 {Black takes a pawn to keep the balance. Mason calls it a perilous attempt.} 6. Rf1 {Back, to guard the first rank. Now the threats are yours: the queen goes in on e7.} 6... Qh7 7. Qe7 {The queen attacks the rook and the e-pawn.} 7... Qh6 8. h3 {A quiet move: air for your king before the last attack.} 8... h4 9. Kh2 9... Qe3 10. Qxe6+ {A pawn falls with check.} 10... Rd7 11. Rf3 {The rook chases the queen away from the centre.} 11... Qe1 12. Qf5 12... Kc7 13. Qc2+ {Check on the open c-file.} 13... Kd8 14. Qc5 {The threats on f8 and d5 cannot both be met. White wins.}
+= Rooks on open files tie the defender down; then a quiet move to make your own king safe, and the queen comes in.
+| 5...Qxc2 was a perilous attempt to maintain the balance of forces. Otherwise the King side Pawns were at the mercy of White. That capture increased the positional advantage of the latter, so that after the excellent 6.Rf1 successful resistance was out of the question. Black could only play on in the hope of perpetual check, or some other accident; and, nothing of the kind occurring, there could be but one result. It may be noted that if 8 or 9...Rd7, White could mate in two moves.
+## The bishop in the corner
+| From a French Defence:
+fen: 5rk1/pp3p2/4pP2/2bpN2p/4qB1P/P5PK/8/3Q4 b - - 0 1
+as: b
+source: The Art of Chess, Combination, page 178
+1... Qf5+ {Check. The white king is short of squares.} 2. Kh2 2... Rc8 {The rook takes the open file and heads for c2.} 3. Qc1? {He pins the bishop to the rook, and overlooks the answer.} 3... Bg1+ {The bishop checks from the corner. If the king takes, the rook takes the queen; if the queen takes, the rook comes to c2 with check and the queen must be given up or it is mate.}
+= A check that opens a line for the piece behind it wins a tempo and often the queen.
+| As, if Qxg1, the Queen must be interposed in answer to ...Rc2+, or mate in two follows. White's attack, which had been for some time maintained at material cost, was fully spent at this stage, and his prospect of averting ultimate defeat not encouraging. But the move of the Queen precipitates the catastrophe. However, Black, being the Exchange and two Pawns ahead, would have won anyhow.
+! 4 1 | White has pinned your bishop on c5 to the rook on c8. His king is on h2 and his queen on c1. What is the idea? | Bishop to g1 with check: the bishop leaves the c-file with tempo, and the rook attacks the queen | Guard the bishop with the b-pawn ~ Safe, but it wins nothing. The pin can be broken with a check. | Move the rook off the c-file ~ Then the bishop is simply lost.

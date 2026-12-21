@@ -78,6 +78,10 @@ export const NEW = [
   { id: "book-move-links", date: "2026-12-21", view: "books" },
   { id: "puzzles-page", date: "2026-12-21", view: "puzzles" },
   { id: "endgame-library", date: "2026-12-21", view: "endgames" },
+  { id: "course-book-staunton", date: "2026-12-21", view: "books" },
+  { id: "course-book-philidor", date: "2026-12-21", view: "books" },
+  { id: "course-book-capablanca-career", date: "2026-12-21", view: "books" },
+  { id: "course-book-mason", date: "2026-12-21", view: "books" },
 ];
 
 const DAYS = 21;

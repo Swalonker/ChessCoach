@@ -21,6 +21,9 @@ export const BOOKS = {
   capablanca: { author: "Capablanca", name: "José Capablanca", face: "art/champ-jose-capablanca-s.webp", title: "Chess Fundamentals", year: 1921, source: "Project Gutenberg ebook 33870 (public domain)" },
   nimzowitsch: { author: "Nimzowitsch", name: "Aron Nimzowitsch", face: "art/teacher-aron-nimzowitsch-s.webp", title: "My System", year: 1925, source: "Mein System (Berlin 1925), public domain: the author died in 1935" },
   lasker: { author: "Lasker", name: "Emanuel Lasker", face: "art/champ-emanuel-lasker-s.webp", title: "Common Sense in Chess", year: 1896, source: "Common Sense in Chess (London 1896), public domain: the author died in 1941" },
+  staunton: { author: "Staunton", name: "Howard Staunton", face: "art/teacher-howard-staunton-s.webp", title: "The Blue Book of Chess", year: 1910, source: "The Blue Book of Chess (Philadelphia 1910, Project Gutenberg ebook 16377), public domain: Staunton died in 1874" },
+  philidor: { author: "Philidor", name: "François-André Philidor", face: "art/teacher-philidor-s.webp", title: "Analysis of Chess", year: 1749, source: "Analysis of Chess in Studies of Chess (London 1803, Project Gutenberg ebook 78804), public domain: the author died in 1795" },
+  mason: { author: "Mason", name: "James Mason", face: "art/teacher-james-mason-s.webp", title: "The Art of Chess", year: 1895, source: "The Art of Chess (London 1895), public domain: the author died in 1905" },
 };
 
 // id      never reused; the browser sends ids to the coach function
