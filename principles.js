@@ -26,6 +26,7 @@ export const BOOKS = {
   klinghorwitz: { author: "Kling & Horwitz", name: "Kling and Horwitz", face: "art/teacher-kling-horwitz-s.webp", title: "Chess Studies", year: 1851, source: "Chess Studies; or, Endings of Games (London 1851), public domain: Josef Kling died in 1876, Bernhard Horwitz in 1885" },
   steinitz: { author: "Steinitz", name: "Wilhelm Steinitz", face: "art/champ-wilhelm-steinitz-s.webp", title: "The Modern Chess Instructor", year: 1889, source: "The Modern Chess Instructor, Part I (New York 1889), public domain: the author died in 1900" },
   mason: { author: "Mason", name: "James Mason", face: "art/teacher-james-mason-s.webp", title: "The Art of Chess", year: 1895, source: "The Art of Chess (London 1895), public domain: the author died in 1905" },
+  morphy: { author: "Morphy", name: "Paul Morphy", face: "art/teacher-paul-morphy-s.webp", title: "Morphy's Games of Chess", year: 1860, source: "Morphy's Games of Chess, notes by J. Löwenthal (London 1860), public domain: Morphy died in 1884, Löwenthal in 1876" },
 };
 
 // id      never reused; the browser sends ids to the coach function
