@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222b";
-import * as aiCoach from "./aicoach.js?v=20261222b";
-import { newTag } from "./whatsnew.js?v=20261222b";
-import { BOOKS } from "./principles.js?v=20261222b";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222b";
+import * as core from "./core.js?v=20261222c";
+import * as aiCoach from "./aicoach.js?v=20261222c";
+import { newTag } from "./whatsnew.js?v=20261222c";
+import { BOOKS } from "./principles.js?v=20261222c";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222c";
 
-const V = "20261222b";
+const V = "20261222c";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -739,7 +739,7 @@ function showBook(course, questions, to = null, at = null) {
   const lay = () => {
     for (const el of rest) el.remove();
     rest = [];
-    for (const el of blocks) { if (el._cut) { el.innerHTML = el._words.join(" "); el._cut = false; } }
+    for (const el of blocks) { if (el._cut) { el.innerHTML = el._html || el._words.join(" "); el._cut = false; } }
     const two = desk.clientWidth >= 860;               // wide: the board on the left, the page on the right
     desk.classList.toggle("two", two);
     per = 1;
@@ -756,6 +756,29 @@ function showBook(course, questions, to = null, at = null) {
     let body = newPage();
     const fits = () => body.scrollHeight <= body.clientHeight + 1;
     const queue = [...blocks];
+    // A box of moves (the game's score, a side line) that is too long for a page goes on over the next one.
+    const splitBox = (el) => {
+      const spans = [...el.querySelectorAll(".book-score .book-mv")];
+      if (spans.length < 6) return false;
+      if (!el._html) el._html = el.innerHTML;
+      const keep = (k) => spans.forEach((x, i) => { x.hidden = i >= k; });
+      let lo = 0, hi = spans.length - 1;
+      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); keep(mid); if (fits()) lo = mid; else hi = mid - 1; }
+      keep(spans.length);
+      if (lo < 4 || spans.length - lo < 2) return false;
+      for (const x of spans.slice(lo)) x.remove();
+      el._cut = true;
+      const more = document.createElement("div");
+      more.className = `${el.className} book-cont`.trim();
+      Object.assign(more.dataset, el.dataset, { rest: "1" });
+      more.innerHTML = el._html;
+      for (const x of [...more.querySelectorAll(".book-score .book-mv")].slice(0, lo)) x.remove();
+      for (const x of more.querySelectorAll(".book-cap")) x.remove();
+      rest.push(more); queue.unshift(more);
+      body = newPage();
+      return true;
+    };
+    const box = (el) => el.matches(".book-game, .book-line");
     while (queue.length) {
       const el = queue.shift();
       body.append(el);
@@ -779,6 +802,7 @@ function showBook(course, questions, to = null, at = null) {
         }
         el.innerHTML = words.join(" ");
       }
+      if (box(el) && body.children.length > 1 && splitBox(el)) continue;      // a long score starts here and goes on
       if (body.children.length > 1) {                  // it goes to the next page, with the heading that belongs to it
         const move = [el];
         el.remove();
@@ -787,6 +811,7 @@ function showBook(course, questions, to = null, at = null) {
         body = newPage();
         body.append(...move);
       }
+      if (!fits() && box(el)) splitBox(el);
     }
     stage.classList.remove("paging");
     pages.forEach((page, i) => {
@@ -818,7 +843,7 @@ function showBook(course, questions, to = null, at = null) {
     else if (el && el.matches(".book-line")) owner = sideLine(Number(el.dataset.side));
     else if (el) owner = puzzleOwners[Number(el.dataset.puzzle)];
     else { const of = page.querySelector("[data-of]"); if (of) owner = examples.get(of.dataset.of); }
-    if (!owner) { if (!panel.owner) { const g = examples.values().next().value; if (g) panel.use(g); else if (sides.length) panel.use(sideLine(0)); else desk.classList.add("bare"); } return; }
+    if (!owner) { if (!panel.owner) { const g = examples.values().next().value; if (g) panel.use(g); else if (sides.length) panel.use(sideLine(0)); } return; }
     if (owner.kind === "game" && panel.owner && panel.owner.kind === "side" && panel.owner.game === owner) return;       // a side line of this game stays open
     if (owner === panel.owner || (owner.kind === "side" && panel.owner && panel.owner.kind === "side" && panel.owner.k === owner.k)) return;
     panel.use(owner);
@@ -859,6 +884,7 @@ function showBook(course, questions, to = null, at = null) {
     show(n, dir);
   };
   const pageOf = (i) => { let n = 0; pages.forEach((page, k) => { if (first(page) <= i) n = k; }); return n; };
+  desk.classList.toggle("bare", !examples.size && !sides.length && !puzzleOwners.length);      // a section with no position: the page alone
   const open0 = () => { lay(); show(at === "end" ? pages.length - 1 : pageOf(Number(at) || 0)); };
   open0();
   if (!desk.classList.contains("two")) {               // a phone: the board and the page fill the screen together
