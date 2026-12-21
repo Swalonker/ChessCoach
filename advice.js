@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261221k";
-import { isAttack, openingOf } from "./strategy.js?v=20261221k";
+import { Chess } from "./chess.js?v=20261221j";
+import { isAttack, openingOf } from "./strategy.js?v=20261221j";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
