@@ -84,12 +84,12 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [];
+  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [], dia = null;
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read, after, puzzles });
-    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = [];
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read, after, puzzles, dia });
+    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null;
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
@@ -108,6 +108,7 @@ function parse(text) {
     if ((m = line.match(/^as:\s*([wb])$/))) { as = m[1]; continue; }
     if ((m = line.match(/^rating:\s*(\d+)$/))) { rating = Number(m[1]); continue; }
     if ((m = line.match(/^source:\s*(.*)$/))) { source = m[1]; continue; }
+    if ((m = line.match(/^dia:\s*(.*)$/))) { dia = m[1].trim().split(/\s+/).map((x) => x.split("@").map(Number)); continue; }      // the book's diagram numbers: "3@2" = diagram 3 is the position after 2 half-moves
     buf.push(line);
   }
   flush();
@@ -122,7 +123,7 @@ function bookItem(raw, where, start, moves, me) {
   const kind = raw[0], text = raw.slice(1).trim();
   if (kind === " ") return text;
   if (kind === "_") return { rule: text };
-  let [at, line = "", cap = ""] = text.split(";").map((x) => x.trim());
+  let [at, line = "", cap = "", mark = ""] = text.split(";").map((x) => x.trim());
   let side = me;
   const m = at.match(/^([wb]) (.*)$/);
   if (m) { side = m[1]; at = m[2]; }
@@ -131,7 +132,7 @@ function bookItem(raw, where, start, moves, me) {
     if (!moves) throw new Error(`${where}: a side line in the chapter text needs a FEN`);
     board = new Chess(start);
     for (const mv of moves.slice(0, Number(at.slice(1)))) board.move(mv.san);
-  } else if (!line) return { fen: at, moves: [], me: side, cap };      // a plain diagram (it may have no kings)
+  } else if (!line) return mark ? { fen: at, moves: [], me: side, cap, mark } : { fen: at, moves: [], me: side, cap };      // a plain diagram (it may have no kings); mark: "lit d4 e5", "dot", "border"
   else board = new Chess(at);
   const fen = board.fen(), list = [];
   for (const tok of line.split(/\s+/).filter(Boolean)) {
@@ -142,7 +143,7 @@ function bookItem(raw, where, start, moves, me) {
     if (san.endsWith("#") && !board.isCheckmate()) throw new Error(`${where}: ${san} is not mate in side line "${line}"`);
     list.push({ san: made.san, uci: made.from + made.to + (made.promotion || "") });
   }
-  return { fen, moves: list, me: side, cap };
+  return mark ? { fen, moves: list, me: side, cap, mark } : { fen, moves: list, me: side, cap };
 }
 
 // "! <at> <n> | question | right answer | wrong answer ~ why not | ..." : a puzzle at the end of
@@ -220,6 +221,7 @@ function build(course) {
       if (src.as && src.as !== course.side) line.as = src.as;
       if (src.rating) line.rating = src.rating;
       if (src.source) line.source = src.source;
+      if (src.dia) { for (const [d, k] of src.dia) if (!(d > 0) || !(k >= 0) || k > moves.length) throw new Error(`${course.id}: "${name}": diagram ${d}@${k} does not fit the line`); line.dia = src.dia; }
       const where = `${course.id}: "${name}"`, me = src.as || course.side;
       if (src.read && src.read.length) line.read = src.read.map((t) => bookItem(t, where, start, moves, me));
       if (src.after && src.after.length) line.after = src.after.map((t) => bookItem(t, where, start, moves, me));
