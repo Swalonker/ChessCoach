@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222f";
-import * as aiCoach from "./aicoach.js?v=20261222f";
-import { newTag } from "./whatsnew.js?v=20261222f";
-import { BOOKS } from "./principles.js?v=20261222f";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222f";
+import * as core from "./core.js?v=20261222g";
+import * as aiCoach from "./aicoach.js?v=20261222g";
+import { newTag } from "./whatsnew.js?v=20261222g";
+import { BOOKS } from "./principles.js?v=20261222g";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222g";
 
-const V = "20261222f";
+const V = "20261222g";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -621,6 +621,7 @@ function bookMoves(text, line) {
 }
 
 let bookEvents = null;                                 // the open book's key and resize listeners
+let bookReading = false;                               // the voice goes on reading in the next section
 
 function showBook(course, questions, to = null, at = null) {
   const posKey = `${bookKey(course)}.at`;
@@ -650,6 +651,7 @@ function showBook(course, questions, to = null, at = null) {
   app.view.innerHTML = `<div class="book-bar wide">
       ${who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
       <span class="book-bar-title"><b>${esc(course.title)}</b><small>${esc(unit)} ${c + 1} of ${course.chapters.length}</small></span>
+      ${course.audio ? `<button class="btn secondary book-read" id="book-read" aria-pressed="false">Listen</button>` : ""}
       <button class="btn secondary book-open" id="book-contents" aria-expanded="false">Contents</button>
     </div>
     <div class="card wide book-head" id="book-list" hidden>
@@ -717,11 +719,19 @@ function showBook(course, questions, to = null, at = null) {
       blocks.push(el);
     }
   }
+  let paras = 0;
   blocks.forEach((el, i) => {
     el.dataset.block = i;
     if (el.tagName !== "P" || el.children.length || el.hasAttribute("data-keep")) return;
     const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
-    el._words = line ? bookMoves(el.textContent, line) : el.textContent.split(" ").map(esc);      // a move the text names plays on the big board
+    const raw = el.textContent.split(" ");
+    // A move the text names plays on the big board, a square it names lights up there. Each word
+    // has its number, so the voice that reads the section can light the word it is saying.
+    el._words = (line ? bookMoves(el.textContent, line) : raw.map(esc)).map((h, k) => {
+      const at = !h.includes("<") && raw[k].match(/^[("“]*([a-h][1-8])[.,;:!?)”"]*$/);
+      return at ? `<span class="w book-sq" data-w="${k}" data-sq="${at[1]}">${h}</span>` : `<span class="w" data-w="${k}">${h}</span>`;
+    });
+    el.dataset.para = paras++;
     el.innerHTML = el._words.join(" ");
   });
   src.remove();
@@ -739,7 +749,7 @@ function showBook(course, questions, to = null, at = null) {
   const lay = () => {
     for (const el of rest) el.remove();
     rest = [];
-    for (const el of blocks) { if (el._cut) { el.innerHTML = el._html || el._words.join(" "); el._cut = false; } }
+    for (const el of blocks) { el._moved = false; if (el._cut) { el.innerHTML = el._html || el._words.join(" "); el._cut = false; } }
     const two = desk.clientWidth >= 860;               // wide: the board on the left, the page on the right
     desk.classList.toggle("two", two);
     per = 1;
@@ -787,14 +797,15 @@ function showBook(course, questions, to = null, at = null) {
         const words = el._words;
         let lo = 0, hi = words.length - 1;
         while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); el.innerHTML = words.slice(0, mid).join(" "); if (fits()) lo = mid; else hi = mid - 1; }
-        if (lo >= 6 && words.length - lo >= 4) {
+        if (words.length - lo < 4) lo = words.length - 4;      // at least a few words go on to the next page
+        if (lo >= 6) {
           el.innerHTML = words.slice(0, lo).join(" ");
           el._cut = true;
           const more = document.createElement("p");
           more.className = `${el.className} book-cont`.trim();
           more._words = words.slice(lo);
           more.innerHTML = more._words.join(" ");
-          more.dataset.rest = "1"; more.dataset.block = el.dataset.block;
+          more.dataset.rest = "1"; more.dataset.block = el.dataset.block; more.dataset.para = el.dataset.para;
           if (el.dataset.of) more.dataset.of = el.dataset.of;
           rest.push(more); queue.unshift(more);
           body = newPage();
@@ -810,6 +821,7 @@ function showBook(course, questions, to = null, at = null) {
         if (!body.children.length) { pages.pop().remove(); }
         body = newPage();
         body.append(...move);
+        if (el._words && !el._moved && !fits()) { el._moved = true; el.remove(); queue.unshift(el); continue; }      // too long even for a page of its own: split it there
       }
       if (!fits() && box(el)) splitBox(el);
     }
@@ -854,14 +866,99 @@ function showBook(course, questions, to = null, at = null) {
     if (word.dataset.ex) { const g = examples.get(word.dataset.ex); if (g) { panel.use(g); g.go(Number(word.dataset.ply)); } return; }
     if (word.dataset.side) { const k = Number(word.dataset.side); const o = panel.owner && panel.owner.kind === "side" && panel.owner.k === k ? panel.owner : sideLine(k); panel.use(o); o.go(Number(word.dataset.ply)); }
   };
-  stage.addEventListener("pointerover", (ev) => { const word = ev.target.closest(".book-mv"); if (word && ev.pointerType === "mouse") point(word); });
+  // Pointing at a square the text names ("e4", "d5") lights it on the big board.
+  const light = (name) => {
+    for (const x of panel.box.querySelectorAll(".sq.book-say")) x.classList.remove("book-say");
+    if (name) panel.box.querySelector(`.book-board [data-sq="${name}"]`)?.classList.add("book-say");
+  };
+  stage.addEventListener("pointerover", (ev) => {
+    if (ev.pointerType !== "mouse") return;
+    const word = ev.target.closest(".book-mv"), at = ev.target.closest(".book-sq");
+    if (word) point(word);
+    else if (at) light(at.dataset.sq);
+  });
+  stage.addEventListener("pointerout", (ev) => { if (ev.target.closest(".book-sq") && !reader.on) light(null); });
   stage.addEventListener("click", (ev) => {
-    const word = ev.target.closest(".book-mv");
+    const word = ev.target.closest(".book-mv"), at = ev.target.closest(".book-sq"), w = ev.target.closest(".w");
+    if (reader.on && w) reader.from(w);
     if (word) { point(word); return; }
+    if (at) { light(at.dataset.sq); return; }
+    if (w) return;
     const game = ev.target.closest(".book-game"), side = ev.target.closest(".book-line");
     if (game) { const g = examples.get(game.dataset.game); if (g && panel.owner !== g) { panel.use(g); g.go(g.at); } }
     else if (side) { const k = Number(side.dataset.side); if (!(panel.owner && panel.owner.k === k && panel.owner.kind === "side")) { const o = sideLine(k); panel.use(o); o.go(0); } }
   });
+  // Read along: a voice reads the section (books/audio/<id>/<n>.mp3, made by tools/book_audio.py),
+  // the word it is saying is marked, the page turns with it, and a move or square it names shows
+  // on the board.
+  const readBtn = document.getElementById("book-read");
+  const reader = { on: false, audio: null, data: null, p: -1, w: -1, raf: 0 };
+  const said = () => {
+    const a = reader.audio, d = reader.data;
+    if (!a || !d) return;
+    const t = a.currentTime;
+    let p = 0;
+    while (p + 1 < d.paras.length && d.paras[p + 1].s <= t) p++;
+    const times = d.paras[p].w;
+    let w = 0;
+    while (w + 1 < times.length && times[w + 1] <= t) w++;
+    if (p === reader.p && w === reader.w) return;
+    reader.p = p; reader.w = w;
+    for (const x of stage.querySelectorAll(".w.reading")) x.classList.remove("reading");
+    const span = stage.querySelector(`[data-para="${p}"] .w[data-w="${w}"]`);
+    if (!span) return;
+    span.classList.add("reading");
+    const n = pages.indexOf(span.closest(".book-page"));
+    if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
+    const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
+    if (mv) point(mv);
+    if (span.dataset.sq) { light(span.dataset.sq); reader.lit = { p, w }; }
+    else if (reader.lit && (reader.lit.p !== p || w - reader.lit.w > 5)) { light(null); reader.lit = null; }     // a square stays lit for a few words
+  };
+  const tick = () => {
+    if (!stage.isConnected) { reader.on = false; if (reader.audio) reader.audio.pause(); return; }       // the reader left the book
+    said();
+    if (reader.on) reader.raf = requestAnimationFrame(tick);
+  };
+  const setRead = (on) => {
+    reader.on = on;
+    bookReading = on;
+    if (readBtn) { readBtn.setAttribute("aria-pressed", String(on)); readBtn.textContent = on ? "Pause" : "Listen"; }
+    stage.classList.toggle("reading-on", on);
+    cancelAnimationFrame(reader.raf);
+    if (on) reader.raf = requestAnimationFrame(tick);
+    else if (reader.audio) reader.audio.pause();
+  };
+  // Where to start: a word that was tapped, or the first word of the open page.
+  reader.from = (span) => {
+    const d = reader.data, box = span && span.closest("[data-para]");
+    if (!d || !box) return;
+    const para = d.paras[Number(box.dataset.para)];
+    if (!para) return;
+    reader.audio.currentTime = para.w[Number(span.dataset.w)] ?? para.s;
+    reader.p = reader.w = -1;
+  };
+  const startRead = async () => {
+    if (!reader.data) {
+      const base = `books/audio/${course.id}/${c + 1}`;
+      try {
+        const r = await fetch(`${base}.json?v=${V}`);
+        if (!r.ok) throw new Error(String(r.status));
+        reader.data = await r.json();
+      } catch (e) { if (readBtn) { readBtn.disabled = true; readBtn.textContent = "No voice here yet"; } return; }
+      reader.audio = new Audio(`${base}.mp3?v=${V}`);
+      reader.audio.preload = "auto";
+      reader.audio.onended = () => {
+        setRead(false);
+        if (!lastSection && stage.isConnected) { bookReading = true; showBook(course, questions, c + 1, 0); }
+      };
+      reader.from(pages[cur].querySelector("[data-para] .w"));
+    }
+    setRead(true);
+    try { await reader.audio.play(); } catch (e) { setRead(false); }
+  };
+  if (readBtn) readBtn.onclick = () => (reader.on ? setRead(false) : startRead());
+
   const show = (n, dir = 0) => {
     cur = Math.min(Math.max(n, 0), pages.length - 1);
     pages.forEach((page, i) => {
@@ -882,6 +979,7 @@ function showBook(course, questions, to = null, at = null) {
     if (n >= pages.length) { if (!lastSection) showBook(course, questions, c + 1, 0); return; }
     if (n < 0) { if (c > 0) showBook(course, questions, c - 1, "end"); return; }
     show(n, dir);
+    if (reader.on) reader.from(pages[cur].querySelector("[data-para] .w"));          // the voice follows a page you turn
   };
   const pageOf = (i) => { let n = 0; pages.forEach((page, k) => { if (first(page) <= i) n = k; }); return n; };
   desk.classList.toggle("bare", !examples.size && !sides.length && !puzzleOwners.length);      // a section with no position: the page alone
@@ -910,7 +1008,8 @@ function showBook(course, questions, to = null, at = null) {
   };
   document.addEventListener("keydown", onKey);
   window.addEventListener("resize", onSize);
-  bookEvents = () => { document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onSize); panel.stop(); };
+  bookEvents = () => { document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onSize); panel.stop(); reader.on = false; cancelAnimationFrame(reader.raf); if (reader.audio) reader.audio.pause(); };
+  if (bookReading && readBtn) { bookReading = false; startRead(); } else bookReading = false;
   let x0 = null, y0 = 0;                               // a swipe across the page turns it
   stage.addEventListener("touchstart", (ev) => { x0 = ev.target.closest("button") ? null : ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
   stage.addEventListener("touchend", (ev) => {
