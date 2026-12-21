@@ -1,0 +1,123 @@
+id: book-mason-principles
+title: Mason's Principles of Chess
+side: w
+group: book
+kind: Interactive book
+teacher: mason
+unit: Part
+level: Club
+cover: 8/2pk4/3p2r1/p1pP1p1p/5P2/1P3K1P/P1P3P1/4R3 w - - 0 1
+blurb: James Mason on having a plan, when to attack and how to defend, then nine combinations from master games where one sharp move turns the game into a won ending.
+// Source: James Mason, The Principles of Chess in Theory and Practice (London, 1894), as scanned
+// at archive.org (principlesofches00masoiala). Mason died in 1905, so the book is in the public
+// domain. This file has the part of Section II "General Principles" on plan, attack and defence
+// (pages 122 to 126) and the first nine positions of Section III "Combination" (pages 133 to
+// 141). The positions were read from the scanned diagrams (several are printed with White at the
+// top) and every line was replayed; Stockfish agrees with the results. The "|" lines are the
+// book's own words, with the moves rewritten in modern notation; the notes on the moves, the "="
+// summaries and the "!" puzzles are written for this site in our own words.
+// Still to come: the rest of the combinations (pages 142 to 182), the elements and endings of
+// Section I, and the master games of Section IV.
+
+# Plan, attack and defence
+> Mason's general principles for the middle game: always have a plan, attack only with an advantage, and know what to do when you are the one attacked.
+| The player should always have a plan; almost any plan will be better than none. He should endeavour to have a chief design in his play at every stage of the game; to which design his particular moves at the time should contribute, or be subordinate. A plan may be one of attack, or one of defence, or to substantially preserve the position for future contingencies; but it should be thorough, controlling, and persistent, until its object is attained, unless clearly overruled by emergency.
+|_ Always have a plan: almost any plan is better than none.
+| In Chess many things fall out unforeseen, favouring design, or the reverse. The player should be incessantly awake to these, or he will be unable to make the most of them. Preconception should be tested from move to move; should be, as it were, constantly under revision; for with every move the position changes, and what was true may presently be false.
+| When winning is possible it is best to win in the simplest possible way. If you cannot win, and know you cannot, then draw as soon as you can. Place no confidence in your adversary's blunders to come.
+| The attack is easier than the defence, while available force holds out. Therefore beware of attacking. A successful attack requires superior force, if you have no advantage in position. How, then, can you hope to attack successfully where force and position are equal? It can be only when you are the stronger player. But if your adversary be in every way your equal, your attack must fail.
+|_ Attack only when you have an advantage in force or in position.
+| On the other hand, attack rightly timed has everything in its favour. In every game a "moment of lassitude" occurs, inviting bold and decisive movement to turn it to advantage. This moment will be distinguished without difficulty by the experienced player. He will then attack at all hazards, if he can; because, if he does not, he may himself be attacked, his defence confused, and his game lost.
+| Concentration of superior force upon a decisive point is the obvious principle in successful attack. What a decisive point may be depends upon the balance of forces and the skill of the players. It may be the King himself, or it may be only a Pawn. Or the point may be to secure a Piece or Pawn in the occupation of some square from which it may damage the enemy. Therefore if you can attack the King be sure there is none against your own by which mate may be given first.
+|_ Bring more force than your opponent to one decisive point.
+| Reaction is a constant consequence of attack which does not end in mate. You succeed in gaining a Piece, or a Pawn, or a contested point, and there is reaction. Time has been expended. While you are taking your Pawn the adversary is playing elsewhere, in quest of reprisal. One Pawn you perhaps may win, and win the game; if you stop to take another, you may find time against you, a move or two later. Carefully consider the recoil. Inattention to this fact fully accounts for the difficulty commonly found in winning "a won game."
+| What has been said of attack will apply also to defence. A sound defensive formation will always furnish a sound base of attack. Where attack need not be directly opposed, then the defence is counter attack. A merely passive defence is to be avoided. When attack presses hard, exchange.
+|_ When the attack presses hard, exchange.
+| There is generally what may be called a vital force in every attack, some Piece or Pawn upon which it most depends. This may be the Queen (usually it is so), or a Bishop, or a Knight. Try and get rid of it. Exchange it, shut it out, drive it off, and the attack will slacken.
+| The meaning of all this is that the player should in a manner play both sides, and not one only. He should figure his own procedure as if the positions were reversed. But vague imaginations should have no part in his game. If he can see nothing in his adversary's play, he should conclude there is nothing, and proceed accordingly.
+
+# Combinations 1 to 5
+> It is a common failing of the inexperienced player to enter into combination on insufficient grounds. In each of these positions the winning side has a real advantage, and the combination turns it into a won ending.
+| In every combination the object to be attained should be either necessary or sufficient. If not necessary, the probability always is that something else is necessary; if not sufficient, then, so far as this is so, loss may result. In each of the combinations following there is effectual concentration of superior force upon a decisive point.
+## The pawn that is given away
+fen: 8/7r/7P/8/1kp4R/1p6/3K4/8 b - - 0 1
+as: b
+source: The Principles of Chess, Combination, page 133
+1... Rd7+ {First drive the king back with check.} 2. Kc1 2... Ka3 {Your king makes room for the b-pawn and supports it.} 3. Rxc4 {He takes the pawn you gave up: now his rook is on the wrong rank.} 3... b2+ 4. Kc2 4... Rd1 {The rook goes to the first rank: if the king takes it, the pawn queens with check.} 5. Rc3+ 5... Ka2 6. Kxd1 6... b1=Q+ 7. Kd2 7... Qh1 {The queen stops the h-pawn and wins.}
+= Two connected pawns against a rook: give one of them away at the right moment to get the other through.
+| Positions similar to this are often drawn. Black, by the sacrifice of one of his Pawns at the right moment, forces the game. If 1...Ka3?, then 2.Kc3!, and draws.
+|? @0 ; Ka3 Kc3 ; If the king steps forward first, White's king blocks the pawns and it is a draw.
+! 2 1 | His king is on c1 and your pawns stand on b3 and c4. What is the idea? | King to a3: support the b-pawn and leave the c-pawn to be taken | Push the b-pawn at once ~ The king takes it, and you have only one pawn left. | Push the c-pawn ~ It is too slow: White's king and rook hold both pawns.
+
+## Mate with two rooks
+fen: 8/1RP3p1/3k4/1P5p/4N1PP/5P1K/1rr5/8 b - - 0 1
+as: b
+source: The Principles of Chess, Combination, page 134
+1... Ke5 {Your king leaves the knight's check and steps out of the c7 pawn's way. Now the rooks threaten to check one after the other and mate the king on h3.}
+= Two rooks on the second rank against a king in the corner mate on their own. White's rook is blocked by his own pawn and cannot help.
+| White had given up the exchange, and then set himself to forwarding his two united passed Pawns. In the process, however, he gave one or two inadvertent checks, resulting in the situation above, in which mate cannot be avoided. By 1...Ke5 Black threatens mate in two by checking with one Rook after the other; White to move can delay the mate only for two moves more by sacrificing his Knight, and then playing Kg3. For the moment, White Rook is fatally obstructed by the would-be Queening Pawn.
+|? @1 ; Nd2 Rxd2 Kg3 Rg2+ Kh3 Rh2+ Kg3 Rbg2# ; White's best: give the knight, and the rooks still mate.
+! 0 1 | Your rooks are on b2 and c2, his king is on h3. What is the idea? | King to e5: out of the way, and the two rooks threaten mate by checking one after the other | Check on h2 at once ~ The king goes to g3 and the knight on e4 helps it: get your king out of the checks first. | Take the pawn on b5 ~ White's c-pawn is free to queen.
+
+## Passed pawns behind the king
+fen: 8/8/4r1p1/p1P2pK1/P1kP4/3R4/8/8 w - - 0 1
+source: The Principles of Chess, Combination, page 135
+1. d5 {The rook guards the pawn from behind, and the pawns run.} 1... Re8 2. c6 {Mason's move. Stockfish prefers d6, but this wins too.} 2... Kc5 3. Kxg6 {Your king goes the other way and eats the king's side pawns.} 3... Rf8 4. Kg7 4... Rc8 5. Kf6 {Ke7 or Kxf5 next, and the pawns win.}
+= With the black king lost behind your pawns, the pawns cannot be stopped and your king takes the rest.
+| Shows the danger of passed Pawns behind the King. Black's previous move was King (from d4) attacking the Rook. After White gets the King side Pawns, winning is of course merely a question of time. The position was an easy draw if Black held his ground before the Pawns instead of vainly attacking the Rook. Analogous errors are common in this class of ending.
+! 0 1 | His king has just attacked your rook on d3. What is the idea? | Push the d-pawn: the rook behind it is guarded by the pawns' advance and the king is left behind | Move the rook away ~ It loses time: the black king then blockades your pawns. | Take the g-pawn with the king ~ First the pawns: the king can take later.
+
+## Two bishops against the pawns
+fen: 8/p5rk/7p/8/4pR1b/2P2b2/PP1PN2P/3K4 b - - 0 1
+as: b
+source: The Principles of Chess, Combination, page 136
+1... Rg4 {Offer to trade rooks: the bishops will be enough.} 2. Rxg4 2... Bxg4 3. c4 {White runs with his pawns on the queen's side.} 3... Kg7 {Your king walks over to meet them.} 4. b4 4... Kf7 5. a4 5... Ke7 6. a5 6... Kd7 7. b5 7... Kc7 8. c5 8... Kb7 9. a6+ 9... Kc7 10. b6+ 10... axb6 11. a7 11... Kb7 12. cxb6 12... Ka8 {The king stops the pawns, and the two bishops win.}
+= With two bishops, trade the rooks: the king stops the pawns and the bishops do the rest.
+| Black of course could gain a Piece by 1...Rg1+ and 2...Bxe2. But the win would be much more difficult; White replying 3.Rxe4, and not 3.Rxf3 on account of the mate through 3...Bd1+, etc. The line of play chosen is pretty and conclusive.
+|? @0 ; Rg1+ Kc2 Bxe2 Rxe4 ; Winning the knight is possible, but then White has active play.
+! 0 1 | You have two bishops for the knight; White has a rook and many pawns. What is the idea? | Offer the rook trade on g4: the bishops and king win without the rooks | Check on g1 and take the knight ~ It wins a piece, but White's rook gets active and the win is harder. | Push the e-pawn ~ Too slow: White's rook and pawns get going.
+
+## Rook for knight, into a pawn ending
+fen: 8/p3k1p1/4r3/2ppNpp1/PP1P4/2P3KP/5P2/8 b - - 0 1
+as: b
+source: The Principles of Chess, Combination, page 137
+1... Rxe5 {Give the rook for the knight.} 2. dxe5 {White's moves are virtually forced.} 2... d4 3. Kf3 3... dxc3 4. Ke3 4... cxb4 {Two passed pawns, and they defend themselves.}
+= When the pawn ending is won, give material to get there.
+| By exchanging Rook for Knight, Black at once reduces the position to a winning Pawn ending. White's moves are virtually forced. In the final situation of course the two passed Pawns defend themselves. Black first takes the centre Pawn, and then, with the help of his King, quickly goes on to Queen.
+! 0 1 | His knight on e5 blocks your pawns. What is the idea? | Take the knight with the rook: the pawn ending is won | Push the d-pawn ~ The knight stays and your pawns are blocked. | Move the king to f6 ~ The knight stays on its fine square and your pawns stay blocked.
+
+# Combinations 6 to 9
+> Four more endings decided by one sharp move: a doubled pawn, two pawns against a queen, and two rare mates with a knight.
+## The doubled pawn
+fen: 8/2pk4/3p2r1/p1pP1p1p/5P2/1P3K1P/P1P3P1/4R3 w - - 0 1
+source: The Principles of Chess, Combination, page 138
+1. Re6 {Offer the rook on e6: if it is taken, your pawn takes back with check.} 1... Rxe6 2. dxe6+ 2... Kxe6 3. g4 {The pawn break opens the way for your king.} 3... hxg4+ 4. hxg4 4... fxg4+ 5. Kxg4 {Your king wins the pawn ending.}
+= A pawn ahead, sacrifice to reduce to a pawn ending in which you win.
+| The doubled Pawn is a fatal disadvantage. Being a Pawn ahead, White is able to sacrifice, and force a conclusion, by reduction, in which he has a winning Pawn ending. The Black King must look after the passed Pawn, and White crosses over to the Queen side, winning.
+! 0 1 | You are a pawn ahead and Black's c-pawns are doubled. What is the idea? | Rook to e6: trade the rooks and win the pawn ending | Push the g-pawn first ~ Keep the rook trade first: then the pawn break. | Rook to e2 ~ Too passive: the plan is to trade.
+
+## Two pawns against a queen
+fen: 2k5/P1n5/5p2/P1B1pPp1/3pP1Pp/3K3P/8/8 w - - 0 1
+source: The Principles of Chess, Combination, page 139
+1. Bb6 {The bishop offers itself to get a second pawn to b6.} 1... Na8 2. Kc4 2... Nxb6+ 3. axb6 3... Kb7 4. Kc5 4... d3 5. Kd6 5... d2 6. a8=Q+ {Gain a move: the queen is given to pull the king into the corner.} 6... Kxa8 7. Kc7 7... d1=Q 8. b7+ {And mate in two moves.}
+= Two pawns on the seventh and sixth with the king beside them can beat a new queen.
+| The Black Pawns are at the mercy of the Bishop, and White could also win by attacking them in the rear. But the foregoing is simpler, and illustrates an ending of rare occurrence. The two advanced Pawns win, with the help of the King, notwithstanding that the adversary goes to Queen. The time gained by White's sixth move is decisive.
+|? @15 ; Ka7 b8=Q+ Ka6 Qb6# ; The king has to go to a7, and the second pawn queens with mate.
+! 10 1 | Black's pawn is about to queen. Your king is on d6, pawns on a7 and b6. What is the idea? | Queen the a-pawn with check: the king takes it, and that gains the move for Kc7 | Play Kc7 at once ~ Black queens first, with check. | Stop the d-pawn with the king ~ You cannot reach it: the pawns are your only chance.
+
+## The knight mates
+fen: 8/1k6/8/PK6/6N1/7p/8/8 w - - 0 1
+source: The Principles of Chess, Combination, page 140
+1. a6+ 1... Kc7 {The mistake.} 2. Nh2 {The knight stops the h-pawn.} 2... Kc8 3. Kc6 3... Kb8 4. Kb6 4... Ka8 5. Ng4 5... Kb8 6. a7+ 6... Ka8 7. Nf6 {Now the knight runs to c7.} 7... h2 8. Nd5 8... h1=Q 9. Nc7# {Mate.}
+= With the king boxed in front of your pawn, the knight can mate even against a queen.
+| Violation of general principle by Black on his first move. The King should play to a7, immediately in front of the Pawn. Black could then manoeuvre so as to avoid being stalemated while Knight stood at g4, and the position would be drawn.
+|? @1 ; Ka7 ; Black's king on a7, in front of the pawn, holds the draw.
+! 2 1 | The black king stepped away from your pawn; his pawn on h3 runs. What is the idea? | Knight to h2: stop the h-pawn first, then box the king in | Push the a-pawn ~ The h-pawn queens. | King to c6 ~ The h-pawn queens first.
+
+## Knight against a pawn: the rare mate
+fen: 8/8/2N5/8/5p2/6kp/4K3/6B1 w - - 0 1
+source: The Principles of Chess, Combination, page 141
+1. Bh2+ {The bishop is given to pull the king to h2.} 1... Kg2 2. Ne5 2... Kxh2 3. Kf2 3... f3 4. Ng4+ 4... Kh1 5. Kf1 5... f2 6. Nxf2+ 6... Kh2 7. Ne4 7... Kh1 8. Kf2 8... Kh2 9. Nd2 9... Kh1 10. Nf1 10... h2 11. Ng3# {The knight mates with the king in the corner.}
+= Knight and king against a rook's pawn: box the king in the corner, and mate it on the move after the pawn moves.
+| The above is Black's strongest defence. By the sacrifice of the Bishop the position is reduced to a very uncommon ending in which the Knight wins. If 4.Nxf3+, taking the pawn at once, White could only draw, as then he would be unable to gain the necessary move Nf1 without a check.
+! 0 1 | Your bishop is attacked by the king and the pawns are moving. What is the idea? | Check on h2: give the bishop to draw the king into the corner | Keep the bishop with Bf2 ~ The pawns go on and the knight cannot mate. | Knight to e5 ~ The king takes the bishop for free without going into the corner.
