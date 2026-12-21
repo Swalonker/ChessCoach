@@ -88,6 +88,7 @@ export const NEW = [
   { id: "book-big-board", date: "2026-12-21", view: "books" },
   { id: "course-book-capablanca-primer", date: "2026-12-21", view: "books" },
   { id: "course-book-mason-principles", date: "2026-12-21", view: "books" },
+  { id: "course-book-morphy", date: "2026-12-21", view: "books" },
   { id: "learn-tab", date: "2026-12-21", view: "courses" },
   { id: "book-diagrams", date: "2026-12-21", view: "books" },
   { id: "stats-page", date: "2026-12-22", view: "stats" },

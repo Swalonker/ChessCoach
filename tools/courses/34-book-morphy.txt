@@ -1,0 +1,82 @@
+id: book-morphy
+title: Morphy's Games of Chess
+side: w
+group: book
+kind: Interactive book
+teacher: morphy
+unit: Game
+level: Club
+cover: 1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17
+blurb: Paul Morphy's most famous attacks, with the notes of Johann Löwenthal from 1860: the Opera game, the queen sacrifice against Paulsen and the rook sacrifice against Bird. Open lines, fast development, and then the blow.
+// Source: Morphy's Games of Chess, with analytical and critical notes by J. Löwenthal (London,
+// 1860), as scanned at archive.org (morphysgamesofch00morpiala). Morphy died in 1884 and
+// Löwenthal in 1876, so the book is in the public domain. The game scores were checked against
+// the well-known scores of these games; the "|" lines are Löwenthal's notes (moves rewritten in
+// modern notation, a few words of the OCR mended). The notes on the moves, the "=" summaries and
+// the "!" puzzles are written for this site in our own words.
+// Still to come: the match games with Anderssen, Harrwitz and Löwenthal, the blindfold games,
+// and many more casual games.
+
+# The Opera game, Paris 1858
+> Morphy against the Duke of Brunswick and Count Isouard, played in their box at the Paris Opera. Every move develops a piece or opens a line, and the finish is a queen sacrifice and mate with the last two pieces.
+## Development first
+fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+source: Morphy's Games of Chess, Consultation games, Game II, page 233
+1. e4 1... e5 2. Nf3 2... d6 3. d4 3... Bg4 {This pin is not good here: Black gives up the bishop pair for nothing.} 4. dxe5 4... Bxf3 {Forced, or Black loses a pawn.} 5. Qxf3 5... dxe5 6. Bc4 {Your queen and bishop both aim at f7.} 6... Nf6 7. Qb3 {Now the queen hits f7 and b7 at the same time.} 7... Qe7 {The queen guards f7 and b7 along the seventh rank, but she blocks the bishop on f8.} 8. Nc3 {Morphy keeps developing instead of grabbing a pawn.} 8... c6 9. Bg5 {Another piece comes out, and it pins the knight.} 9... b5 {Black tries to chase the bishop with his pawns. Now comes the blow.} 10. Nxb5 {A knight for two pawns, to open the lines to the black king.} 10... cxb5 11. Bxb5+ 11... Nbd7 12. O-O-O {Castling brings the rook straight to the open d-file, where the knight is pinned.} 12... Rd8 13. Rxd7 {Give the exchange to keep the attack going.} 13... Rxd7 14. Rd1 {The other rook takes its place.} 14... Qe6 15. Bxd7+ 15... Nxd7 16. Qb8+ {The queen sacrifice: the knight must take, and the d-file opens.} 16... Nxb8 17. Rd8# {Mate with the rook, guarded by the bishop on g5.}
+= Develop with every move, open lines to the king with a sacrifice, and finish with the pieces that are already in play.
+| On 8.Nc3: Bxf7+, followed by Qxb7, might have been played with advantage, but the line of play adopted by Mr. Morphy led to something much more decisive.
+| On 10.Nxb5: The natural move here was the knight to d5, and most players would have adopted it, but the young champion devised a scheme of attack altogether superior to the one suggested.
+| On 16.Qb8+: This sacrifice adds greatly to the beauty of the whole combination, and produces a most artistic finish. The student will do well to look closely into Mr. Morphy's 10th move and those that follow, which display a depth and accuracy to which too high praise cannot be awarded.
+|? @14 ; Bxf7+ Qxf7 Qxb7 ; Löwenthal's first suggestion on move 8: take on f7 and then on b7, simply winning pawns.
+! 18 1 | Black's pawns have chased your bishop with ...b5. Your pieces are all out, his king is in the centre. What is the idea? | Take on b5 with the knight: two pawns for the piece, and the lines to his king open | Retreat the bishop to b3 ~ That is safe, but it gives Black time to castle. | Play the knight to d5 ~ The natural move, Löwenthal says, but Morphy's sacrifice is much stronger.
+! 30 1 | Your rook pins the knight on d7 and your bishop takes on d7 next. What is the idea now? | Give the queen on b8: the knight must take, and the rook mates on d8 | Take the knight with the rook ~ The queen takes back and Black is still alive. | Take on a7 with the queen ~ A pawn, but it lets the king slip away.
+
+# Paulsen against Morphy, New York 1857
+> In the First American Chess Congress Morphy had the black pieces against Louis Paulsen. When White's queen wandered off to the queen's side, Morphy gave his own queen for a bishop and broke open the king.
+## Turning the tables
+fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+as: b
+source: Morphy's Games of Chess, Casual games, page 373
+1. e4 1... e5 2. Nf3 2... Nc6 3. Nc3 3... Nf6 4. Bb5 4... Bc5 5. O-O 5... O-O 6. Nxe5 {White takes a pawn, but his pieces end up cramped.} 6... Re8 {The rook comes to the e-file and wins the attack.} 7. Nxc6 7... dxc6 8. Bc4 8... b5 {Necessary: it drives the bishop away before you take on e4.} 9. Be2 9... Nxe4 {Now you have the pawn back.} 10. Nxe4 10... Rxe4 11. Bf3 11... Re6 12. c3 {This weakens d3.} 12... Qd3 {Your queen lands on d3, and White needs time to chase her away.} 13. b4 13... Bb6 14. a4 14... bxa4 15. Qxa4 15... Bd7 16. Ra2 16... Rae8 {Every black piece is in play. White's queen is far away.}
+= Answer an early pawn grab by developing with tempo; a queen on the sixth rank can freeze a whole army.
+| On 6.Nxe5: We cannot recommend this move, for it allows the second player to develop his game, while the attacking forces become cramped.
+| On 6...Re8: The correct reply, turning the tables on his adversary, and wresting from him the attack.
+| On 12.c3: This move weakens White's game materially, as Black is now enabled to plant the Queen at her 6th, whence she can only be dislodged at the expense of valuable time.
+! 11 1 | White took your e-pawn with his knight. What is the idea? | Rook to e8: hit the e-pawn and take over the attack | Take the knight on e5 ~ The knight takes back on c6 and White keeps the extra pawn. | Push the d-pawn ~ It only gives White time to keep the pawn.
+
+## The queen for a bishop
+| White now plays 17.Qa6, to bring his queen back towards the king. Löwenthal: Too late; Mr. Morphy had a move in reserve which rendered this manoeuvre worthless, and gave Black the game at once. The student, before pursuing the game further, should endeavour to hit upon the coup juste.
+fen: 4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/R2P1PPP/2B2RK1 b - - 4 17
+as: b
+source: Morphy's Games of Chess, Casual games, pages 375 and 376
+17... Qxf3 {The queen takes the bishop that guards White's king.} 18. gxf3 18... Rg6+ {The rook comes in with check along the open g-file.} 19. Kh1 19... Bh3 {Threat: Bg2+ and the bishop and rook pick the king to pieces.} 20. Rd1 {White has no better move.} 20... Bg2+ 21. Kg1 21... Bxf3+ {A discovered check from the rook on g6.} 22. Kf1 22... Bg2+ 23. Kg1 23... Bh3+ 24. Kh1 24... Bxf2 {Now the threat is Bg2 mate.} 25. Qf1 {White gives his queen back.} 25... Bxf1 26. Rxf1 26... Re2 27. Ra1 27... Rh6 28. d4 28... Be3 {And wins.}
+= Take away the defender of the king, even with the queen, when the lines opened lead straight to mate.
+| On 20.Rd1: White has no better move; for if 20.Qd3, intending to sacrifice her in exchange for the Rook, Black would simply have moved up his Pawn to f5. And if 20.Rg1, Rxg1+ 21.Kxg1 Re1+ 22.Qf1 Rxf1 mate.
+|? @5 ; Rg1 Rxg1+ Kxg1 Re1+ Qf1 Rxf1# ; If 20.Rg1, the rooks trade and the other rook mates on the back rank.
+! 0 1 | White's queen has gone to a6, far from his king. His bishop on f3 guards the king. What is the idea? | Take the bishop on f3 with the queen: the g-file opens for your rook | Push the f-pawn to f5 ~ Too slow: White's queen comes back to defend. | Retreat the queen ~ You let White off: his queen returns and the chance is gone.
+
+# Bird against Morphy, London 1858
+> Henry Bird attacked first, and Morphy defended with an attack of his own. The rook sacrifice on f2 is one of the most famous moves in chess.
+## The defence that attacks
+fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+as: b
+source: Morphy's Games of Chess, Casual games, pages 293 to 296
+1. e4 1... e5 2. Nf3 2... d6 3. d4 3... f5 {Philidor's own idea: hit the centre with the f-pawn.} 4. Nc3 4... fxe4 5. Nxe4 5... d5 6. Ng3 6... e4 7. Ne5 7... Nf6 8. Bg5 8... Bd6 9. Nh5 9... O-O 10. Qd2 10... Qe8 {The queen defends the knight and attacks White's knight on h5 at the same time.} 11. g4 {A bad move: it loses a pawn.} 11... Nxg4 12. Nxg4 12... Qxh5 13. Ne5 13... Nc6 14. Be2 14... Qh3 15. Nxc6 15... bxc6 16. Be3 16... Rb8 {The first step of a most masterly manoeuvre: the rook comes to the b-file, aimed at White's king if he castles long.}
+= When you are attacked, look for a move that defends and attacks at once.
+| On 10...Qe8: In embarrassing positions like the present, Mr. Morphy constantly surprises one by his readiness in combining with the best defence some deep-laid scheme for his adversary's destruction. The young American hits on a reply which combines both the offensive and defensive in their most approved form, and wins a clear Pawn.
+| On 11.g4: Evidently a bad move, and a mistake.
+! 19 1 | White's knight on h5 and bishop on g5 press on your king's side. What is the idea? | Queen to e8: she guards the knight and attacks the knight on h5 | Take the bishop on g5 ~ You cannot: nothing of yours attacks it. | Play the king to h8 ~ Passive: the knight on h5 stays and White keeps the pressure.
+
+## The rook on f2
+| White now castles long: 17.O-O-O. The reply that Mr. Morphy evidently anticipated.
+fen: 1rb2rk1/p1p3pp/2pb4/3p4/3Pp3/4B2q/PPPQBP1P/2KR3R b - - 3 17
+as: b
+source: Morphy's Games of Chess, Casual games, pages 295 and 296
+17... Rxf2 {The rook gives itself up to pull the bishop off the a7-g1 diagonal and away from the queen's side.} 18. Bxf2 18... Qa3 {If the pawn takes the queen, Bxa3 is mate.} 19. c3 19... Qxa2 {The queen joins the attack on the king.} 20. b4 20... Qa1+ 21. Kc2 21... Qa4+ 22. Kb2 22... Bxb4 {Another piece is given to open the b-file.} 23. cxb4 23... Rxb4+ 24. Qxb4 {This is forced.} 24... Qxb4+ 25. Kc2 25... e3 {The pawn opens the long diagonal for your last bishop.} 26. Bxe3 26... Bf5+ 27. Rd3 27... Qc4+ 28. Kd2 28... Qa2+ 29. Kd1 29... Qb1+ {White resigns: the rook on d3 falls with check.}
+= Open lines to the king at any price: here a rook and a bishop, so that the queen and the last pieces can get in.
+| On 17...Rxf2: This brilliant sacrifice is the more admirable as it is perfectly sound.
+| On 18...Qa3: A beautiful sequel. White is evidently mated on the move if he takes the Queen.
+| On 25.Kc2: The king to a2 would have given White a draw, if we are not mistaken, as would also the king to c1 on his 22nd move, but White evidently played to win.
+| On 27.Rd3: If the bishop were interposed, the piece is lost by Qc5+.
+|? @2 ; Qa3 bxa3 Bxa3# ; If White takes the queen, the bishop mates on a3.
+! 0 1 | White has just castled on the queen's side. Your rook is on b8 and your queen on h3. What is the idea? | Give the rook on f2: the bishop is pulled away from the queen's side, and your queen goes to a3 | Take on h2 with the queen ~ A pawn, but White's king gets time to hide. | Push the e-pawn to e3 ~ The bishop takes it, and the chance is gone.
