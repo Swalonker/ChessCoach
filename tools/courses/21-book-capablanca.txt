@@ -4,144 +4,401 @@ side: w
 group: book
 kind: Interactive book
 teacher: capablanca
+unit: Section
 level: All levels
 cover: 5k2/6p1/4K1P1/5P2/8/8/8/8 w - - 0 1
 blurb: The world champion's 1921 classic, played on the board: his own positions, with the reason behind every move.
 // Source: J. R. Capablanca, Chess Fundamentals (1921), public domain, Project Gutenberg ebook 33870.
-// The positions and moves are the book's examples 1 to 21 (Part I, chapter I). Every note is written
-// for this site in our own words; nothing is quoted. Where Stockfish finds something the book did not,
-// the note says so.
+// Part I, chapter I, complete: its eight sections are the chapters here. The "|" lines are the
+// book's own words, with the moves rewritten in modern notation and the page numbers left out;
+// the "|?" side lines are the variations the text mentions (a caption says so where a side line is
+// our own illustration). The notes on the moves of each example, the "=" summaries and the "!"
+// puzzles are written for this site in our own words. Where Stockfish finds something the book
+// did not, the note says so.
 
-# Simple mates
+# Some simple mates
 > Start with the endings, because they show what each piece can do. In all these mates the plan is the same: drive the lone king to the edge of the board. The rook, the bishops or the queen take squares away, and your own king has to come and help, because no single piece can mate alone. Keep your king facing theirs and the net closes by itself.
+| The first thing a student should do, is to familiarise himself with the power of the pieces. This can best be done by learning how to accomplish quickly some of the simple mates.
 ## Rook and king: the edge of the board
+| Example 1. The ending Rook and King against King.
+|_ The principle is to drive the opposing King to the last line on any side of the board.
 fen: 7k/8/8/8/8/8/8/R6K w - - 0 1
 source: Chess Fundamentals, example 1
 1. Ra7 {One move, and the black king is shut on the last rank for good. That is the power of a rook: it rules a whole line at once.} 1... Kg8 {The king can only walk along the edge.} 2. Kg2 {The rook cannot mate alone. Now the king comes up to help.} 2... Kf8 {Black runs towards the middle of the rank.} 3. Kf3 {Follow it. Try to keep your king on the same file as theirs.} 3... Ke8 {Still running.} 4. Ke4 {The same file again, one step closer.} 4... Kd8 {Black keeps going.} 5. Kd5 {Your king shadows theirs all the way up the board.} 5... Kc8 {Now watch the next step: it is the one that matters.} 6. Kd6 {On the sixth rank, do not stand on their king's file: stand one file nearer the centre. On c6 you would let it slip back to d8 and the mate would take much longer.} 6... Kb8 {If the king went back to d8, Ra8 would be mate at once.} 7. Rc7 {Cut off another file. The king now has only a8 and b8.} 7... Ka8 {Into the corner.} 8. Kc6 {Come closer, without taking away its last square: careful, a king with no move and no check is stalemate.} 8... Kb8 {The only move.} 9. Kb6 {Your king covers a7, b7 and c7. The rook only has to give the check.} 9... Ka8 {Forced.} 10. Rc8# {Mate in ten moves. Rook and king together did what neither could do alone.}
 = Shut the king on the edge with the rook, walk your king up on the same file, and on the sixth rank step one file towards the centre.
+| In this position the power of the Rook is demonstrated by the first move, Ra7, which immediately confines the Black King to the last rank, and the mate is quickly accomplished by: 1.Ra7 Kg8 2.Kg2.
+| The combined action of King and Rook is needed to arrive at a position in which mate can be forced. The general principle for a beginner to follow is to
+|_ keep his King as much as possible on the same rank, or, as in this case, file, as the opposing King.
+| When, in this case, the King has been brought to the sixth rank, it is better to place it, not on the same file, but on the one next to it towards the centre.
+| 2...Kf8 3.Kf3 Ke8 4.Ke4 Kd8 5.Kd5 Kc8 6.Kd6.
+| Not Kc6, because then the Black King will go back to d8 and it will take much longer to mate. If now the King moves back to d8, Ra8 mates at once.
+|? @10 ; Kc6 Kd8 ; Not 6.Kc6: the king slips back to d8.
+|? @11 ; Kd8 Ra8# ; After 6.Kd6, the step back to d8 is mate at once.
+| 6...Kb8 7.Rc7 Ka8 8.Kc6 Kb8 9.Kb6 Ka8 10.Rc8 mate.
+| It has taken exactly ten moves to mate from the original position. On move 5 Black could have played Ke8, and, according to principle, White would have continued 6.Kd6 Kf8 (the Black King will ultimately be forced to move in front of the White King and be mated by Ra8) 7.Ke6 Kg8 8.Kf6 Kh8 9.Kg6 Kg8 10.Ra8 mate.
+|? @9 ; Ke8 Kd6 Kf8 Ke6 Kg8 Kf6 Kh8 Kg6 Kg8 Ra8# ; 5...Ke8 instead: the same method, and again mate on move ten.
+! 10 1 | Your king has reached the fifth rank and theirs stands on c8. Where does your king go now? | To the sixth rank, one file nearer the centre than their king | To the sixth rank on the same file as their king ~ From c6 their king slips back to d8 and the mate takes much longer. | Nowhere: check with the rook first ~ The rook already holds the seventh rank. A check only lets the king choose where to go.
 
 ## Rook and king: from the middle
+| Example 2.
 fen: 8/8/8/4k3/8/8/8/4K2R w - - 0 1
 source: Chess Fundamentals, example 2
 1. Ke2 {The black king stands in the centre, so the rook can wait. Bring your own king out first.} 1... Kd5 {Black stays in the middle as long as it can.} 2. Ke3 {Go straight for the centre, but stand to one side of their king, not in front of it.} 2... Kc4 {The king steps away from yours.} 3. Rh5 {Now the rook cuts the board in two: the king cannot come back across the fifth rank.} 3... Kc3 {It has to go down.} 4. Rh4 {Take the next rank too. The king gets as few squares as possible.} 4... Kc2 {Further down.} 5. Rc4+ {Check, and the king is pushed towards the side.} 5... Kb3 {It attacks your rook.} 6. Kd3 {The king defends the rook and takes squares away at the same time. This happens again and again in this ending.} 6... Kb2 {Down to the edge.} 7. Rb4+ {Push it to the a-file.} 7... Ka3 {Attacking the rook again.} 8. Kc3 {And again your king defends it, now standing right next to their king's cage.} 8... Ka2 {The king is on the edge with two squares left.} 9. Ra4+ {Check along the edge.} 9... Kb1 {The only square.} 10. Ra8 {A waiting move: any square up the a-file will do. Black has to step in front of your king.} (Ra7) (Ra6) (Ra5) 10... Kc1 {Forced, and now it stands facing your king.} 11. Ra1# {Mate. From any position this ending should take fewer than twenty moves.}
 = King to the centre first, then the rook takes one rank after another, and your king steps next to the rook whenever it is attacked.
+| Since the Black King is in the centre of the board, the best way to proceed is to advance your own King thus: 1.Ke2 Kd5 2.Ke3. As the Rook has not yet come into play, it is better to advance the King straight into the centre of the board, not in front, but to one side of the other King. Should now the Black King move to e5, the Rook drives it back by Rh5+. On the other hand, if 2...Kc4 instead, then also 3.Rh5. If now 3...Kb4, there follows 4.Kd3; but if instead 3...Kc3; then 4.Rh4, keeping the King confined to as few squares as possible.
+|? @3 ; Ke5 Rh5+ ; 2...Ke5: the rook drives the king back.
+|? @5 ; Kb4 Kd3 ; 3...Kb4: the king follows.
+| Now the ending may continue: 4...Kc2 5.Rc4+ Kb3 6.Kd3 Kb2 7.Rb4+ Ka3 8.Kc3 Ka2. It should be noticed how often the White King has moved next to the Rook, not only to defend it, but also to reduce the mobility of the opposing King. Now White mates in three moves thus: 9.Ra4+ Kb1 10.Rook to any square on the a-file, forcing the Black King in front of the White, Kc1 11.Ra1 mate. It has taken eleven moves to mate, and, under any conditions, I believe it should be done in under twenty. While it may be monotonous, it is worth while for the beginner to practice such things, as it will teach him the proper handling of his pieces.
+! 4 1 | The black king has stepped away to c4. What does the rook do? | It takes the fifth rank, so the king cannot come back towards the centre | It gives check from h4 ~ A check drives the king nowhere useful here: it simply steps forward again. | It stays at home until your king has done all the work ~ The king cannot push its rival back alone. The rook has to fence it in, rank by rank.
 
 ## Two bishops: into the corner
+| Example 3. Now we come to two Bishops and King against King.
 fen: 7k/8/8/8/8/8/8/2B1KB2 w - - 0 1
 source: Chess Fundamentals, example 3
 1. Bd3 {The king is already in the corner, so the bishops can start building the cage at once.} 1... Kg7 {Black tries to get out.} 2. Bg5 {Side by side, two bishops make a wall the king cannot cross.} 2... Kf7 {Looking for a gap.} 3. Bf5 {The wall moves up. The king is left with a handful of squares.} 3... Kg7 {It can only shuffle.} 4. Kf2 {Now your king must come: it has to reach h6 or g6 before there is a mate.} 4... Kf7 {Black waits.} 5. Kg3 {On its way.} 5... Kg7 {Waiting.} 6. Kh4 {Up the side of the board.} 6... Kf7 {Waiting.} 7. Kh5 {One more step and it is there.} 7... Kg7 {The king blocks h6 for a moment.} 8. Bg6 {Take f7 away. Their king has to step back to the last rank.} 8... Kg8 {Back it goes.} 9. Kh6 {The king has arrived. From here it guards g7 and h7.} 9... Kf8 {Black tries to leave by the other side.} 10. Bh5 {A waiting move with a bishop. The king must come back, because e7 and e8 are covered.} 10... Kg8 {Back again.} 11. Be7 {Shut the door: f8 is covered. Only g8 and h8 are left.} 11... Kh8 {Into the corner.} 12. Bg4 {Get this bishop ready to check on the long white diagonal next move.} 12... Kg8 {The only move.} 13. Be6+ {Check: back to the corner.} 13... Kh8 {Forced.} 14. Bf6# {Mate. With two bishops the king must be driven into a corner, not just to the edge.}
 = Wall the king in with the bishops side by side, bring your king to the sixth rank next to the corner, and use a quiet bishop move when you need the king to step back.
+| Since the Black King is in the corner, White can play 1.Bd3 Kg7 2.Bg5 Kf7 3.Bf5, and already the Black King is confined to a few squares. If the Black King, in the original position, had been in the centre of the board, or away from the last row, White should have advanced his King, and then, with the aid of his Bishops, restricted the Black King's movements to as few squares as possible.
+| We might now continue: 3...Kg7 4.Kf2. In this ending the Black King must not only be driven to the edge of the board, but he must also be forced into a corner, and, before a mate can be given, the White King must be brought to the sixth rank and, at the same time, in one of the last two files; in this case either h6, g6, f7, f8, and as h6 and g6 are the nearest squares, it is to either of these squares that the King ought to go. 4...Kf7 5.Kg3 Kg7 6.Kh4 Kf7 7.Kh5 Kg7 8.Bg6 Kg8 9.Kh6 Kf8. White must now mark time and move one of the Bishops, so as to force the Black King to go back; 10.Bh5 Kg8 11.Be7 Kh8. Now the White Bishop must take up a position from which it can give check next move along the White diagonal, when the Black King moves back to g8. 12.Bg4 Kg8 13.Be6+ Kh8 14.Bf6 mate.
+| It has taken fourteen moves to force the mate and, in any position, it should be done in under thirty.
+| In all endings of this kind, care must be taken not to drift into a stale mate.
+| In this particular ending one should remember that the King must not only be driven to the edge of the board, but also into a corner. In all such endings, however, it is immaterial whether the King is forced on to the last rank, or to an outside file, e.g. h5 or a4, e1 or d8.
 
 ## Queen and king: the easiest mate
+| Example 4. We now come to Queen and King against King. As the Queen combines the power of the Rook and the Bishop, it is the easiest mate of all and should always be accomplished in under ten moves. Take the following position:
 fen: 8/8/8/4k3/8/8/8/4K2Q w - - 0 1
 source: Chess Fundamentals, example 4
 1. Qc6 {The queen is a rook and a bishop in one. Start by taking away as many squares as you can.} 1... Kd4 {The king is already short of room.} 2. Kd2 {Your king comes up. After this the black king has a single square.} 2... Ke5 {The only move.} 3. Ke3 {Follow it, face to face.} 3... Kf5 {It runs to the side.} 4. Qd6 {Close the net: the sixth rank and the d-file are gone.} 4... Kg5 {Towards the edge.} 5. Qe6 {Tighter still.} 5... Kh4 {Had it gone to h5, Kf4 would mate next move.} 6. Qg6 {The king is locked on the h-file.} 6... Kh3 {Only h3 is left.} 7. Kf3 {Bring the king next to it. Mind the stalemate: their king must always keep one move until the mate is ready.} 7... Kh2 {On h4 the queen would mate on g4.} 8. Qg2# {Mate in eight. With the queen this should never take more than ten moves.}
 = The queen takes squares away from a distance, the king walks in, and you check that their king still has a move before each quiet step.
+| A good way to begin is to make the first move with the Queen, trying to limit the Black King's mobility as much as possible. Thus: 1.Qc6 Kd4 2.Kd2. Already the Black King has only one available square 2...Ke5 3.Ke3 Kf5 4.Qd6 Kg5. (Should Black play Kg4, then Qg6+); 5.Qe6 Kh4 (if Kh5, Kf4 and mate next move); 6.Qg6 Kh3 7.Kf3 King moves 8.Queen mates.
+|? @7 ; Kg4 Qg6+ ; 4...Kg4: the queen checks from g6.
+|? @9 ; Kh5 Kf4 Kh4 Qg4# ; 5...Kh5: the king comes to f4 and mate follows.
+| In this ending, as in the case of the Rook, the Black King must be forced to the edge of the board; only the Queen being so much more powerful than the Rook, the process is far easier and shorter. These are the three elementary endings and in all of these the principle is the same. In each case the co-operation of the King is needed. In order to force a mate without the aid of the King, at least two Rooks are required.
 
-# The king and the pawn
+
+# Pawn promotion
 > One extra pawn is the smallest advantage there is, and it is often enough to win, even when nothing else is left. Everything depends on the kings. The side with the pawn wins when its king gets in front of the pawn with a square between them. The defender draws by standing right in front of the pawn. Learn these two endings before any others: many endings come down to them.
+| The gain of a Pawn is the smallest material advantage that can be obtained in a game; and it often is sufficient to win, even when the Pawn is the only remaining unit, apart from the Kings. It is essential, speaking generally, that
+|_ the King should be in front of his Pawn, with at least one intervening square.
+| If the opposing King is directly in front of the Pawn, then the game cannot be won. This can best be explained by the following examples.
 ## Hold the draw: stay in front
+| Example 5.
 fen: 8/8/8/8/4k3/8/3KP3/8 w - - 0 1
 as: b
 source: Chess Fundamentals, example 5
 1. e3 {White's pawn is ahead of its king. That is why this is only a draw.} 1... Ke5 {Stay in front of the pawn. When their king blocks the way, stand in front of their king.} 2. Kd3 {White's king comes round.} 2... Kd5 {The key move: face the king, as far forward as you can. Every other move loses.} 3. e4+ {The pawn checks.} 3... Ke5 {Straight back in front of the pawn.} 4. Ke3 {White waits.} 4... Ke6 {Step back on the pawn's file, ready to face their king wherever it goes.} 5. Kf4 {The king tries the other side.} 5... Kf6 {Face it again. It may not pass.} 6. e5+ {Another check from the pawn.} 6... Ke6 {In front of the pawn once more.} 7. Ke4 {White protects the pawn.} 7... Ke7 {Back along the file. Never step aside.} 8. Kd5 {White comes forward.} 8... Kd7 {And you face it.} 9. e6+ {The pawn reaches the sixth rank.} 9... Ke7 {In front of it.} 10. Ke5 {White defends the pawn.} 10... Ke8 {Straight back. From e8 you can face their king on either side. A step to d8 or f8 would lose.} 11. Kd6 {The king comes up.} 11... Kd8 {Face to face. Now the pawn has to move.} 12. e7+ {The last check.} 12... Ke8 {And you are in front of it. White must give up the pawn, or play Ke6 with stalemate.} 13. Ke6 {Stalemate. The game is a draw.}
 = Keep your king in front of the pawn; when you must go back, go straight back, so that you can face their king wherever it comes.
+| The position is drawn, and the way to proceed is for Black to keep the King always directly in front of the Pawn, and when it cannot be done, as for instance in this position because of the White King, then the Black King must be kept in front of the White King. The play would proceed thus: 1.e3 Ke5 2.Kd3 Kd5. This is a very important move. Any other move would lose, as will be shown later. As the Black King cannot be kept close up to the Pawn, it must be brought as far forward as possible and, at the same time, in front of the White King.
+|? @3 ; Ke6 Ke4 ; Our illustration, not the book's: after a step back White's king gets in front of its pawn, which is the winning position of Example 6.
+| 3.e4+ Ke5 4.Ke3 Ke6 5.Kf4 Kf6. Again the same case. As the White King comes up, the Black King must be kept in front of it, since it cannot be brought up to the Pawn.
+| 6.e5+ Ke6 7.Ke4 Ke7 8.Kd5 Kd7 9.e6+ Ke7 10.Ke5 Ke8 11.Kd6 Kd8. If now White advances the Pawn, the Black King gets in front of it and White must either give up the Pawn or play Ke6, and a stale mate results. If instead of advancing the Pawn White withdraws his King, Black brings his King up to the Pawn and, when forced to go back, he moves to e8 in front of the Pawn ready to come up again or to move in front of the White King, as before, should the latter advance.
+| The whole mode of procedure is very important and the student should become thoroughly conversant with its details; for it involves principles to be taken up later on, and because many a beginner has lost identical positions from lack of proper knowledge. At this stage of the book I cannot lay too much stress on its importance.
+! 3 1 | White's king has come up beside the pawn, so you cannot stay right in front of the pawn. What does your king do? | It stands in front of White's king, as far forward as it can | It steps back to e6 to wait in front of the pawn ~ Then White's king gets in front of its own pawn, and that position is lost. | It goes round to attack the pawn from behind ~ The king would leave the pawn's path, and the pawn walks through.
 
 ## Win it: the king goes first
+| Example 6. In this position White wins, as the King is in front of his Pawn and there is one intervening square.
 fen: 8/8/5k2/8/5K2/8/4P3/8 w - - 0 1
 source: Chess Fundamentals, example 6
 1. Ke4 {Your king is in front of the pawn with a square between them: that wins. The rule is to advance the king as far as the pawn's safety allows, and to move the pawn only when it needs protecting.} 1... Ke6 {Black blocks your king.} 2. e3 {Now a pawn move is useful: Black has to step aside and let your king through.} 2... Kf6 {The king gives way.} 3. Kd5 {Forward on the other side.} 3... Ke7 {Black comes back in front.} 4. Ke5 {The pawn is safe, so leave it alone and bring the king further up.} 4... Kd7 {Black steps aside again.} 5. Kf6 {Round the other way, to the sixth rank.} 5... Ke8 {Black guards the queening square.} 6. e4 {The pawn has fallen too far behind. Bring it up under your king's cover.} 6... Kd7 {Black waits.} 7. e5 {Not Kf7 yet: Black would attack the pawn with Kd6 and your king would have to go back.} 7... Ke8 {Black holds e8.} 8. Ke6 {The king stays in front. Pushing the pawn to e6 instead would only draw, as in the last lesson.} 8... Kf8 {Black must step aside.} 9. Kd7 {Your king now covers e6, e7 and e8. The road is clear.} 9... Kf7 {Black can only watch.} 10. e6+ {The pawn walks through squares your king has made safe.} 10... Kf8 {No way to stop it.} 11. e7+ {One more.} 11... Kf7 {Still watching.} 12. e8=Q+ {A queen, and the mate from the first chapter follows.}
 = King in front of the pawn, as far forward as is safe; the pawn moves only to make their king give way or to stay protected.
+| The method to follow is to
+|_ advance the King as far as is compatible with the safety of the Pawn and never to advance the Pawn until it is essential to its own safety.
+| Thus: 1.Ke4 Ke6.
+| Black does not allow the White King to advance, therefore White is now compelled to advance his Pawn so as to force Black to move away. He is then able to advance his own King.
+| 2.e3 Kf6 3.Kd5 Ke7.
+| If Black had played 3...Kf5, then White would be forced to advance the Pawn to e4, since he could not advance his King without leaving Black the opportunity to play Ke4, winning the Pawn. Since he has not done so, it is better for White not to advance the Pawn yet, since its own safety does not require it, but to try to bring the King still further forward. Thus:
+|? @5 ; Kf5 e4+ ; 3...Kf5: now the pawn must advance, to be safe.
+| 4.Ke5 Kd7 5.Kf6 Ke8.
+| Now the White Pawn is too far back and it may be brought up within protection of the King.
+| 6.e4 Kd7.
+| Now it would not do to play Kf7, because Black would play Kd6, and White would have to bring back his King to protect the Pawn. Therefore he must continue.
+|? @12 ; Kf7 Kd6 ; 7.Kf7 would be too early: the pawn is attacked.
+| 7.e5 Ke8.
+| Had he moved anywhere else, White could have played Kf7, followed by the advance of the Pawn to e6, e7, e8; all these squares being protected by the King. As Black tries to prevent that, White must now force him to move away, at the same time always keeping the King in front of the Pawn. Thus:
+| 8.Ke6.
+| e6 would make it a draw, as Black would then play Kf8, and we would have a position similar to the one explained in connection with Example 5.
+|? @14 ; e6 Kf8 e7+ Ke8 Ke6 ; 8.e6 only draws: the pawn check on the seventh rank ends in stalemate.
+| 8...Kf8 9.Kd7.
+| King moves and the White Pawn advances to e8, becomes a Queen, and it is all over.
+| This ending is like the previous one, and for the same reasons should be thoroughly understood before proceeding any further.
+! 14 1 | Black's king holds e8. Your pawn stands on e5 and your king on f6. What now? | The king steps in front of the pawn and forces their king aside | The pawn advances to e6 ~ That is the drawn position of Example 5: the pawn will check on the seventh rank and it ends in stalemate. | The king goes to f7 at once ~ It cannot: their king on e8 guards that square.
+
 
 # Pawn endings
 > With more pawns the same ideas come back, plus two rules of thumb. Advance the pawn that has no enemy pawn facing it. And when there are pawns on both wings, act at once on the side where you have more: the passed pawn you make there pulls the enemy king away. A book can only point the way here. Work the positions out move by move until you can count them.
+| I shall now give a couple of simple endings of two Pawns against one, or three against two, that the reader may see how they can be won. Fewer explanations will be given, as it is up to the student to work things out for himself. Furthermore, nobody can learn how to play well merely from the study of a book; it can only serve as a guide and the rest must be done by the teacher, if the student has one; if not, the student must realise by long and bitter experience the practical application of the many things explained in the book.
 ## Two pawns against one
+| Example 7.
 fen: 5k2/6p1/4K1P1/5P2/8/8/8/8 w - - 0 1
 source: Chess Fundamentals, example 7
 1. Kd7 {Pushing the f-pawn at once only draws: Black answers Kg8 and never takes. First the king goes round.} 1... Kg8 {Black heads for the corner.} 2. Ke7 {Now your king controls f7 and f8.} 2... Kh8 {Black waits in the corner, hoping for stalemate.} 3. f6 {Now it works. If Black does not take, the pawn goes to f7 and queens with mate.} 3... gxf6 {Black takes, and the pawn gives its king a move, so there is no stalemate.} 4. Kf7 {The point: your king guards g7 and g8 for the g-pawn.} 4... f5 {The only move Black has.} 5. g7+ {Check, and the pawn cannot be stopped.} 5... Kh7 {Forced.} 6. g8=Q+ {A new queen with check.} 6... Kh6 {The last square.} 7. Qg6# {Mate. The black pawn on f5 never mattered.}
 = Bring the king round before you break with the pawn, so that it controls the queening square when the pawns are exchanged.
+| In this position White cannot win by playing 1.f6, because Black plays, not gxf6, which would lose, but 1...Kg8, and if then 2.fxg7 Kxg7, and draws, as shown in a previous case. If 2.f7+ Kf8, and White will never be able to Queen his Pawn without losing it. If 2.Ke7 gxf6 3.Kxf6 Kf8, and draws. White, however, can win the position given in the diagram by playing:
+|? @0 ; f6 Kg8 fxg7 Kxg7 ; 1.f6 Kg8 2.fxg7: a draw.
+|? @0 ; f6 Kg8 f7+ Kf8 ; 2.f7+: the pawn cannot queen without being lost.
+|? @0 ; f6 Kg8 Ke7 gxf6 Kxf6 Kf8 ; 2.Ke7: a draw again.
+| 1.Kd7 Kg8 2.Ke7 Kh8 3.f6 gxf6. If 3...Kg8 4.f7+ Kh8 5.f8=Q mate.
+|? @5 ; Kg8 f7+ Kh8 f8=Q# ; 3...Kg8: the pawn queens with mate.
+| 4.Kf7 f5 5.g7+ Kh7 6.g8=Q+ Kh6 7.Qg6 mate.
+! 0 1 | Two pawns against one. How do you start? | The king goes round to e7 first, and only then the f-pawn advances | Push the f-pawn at once ~ Black answers with the king to g8 and never takes, and it is only a draw. | Take nothing and wait with the king on e6 ~ Waiting does not help: the king has to reach e7 to cover f7 and f8.
 
 ## The patient king walk
+| Example 8. In the above position White can't win by 1.f5. Black's best answer would be g6 draws. (The student should work this out.) He cannot win by 1.g5, because g6 draws. (This, because of the principle of the "opposition" which governs this ending as well as all the Pawn-endings already given, and which will be explained more fully later on.)
 fen: 8/6p1/3k4/8/3K1PP1/8/8/8 w - - 0 1
 source: Chess Fundamentals, example 8
 1. Ke4 {Neither pawn may move yet: after f5 or g5 Black plays g6 and draws. The king comes first, as always.} 1... Ke6 {Black faces your king.} 2. f5+ {With the king beside it, the pawn can advance with check.} 2... Kf6 {Black blocks.} 3. Kf4 {Support both pawns.} 3... g6 {Black tries to trade pawns. Keeping the pawn on g7 would lead to the ending you just learned.} 4. g5+ {Do not take: push past with check.} 4... Kf7 {Black keeps in front.} 5. f6 {A protected passed pawn on the sixth rank. But it cannot queen by force, so there is more work to do.} 5... Ke6 {Black stays close.} 6. Ke4 {Face the king.} 6... Kf7 {Back in front of the pawn.} 7. Ke5 {Forward again.} 7... Kf8 {Black holds the queening square. Try to see why the f-pawn cannot be forced through.} 8. f7 {So give it up. The pawn pulls the black king away, and your king goes after the pawn on g6.} 8... Kxf7 {Black has to take.} 9. Kd6 {Go round, keeping their king away from the centre.} 9... Kf8 {Black waits.} 10. Ke6 {Closer.} 10... Kg7 {Black defends g6.} 11. Ke7 {Face to face from the side. Black must give ground.} 11... Kg8 {Back.} 12. Kf6 {Attack the pawn.} 12... Kh7 {Black defends it once more.} 13. Kf7 {And now the king has to leave it.} 13... Kh8 {Nothing else.} 14. Kxg6 {The pawn falls. Now it is king and pawn against king, with your king in front.} 14... Kg8 {Black takes the square in front of the pawn.} 15. Kh6 {The only way to win. After Kf6 Black plays Kh7 and you would have to come back to this position.} 15... Kh8 {Black stays in front.} 16. g6 {Now the pawn follows.} 16... Kg8 {In front again.} 17. g7 {No check, so it is not stalemate: Black has a move, and it must step out.} 17... Kf7 {Forced.} 18. Kh7 {The king guards g8 and the pawn queens. Eighteen exact moves with almost nothing on the board.}
 = King first; give up one pawn to win the other when it cannot queen by force; and with the last pawn, keep your king in front of it.
+|? @0 ; f5 g6 ; 1.f5 g6 draws.
+|? @0 ; g5 g6 ; 1.g5 g6 draws.
+| White can win, however, by playing: 1.Ke4 Ke6. (If 1...g6 2.Kd4 Ke6 3.Kc5 Kf6 4.Kd6 Kf7 5.g5 Kg7 6.Ke7 Kg8 7.Kf6 Kh7 8.Kf7 and White wins the Pawn.)
+|? @1 ; g6 Kd4 Ke6 Kc5 Kf6 Kd6 Kf7 g5 Kg7 Ke7 Kg8 Kf6 Kh7 Kf7 ; 1...g6: White's king goes round and wins the pawn.
+| 2.f5+ Kf6 3.Kf4 g6. (If this Pawn is kept back we arrive at the ending shown in Example 7.) 4.g5+ Kf7 5.f6 Ke6 6.Ke4 Kf7 7.Ke5 Kf8. White cannot force his f-pawn into a Queen (find out why), but by giving his Pawn up he can win the other Pawn and the game. Thus:
+| 8.f7 Kxf7 9.Kd6 Kf8 10.Ke6 Kg7 11.Ke7 Kg8 12.Kf6 Kh7 13.Kf7 Kh8 14.Kxg6 Kg8.
+| There is still some resistance in Black's position. In fact, the only way to win is the one given here, as will easily be seen by experiment.
+| 15.Kh6 (if Kf6 Kh7; and in order to win White must get back to the actual position, as against 16.g6+ Kh8 draws) Kh8 16.g6 Kg8 17.g7 Kf7 18.Kh7, and White queens the Pawn and wins.
+|? @28 ; Kf6 Kh7 g6+ Kh8 g7+ Kg8 Kg6 ; 15.Kf6 Kh7 16.g6+ only draws: it ends in stalemate.
+| This ending, apparently so simple, should show the student the enormous difficulties to be surmounted, even when there are hardly any pieces left, when playing against an adversary who knows how to use the resources at his disposal, and it should show the student, also, the necessity of paying strict attention to these elementary things which form the basis of true mastership in Chess.
+! 14 1 | Your f-pawn cannot be forced through to queen. What is the winning idea? | Give the f-pawn up to pull their king away, then win the pawn on g6 with your king | Keep both pawns and march the king to e7 ~ Their king simply stays on f8 and f7; you make no progress. | Push the g-pawn ~ It is blocked by the pawn on g6.
 
 ## Three pawns against two
+| Example 9. In this ending
 fen: 8/6pp/3k4/8/3K1PPP/8/8/8 w - - 0 1
 source: Chess Fundamentals, example 9
 1. f5 {Any pawn move wins here, but follow the rule: advance the pawn that has no enemy pawn facing it. That pawn can become a passed pawn without help.} 1... Ke7 {Black's king hurries over.} 2. Ke5 {The king walks beside its pawns.} 2... Kf7 {Black stands in front.} 3. g5 {Next pawn. The three move up together, each one covered.} 3... Ke7 {Black waits. Any pawn move would give you one of the endings you know.} 4. h5 {All three on the fifth rank. Next comes g6, and you are back in the two against one ending.}
 = The free pawn leads, the king walks beside it, and the others follow until the ending becomes one you already know.
+| White can win by advancing any of the three Pawns on the first move, but it is convenient to follow the general rule, whenever there is no good reason against it, of
+|_ advancing the Pawn that has no Pawn opposing it.
+| Thus we begin by 1.f5 Ke7.
+| If g6, f6; and we have a similar ending to one of those shown above. If 1...h6 2.g5.
+|? @1 ; g6 f6 ; 1...g6 2.f6.
+|? @1 ; h6 g5 ; 1...h6 2.g5.
+| 2.Ke5 Kf7 3.g5 Ke7.
+| If 3...g6 4.f6, and if 3...h6 4.g6+, and in either case we have a similar ending to one of those already shown.
+|? @5 ; g6 f6 ; 3...g6 4.f6.
+|? @5 ; h6 g6+ ; 3...h6 4.g6+.
+| 4.h5, and by following it up with g6 we have the same ending previously shown. Should Black play 4...g6, then hxg6 hxg6; f6+ with the same result.
+|? @7 ; g6 hxg6 hxg6 f6+ ; 4...g6: the pawns are exchanged and the f-pawn goes on with check.
+| Having now seen the cases when the Pawns are all on one side of the board we shall now examine a case when there are Pawns on both sides of the board.
 
 ## Pawns on both wings
+| Example 10. In these cases the general rule is to
+|_ act immediately on the side where you have the superior forces.
+| Thus we have:
 fen: 8/p6p/4k3/8/4K3/8/P5PP/8 w - - 0 1
 source: Chess Fundamentals, example 10
 1. g4 {Act at once on the side where you have more pawns. And again the pawn with nothing in front of it goes first.} 1... a5 {Black advances on the other wing.} 2. a4 {Stop it. With their king far away, a running pawn must be halted. This is also one pawn holding one, so your king stays free.} 2... Kf6 {Black's king goes to meet your pawns.} 3. h4 {The pawns go up together.} 3... Ke6 {If the king went to g6, your king would walk to the queenside, win the a-pawn and queen long before Black.} 4. g5 {Gain more ground.} 4... Kf7 {Black falls back in front of the pawns.} 5. Kf5 {The king escorts them.} 5... Kg7 {Black blocks.} 6. h5 {Two pawns side by side on the fifth rank look after themselves: if the king takes one, the other runs.} 6... Kf7 {Black can only wait.} 7. Ke5 {Now it is time. The pawns hold the black king, and your king goes to win the a-pawn.}
 = Make a passed pawn where you have more, let it tie the enemy king down, then take your king to the other wing.
+| 1.g4.
+| It is generally advisable to advance the Pawn that is free from opposition.
+| 1...a5.
+| Black makes an advance on the other side, and now White considers whether or not he should stop the advance. In this case either way wins, but generally the advance should be stopped when the opposing King is far away.
+| 2.a4 Kf6 3.h4 Ke6.
+| If 3...Kg6, then simple counting will show that White goes to the other side with his King, wins the pawn at a5, and then Queens his single Pawn long before Black can do the same.
+|? @5 ; Kg6 Kd5 Kf6 Kc5 Kg6 Kb5 Kf6 Kxa5 ; 3...Kg6: Black's king cannot touch the two pawns, and White's king wins the a-pawn. (The moves after 3...Kg6 are our illustration.)
+| 4.g5 Kf7 5.Kf5 Kg7 6.h5 Kf7.
+| If 6...h6 7.g6, and then the two Pawns defend themselves and White can go to the other side with his King, to win the other Pawn.
+|? @11 ; h6 g6 ; 6...h6 7.g6: the two pawns defend themselves.
+| 7.Ke5.
+| Now it is time to go to the other side with the King, win the Black Pawn and Queen the single Pawn. This is typical of all such endings and should be worked out by the student in this case and in similar cases which he can put up.
+! 0 1 | Pawns on both wings, and you have one more on the kingside. Where do you play first? | On the kingside, where you have more pawns, with the pawn that has nothing in front of it | On the queenside, to win the a-pawn with the king at once ~ Their king would walk in among your kingside pawns. First make them safe and dangerous. | With the h-pawn, the one facing a black pawn ~ The pawn with an enemy pawn in front of it should wait: the free pawn leads.
 
-# Winning attacks
+
+# Some winning positions in the middle-game
 > These are types of attack that come back again and again. Once you know the pattern, you will find the moves in your own games. Look at what they share: every piece joins in, and all of them aim at one weak point near the king. Two of them also show why a castled king should keep the pawn in front of it at home.
+| By the time the student has digested all that has been previously explained, he, no doubt, is anxious to get to the actual game and play with all the pieces. However, before considering the openings, we shall devote a little time to some combinations that often arise during the game, and which will give the reader some idea of the beauty of the game, once he becomes better acquainted with it.
 ## The queen sacrifice on h7
+| Example 11.
+| It is Black's move, and thinking that White merely threatens to play Qh6 and to mate at g7, Black plays 1...Re8, threatening mate by way of Re1. White now uncovers his real and most effective threat, viz.:
 fen: 4r1k1/1b3p1p/ppq3p1/2p5/8/1P1P1R1Q/PBP3PP/7K w - - 0 1
 source: Chess Fundamentals, example 11
 1. Qxh7+ {Black has just played the rook to e8 and threatens mate on e1. But look at g7 and h8: since the g-pawn moved, the bishop on b2 rules the long diagonal. So the queen can be given away.} 1... Kxh7 {The king has to take.} 2. Rh3+ {The rook swings over with check. The bishop covers g7, so the king must go back.} 2... Kg8 {The only move.} 3. Rh8# {Mate on h8, guarded by the bishop from the other end of the board.}
 = A g-pawn pushed one square leaves holes around the castled king; a bishop on the long diagonal turns them into a mating net.
+| 1...Re8 2.Qxh7+ Kxh7 3.Rh3+ Kg8 4.Rh8 mate. (The board starts after Black's 1...Re8.)
+| This same type of combination may come as the result of a somewhat more complicated position.
+! 0 5 | Black threatens mate on e1. What is your idea? | Give the queen on h7, then mate with the rook on the h-file under the bishop's cover | Defend the first rank with the rook ~ There is no need to defend: you can mate first, and every move is a check. | Play the queen to h6 and mate on g7 ~ Too slow: Black mates on e1 before that.
 
 ## The same threat wins a piece
+| Example 12.
+| White is a piece behind, and unless he can win it back quickly he will lose; he therefore plays:
 fen: 5rk1/1bq1bp1p/p1n3p1/1p6/3N4/1P1PR2Q/PBP3PP/7K w - - 0 1
 source: Chess Fundamentals, example 12
 1. Nxc6 {You are a piece down and must win it back quickly. Take the knight: the same mate on h7 and h8 is in the air.} 1... Bg5 {Black cannot recapture: then Qxh7+ and Rh3+ mate, as in the last lesson. So Black attacks your rook and shields the h-file.} 2. Ne7+ {The knight gives itself up with check to pull a defender away.} 2... Qxe7 {If the bishop takes instead, the queen sacrifice on h7 mates again.} 3. Rxe7 {Take the queen.} 3... Bxe7 {Black recaptures. Count: you have a queen for rook and two bishops.} 4. Qd7 {A double attack: both bishops are hit and only one can be saved. A threat of mate you never had to carry out has won the game.}
 = A mating threat is a weapon even when it never happens: the opponent's pieces are tied to stopping it, and something else falls.
+| 1.Nxc6 Bg5.
+| He cannot take the Knight because White threatens mate by Qxh7+ followed by Rh3+.
+|? @1 ; Bxc6 Qxh7+ Kxh7 Rh3+ Kg8 Rh8# ; 1...Bxc6: the mate of Example 11.
+| 2.Ne7+ Qxe7.
+| Again if Bxe7; Qxh7+ Kxh7; Rh3+ King moves; Rh8 mate.
+|? @3 ; Bxe7 Qxh7+ Kxh7 Rh3+ Kg8 Rh8# ; 2...Bxe7: the same mate again.
+| 3.Rxe7 Bxe7 4.Qd7
+| and White wins one of the two Bishops, remains with a Queen and a Bishop against a Rook and Bishop, and should therefore win easily. These two examples show the danger of advancing the g-pawn one square, after having Castled on that side.
 
 ## Open the g-file
+| Example 13.
+| This is another very interesting type of combination. Black has a Rook for a Knight and should therefore win, unless White is able to obtain some compensation immediately. White, in fact, mates in a few moves thus:
 fen: 2q2rk1/1b3ppp/pp6/2p5/2P1N3/PP1Q4/1B3PPP/6K1 w - - 0 1
 source: Chess Fundamentals, example 13
 1. Nf6+ {Black is a rook for a knight ahead, so you must act now. The knight checks on a square the g-pawn guards, and that is the point: the pawn is needed where it stands.} 1... gxf6 {Forced. If the king goes to h8, the queen mates on h7.} 2. Qg3+ {The g-file is open and the queen uses it at once.} 2... Kh8 {The only square.} 3. Bxf6# {The bishop takes with mate. Knight, queen and bishop each made one move, all against the same point.}
 = Give a piece to tear away the pawn in front of the king, then bring the queen and the bishop through the gap.
+| 1.Nf6+ gxf6.
+| Forced, otherwise Qxh7 mates.
+|? @1 ; Kh8 Qxh7# ; 1...Kh8: the queen mates on h7.
+| 2.Qg3+ Kh8 3.Bxf6 mate.
+! 0 5 | Black is ahead in material. How do you get at the king? | A knight check on f6 forces the g-pawn to take, and the queen and bishop mate through the open file | Take the bishop's diagonal with the queen on c3 ~ Black simply defends g7; the pawn cover has to be broken first. | Win the exchange back and play on ~ You would still be losing on material. The king is the target.
 
 ## Open the g-file, one step earlier
+| Example 14. The same type of combination occurs in a more complicated form in the following position.
 fen: 2q1rrk1/1bpn1ppp/pp1p4/1B6/4N3/1P1QR3/PBP2PPP/6K1 w - - 0 1
 source: Chess Fundamentals, example 14
 1. Bxd7 {First remove the knight that guards f6. The bishop also attacks the queen, so Black must answer.} 1... Qxd7 {If the bishop took your knight instead, Qc3 would threaten mate on g7 and win the queen that still hangs on c8.} 2. Nf6+ {The same sacrifice as before. The square is no longer defended by a piece.} 2... gxf6 {Forced, or the queen mates on h7.} 3. Rg3+ {This time the rook uses the open g-file.} 3... Kh8 {The only move.} 4. Bxf6# {Mate again. The pattern is the same; it only needed one move of preparation.}
 = Before the blow, take away the piece that guards the key square.
+| 1.Bxd7 Qxd7.
+| If ...Bxe4; Qc3 threatens mate, and therefore wins the Queen, which is already attacked.
+|? @1 ; Bxe4 Qc3 ; 1...Bxe4 2.Qc3: mate is threatened on g7 and the queen on c8 is attacked.
+| 2.Nf6+ gxf6 3.Rg3+ Kh8 4.Bxf6 mate.
 
 ## The bishop sacrifice on h7
+| Example 15. A very frequent type of combination is shown in the following position.
 fen: r3qrk1/1pp2ppp/p1np4/3Q4/8/P2B1N2/1PP2PPP/3R2K1 w - - 0 1
 source: Chess Fundamentals, example 15
 1. Bxh7+ {You are behind in material, but three pieces aim at the king and no black piece defends it. The bishop breaks the pawn cover.} 1... Kxh7 {If the king hides on h8, the queen comes to h5 and wins as well.} 2. Qh5+ {The queen arrives with check, so Black has no time to defend.} 2... Kg8 {Back.} 3. Ng5 {The third attacker. Mate on h7 is threatened and nothing guards that square.} 3... Qe4 {The only way to stop mate: the queen gives itself up to cover h7.} 4. Nxe4 {You have a queen for a rook, and the game is won.}
 = Bishop takes on h7, queen checks on h5, knight jumps to g5: it works when no defender can cover h7 in time.
+| Here White is the exchange and a Pawn behind, but he can win quickly thus: 1.Bxh7+ Kxh7. (If 1...Kh8 2.Qh5 g6 3.Qh6, and wins.)
+|? @1 ; Kh8 Qh5 g6 Qh6 ; 1...Kh8: the queen comes to h5 and h6.
+| 2.Qh5+ Kg8 3.Ng5, and Black cannot stop mate at h7 except by sacrificing the Queen by Qe4, which would leave White with a Queen for a Rook.
+! 0 5 | Three of your pieces look at the black king and nothing defends it. What is the plan? | Bishop takes on h7 with check, the queen checks on h5, the knight comes to g5 | Bring the knight to g5 first ~ Black gets a move to defend, for example with the h-pawn. The check on h7 leaves no time. | Double on the d-file ~ You are behind in material; a slow move lets Black consolidate.
 
 ## The h7 sacrifice with preparation
+| Example 16. This same type of combination is seen in a more complicated form in the following position.
 fen: 2nb1rk1/1pqrnppp/p2p4/2pQ1N2/6P1/1P1B1N1P/P3RP2/3R2K1 w - - 0 1
 source: Chess Fundamentals, example 16
 1. Nxe7+ {The same attack on h7, but two things are in the way. This exchange clears the bishop's diagonal to h7.} 1... Bxe7 {Black takes with the bishop so that it guards g5 against your knight.} 2. Rxe7 {So the rook removes that bishop. It costs the exchange, and it is worth it.} 2... Nxe7 {Black takes back and attacks your queen.} 3. Bxh7+ {Now the sacrifice. The queen is attacked, but check comes first.} 3... Kxh7 {On h8 the queen would come to h5 and mate soon.} 4. Qh5+ {The queen leaves the attack with check.} 4... Kg8 {Back.} 5. Ng5 {And the knight reaches g5 after all. Mate on h7 is threatened.} 5... Rc8 {Black makes room for the king to run.} 6. Qh7+ {Drive it out.} 6... Kf8 {The only square.} 7. Qh8+ {Check again. The knight must block.} 7... Ng8 {Forced.} 8. Nh7+ {The knight takes away f8 and f6.} 8... Ke7 {The king has to walk into the centre.} 9. Re1+ {The last piece joins the attack: it is often the last one to arrive that decides.} 9... Kd8 {The only move.} 10. Qxg8# {Mate. A long line, but every move follows from one idea: clear the way to h7, then bring every piece.}
 = When the pattern is there but something blocks it, remove the blockers first, even at a price, and then attack with everything.
+| White proceeds as follows: 1.Nxe7+ (this clears the line for the Bishop); Bxe7 (to stop the Knight from moving to g5 after the sacrifice of the Bishop); 2.Rxe7 Nxe7 best; 3.Bxh7+ Kxh7. (If 3...Kh8 4.Qh5 g6 5.Bxg6+ Kg7 6.Qh7+ Kf6 7.g5+ Ke6 8.Bxf7+ Rxf7 9.Qe4 mate.) 4.Qh5+ Kg8 5.Ng5 Rc8 6.Qh7+ Kf8 7.Qh8+ Ng8 8.Nh7+ Ke7 9.Re1+ Kd8 10.Qxg8 mate.
+|? @5 ; Kh8 Qh5 g6 Bxg6+ Kg7 Qh7+ Kf6 g5+ Ke6 Bxf7+ Rxf7 Qe4# ; 3...Kh8: a king hunt that ends in mate on e4.
+| This combination is rather long and has many variations, therefore a beginner will hardly be able to fathom it; but, knowing the type of combination, he might under similar circumstances undertake and carry out a brilliant attack which he would otherwise never think of. It will be seen that all the combinations shown have for a foundation the proper co-ordination of the pieces, which have all been brought to bear against a weak point.
 
-# The opening
+
+# Relative value of the pieces
+| Before going on to the general principles of the openings, it is advisable to give the student an idea of the proper relative value of the pieces. There is no complete and accurate table for all of them, and the only thing to do is to compare the pieces separately.
+| For all general theoretical purposes the Bishop and the Knight have to be considered as of the same value, though it is my opinion that the Bishop will prove the more valuable piece in most cases; and it is well known that two Bishops are almost always better than two Knights.
+| The Bishop will be stronger against Pawns than the Knight, and in combination with Pawns will also be stronger against the Rook than the Knight will be.
+| A Bishop and a Rook are also stronger than a Knight and a Rook, but a Queen and a Knight may be stronger than a Queen and a Bishop.
+| A Bishop will often be worth more than three Pawns, but a Knight very seldom so, and may even not be worth so much.
+| A Rook will be worth a Knight and two Pawns, or a Bishop and two Pawns, but, as said before, the Bishop will be a better piece against the Rook.
+| Two Rooks are slightly stronger than a Queen. They are slightly weaker than two Knights and a Bishop, and a little more so than two Bishops and a Knight. The power of the Knight decreases as the pieces are changed off. The power of the Rook, on the contrary, increases.
+| The King, a purely defensive piece throughout the middle-game, becomes an offensive piece once all the pieces are off the board, and sometimes even when there are one or two minor pieces left. The handling of the King becomes of paramount importance once the end-game stage is reached.
+
+
+# General strategy of the opening
 > In the opening the main thing is to get the pieces out quickly. Bring out a knight before the bishops, move pieces rather than pawns, and do not move the same piece twice before the others are out unless it wins something. Aim at the four centre squares: whoever controls them has room and the initiative. Eight moves should be enough to finish development.
+| The main thing is to develop the pieces quickly. Get them into play as fast as you can.
+| From the outset two moves, 1.e4 or 1.d4, open up lines for the Queen and a Bishop. Therefore, theoretically one of these two moves must be the best, as no other first move accomplishes so much.
 ## Seven moves to develop
+| Example 17. Suppose we begin:
 source: Chess Fundamentals, example 17
 1. e4 {This and d4 are the only first moves that open lines for the queen and a bishop at once.} 1... e5 {Black does the same.} 2. Nf3 {A developing move that also attacks the pawn on e5. Whenever you can, develop with a threat.} 2... Nc6 {Black develops and defends the pawn in one move.} 3. Nc3 {A second knight comes out. Knights first: their best squares are known.} 3... Nf6 {Black follows.} 4. Bb5 {Now a bishop, since a knight is out already. It could go to c4, but here it also puts pressure on the knight that defends e5.} 4... Bb4 {Black copies you, with an eye on your knight and the e4 pawn behind it.} 5. O-O {The king is safe and the rook comes towards the centre, which is just as important.} 5... O-O {Black reasons the same way.} 6. d3 {This protects e4 and opens the diagonal for the last bishop.} 6... d6 {And Black copies again.} 7. Bg5 {A strong move: the knight is pinned and Nd5 is in the air. Black cannot go on copying, and that is how the first move becomes an advantage.} 7... Bxc3 {Black has to give up a bishop for the knight.} 8. bxc3 {Take towards the centre. Your pawn now guards d4, and your development took seven moves. You keep the initiative.}
 = Knights, then bishops, castle, open the last bishop: every move brings out a new piece, and where possible it threatens something too.
+| 1.e4 e5 2.Nf3.
+| This is both an attacking and a developing move. Black can now either reply with the identical move or play 2...Nc6.
+| This developing move at the same time defends the King's Pawn.
+| 3.Nc3 Nf6.
+| These moves are of a purely developing nature.
+| 4.Bb5.
+|_ It is generally advisable not to bring this Bishop out until one Knight is out,
+| preferably the King's Knight. The Bishop could also have been played to c4, but it is advisable whenever possible to combine development and attack.
+| 4...Bb4.
+| Black replies in the same manner, threatening a possible exchange of Bishop for Knight with Nxe4 to follow.
+| 5.O-O
+| an indirect way of preventing 5...Bxc3, which more experience or study will show to be bad. At the same time the Rook is brought into action in the centre, a very important point.
+| 5...O-O.
+| Black follows the same line of reasoning.
+| 6.d3 d6.
+| These moves have a two-fold object, viz.: to protect the King's Pawn and to open the diagonal for the development of the Queen's Bishop.
+| 7.Bg5.
+| A very powerful move, which brings us to the middle-game stage, as there is already in view a combination to win quickly by Nd5. This threat makes it impossible for Black to continue the same course. (There is a long analysis showing that Black should lose if he also plays Bg4.) He is now forced to play 7...Bxc3, as experience has shown, thus bringing up to notice three things.
+|? @13 ; Bg4 Nd5 ; 7...Bg4, copying once more: now the knight comes to d5.
+| First, the complete development of the opening has taken only seven moves. (This varies up to ten or twelve moves in some very exceptional cases. As a rule, eight should be enough.) Second, Black has been compelled to exchange a Bishop for a Knight, but as a compensation he has isolated White's a-pawn and doubled a Pawn. (This, at such an early stage of the game, is rather an advantage for White, as the Pawn is doubled towards the centre of the board.) Third, White by the exchange brings up a Pawn to control the square d4, puts Black on the defensive, as experience will show, and thus keeps the initiative, an unquestionable advantage. (The value of the initiative is explained in section 20.)
+| The strategical principles expounded above are the same for all the openings, only their tactical application varies according to the circumstances.
+| Before proceeding further I wish to lay stress on the following point which the student should bear in mind.
+|_ Before development has been completed no piece should be moved more than once, unless it is essential in order to obtain either material advantage or to secure freedom of action.
+| The beginner would do well to remember this, as well as what has already been stated: viz.,
+|_ bring out the Knights before bringing out the Bishops.
+! 12 1 | Both sides have developed in the same way for six moves. How do you use the first move? | A developing move that pins the knight and prepares the knight's jump to d5 | Push a rook pawn to stop a pin ~ A rook pawn move brings out no piece; you would hand the first move to Black. | Trade bishop for knight on c6 ~ That gives up a bishop for nothing and helps Black's development.
 
+
+# Control of the centre
+| The four squares, e4 and d4 on each side respectively, are the centre squares, and control of these squares is called control of the centre.
+|_ The control of the centre is of great importance.
+| No violent attack can succeed without controlling at least two of these squares, and possibly three. Many a manoeuvre in the opening has for its sole object the control of the centre, which invariably ensures the initiative. It is well always to bear this in mind, since it will often be the reason of a series of moves which could not otherwise be properly understood. As this book progresses I shall dwell more fully on these different points. At present I shall devote some time to openings taken at random and explain the moves according to general principles. The student will in that way train his mind in the proper direction, and will thus have less trouble in finding a way out when confronted with a new and difficult situation.
+|? w 8/8/8/3pp3/3PP3/8/8/8 w - - 0 1 ; ; The four centre squares: e4, d4, e5 and d5.
 ## A timid defence
+| Example 18.
 source: Chess Fundamentals, example 18
 1. e4 {Open lines for the queen and bishop.} 1... e5 {Black takes a share of the centre.} 2. Nf3 {Develop with an attack on e5.} 2... d6 {A timid reply: Black defends with a pawn, and shuts in the bishop on f8.} 3. d4 {Take the offensive at once. A second pawn in the centre gives your pieces room.} 3... Nd7 {Black holds e5, but the knight blocks its own bishop. The pieces get in each other's way.} 4. Bc4 {The bishop aims at f7, and Ng5 is already a threat.} 4... h6 {Black must spend a move on a rook pawn to stop the knight: the price of the cramped setup.} 5. Nc3 {Another piece: the book simply goes on developing. Stockfish would take on e5 here and win a pawn at once, but the lesson is how far plain development gets you.} 5... Ngf6 {Black develops at last.} 6. Be3 {The last minor piece comes out, behind a firm centre.} 6... Be7 {Black gets ready to castle.} 7. Qe2 {Castling can wait a move. The queen makes room for a rook on d1, opposite Black's queen.} 7... c6 {Black makes a square for the queen.} 8. Rd1 {The rook takes the d-file before the king is even castled.} 8... Qc7 {The queen steps off the file.} 9. O-O {Development is complete: every piece is out, nothing is weak, and you can choose where to attack. Black is still tangled.}
 = Meet a passive defence with simple development and a broad centre; the cramped side runs out of good moves by itself.
+| 1.e4 e5 2.Nf3 d6.
+| A timid move. Black assumes a defensive attitude at once. On principle the move is wrong. In the openings, whenever possible,
+|_ pieces should be moved in preference to Pawns.
+| 3.d4.
+| White takes the offensive immediately and strives to control the centre so as to have ample room to deploy his forces.
+| 3...Nd7.
+| Black does not wish to relinquish the centre and also prefers the text move to Nc6, which would be the more natural square for the Knight. But on principle the move is wrong, because it blocks the action of the Queen's Bishop, and instead of facilitating the action of Black's pieces, tends, on the contrary, to cramp them.
+| 4.Bc4 h6.
+| Black is forced to pay the penalty of his previous move. Such a move on Black's part condemns by itself any form of opening that makes it necessary. White threatened Ng5 and Black could not stop it with 4...Be7, because of 5.dxe5 Nxe5 (if 5...dxe5 6.Qd5) 6.Nxe5 dxe5 7.Qh5, and White wins a Pawn and has besides a perfectly safe position.
+|? @7 ; Be7 dxe5 Nxe5 Nxe5 dxe5 Qh5 ; 4...Be7: the queen on h5 attacks f7 and e5 together.
+|? @7 ; Be7 dxe5 dxe5 Qd5 ; 4...Be7 5.dxe5 dxe5: the queen on d5 threatens mate on f7.
+| 5.Nc3 Ngf6 6.Be3 Be7 7.Qe2.
+| It should be noticed that White does not Castle yet. The reason is that he wants to deploy his forces first, and through the last move force Black to play c6 to make room for the Queen as White threatens Rd1, to be followed by dxe5. Black's other alternatives would finally force him to play exd4, thus abandoning the centre to White.
+| 7...c6 8.Rd1 Qc7 9.O-O.
+| With this last move White completes his development, while Black is evidently somewhat hampered. A simple examination will suffice to show that White's position is unassailable. There are no weak spots in his armour, and his pieces are ready for any manoeuvre that he may wish to carry out in order to begin the attack on the enemy's position. The student should carefully study this example. It will show him that it is sometimes convenient to delay Castling. I have given the moves as they come to my mind without following any standard book on openings. Whether the moves given by me agree or not with the standard works, I do not know, but at the present stage of this book it is not convenient to enter into discussions of mere technicalities which the student will be able to understand when he has become more proficient.
 
 ## A bishop out too early
+| Example 19.
 source: Chess Fundamentals, example 19
 1. e4 {The usual start.} 1... e5 {Black answers in the centre.} 2. Nf3 {Knight out, pawn attacked.} 2... d6 {The quiet defence again.} 3. d4 {Strike in the centre.} 3... Bg4 {A mistake on principle: a bishop comes out before any knight, and it will have to be traded for your knight.} 4. dxe5 {Take. Black cannot recapture yet, because the pin would break with the loss of a pawn.} 4... Bxf3 {So Black gives up the bishop first.} 5. Qxf3 {The queen recaptures and is developed, looking at f7.} 5... dxe5 {Black has the pawn back, but not one piece in play.} 6. Bc4 {Develop with a threat: mate on f7.} 6... Qf6 {Black stops the mate with the queen. A knight to f6 would lose the pawn on b7 to Qb3.} 7. Qb3 {Avoid the trade and attack two pawns at once, b7 and f7.} 7... b6 {Black saves the b-pawn; the queen on f6 holds f7.} 8. Nc3 {Another piece with a threat: the knight wants d5.} 8... c6 {Black stops it with one more pawn move. Count the pieces: you have three out, Black has only the queen.}
 = When the opponent breaks the opening rules, do not hunt for a knockout: develop with threats, and the lead in pieces will give you the attack.
+| 1.e4 e5 2.Nf3 d6 3.d4 Bg4.
+| A bad move, which violates one of the principles set down, according to which at least one Knight should be developed before the Bishops are brought out, and also because it exchanges a Bishop for a Knight, which in the opening is generally bad, unless there is some compensation.
+| 4.dxe5 Bxf3.
+| 4...dxe5 loses a Pawn.
+|? @7 ; dxe5 Qxd8+ Kxd8 Nxe5 ; 4...dxe5: the queens come off and the pin is gone, so the knight takes on e5.
+| 5.Qxf3 dxe5 6.Bc4 Qf6.
+| If Nf6; Qb3 wins a Pawn.
+|? @11 ; Nf6 Qb3 ; 6...Nf6 7.Qb3: b7 and f7 are both attacked.
+| 7.Qb3 b6 8.Nc3 c6.
+| To prevent Nd5.
+| Black, however, has no pieces out except his Queen, and White, with a Bishop and a Knight already developed, has a chance of obtaining an advantage quickly by playing Nd5 anyway. The student is left to work out the many variations arising from this position.
+|? @16 ; Nd5 ; 9.Nd5 anyway.
+| These examples will show the practical application of the principles previously enunciated. The student is warned against playing Pawns in preference to pieces at the beginning of the game, especially h3 and a3, which are moves very commonly indulged in by beginners.
+! 6 1 | Black has pinned your knight with the bishop. What do you do about the centre? | Take on e5 at once: Black must give up the bishop for the knight to get the pawn back | Break the pin with the bishop on e2 ~ Sound, but slow: it lets Black keep the bishop and finish developing. | Push the pawn on to d5 ~ That closes the centre, and an open game is what the better-developed side wants.
 
+
+# Traps
+| I shall now give a few positions or traps to be avoided in the openings, and in which (practice has shown) beginners are often caught.
 ## A trap: the pinned knight that moves
+| Example 20.
+| White plays:
 fen: r2qkbnr/ppp2pp1/2np3p/4p3/2BPP1b1/2N2N2/PPP2PPP/R1BQK2R w KQkq - 0 1
 source: Chess Fundamentals, example 20
 1. dxe5 {Black has wasted a move on h6 and has only two pieces out. Take the pawn and see how Black recaptures.} 1... Nxe5 {The mistake. Black should have taken back with the pawn.} 2. Nxe5 {The pinned knight moves anyway and leaves the queen to be taken.} 2... Bxd1 {Black takes the queen. Taking the knight instead would have cost only a piece.} 3. Bxf7+ {The bishop checks, covered by the knight on e5.} 3... Ke7 {The only square.} 4. Nd5# {Mate with three minor pieces. The black queen and bishop stand and watch.}
 = A pin against the queen is not absolute: before you rely on one, check what happens if the pinned piece moves with a threat.
+| 1.dxe5 Nxe5.
+| Black should have recaptured with the Pawn.
+| 2.Nxe5 Bxd1 3.Bxf7+ Ke7 4.Nd5 mate.
+! 0 7 | Black has pinned your knight on f3 against the queen. What is your idea? | Take on e5; if the knight recaptures, the pinned knight takes it and the bishop and knights mate | Move the queen out of the pin first ~ Safe, but it misses the chance: the pin is not as strong as it looks. | Chase the bishop with the h-pawn ~ It only asks Black to take the knight and double your pawns.
 
 ## A trap: the loose bishop on g4
+| Example 21.
+| Black, having the move, should play e6. But suppose he plays Nf6 instead, then comes
 fen: rn1qkb1r/ppp1pppp/5n2/8/2B3b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1
 source: Chess Fundamentals, example 21
 1. Bxf7+ {Black has just developed the knight to f6 and should have played the e-pawn one square first, to close this diagonal. The bishop on g4 has no defender, and that is all you need.} 1... Kxf7 {The king takes and loses the right to castle.} 2. Ne5+ {Check, and the knight attacks the bishop too.} 2... Kg8 {Wherever the king goes, the bishop is lost.} 3. Nxg4 {You have won a pawn and Black's king is stuck in the middle.}
 = An undefended piece and a king that can be checked are the two halves of a combination: look for the move that hits both.
+| 1.Bxf7+.
+| Ne5 would also give White the advantage, the threat being of course if Bxd1; 2.Bxf7 mate. Nor does Bh5 help matters, because of 2.Qxh5. 1...Be6 leaves Black with the inferior position. But White's move in the text secures an immediate material advantage, and the beginner at any rate should never miss such an opportunity for the sake of a speculative advantage in position.
+|? @0 ; Ne5 Bxd1 Bxf7# ; 1.Ne5: if the bishop takes the queen, it is mate.
+|? @0 ; Ne5 Bh5 Qxh5 ; 1.Ne5 Bh5 2.Qxh5.
+| 1...Kxf7 2.Ne5+ King moves 3.Nxg4
+| and White has won a Pawn besides having the better position.
+| There are a good many other traps, in fact, there is a book written on traps on the chess board; but the type given above is the most common of all.
+! 0 5 | Black's bishop on g4 has no defender. How do you use that? | Check on f7 with the bishop, then a knight check on e5 that also attacks the bishop | Attack the bishop with the h-pawn ~ It just moves away or takes the knight. The check gains a move. | Castle and wait ~ Black plays the e-pawn one square and the chance is gone.
