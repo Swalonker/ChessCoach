@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261221j";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261221p";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -288,7 +288,7 @@ export async function signUp(email, password, username) {
   acct.wanted = username;
   const { data, error } = await c.auth.signUp({
     email, password,
-    options: { data: { username }, emailRedirectTo: location.origin + location.pathname },
+    options: { data: { username }, emailRedirectTo: location.origin + "/" },
   }).catch((err) => ({ data: null, error: err }));
   if (error) { acct.wanted = ""; fail(error); }
   // With email confirmation on, an address that already has an account comes
@@ -330,7 +330,7 @@ export async function signOut() {
 export async function sendReset(email) {
   needEmail(email);
   const c = await client().catch(fail);
-  const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
+  const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/" })
     .catch((err) => ({ error: err }));
   if (error) fail(error);
 }

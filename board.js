@@ -7,12 +7,12 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261221j";
-import { Chess } from "./chess.js?v=20261221j";
-import { ideas } from "./advice.js?v=20261221j";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261221j";
+import * as core from "./core.js?v=20261221p";
+import { Chess } from "./chess.js?v=20261221p";
+import { ideas } from "./advice.js?v=20261221p";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261221p";
 
-const V = "20261221j";
+const V = "20261221p";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -197,6 +197,13 @@ export function showBoard(deps) {
     const node = e.target.closest("[data-at]");
     if (node) return go(Number(node.dataset.at));
     if (e.target.closest("[data-more]")) { treeOpen = fenNow(); return tree(); }
+    if (e.target.closest("[data-less]")) { treeOpen = ""; return tree(); }
+    if (e.target.closest("[data-fold]")) {
+      treeFolded = !treeFolded;
+      try { localStorage.setItem(FOLD_KEY, treeFolded ? "1" : ""); } catch (err) { /* this visit only */ }
+      treeAt = "";
+      return tree();
+    }
     pick(e);
   };
   document.getElementById("an-lines").onclick = pick;
@@ -270,6 +277,11 @@ function draw() {
 // fork holds Stockfish's moves, so the tree never ends.
 let treeOpen = "";    // the position whose "+N more" was opened
 let treeAt = "";      // the position the tree last scrolled to
+// The tree folds away to its trunk and back, and "+N more" closes again
+// (Sebastian, 2026-12-21: "it can pop back, it can collapse as well").
+const FOLD_KEY = "chess-coach.board-tree-folded";
+let treeFolded = false;
+try { treeFolded = localStorage.getItem(FOLD_KEY) === "1"; } catch (err) { /* open then */ }
 function tree(open, over) {
   const el = document.getElementById("an-tree");
   if (!el) return;
@@ -287,7 +299,9 @@ function tree(open, over) {
   if (!opts.length && !over && result && result.fen === fen) {
     opts = result.lines.map((l) => ({ uci: l.pv[0], san: core.sanOf(fen, l.pv[0]), name: evalText(l), engine: true }));
   }
+  if (treeFolded) opts = [];
   const guided = guide(d, fen) || [];
+  const wide = treeOpen === fen && opts.length > FORK;
   const extra = treeOpen === fen || opts.length <= FORK ? 0 : opts.length - (FORK - 1);
   if (extra) {
     // The picked opening's move and the move you played before stay in sight.
@@ -300,7 +314,10 @@ function tree(open, over) {
   const twigs = Array.from({ length: rows }, (_, i) => `<path d="M0 ${height / 2}C11 ${height / 2} 11 ${y(i)} 22 ${y(i)}"/>`).join("");
   const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" aria-hidden="true">${twigs}</svg>
     <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
-  el.innerHTML = `<div class="an-trunk">${trunk.join("")}</div>${fork}`;
+  const less = wide ? `<button class="an-opt more an-less" data-less="1"><span>Show less</span></button>` : "";
+  el.classList.toggle("folded", treeFolded);
+  el.innerHTML = `<button class="an-fold" data-fold="1" aria-expanded="${!treeFolded}" aria-label="${treeFolded ? "Show the next moves" : "Hide the next moves"}">${treeFolded ? "▸" : "▾"}</button>
+    <div class="an-trunk">${trunk.join("")}</div>${fork}${less}`;
   const mark = fen + (rows ? "+" : "");      // again once the engine's moves come in
   if (treeAt !== mark) { treeAt = mark; el.scrollLeft = el.scrollWidth; }
 }

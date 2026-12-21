@@ -4,9 +4,9 @@
 //
 // app.js hands in what this page needs (see showScout), as it does for Bots.
 
-import { readGames, isFinished, analyseGame } from "./core.js?v=20261221j";
+import { readGames, isFinished, analyseGame } from "./core.js?v=20261221p";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261221j";
+  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261221p";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -177,7 +177,7 @@ function showReport(report, thenAnalyse = false) {
   stop();
   const own = lastGames && lastGames.id === report.id ? lastGames.own : null;
   open = { report, own, run: null, cat: null, example: 0 };
-  app.setNav("scout");
+  app.setNav("scout", { deep: true });
   const r = report;
   const sub = [r.rating ? `${r.rating} ${r.speed}` : r.speed, `${plural(r.games, "game")} on ${SITE_NAME[r.site] || r.site}`].join(" · ");
   app.view.innerHTML = `

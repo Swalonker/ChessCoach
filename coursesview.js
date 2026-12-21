@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221j";
-import * as aiCoach from "./aicoach.js?v=20261221j";
-import { newTag } from "./whatsnew.js?v=20261221j";
-import { BOOKS } from "./principles.js?v=20261221j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221j";
+import * as core from "./core.js?v=20261221p";
+import * as aiCoach from "./aicoach.js?v=20261221p";
+import { newTag } from "./whatsnew.js?v=20261221p";
+import { BOOKS } from "./principles.js?v=20261221p";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221p";
 
-const V = "20261221j";
+const V = "20261221p";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -135,14 +135,47 @@ export async function showCourses(deps) {
   const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics" && c.group !== "book");
   const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
-    + `<div id="for-style"></div><div id="my-rep"></div>`
-    + (reps.length ? `<h3 class="section">Repertoires</h3>${reps.map(card).join("")}` : "")
-    + (tactics.length ? `<h3 class="section">Tactics${newTag("tactics-courses")}</h3>${tactics.map(card).join("")}` : "")
-    + (rest.length ? `<h3 class="section">${reps.length || tactics.length ? "More courses" : "Courses"}</h3>${rest.map(card).join("")}` : "");
+    + `<div id="my-rep"></div><div id="for-style"></div>`
+    + (reps.length ? fold("reps", "Repertoires", reps.length, rows(reps)) : "")
+    + (tactics.length ? fold("tactics", `Tactics${newTag("tactics-courses")}`, tactics.length, rows(tactics)) : "")
+    + (rest.length ? fold("rest", reps.length || tactics.length ? "More courses" : "Courses", rest.length, rows(rest)) : "");
   wire(all);
+  wireFolds();
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
   myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book" && (side === "all" || c.side === side)));
   forYourStyle(all, side);
+}
+
+// ---- Every part of the Courses page is a drop-down that remembers whether it was
+// open (Sebastian, 2026-12-21: "there's too much. I need that the repertoire is also
+// a drop down, and it just has to be a little bit more compact"). A course is one row.
+const FOLDS_KEY = "chess-coach.course-folds";
+function folds() { try { return JSON.parse(localStorage.getItem(FOLDS_KEY)) || {}; } catch (err) { return {}; } }
+function fold(id, title, count, body, open = false) {
+  const saved = folds()[id];
+  return `<details class="fold" data-fold="${id}"${(saved === undefined ? open : saved) ? " open" : ""}>
+    <summary><span class="fold-name">${title}</span>${count ? `<span class="fold-count">${count}</span>` : ""}<span class="fold-caret" aria-hidden="true">▾</span></summary>
+    ${body}</details>`;
+}
+function wireFolds(root = app.view) {
+  for (const d of root.querySelectorAll("details.fold")) d.ontoggle = () => {
+    const all = folds();
+    all[d.dataset.fold] = d.open;
+    try { localStorage.setItem(FOLDS_KEY, JSON.stringify(all)); } catch (err) { /* this visit only */ }
+  };
+}
+function rows(courses) {
+  return `<div class="card my-rep">${courses.map((c) => {
+    const s = status(c), book = BOOKS[c.teacher];
+    return `<button class="rep-row" data-open="${c.id}">
+      ${book ? `<span class="rep-cover course-author"><img src="${book.face}?v=${V}" alt="${book.name}"></span>`
+        : c.cover ? `<span class="rep-cover">${app.stillBoard(c.cover, c.side)}</span>` : ""}
+      <span class="rep-what"><b>${esc(c.title)}${newTag(`course-${c.id}`)}</b>
+        <span class="rep-bar learned"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></span>
+        <span class="rep-num">${kindOf(c)} · ${s.learned}/${s.total} lines${s.due.length ? ` · <em class="rep-due">Review ${s.due.length}</em>` : ""}</span></span>
+      <span class="course-go" aria-hidden="true">›</span>
+    </button>`;
+  }).join("")}</div>`;
 }
 
 // ---- For your style: per colour (and per first move for Black) the repertoire
@@ -160,7 +193,7 @@ function forYourStyle(all, side) {
     return list.length ? { c: list.reduce((a, b) => (far(b) < far(a) ? b : a)), label } : null;
   }).filter(Boolean);
   if (!picks.length) return;
-  box.innerHTML = `<h3 class="section">For your style${newTag("style-openings")}</h3><div class="card my-rep for-style">
+  box.innerHTML = fold("style", `For your style${newTag("style-openings")}`, 0, `<div class="card my-rep for-style">
     <p class="eyebrow">${esc(me.name)} · like ${esc(me.gm)}</p>
     ${picks.map(({ c, label }) => {
       const s = status(c);
@@ -172,7 +205,8 @@ function forYourStyle(all, side) {
       </span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
-    }).join("")}</div>`;
+    }).join("")}</div>`);
+  wireFolds(box);
   for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
@@ -192,7 +226,7 @@ async function myRepertoire(courses) {
     .sort((x, y) => (y.u.games + y.s.learned) - (x.u.games + x.s.learned));
   if (!rows.length) { box.innerHTML = ""; return; }
   const most = Math.max(1, ...rows.map((r) => r.u.games));
-  box.innerHTML = `<h3 class="section">Your repertoire${newTag("your-repertoire")}</h3><div class="card my-rep">${rows.map((r) => {
+  box.innerHTML = fold("mine", `Your repertoire${newTag("your-repertoire")}`, rows.length, `<div class="card my-rep">${rows.map((r) => {
     const practice = [`${r.s.learned}/${r.s.total} lines`];
     const play = r.u.games ? [plural(r.u.games, "game"), `${r.u.score}% score`, `book to move ${r.u.move}`] : ["Not in your games yet"];
     const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
@@ -203,7 +237,8 @@ async function myRepertoire(courses) {
         <span class="rep-bar played"><i style="width:${Math.round((100 * r.u.games) / most)}%"></i></span><span class="rep-num">${parts(play)}</span></span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
-  }).join("")}</div>`;
+  }).join("")}</div>`, true);
+  wireFolds(box);
   for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
 }
 
@@ -269,7 +304,7 @@ function wire(courses) {
 export async function showCourse(deps, id) {
   app = deps;
   stop();
-  app.setNav("courses");
+  app.setNav(id.startsWith("book-") ? "books" : "courses", { sub: id });   // a book: showBook below
   const [course, quizAll] = await Promise.all([loadCourse(id), quizReady()]);
   if (run) return;
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
@@ -284,10 +319,9 @@ export async function showCourse(deps, id) {
       <h2>${esc(course.title)}${newTag("chapter-pictures")}</h2>
       <div class="progress"><div class="track"><i style="width:${pct}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
       ${buttons(course, s)}
-      ${questions.length ? `<button class="btn secondary spaced quiz-start" id="course-quiz"><span>Quiz${newTag("course-quiz")}</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button>` : ""}
-      ${tree ? `<button class="btn secondary spaced quiz-start" id="course-tree"><span>${sideName(them(course))}'s replies${newTag("reply-tree")}</span><span class="quiz-count">›</span></button>` : ""}
       <button class="btn quiet spaced" id="all-courses">All courses</button>
     </div>
+    ${tree ? fold(`replies-${course.id}`, `${sideName(them(course))}'s replies${newTag("reply-tree")}`, 0, `<div class="card tree-head" id="tree-box"></div>`, treeOpen === course.id).replace('class="fold"', 'class="fold wide"') : ""}
     <div class="card wide chapters">${course.chapters.map((chapter, c) => {
       const done = chapter.lines.filter((l) => known(l.id)).length, pic = chapterPicture(chapter);
       return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
@@ -320,8 +354,14 @@ export async function showCourse(deps, id) {
   }
   wire([course]);
   document.getElementById("all-courses").onclick = () => showCourses(app);
-  if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
-  if (tree) document.getElementById("course-tree").onclick = () => showTree(course);
+  if (tree) {
+    // Its own drop-down near the top (Sebastian, 2026-12-21), drawn when it opens.
+    const box = document.getElementById("tree-box"), el = box.closest("details");
+    const draw = () => { if (!box.childElementCount) treeInto(box, course); };
+    el.ontoggle = () => { if (el.open) draw(); };
+    if (el.open) draw();
+    if (treeOpen === course.id) { treeOpen = null; el.scrollIntoView({ block: "start" }); }
+  }
 }
 
 // ---- The pictures on a course page.
@@ -399,7 +439,7 @@ function openLine(course, line) {
 const them = (course) => (course.side === "w" ? "b" : "w");
 
 // An arrow on a small board (an 8 by 8 drawing laid over it).
-function miniArrow(uci, color, flipped) {
+export function miniArrow(uci, color, flipped) {
   const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
   const [x1, y1] = at(uci.slice(0, 2)), [x2, y2] = at(uci.slice(2, 4));
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
@@ -418,13 +458,16 @@ function treeMoves(node) {
 // Your one answer to the move that led to `kid` (null when the line ends there or you have a choice).
 const answerTo = (kid) => (kid.kids.length === 1 && kid.kids[0].mine !== kid.mine ? kid.kids[0] : null);
 
-function showTree(course, at = null) {
+let treeOpen = null;   // the course whose replies drop-down opens on its page (after "Test me")
+function showTree(course) {
+  treeOpen = course.id;
+  return showCourse(app, course.id);
+}
+
+function treeInto(box, course, at = null) {
   const tree = replyTree(course);
-  if (!tree) return showCourse(app, course.id);
-  stop();
-  app.setNav("courses");
   const fork = nextFork(at || tree), flipped = course.side === "b", now = Date.now();
-  if (!fork.kids.length) return showCourse(app, course.id);
+  if (!fork.kids.length) { box.innerHTML = ""; return; }
   const yours = fork.kids[0].mine;
   // The road here, one stop per fork passed.
   const crumbs = [];
@@ -443,27 +486,21 @@ function showTree(course, at = null) {
       </span></button>`;
   };
   const side = sideName(them(course));
-  app.view.innerHTML = `<div class="card wide tree-head">
-      <p class="eyebrow">${esc(course.title)}</p>
-      <h2>${yours ? "What you can play" : `What ${side} can play`}</h2>
+  box.innerHTML = `<h2>${yours ? "What you can play" : `What ${side} can play`}</h2>
       ${fork.ply ? `<p class="tree-sofar">${esc(treeMoves(fork))}</p>` : ""}
       ${crumbs.length ? `<div class="tree-crumbs"><button class="chip" data-crumb="-1">Start</button>${crumbs.map((n, i) =>
         `<button class="chip${i === crumbs.length - 1 ? " on" : ""}" data-crumb="${i}">${esc(treeMove(n))}</button>`).join("")}</div>` : ""}
       <div class="tree-opts">${fork.kids.map(option).join("")}</div>
-      ${treeQuestions(course).length ? `<button class="btn spaced" id="tree-test">Test me</button>` : ""}
-      <button class="btn quiet spaced" id="to-course">Back to the course</button>
-    </div>`;
-  window.scrollTo(0, 0);
-  document.getElementById("to-course").onclick = () => showCourse(app, course.id);
-  const test = document.getElementById("tree-test");
+      ${treeQuestions(course).length ? `<button class="btn spaced" id="tree-test">Test me</button>` : ""}`;
+  const test = box.querySelector("#tree-test");
   if (test) test.onclick = () => startQuiz(course, treeQuestions(course), "replies");
-  for (const b of app.view.querySelectorAll("[data-crumb]")) b.onclick = () => {
+  for (const b of box.querySelectorAll("[data-crumb]")) b.onclick = () => {
     const i = Number(b.dataset.crumb);
-    if (i < crumbs.length - 1) showTree(course, i < 0 ? tree : crumbs[i]);
+    if (i < crumbs.length - 1) treeInto(box, course, i < 0 ? tree : crumbs[i]);
   };
-  for (const b of app.view.querySelectorAll("[data-kid]")) b.onclick = () => {
+  for (const b of box.querySelectorAll("[data-kid]")) b.onclick = () => {
     const kid = fork.kids[Number(b.dataset.kid)], below = nextFork(answerTo(kid) || kid);
-    if (below.kids.length > 1) showTree(course, kid);
+    if (below.kids.length > 1) treeInto(box, course, kid);
     else openLine(course, kid.lines[0]);
   };
 }
@@ -536,12 +573,34 @@ const bookText = (items) => (items || []).map((t, i) => (typeof t === "string" ?
   : `<div class="book-side" data-side="${i}"><div class="book-board"></div><p class="book-cap"></p>
       ${t.moves.length ? `<div class="pair book-steps"><button class="btn secondary" data-step="-1">Back</button><button class="btn secondary" data-step="1">Next</button></div>` : ""}</div>`)).join("");
 
+// The words of a paragraph of the book, as HTML. A move it names with its number ("3...h6",
+// "1.Ra7 Kg8 2.Kg2") is marked when it is a move of the example the paragraph belongs to.
+function bookMoves(text, line) {
+  const start = line.start.split(" "), first = Number(start[5]) || 1, black = start[1] === "b" ? 1 : 0;
+  const bare = (san) => san.replace(/[+#!?]/g, "");
+  const mark = (pre, core, post, ply) => `${esc(pre)}<span class="book-mv" data-ex="${line.id}" data-ply="${ply + 1}">${esc(core)}</span>${esc(post)}`;
+  let last = -2;
+  return text.split(" ").map((word) => {
+    const cut = word.match(/^([("“]*)(.*?)([.,;:!?)”"]*)$/), pre = cut[1], core = cut[2], post = cut[3];
+    const num = core.match(/^(\d+)(\.\.\.|\.)(.+)$/);
+    if (num) {
+      const ply = (Number(num[1]) - first) * 2 + (num[2] === "..." ? 1 : 0) - black;
+      if (line.moves[ply] && bare(line.moves[ply].san) === bare(num[3])) { last = ply; return mark(pre, core, post, ply); }
+    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && bare(line.moves[last + 1].san) === bare(core)) {
+      last += 1;
+      return mark(pre, core, post, last);
+    }
+    last = -2;
+    return esc(word);
+  });
+}
+
 let bookEvents = null;                                 // the open book's key and resize listeners
 
 function showBook(course, questions, to = null, at = null) {
   const posKey = `${bookKey(course)}.at`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
-  app.setNav("books");
+  app.setNav("books", { sub: course.id });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
     try { const was = JSON.parse(localStorage.getItem(posKey) || "null"); if (was && was.c === c) at = was.i; } catch (e) { /* none */ }
@@ -575,6 +634,7 @@ function showBook(course, questions, to = null, at = null) {
       <div class="book-text" data-text="read">${bookText(line.read)}</div>
       <div class="book-main">
         <div class="book-board"></div>
+        <p class="book-score"></p>
         <p class="course-move book-move"></p>
         <p class="book-note"></p>
         <div class="pair book-steps"><button class="btn secondary" data-step="-1">Back</button><button class="btn" data-step="1">Next</button></div>
@@ -603,11 +663,12 @@ function showBook(course, questions, to = null, at = null) {
   document.getElementById("all-courses").onclick = () => showBooks(app);
   if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
   for (const b of app.view.querySelectorAll("[data-chapter]")) b.onclick = () => { showBook(course, questions, Number(b.dataset.chapter)); window.scrollTo(0, 0); };
+  const examples = new Map();                           // line id -> its board on the page
   const sides = (box, items) => { for (const el of box.querySelectorAll(":scope > [data-side]")) bookSide(items[Number(el.dataset.side)], el); };
   sides(src.querySelector('[data-text="chapter"]'), text);
   for (const box of src.querySelectorAll("[data-ex]")) {
     const line = chapter.lines.find((l) => l.id === box.dataset.ex);
-    bookExample(course, line, box.querySelector(".book-main"));
+    examples.set(line.id, bookExample(course, line, box.querySelector(".book-main")));
     sides(box.querySelector('[data-text="read"]'), line.read || []);
     if (line.after) sides(box.querySelector('[data-text="after"]'), line.after);
   }
@@ -617,9 +678,18 @@ function showBook(course, questions, to = null, at = null) {
   const blocks = [];
   for (const box of [...src.children]) {
     if (box.matches("[data-puzzle], .book-foot")) { blocks.push(box); continue; }
-    for (const el of box.matches("[data-ex]") ? [...box.children].flatMap((x) => (x.matches(".book-text") ? [...x.children] : [x])) : [...box.children]) blocks.push(el);
+    for (const el of box.matches("[data-ex]") ? [...box.children].flatMap((x) => (x.matches(".book-text") ? [...x.children] : [x])) : [...box.children]) {
+      if (box.dataset.ex) el.dataset.of = box.dataset.ex;
+      blocks.push(el);
+    }
   }
-  blocks.forEach((el, i) => { el.dataset.block = i; });
+  blocks.forEach((el, i) => {
+    el.dataset.block = i;
+    if (el.tagName !== "P" || el.children.length || el.hasAttribute("data-keep")) return;
+    const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
+    el._words = line ? bookMoves(el.textContent, line) : el.textContent.split(" ").map(esc);      // a move the text names points at the example's board
+    el.innerHTML = el._words.join(" ");
+  });
   src.remove();
   let pages = [], cur = 0, per = 1, rest = [];
   const lastSection = c === course.chapters.length - 1;
@@ -635,7 +705,7 @@ function showBook(course, questions, to = null, at = null) {
   const lay = () => {
     for (const el of rest) el.remove();
     rest = [];
-    for (const el of blocks) { el.classList.remove("tight"); if (el.dataset.full) { el.textContent = el.dataset.full; delete el.dataset.full; } }
+    for (const el of blocks) { el.classList.remove("tight"); if (el._cut) { el.innerHTML = el._words.join(" "); el._cut = false; } }
     const top = stage.getBoundingClientRect().top + window.scrollY, width = stage.clientWidth;
     per = width >= 860 ? 2 : 1;
     const high = Math.max(window.innerHeight - top - 10, Math.min(window.innerHeight - 16, 560));
@@ -654,22 +724,24 @@ function showBook(course, questions, to = null, at = null) {
       if (fits()) continue;
       const board = el.matches(".book-main, .book-puzzle, .book-side");      // a board may shrink a little to stay with its text
       if (board) { el.classList.add("tight"); if (fits()) continue; el.classList.remove("tight"); }
-      if (el.tagName === "P" && !el.children.length && !el.hasAttribute("data-keep")) {      // a paragraph runs on to the next page
-        const all = el.textContent, words = all.split(" ");
+      if (el._words) {                                 // a paragraph runs on to the next page
+        const words = el._words;
         let lo = 0, hi = words.length - 1;
-        while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); el.textContent = words.slice(0, mid).join(" "); if (fits()) lo = mid; else hi = mid - 1; }
+        while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); el.innerHTML = words.slice(0, mid).join(" "); if (fits()) lo = mid; else hi = mid - 1; }
         if (lo >= 6 && words.length - lo >= 4) {
-          el.textContent = words.slice(0, lo).join(" ");
-          if (!el.dataset.rest) el.dataset.full = all;
+          el.innerHTML = words.slice(0, lo).join(" ");
+          el._cut = true;
           const more = document.createElement("p");
           more.className = `${el.className} book-cont`.trim();
-          more.textContent = words.slice(lo).join(" ");
+          more._words = words.slice(lo);
+          more.innerHTML = more._words.join(" ");
           more.dataset.rest = "1"; more.dataset.block = el.dataset.block;
+          if (el.dataset.of) more.dataset.of = el.dataset.of;
           rest.push(more); queue.unshift(more);
           body = newPage();
           continue;
         }
-        el.textContent = all;
+        el.innerHTML = words.join(" ");
       }
       if (body.children.length > 1) {                  // it goes to the next page, with the heading that belongs to it
         const move = [el];
@@ -689,6 +761,29 @@ function showBook(course, questions, to = null, at = null) {
     });
   };
   const first = (page) => Number(page.querySelector("[data-block]")?.dataset.block || 0);
+  // Pointing at a move in the text (or tapping it) puts the example's board on that position.
+  // When the board is on another page, the position shows on a small board beside the word.
+  let tip = null;
+  const pop = () => { if (tip) { tip.remove(); tip = null; } };
+  const point = (word) => {
+    const ex = examples.get(word.dataset.ex), k = Number(word.dataset.ply);
+    if (!ex) return;
+    for (const x of stage.querySelectorAll(".book-mv.on")) x.classList.remove("on");
+    word.classList.add("on");
+    pop();
+    if (ex.box.closest(".book-page.on")) { ex.go(k); return; }
+    tip = document.createElement("div");
+    tip.className = "book-pop";
+    tip.innerHTML = `<div class="book-board"></div>`;
+    stage.append(tip);
+    bookDraw(tip.firstChild, ex.fen(k), ex.me, ex.last(k));
+    const w = word.getBoundingClientRect(), box = stage.getBoundingClientRect(), size = tip.offsetWidth;
+    tip.style.left = `${Math.round(Math.min(Math.max(w.left + w.width / 2 - size / 2 - box.left, 6), box.width - size - 6))}px`;
+    tip.style.top = `${Math.round(w.top - box.top > size + 14 ? w.top - box.top - size - 8 : w.bottom - box.top + 8)}px`;
+  };
+  stage.addEventListener("pointerover", (ev) => { const word = ev.target.closest(".book-mv"); if (word && ev.pointerType === "mouse") point(word); });
+  stage.addEventListener("pointerout", (ev) => { if (ev.target.closest(".book-mv") && ev.pointerType === "mouse") pop(); });
+  stage.addEventListener("click", (ev) => { const word = ev.target.closest(".book-mv"); if (word) point(word); else pop(); });
   const show = (n, dir = 0) => {
     cur = Math.min(Math.max(n, 0), pages.length - 1);
     cur -= cur % per;
@@ -699,6 +794,8 @@ function showBook(course, questions, to = null, at = null) {
       page.classList.remove("turn-on", "turn-back");
       if (on && dir) { void page.offsetWidth; page.classList.add(dir > 0 ? "turn-on" : "turn-back"); }
     });
+    pop();
+    for (const ex of examples.values()) { if (ex.box.closest(".book-page.on")) ex.play(); else ex.rest(); }
     for (const page of pages.slice(cur, cur + per)) {
       page.querySelector('[data-flip="-1"]').disabled = cur === 0 && c === 0;
       page.querySelector('[data-flip="1"]').disabled = cur + per >= pages.length && lastSection;
@@ -776,7 +873,9 @@ function bookExample(course, line, box) {
   const board = box.querySelector(".book-board"), label = box.querySelector(".book-move"), note = box.querySelector(".book-note");
   const [back, next] = box.querySelectorAll("[data-step]"), memory = box.querySelector("[data-memory]");
   const n = full.moves.length;
-  let at = 0, from = null;
+  let at = 0, from = null, auto = false, timer = 0, touched = false;
+  const score = box.querySelector(".book-score");      // every move of the example, each one a way to its position
+  if (score) score.innerHTML = full.moves.map((m, i) => `<span class="book-mv" data-ex="${full.id}" data-ply="${i + 1}">${esc(i === 0 || (i % 2 === 0) !== (full.start.split(" ")[1] === "b") ? moveNo(full, i) : m.san)}</span>`).join(" ");
   const say = (text) => {
     note.textContent = text;
     note.style.minHeight = "";                       // the card only grows: the text below never jumps up
@@ -787,7 +886,9 @@ function bookExample(course, line, box) {
     bookDraw(board, fenAt(full, at), full.me, at ? squares(full.moves[at - 1].uci) : []);
     label.textContent = at ? `${mineAt(full, at - 1) ? "Your move" : "Their move"} · ${moveNo(full, at - 1)}` : `You are ${sideName(full.me)}`;
     const plan = at === n && full.plan ? full.plan.text : "";
-    say(miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
+    if (auto) { label.textContent = at ? moveNo(full, at - 1) : `You are ${sideName(full.me)}`; note.textContent = ""; }      // while it plays itself: the moves only
+    else say(miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
+    if (score) [...score.children].forEach((el, i) => el.classList.toggle("on", i + 1 === at));
     back.disabled = at === 0;
     next.textContent = at === n ? "Again" : at === 0 ? "Start" : "Next";
     memory.hidden = at !== n;
@@ -811,7 +912,28 @@ function bookExample(course, line, box) {
     if (from === sq || !el.querySelector(".piece")) { from = null; return; }
     from = sq; el.classList.add("selected");
   };
+  // The example plays itself while its page is open, until you point at it or touch it:
+  // then it goes back to the beginning and waits for you.
+  const stop = () => { clearTimeout(timer); timer = 0; auto = false; };
+  const tick = () => {
+    if (!auto || !box.isConnected) { stop(); return; }
+    at = at === n ? 0 : at + 1;
+    draw();
+    timer = setTimeout(tick, at === n ? 2600 : 1500);
+  };
+  const take = (to = 0) => { const was = auto; touched = true; stop(); if (was || to !== null) { at = to === null ? 0 : to; draw(); } };
+  box.addEventListener("pointermove", (ev) => { if (auto && (ev.movementX || ev.movementY)) take(0); });      // a real movement, not the page turning under a resting pointer
+  box.addEventListener("pointerdown", () => { if (auto) take(0); }, true);
   draw();
+  return {
+    box,
+    play() { if (touched || auto || n < 2) return; auto = true; at = 0; draw(); timer = setTimeout(tick, 1500); },
+    rest() { if (auto) { stop(); at = 0; draw(); } },
+    go(k) { take(Math.min(Math.max(k, 0), n)); },
+    fen: (k) => fenAt(full, Math.min(Math.max(k, 0), n)),
+    last: (k) => (k > 0 && k <= n ? squares(full.moves[k - 1].uci) : []),
+    me: full.me,
+  };
 }
 
 /** A puzzle from one of the chapter's examples: say what the idea is, then play it on the board. */
@@ -1865,7 +1987,7 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 function summary() {
   const r = run;
   run = null;
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   const clean = r.results.filter((x) => x.clean).length;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
@@ -2038,7 +2160,7 @@ function quizSummary(r) {
   const z = r.quiz;
   run = null;
   practised(r.course.id);
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   const more = z.all.length > z.total;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
@@ -2057,7 +2179,7 @@ const FIRST = ["rep-e4", "sicilian-dragon", "rep-qgd"];
 export async function showFirstLines(deps, skip) {
   app = deps;
   stop();
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   app.track("first-lines");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   let all;
