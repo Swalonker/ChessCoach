@@ -75,6 +75,7 @@ export const NEW = [
   { id: "book-pages", date: "2026-12-21", view: "books" },
   { id: "course-book-lasker", date: "2026-12-21", view: "books" },
   { id: "recommend", date: "2026-12-21", view: "home" },
+  { id: "book-move-links", date: "2026-12-21", view: "books" },
   { id: "puzzles-page", date: "2026-12-21", view: "puzzles" },
 ];
 
