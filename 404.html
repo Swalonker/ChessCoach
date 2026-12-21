@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>e4c5</title>
+  <script>
+    // The site is one page (index.html) that shows every address itself: e4c5.org/courses,
+    // e4c5.org/story and so on. This page is served for those addresses; it hands the
+    // address to index.html, which puts it back and opens that page.
+    try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+    location.replace("/");
+  </script>
+</head>
+<body></body>
+</html>

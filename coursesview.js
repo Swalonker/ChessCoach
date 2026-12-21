@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261221j";
-import * as aiCoach from "./aicoach.js?v=20261221j";
-import { newTag } from "./whatsnew.js?v=20261221j";
-import { BOOKS } from "./principles.js?v=20261221j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221j";
+import * as core from "./core.js?v=20261221k";
+import * as aiCoach from "./aicoach.js?v=20261221k";
+import { newTag } from "./whatsnew.js?v=20261221k";
+import { BOOKS } from "./principles.js?v=20261221k";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261221k";
 
-const V = "20261221j";
+const V = "20261221k";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -269,7 +269,7 @@ function wire(courses) {
 export async function showCourse(deps, id) {
   app = deps;
   stop();
-  app.setNav("courses");
+  app.setNav(id.startsWith("book-") ? "books" : "courses", { sub: id });   // a book: showBook below
   const [course, quizAll] = await Promise.all([loadCourse(id), quizReady()]);
   if (run) return;
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
@@ -422,7 +422,7 @@ function showTree(course, at = null) {
   const tree = replyTree(course);
   if (!tree) return showCourse(app, course.id);
   stop();
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   const fork = nextFork(at || tree), flipped = course.side === "b", now = Date.now();
   if (!fork.kids.length) return showCourse(app, course.id);
   const yours = fork.kids[0].mine;
@@ -541,7 +541,7 @@ let bookEvents = null;                                 // the open book's key an
 function showBook(course, questions, to = null, at = null) {
   const posKey = `${bookKey(course)}.at`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
-  app.setNav("books");
+  app.setNav("books", { sub: course.id });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
     try { const was = JSON.parse(localStorage.getItem(posKey) || "null"); if (was && was.c === c) at = was.i; } catch (e) { /* none */ }
@@ -1865,7 +1865,7 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 function summary() {
   const r = run;
   run = null;
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   const clean = r.results.filter((x) => x.clean).length;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
@@ -2038,7 +2038,7 @@ function quizSummary(r) {
   const z = r.quiz;
   run = null;
   practised(r.course.id);
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   const more = z.all.length > z.total;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
@@ -2057,7 +2057,7 @@ const FIRST = ["rep-e4", "sicilian-dragon", "rep-qgd"];
 export async function showFirstLines(deps, skip) {
   app = deps;
   stop();
-  app.setNav("courses");
+  app.setNav("courses", { deep: true });
   app.track("first-lines");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   let all;
