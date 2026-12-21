@@ -4862,7 +4862,7 @@ async function coachGameEnd(g, score, how) {
   result.insertAdjacentHTML("beforeend", html);
   const open = (pick) => { window.scrollTo(0, 0);
     showGameReview({ moves: g.moves, me: g.me, title: g.spar ? `Sparring · level ${g.elo}` : g.from ? `From your game · bot ${g.elo}` : `You vs the coach · level ${g.elo}`, review, back: again, backLabel: g.from ? "Try again" : "Play again",
-      pick, source: `${g.spar ? "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null }); };
+      pick, source: `${g.spar ? "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null, oppElo: g.elo }); };
   const full = document.getElementById("coach-full-review");
   if (full) full.onclick = () => open(false);
   const make = document.getElementById("coach-make-puzzle");
@@ -4919,7 +4919,7 @@ function playedLike(acc) {
 
 // Opens the review: moves are UCI or SAN from the starting position; me is "w" or "b".
 // `pick` opens it ready to cut a puzzle; `source` and `gameId` say where its puzzles are from.
-async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null, at = null }) {
+async function showGameReview({ moves, me, title, review = null, back = null, backLabel = "Back", pick = false, source = "", gameId = null, at = null, oppElo = null }) {
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
@@ -4965,7 +4965,8 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   const r = { plies, me, flipped, phases: reviewPhases(plies), open: 0, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
     layers: aidLayers(), pick: null, source: source || title, gameId,
     back: back || showHome, backLabel: back ? backLabel : "Back to Training",
-    reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at }) };
+    reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at, oppElo }) };
+  r.oppElo = Number(oppElo) > 0 ? Number(oppElo) : null;
   state.review = r;
   reviewDock(r);
   if (!review || !review.evals || review.moves.length !== plies.length) {
@@ -4983,7 +4984,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   }
   if (state.review !== r) return;
   r.review = review;
-  // How each side played this game, as a rating; the bot you play on against has the opponent's.
+  // How each side played this game, as a rating (shown in the head; the bot uses your own rating).
   const sideAcc = review.accuracy_by_side || {};
   r.rating = { me: playedLike(sideAcc[me === "w" ? "white" : "black"]), them: playedLike(sideAcc[me === "w" ? "black" : "white"]) };
   reviewHead(r);
@@ -5299,9 +5300,13 @@ function reviewPlayStart(r, i) {
   const c = new Chess(start ? r.plies[start - 1].after : new Chess().fen());
   return c.isGameOver() || c.turn() !== r.me ? null : start;
 }
+// The bot plays at your opponent's real rating in that game (their Elo on Lichess/Chess.com, or
+// the level of the bot you played), not a guess from how well they played: that guess sent
+// Sebastian to a 2150 bot (2026-12-21: "I want the bot to be set to my opponent's rating").
+// Without one (a PGN with no Elo tags), your own rating.
 function reviewBotLevel(r) {
-  const rating = r.rating && r.rating.them;
-  return rating ? Math.max(LEVEL_MIN, Math.min(COACH_TOP, rating)) : null;
+  const rating = r.oppElo || myRating();
+  return rating ? Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)) : null;
 }
 function reviewPlayButton(r, i) {
   const elo = reviewBotLevel(r);
@@ -5322,7 +5327,12 @@ function reviewPlayFrom(r, i) {
 function reviewLoadedGame(game) {
   window.scrollTo(0, 0);
   showGameReview({ moves: gamePlies(game).map((p) => p.uci), me: game.colour === "Black" ? "b" : "w",
-    title: `You vs ${game.opponent}${game.date ? ` · ${game.date}` : ""}` });
+    title: `You vs ${game.opponent}${game.date ? ` · ${game.date}` : ""}`, oppElo: opponentElo(game) });
+}
+// The opponent's rating in an imported game, from the PGN's Elo tag.
+function opponentElo(game) {
+  const m = new RegExp(`\\[${game.colour === "Black" ? "WhiteElo" : "BlackElo"} "(\\d+)"\\]`).exec(game.pgn || "");
+  return m ? Number(m[1]) : null;
 }
 
 function sanToUci(fen, san) {
@@ -5904,7 +5914,7 @@ function wireOwnLists(again, backLabel) {
     window.scrollTo(0, 0);
     const name = g.who || "the coach";
     showGameReview({ moves: own.gameMoves(g), me: g.me, title: `You vs ${name} · level ${g.elo}`, back: again, backLabel,
-      source: `${g.who || "Coach"} · level ${g.elo}`, gameId: g.id });
+      source: `${g.who || "Coach"} · level ${g.elo}`, gameId: g.id, oppElo: g.elo });
   };
 }
 
@@ -7266,6 +7276,11 @@ view.addEventListener("error", (e) => {
   const img = e.target;
   if (img && img.tagName === "IMG" && img.closest(".q-face, .medal, .q-intro")) img.remove();
 }, true);
+
+/** Your rating for picking a bot: your games' Elo tags first, then what the app has learnt. */
+function myRating() {
+  return gameRating(state.games) || questRating() || coachLevel();
+}
 
 /** Your playing strength as far as the app knows it, or null. */
 function questRating() {
@@ -8730,7 +8745,7 @@ async function questGameEnd(g, score, how) {
   if (!review || state.coachGame !== g || !slot) return;
   slot.innerHTML = `<button class="btn secondary" id="q-full-review">Review the game · accuracy ${review.accuracy}%</button>`;
   document.getElementById("q-full-review").onclick = () => { window.scrollTo(0, 0);
-    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: "The map" }); };
+    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: "The map", oppElo: who.elo }); };
 }
 
 /** The achievement you equipped, at the top of the Profile ("" for none). */
