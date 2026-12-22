@@ -2374,3 +2374,10 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 .pl-chip.pl-opening, .pl-chip.pl-change-opening { border-color: var(--info); }
 .pl-chip.pl-switch { border-color: var(--warn); }
 .pl-chip.pl-keep { border-color: var(--good); }
+/* Book board switches and quiet warnings */
+.book-show { display: flex; flex: none; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin: 6px 0 2px; }
+.book-switch { flex: none; height: auto; min-height: 0; line-height: 1.3; width: auto; font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line, #4a3f30); background: transparent; color: var(--muted, #b9ad98); cursor: pointer; }
+.book-switch[aria-pressed="true"] { background: rgba(201, 162, 74, 0.18); color: var(--text, #f1e6cf); border-color: var(--accent, #c9a24a); }
+.book-board .sq .book-danger { position: absolute; inset: 8%; border-radius: 50%; box-shadow: 0 0 0 2px rgba(209, 82, 75, 0.85); pointer-events: none; }
+.book-board .sq.book-check { box-shadow: inset 0 0 14px 3px rgba(209, 82, 75, 0.85); }
+.book-test { margin-top: 18px; }
