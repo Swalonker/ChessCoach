@@ -4,13 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222n";
-import * as aiCoach from "./aicoach.js?v=20261222n";
-import { newTag } from "./whatsnew.js?v=20261222n";
-import { BOOKS } from "./principles.js?v=20261222n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222n";
+import * as core from "./core.js?v=20261222o";
+import * as aiCoach from "./aicoach.js?v=20261222o";
+import { newTag } from "./whatsnew.js?v=20261222o";
+import { BOOKS } from "./principles.js?v=20261222o";
+import { logAttempt } from "./traininglog.js?v=20261222o";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222o";
 
-const V = "20261222n";
+const V = "20261222o";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1384,7 +1385,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
   const label = box.querySelector(".book-move"), note = box.querySelector(".book-note");
   const opts = box.querySelector(".book-opts"), show = box.querySelector("[data-show]");
   const end = z.at + z.n;
-  let playing = false;
+  let playing = false, misses = 0, shown = false;
   const p = {
     kind: "puzzle", k, at: z.at,
     draw() {
@@ -1403,7 +1404,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     tryMove(uci, onPiece) {
       const move = full.moves[p.at];
       if (move.uci.startsWith(uci) || (move.also || []).some((u) => u.startsWith(uci))) { go(); return true; }
-      if (!onPiece) { p.draw(); note.textContent = "Not that move. Try again."; return true; }
+      if (!onPiece) { misses += 1; p.draw(); note.textContent = "Not that move. Try again."; return true; }
       return false;
     },
     leave() {},
@@ -1412,6 +1413,8 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     if (p.at < end && !mineAt(full, p.at)) { p.at += 1; if (panel.owner === p) p.draw(); }
     if (p.at >= end) {
       playing = false; show.hidden = true;
+      // The training log (and so the account's warehouse and "Your plan"): solved clean or not.
+      logAttempt("book", `${course.id}/${full.id}`, !misses && !shown, { n: misses + 1 });
       label.textContent = "Solved";
       note.textContent = noteFor(full, end - 1);
       if (panel.owner === p) panel.label.textContent = "Solved";
@@ -1430,13 +1433,14 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     opts.classList.add("done");
     for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
     if (!right) b.classList.add("wrong");
+    logAttempt("book", `${course.id}/${full.id}.idea`, right);
     note.textContent = right ? "Right. Now play it on the board." : `${z.o[i].s || "Not quite."} Now play the right idea on the board.`;
     playing = true; show.hidden = false;
     panel.use(p);
     turn();
   };
   box.addEventListener("click", (ev) => { if (!ev.target.closest(".quiz-opt") && panel.owner !== p) panel.use(p); });
-  show.onclick = () => { if (playing && p.at < end && mineAt(full, p.at)) go(); };
+  show.onclick = () => { if (playing && p.at < end && mineAt(full, p.at)) { shown = true; go(); } };
   return p;
 }
 
@@ -2337,9 +2341,9 @@ function finish(o) {
   o.asking = false;
   let after = "";
   if (run.again) after = "";
-  else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id))}.`;
+  else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id, undefined, run.course.id))}.`;
   else if (!run.practice) {
-    const r = reviewed(line.id, clean);
+    const r = reviewed(line.id, clean, undefined, run.course.id);
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
   run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
@@ -2382,8 +2386,8 @@ function routineFinish(o) {
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
   // The line goes into the course's schedule like any other.
-  if (run.mode === "learn" && !known(line.id)) learned(line.id);
-  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean); else learned(line.id); }
+  if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
+  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
     slow: o.times.some((t) => t > h.slowAfter) };
@@ -2497,7 +2501,7 @@ function question(q, { eyebrow, side, done }) {
     opts.classList.add("done");
     for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
     if (!right) b.classList.add("wrong");
-    answered(q.id, right);
+    answered(q.id, right, undefined, run && run.course ? run.course.id : "");
     if (q.fen) {
       // The right move is played on the picture; the drawings show the why.
       const move = q.o[0].u, fen = move ? core.fenAfter(q.fen, [move]) : q.fen;

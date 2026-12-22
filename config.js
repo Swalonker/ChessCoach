@@ -1,6 +1,6 @@
 // Accounts on the website run on a Supabase project. Both values below are
 // public by design (they ship to every visitor's browser); what each account
-// may read and write is decided by the access rules in supabase/setup.sql.
+// may read and write is decided by the access rules in supabase/migrations/20261210000000_accounts.sql.
 //
 // Leave them empty to switch accounts off: the app then works from this
 // browser's own storage only, exactly as it did before accounts existed.

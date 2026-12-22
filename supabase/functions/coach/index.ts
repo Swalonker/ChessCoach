@@ -20,7 +20,7 @@
 //                       "0" closes story questions to accounts not in COACH_ALLOW.
 //   COACH_MODEL         the Claude model (default claude-haiku-5-5).
 //
-// Needs the coach_usage table and the coach_use() function from supabase/setup.sql.
+// Needs the coach_usage table and the coach_use() function from supabase/migrations/20261210000000_accounts.sql.
 
 import Anthropic from "npm:@anthropic-ai/sdk@1.19.0";
 
@@ -576,7 +576,7 @@ async function whoAsks(req: Request, spend: boolean): Promise<Asker | null> {
     body: JSON.stringify({ spend }),
   });
   if (!res.ok) {
-    // 401/403: not a valid login. 404: setup.sql has not been run yet.
+    // 401/403: not a valid login. 404: the accounts migration has not been run yet.
     if (res.status === 404) throw new Error("setup");
     await res.body?.cancel();
     return null;

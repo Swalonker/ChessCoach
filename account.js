@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261222n";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261222o";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -305,6 +305,15 @@ export async function signIn(email, password) {
   const c = await client().catch(fail);
   const { error } = await c.auth.signInWithPassword({ email, password }).catch((err) => ({ error: err }));
   if (error) fail(error);
+}
+
+/** Calls one of the account's SQL functions (the Stats page's stats_* functions). */
+export async function rpc(name, args) {
+  if (!enabled || !acct.user) throw new Error("Not signed in.");
+  const c = await client();
+  const { data, error } = await c.rpc(name, args || {});
+  if (error) throw error;
+  return data;
 }
 
 /** Log out on this device. The games and progress stay in this browser. */
