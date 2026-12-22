@@ -137,4 +137,16 @@ select test.eq('a game dated in the future is reported',
   (select failing from warehouse.data_quality() where check_name = 'games dated in the future'), 1::bigint);
 rollback;
 
+-- Book chapter puzzles and questions logged from the reader feed the plan.
+begin;
+insert into public.user_data (user_id, key, value, t) values (:A, 'ls:chess-coach.log-2026-10',
+  $j${"v": "[{\"id\": \"b1\", \"t\": 1792000000000, \"k\": \"book\", \"r\": \"book-nimzowitsch/p1\", \"ok\": false, \"n\": 3}, {\"id\": \"b2\", \"t\": 1792000060000, \"k\": \"book\", \"r\": \"book-nimzowitsch/p1.idea\", \"ok\": false}, {\"id\": \"b3\", \"t\": 1792000120000, \"k\": \"book\", \"r\": \"book-nimzowitsch/p2\", \"ok\": true, \"n\": 1}]"}$j$::jsonb, 1);
+select test.eq('book attempts are loaded', (select count(*) from warehouse.training_attempts where user_id = :A and kind = 'book'), 3::bigint);
+select test.eq('a book attempt counts for its book', analytics.topic_of('book', 'book-nimzowitsch/p1.idea'), 'book-nimzowitsch');
+select test.eq('plan sends you back to the book',
+  test.as_user(:A, $q$select course_id from stats_plan(7) where step = 'book' limit 1$q$), 'book-nimzowitsch');
+select test.eq('book attempts are not unknown courses',
+  (select failing from warehouse.data_quality() where check_name = 'training for an unknown course'), 0::bigint);
+rollback;
+
 select 'all SQL tests passed' as result;

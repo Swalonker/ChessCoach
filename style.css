@@ -2065,6 +2065,7 @@ button.rec-tile:hover { border-color: var(--accent); }
 .rec-tile .tile-badge.weak { color: #2b0f0b; background: var(--bad); }
 .rec-tile .tile-badge.level { color: var(--accent-ink); background: var(--accent); }
 .rec-tile .tile-badge.opening { color: #0d1c2a; background: var(--info); }
+.rec-tile .tile-badge.plan { color: var(--accent-ink); background: var(--good); }
 @media (max-width: 600px) {
   .rec-main { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 12px; align-items: start; }
   .rec-what h2 { font-size: 1.15rem; }

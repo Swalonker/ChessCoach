@@ -8,6 +8,7 @@ import * as core from "./core.js?v=20261222m";
 import * as aiCoach from "./aicoach.js?v=20261222m";
 import { newTag } from "./whatsnew.js?v=20261222m";
 import { BOOKS } from "./principles.js?v=20261222m";
+import { logAttempt } from "./traininglog.js?v=20261222m";
 import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222m";
 
 const V = "20261222m";
@@ -1318,7 +1319,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
   const label = box.querySelector(".book-move"), note = box.querySelector(".book-note");
   const opts = box.querySelector(".book-opts"), show = box.querySelector("[data-show]");
   const end = z.at + z.n;
-  let playing = false;
+  let playing = false, misses = 0, shown = false;
   const p = {
     kind: "puzzle", k, at: z.at,
     draw() {
@@ -1337,7 +1338,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     tryMove(uci, onPiece) {
       const move = full.moves[p.at];
       if (move.uci.startsWith(uci) || (move.also || []).some((u) => u.startsWith(uci))) { go(); return true; }
-      if (!onPiece) { p.draw(); note.textContent = "Not that move. Try again."; return true; }
+      if (!onPiece) { misses += 1; p.draw(); note.textContent = "Not that move. Try again."; return true; }
       return false;
     },
     leave() {},
@@ -1346,6 +1347,8 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     if (p.at < end && !mineAt(full, p.at)) { p.at += 1; if (panel.owner === p) p.draw(); }
     if (p.at >= end) {
       playing = false; show.hidden = true;
+      // The training log (and so the account's warehouse and "Your plan"): solved clean or not.
+      logAttempt("book", `${course.id}/${full.id}`, !misses && !shown, { n: misses + 1 });
       label.textContent = "Solved";
       note.textContent = noteFor(full, end - 1);
       if (panel.owner === p) panel.label.textContent = "Solved";
@@ -1364,13 +1367,14 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     opts.classList.add("done");
     for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
     if (!right) b.classList.add("wrong");
+    logAttempt("book", `${course.id}/${full.id}.idea`, right);
     note.textContent = right ? "Right. Now play it on the board." : `${z.o[i].s || "Not quite."} Now play the right idea on the board.`;
     playing = true; show.hidden = false;
     panel.use(p);
     turn();
   };
   box.addEventListener("click", (ev) => { if (!ev.target.closest(".quiz-opt") && panel.owner !== p) panel.use(p); });
-  show.onclick = () => { if (playing && p.at < end && mineAt(full, p.at)) go(); };
+  show.onclick = () => { if (playing && p.at < end && mineAt(full, p.at)) { shown = true; go(); } };
   return p;
 }
 

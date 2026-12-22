@@ -94,13 +94,15 @@ export function example(mistakes, colourOf) {
  * The first pick trains your weak spot, the next fits your rating, then the
  * opening you lose most in; the band's other courses fill what is left.
  */
-export function picks({ rating, top, worst, finished = new Set(), has = () => true, size = 3 }) {
+export function picks({ rating, top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
   const band = bandOf(rating), out = [];
   const add = (id, why, tag) => {
     if (!id || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
     out.push({ id, why, tag });
     return true;
   };
+  // Today's steps of "Your plan" (the account's SQL plan, stats_plan) come first.
+  for (const p of planned) add(p.id, "Your plan", "plan");
   if (top) {
     if (top.key === "opening" && worst) {
       const c = openingCourse(worst.name, worst.colour);

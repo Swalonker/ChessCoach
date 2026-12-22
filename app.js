@@ -763,6 +763,18 @@ async function homeCourse() {
   for (const b of box.querySelectorAll("[data-home-course]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(courseDeps(), c.id); };
 }
 
+// Today's course steps of "Your plan" (stats_plan in the account's database), for a
+// signed-in account whose database has it; else nothing. Never waits more than 2 seconds.
+async function plannedToday() {
+  if (!account.enabled || !account.snapshot().signedIn) return [];
+  try {
+    const rows = await Promise.race([account.rpc("stats_plan", { days: 1 }),
+      new Promise((resolve) => setTimeout(() => resolve([]), 2000))]);
+    return (Array.isArray(rows) ? rows : []).filter((r) => r.course_id && !["puzzles", "endgames"].includes(r.course_id))
+      .map((r) => ({ id: r.course_id }));
+  } catch (err) { return []; }
+}
+
 // What to work on next, on the home page: the rating ladder with your rung, the
 // weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
@@ -780,7 +792,7 @@ async function homeRecommend() {
     .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
   const byId = new Map(all.map((c) => [c.id, c]));
   const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
-  const list = coursePicks({ rating, top, worst, finished, has: (id) => byId.has(id) });
+  const list = coursePicks({ rating, top, worst, finished, has: (id) => byId.has(id), planned: await plannedToday() });
   const pic = top && example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess
     && categoryOf(m, g.colour === "White" ? "w" : "b") === top.key)));
 
@@ -801,7 +813,7 @@ async function homeRecommend() {
       const c = byId.get(p.id), s = courseStatus(c);
       return `<button class="rec-tile" data-rec="${c.id}">
         <span class="rec-cover">${stillBoard(c.cover, c.side)}</span>
-        <span class="tile-badge ${p.tag}">${esc(p.why)}</span>
+        <span class="tile-badge ${p.tag}">${esc(p.why)}</span>${p.tag === "plan" ? newTag("plan-home") : ""}
         <strong>${esc(c.title)}</strong>
         ${s.learned ? `<small>${s.learned} of ${s.total}</small>` : ""}</button>`;
     }).join("")}</div>`;

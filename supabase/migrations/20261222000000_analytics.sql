@@ -356,7 +356,7 @@ create or replace function analytics.topic_of(kind text, ref text) returns text
   language sql immutable set search_path = ''
 as $$
   select case
-    when kind in ('course', 'learn', 'quiz') and position('/' in ref) > 0 then split_part(ref, '/', 1)
+    when kind in ('course', 'learn', 'quiz', 'book') and position('/' in ref) > 0 then split_part(ref, '/', 1)
     when kind = 'endgame' then 'endgames'
     when kind = 'puzzle' then 'puzzles'
     when kind = 'routine' then 'routine'
@@ -470,6 +470,7 @@ $$;
 --   keep         training that is followed by fewer mistakes (stats_training_effect)
 --   switch       training that is not, swapped for puzzles from your own games in that phase
 --   puzzles      puzzles from your own games that are due for review
+--   book         a book whose chapter puzzles you mostly got wrong lately
 --   clock        many mistakes with under 30 seconds left
 -- The best five are spread over `days` days: a step with twice the weight comes up twice
 -- as often, and the top step comes first.
@@ -513,6 +514,14 @@ as $$
   due as (
     select count(*) as n from warehouse.mistakes x, me
     where x.user_id = me.uid and coalesce(x.box, 1) < 5 and x.due <= (now() at time zone 'UTC')::date
+  ),
+  -- Books: chapter puzzles and idea questions you mostly got wrong (book refs are
+  -- "<book id>/<line id>", ".idea" for the multiple choice before a puzzle).
+  books as (
+    select analytics.topic_of(a.kind, a.ref) as book, count(*) as n, round(100 * avg(a.ok::int)) as solved
+    from warehouse.training_attempts a, me
+    where a.user_id = me.uid and a.kind = 'book'
+    group by 1 having count(*) >= 3 and avg(a.ok::int) < 0.7
   ),
   clock as (
     select count(*) filter (where x.clock_s < 30)::numeric / nullif(count(*), 0) as share
@@ -573,6 +582,11 @@ as $$
     select 'puzzles', 'Your own mistakes', 'puzzles', format('%s puzzles from your games are due', n),
            round(least(3, 0.5 + n / 10.0), 2)
     from due where n > 0
+    union all
+    select 'book', b.book, b.book,
+           format('You got %s%% of %s book puzzles and questions right: read the chapter again and redo them', b.solved, b.n),
+           round(least(2.5, 0.5 + (70 - b.solved) / 20.0), 2)
+    from (select * from books order by solved limit 1) b
     union all
     select 'clock', 'Time trouble', null,
            format('%s%% of your mistakes came with under 30 seconds left: play one slower game a day', round(100 * share)),
