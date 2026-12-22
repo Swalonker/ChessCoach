@@ -2405,3 +2405,5 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 /* Book header: Listen and Contents on one line on desktop too (the wide-card rule gave
    the second button a top margin). */
 #view > .book-bar.wide > .btn ~ .btn { margin-top: 0; }
+/* Book header spans the same width as the reader below it, so Listen and Contents line up with the page's right edge. */
+@media (min-width: 900px) { #view:has(> .book-desk) > .book-bar { width: min(1120px, calc(100vw - 40px)); margin-left: calc((100% - min(1120px, calc(100vw - 40px))) / 2); margin-right: 0; } }
