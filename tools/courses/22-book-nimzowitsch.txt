@@ -561,3 +561,609 @@ dia: 65@0 66@12
 | On the right is the flank file, which is contested. There a heavy piece on the outpost, a rook, forces the other side either to give up the file to it or to let a passed pawn appear. If a passed pawn appears, the file behind it supports it. And at the end of this branch too stands the break into the seventh rank.
 |? w 3k2rr/ppp5/3b1pRp/4pP1P/3pP2N/3P3P/PPP5/2KR4 b - - 0 1 ; ; The flank file: a rook outpost on g6 takes the file, or leaves a strong passed pawn after the trade, and then comes the seventh rank. ; arrow g6g8 d1g1 lit g7
 |_ Central file: knight outpost, then a concentrated or a revolutionary attack, then the seventh and eighth rank. Or give up the file for another one. Flank file: rook outpost, then the file or a passed pawn, then the seventh rank.
+# The seventh rank: aim before you enter
+> Breaking into the seventh and eighth rank is where play on a file leads. It happens most often near the endgame, and it only works if you pick a definite target there before you go in.
+| Chapter three of the book is about the seventh and eighth rank. Nimzowitsch starts by tying it to chapter two. There we saw that every operation on a file ends with a break into the enemy camp, and the enemy camp means the seventh and eighth rank. In chapter two he showed that break with a few very sharp examples, chosen because they ended in disaster for the defender.
+| Now he corrects the picture those examples may have left. Disasters, he says, are not the normal course of a game: they only happen because one side has blundered. In a normal game the seventh rank is reached late, around the time the endgame starts. That is why we tend to think of the seventh and eighth rank as an advantage of the endgame, even though plenty of games have been decided by play on those ranks in the middle of the game.
+|_ Try to get onto the enemy's back ranks as early as you can. If your rook finds nothing to do there at first, or even gets lost, do not let that discourage you.
+| He also explains the order of his book. He wants the student to learn the strategic elements of the endgame early. So after the seventh rank come the passed pawn and the technique of exchanges, and then a chapter on the endgame itself, which by rights belongs to positional play but is put early for teaching reasons. After that, the seventh and eighth rank will be more than a mating tool in the student's hands. They are both a mating weapon and an endgame weapon, but the endgame side is the stronger one.
+| Then comes the most important point of the introduction. When you operate on the seventh rank, you must have a definite object of attack from the very first move. The amateur who does not know this does the opposite. He rushes around, looks first to the right, then to the left, and grabs whatever seems to hang. Nimzowitsch calls that swimming about, and he calls it a strategic disgrace.
+|_ Choose an object of attack on the seventh rank before you do anything else. It can be a pawn or a square; it makes no difference which. What you must never do is drift about without a target.
+|? w 2r3k1/p1pR2pp/1p6/8/8/8/PPP3PP/2K5 w - - 0 1 ; ; A rook on the seventh rank. The question is not what it can grab, but which point it will work against: here c7. ; lit c7 arrow d7c7
+
+# The convergent attack on the seventh rank
+> Once you have chosen your target on the seventh rank, you treat it the way you treated a pawn on a file: you bring more attackers than it has defenders, and you thin out the defenders by driving them away or trading them.
+| The second section has a long title. It speaks of convergent and revolutionary attacks on the seventh rank, and of taking a square or a pawn with an acoustic echo, by which he means with check at the same time. We start with the convergent attack, the one where your pieces come together on one point.
+| Look at diagram 67. White's rook is on d7 and Black's rook is on a8. White picks c7 as the focus of his attack. Black guards it with his rook, 1...Rc8, and now the attack and the defence are in balance: one attacker, one defender.
+|? w r5k1/p1pR2pp/1p6/8/8/8/PPP3PP/2K5 b - - 0 1 ; Rc8 ; Diagram 67. White aims at c7. After Rc8 one attacker meets one defender, and White must find a second attacker. ; lit c7
+| The method is the one we used on files in chapter two. White tries to tip the balance in his own favour. Suppose White also had a bishop on f2 and Black a knight on g6. Then White would play the bishop to g3, and c7 would be attacked twice. With the bishop on f1 instead, the right idea would be the bishop to a6, which attacks the rook on c8: the attacker removes the defender. And in diagram 67 as it stands, with only the kings to help, the right road is to march the White king to c6, since c7 is the target and the king is the piece that can join in.
+## Diagram 68: back to the seventh by way of c8
+| Diagram 68 is similar, but White has a second rook on d1 and Black a knight on g6. If c7 is the target, a logical plan is to swing a rook along the fourth rank, d1-d4-c4, so that two rooks hit c7. The other way is the one played out below. White trades a pair of rooks with check, the knight has to block on f8, and then the remaining rook goes round to c8 and back down to c7.
+fen: 2r3k1/p1pR2pp/1p4n1/8/8/8/PPP3P1/2KR4 w - - 0 1
+source: My System, chapter 3, section 2
+dia: 68@0
+1. Rd8+ {You offer a trade on d8, with check.} 1... Rxd8 {Black has to take, and the defender of c7 leaves its post.} 2. Rxd8+ {You take back with check.} 2... Nf8 {The knight has to block on f8.} 3. Rc8 {Now the rook turns to c8, behind the target.} 3... c5 {The pawn runs away from c7.} 4. Rc7 {And the rook is back on the seventh rank, on the very square you chose.}
+= Pick the point on the seventh rank, and trade or drive away whatever guards it.
+! 0 1 | You want to win the seventh rank square c7. Black's rook on c8 guards it. What is the quickest way? | Trade rooks on d8 with check | Take on c7 at once ~ Black's rook on c8 takes back. First remove the defender. | Rook from d1 to d4, heading for c4 ~ That works too, but it is slow. The trade on d8 with check gets there by force.
+## Diagram 69: the defender has to run
+| Things are much the same in diagram 69. White has two rooks on the seventh rank, and he chooses h7 as his point of attack, because from h7 a deadly flanking move becomes possible. Black is to move. His rook swings to h6 to guard the h-file, and White's knight chases it. The rook grabs two pawns on its way, but it has to leave the sixth rank, and that is all White wanted. With h7 free of defenders, the rooks check on h7 and g7 and the king is mated on the eighth rank.
+fen: r6k/2RR4/1r6/p7/1p6/nP4NP/6P1/7K b - - 0 1
+source: My System, chapter 3, section 2
+dia: 69@0
+1... Rh6 {Black's rook comes to guard h7 along the h-file.} 2. Nf5 {The knight attacks the rook.} 2... Rh5 {It stays on the h-file.} 3. g4 {The pawn drives it again.} 3... Rxh3+ {The rook grabs a pawn with check.} 4. Kg2 {The king steps forward and attacks it.} 4... Rxb3 {Another pawn, but the rook has left the h-file for good.} 5. Rh7+ {Now h7 is yours. The rook takes the square with check.} 5... Kg8 {The only square.} 6. Rcg7+ {The second rook joins on g7.} 6... Kf8 {The king goes to f8.} 7. Rh8# {The flanking move: the rook steps up to the eighth rank and it is mate.}
+= Choose the square on the seventh rank, drive its defender away, then take it.
+! 7 1 | The defending rook has left the h-file. How do you start the finish? | Rook to h7 with check | Knight takes the rook on h6 ~ The rook is long gone from h6. Now take the square h7 with check. | Rook takes a5 ~ That is swimming: grabbing a pawn with no plan. h7 is the target.
+| This, Nimzowitsch says, should be enough to show what the convergent attack against a definite target on the seventh rank looks like.
+| Before he turns to the revolutionary attack, he stresses a rule of his own.
+|_ When the object of attack runs away, the rook must attack it from behind.
+| Say a rook on the seventh rank attacks the pawn on b7, and Black pushes the pawn to b5. Then the right move is the rook to b7, behind the pawn, and not an attack from the side along the fifth rank. He gives three reasons. First, you should hold the seventh rank for as long as you can, because new targets may turn up on it. Second, the move Rb7 is a flanking move, and he ranks the kinds of attack in rising order of strength: from the front, from the side, and flanking. The flanking move is the strongest. Third, the flanking attack often forces the opponent into awkward, cramped defence. An attack from the side along the fifth rank would let Black defend simply with ...Rb8.
+|? w 1r4k1/1p3ppp/8/8/8/8/R4PPP/6K1 w - - 0 1 ; Ra7 b5 Rb7 ; The pawn runs from b7 to b5. The rook follows it from behind along the seventh rank and stays there. ; arrow a7b7 lit b5
+
+# The revolutionary attack on the seventh rank
+> Sometimes the point you first look at is too well guarded. Then the true target is often the square next to it, and you reach that square by forcing a pawn out of the way with a sacrifice, so that your pressure along the seventh rank reaches further.
+## Diagram 70: g7 is the wrong target
+| In diagram 70 Nimzowitsch first tries g7 as the target. He does not mind that it is well guarded and starts to gather his pieces on it: the knight goes to g3 and then to f5, the queen goes to e5, and then White threatens to take on g7 with the rook. But all that is too slow. Black's passed pawns on the queenside are very dangerous, and they run through. By the time White threatens g7, Black has a new queen on a1 that guards g7, and White loses.
+|? w rr3bk1/2R3p1/7p/8/pp2N3/4Q3/6PK/8 w - - 0 1 ; Ng3 a3 Nf5 a2 Qe5 a1=Q ; The slow way against g7. Black's a-pawn queens in time, and the new queen guards g7. ; arrow e4g3 g3f5 e3e5
+| So g7 was the wrong choice. The right target is h7, and it is won by revolutionary means. White gives up the knight to break open the g-file and the seventh rank: 1.Nf6+. If 1...gxf6, then 2.Qe6+ Kh8 3.Qd7, and the queen and rook together command the seventh rank, with Qh7 mate to come. If Black stubbornly refuses the knight with 1...Kh8, White is more stubborn still: 2.Qxh6+, the g-pawn has to take, and 3.Rh7 is mate on the very square he chose.
+fen: rr3bk1/2R3p1/7p/8/pp2N3/4Q3/6PK/8 w - - 0 1
+source: My System, chapter 3, section 2
+dia: 70@0
+1. Nf6+ {The knight sacrifice. It forces a pawn off the seventh rank.} 1... Kh8 {Black refuses the knight.} 2. Qxh6+ {Then you give up the queen as well.} 2... gxh6 {The g-pawn has to take, and now nothing stands between the rook and h7.} 3. Rh7# {Mate on the square you chose as your target.}
+= If the first point is too strong, look next door. A sacrifice that forces a pawn away stretches your rook's reach along the seventh rank.
+! 0 1 | The slow attack on g7 is too slow, because of Black's passed pawns. What do you play? | Knight to f6 with check | Knight to g3, then to f5, against g7 ~ Black's a-pawn queens first and the new queen guards g7. | Rook takes the bishop on f8 ~ The king takes and you have lost the exchange. The target is h7, reached by Nf6+.
+|? w rr3bk1/2R3p1/7p/8/pp2N3/4Q3/6PK/8 w - - 0 1 ; Nf6+ gxf6 Qe6+ Kh8 Qd7 ; If Black takes the knight: the queen checks on e6 and goes to d7. Queen and rook hold the seventh rank and Qh7 mate is coming. ; arrow e6d7 d7h7
+| This shows what the revolutionary attack on the seventh rank is. A pawn is forced out of the way so that the pressure along the seventh rank can reach the square next to it. And that neighbouring square, he points out, is what we should have chosen as the target in the first place.
+## Diagram 71: take on g7 to reach h7
+| Diagram 71 gives another example. Here g7 would be hard to attack. Without White's own pawn on g4 it would be easy: the queen would go to g4, and after ...g6 to h4, and after ...h5 it would take on f6. But the pawn on g4 is in the way. The quiet tries are no good either. The rook to d7, threatening to double on c7, is met by ...Rc8, and the other rook to c4, threatening a queen check on f7, is met by ...Kf8.
+|? w rr4k1/2R3pp/5p2/7Q/8/pq1P4/6PK/2R5 w - - 0 1 ; Qg4 g6 Qh4 h5 Qxf6 ; The same position without the g4 pawn: then the queen could go for g7 directly. ; arrow h5g4 g4h4 h4f6
+| The right way is to treat h7 as the object of attack, and to get there by giving up a rook on g7. After 1.Rxg7+ Kxg7 2.R1c7+, the king that goes into the corner is mated by 3.Qxh7. Taking on g7, in Nimzowitsch's words, stretched the reach of White's pieces along the seventh rank.
+fen: rr4k1/2R3pp/5p2/7Q/6P1/pq1P4/6PK/2R5 w - - 0 1
+source: My System, chapter 3, section 2
+dia: 71@0
+1. Rxg7+ {The rook sacrifice. The pawn on g7 goes, and the seventh rank opens.} 1... Kxg7 {The king has to take.} 2. R1c7+ {The second rook comes to the seventh rank with check.} 2... Kh8 {Into the corner.} 3. Qxh7# {The queen takes h7, guarded by the rook on c7: mate.}
+= Give up a rook to remove the pawn that blocks your seventh rank, and the next square falls.
+! 0 1 | g7 is hard to attack, and Rd7 or R1c4 can be parried. What do you play? | Rook takes g7 with check | Rook to d7 ~ Black answers ...Rc8 and the attack stalls. | Rook from c1 to c4 ~ Black answers ...Kf8. The sacrifice on g7 opens the way to h7.
+| If the king goes to f8 instead, 3.Qxh7 also wins, because Black cannot defend his seventh rank. But Nimzowitsch prefers something more exact: bring the queen forward with checks, gaining time, until it lands on the seventh rank with check. He calls that taking the seventh rank with an acoustic echo, because the move that occupies the square also rings out as a check. The finish is mate on g7.
+|? w rr4k1/2R3pp/5p2/7Q/6P1/pq1P4/6PK/2R5 w - - 0 1 ; Rxg7+ Kxg7 R1c7+ Kf8 Qh6+ Ke8 Qe3+ Kf8 Qe7+ Kg8 Qg7# ; After 2...Kf8 the queen comes forward with checks and takes e7 with check: the acoustic echo. ; arrow h6e3 e3e7
+
+# Taking a point with check
+> The checks in the last example were no accident. To win a piece or a square, drive the king with checks to whichever side you like, but never lose touch with the thing you want to take. Then you take it with check, and the opponent never gets time to bring up help.
+| The manoeuvre at the end of the last example, Nimzowitsch says, needs a word of explanation. It is a typical way of stopping the opponent from bringing up his reserves. While you give checks, he has no time to do anything else.
+## Diagram 72: the knight in the corner
+| In diagram 72 Black's knight is stuck on h1, and White wants to take it with check, so that Black gets no free move afterwards. He does it by driving the king with checks along the h- and g-files, always keeping the queen in touch with h1, until the capture on h1 comes with check.
+fen: r4rk1/5p2/5p2/5P1Q/3P4/4P3/8/5K1n w - - 0 1
+source: My System, chapter 3, section 2
+dia: 72@0
+1. Qg4+ {The first check, on the g-file.} 1... Kh7 {The king steps to the h-file.} 2. Qh3+ {Now a check on the h-file, and the queen still sees h1.} 2... Kg7 {Back to the g-file.} 3. Qg2+ {A check on the g-file again, still in touch with h1.} 3... Kh6 {The king steps onto the h-file once more.} 4. Qxh1+ {And now the knight falls with check: Black gets no free move.}
+= Drive the king where you like, but keep in touch with the piece or square you want to take, and take it with check.
+! 0 1 | You want the knight on h1, but taking it at once gives Black a free move. How do you start? | Queen check on g4 | Queen takes h1 at once ~ It wins the knight, but without check. The aim is to take it with check, so Black gets no tempo. | Queen to h4 ~ No check: Black has time to save the knight or start play of his own.
+| The rule, then: drive the king to whatever side you like, but never lose contact with the piece or the square you want to take.
+## Diagram 73: take c5 with check, then mate on e7
+| Now diagram 73. The point White wants is e7, because a queen on e7, guarded by the rook on b7, would be mate. Two natural tries fail badly. If 1.Qh4, or if 1.Qf2+ Ke8 2.Qxc5, Black pushes his e-pawn with a discovered check from the bishop on g6, and then his rook comes to a1 with mate.
+|? w r4kr1/1R5p/6b1/2p5/4p3/1P6/1P6/1K2Q3 w - - 0 1 ; Qh4 e3+ Kc1 Ra1# ; The careless 1.Qh4: the e-pawn steps forward with a discovered check from the bishop, and the rook mates on a1. ; arrow g6b1 a8a1
+| The correct way is to chase the king with checks and pick up the c5 pawn with check on the way, so that Black never gets the one free move he needs for ...e3. You can put the task like this: White must take c5 with check. After 1.Qf1+ Ke8 2.Qb5+ the queen is already in touch with c5 and is still driving the king. After 3.Qxc5+ the queen is in touch with e7, and the king is still being driven, back to e8. Then 4.Qe7 is mate.
+fen: r4kr1/1R5p/6b1/2p5/4p3/1P6/1P6/1K2Q3 w - - 0 1
+source: My System, chapter 3, section 2
+dia: 73@0
+1. Qf1+ {A check that keeps Black busy.} 1... Ke8 {The king steps out.} 2. Qb5+ {Another check. The queen now touches c5.} 2... Kf8 {Back to f8.} 3. Qxc5+ {The pawn falls with check. Now the queen touches e7.} 3... Ke8 {Forced.} 4. Qe7# {The queen lands on the square you chose, guarded by the rook on b7.}
+= Win material with check, and the opponent never gets the move his counterplay needs.
+! 0 1 | You want to take c5 and land on e7. But a quiet move lets Black play ...e3 with a discovered check. What do you play? | Queen check on f1 | Queen to h4 ~ Quiet. Black plays ...e3 with a discovered check, then ...Ra1 mate. | Queen check on f2, then take on c5 ~ After 1...Ke8 2.Qxc5 the capture is not check, and ...e3 with mate follows.
+| Much later in the book, in the notes to the game Haken against Giese, Nimzowitsch points back to this example as a picture of taking a pawn with check.
+
+# The absolute seventh rank and the passed pawn
+> When the enemy king is shut in on its back rank by your rook on the seventh, the seventh rank is absolute. Together with a far advanced passed pawn it almost always wins.
+| The third section lists five special cases of play on the seventh rank. The first is the absolute seventh rank together with a passed pawn. The second is perpetual check with two rooks. The third is a drawing mechanism with rook and knight. The fourth is marauding on the seventh rank. The fifth combines the seventh and the eighth rank, with a flanking move that starts in the corner.
+| First a definition. Nimzowitsch calls the seventh rank absolute when the rook on it shuts the enemy king in on the back rank. For example: a White rook on a7, the Black king on f8 and a White pawn on f6. The rook covers the whole seventh rank, the pawn covers e7 and g7 too, and the king cannot leave the eighth rank. If the pawn stood on f7 instead, the rook's line would be cut at f7, the king could step to g7, and the seventh rank would not be absolute.
+|? w 5k2/R7/5P2/8/8/8/8/8 w - - 0 1 ; ; The absolute seventh rank: the rook on a7 and the pawn on f6 keep the king locked on its back rank. ; arrow a7h7 lit f8
+|_ First special case: the absolute seventh rank and a far advanced passed pawn almost always win.
+| His first example: White has the king on h1, a rook on e7 and a pawn on b6; Black has the king on h8 and a rook on d8. White plays 1.b7, and nothing can stop the rook from going e7-c7-c8. The Black king is locked in the corner, so it can take no part in stopping the pawn. If the Black king were on g6 instead, out of its prison, the game would be a draw.
+|? w 3r3k/4R3/1P6/8/8/8/8/7K w - - 0 1 ; b7 Rb8 Rc7 Kg8 Rc8+ Rxc8 bxc8=Q+ ; The king is shut in, so the rook can go round to c8 and the pawn queens. ; arrow e7c7 c7c8
+## Diagram 74: make the seventh rank absolute
+| In diagram 74 the seventh rank is not yet absolute, because Black's g-pawn still stands on g7: the king could come out through h7 or g8 and back. So White first removes the pawn. 1.Qxh3+ Rh6 2.Qxh6+ gxh6 3.b6, and now the seventh rank is absolute and the pawn decides. If the g-pawn were still on g7, Black could hold the draw by bringing his king to h7.
+fen: 7k/R5p1/4r3/1P6/8/1Q5b/3r4/7K w - - 0 1
+source: My System, chapter 3, section 3
+dia: 74@0
+1. Qxh3+ {The queen takes the bishop with check.} 1... Rh6 {Black blocks with the rook.} 2. Qxh6+ {You give the queen for the rook.} 2... gxh6 {The g-pawn has to take, and that is the point: g7 is now empty and the rook shuts the king in.} 3. b6 {The seventh rank is absolute, and the b-pawn runs home.}
+= A pawn that leaves the king's side opens the seventh rank: give a lot to make it absolute.
+! 2 1 | Black has blocked on h6. What now? | Take the rook on h6 with the queen | Push b6 at once ~ Black's king can still use g7 and h7. First make the seventh rank absolute. | Queen to h4 ~ Too slow. The queen trade on h6 pulls the g-pawn away and locks the king in.
+## Diagram 75: Tarrasch against Lasker
+| The next position is from the game Tarrasch against Lasker, Berlin 1918. Black is to move. In his notes Lasker shows how Black wins after 1...Ra2+ 2.Kg1?: he pushes his a-pawn, and when White's rook grabs the pawns on g7 and f6, the Black rook simply goes behind the passed pawn on the second rank. With White's g-pawn already on g3, the White king is shut in on the first rank, which is White's absolute second rank, and Black wins. If the g-pawn were still on g2, White would have had a chance to draw with Kh2.
+fen: 8/p2R2p1/5p1p/r6P/3Pk3/6P1/5K2/8 b - - 0 1
+source: My System, chapter 3, section 3 (Tarrasch v. Lasker, Berlin 1918)
+dia: 75@0
+1... Ra2+ {The check drives the White king.} 2. Kg1 {The wrong way: the king goes into the corner, where it is shut in.} 2... a5 {The pawn runs.} 3. Rxg7 {White grabs a pawn.} 3... a4 {On it goes.} 4. Rg6 {White attacks f6.} 4... a3 {Closer.} 5. Rxf6 {Another pawn for White.} 5... Rb2 {The rook steps aside and the pawn is free to run. White's king is locked on the first rank and Black wins.}
+= A king locked on its back rank cannot catch a passed pawn: keep your king free.
+| But after 1...Ra2+, Nimzowitsch finds White's other answer interesting: 2.Ke1!, which tries to take the sting out of the absolute rank by bringing the king towards the pawn. Lasker gives 2...a5 3.Kd1 a4 4.Kc1 a3 5.Kb1, and the game is drawn.
+|? b 8/p2R2p1/5p1p/r6P/3Pk3/6P1/5K2/8 b - - 0 1 ; Ra2+ Ke1 a5 Kd1 a4 Kc1 a3 Kb1 ; The king walks towards the pawn instead of into the corner, and the draw is there. ; arrow f2b1
+
+# Perpetual check with two rooks
+> Two rooks on the seventh rank can give perpetual check. Keep the rook that guards the escape route where it is: one careless change lets the king out.
+|_ Second special case: two rooks on the seventh rank give perpetual check. It is worth knowing because of a common psychological mistake.
+## Diagram 76: the sentry on d7
+| In diagram 76 White, a less experienced player, sees that his king is in a desperate state and goes for a draw with 1.Rfe7+. He has noticed that 1.Rde7+ would let the Black king escape to safety by stages: 1...Kd8 2.Rd7+ Kc8 3.Rc7+ Kb8, and White has no checks left.
+|? w 4k3/3R1R2/8/4p3/5p2/5b1P/7K/5r2 w - - 0 1 ; Rde7+ Kd8 Rd7+ Kc8 Rc7+ Kb8 ; The wrong check: the king slips away to the queenside and the checks run out. ; arrow d7e7 lit b8
+| So he checks with the f-rook and keeps the rook on d7 where it is. The king runs to the corner and he checks it there again and again. Then he looks up at his opponent as if to say: you surely do not think you can get out of this? He gives a few more checks, and then, just for variety, he checks with the other rook, 7.Rdg7+. That loses, because now the king walks out through e8, d8 and c8 to b8.
+fen: 4k3/3R1R2/8/4p3/5p2/5b1P/7K/5r2 w - - 0 1
+source: My System, chapter 3, section 3
+dia: 76@0
+1. Rfe7+ {The right rook gives the check. The rook on d7 stays where it is and guards the d-file.} 1... Kf8 {The king heads for the corner.} 2. Rf7+ {Check again.} 2... Kg8 {On towards the corner.} 3. Rg7+ {Check.} 3... Kh8 {In the corner.} 4. Rh7+ {Check.} 4... Kg8 {Back out.} 5. Rhg7+ {And again.} 5... Kh8 {The king goes back and forth.} 6. Rh7+ {A perpetual check, as long as the d7 rook stays.} 6... Kg8 {Black has nothing better.} 7. Rdg7+ {The change for change's sake. The sentry on d7 has left its post.} 7... Kf8 {The king steps out.} 8. Rf7+ {Check.} 8... Ke8 {Now e8 is free.} 9. Re7+ {Check.} 9... Kd8 {And d8 too.} 10. Rd7+ {Check.} 10... Kc8 {The king keeps walking.} 11. Rc7+ {The last check.} 11... Kb8 {The king is safe on b8 and White has nothing left.}
+= With two rooks giving perpetual check, keep the rook that blocks the king's escape where it is.
+! 0 1 | Your king is in danger and you want a perpetual check with the two rooks. Which check do you give? | The f-rook checks on e7, and the rook on d7 stays where it is | The d-rook checks on e7 ~ Then the king goes d8, c8 and b8, and the checks run out. | Rook takes f3 ~ Black's rook takes back and your king is lost.
+| He draws two morals. A change is not always as good as a rest. And the rook on d7 was a good sentry, and a good sentry should not be disturbed without need.
+
+# Rook and knight give perpetual check
+> A rook on the seventh and a knight can hold a draw by perpetual check against a lot of material, as long as the rook stands where it keeps the king out of the open.
+|_ Third special case: the drawing mechanism of rook and knight, a perpetual check.
+## Diagram 77: the key move Rd7
+| In diagram 77 Black has three pawns on the second rank, three queens in the making. White looks for a perpetual check. Starting at once with 1.Nh7+ Ke8 2.Nf6+ fails, because the king escapes to d8. So White first plays 1.Rd7, which puts the rook and knight in touch with each other. After 1...e1=Q the mechanism works perfectly: 2.Nh7+ Kg8 3.Nf6+, and now 3...Kh8 would be suicide, since the rook mates on h7. The king has to go back to f8 and the checks go on for ever.
+fen: 5k2/1R6/5N2/8/8/8/2ppp2K/8 w - - 0 1
+source: My System, chapter 3, section 3
+dia: 77@0
+1. Rd7 {The key move. The rook shuts the d-file and works together with the knight.} 1... e1=Q {Black makes a queen.} 2. Nh7+ {The first knight check.} 2... Kg8 {The king goes to g8.} 3. Nf6+ {Check again.} 3... Kf8 {The only safe square. Kh8 would allow Rh7 mate.} 4. Nh7+ {And so on, for ever.} 4... Kg8 {Back.} 5. Nf6+ {Perpetual check.} 5... Kh8 {If the king tries the corner, it walks into mate.} 6. Rh7# {The rook mates on h7, guarded by the knight.}
+= The rook on d7 and the knight work as one: the king cannot get out, and the checks never end.
+! 0 1 | Black has three pawns about to queen. How do you set up the perpetual check? | Rook to d7 first | Knight check on h7 at once ~ After Ke8 and Nf6+ the king escapes to d8. | Rook takes c2 ~ Black queens another pawn and you have no checks.
+| Now add a Black rook on c8. Then 1.Rd7 would not be good enough, because of 1...Rc6. But it is no longer needed. The rook on c8 blocks its own king's way out, so a sentry on d7 is superfluous. White checks at once with 1.Nh7+ Ke8 2.Nf6+, and if 2...Kd8, then 3.Rd7 is mate. Nimzowitsch jokes about the king's talent: it manages to commit suicide in the middle of the board, while a less gifted king would at least have headed for the corner.
+|? w 2r2k2/1R6/5N2/8/8/8/2ppp2K/8 w - - 0 1 ; Nh7+ Ke8 Nf6+ Kd8 Rd7# ; With a Black rook on c8 the king's own rook blocks the escape, and Kd8 runs into mate. ; lit d7 c8
+
+# Marauding on the seventh rank
+> Two connected rooks on the seventh rank can drive the king out of the corner onto the third file, and then a rook can take what lies behind.
+|_ Fourth special case: driving the king out of the corner, followed by marauding.
+| This case is simple, Nimzowitsch says, but you need to know it because the fifth case is complicated and builds on it.
+## Diagram 78: out of the corner, and the bishop falls
+| In diagram 78 White's rooks are on a7 and b7, and Black's bishop is on f1. White checks on h7, then on g7, and the king is pushed out to f8. Now 3.Rf7+ drives it away again and the rook on f7 takes the bishop on f1.
+fen: 2rr3k/RR6/6P1/8/8/7P/6PK/5b2 w - - 0 1
+source: My System, chapter 3, section 3
+dia: 78@0
+1. Rh7+ {The first rook checks in the corner, and the g6 pawn guards it.} 1... Kg8 {The only square.} 2. Rag7+ {The second rook checks on g7.} 2... Kf8 {The king is pushed out onto the f-file.} 3. Rf7+ {Check from f7, on the bishop's file.} 3... Ke8 {The king must step aside.} 4. Rxf1 {And the rook takes the bishop on f1.}
+= Two rooks on the seventh rank can drive the king out of the corner onto the third file, and then pick off what stands behind.
+! 4 1 | Your rooks have driven the king to f8. How do you win the bishop on f1? | Rook check on f7 | Rook to h8 with check ~ The rook on g7 is lost to the king, and the bishop stays. | Pawn to g7 with check ~ The king takes and you have nothing.
+| One condition was needed: the rook on h7 had to be protected, here by the pawn on g6. Otherwise, after 3.Rf7+, Black would play 3...Kg8, attacking the rook, and the bishop would be saved. The thing to remember is that the united rooks can drive the king out of the corner onto the third file from the edge, the f-file or the c-file. That ability is the basis of the fifth case.
+
+# Flanking from the corner
+> The fifth case: from the corner, two rooks turn the seventh rank into an attack on the eighth. The king holds on by keeping contact with the nearer rook, and the attacker's art is to break that contact.
+|_ Fifth special case: the combined play on the seventh and eighth rank, the flanking move that starts from the corner.
+## Diagram 79: the queen on the eighth rank
+| In diagram 79 White would like to take the eighth rank. The straight road seems closed, because Black's queen on b8 guards it. So White goes about it craftily. He takes the corner, drives the king out of it, and so makes room for a flanking move by the rook. After 1.Rh7+ Kg8 2.Rag7+ Kf8, the rook on h7 goes up to h8 with check, and it wins the queen. The book shows no White king here; one is added on h1 so that you can play it.
+fen: 1q5k/R2R4/8/8/8/8/8/7K w - - 0 1
+source: My System, chapter 3, section 3 (White king added)
+dia: 79@0
+1. Rh7+ {You take the corner square with check.} 1... Kg8 {The king steps out of the corner.} 2. Rag7+ {The second rook checks on g7.} 2... Kf8 {The king clings to the rook on g7.} 3. Rh8+ {The flanking move: up to the eighth rank, attacking the king and the queen.} 3... Kxg7 {The king takes the rook on g7.} 4. Rxb8 {But the queen falls.}
+= Take the corner, drive the king out, and the flank of the eighth rank opens for your rook.
+! 4 1 | The king is on f8 and your rooks stand on g7 and h7. Black's queen is on b8. What wins? | Rook from h7 to h8 with check | Rook from g7 to f7 with check ~ The king goes back to g8 and nothing is won. Rh8+ hits king and queen. | Rook from g7 to g8 with check ~ The king takes it and nothing is won.
+| The position after the checks on h7 and g7 is, for Nimzowitsch, the standard starting position of every flanking move from the seventh rank to the eighth. Diagram 80 shows it alone: rooks on g7 and h7, the Black king on f8.
+|? w 5k2/6RR/8/8/8/8/8/8 w - - 0 1 ; ; Diagram 80. The starting position of the flanking move: rooks on g7 and h7, the king on f8 in contact with g7. ; lit g7 f8 arrow h7h8
+| Look at it closely. Two rooks are ready to flank, but the king is quick-witted. Its contact with g7 saves it from the worst, mate on f8. As long as it touches the rook on g7, there is no mate: if the h-rook goes to h8 with check, the king simply takes on g7. Nimzowitsch compares the king to a walker attacked by a robber. The robber raises his hand with the knife, the walker grabs the arm and does not let go, because as long as he holds on he cannot be stabbed.
+|_ The flanked king should keep contact with the nearer rook for as long as it can. The rooks try to break that contact without changing their own places. And when the king heads for the corner, the attacker can and must drive it out of the corner again.
+| From the starting position White has three plans to choose from: a) the immediate win of material; b) a mating combination that breaks the contact between rook and king; c) a combination that wins a tempo.
+| Plan a) we have just seen. Whenever the enemy queen, or any other piece, stands on the eighth rank, Rh8+ wins it at the cost of the rook on g7.
+| Plan b) means breaking the contact. Either you protect the rook on g7, with a pawn or a piece, or you move the king off f8 with other checks while the rook stays on g7.
+## Diagram 81: breaking the contact
+| In diagram 81 White has a bishop on e1. The book gives no White king here either; one is added on g1. 1.Bb4+ drives the king from f8 to e8, the contact with g7 is gone, and the rooks are free to strike: 2.Rh8 mate.
+fen: q4k2/6RR/8/8/8/8/r7/4B1K1 w - - 0 1
+source: My System, chapter 3, section 3 (White king added)
+dia: 81@0
+1. Bb4+ {A check that pushes the king off f8, away from the rook on g7.} 1... Ke8 {The only square. The contact is broken.} 2. Rh8# {Now the flanking move is mate.}
+= Break the king's contact with the rook on g7, and the rook on h7 mates on the eighth rank.
+! 0 1 | Your rooks are on g7 and h7, the king on f8. How do you break its grip on g7? | Bishop check on b4 | Rook to h8 with check at once ~ The king takes on g7. First push it off f8. | Bishop to c3 ~ No check: Black's queen or rook gets time to act.
+| Instead of a bishop on e1, imagine a White pawn on e6. Then 1.e7+ Ke8 2.Rh8+, a flanking move that the pawn made possible. This time the king can run, 2...Kd7. But that makes no difference, says Nimzowitsch: the escape he has allowed the king is a trap, because 3.e8=Q+ follows and mate comes soon.
+|? w q4k2/6RR/4P3/8/8/8/r7/6K1 w - - 0 1 ; e7+ Ke8 Rh8+ Kd7 e8=Q+ ; With a pawn on e6: the pawn check breaks the contact, the rook flanks, and the pawn queens. ; arrow e6e7 h7h8
+## Diagram 82: first build the starting position
+| Diagram 82 is a full example. First White builds the starting position we know from diagram 80, starting with 1.Rg7+. He notes that a knight move first, to f2 with the idea Ng4, would be weaker, because Black gets play with his rook and bishop. After 1...Kf8 2.Rh7 White threatens mate. Black answers 2...Kg8, and after 3.Rcg7+ Kf8 the starting position is there.
+| Now comes 4.Ng5!, and Black has to play 4...d4!, since 4...fxg5 allows 5.f6 and mate on h8. Then 5.Ne6+ Bxe6, which is forced, and 6.fxe6. Now the king will be driven off the rook on g7. It stands in the open and is on its way to its end on d7: 7.e7+ Ke8 8.Rh8+ Kd7 9.e8=Q+ and so on.
+fen: rr4k1/2RR4/5p2/3ppP2/2b5/7N/6PK/8 w - - 0 1
+source: My System, chapter 3, section 3
+dia: 82@0
+1. Rdg7+ {You start building the starting position.} 1... Kf8 {The king holds on to g7.} 2. Rh7 {A threat of mate on h8.} 2... Kg8 {The king guards h8.} 3. Rcg7+ {Check on g7.} 3... Kf8 {Now we have the starting position of diagram 80.} 4. Ng5 {The knight joins in.} 4... d4 {Black opens a diagonal. If 4...fxg5 then 5.f6 and mate on h8 follows.} 5. Ne6+ {The knight checks.} 5... Bxe6 {Forced.} 6. fxe6 {Now the e-pawn will break the contact.} 6... d3 {Black has no defence and pushes his pawn.} 7. e7+ {The pawn check drives the king off f8.} 7... Ke8 {The contact with g7 is gone.} 8. Rh8+ {The flanking move.} 8... Kd7 {The king runs into the open.} 9. e8=Q+ {And the pawn queens with check. Mate follows soon.}
+= Build the starting position, then bring a new piece to break the contact between king and rook.
+! 6 1 | You have the starting position: rooks on g7 and h7, king on f8. What brings a new attacker? | Knight to g5 | Rook to h8 with check ~ The king takes on g7. You need a new piece to break the contact. | Rook from g7 to b7 ~ That gives up the starting position for nothing.
+| The only defence against the contact-breaking check would have been 6...Re8, giving up a rook after 7.e7+ Rxe7 8.Rxe7. White wins easily then, even if Black still had one or two passed pawns, because, as Nimzowitsch stressed earlier, a rook can always attack fleeing pawns from behind, from the seventh rank.
+|? w rr4k1/2RR4/5p2/3ppP2/2b5/7N/6PK/8 w - - 0 1 ; Rdg7+ Kf8 Rh7 Kg8 Rcg7+ Kf8 Ng5 d4 Ne6+ Bxe6 fxe6 Re8 e7+ Rxe7 Rxe7 ; The only defence: Black gives up a rook to stop the pawn, and White wins with the rook ahead. ; lit e7
+|? w rr4k1/2RR4/5p2/3ppP2/2b5/7N/6PK/8 w - - 0 1 ; Rdg7+ Kf8 Rh7 Kg8 Rcg7+ Kf8 Ng5 fxg5 f6 ; If Black takes the knight, the f-pawn comes to f6 and Rh8 mate cannot be stopped. ; arrow f5f6 h7h8
+## Diagram 83: winning tempo after tempo
+| Plan c) is the one that wins time. In diagram 83 White can reach the starting position with 1.Rh7+ Kg8 2.Rfg7+ Kf8. But what then? Neither plan a) nor plan b) seems to work. If only White's king were on g5, Rh6 and so on would do it, but as things are it looks as if White must be content with perpetual check.
+| Appearances deceive. First comes 3.Rxd7, which threatens mate on h8, and Black has to go back with 3...Kg8. White repeats the little manoeuvre: 4.Rdg7+ Kf8 5.Rxc7, and again Black is forced into 5...Kg8, because he has no time for his dream move, ...a1=Q. Nimzowitsch explains what winning a tempo means here: if the opponent cannot make the move he wants because he is forced to make some move that does nothing for his position, while you keep advancing, then you have won a tempo.
+| Then 6.Rcg7+. Before White takes the pawn on b7, which is now in danger, he gives a check, the kind of check that whets the appetite. What he really does is renew a threat. It ends the same way: 6...Kf8 7.Rxb7 Kg8 8.Rbg7+, and here 8.Rxa7 would be a blunder because of ...a1=Q. Then 8...Kf8 9.Rxa7 Rxa7 10.Rxa7, and White wins the pawn on a2 and the game.
+fen: r6k/nppp1RR1/8/4p3/8/8/p6K/8 w - - 0 1
+source: My System, chapter 3, section 3
+dia: 83@0
+1. Rh7+ {Check from the corner.} 1... Kg8 {The king steps out.} 2. Rfg7+ {The starting position is reached.} 2... Kf8 {The king clings to g7.} 3. Rxd7 {A pawn falls, and Rh8 mate is threatened.} 3... Kg8 {Forced: there is no time for ...a1=Q.} 4. Rdg7+ {Back to the starting position.} 4... Kf8 {Again.} 5. Rxc7 {The next pawn, with the same threat.} 5... Kg8 {Forced again.} 6. Rcg7+ {Back once more.} 6... Kf8 {The king holds on.} 7. Rxb7 {The third pawn.} 7... Kg8 {Still no time to queen.} 8. Rbg7+ {Back again. Taking on a7 at once would allow ...a1=Q.} 8... Kf8 {The king returns.} 9. Rxa7 {Now the knight falls, with the same mate threat.} 9... Rxa7 {Black must trade.} 10. Rxa7 {And the rook stands behind the a-pawn. If ...a1=Q, Rxa1.}
+= Every return to the starting position renews the mate threat, and each threat buys a free move to take something.
+! 4 1 | You have the starting position, and Black threatens to queen on a1. How do you gain time? | Rook from g7 takes d7, threatening mate on h8 | Rook to h8 with check ~ The king takes on g7: no queen on the eighth rank to win. | Rook from g7 takes a7 ~ Black plays ...a1=Q and the threat on h8 is not strong enough to stop him.
+| Whatever the case, the play is beautiful, Nimzowitsch says, as beautiful as the Russian legend of Sviatogor. The hero, a symbol of the fertile soil, once had to fight an evil spirit. He won by letting himself fall to the ground at the critical moments. Every contact with mother earth gave him new strength, until his enemy was worn out. In the same way White kept returning to the starting position, and every return gave him new strength.
+| To sum up plan c): White refreshes his attack by going back to the starting position. Put more simply, the return to the starting position creates a mate threat, and the threat gives him a tempo to grab a piece.
+| That throws enough light on all three forms of the fifth case, and on the fact that White kept coming back to the starting position. Nimzowitsch calls that position the first meeting of boy and girl in a novel. From here on, when you attack, you choose between a), b) and c), and he trusts you to write the rest of the romance yourself, all the more since you now know its hardest secret: when to break the contact between f8 and g7.
+
+# Nimzowitsch against Bernstein
+> In this endgame Nimzowitsch builds the first special case on purpose: he trades into an absolute seventh rank with a far advanced passed pawn.
+| To finish the chapter he shows two games and a small chart. The first position is from his tournament game against Dr Bernstein, Vilnius 1912, after White's 50th move. Black played 50...Rf8. His idea was to play ...f6 and trade off so much material that White could no longer win.
+| Nimzowitsch calmly answered 51.Rxb4 f6. He could do that because, out of the pieces he had, he could build an example of what he already knew as his first special case: a passed pawn and an absolute seventh rank. He compares himself to a sausage maker who makes a good sausage out of single ingredients, with one difference: his ingredients were clear and chemically pure, while the sausage maker's are of somewhat doubtful origin.
+## Nimzowitsch against Bernstein, Vilnius 1912
+| Then came 52.Bc5!. Black had to play 52...Rc8. If 52...Rf7, then 53.Rb7! Rxb7 54.axb7+ Kxb7 55.exf6, and the bishop on f5 has too much to do. After 52...Rc8 53.exf6 Rxc5 54.f7 the passed pawn appears, 54...Rc8, and 55.Rb7! takes the absolute seventh rank. Black's apparent extra material is an illusion.
+fen: k6r/5p2/PR2p2P/4Pb2/1p6/4BK2/8/8 b - - 0 50
+source: My System, chapter 3 (Nimzowitsch v. Bernstein, Vilnius 1912)
+dia: 84@0 85@4 86@13
+50... Rf8 {Black plans ...f6 to trade down towards a draw.} 51. Rxb4 {You take a pawn calmly. You already see your special case.} 51... f6 {Black carries out his idea.} 52. Bc5 {You offer the bishop and hit the rook.} 52... Rc8 {Forced. After 52...Rf7 53.Rb7 Rxb7 54.axb7+ Kxb7 55.exf6 the f-pawn runs and the bishop on f5 is overloaded.} 53. exf6 {You open the way for your f-pawn.} 53... Rxc5 {Black takes the bishop.} 54. f7 {The passed pawn, one step from queening.} 54... Rc8 {Black guards f8.} 55. Rb7 {The absolute seventh rank: the Black king is locked in the corner.} 55... Bd3 {The bishop tries to help.} 56. Re7 {The rook supports the pawn from the side.} 56... Bb5 {Now the bishop watches e8.} 57. Kf4 {No hurry with Re8: the king comes first.} 57... Kb8 {The Black king steps out a little.} 58. h7 {A second passed pawn.} 58... Ba4 {The bishop looks for a role.} 59. Ke5 {The king marches in.} 59... Bb5 {Waiting.} 60. Kf6 {Closer to the pawns.} 60... e5 {A last try.} 61. Kg7 {The king supports both pawns, and Black resigns.}
+= An absolute seventh rank and a far advanced passed pawn beat extra material.
+! 9 1 | Your pawn is on f7, one step from queening, and Black's rook guards f8. What is the strongest move? | Rook to b7, the absolute seventh rank | Rook to b8 with check ~ The king takes it. Lock the king in instead. | Push the h-pawn ~ Good later, but first the rook takes the seventh rank and shuts the king in.
+| Lasker called this a splendid conception in the magazine Schachwart in 1913. But Nimzowitsch replies that the idea is obvious to him, and to anyone who knows his system. Knowing the system gives you great practical chances, he says. Ideas come to you with much less effort, the way a journey seems easier when you know the road. There are landmarks everywhere: here an outpost, there an absolute seventh rank, and over there a protected passed pawn wishing you a good journey.
+| After 55...Bd3 56.Re7, the obvious move, 56...Bb5, White played 57.Kf4. He avoided 57.Re8 Bxe8 58.f8=Q, although he would have had the pleasure of a new queen, because after 58...Bc6+ and ...Rxf8 the queen and the pleasure would both be gone.
+|? w k1r5/4RP2/P3p2P/1b6/8/5K2/8/8 w - - 0 57 ; Re8 Bxe8 f8=Q Bc6+ ; The greedy 57.Re8: the new queen is lost at once to the check from c6 and ...Rxf8. ; arrow c6f3 c8f8
+
+# Nimzowitsch against Eliasstamm
+> A position a piece down, saved by a queen sacrifice that is based on the seventh rank.
+| The second position is from a game Nimzowitsch played against Dr Eliasstamm, Riga 1910, at the odds of his queen's knight. In diagram 87 White plays 1.a6, and Black answers 1...Qa8, threatening ...Ra7 and then to take the a-pawn. White is in a hard spot.
+| He saved himself with what the Dünazeitung called a subtle trap. Nimzowitsch prefers to call it a combination based on a deep knowledge of the position, meaning of the seventh rank. After 2.b3 Rb8, where 2...Ra7 was better, came the queen sacrifice 3.Ba3!! Rxb6 4.Bxd6, and you have diagram 88.
+## Nimzowitsch against Eliasstamm, Riga 1910
+fen: 2q3r1/2r2knR/1Qpbp1pR/P2p1pP1/2pP1P2/2P1P3/1P3K2/2B5 w - - 0 1
+source: My System, chapter 3 (Nimzowitsch v. Eliasstamm, Riga 1910)
+dia: 87@0 88@7
+1. a6 {The pawn runs forward.} 1... Qa8 {Black threatens ...Ra7 and then to win the a-pawn.} 2. b3 {White prepares his idea.} 2... Rb8 {Better was 2...Ra7.} 3. Ba3 {The queen sacrifice. The bishop heads for d6.} 3... Rxb6 {Black takes the queen.} 4. Bxd6 {The bishop attacks the rook on c7, and the rooks on the h-file are ready.} 4... Rc8 {The rook gets out of the way.} 5. Rxg7+ {The rook takes on g7.} 5... Kxg7 {The king takes.} 6. Be5+ {A check on the long diagonal. Wherever the king goes, the rook gives perpetual check from g8 and h8.}
+= Two rooks on the seventh rank, helped by a bishop, can hold a draw a whole queen down.
+! 4 1 | Black has a queen against your two rooks. What saves the game? | Bishop to a3, giving up the queen | Queen takes c6 ~ Black's rook takes the queen and you are lost. | Rook to a7 ~ Black's queen takes a7 too easily. The bishop must come to d6.
+| It is worth pointing out, he adds, that after the queen sacrifice White always has at least a draw. For example 4...Qxa6 5.Be5 Ke8 6.Rh8+ Kd7 7.R6h7 Qa2+, a check that clears a6 for the king, 8.Kg3 c5 9.Rxg7+ Kc6 10.Rxc7+ Kb5 11.Rxc5+ Ka6 12.Ra8+, and the queen is lost.
+|? @7 ; Qxa6 Be5 Ke8 Rh8+ Kd7 R6h7 Qa2+ Kg3 c5 Rxg7+ Kc6 Rxc7+ Kb5 Rxc5+ Ka6 Ra8+ ; If Black takes the a-pawn: the rooks sweep the seventh rank and the queen falls on a8. ; arrow h7g7 g7c7
+| Or 4...Qg8 5.Bxc7 Rxa6 6.bxc4, followed by Be5. Or 4...Qg8 5.Bxc7 cxb3 6.Bxb6 b2 7.Rxg7+ Qxg7 8.Rh1, and White has much the better chances because of his strong a-pawn.
+|? @7 ; Qg8 Bxc7 cxb3 Bxb6 b2 Rxg7+ Qxg7 Rh1 ; A third try: White gives back material, stops the b-pawn and keeps the strong a-pawn. ; lit a6
+
+# The seventh rank in one picture
+> The chapter's chart in words: choose a target, take it by convergence, stretch your reach with a sacrifice, and take squares with check. Then the five special cases.
+| Like chapter two, chapter three ends with a schematic chart. The first part is about the seventh and eighth rank in general. You choose an object of attack, with no swimming about. You take it by a convergent attack. You stretch the line of action by sacrificing to remove a pawn that is in the way. And as an extra manoeuvre you take a square while giving check at the same time, again with no swimming.
+| The second part lists the five special cases. One: the absolute seventh rank and a passed pawn. Two: double rooks give perpetual check, with the right use of the sentry. Three: the drawing mechanism of rook and knight. Four: driving the king out of the corner and marauding. Five: the flanking move from the corner, from the seventh to the eighth rank, which starts from the basic set-up of rooks on g7 and h7 against a king on f8. From there you choose between the immediate flanking move, mate by breaking the contact, and the combination that wins a tempo.
+|? w 5k2/6RR/8/8/8/8/8/8 w - - 0 1 ; ; The basic set-up of the fifth case: from here, flank at once, break the contact, or win a tempo. ; lit f8 g7 h7
+|_ On the seventh rank: choose a target, converge on it, extend your reach with a sacrifice, and take what you can with check. From the corner: flank at once, break the contact, or win tempo after tempo.
+
+# The illustrative games: why play through them
+> After the first three chapters the book gives eleven games. Any good game would do, since play on open files and on the seventh rank turns up in almost every game. What matters is to look at a game through the rules you have learned.
+| After the first three chapters Nimzowitsch adds a set of illustrative games. Choosing them, he says, is hard and easy at the same time. Hard, because there are so many well played games. Easy, because in the end every game shows something of the system: play on open files or on the seventh rank happens in nearly every game.
+| Nobody can stop us, he adds, from looking at a game from the point of view of our rules, and doing so always helps the reader. So there is no need to agonise over the choice. Let us simply begin. In every game below, watch for the elements of the first three chapters: development and the centre, the open file and its outpost, and the seventh rank.
+|? w r1bbRk1r/1p3ppp/p1B2q2/8/8/8/PPP2P1P/2KR4 b - - 1 18 ; ; The end of the first game: open files, a lead in development, and mate on the eighth rank. ; lit e8
+
+# Game 1: Nimzowitsch against Alapin
+> Black grabs a pawn in the opening and falls far behind in development. White opens the d- and e-files, and the rooks finish the game on the eighth rank.
+| The first game shows what happens when you grab pawns in the opening. Nimzowitsch had White against Alapin at Vilnius in 1912.
+| After 1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.exd5, Black took back with the knight, 4...Nxd5, and so gave up the centre. White developed with 5.Nf3, and Black struck at once with 5...c5, aiming to do away with White's d-pawn. Nimzowitsch refers back to the section on giving up the centre in chapter one. A policy of restraint, with ...Be7, castling, ...b6 and ...Bb7, would have suited Black better.
+| Then 6.Nxd5 Qxd5 7.Be3. White traded on d5 so that his next move could develop a piece and make a threat in one go: the bishop comes out, and dxc5 is threatened, winning a pawn. That is the exchange followed by a gain of time from chapter one.
+| After 7...cxd4 8.Nxd4 the c-pawn, which had cost Black two moves, is gone, and White's knight stands in the centre: time lost for Black. Then 8...a6 9.Be2 Qxg2, the pawn grab, and its consequences are very sad for Black. After 10.Bf3 Qg6 11.Qd2 e5 comes the crisis of the game, diagram 89. Black wants to get rid of the unpleasant knight on d4 so that he can somehow catch up in development with ...Nc6.
+## Nimzowitsch against Alapin, Vilnius 1912
+source: My System, illustrative game 1 (Nimzowitsch v. Alapin, Vilnius 1912)
+dia: 89@22
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. exd5 Nxd5 {Black gives up the centre.} 5. Nf3 c5 {Black hits your d-pawn at once. Restraint with ...Be7, ...O-O, ...b6 and ...Bb7 was better.} 6. Nxd5 {You trade so that your next move develops with a threat.} 6... Qxd5 7. Be3 {Development and attack in one move: dxc5 is threatened.} 7... cxd4 {The c-pawn has spent two moves and now disappears.} 8. Nxd4 {Your knight stands in the centre.} 8... a6 9. Be2 Qxg2 {The pawn grab.} 10. Bf3 {You develop with gain of time.} 10... Qg6 11. Qd2 {The queen joins, and long castling is ready.} 11... e5 {Diagram 89. The crisis: Black wants to drive away the knight to play ...Nc6.} 12. O-O-O {You let the knight go and castle into the open d-file.} 12... exd4 13. Bxd4 {Your lead in development is now enormous.} 13... Nc6 14. Bf6 {A lightning move. Any other bishop move would let Black develop. Here he has no time: he must take.} 14... Qxf6 15. Rhe1+ {Play on the e-file and the d-file at the same time. The break-in is close.} 15... Be7 {If 15...Be6, then 16.Qd7 mate.} 16. Bxc6+ {The bishop removes the knight with check.} 16... Kf8 {If 16...bxc6, then 17.Qd8 mate.} 17. Qd8+ {The queen sacrifice clears the way.} 17... Bxd8 18. Re8# {Mate on the eighth rank.}
+= A pawn grabbed in the opening costs time. Use the time to open files for your rooks, and they will reach the eighth rank.
+! 26 1 | You have a huge lead in development, and Black's knight has just come to c6. What is the fastest move? | Bishop to f6 | Bishop to c3 ~ Quiet: Black gets time for ...Be7 and castling. | Bishop takes c6 with check ~ Good, but Bf6 is faster: Black must take, and the e-file opens with tempo.
+|? @29 ; Be6 Qd7# ; If Black blocks with the bishop on e6, the queen mates on d7, guarded by the rook on d1. ; lit d7
+|? @31 ; bxc6 Qd8# ; If the pawn takes on c6, the queen mates on d8. ; lit d8
+| Of 14.Bf6, the fast move, Nimzowitsch says that any other bishop move would be met by a developing move. After Bf6 there is no time for development: Black must take the piece, and then the rooks come in with checks on both central files.
+
+# Game 2: Teichmann against Nimzowitsch
+> Black restrains White's free e-pawn with the e-file and an outpost knight on e5, then attacks it, as chapter one taught. But a premature capture lets White equalise, and Black loses the ending by trying too hard.
+| The second game is Teichmann against Nimzowitsch, Karlsbad 1911, with Nimzowitsch as Black. In the opening White gets a free and mobile pawn on e4. Black restrains it with the means the e-file gives him, above all an outpost knight on e5, and then rightly sets about executing it, the criminal of chapter one. But after that Black goes wrong.
+## Teichmann against Nimzowitsch, Karlsbad 1911, part 1
+| You play Black. After 1.e4 e5 2.Nf3 d6 3.d4 Nf6 4.Nc3 Nbd7, the knight makes development harder but holds on to the centre. Calling the move ugly, Nimzowitsch says, would be in bad taste. After 7...c6 Black has a kind of central pawn majority, although for now White is still the one driving.
+| 8.a4: since the position is closed, pawn moves in the opening do no harm. 9...a6 prepares a later advance of the c-pawn. Then 10...exd4: Nimzowitsch insists that giving up the centre here is not inconsistent. He asks whether he was unlucky that his centre did not last long, and answers that one cannot always be lucky. 11...Re8 is restraint against e4, the method of chapter one.
+as: b
+source: My System, illustrative game 2 (Teichmann v. Nimzowitsch, Karlsbad 1911)
+dia: 90@26
+1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 {It cramps your development but holds the centre.} 5. Bc4 Be7 6. O-O O-O 7. Qe2 c6 {A small central majority for you, though White still drives the game.} 8. a4 {In a closed position early pawn moves do no harm.} 8... Qc7 9. Bb3 a6 {Preparing a later advance of the c-pawn.} 10. h3 exd4 {You give up the centre. It is not inconsistent: a centre cannot always be held.} 11. Nxd4 Re8 {Restraint against e4, using the e-file.} 12. Bf4 Bf8 13. f3 Nc5 {Diagram 90. White expects ...Ne5, but first you want to trade for breathing space.}
+= In a cramped position, trade a piece or two for air before you take up your outpost.
+| In diagram 90 the attentive student would expect Black to occupy his outpost with ...Ne5 now. But Black wants to trade first, to get some breathing space. In a cramped position, Nimzowitsch says, that is a good idea.
+## Teichmann against Nimzowitsch, part 2
+| 14.Ba2 Ne6! 15.Bxe6 Bxe6 brings the trade. After 18...Nd7! Black's development is complete and harmonious, though harmony was hard to reach for lack of space, and now he takes the outpost. After 19.Nf5 Ne5 the knight controls its square and has a wide radius of attack. If White tries to drive it off with f3-f4, he weakens the pawn on e4. After 20.Nd4 f6 the pawn on e4 is hemmed in more and more.
+| By 23...Nf7 Black prepares ...f6-f5. You may ask what the knight on e5 achieved. A great deal, Nimzowitsch answers: it stopped White from doing anything at all. Then 25...f5! is the execution of the crippled pawn. After 26.Ng3 we reach diagram 91.
+fen: r1b1rbk1/1pq2ppp/p1pp1n2/2n5/P2NPB2/1BN2P1P/1PP1Q1P1/R4RK1 w - - 1 14
+as: b
+source: My System, illustrative game 2 (Teichmann v. Nimzowitsch, Karlsbad 1911)
+dia: 91@25
+14. Ba2 Ne6 {You offer the trade.} 15. Bxe6 Bxe6 16. Qd2 Rad8 17. Rfe1 Bc8 18. Rad1 Nd7 {Your development is complete. Now the knight heads for the outpost.} 19. Nf5 Ne5 {The outpost on e5. If White drives it with f3-f4, the e4 pawn gets weaker.} 20. Nd4 f6 {The e4 pawn is hemmed in more and more.} 21. Kh1 Qf7 22. Qf2 Qg6 23. b3 Nf7 {Preparing ...f5. The knight on e5 kept White from doing anything.} 24. Kh2 Re7 25. Nde2 f5 {The execution of the crippled pawn.} 26. Ng3 {Diagram 91.} 26... fxe4 {Premature. First 26...Rde8 was right.} 27. Ncxe4 {White takes with the knight. After 27.fxe4 the isolated e-pawn would be bad.} 27... d5 28. Nc5 Rde8 29. Nd3 Rxe1 {Now the game is level. 29...Nd6 would give White e5 after 30.Be5.} 30. Rxe1 Rxe1 31. Qxe1 Qe6 32. Qxe6 Bxe6 33. Be3 {A good move: the bishop restrains your queenside majority. You should be happy with a draw.} 33... Bd6 34. f4 Kf8 35. Kg1 g6
+= The outpost knight holds the enemy still. Prepare the pawn attack fully before you capture.
+|? @25 ; Rde8 exf5 Bxf5 Nxf5 Qxf5 Bg3 Rxe1 Rxe1 Rxe1 Qxe1 Qxc2 ; The better 26...Rde8: after the trades on the e-file Black wins the c2 pawn. ; lit c2
+| Nimzowitsch calls 26...fxe4? premature. The right idea was first 26...Rde8, for example 27.exf5 Bxf5 28.Nxf5 Qxf5 29.Bg3 Rxe1 30.Rxe1 Rxe1 31.Qxe1 Qxc2. After the game move White took back with the knight, since 27.fxe4 would have left him an isolated e-pawn. With 29...Rxe1 Black had reached equality. 33.Be3 was good: it restrained Black's queenside majority. Black should now have been content with a draw, but he wanted more, and he lost.
+## Teichmann against Nimzowitsch, part 3
+| From here the White majority on the kingside decides. 40...Ng8 was wrong; 40...Nf5 would have drawn. 45.Ne2! was exact. Not 45.Nxe4 dxe4+ 46.Kxe4, because of 46...Bd5+ and ...Bxg2. After 45...Bf5 it is all over: Black is in effect a pawn down, because his majority is crippled and White's is mobile. 47...Nd2+ was a further slip; keeping the bishop at home with 47...Bd7 was much better. We reach diagram 92 after 51...Ne4.
+fen: 5k2/1p3n1p/p1pbb1p1/3p4/P4P2/1P1NB1NP/2P3P1/6K1 w - - 0 36
+as: b
+source: My System, illustrative game 2 (Teichmann v. Nimzowitsch, Karlsbad 1911)
+dia: 92@32
+36. Kf2 h5 37. Nc5 Bc8 38. a5 Nh6 39. b4 Kf7 40. c3 Ng8 {40...Nf5 would have drawn.} 41. Kf3 Nf6 42. Bd4 Bxc5 43. Bxc5 Be6 44. Bd4 Ne4 45. Ne2 {Exact. Not 45.Nxe4 dxe4+ 46.Kxe4 Bd5+ and ...Bxg2.} 45... Bf5 {It is over: your majority is crippled, White's is mobile.} 46. g4 hxg4+ 47. hxg4 Nd2+ {47...Bd7, keeping the bishop at home, was much better.} 48. Kg3 Bc2 49. Ng1 Ke6 50. Kh4 Bd1 51. Nh3 Ne4 {Diagram 92.} 52. f5+ {White makes the most of his majority, with art.} 52... gxf5 {52...Kf7 would meet 53.fxg6+ Kxg6 54.Nf4+.} 53. Nf4+ Kf7 54. g5 Bg4 55. g6+ Ke7 56. g7 Kf7 57. Ng6 {The pawn queens, and Black resigned.}
+= A healthy, mobile majority beats a crippled one.
+|? @33 ; Kf7 fxg6+ Kxg6 Nf4+ ; If 52...Kf7, the knight check from f4 is very unpleasant. ; arrow h3f4
+| 52.f5+ is an artistic use of the majority. On 52...Kf7 White would have had the nasty 53.fxg6+ Kxg6 54.Nf4+. After the game move the g-pawn ran home, and Black resigned.
+
+# Game 3: Van Vliet against Znosko-Borovsky
+> A model of play on an open file. Black takes the c-file early and goes straight into White's camp on the second rank, without first setting up an outpost.
+| The third game is Van Vliet against Znosko-Borovsky, Ostend 1907. Nimzowitsch calls it an excellent example of play on an open file. Black gets the better position from the start and breaks straight into White's base without first setting up an outpost.
+## Van Vliet against Znosko-Borovsky, Ostend 1907, part 1
+| You play Black. 5.f4 gives a Stonewall with colours reversed, a very closed opening. 7.Ngf3 overlooks the threat hidden in 6...Qc7. The best set-up was 7.Nh3 and then Qf3. Then 7...cxd4!, diagram 93, and 8.cxd4? was a mistake.
+| The right positional move was 8.exd4. Then White has the e-file with the outpost square e5, while his knight on c3 shuts Black's c-file. It would cost a pawn after 8...Qxf4, but it was still better than the game move. Nimzowitsch gives 8.exd4 Qxf4 9.Nc4! Qc7, since 9...Qg4 is met by 10.Ne3!, then 10.Nce5 Bd6 11.Qe2, and White has a well protected outpost on the e-file. Black cannot shake it with 11...Bxe5 12.dxe5 Nd7 13.Bf4 f6?, because 14.exf6! Qxf4 15.fxg7 Rg8 16.Qxe6+ wins for White. As long as White holds the e-file with the outpost on e5, or a pawn on e5 in its place after d4xe5, he would have an excellent position despite the missing pawn.
+as: b
+source: My System, illustrative game 3 (Van Vliet v. Znosko-Borovsky, Ostend 1907)
+dia: 93@14 94@19
+1. d4 d5 2. e3 c5 3. c3 e6 4. Bd3 Nc6 5. f4 {A Stonewall with colours reversed.} 5... Nf6 6. Nd2 Qc7 {The queen eyes f4.} 7. Ngf3 {This overlooks your threat. 7.Nh3 and Qf3 was better.} 7... cxd4 {Diagram 93.} 8. cxd4 {A mistake. 8.exd4 was right, with the e-file and the outpost e5, even at the cost of a pawn.} 8... Nb4 {The knight heads for c2. It looks like a beginner's move.} 9. Bb1 Bd7 10. a3 {Diagram 94.} 10... Rc8 {This fine rook move justifies the knight's trip.} 11. O-O Bb5 {The bishop holds f1 and e2.} 12. Re1 Nc2 {The knight lands on c2.} 13. Bxc2 Qxc2 14. Qxc2 Rxc2 {Your rook is on the second rank, backed by the bishop on the b5-f1 diagonal and the square e4 for the knight.}
+= Take the open file early, and break into the second rank before the opponent can contest it.
+! 19 1 | Your knight is on b4 and White has played a3. How do you justify the knight's trip? | Rook to c8 | Knight back to c6 ~ That admits the trip was a waste. The rook to c8 makes c2 work. | Knight takes d3 ~ There is nothing on d3 to take. Rook to c8 and the knight goes to c2.
+|? @14 ; exd4 Qxf4 Nc4 Qc7 Nce5 Bd6 Qe2 Bxe5 dxe5 Nd7 Bf4 f6 exf6 Qxf4 fxg7 Rg8 Qxe6+ ; The better 8.exd4: White gives a pawn but gets the e-file and the outpost e5. ; lit e5
+## Van Vliet against Znosko-Borovsky, part 2
+| Black's rook stands on the second rank, backed by the bishop on the b5-f1 diagonal and the square e4 for the knight. 16...Ne4 is not an outpost in Nimzowitsch's sense, because there is no file behind it, but it is a good substitute.
+| On 18...Bxe4 he notes that 18...dxe4, which would have made the bishop on d3 even stronger, was also attractive. And it gives him the chance to say something he values: the strength of a file or a diagonal always shows most clearly in a protected point. It is as if the abstract ideas of file and diagonal became material, because, for him, a protected square counts as material.
+| The rest is technique. Black's king walks to a4, and in diagram 95 the break 28...a5 decides. The Black rook on b3, which pins and attacks the e-pawn, is simply too strong, and the rest is obvious.
+fen: 4kb1r/pp3ppp/4pn2/1b1p4/3P1P2/P3PN2/1PrN2PP/R1B1R1K1 w k - 0 15
+as: b
+source: My System, illustrative game 3 (Van Vliet v. Znosko-Borovsky, Ostend 1907)
+dia: 95@27
+15. h3 Bd6 16. Nb1 Ne4 {Not an outpost, since no file stands behind it, but a good substitute.} 17. Nfd2 Bd3 18. Nxe4 Bxe4 {18...dxe4, strengthening the bishop on d3, was also good.} 19. Nd2 Kd7 20. Nxe4 dxe4 21. Rb1 Rhc8 {Both rooks on the c-file.} 22. b4 R8c3 23. Kf1 Kc6 24. Bb2 Rb3 25. Re2 Rxe2 26. Kxe2 Kb5 27. Kd2 Ka4 28. Ke2 {Diagram 95.} 28... a5 {The decisive break. Your rook pins and hits the e-pawn.} 29. Kf2 axb4 30. axb4 Kxb4 31. Ke2 Kb5 32. Kd2 Ba3 33. Kc2 Rxb2+ 34. Rxb2+ Bxb2 35. Kxb2 Kc4 36. g4 Kd3 37. g5 Kxe3 {The e-pawn falls and White resigned.}
+= A rook deep in the enemy camp ties the defence down; then a pawn break opens a second front.
+! 27 1 | Your king is on a4 and your rook on b3 holds White down. How do you break through? | Pawn to a5 | King takes a3 ~ The bishop on b2 guards a3. Open lines first with ...a5. | Rook takes e3 ~ The e-pawn is guarded by the king. First the pawn break.
+
+# Game 4: Lee against Nimzowitsch
+> File, outpost and seventh rank in one game. Black presses on the d-file against d4, breaks in along it, and then wins on White's second rank by choosing a new target there.
+| The fourth game, F. Lee against Nimzowitsch, Ostend 1907, carries the heading file, outpost, seventh rank. Nimzowitsch had Black.
+## Lee against Nimzowitsch, Ostend 1907, part 1
+| You play Black. The opening moves were already discussed in chapter one. After 9...dxe4 10.Nxe4 Nxe4 11.Bxe4 Nf6 you see the exchange followed by a gain of tempo: one pair of knights is traded on e4, and Black's other knight comes to f6 with an attack on the bishop that took back. Then 12...Nd5 starts the play down the d-file against the pawn on d4.
+| By move 19 Black has simply developed in peace. The target, d4, cannot move, so, Nimzowitsch asks, why get excited?
+as: b
+source: My System, illustrative game 4 (Lee v. Nimzowitsch, Ostend 1907)
+1. d4 Nf6 2. Nf3 d6 3. Nbd2 Nbd7 4. e4 e5 5. c3 Be7 6. Bc4 O-O 7. O-O exd4 8. cxd4 d5 {You strike at the centre.} 9. Bd3 dxe4 10. Nxe4 Nxe4 11. Bxe4 Nf6 {A trade followed by a gain of tempo: the bishop is attacked.} 12. Bd3 Nd5 {The knight eyes d4 down the d-file.} 13. a3 Bf6 {More pressure on d4.} 14. Qc2 h6 15. Bd2 Be6 16. Rae1 c6 {Quiet development. The d4 pawn cannot run away.}
+= When the target cannot move, develop in peace and gather your pieces against it.
+## Lee against Nimzowitsch, part 2
+| After 22...Ne7 the knight's work on d5 is over, and a change of scenery does it good: it heads for f5. White breaks the tension with 23.Ne5, the pieces come off, and after 26...Rd1+ Black forces his way into the enemy camp along the d-file. After 28.Rxc1 we have diagram 96.
+fen: r2q1rk1/pp3pp1/2p1bb1p/3n4/3P4/P2B1N2/1PQB1PPP/4RRK1 w - - 0 17
+as: b
+source: My System, illustrative game 4 (Lee v. Nimzowitsch, Ostend 1907)
+dia: 96@23
+17. Be3 Qb6 18. h3 Rad8 19. Rc1 Rd7 {Peaceful development: d4 is fixed, so there is no hurry.} 20. Rfe1 Rfd8 {Both rooks on the d-file.} 21. Qe2 Qc7 22. Bb1 Ne7 {The knight has done its job on d5. Now it heads for f5.} 23. Ne5 Bxe5 24. dxe5 Qxe5 {You win the e-pawn.} 25. Bxa7 Qxe2 26. Rxe2 Rd1+ {The d-file leads you into White's camp.} 27. Re1 Rxc1 28. Rxc1 {Diagram 96.}
+= Pressure on a fixed pawn down the file ends in a break into the enemy camp along that file.
+! 11 1 | Your knight on d5 has done its work. Where should it go next? | Knight to e7, heading for f5 | Knight takes e3 ~ It only trades a strong knight for a bishop. Give it a new task on f5. | Knight to b4 ~ White's pawn on a3 takes it.
+## Lee against Nimzowitsch, part 3
+| Now 28...Rd2, and the play on the seventh rank begins, though here it is White's second rank. 32...Ra2! allows bishops of opposite colours, after 33.Bxd5 Bxd5.
+| After 34...f5! we reach diagram 97, and Nimzowitsch says it is all according to his system. Black looks for a new object of attack on the seventh rank. Against a3 nothing more can be done, so Black wants to expose the pawn on g2, and he does it with a pawn advance on the kingside.
+| By 44.f3 White's position is very bad. The threat was ...g4, then ...g3+, fxg3 and ...Rxg2+. After 46...Re2 we reach diagram 98. White's back rank, here the first rank, is weak too, ...g4-g3 is threatened again, and White has hardly any moves to choose from.
+fen: 3r2k1/Bp2npp1/2p1b2p/8/8/P6P/1P3PP1/1BR3K1 b - - 0 28
+as: b
+source: My System, illustrative game 4 (Lee v. Nimzowitsch, Ostend 1907)
+dia: 97@13 98@37
+28... Rd2 {The rook is on White's second rank, your seventh.} 29. b4 Nd5 30. Be4 Nf6 31. Bc2 Nd5 32. Be4 Ra2 {You allow bishops of opposite colours.} 33. Bxd5 Bxd5 34. Rc3 f5 {Diagram 97. a3 is done for as a target, so you go after g2 with a kingside advance.} 35. Kh2 Kf7 36. Bc5 g5 37. Rd3 b5 38. Bd4 Be4 39. Rc3 Bd5 40. Bc5 Kg6 41. Rd3 h5 42. Bb6 f4 43. Bd4 Kf5 44. f3 {The threat was ...g4, ...g3+, fxg3 and ...Rxg2+.} 44... g4 45. hxg4+ hxg4 46. Kg1 Re2 {Diagram 98. The first rank is weak and ...g3 is coming.}
+= When one target on the seventh rank is used up, choose the next one and open it with your pawns.
+! 12 1 | Nothing more can be done against a3. What is your next plan? | Pawn to f5, starting a kingside advance against g2 | Rook takes a3 ~ The rook on c3 guards a3. That target is used up. | King to f8, to centralise ~ Not yet. First choose a new target on the seventh rank: g2.
+## Lee against Nimzowitsch, part 4
+fen: 8/8/2p5/1p1b1k2/1P1B1pp1/P2R1P2/4r1P1/6K1 w - - 2 47
+as: b
+source: My System, illustrative game 4 (Lee v. Nimzowitsch, Ostend 1907)
+47. fxg4+ Ke4 {The king attacks the rook and the bishop.} 48. Rd1 Bb3 49. Rf1 Kxd4 50. Rxf4+ Re4 51. Rf6 Bd5 52. Rg6 Re2 {Back to the second rank.} 53. Kh2 Rxg2+ {The target falls.} 54. Kh3 Ra2 {And White resigned.}
+= The seventh rank target, g2, falls in the end.
+
+# Game 5: Haken against Giese
+> An outpost knight on e4, supported by every Black piece, is traded off, and the pawn that takes back becomes an even stronger replacement.
+| In the next two games, Nimzowitsch says, the outpost knight is the hero. In the first it is traded, but the piece that takes back replaces it. In the second its skill in manoeuvring is what counts.
+| The first is Dr Haken against Giese, Riga 1913. Giese, with Black, won.
+## Haken against Giese, Riga 1913, part 1
+| You play Black. In the Exchange French with knights on f3 and f6, the pin of a knight by Bg5 or ...Bg4 is one of the main themes. Here h3 and ...h6 rule it out, and all the action is on the e-file. 10...Ne4 sets up the outpost. After 16...Bf5!, diagram 99, every Black piece aims at the strategic point e4. Nimzowitsch calls that emphasising its strength.
+as: b
+source: My System, illustrative game 5 (Haken v. Giese, Riga 1913)
+dia: 99@32
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. Nf3 Bd6 5. Bd3 Nf6 6. h3 O-O 7. O-O h6 {With h3 and ...h6 there are no pins: the play will be on the e-file.} 8. Nc3 c6 9. Ne2 Re8 10. Ng3 Ne4 {The outpost on the e-file, in White's half.} 11. Nh5 Nd7 12. c3 Ndf6 13. Nh2 Qc7 14. Nxf6+ Nxf6 15. Nf3 Ne4 {Back on the outpost.} 16. Bc2 Bf5 {Diagram 99. Every piece aims at e4.}
+= Point all your pieces at the outpost square: that is how you emphasise its strength.
+! 31 1 | Your knight sits on e4. How do you make the outpost stronger? | Bishop to f5, adding another guard and aiming at e4 | Knight takes f2 ~ It gives up the outpost for a pawn. Support it instead. | Pawn to f5 ~ It blocks your bishop. Bring the bishop to f5 first.
+## Haken against Giese, part 2
+| The pressure down the file grows with every move. After 21...f4 22.Nxe4 dxe4 the outpost knight is gone, but it has a worthy replacement: the semi-passed pawn on e4. 25...Bg6! prepares ...Kh7 and ...e4-e3, and there is also the threat of a pawn advance against h3, with ...h5 and ...g4. After 28...Rxe5 we have diagram 100.
+fen: r3r1k1/ppq2pp1/2pb3p/3p1b2/3Pn3/2P2N1P/PPB2PP1/R1BQ1RK1 w - - 4 17
+as: b
+source: My System, illustrative game 5 (Haken v. Giese, Riga 1913)
+dia: 100@23
+17. Nh4 Bh7 18. Be3 g5 19. Nf3 f5 20. Re1 Re7 {The pressure on the file grows with every move.} 21. Nd2 f4 22. Nxe4 dxe4 {The knight is gone, but the semi-passed pawn on e4 replaces it.} 23. Bd2 Rae8 24. c4 c5 25. Bc3 Bg6 {Ready for ...Kh7 and ...e3, and for ...h5 and ...g4 against h3.} 26. Qg4 cxd4 27. Bxd4 Be5 28. Bxe5 Rxe5 {Diagram 100.} 29. Qd1 Rd8 30. Qb1 Rd2 {Your rook reaches White's second rank.} 31. Bxe4 Qc5 32. Bd5+ Kg7 33. Qc1 Qxf2+ 34. Kh1 Rexd5 {And White resigned.}
+= When the outpost piece is traded, the piece that takes back can be an even better outpost.
+! 33 1 | Your rook is on d2 and your queen on c5. How do you break in? | Queen takes f2 with check | Rook takes b2 ~ It wins a pawn, but Qxf2+ breaks open the king. | Queen takes d5 ~ The c4 pawn takes back. Qxf2+ breaks into the king's position.
+|? @24 ; Rad1 e3 Bxg6 exf2+ Kxf2 Qc5+ Kf1 Qxc4+ Kf2 Qc5+ Kf1 Qb5+ Kf2 Qxb2+ Kf1 Qb5+ Kf2 Qb6+ Kf1 Qa6+ Kf2 Qxa2+ Kf1 Qa6+ Kf2 Qb6+ Kf1 ; If 29.Rad1: the queen collects pawn after pawn with check, then trades on e1 and takes on g6. ; arrow c5c4 c4b5
+| If 29.Rad1, Black plays 29...e3 30.Bxg6 exf2+ and then the queen gives check after check, picking up pawns on c4, b2 and a2 on the way, and finally trades twice on e1 and takes on g6. Nimzowitsch calls it a nice picture of the theme of taking a pawn with check, and points back to diagram 73 earlier in this chapter. He sums up the game as a clear, and so good, illustration of the outpost.
+
+# Game 6: Tarrasch against Berger
+> An old game with a modern lesson. Black's doubled pawns become weak only because he advances them; White then wins the d5 square and the c-file, and a slip by Black ends the game.
+| The sixth game, Tarrasch against J. Berger, Breslau 1889, comes from what Nimzowitsch calls the very early days of chess knowledge. After a Ruy Lopez opening Tarrasch gave his opponent doubled pawns with 8.Nb4, 9.Nxc6 and 10.Bxc6+, diagram 101. For the moment, Nimzowitsch says, the weakness of those pawns should not be very great.
+## Tarrasch against Berger, Breslau 1889, part 1
+| Then 11.O-O O-O 12.Qe2 c5?, diagram 102. Today that move would be called bad. The advance shows up the weakness of the doubled pawns more than any central advance by White would. On the contrary, if White pushed d3-d4 and Black took with the e-pawn, the pawn on c6 would watch White's outpost square on the d-file, d5. You can see, he says, how the system makes thinking easier. The right policy was to wait, with ...Re8 and ...Bf8.
+| 13.c3 aims to get in d3-d4 as fast as possible and at any price. Today we know that an attack in the centre is not the only good plan. The right plan was Nf3-d2-c4, and then b4 or f4, with the centre staying quiet. After 19...Nc5 we reach diagram 103. The fate of the game depends on this knight. If it is driven away, c7 can become weak.
+source: My System, illustrative game 6 (Tarrasch v. Berger, Breslau 1889)
+dia: 101@20 102@24 103@38
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. Nc3 Bb4 6. Nd5 Be7 7. d3 d6 8. Nb4 {The knight heads for c6 to give Black doubled pawns.} 8... Bd7 9. Nxc6 Bxc6 10. Bxc6+ bxc6 {Diagram 101. Doubled pawns, but for now not a great weakness.} 11. O-O O-O 12. Qe2 c5 {Diagram 102. This advance is what makes the doubled pawns weak. Waiting with ...Re8 and ...Bf8 was better.} 13. c3 {You want d4 at any price. Nd2-c4 with b4 or f4 was the modern plan.} 13... Nd7 14. d4 exd4 15. cxd4 Bf6 16. Be3 cxd4 17. Bxd4 Re8 18. Qc2 Bxd4 19. Nxd4 Nc5 {Diagram 103. Everything hangs on this knight. If it is driven away, c7 gets weak.}
+= Doubled pawns become weak when they advance. Leave them where they stand and wait.
+! 18 1 | Your knight has taken on c6 and Black took back with the bishop. How do you give Black doubled pawns? | Bishop takes c6 with check | Castle first ~ Then Black can keep his pawns healthy. Take on c6 now. | Bishop to b3 ~ The chance for doubled pawns is gone.
+## Tarrasch against Berger, part 2
+| After 21...Reb8 White has the d-file with the square d5. The e-file is useless for Black, partly because e4 is protected, partly because his rooks are needed to stop b2-b4. Then 22.Rab1 a5 23.Kh1(!), diagram 104.
+| The idea of this subtle king move is to let the centre come forward as a weapon. Now 24.e5 Qxe5 25.Nc6 is threatened, which would fail at once to the check on e3. But Nimzowitsch does not give the king move a positive value, because Black had to play ...Rb7 to double his rooks anyway. Black is working on the b-file against the advance b4, or the square b4.
+| 23...Rb6 was not good, because now White is suddenly strong on the d-file: a knight on d5 will hit the rook. Better was 23...Rb7, suggested by Steinitz, or something passive such as 23...h6. For example 23...h6 24.e5 dxe5 25.Qxc5 exd4 26.Rxd4 a4, with pressure from Black's b-file, 27.Rb4 Qd6, and Black is comfortably equal. Or 23...Rb7 24.Ne2 Rab8 25.Nc3 and then ...a4, and the b-file makes itself felt.
+| 24.Ne2 Ne6 25.Nc3 Rc6: you can understand that Berger did not like the threatened Nd5, but an orderly retreat, 25...Qd8 26.Nd5 Rb7 and ...Rab8, was better. White's plan with Qa4 and Rc1 then becomes crystal clear: he wants the c-file, which is still contested, and then at the right moment to raise the stakes with Qc6.
+fen: r2qr1k1/2p2ppp/p2p4/2n5/3NP3/8/PPQ2PPP/R4RK1 w - - 1 20
+source: My System, illustrative game 6 (Tarrasch v. Berger, Breslau 1889)
+dia: 104@7 105@23 106@26
+20. f3 Qf6 21. Rfd1 Reb8 {The b-file against b2-b4. The e-file is of no use to Black.} 22. Rab1 a5 23. Kh1 {Diagram 104. Now e5 is a real threat, since there is no check on e3.} 23... Rb6 {Not good: Nd5 will come with tempo. 23...Rb7 or 23...h6 was better.} 24. Ne2 Ne6 25. Nc3 Rc6 {25...Qd8 and ...Rb7 was a calmer retreat.} 26. Qa4 {The queen eyes c6 and the c-file.} 26... Rc5 27. Nd5 {The outpost on d5.} 27... Qd8 28. Rbc1 Rxc1 29. Rxc1 {You take the c-file and prepare Qc6.} 29... c5 30. Rd1 Nd4 31. Qc4 {Diagram 105. All your pieces aim at d5.} 31... Rb8 32. b3 Rc8 {Diagram 106. An error.} 33. Rxd4 {The rook removes the knight.} 33... cxd4 34. Ne7+ {The fork. Not 34.Qxc8 Qxc8 35.Ne7+, since the d-pawn would queen.} 34... Qxe7 35. Qxc8+ Qf8 36. Qxf8+ Kxf8 {And you win the pawn ending with your distant passed pawn.}
+= A square like d5 is a base for long manoeuvres: the defender, cramped and without a base, runs out of breath.
+! 28 1 | You have taken on d4 and Black took back. Black's rook stands on c8. What now? | Knight to e7 with check, forking king and rook | Queen takes c8 with check ~ After Qxc8 Ne7+ Kf8 Nxc8 the d-pawn runs and queens. | Push the b-pawn ~ Too slow: the d-pawn runs. The fork on e7 wins at once.
+|? @7 ; h6 e5 dxe5 Qxc5 exd4 Rxd4 a4 Rb4 Qd6 ; The passive 23...h6: White breaks with e5, but Black's b-file pressure keeps the balance. ; lit b4
+|? @7 ; Rb7 Ne2 Rab8 Nc3 a4 ; Steinitz's 23...Rb7: doubled rooks on the b-file and ...a4, and the file makes itself felt. ; arrow b7b2
+|? @11 ; Qd8 Nd5 Rb7 ; The orderly retreat 25...Qd8, with ...Rab8 to follow. ; lit d5
+|? @28 ; Qxc8 Qxc8 Ne7+ Kf8 Nxc8 d3 ; Taking the rook first lets the d-pawn run. ; arrow d4d1
+| Diagram 105 shows the knight on d4 that White wants to trade, perhaps by Nd5-c3-e2, so that he can attack the d-pawn as much as he likes. Such an attack is bound to succeed, Nimzowitsch says, because the defending pieces easily end up badly placed, for example a Black rook on d7 and queen on e7 against a White rook on d5 and queen on d3. Then the e-pawn attacks the pinned d-pawn a third time and wins it.
+| Look how White's pieces, the queen on c4 above all, aim at d5. A player who owns a square like d5 can go in for long manoeuvres with it as a base: his pieces pass through it, and the poor d6 pawn is attacked first from one side, then from the other, until the defender is out of breath and can no longer keep pace. That is easy to understand: he is manoeuvring without a base and he is cramped as well.
+| It did not go quite like that here, because Black made a mistake that took the game off its logical path. After 32...Rc8? came 33.Rxd4 cxd4 34.Ne7+, and White won the pawn ending thanks to his distant passed pawn. That ending comes back later in the book.
+
+# Game 7: Rabinovich against Nimzowitsch
+> White cannot decide between two files, the d-file and the g-file. Black takes over the d-file himself, sends his knight into White's back ranks, and finishes with a mating net.
+| Nimzowitsch calls the next game a heavyweight encounter: Rabinovich against Nimzowitsch, Baden-Baden 1925, with Nimzowitsch as Black.
+## Rabinovich against Nimzowitsch, Baden-Baden 1925, part 1
+| You play Black. After 8...Nbd7 Black has a solid but cramped game, the kind that, as a rule, can only be freed slowly. After 10.Qe2, diagram 107, Nimzowitsch played 10...e5. 10...Nh5 was slower but more fitting. After 11.dxe5 Bxf3! he did not take back with the knight, because 11...Nxe5 12.Nxe5 dxe5 13.Rfd1 would give White pressure on the d-file.
+| After 14...Rb8 it is already clear that White's hold on the d-file, with an outpost knight on d5, can be loosened by ...c6. Then the d6 pawn is easy enough to defend, because it stands on the colour of Black's bishop. But what about the g-file, opened by gxf3? We shall soon see.
+| 17...a5: the knight on c5 is not an outpost, but it is strong. Nimzowitsch recommends practising this: put knights on squares from which they cannot be driven away. 18...g6 loosens the king's position, but the threat of Qc2 forced it. After 20...c6! 21.Nf4 Rb7!, diagram 108, the g-file question is settled. A sacrifice on g6, a revolutionary attack, is now clearly threatened, while slow undermining with h4-h5 is hard to arrange.
+as: b
+source: My System, illustrative game 7 (Rabinovich v. Nimzowitsch, Baden-Baden 1925)
+dia: 107@19 108@42
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. Nc3 Bb7 5. Bg5 h6 6. Bh4 Be7 7. e3 d6 8. Bd3 Nbd7 {Solid but cramped: such positions free themselves slowly.} 9. O-O O-O 10. Qe2 {Diagram 107.} 10... e5 {10...Nh5 was slower but better.} 11. dxe5 Bxf3 {Not 11...Nxe5 12.Nxe5 dxe5 13.Rfd1 with pressure on the d-file.} 12. gxf3 Nxe5 13. Bxf6 Bxf6 14. Be4 Rb8 {You can always loosen a knight on d5 with ...c6.} 15. Rad1 Nd7 16. Nd5 Nc5 17. Bb1 a5 {Not an outpost, but a knight that cannot be driven away.} 18. Kh1 g6 {Forced by the threat of Qc2.} 19. Rg1 Bg7 20. Rg3 c6 {The knight on d5 must go.} 21. Nf4 Rb7 {Diagram 108. The rook guards the seventh rank against a sacrifice on g6.}
+= Put your knights where they cannot be driven away, and meet each enemy outpost with a pawn.
+! 39 1 | White's knight sits on d5, and the d-file looks like White's. How do you take the sting out? | Pawn to c6 | Knight to e6 ~ It invites the knight to f6 and does not touch d5. | Bishop to e5 ~ The knight stays on d5. Kick it with ...c6.
+|? @21 ; Nxe5 Nxe5 dxe5 Rfd1 ; The natural recapture 11...Nxe5 gives White pressure on the d-file. ; arrow d1d7
+## Rabinovich against Nimzowitsch, part 2
+| 23.b3. White could also have tried 23.Nh5 Qxb2 24.Rxg6 fxg6 25.Qxg6, but the attack should not succeed. 24.Ne2, to bring the knight to d4, shows White's dilemma: there are two files, the d and the g, he cannot make up his mind between them, and that indecision is his downfall.
+| 27...h5!!, diagram 109, does more than make room for ...Bh6. The h-pawn will play a leading part. 29...d5 gets rid of the weak pawn on d6, and Black will soon take over the d-file himself. Against 32.Nd4 he had 32...Bf4, for example 33.exf4 Qxd4 34.f5 h4! 35.Rg4 Qc3, and f3 is hard to hold.
+| 32...Bg7, diagram 110: giving up the h6-f4 diagonal is hard, but easy, says Nimzowitsch, for anyone who knows that a piece which steps in between on such a line, here perhaps a knight on d4, must be put under pressure. He did not like 32...Rd2 at once, because of 33.Nd4 Bxf4 34.Rf3.
+| On 33.Qc1 he had been expecting, at last, the sacrifice on g6, and had a nice problem ready for his opponent: 33.Bxg6 h4! 34.Rg4 fxg6 35.Rxg6 Qf5 36.Rxg7 Qe4+ 37.Qg2, forced, 37...Rd1+ 38.Ng1, and now the point, 38...h3!! 39.Qxe4 Nxe4, with mate threatened on f2.
+| After 33...Qd6, diagram 111, comes what he calls a textbook exploitation of the d-file, from his own textbook, but with a charming twist. Without his rules to fall back on, he says, he would never have found the final manoeuvre. He tells us his feelings move by move. When White played 36.Ng1 he was glad to be rid of the knight. 36...Nc3 brings the knight into White's base camp, the first and second ranks. On 37.a3? Na2 wins the a-pawn. After 38...Nb4 he had the unpleasant feeling that he had let the bishop go and given it room. After 39.Be4 Rd1 his first thought was what a pity, now the queen gets out too. But soon he saw a mate glimmer, the same one he had in mind since move 33. 40.Qc4 is diagram 112.
+| 40...f5! 41.Bf3 h3! 42.Rg3 Nd3! 43.Qc2 Rc1, and he was glad to see the White queen having to go home. After 44.Qe2 Rb1 White resigned, because of the deadly flanking attack by the rook along his back ranks. His verdict: the system had supported the combinational style of play very well.
+fen: 3q1rk1/1r3pb1/1ppp2pp/p1n5/2P2N2/4PPR1/PP2QP1P/1B1R3K w - - 2 22
+as: b
+source: My System, illustrative game 7 (Rabinovich v. Nimzowitsch, Baden-Baden 1925)
+dia: 109@12 110@22 111@24 112@37
+22. Qc2 Qf6 23. b3 Re8 24. Ne2 {White cannot choose between the d-file and the g-file.} 24... Rd7 25. Rd2 Red8 26. Nf4 Kf8 27. Qd1 h5 {Diagram 109. Room for ...Bh6, and the h-pawn will lead the attack.} 28. Qg1 Bh6 29. Ne2 d5 {You get rid of the weak d6 pawn and take over the d-file.} 30. cxd5 Rxd5 31. Rxd5 Rxd5 32. f4 Bg7 {Diagram 110. You give up the diagonal, to keep the pressure on d4.} 33. Qc1 Qd6 {Diagram 111. Now the d-file is yours.} 34. Bc2 Ne4 35. Rg2 h4 36. Ng1 Nc3 {The knight heads for White's base camp.} 37. a4 Na2 38. Qf1 Nb4 39. Be4 Rd1 40. Qc4 {Diagram 112.} 40... f5 {The bishop is chased.} 41. Bf3 h3 {The h-pawn plays its part.} 42. Rg3 Nd3 {The knight joins the rook.} 43. Qc2 Rc1 {The queen has to go home.} 44. Qe2 Rb1 {The rook comes round, and White resigned.}
+= Take the file your opponent cannot make up his mind about, and use it to send your pieces into his back ranks.
+! 29 1 | Your knight is on e4 and White's knight has gone back to g1. How do you get into White's base? | Knight to c3, heading for a2 and b4 | Knight takes f2 ~ The queen takes back: a piece for a pawn. Go round by c3. | Pawn to f5 ~ Later. First the knight heads for White's camp.
+|? @2 ; Nh5 Qxb2 Rxg6 fxg6 Qxg6 ; 23.Nh5 with a sacrifice on g6: dangerous-looking, but it should not succeed. ; arrow g3g6
+|? @20 ; Nd4 Bf4 exf4 Qxd4 f5 h4 Rg4 Qc3 ; Against 32.Nd4 Black had ...Bf4, and f3 is hard to hold. ; lit f3
+|? @21 ; Rd2 Nd4 Bxf4 Rf3 ; Why not 32...Rd2: 33.Nd4 Bxf4 34.Rf3 and White is active. ; lit d4
+|? @22 ; Bxg6 h4 Rg4 fxg6 Rxg6 Qf5 Rxg7 Qe4+ Qg2 Rd1+ Ng1 h3 Qxe4 Nxe4 ; The problem Black had ready for 33.Bxg6: after ...h3!! the mate threat on f2 wins. ; lit f2
+|? @30 ; a3 Na2 ; 37.a3 loses the pawn to ...Na2 and ...Nxa3 later. ; lit a3
+
+# Game 8: Sämisch against Nimzowitsch
+> The immortal zugzwang game. A knight outpost on c4 is only ever a threat, a ghost, yet White spends two tempi to remove it. Then a piece sacrifice gives Black the seventh rank, and White runs out of moves.
+| For the eighth game Nimzowitsch chose a short game known everywhere as the immortal zugzwang game: Sämisch against Nimzowitsch, Copenhagen 1923. What interests him here is that the outpost appears only as a threat, a spectre. And yet its effect is enormous.
+## Sämisch against Nimzowitsch, Copenhagen 1923
+| You play Black. 8...c6 secures the position. 10...a6! protects the outpost square c4, with ...a6 and ...b5. Then 12...Nc6, diagram 113: the spectre glides silently towards c4. 13.Nxc6: Sämisch gives up two tempi, trading his knight that had used up many moves for the hardly developed knight on c6, only to get rid of the ghost.
+| On 15...Nh5 Nimzowitsch notes that he could have raised another spectre with 15...Qb7 and the knight going f6-d7-b6-c4, but he wanted to turn to the kingside. After 16...f5! 17...b4! and 20.e4, diagram 114, comes 20...fxe4!. The sacrifice looks surprising but comes from sober calculation: for one piece Black gets two pawns, the seventh rank, and a hopelessly tangled White queenside.
+| After 25...h6!!, diagram 115, White is in zugzwang. He has no useful moves left. If 26.Kh2, then 26...R5f3, and the same after 26.g4. Black can just make waiting moves with his king, and White has to walk into the blow himself. So White resigned.
+as: b
+source: My System, illustrative game 8 (Sämisch v. Nimzowitsch, Copenhagen 1923)
+dia: 113@24 114@39 115@50
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Bb7 5. Bg2 Be7 6. Nc3 O-O 7. O-O d5 8. Ne5 c6 {You secure your position.} 9. cxd5 cxd5 10. Bf4 a6 {Protecting c4, the outpost square, with ...a6 and ...b5.} 11. Rc1 b5 12. Qb3 Nc6 {Diagram 113. The spectre glides towards c4.} 13. Nxc6 {White spends two tempi just to get rid of the ghost.} 13... Bxc6 14. h3 Qd7 15. Kh2 Nh5 {You turn to the kingside. 15...Qb7 and Nf6-d7-b6-c4 was another spectre.} 16. Bd2 f5 17. Qd1 b4 {The knight is driven back.} 18. Nb1 Bb5 19. Rg1 Bd6 20. e4 {Diagram 114.} 20... fxe4 {The piece sacrifice: two pawns, the seventh rank and a tangled White queenside for a knight.} 21. Qxh5 Rxf2 {The rook is on the seventh rank, White's second.} 22. Qg5 Raf8 23. Kh1 R8f5 24. Qe3 Bd3 25. Rce1 h6 {Diagram 115. Zugzwang: every White move loses something.}
+= An outpost can work as a mere threat. And the seventh rank, held firmly, can leave the opponent with no moves at all.
+! 39 1 | White has just played e4 to open lines. How do you answer? | Pawn takes e4, leaving the knight on h5 | Knight to f6 ~ Too passive. Take on e4: two pawns and the seventh rank for the knight. | Pawn to f4 ~ It closes the f-file you need. Take on e4.
+|? @50 ; Kh2 R5f3 ; If the king moves, the rook comes to f3 and wins. ; lit f3
+|? @50 ; g4 R5f3 ; If the g-pawn moves, the same blow. ; lit f3
+| Notice how every White piece is tied: the bishops cannot move without dropping something, the rooks guard the first rank, and the queen must watch f2 and f3. Black, meanwhile, can wait with his king. That is zugzwang.
+
+# A last look at the open file
+> Before the passed pawn, the book bids the open file goodbye with three more games. Nimzowitsch also answers critics: the system is not for weak players only, because it shows strong players the plan behind moves they used to make by habit.
+| At this point the original book ended its first volume, and the next three games open the second. Nimzowitsch introduces them with a farewell. The new volume will lead to passed pawns and the endgame, but first he wants a few more games in which, a little surprisingly, the open files are the stars. The reader knows by now how much he loves the open file, so he waves goodbye to it several times over, like someone at a station waving a handkerchief, and imagines the open file whispering to her companion, the outpost knight.
+| Then he turns to the new heroes, the passed pawns. He pictures them as ambitious young people on their way up who, as happens in life, get stuck somewhere. Then come the little endgame tricks, slow manoeuvres and patient advances, and later, when they learn how serious life is, they meet positional play.
+| He also replies to the critics of the first volume. Some said it could only help weaker players. He disagrees. The volume laid bare the essence of the elements, and that takes some philosophy and hard thinking. Weaker players might take away only patterns, though useful ones. But a strong player who follows the argument seriously gains a fresh way of looking at things. Manoeuvres he made a hundred times by habit suddenly show their theoretical meaning, as parts of a larger plan.
+| His example: a knight outpost on c5, guarded by the d4 pawn and backed by the open c-file, is one of the favourite manoeuvres of strong players, and so is the plain break into the seventh rank, a rook going c1-c7. But that the outpost is the preparation for the break, he says, was first made clear in his book.
+|? w 6k1/pp3ppp/8/2N5/3P4/8/PP3PPP/2R3K1 w - - 0 1 ; ; The outpost on c5, guarded by d4 and backed by the c-file, prepares the rook's break to c7. ; arrow c1c7 lit c5
+| He promises that in the chapter on the blockade he will justify the need to blockade a passed pawn in detail, because that reasoning lets him draw important strategic connections. If he only told readers to blockade passed pawns, his book would be a collection of handy tips from an experienced housewife. And he sees the chapter on passed pawns as a training ground for positional play, which is so closely tied to the elements that it should not surprise anyone to find them woven together.
+
+# Game 9: Nimzowitsch against Pritzel
+> Black weakens d6 with one careless pawn move, and the strong central file then justifies a long encirclement on the queenside. A rook makes a restricted advance d3-c3-c5-a5.
+| The ninth game is Nimzowitsch against Pritzel, played in a tournament in Copenhagen on 6 December 1922.
+## Nimzowitsch against Pritzel, Copenhagen 1922, part 1
+| 6.Qd2 was played so that the bishop on g7 could be traded by Bh6. After 8.O-O-O the plan is tempting because the means are so simple: White allows the queens to come off and aims for an advantage on the d-file.
+| 9...c6? weakens an important square, d6, and moves like that should be avoided if possible. In fact a White piece soon settles on d6. The important point for the student is this: before ...c6 the d-file was only under pressure; after ...c6 it is weakened.
+| So Black should have thought about leaving the c-pawn alone, for example with 9...Nc6. Play could go 10.h3, so that the knight can come to f3 without being hit by ...Ng4, 10...Nd4!? 11.Nf3!, but not 11.Bxd4 exd4 12.Rxd4 Ng4!, and after 11...Nxe2+ 12.Rxe2 or 11...Nxf3 12.Bxf3 White is better. So against 10.h3 Black had to play 10...Be6!, for example 11.Nf3 h6 12.Rhd1 a6, and that is diagram 117.
+| In diagram 117 White certainly has the d-file. But neither a break-in nor an outpost by a later Nd5 is possible, so the file's value looks doubtful. White's e4 pawn needs protection, which ties him down a little. Black can either contest the file at once with ...Rfd8, intending trades on d8 and then ...Nxe5 and ...Nxe4, after first securing h6 against the bishop on e3 with ...Kh7 or ...g5, or else the line ends with Nxe4, Bxe5 and Bxh6. Or he can manoeuvre slowly: ...Rfc8, the king walks g8-f8-e8, and then the rook goes c8-d8 to fight for the file. With that second plan White has little to do on the d-file.
+| 10.a4, diagram 118, looks compromising but has good reasons. First, ...b5 must be prevented, since it would attack e4 indirectly. Second, Black's queenside is to be besieged. Nimzowitsch feels entitled to this ambitious plan of encirclement, because the clear advantage he has on the central file after 9...c6 rightly extends its influence to the flanks.
+|_ A superior position in the centre justifies an attack far out on the flank.
+| After 12.Nge2, diagram 119, came 12...Nd7. In unusual situations, he notes, normal moves rarely fit. The right way was ...Na6, then ...Rfe8 and ...Bf8, guarding the weak d6. The position would have been quite tenable. After 17.Na4 it is clear that development with ...Na6 would have cost less time than the trip b8-d7-b6-c8. White has a strong position far out on the queenside and threatens to close the ring with Nc5. 10.a4! was not so short of attacking force after all. Then 17...b6!, diagram 120, an excellent defence.
+source: My System, illustrative game 9 (Nimzowitsch v. Pritzel, Copenhagen 1922)
+dia: 116@17 118@19 119@23 120@34
+1. d4 g6 2. e4 Bg7 3. Nc3 d6 4. Be3 Nf6 5. Be2 O-O 6. Qd2 {So that Bh6 can trade the bishop on g7.} 6... e5 7. dxe5 dxe5 8. O-O-O {You allow the queen trade and aim for the d-file.} 8... Qxd2+ 9. Rxd2 {Diagram 116.} 9... c6 {This weakens d6. Before it the d-file was only under pressure; now it is weakened.} 10. a4 {Diagram 118. It stops ...b5 and starts the siege of Black's queenside.} 10... Ng4 11. Bxg4 Bxg4 12. Nge2 {Diagram 119.} 12... Nd7 {...Na6, ...Rfe8 and ...Bf8 was the right set-up.} 13. Rhd1 Nb6 14. b3 Bf6 15. f3 Be6 16. a5 Nc8 17. Na4 {Nc5 is threatened.} 17... b6 {Diagram 120. A fine defence.}
+= A lasting advantage on the central file entitles you to attack far out on the wing.
+! 18 1 | Black has weakened d6 with ...c6. Where do you start your plan? | Pawn to a4, to stop ...b5 and besiege the queenside | Knight to f3 ~ It runs into ...Ng4. The central advantage should now be used on the flank. | Rook from h1 to d1 ~ Useful, but Black answers ...b5 and gets play against e4.
+|? @17 ; Nc6 h3 Nd4 Nf3 Nxe2+ Rxe2 ; The better 9...Nc6, 10.h3 Nd4: White still keeps the edge with Nf3. ; lit d4
+|? @17 ; Nc6 h3 Nd4 Bxd4 exd4 Rxd4 Ng4 ; But not 11.Bxd4: after ...exd4 Rxd4 the knight jumps to g4. ; arrow f6g4
+|? @17 ; Nc6 h3 Be6 Nf3 h6 Rhd1 a6 ; Diagram 117. With ...Nc6 and ...Be6, White's d-file is of doubtful value: no break-in and no outpost. ; lit d5 d6
+## Nimzowitsch against Pritzel, part 2
+| Against 17...b6 the obvious grab fails: 18.axb6 axb6 19.Nxb6 Nxb6 20.Bxb6, and then 20...Bg5 hits the rook on d2. So White played 18.Rd3!, the restricted advance, here especially flexible: the rook goes from the d-file to the c-file, and from there to the a-file.
+| 18...bxa5 was bad. The right move was ...Rb8, and Black's position still had some life. Nimzowitsch adds that, like Lasker, he believes in defence. 21.Nec3: the a-pawn cannot run away. 24.Nca4: one knight makes way for the other.
+| After 28.Rd6, diagram 121, he points out that he only now occupies d6, the square Black weakened back on move 9. But the chance had been there all along. 28...Rd8 29.Rxe6, and Black resigned, since 29...fxe6 30.Nxe6+ forks king and rooks.
+fen: r1n2rk1/p4p1p/1pp1bbp1/P3p3/N3P3/1P2BP2/2PRN1PP/2KR4 w - - 0 18
+source: My System, illustrative game 9 (Nimzowitsch v. Pritzel, Copenhagen 1922)
+dia: 121@21
+18. Rd3 {The restricted advance: from the d-file to the c-file, and on to the a-file.} 18... bxa5 {Bad. ...Rb8 kept some life in Black's game.} 19. Rc3 Ne7 20. Rc5 {Now along the fifth rank to a5.} 20... Rfb8 21. Nec3 {The a-pawn cannot run away.} 21... a6 22. Rxa5 Kg7 23. Nb6 Ra7 24. Nca4 {One knight makes room for the other.} 24... Rab7 25. Rxa6 Nc8 26. Nxc8 Rxc8 27. Nc5 Rbc7 28. Rd6 {Diagram 121. At last the rook takes the square weakened on move 9.} 28... Rd8 29. Rxe6 {If 29...fxe6, 30.Nxe6+ forks. Black resigned.}
+= Take a file sideways: up the file a short way, then along a rank to the target.
+! 0 1 | You want to use your rook against Black's queenside. How? | Rook to d3, heading for c3 and then the a-file | Pawn takes b6 ~ After axb6 Nxb6 Nxb6 Bxb6 Bg5 the rook on d2 is hit. | Pawn to b4 ~ Slow, and it loosens your queenside. The rook swing Rd3 attacks at once.
+|? @0 ; axb6 axb6 Nxb6 Nxb6 Bxb6 Bg5 ; The greedy 18.axb6: after the trades, ...Bg5 hits the rook on d2. ; arrow g5d2
+|? @23 ; fxe6 Nxe6+ ; If Black takes the rook, the knight forks king and rooks. ; arrow c5e6
+
+# Game 10: Nimzowitsch against Tarrasch
+> A quiet, almost harmless-looking ending in which the defender must take great care. White improves with waiting moves, uses the c-file as a springboard to the g-file, and wins on the seventh rank.
+| In the last game we learned something about the resources of the player who defends a file. Since that is of real practical value, Nimzowitsch follows it with a second game that is just as instructive on the point: Nimzowitsch against Tarrasch, Breslau 1925.
+## Nimzowitsch against Tarrasch, Breslau 1925, part 1
+| 3...d5 is playable, he says, but more solid lines are 3...e6 4.d4 cxd4 5.Nxd4 Bb4, or 3...Nc6 4.d4 cxd4 5.Nxd4 with ...e6. White can then try to tie Black down slowly with e4, but Black has enough resources: he names ideas with the queen to a5, castling followed by ...f5, and ...b6 with ...Bb7, and suggests you look at the lines yourself. After 5.d4, he thinks the best for Black is 5...Nxc3 6.bxc3 cxd4 7.cxd4 e6.
+| 7.e3 is very restrained. He chose it because he saw that the more enterprising 7.e4, and 7.Nxd5 exd5 8.e4, were less effective. For example 7.e4 Nxc3! 8.Qxc3, since after 8.Qxd8+ Kxd8 9.bxc3 White would have to look after a weak c-pawn on an open file, 8...Nc6 9.a3 Qa5!, or 9.Bb5 Bd7, with equality. Or 7.Nxd5 exd5 8.e4 dxe4! 9.Qxd8+ Kxd8 10.Ng5 Bb4+ 11.Bd2 Bxd2+ 12.Kxd2 Ke7 with a level game. If you are interested in development, look at 7.Nxd5 exd5 8.e4 Nc6, instead of 8...dxe4: after 9.Qxd5 Qxd5 10.exd5 Nb4 comes 11.Bb5+, and Black will be hard put to find a good move.
+| After 13.Bd2, diagram 123, the position looks harmless but is very dangerous. White threatens to take the c-file, and his king has a comfortable square on e2, which cannot be said of Black's king. In positions like this the defender must play with extreme care.
+| 13...Bc5 aims to drive the knight from the centre. But the knight goes to b3 and comes back in triumph to an outpost on c5, so the bishop move does not trouble White. The best seems 13...Be7, for example 14.e4 Nb6 15.Rc1 O-O 16.Ke2. White may be proud of his developed king, but the Black king can do without development, because the bishop on e7 is a cunning prime minister who runs the government well. For example 16...Bf6! 17.Be3 Rfc8 18.b3 Bxd4 19.Bxd4, and now ...Nd7, or 19...Rxc1 20.Rxc1 Rc8 21.Rxc8+ Nxc8 22.Kd3. The White king comes into its own, but the Black one is not far behind: 22...f6 23.Kc4 Kf7 24.Kb5 a6+, otherwise there is a bishop sacrifice, 25.Kc5 Ke7 and ...Kd7, with a draw.
+| After 14.Nb3, diagram 124, Black played 14...Bb4. 14...Bb6 or 14...Be7 was decidedly better. With the bishop on b6, c7 would be guarded against any break-in, and that is the method to use when you defend. After 14...Bb6 15.e4 Ne7! White's advantage would be minimal. By 17...Ke7 Black had made room for his king, but at the cost of precious time: the bishop went f8-c5-b4 only to be traded.
+| After 18.Rc4, diagram 125, 18...Na6 was an unpleasant retreat. After 18...Nc6 White would not have played 19.Nc5, because of 19...Na5! and ...b6, but would first have doubled his rooks, and Black would stand badly. After 19...Rd7 Black's position still inspires trust, but it is already slowly crumbling. White's next two moves turn Black's d-file into a passive onlooker, of no further use for attack. After 21...f6, diagram 126, Black intends ...e5. Is that a threat? If not, says Nimzowitsch, find a sensible waiting move for White!
+source: My System, illustrative game 10 (Nimzowitsch v. Tarrasch, Breslau 1925)
+dia: 122@12 123@25 124@27 125@35 126@42
+1. Nf3 Nf6 2. c4 c5 3. Nc3 d5 4. cxd5 Nxd5 5. d4 cxd4 {5...Nxc3 6.bxc3 cxd4 7.cxd4 e6 was best.} 6. Qxd4 e6 {Diagram 122.} 7. e3 {Restrained. 7.e4 and 7.Nxd5 lead to equality.} 7... Nc6 8. Bb5 Bd7 9. Bxc6 Bxc6 10. Ne5 Nxc3 11. Nxc6 Qxd4 12. Nxd4 Nd5 13. Bd2 {Diagram 123. Harmless-looking, but the c-file and the king's square e2 are White's.} 13... Bc5 {13...Be7 was the right defence.} 14. Nb3 {Diagram 124. The knight will come back to c5.} 14... Bb4 {14...Bb6, guarding c7, was much better.} 15. Rc1 Rd8 16. Bxb4 Nxb4 17. Ke2 Ke7 {The bishop went f8-c5-b4 only to be traded: time lost.} 18. Rc4 {Diagram 125.} 18... Na6 {An unpleasant retreat.} 19. Rhc1 Rd7 {Black still looks solid, but it is starting to crumble.} 20. f4 {This and the next move make Black's d-file useless.} 20... Rhd8 21. Nd4 f6 {Diagram 126. Black wants ...e5. Is it a threat?}
+= In a quiet ending, the side with the better king and the open file takes the c-file, and the defender must guard his seventh rank in time.
+! 26 1 | Black's bishop has come to c5 and attacks your knight on d4. Where does the knight go? | Knight to b3, to return to the outpost c5 later | Knight to f3 ~ It leaves the c-file and c5 behind. From b3 the knight comes back to c5. | Knight to b5 ~ It can be driven back by ...a6. On b3 it hits the bishop and eyes c5.
+|? @12 ; e4 Nxc3 Qxc3 Nc6 a3 Qa5 ; 7.e4 Nxc3! 8.Qxc3 Nc6 9.a3 Qa5 and Black is equal. ; lit c3
+|? @12 ; Nxd5 exd5 e4 dxe4 Qxd8+ Kxd8 Ng5 Bb4+ Bd2 Bxd2+ Kxd2 Ke7 ; 7.Nxd5 exd5 8.e4 dxe4!: a level ending. ; lit e7
+|? @12 ; Nxd5 exd5 e4 Nc6 Qxd5 Qxd5 exd5 Nb4 Bb5+ ; But if Black answers 8.e4 with ...Nc6, he gets into difficulties after 11.Bb5+. ; arrow f1b5
+|? @25 ; Be7 e4 Nb6 Rc1 O-O Ke2 Bf6 Be3 Rfc8 b3 Bxd4 Bxd4 Rxc1 Rxc1 Rc8 Rxc8+ Nxc8 Kd3 f6 Kc4 Kf7 Kb5 a6+ Kc5 Ke7 ; The better 13...Be7: the bishop runs the government, and the king endings come out level. ; lit e7
+|? @27 ; Bb6 e4 Ne7 ; 14...Bb6 guards c7, and after 15.e4 Ne7 White's edge is small. ; lit c7
+## Nimzowitsch against Tarrasch, part 2
+| 22.a4! Even a two-step pawn move can be part of a waiting policy. White has no fear of ...e5, because after 22...e5 23.fxe5 fxe5 24.Nf3 the pawn on e5 is itself weak. The energetic 22.b4 was worth considering too, but it is less good after 22...b5!. Now b2-b4 threatens to cramp Black further.
+| 22...e5: lashing out from a cramped position is psychologically understandable but not always justified, and here it is not. But Black stands badly whatever he does. After 25...b6, diagram 127, came 26.R1c2!. It is one of those plain-looking moves that are worse, for a cramped opponent threatened on every side, than the fiercest direct attack. It protects and it waits, and it also carries a small threat: Ng5+ and Ne4, and then b4-b5 chases the knight back to b8.
+| The result of 26.R1c2 is a series of new attacking chances, because g7 has become backward. The manoeuvre Rc4-g4 would not only stress the weakness of the g-pawn; much more than that, it would put the Black king in mortal danger. White got all this for free, as the plain logical result of one waiting move. Waiting moves, he says, are often the finest moves of all!
+| After 30.Rc6+, diagram 128, Black played 30...Rd6. 30...Kf5? would be met by 31.Rcg6 and mate. After 30...Kd5 31.Rcg6 e4! White's best is 32.Nd2 Nxb4 33.Nxe4. Then 31.Rg6+: holding c6 and g6 gives a model encirclement of the king. Pay attention to how the c-file worked as a springboard: Rc1-c4-g4.
+| 31...Ke7. 31...Kd5 would lead to a neat little catastrophe: 32.Rcxd6+ Rxd6 33.e4+ Kc6 34.b5+, and the knight that felt so safely hidden on a6 is lost, to its great surprise. After 35...Re6 we reach diagram 129.
+fen: 3r4/pp1rk1pp/n3pp2/8/2RN1P2/4P3/PP2K1PP/2R5 w - - 0 22
+source: My System, illustrative game 10 (Nimzowitsch v. Tarrasch, Breslau 1925)
+dia: 127@8 128@17 129@28
+22. a4 {A waiting move with a two-step pawn. ...e5 is no threat.} 22... e5 {Lashing out from a cramped position.} 23. fxe5 fxe5 24. Nf3 {The e5 pawn is now a target.} 24... Ke6 25. b4 b6 {Diagram 127.} 26. R1c2 {It protects, it waits, and it threatens a little. Now g7 is backward.} 26... h6 27. h4 Rd6 28. h5 Rd5 29. Rg4 {The c-file was the springboard: Rc1-c4-g4.} 29... R5d7 30. Rc6+ {Diagram 128.} 30... Rd6 {30...Kf5 31.Rcg6 mates.} 31. Rg6+ {The squares c6 and g6 encircle the king.} 31... Ke7 32. Rxg7+ {The seventh rank.} 32... Kf8 33. Rxd6 Rxd6 34. Rxa7 {Two pawns up, and the rook holds the seventh rank.} 34... Nxb4 35. Nxe5 Re6 {Diagram 129.}
+= The best moves are often waiting moves: each one adds a new threat until the defence cracks.
+! 8 1 | Black has nothing to do, and you have all the time in the world. Find a quiet, useful move. | Rook from c1 to c2 | Rook to c7 ~ Black's rook on d7 takes it. Improve quietly first. | Knight takes e5 ~ The e5 pawn is guarded by the king. Wait and let Black weaken.
+|? @0 ; b4 b5 ; The energetic 22.b4 is less good after 22...b5. ; lit b5
+|? @17 ; Kf5 Rcg6 ; 30...Kf5 runs into the net: the second rook comes to g6 and mate follows. ; lit f5
+|? @17 ; Kd5 Rcg6 e4 Nd2 Nxb4 Nxe4 ; 30...Kd5 31.Rcg6 e4: White's best is 32.Nd2 and 33.Nxe4. ; lit e4
+|? @19 ; Kd5 Rcxd6+ Rxd6 e4+ Kc6 b5+ ; 31...Kd5 32.Rcxd6+ Rxd6 33.e4+ Kc6 34.b5+, and the knight on a6 is lost. ; arrow b4b5
+## Nimzowitsch against Tarrasch, part 3
+| White wins, and Nimzowitsch reminds us that turning a material advantage into a win is one of the most important skills, which you can never practise enough. White is two pawns up. He holds the seventh rank, but his e3 pawn is isolated and his g2 pawn is backward. So, while making the most of the seventh rank, White must weld his scattered forces together. For that the knight goes to f5, with gain of time.
+| After 39.g4, diagram 130, the knight on f5 does just what was asked: it guards e3, attacks h6, and makes Kf3 possible, the king hiding behind its knight because it is so timid. 40...Nd3 is meant to answer Rh7 with ...Ne5+ and ...Nf7. Then 41.Ra8+! Kf7 42.Rh8 Nc5 43.Rh7+: you always come back to your first love, he says. Long live the seventh rank!
+| 43...Kg8, because 43...Kf8 44.Nxh6 gives a mating attack, and the advance of the g-pawn would also be unstoppable. Then the rooks come off, and White follows the motto general advance, which the endgame chapter will explain.
+fen: 5k2/R7/1p2r2p/4N2P/Pn6/4P3/4K1P1/8 w - - 1 36
+source: My System, illustrative game 10 (Nimzowitsch v. Tarrasch, Breslau 1925)
+dia: 130@7
+36. Ng6+ Kg8 37. Ne7+ Kf8 38. Nf5 {The knight arrives with tempo.} 38... Nd5 39. g4 {Diagram 130. The knight guards e3, hits h6 and shelters the king.} 39... Nf4+ 40. Kf3 Nd3 {Against Rh7 Black plans ...Ne5+ and ...Nf7.} 41. Ra8+ Kf7 42. Rh8 Nc5 43. Rh7+ {Back to the seventh rank, the first love.} 43... Kg8 44. Rxh6 Rxh6 45. Nxh6+ Kf8 46. Nf5 Nxa4 47. h6 Kg8 48. g5 Kh7 49. Kg4 Nc5 50. Kh5 {General advance.} 50... Ne6 51. g6+ Kg8 52. h7+ Kh8 53. Kh6 {Black resigned.}
+= To convert extra material, keep the seventh rank and bring your scattered pieces together.
+! 4 1 | You are two pawns up but your e- and g-pawns are loose. Where should the knight go? | Knight to f5 | Knight to g6 with check ~ The king just goes back. On f5 the knight guards e3, hits h6 and shelters your king. | Knight to d5 ~ It guards nothing important. On f5 it covers e3, hits h6 and shelters the king.
+|? @15 ; Kf8 Nxh6 ; 43...Kf8 44.Nxh6 starts a mating attack, and the g-pawn runs too. ; lit h6
+
+# Game 11: Thomas against Alekhine
+> Alekhine uses the c-file and the d-file as springboards to the a-file, a restricted advance that lasts, wins the weak a-pawn's defenders their freedom, and then opens a second front on the kingside.
+| The eleventh game shows the restricted advance on a rook file. The advance is not a single flash of lightning. It lasts, and it keeps control of the square it reaches. Nimzowitsch says the game shows how closely the elements are tied to technique at the highest level: whoever truly understands the elements is more than halfway to mastery. It is Thomas against Alekhine, Baden-Baden 1925. Part of it appeared already in chapter two, where the open c-file was born.
+## Thomas against Alekhine, Baden-Baden 1925, part 1
+| You play Black. 11.Nc4: the knight there is some small compensation for White's clumsy set-up with the bishop on e2. Black stands better. On move 5, or even earlier, White should have played c2-c4. 11...Nd4 is an outpost on the d-file, diagram 131.
+| After 17...Qxb7 White has eased his position with the trades. But the open c-file forces his next move, 18.c4, which loosens his game. After 22.d4, diagram 132, we have a well known position from the Queen's Gambit, with colours reversed.
+as: b
+source: My System, illustrative game 11 (Thomas v. Alekhine, Baden-Baden 1925)
+dia: 131@22 132@43
+1. e4 Nf6 2. d3 c5 3. f4 Nc6 4. Nf3 g6 5. Be2 Bg7 6. Nbd2 d5 7. O-O O-O 8. Kh1 b6 9. exd5 Qxd5 10. Qe1 Bb7 11. Nc4 {Small compensation for the clumsy bishop on e2.} 11... Nd4 {Diagram 131. An outpost on the d-file.} 12. Ne3 Qc6 13. Bd1 Nd5 14. Nxd4 cxd4 {The c-file opens for you.} 15. Nxd5 Qxd5 16. Bf3 Qd7 17. Bxb7 Qxb7 {White has eased his game, but the c-file forces his hand.} 18. c4 dxc3 19. bxc3 Rac8 20. Bb2 Rfd8 21. Rf3 Bf6 22. d4 {Diagram 132. A Queen's Gambit position with colours reversed: White has the hanging pair c3 and d4.}
+= Outposts in the centre provoke trades, and every pawn recapture opens a file for you.
+! 21 1 | You have developed well and White's knight has come to c4. Where does your knight go? | Knight to d4, an outpost on the d-file | Knight to b4 ~ It does nothing there. On d4 it stands on the file, in White's half, and must be traded. | Knight to a5 ~ It trades a good knight for a poor one. Take the outpost on d4.
+## The consultation game at Dorpat, 1910
+| To compare, Nimzowitsch gives the start of a consultation game he played as White against Professor Kudrjawzew and Dr Landau at Dorpat in 1910. After ten moves you have the same pawn formation as in Thomas against Alekhine, with colours reversed: Black's c6 and d5 pawns. At the time he wrote that the theme was the well known one of the isolated pair of pawns on c6 and d5. After 22.Ra4, diagram 133, White had a clear positional advantage.
+source: My System, illustrative game 11 (Nimzowitsch v. Kudrjawzew and Landau, Dorpat 1910)
+dia: 133@43
+1. d4 d5 2. Nf3 Nf6 3. c4 e6 4. Nc3 c5 5. cxd5 exd5 6. Bg5 cxd4 7. Nxd4 Be7 8. e3 O-O 9. Be2 Nc6 10. Nxc6 bxc6 {The pawn pair c6 and d5.} 11. O-O Be6 12. Rc1 Rb8 13. Qc2 Bd7 14. Rfd1 Ne8 15. Bxe7 Qxe7 16. Na4 Nf6 17. Nc5 {The outpost in front of the pawns.} 17... Rb6 18. Rd4 {The restricted advance begins: the rook will go to a4.} 18... Rfb8 19. b3 Be8 20. Bd3 h6 21. Qc3 Bd7 22. Ra4 {Diagram 133. The d-file was a springboard to the a-file.}
+= Against hanging pawns, take the square in front of them and swing a rook up the file and across to the weak pawn behind.
+## Thomas against Alekhine, part 2
+| 28...Rc4: the restricted advance, the c-file as a springboard to the a-file, as in chapter two. Note how much the manoeuvre resembles the one in the consultation game. 30...Ra6: the d-file, too, is used as a springboard. After 32.Kh1, diagram 134, comes 32...Rcc6, which Nimzowitsch calls very neat: Black plans to regroup with ...Qc4, ...Raa4 and ...Rca6.
+| White dare not weaken his own base. For example 34.Re5? Qxb3 35.axb3 Rxa1+ 36.Bxa1 b4 37.c4 Ra6 38.Bb2 Ra2, and Black wins. After 34...Qc4! 35.Qxc4 Rxc4, diagram 135, the trade plays straight into Black's hands, because a2 has become very weak.
+| Notice how the trade came about: through the quiet occupation of important squares, almost automatically. A beginner looks for trades another way. He chases the piece that tempts him with the offer of a trade, and is turned down. The master occupies the strong squares, and the trade he wanted simply comes to him, like fruit that drops when it is ripe, as the chapter on exchanges will explain.
+fen: 2rr2k1/pq2pp1p/1p3bp1/8/3P1P2/2P2R2/PB4PP/R3Q2K b - - 0 22
+as: b
+source: My System, illustrative game 11 (Thomas v. Alekhine, Baden-Baden 1925)
+dia: 134@20 135@27
+22... Qd5 23. Qe3 Qb5 24. Qd2 Rd5 25. h3 e6 26. Re1 Qa4 27. Ra1 b5 28. Qd1 Rc4 {The restricted advance: up the c-file, then across to a4.} 29. Qb3 Rd6 30. Kh2 Ra6 {The d-file too serves as a springboard.} 31. Rff1 Be7 32. Kh1 {Diagram 134.} 32... Rcc6 {Very neat: ...Qc4, ...Raa4 and ...Rca6 will follow.} 33. Rfe1 Bh4 34. Rf1 {White dare not weaken his base.} 34... Qc4 35. Qxc4 Rxc4 {Diagram 135. The trade has come by itself, and a2 is very weak.}
+= Occupy the strong squares quietly, and the exchange you want falls into your lap.
+! 12 1 | Your queen is on a4 and the a-pawn is White's weak point. How do you bring another piece against it? | Rook to c4, using the c-file as a springboard | Rook takes c3 ~ The bishop on b2 takes it. Swing the rook up to c4 and across. | Queen takes a2 ~ The rook on a1 takes the queen.
+|? @23 ; Re5 Qxb3 axb3 Rxa1+ Bxa1 b4 c4 Ra6 Bb2 Ra2 ; If White weakens his base with 34.Re5, the queens come off and Black's rooks win on the second rank. ; arrow a6a2
+## Thomas against Alekhine, part 3
+| 39...Ke7: the king goes to the centre, a subject for the endgame chapter. By 43...Kd5 the centralisation is complete. After 46.Bb2, diagram 136, comes 46...h5, a fresh attack, and yet the logical follow-up of the play on the queenside.
+| Nimzowitsch explains why. White's rooks are chained to the a-pawn. You could say Black's rooks are tied up too, but that is not quite true: they can come back via c4 to attack c3. And Black has a clear plus in his far more active king. That plus counts for something only because White's rooks have no room to breathe, thanks to Black's diversion on the a-file. So the attack on the far wing has raised the value of the king's greater mobility. The strategic link between two seemingly separate battlefields is clearly proved. The same goes for the kingside: ...h5 is meant to provoke h3-h4, after which ...e6-e5 becomes very strong, with g3 exposed. He recommends this game for careful study.
+| 48...e5 is the break that seals White's fate. After 51...b4!, diagram 137, the move is obvious, but connoisseurs will enjoy the fact that the break had one modest aim: to get rid of the troublesome c3 pawn. It is beautiful, he says, that a master should be content with such a modest goal. After 52.axb4 Rxa2 53.bxa5 Rxb2 White resigned. The restricted advance, in his words, was carried out here with virtuosity.
+| With that the book takes its leave of the open file and turns to passed pawns.
+fen: 6k1/p4p1p/r3p1p1/1p6/2rP1P1b/2P4P/PB4P1/R4R1K w - - 0 36
+as: b
+source: My System, illustrative game 11 (Thomas v. Alekhine, Baden-Baden 1925)
+dia: 136@21 137@32
+36. a3 Be7 37. Rfb1 Bd6 38. g3 Kf8 39. Kg2 Ke7 {The king heads for the centre.} 40. Kf2 Kd7 41. Ke2 Kc6 42. Ra2 Rca4 43. Rba1 Kd5 {Centralisation complete.} 44. Kd3 R6a5 45. Bc1 a6 46. Bb2 {Diagram 136.} 46... h5 {A fresh attack on the other wing: it provokes h4 and prepares ...e5.} 47. h4 f6 48. Bc1 e5 {The break.} 49. fxe5 fxe5 50. Bb2 exd4 51. cxd4 b4 {Diagram 137. Its only aim is to get rid of c3, and it wins.} 52. axb4 Rxa2 53. bxa5 Rxb2 {White resigned.}
+= Tie the enemy rooks to a weak pawn, centralise your king, then open a second front.
+! 21 1 | White's rooks are tied to the a3 pawn and your king is centralised. How do you increase the pressure? | Pawn to h5, opening a second front | Rook takes a3 ~ The rook on a2 and the bishop defend it. Stretch the defence on the other wing first. | King to c4 ~ The king is already well placed. Now open a second front with ...h5.
+! 31 1 | Your rooks are on a4 and a5, White's on a1 and a2. How do you break through? | Pawn to b4 | Rook takes a3 ~ The rook on a2 takes back. ...b4 removes c3 first and wins. | King to c4 ~ The king cannot get past. The pawn break does it.
