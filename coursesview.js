@@ -4,13 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222n";
-import * as aiCoach from "./aicoach.js?v=20261222n";
-import { newTag } from "./whatsnew.js?v=20261222n";
-import { BOOKS } from "./principles.js?v=20261222n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222n";
+import * as core from "./core.js?v=20261222u";
+import * as aiCoach from "./aicoach.js?v=20261222u";
+import { newTag } from "./whatsnew.js?v=20261222u";
+import { BOOKS } from "./principles.js?v=20261222u";
+import { logAttempt } from "./traininglog.js?v=20261222u";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222u";
 
-const V = "20261222n";
+const V = "20261222u";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -138,9 +139,10 @@ export async function showCourses(deps) {
   app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
     + `<div id="my-rep"></div><div id="for-style"></div>`
     + (reps.length ? fold("reps", "Repertoires", reps.length, rows(reps)) : "")
-    + (tactics.length ? fold("tactics", `Tactics${newTag("tactics-courses")}`, tactics.length, rows(tactics)) : "")
-    + fold("endgames", "Endgames", ends.length + 1, endRows(ends))
-    + (rest.length ? fold("rest", reps.length || tactics.length ? "More courses" : "Courses", rest.length, rows(rest)) : "");
+    + (rest.length ? fold("rest", reps.length ? "More courses" : "Courses", rest.length, rows(rest)) : "");
+  // Learn is split by phase of the game (Sebastian, 2026-12-22): this page holds the
+  // openings; tactics courses are on Middlegame, endgame courses on the Endgames page.
+  void tactics; void ends;
   wire(all);
   wireFolds();
   const lib = document.getElementById("endgame-library");
@@ -148,6 +150,38 @@ export async function showCourses(deps) {
   for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
   myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book" && (side === "all" || c.side === side)));
   forYourStyle(all, side);
+}
+
+// ---- Middlegame (Learn menu): the tactics courses, one row each.
+export async function showMiddlegame(deps) {
+  app = deps;
+  stop();
+  app.setNav("middlegame");
+  app.track("view-middlegame");
+  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  let all;
+  try { all = await loadIndex(); } catch (err) {
+    app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
+    document.getElementById("retry").onclick = () => showMiddlegame(deps);
+    return;
+  }
+  if (run) return;
+  const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
+  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}`;
+  wire(all);
+}
+
+// ---- The endgame courses, as rows at the top of the Endgames page.
+export async function mountEndgameCourses(deps, box) {
+  app = deps;
+  let all;
+  try { all = await loadIndex(); } catch (err) { return; }
+  if (!box.isConnected) return;
+  const ends = all.filter((c) => c.endgames && c.group !== "repertoire" && c.group !== "book" && (c.group !== "tactics" || c.kind === "Endgame tactics"));
+  if (!ends.length) return;
+  box.innerHTML = `<h3 class="section">Courses</h3>${rows(ends)}`;
+  box.hidden = false;
+  wire(all, box);
 }
 
 // ---- Every part of the Courses page is a drop-down that remembers whether it was
@@ -184,14 +218,6 @@ function rows(courses) {
 
 // Endgames sit with the courses (Sebastian, 2026-12-21): the endgame courses, then
 // the Endgames page (endings played out against the engine) as the last row.
-const LIBRARY_FEN = "8/8/8/4k3/8/8/3PK3/8 w - - 0 1";
-function endRows(courses) {
-  return rows(courses).replace(/<\/div>$/, `<button class="rep-row" id="endgame-library">
-      <span class="rep-cover">${app.stillBoard(LIBRARY_FEN, "w")}</span>
-      <span class="rep-what"><b>Endgame library</b><span class="rep-num">Play them out against the engine</span></span>
-      <span class="course-go" aria-hidden="true">›</span>
-    </button></div>`);
-}
 
 // ---- For your style: per colour (and per first move for Black) the repertoire
 // course nearest to how you play, by the Profile's three meters.
@@ -303,10 +329,10 @@ function buttons(course, s) {
   return review || learn || `<button class="btn secondary" data-drill="${course.id}">Practise anyway</button>`;
 }
 
-function wire(courses) {
+function wire(courses, root = app.view) {
   const find = (id) => loadCourse(courses.find((c) => c.id === id).id);       // the whole course, for the board
-  for (const b of app.view.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
-  for (const b of app.view.querySelectorAll("[data-learn]")) b.onclick = async () => { const c = await find(b.dataset.learn); startLearn(c, status(c).fresh.slice(0, NEW_PER_SESSION)); };
+  for (const b of root.querySelectorAll("[data-open]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(app, b.dataset.open); };
+  for (const b of root.querySelectorAll("[data-learn]")) b.onclick = async () => { const c = await find(b.dataset.learn); startLearn(c, status(c).fresh.slice(0, NEW_PER_SESSION)); };
   for (const b of app.view.querySelectorAll("[data-review]")) b.onclick = async () => { const c = await find(b.dataset.review); startReview(c, status(c).due.slice(0, REVIEW_PER_SESSION)); };
   for (const b of app.view.querySelectorAll("[data-drill]")) b.onclick = async () => {
     const c = await find(b.dataset.drill);
@@ -368,7 +394,13 @@ export async function showCourse(deps, id) {
     if (Number(el.dataset.chapter) === open) { fill(el); el.open = true; }
   }
   wire([course]);
-  document.getElementById("all-courses").onclick = () => showCourses(app);
+  // Back to the page the course is listed on: Openings, Middlegame or Endgames.
+  document.getElementById("all-courses").onclick = async () => {
+    const entry = (await loadIndex().catch(() => [])).find((c) => c.id === course.id) || {};
+    if (entry.group === "tactics" && entry.kind !== "Endgame tactics") showMiddlegame(app);
+    else if (entry.endgames && entry.group !== "repertoire" && app.endgames) app.endgames();
+    else showCourses(app);
+  };
   if (tree) {
     // Its own drop-down near the top (Sebastian, 2026-12-21), drawn when it opens.
     const box = document.getElementById("tree-box"), el = box.closest("details");
@@ -1388,7 +1420,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
   const label = box.querySelector(".book-move"), note = box.querySelector(".book-note");
   const opts = box.querySelector(".book-opts"), show = box.querySelector("[data-show]");
   const end = z.at + z.n;
-  let playing = false;
+  let playing = false, misses = 0, shown = false;
   const p = {
     kind: "puzzle", k, at: z.at,
     draw() {
@@ -1407,7 +1439,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     tryMove(uci, onPiece) {
       const move = full.moves[p.at];
       if (move.uci.startsWith(uci) || (move.also || []).some((u) => u.startsWith(uci))) { go(); return true; }
-      if (!onPiece) { p.draw(); note.textContent = "Not that move. Try again."; return true; }
+      if (!onPiece) { misses += 1; p.draw(); note.textContent = "Not that move. Try again."; return true; }
       return false;
     },
     leave() {},
@@ -1416,6 +1448,8 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     if (p.at < end && !mineAt(full, p.at)) { p.at += 1; if (panel.owner === p) p.draw(); }
     if (p.at >= end) {
       playing = false; show.hidden = true;
+      // The training log (and so the account's warehouse and "Your plan"): solved clean or not.
+      logAttempt("book", `${course.id}/${full.id}`, !misses && !shown, { n: misses + 1 });
       label.textContent = "Solved";
       note.textContent = noteFor(full, end - 1);
       if (panel.owner === p) panel.label.textContent = "Solved";
@@ -1434,13 +1468,14 @@ function bookPuzzle(course, { line, z }, box, panel, k, count) {
     opts.classList.add("done");
     for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
     if (!right) b.classList.add("wrong");
+    logAttempt("book", `${course.id}/${full.id}.idea`, right);
     note.textContent = right ? "Right. Now play it on the board." : `${z.o[i].s || "Not quite."} Now play the right idea on the board.`;
     playing = true; show.hidden = false;
     panel.use(p);
     turn();
   };
   box.addEventListener("click", (ev) => { if (!ev.target.closest(".quiz-opt") && panel.owner !== p) panel.use(p); });
-  show.onclick = () => { if (playing && p.at < end && mineAt(full, p.at)) go(); };
+  show.onclick = () => { if (playing && p.at < end && mineAt(full, p.at)) { shown = true; go(); } };
   return p;
 }
 
@@ -2341,9 +2376,9 @@ function finish(o) {
   o.asking = false;
   let after = "";
   if (run.again) after = "";
-  else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id))}.`;
+  else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id, undefined, run.course.id))}.`;
   else if (!run.practice) {
-    const r = reviewed(line.id, clean);
+    const r = reviewed(line.id, clean, undefined, run.course.id);
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
   run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
@@ -2386,8 +2421,8 @@ function routineFinish(o) {
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
   // The line goes into the course's schedule like any other.
-  if (run.mode === "learn" && !known(line.id)) learned(line.id);
-  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean); else learned(line.id); }
+  if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
+  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
     slow: o.times.some((t) => t > h.slowAfter) };
@@ -2501,7 +2536,7 @@ function question(q, { eyebrow, side, done }) {
     opts.classList.add("done");
     for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
     if (!right) b.classList.add("wrong");
-    answered(q.id, right);
+    answered(q.id, right, undefined, run && run.course ? run.course.id : "");
     if (q.fen) {
       // The right move is played on the picture; the drawings show the why.
       const move = q.o[0].u, fen = move ? core.fenAfter(q.fen, [move]) : q.fen;

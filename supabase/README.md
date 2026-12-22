@@ -1,0 +1,38 @@
+# e4c5.org database
+
+Postgres on Supabase. The site keeps working from the browser's own storage; a signed-in
+account's saves land in `public.user_data` as JSON, and everything else here is built from that.
+
+## Migrations (run in this order)
+
+| File | What it adds |
+|---|---|
+| `migrations/20261210000000_accounts.sql` | Accounts: usernames, `user_data`, row level security, the AI coach's daily limit |
+| `migrations/20261221000000_warehouse.sql` | The `warehouse` schema: `games`, `moves` (parsed from the PGN in SQL, with clocks), `mistakes`, `openings`, `training_attempts`, a trigger that keeps them in step with `user_data`, and the Stats page's `stats_*` functions |
+| `migrations/20261222000000_analytics.sql` | The `analytics` schema: date dimension, `fact_games`, the `mart_daily` materialized view refreshed nightly by pg_cron, streaks (gaps and islands), opening tree (recursive CTE), head-to-head, rating by month, clock pressure, weak openings ranked by a Wilson interval, before/after training effect, the personalised plan, and `warehouse.data_quality()` |
+
+Every file is safe to run more than once. To apply one by hand: Supabase dashboard,
+SQL Editor, New query, paste the file, Run.
+
+## Tests
+
+`tests/run.sql` checks the parsing, the trigger, privacy (API users cannot read the
+warehouse; each person only sees their own rows) and every analytics function against
+the rows in `tests/fixtures.sql`. GitHub Actions (`.github/workflows/sql-tests.yml`)
+runs the migrations twice on a fresh Postgres 16, then the tests, on every change here.
+
+Locally, on any Postgres 16:
+
+```sh
+psql -f supabase/tests/auth_stub.sql
+for f in supabase/migrations/*.sql; do psql -f "$f"; done
+psql -f supabase/tests/fixtures.sql
+psql -f supabase/tests/run.sql
+```
+
+## Checking the data
+
+```sql
+select * from warehouse.data_quality();   -- every check should show 0 failing rows
+select analytics.refresh();               -- rebuild mart_daily now instead of at 03:15 UTC
+```

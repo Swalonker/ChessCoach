@@ -1,0 +1,40 @@
+# Runs the database migrations twice (they must be safe to re-run) on a fresh
+# Postgres 16, loads the test data and runs the SQL tests in supabase/tests.
+name: SQL tests
+on:
+  pull_request:
+    paths: ["supabase/**", ".github/workflows/sql-tests.yml"]
+  push:
+    branches: ["gh-pages"]
+    paths: ["supabase/**", ".github/workflows/sql-tests.yml"]
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase stand-ins (roles, auth.users, auth.uid())
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/auth_stub.sql
+      - name: Migrations, first run
+        run: for f in supabase/migrations/*.sql; do echo "== $f"; psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - name: Test data
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/fixtures.sql
+      - name: Migrations, second run (must be safe to repeat)
+        run: for f in supabase/migrations/*.sql; do echo "== $f"; psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - name: Tests
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/run.sql

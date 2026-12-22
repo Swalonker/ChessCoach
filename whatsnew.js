@@ -3,6 +3,7 @@
 // To mark something new in a release, add one entry to NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
+//   title (optional) one short line for the Updates list on the home page
 //   view  the page it lives on (a data-view of a #nav button: home, routine,
 //         courses, books, endgames, board, coach, quest, scout, strategy, profile, news). That menu item and,
 //         for Train pages, the Train tab show "New" until the user opens the page.
@@ -49,36 +50,36 @@ export const NEW = [
   { id: "course-endgame-rooks", date: "2026-12-16", view: "courses" },
   { id: "story-home", date: "2026-12-17", view: "home" },
   { id: "story-off-book", date: "2026-12-17", view: "quest" },
-  { id: "punish-mistakes", date: "2026-12-17", view: "courses" },
+  { id: "punish-mistakes", date: "2026-12-17", view: "courses" , title: "Punish their mistakes: a chapter in every opening course" },
   { id: "story-hint", date: "2026-12-17", view: "quest" },
   { id: "plan-steps", date: "2026-12-17", view: "courses" },
   { id: "story-board-fold", date: "2026-12-17", view: "quest" },
   { id: "story-era-banner", date: "2026-12-17", view: "quest" },
   { id: "story-board-plays", date: "2026-12-17", view: "quest" },
-  { id: "course-quiz", date: "2026-12-17", view: "courses" },
-  { id: "book-principles", date: "2026-12-18", view: "board" },
-  { id: "books", date: "2026-12-18", view: "books" },
+  { id: "course-quiz", date: "2026-12-17", view: "courses" , title: "Opening quizzes on board pictures" },
+  { id: "book-principles", date: "2026-12-18", view: "board" , title: "Book principles on the analysis board" },
+  { id: "books", date: "2026-12-18", view: "books" , title: "Books: chess classics on a playable board" },
   { id: "course-book-capablanca", date: "2026-12-18", view: "books" },
   { id: "course-book-nimzowitsch", date: "2026-12-18", view: "books" },
   { id: "book-reader", date: "2026-12-19", view: "books" },
-  { id: "course-rep-open-sicilian", date: "2026-12-19", view: "courses" },
-  { id: "reply-tree", date: "2026-12-21", view: "courses" },
-  { id: "spar", date: "2026-12-21", view: "coach" },
-  { id: "chapter-pictures", date: "2026-12-21", view: "courses" },
-  { id: "board-tree", date: "2026-12-21", view: "board" },
-  { id: "review-phases", date: "2026-12-21", view: "home" },
-  { id: "course-endgame-five-pawns", date: "2026-12-21", view: "courses" },
-  { id: "review-play", date: "2026-12-21", view: "home" },
+  { id: "course-rep-open-sicilian", date: "2026-12-19", view: "courses" , title: "New course: The Open Sicilian" },
+  { id: "reply-tree", date: "2026-12-21", view: "courses" , title: "Black's replies: a board for every answer" },
+  { id: "spar", date: "2026-12-21", view: "coach" , title: "Spar against your own opponents' openings" },
+  { id: "chapter-pictures", date: "2026-12-21", view: "courses" , title: "Course chapters with a board for every line" },
+  { id: "board-tree", date: "2026-12-21", view: "board" , title: "Move tree on the analysis board" },
+  { id: "review-phases", date: "2026-12-21", view: "home" , title: "Game review shows opening, middlegame and endgame" },
+  { id: "course-endgame-five-pawns", date: "2026-12-21", view: "courses" , title: "New course: Five-pawn endings" },
+  { id: "review-play", date: "2026-12-21", view: "home" , title: "Try again from any move in a game review" },
   { id: "books-menu", date: "2026-12-19", view: "books" },
   { id: "book-puzzles", date: "2026-12-19", view: "books" },
   { id: "book-nimzowitsch-whole", date: "2026-12-21", view: "books" },
   { id: "book-pages", date: "2026-12-21", view: "books" },
   { id: "course-book-lasker", date: "2026-12-21", view: "books" },
-  { id: "recommend", date: "2026-12-21", view: "home" },
+  { id: "recommend", date: "2026-12-21", view: "home" , title: "Recommended for you" },
   { id: "book-move-links", date: "2026-12-21", view: "books" },
-  { id: "puzzles-page", date: "2026-12-21", view: "puzzles" },
-  { id: "endgame-library", date: "2026-12-21", view: "endgames" },
-  { id: "course-book-staunton", date: "2026-12-21", view: "books" },
+  { id: "puzzles-page", date: "2026-12-21", view: "puzzles" , title: "All puzzles on one page" },
+  { id: "endgame-library", date: "2026-12-21", view: "endgames" , title: "Endgames: 45 endings to play out" },
+  { id: "course-book-staunton", date: "2026-12-21", view: "books" , title: "Ten new books, from Philidor to Lasker" },
   { id: "course-book-philidor", date: "2026-12-21", view: "books" },
   { id: "course-book-capablanca-career", date: "2026-12-21", view: "books" },
   { id: "course-book-mason", date: "2026-12-21", view: "books" },
@@ -89,11 +90,17 @@ export const NEW = [
   { id: "course-book-capablanca-primer", date: "2026-12-21", view: "books" },
   { id: "course-book-mason-principles", date: "2026-12-21", view: "books" },
   { id: "course-book-morphy", date: "2026-12-21", view: "books" },
-  { id: "learn-tab", date: "2026-12-21", view: "courses" },
+  { id: "learn-tab", date: "2026-12-21", view: "courses" , title: "Learn and Train menus" },
   { id: "book-diagrams", date: "2026-12-21", view: "books" },
-  { id: "book-read-along", date: "2026-12-21", view: "books" },
+  { id: "book-read-along", date: "2026-12-21", view: "books" , title: "Listen: books read aloud" },
   { id: "book-pictures", date: "2026-12-21", view: "books" },
-  { id: "book-free-play", date: "2026-12-22", view: "books" },
+  { id: "stats-page", date: "2026-12-22", view: "stats" , title: "Stats page" },
+  { id: "stats-plan", date: "2026-12-22", view: "stats" },
+  { id: "plan-home", date: "2026-12-22", view: "home" , title: "Your plan on the home page" },
+  { id: "book-free-play", date: "2026-12-22", view: "books" , title: "Books: play the positions yourself" },
+  { id: "faster-site", date: "2026-12-22", view: "home", title: "Faster: the site opens from your phone's own copy" },
+  { id: "learn-phases", date: "2026-12-22", view: "middlegame", title: "Learn by phase: Openings, Middlegame, Endgames" },
+  { id: "stats-in-profile", date: "2026-12-22", view: "stats", title: "Stats now sits under Profile" },
 ];
 
 const DAYS = 21;
@@ -153,4 +160,11 @@ export function opened(view) {
   const seen = read(SEEN_KEY, {});
   for (const f of fresh) { seen[f.id] = today(); openedNow.add(f.id); }
   write(SEEN_KEY, seen);
+}
+
+/** The Updates list on the home page: entries with a title, newest first. */
+export function updates() {
+  return NEW.filter((f) => f.title).slice().reverse()
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((f) => ({ ...f, fresh: unseen(f) }));
 }

@@ -12,6 +12,7 @@
 // A type has the courses and books that explain it (`learn`, course ids) and,
 // where Lichess has one, a puzzle theme for more positions of the kind.
 
+import { logAttempt } from "./traininglog.js?v=20261222u";
 export const ENDGAME_TYPES = [
 { id: "mates", name: "Checkmates",
   about: "The mates with nothing else on the board. Every won ending comes down to one of them, so they have to be automatic.",
@@ -448,5 +449,6 @@ export function endgameProgress() {
 export function recordEndgame(id, clean) {
   const all = endgameProgress();
   all[id] = { done: true, clean: Boolean(clean || (all[id] && all[id].clean)) };
+  logAttempt("endgame", id, clean);
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
 }
