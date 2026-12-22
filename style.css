@@ -2407,3 +2407,12 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 #view > .book-bar.wide > .btn ~ .btn { margin-top: 0; }
 /* Book header spans the same width as the reader below it, so Listen and Contents line up with the page's right edge. */
 @media (min-width: 900px) { #view:has(> .book-desk) > .book-bar { width: min(1120px, calc(100vw - 40px)); margin-left: calc((100% - min(1120px, calc(100vw - 40px))) / 2); margin-right: 0; } }
+/* Board aids */
+.book-aids { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; width: 100%; flex-basis: 100%; }
+.book-aids[hidden] { display: none; }
+.book-aids-btn[aria-expanded="true"] { color: var(--text, #f1e6cf); border-color: var(--accent, #c9a24a); }
+.book-board .sq .book-kz { position: absolute; inset: 0; pointer-events: none; }
+.book-board .sq .book-count { position: absolute; top: 1px; right: 2px; display: flex; gap: 1px; pointer-events: none; z-index: 3; font-style: normal; }
+.book-board .sq .book-count b { font-size: 9px; line-height: 12px; min-width: 12px; text-align: center; border-radius: 6px; color: #fff; font-weight: 700; }
+.book-board .sq .book-count .a { background: rgba(209, 82, 75, 0.92); }
+.book-board .sq .book-count .d { background: rgba(66, 135, 210, 0.92); }
