@@ -2399,3 +2399,24 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 /* Phones: a smaller coach beside his words in lessons, so the why of each move
    is on screen with the board instead of below the Back/Next bar. */
 @media (max-width: 600px) { .course-coach { --coach-face: 72px; } }
+/* Home: the import card with "What's new" under it, beside the game history. */
+.home-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.home-side > .card { margin: 0; }
+.home-updates h3.section { margin: 0 0 6px; }
+.upd-list { display: flex; flex-direction: column; }
+.upd-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%;
+  padding: 9px 2px; background: none; border: 0; border-top: 1px solid var(--card-edge); color: var(--text);
+  font: inherit; font-size: 0.88rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.upd-list .upd-row:first-child { border-top: 0; }
+.upd-row:hover .upd-what { color: var(--accent); }
+.upd-date { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+.upd-what .new-tag { margin-left: 6px; vertical-align: 1px; }
+.upd-row .course-go { font-size: 1.2rem; }
+.upd-more summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; padding: 6px 2px 0; list-style: none; }
+.upd-more summary::-webkit-details-marker { display: none; }
+.upd-more summary::before { content: "▸ "; }
+.upd-more[open] summary::before { content: "▾ "; }
+.upd-more[open] .upd-list { margin-top: 4px; border-top: 1px solid var(--card-edge); }
+/* Book header: Listen and Contents on one line on desktop too (the wide-card rule gave
+   the second button a top margin). */
+#view > .book-bar.wide > .btn ~ .btn { margin-top: 0; }

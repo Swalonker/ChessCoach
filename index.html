@@ -21,8 +21,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="e4c5">
   <link rel="preload" href="fonts/karla-0.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261222r">
-  <link rel="stylesheet" href="style.css?v=20261222r">
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261222s">
+  <link rel="stylesheet" href="style.css?v=20261222s">
 </head>
 <body>
   <div id="app">
@@ -93,22 +93,26 @@
       <button id="learn-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="learn-menu">Learn <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button id="train-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="train-menu">Train <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button data-view="scout">Scout</button>
-      <button data-view="profile">Profile</button>
+      <button id="profile-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu">Profile <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button data-view="news">Media</button>
       <button data-view="bots" hidden>Bots</button>
       <div id="learn-menu" class="train-menu" hidden>
-        <button data-view="courses">Courses <span id="courses-due" class="menu-due" hidden></span></button>
+        <button data-view="courses">Openings <span id="courses-due" class="menu-due" hidden></span></button>
+        <button data-view="middlegame">Middlegame</button>
         <button data-view="endgames">Endgames</button>
         <button data-view="books">Books</button>
         <button data-view="quest">Story</button>
       </div>
       <div id="train-menu" class="train-menu" hidden>
-        <button data-view="home">Training</button>
+        <button data-view="home">Home</button>
         <button data-view="puzzles">Puzzles</button>
         <button data-view="routine">Daily routine</button>
         <button data-view="board">Analysis board</button>
         <button data-view="coach">Coach</button>
         <button data-view="strategy">Your openings</button>
+      </div>
+      <div id="profile-menu" class="train-menu" hidden>
+        <button data-view="profile">Profile</button>
         <button data-view="stats">Stats</button>
       </div>
     </nav>
@@ -116,36 +120,36 @@
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
   <!-- Every module app.js needs, asked for at once instead of one import after another. -->
-  <link rel="modulepreload" href="advice.js?v=20261222r">
-  <link rel="modulepreload" href="strategy.js?v=20261222r">
-  <link rel="modulepreload" href="core.js?v=20261222r">
-  <link rel="modulepreload" href="chess.js?v=20261222r">
-  <link rel="modulepreload" href="insight.js?v=20261222r">
-  <link rel="modulepreload" href="courses.js?v=20261222r">
-  <link rel="modulepreload" href="routine.js?v=20261222r">
-  <link rel="modulepreload" href="coursesview.js?v=20261222r">
-  <link rel="modulepreload" href="principles.js?v=20261222r">
-  <link rel="modulepreload" href="whatsnew.js?v=20261222r">
-  <link rel="modulepreload" href="aicoach.js?v=20261222r">
-  <link rel="modulepreload" href="coachgame.js?v=20261222r">
-  <link rel="modulepreload" href="account.js?v=20261222r">
-  <link rel="modulepreload" href="config.js?v=20261222r">
-  <link rel="modulepreload" href="bots.js?v=20261222r">
-  <link rel="modulepreload" href="mypuzzles.js?v=20261222r">
-  <link rel="modulepreload" href="quest.js?v=20261222r">
-  <link rel="modulepreload" href="spar.js?v=20261222r">
-  <link rel="modulepreload" href="accountview.js?v=20261222r">
-  <link rel="modulepreload" href="dropin.js?v=20261222r">
-  <link rel="modulepreload" href="openings.js?v=20261222r">
-  <link rel="modulepreload" href="endgames.js?v=20261222r">
-  <link rel="modulepreload" href="profile.js?v=20261222r">
-  <link rel="modulepreload" href="recommend.js?v=20261222r">
-  <link rel="modulepreload" href="weakspots.js?v=20261222r">
-  <link rel="modulepreload" href="pieces.js?v=20261222r">
-  <link rel="modulepreload" href="store.js?v=20261222r">
-  <link rel="modulepreload" href="traininglog.js?v=20261222r">
-  <link rel="modulepreload" href="statsview.js?v=20261222r">
-  <script type="module" src="app.js?v=20261222r"></script>
+  <link rel="modulepreload" href="advice.js?v=20261222s">
+  <link rel="modulepreload" href="strategy.js?v=20261222s">
+  <link rel="modulepreload" href="core.js?v=20261222s">
+  <link rel="modulepreload" href="chess.js?v=20261222s">
+  <link rel="modulepreload" href="insight.js?v=20261222s">
+  <link rel="modulepreload" href="courses.js?v=20261222s">
+  <link rel="modulepreload" href="routine.js?v=20261222s">
+  <link rel="modulepreload" href="coursesview.js?v=20261222s">
+  <link rel="modulepreload" href="principles.js?v=20261222s">
+  <link rel="modulepreload" href="whatsnew.js?v=20261222s">
+  <link rel="modulepreload" href="aicoach.js?v=20261222s">
+  <link rel="modulepreload" href="coachgame.js?v=20261222s">
+  <link rel="modulepreload" href="account.js?v=20261222s">
+  <link rel="modulepreload" href="config.js?v=20261222s">
+  <link rel="modulepreload" href="bots.js?v=20261222s">
+  <link rel="modulepreload" href="mypuzzles.js?v=20261222s">
+  <link rel="modulepreload" href="quest.js?v=20261222s">
+  <link rel="modulepreload" href="spar.js?v=20261222s">
+  <link rel="modulepreload" href="accountview.js?v=20261222s">
+  <link rel="modulepreload" href="dropin.js?v=20261222s">
+  <link rel="modulepreload" href="openings.js?v=20261222s">
+  <link rel="modulepreload" href="endgames.js?v=20261222s">
+  <link rel="modulepreload" href="profile.js?v=20261222s">
+  <link rel="modulepreload" href="recommend.js?v=20261222s">
+  <link rel="modulepreload" href="weakspots.js?v=20261222s">
+  <link rel="modulepreload" href="pieces.js?v=20261222s">
+  <link rel="modulepreload" href="store.js?v=20261222s">
+  <link rel="modulepreload" href="traininglog.js?v=20261222s">
+  <link rel="modulepreload" href="statsview.js?v=20261222s">
+  <script type="module" src="app.js?v=20261222s"></script>
   <script>
     // A second visit opens from this browser's own copy of the site (sw.js).
     if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));

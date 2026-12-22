@@ -4,7 +4,7 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261222r";
+import * as account from "./account.js?v=20261222s";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
