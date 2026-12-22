@@ -1,7 +1,7 @@
 -- e4c5.org games warehouse. Paste this whole file into the Supabase SQL Editor
--- and press Run, after setup.sql. It is safe to run more than once.
+-- and press Run, after 20261210000000_accounts.sql. It is safe to run more than once.
 --
--- The app saves everything as JSON rows in public.user_data (see setup.sql).
+-- The app saves everything as JSON rows in public.user_data (see 20261210000000_accounts.sql).
 -- This file turns those rows into proper tables, kept up to date by a trigger:
 --
 --   warehouse.openings           one row per opening name (shared, like a dimension table)

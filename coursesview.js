@@ -2271,9 +2271,9 @@ function finish(o) {
   o.asking = false;
   let after = "";
   if (run.again) after = "";
-  else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id))}.`;
+  else if (run.mode === "learn") after = `First review in ${inWords(learned(line.id, undefined, run.course.id))}.`;
   else if (!run.practice) {
-    const r = reviewed(line.id, clean);
+    const r = reviewed(line.id, clean, undefined, run.course.id);
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
   run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
@@ -2316,8 +2316,8 @@ function routineFinish(o) {
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
   // The line goes into the course's schedule like any other.
-  if (run.mode === "learn" && !known(line.id)) learned(line.id);
-  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean); else learned(line.id); }
+  if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
+  else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
     slow: o.times.some((t) => t > h.slowAfter) };
@@ -2431,7 +2431,7 @@ function question(q, { eyebrow, side, done }) {
     opts.classList.add("done");
     for (const el of opts.querySelectorAll(".quiz-opt")) { el.disabled = true; if (el.dataset.o === "0") el.classList.add("right"); }
     if (!right) b.classList.add("wrong");
-    answered(q.id, right);
+    answered(q.id, right, undefined, run && run.course ? run.course.id : "");
     if (q.fen) {
       // The right move is played on the picture; the drawings show the why.
       const move = q.o[0].u, fen = move ? core.fenAfter(q.fen, [move]) : q.fen;

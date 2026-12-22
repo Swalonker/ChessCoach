@@ -4,7 +4,7 @@
 //
 // Kept in localStorage, one list per month (chess-coach.log-YYYY-MM), so the
 // account sync sends it like any other progress list and the warehouse
-// (supabase/warehouse.sql) turns it into the training_attempts table.
+// (supabase/migrations/20261221000000_warehouse.sql) turns it into the training_attempts table.
 // Entry: { id, t (ms), k (kind), r (what), ok, n (tries), ms (time taken) }.
 
 const PREFIX = "chess-coach.log-";

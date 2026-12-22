@@ -64,21 +64,21 @@ function write(all) {
 export const known = (id) => read()[id] || null;
 
 /** A line just learned: back for its first review in 4 hours. */
-export function learned(id, now = Date.now()) {
+export function learned(id, now = Date.now(), course = "") {
   const all = read();
   all[id] = { b: 1, d: now + WAIT[1] };
   write(all);
-  logAttempt("learn", id, true);
+  logAttempt("learn", course ? course + "/" + id : id, true);
   return WAIT[1];
 }
 
 /** A review: clean moves the line up a box, a slip sends it back to the first. */
-export function reviewed(id, clean, now = Date.now()) {
+export function reviewed(id, clean, now = Date.now(), course = "") {
   const all = read();
   const b = clean ? Math.min(TOP, ((all[id] && all[id].b) || 0) + 1) : 1;
   all[id] = { b, d: now + WAIT[b] };
   write(all);
-  logAttempt("course", id, clean);
+  logAttempt("course", course ? course + "/" + id : id, clean);
   return { box: b, wait: WAIT[b] };
 }
 
@@ -257,10 +257,10 @@ function readQuiz() {
 }
 
 /** A question answered: right adds to its row of right answers, wrong starts it again. */
-export function answered(id, right, now = Date.now()) {
+export function answered(id, right, now = Date.now(), course = "") {
   const all = readQuiz();
   all[id] = { r: right ? ((all[id] && all[id].r) || 0) + 1 : 0, t: now };
-  logAttempt("quiz", id, right);
+  logAttempt("quiz", course ? course + "/" + id : id, right);
   try { localStorage.setItem(QUIZ_KEY, JSON.stringify(all)); } catch (err) { /* a convenience only */ }
 }
 

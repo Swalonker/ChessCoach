@@ -1,6 +1,6 @@
 // The Stats page: your games and your training, counted by SQL.
 //
-// The numbers come from the account's warehouse in Supabase (supabase/warehouse.sql):
+// The numbers come from the account's warehouse in Supabase (supabase/migrations/20261221000000_warehouse.sql):
 // each section is one stats_* function, called here through account.rpc().
 // Nothing is worked out in the browser except the drawing.
 
