@@ -1,0 +1,152 @@
+-- SQL tests for the warehouse and the analytics layer. Run after the migrations and
+-- fixtures.sql (see .github/workflows/sql-tests.yml). Any failed check stops the run
+-- with "FAILED: <what> ...". Every expected value follows from the rows in fixtures.sql.
+\set ON_ERROR_STOP on
+
+create schema if not exists test;
+create or replace function test.eq(what text, got anyelement, want anyelement) returns void
+  language plpgsql as $$
+begin
+  if got is distinct from want then
+    raise exception 'FAILED: % (got %, expected %)', what, got, want;
+  end if;
+  raise notice 'ok: %', what;
+end $$;
+-- Runs `sql` as `who` (a user id, or null for a visitor) and returns the first column of the first row.
+create or replace function test.as_user(who uuid, sql text) returns text
+  language plpgsql as $$
+declare out text;
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(who::text, ''), true);
+  execute sql into out;
+  perform set_config('request.jwt.claim.sub', '', true);
+  return out;
+end $$;
+
+\set A '''aaaaaaaa-0000-0000-0000-00000000000a'''
+\set B '''bbbbbbbb-0000-0000-0000-00000000000b'''
+
+-- ------------------------------------------------------------------ PGN parsing
+select test.eq('speed of 180+2', warehouse.speed_of('180+2'), 'blitz');
+select test.eq('speed of 60', warehouse.speed_of('60'), 'bullet');
+select test.eq('speed of 900+10', warehouse.speed_of('900+10'), 'rapid');
+select test.eq('speed of 1800', warehouse.speed_of('1800'), 'classical');
+select test.eq('speed of 1/86400', warehouse.speed_of('1/86400'), 'daily');
+select test.eq('headers read', warehouse.pgn_headers('[White "a"]' || chr(10) || '[WhiteElo "1500"]')->>'WhiteElo', '1500');
+select test.eq('moves with check and promotion',
+  (select string_agg(san, ' ' order by ply) from warehouse.pgn_moves('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5+ 4. b4 Qxb4 5. a8=Q#')),
+  'e4 d5 exd5 Qxd5 Nc3 Qa5+ b4 Qxb4 a8=Q#');
+select test.eq('side lines skipped', (select count(*) from warehouse.pgn_moves('1. e4 e5 (1... c5 2. Nf3 (2. c3)) 2. Nf3')), 3::bigint);
+select test.eq('clock read', (select clock_s from warehouse.pgn_moves('1. e4 { [%clk 0:01:05.5] }') where ply = 1), 65.5);
+
+-- ------------------------------------------------------------------ loading through the trigger
+select test.eq('games of A', (select count(*) from warehouse.games where user_id = :A), 6::bigint);
+select test.eq('games of B', (select count(*) from warehouse.games where user_id = :B), 1::bigint);
+select test.eq('moves of A', (select count(*) from warehouse.moves where user_id = :A), 41::bigint);
+select test.eq('g1 move 6', (select san from warehouse.moves where user_id = :A and game_id = 'g1' and ply = 6), 'Nf6');
+select test.eq('g1 clock after move 6', (select clock_s from warehouse.moves where user_id = :A and game_id = 'g1' and ply = 6), 170::numeric);
+select test.eq('g2 side line not stored', (select half_moves from warehouse.games where user_id = :A and game_id = 'g2'), 10);
+select test.eq('g2 castles on move 5', (select san from warehouse.moves where user_id = :A and game_id = 'g2' and ply = 9), 'O-O');
+select test.eq('black moves are mine in g4', (select bool_and(mine = (side = 'b')) from warehouse.moves where user_id = :A and game_id = 'g4'), true);
+select test.eq('ratings from the PGN', (select my_rating || '/' || opp_rating from warehouse.games where user_id = :A and game_id = 'g4'), '1508/1490');
+select test.eq('played_at in UTC', (select played_at from warehouse.games where user_id = :A and game_id = 'g4'), timestamptz '2026-12-04 23:45:00+00');
+select test.eq('mistakes of A', (select count(*) from warehouse.mistakes where user_id = :A), 2::bigint);
+select test.eq('training attempts of A', (select count(*) from warehouse.training_attempts where user_id = :A), 5::bigint);
+select test.eq('opening family', (select family from warehouse.openings where name = 'Sicilian Defense'), 'Sicilian Defense');
+
+-- ------------------------------------------------------------------ privacy
+select test.eq('A sees 6 games', test.as_user(:A, 'select stats_summary()->>''games'''), '6');
+select test.eq('B sees only 1 game', test.as_user(:B, 'select stats_summary()->>''games'''), '1');
+select test.eq('nobody signed in sees nothing', test.as_user(null, 'select stats_summary()->>''games'''), '0');
+do $$
+begin
+  set local role authenticated;
+  begin
+    perform count(*) from warehouse.games;
+    raise exception 'FAILED: an API user could read warehouse.games directly';
+  exception when insufficient_privilege then raise notice 'ok: warehouse tables closed to API users';
+  end;
+end $$;
+do $$
+begin
+  set local role anon;
+  begin
+    perform public.stats_summary();
+    raise exception 'FAILED: a visitor could call stats_summary';
+  exception when insufficient_privilege then raise notice 'ok: stats functions closed to visitors';
+  end;
+end $$;
+
+-- ------------------------------------------------------------------ the Stats page functions
+select test.eq('score', test.as_user(:A, 'select stats_summary()->>''score'''), '75');
+select test.eq('mistakes a game', test.as_user(:A, 'select stats_summary()->>''mistakes_per_game'''), '0.3');
+select test.eq('Ruy Lopez as White', test.as_user(:A,
+  'select o->>''games'' from json_array_elements(stats_openings(1)) o where o->>''family'' = ''Ruy Lopez'''), '2');
+select test.eq('opening moves of the Ruy', test.as_user(:A,
+  'select o->>''line'' from json_array_elements(stats_openings(1)) o where o->>''family'' = ''Ruy Lopez'''), 'e4 e5 Nf3 Nc6 Bb5 a6');
+
+-- ------------------------------------------------------------------ analytics
+select test.eq('calendar covers 2026', (select count(*) from analytics.dim_date where year = 2026), 365::bigint);
+select test.eq('fact view row per game', (select count(*) from analytics.fact_games where user_id = :A), 6::bigint);
+select analytics.refresh();
+select test.eq('daily mart games', (select sum(games) from analytics.mart_daily where user_id = :A), 6::numeric);
+select test.eq('daily mart attempts', (select sum(attempts) from analytics.mart_daily where user_id = :A), 5::numeric);
+select test.eq('daily mart rating close', (select rating_close from analytics.mart_daily where user_id = :A and day = '2026-12-06'), 1516);
+
+select test.eq('current streak', test.as_user(:A, 'select stats_streaks()->''current''->>''length'''), '2');
+select test.eq('longest win streak', test.as_user(:A, 'select stats_streaks()->>''longest_win'''), '2');
+select test.eq('longest unbeaten', test.as_user(:A, 'select stats_streaks()->>''longest_unbeaten'''), '3');
+select test.eq('longest training run', test.as_user(:A, 'select stats_streaks()->>''training_days_longest'''), '3');
+
+select test.eq('tree: 1.e4 as White', test.as_user(:A, 'select games from stats_opening_tree(''w'', 4, 1) where line = ''e4'''), '3');
+select test.eq('tree: 1.e4 e5 2.Nf3', test.as_user(:A, 'select games from stats_opening_tree(''w'', 4, 1) where line = ''e4 e5 Nf3'''), '2');
+select test.eq('tree: min games cuts 1.d4', test.as_user(:A, 'select count(*) from stats_opening_tree(''w'', 4, 2) where line like ''d4%'''), '0');
+
+select test.eq('head to head with knightmare', test.as_user(:A, 'select score from stats_head_to_head(2) where opponent = ''knightmare'''), '50');
+select test.eq('head to head with rook_lover', test.as_user(:A, 'select wins from stats_head_to_head(2) where opponent = ''rook_lover'''), '2');
+
+select test.eq('weakest opening', test.as_user(:A, 'select family from stats_weak_openings(1) where rank = 1'), 'Queen''s Gambit Declined');
+select test.eq('course for the weakest opening', test.as_user(:A, 'select course_id from stats_weak_openings(1) where rank = 1'), 'rep-d4');
+select test.eq('Ruy course counted as studied', test.as_user(:A, 'select studied from stats_weak_openings(1) where family = ''Ruy Lopez'''), 'true');
+
+select test.eq('Ruy course attempts (lines + quiz)', test.as_user(:A, 'select attempts from stats_training_effect(30, 1) where topic = ''rep-ruy'''), '3');
+select test.eq('endgames: games before', test.as_user(:A, 'select games_before from stats_training_effect(30, 1) where topic = ''endgames'''), '4');
+select test.eq('endgames: verdict', test.as_user(:A, 'select verdict from stats_training_effect(30, 1) where topic = ''endgames'''), 'no change');
+
+select test.eq('plan starts with the clock', test.as_user(:A, 'select step from stats_plan(7) where day = 1 order by weight desc limit 1'), 'clock');
+select test.eq('plan size', test.as_user(:A, 'select count(*) from stats_plan(7)'), '4');
+select test.eq('plan never repeats a step on one day', test.as_user(:A,
+  'select count(*) from (select day, step from stats_plan(7) group by 1, 2 having count(*) > 1) d'), '0');
+
+select test.eq('clean data passes every check', (select sum(failing) from warehouse.data_quality()), 0::numeric);
+
+-- ------------------------------------------------------------------ changes after loading (undone at the end)
+begin;
+update public.user_data set value = jsonb_set(value, '{mistakes}', '[]')
+  where user_id = :A and key = 'game:g3';
+select test.eq('saving a game again replaces its mistakes', (select count(*) from warehouse.mistakes where user_id = :A and game_id = 'g3'), 0::bigint);
+delete from public.user_data where user_id = :A and key = 'game:g6';
+select test.eq('deleting a game removes it', (select count(*) from warehouse.games where user_id = :A), 5::bigint);
+select test.eq('and its moves', (select count(*) from warehouse.moves where user_id = :A and game_id = 'g6'), 0::bigint);
+insert into public.user_data (user_id, key, value) values (:A, 'game:broken', '{"id": "broken", "result": "Win", "mistakes": "oops"}');
+insert into public.user_data (user_id, key, value) values (:A, 'ls:chess-coach.log-2026-11', '{"v": "not json"}');
+select test.eq('broken rows still save', (select count(*) from public.user_data where user_id = :A and key in ('game:broken', 'ls:chess-coach.log-2026-11')), 2::bigint);
+update public.user_data set value = jsonb_set(value, '{pgn}', to_jsonb(replace(value->>'pgn', '2026.12.05', '2031.12.05')))
+  where user_id = :A and key = 'game:g5';
+select test.eq('a game dated in the future is reported',
+  (select failing from warehouse.data_quality() where check_name = 'games dated in the future'), 1::bigint);
+rollback;
+
+-- Book chapter puzzles and questions logged from the reader feed the plan.
+begin;
+insert into public.user_data (user_id, key, value, t) values (:A, 'ls:chess-coach.log-2026-10',
+  $j${"v": "[{\"id\": \"b1\", \"t\": 1792000000000, \"k\": \"book\", \"r\": \"book-nimzowitsch/p1\", \"ok\": false, \"n\": 3}, {\"id\": \"b2\", \"t\": 1792000060000, \"k\": \"book\", \"r\": \"book-nimzowitsch/p1.idea\", \"ok\": false}, {\"id\": \"b3\", \"t\": 1792000120000, \"k\": \"book\", \"r\": \"book-nimzowitsch/p2\", \"ok\": true, \"n\": 1}]"}$j$::jsonb, 1);
+select test.eq('book attempts are loaded', (select count(*) from warehouse.training_attempts where user_id = :A and kind = 'book'), 3::bigint);
+select test.eq('a book attempt counts for its book', analytics.topic_of('book', 'book-nimzowitsch/p1.idea'), 'book-nimzowitsch');
+select test.eq('plan sends you back to the book',
+  test.as_user(:A, $q$select course_id from stats_plan(7) where step = 'book' limit 1$q$), 'book-nimzowitsch');
+select test.eq('book attempts are not unknown courses',
+  (select failing from warehouse.data_quality() where check_name = 'training for an unknown course'), 0::bigint);
+rollback;
+
+select 'all SQL tests passed' as result;

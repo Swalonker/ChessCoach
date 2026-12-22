@@ -5,7 +5,7 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Chess } from "./chess.js?v=20261222o";
+import { Chess } from "./chess.js?v=20261222p";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first.
 export const BANDS = [
@@ -94,13 +94,15 @@ export function example(mistakes, colourOf) {
  * The first pick trains your weak spot, the next fits your rating, then the
  * opening you lose most in; the band's other courses fill what is left.
  */
-export function picks({ rating, top, worst, finished = new Set(), has = () => true, size = 3 }) {
+export function picks({ rating, top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
   const band = bandOf(rating), out = [];
   const add = (id, why, tag) => {
     if (!id || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
     out.push({ id, why, tag });
     return true;
   };
+  // Today's steps of "Your plan" (the account's SQL plan, stats_plan) come first.
+  for (const p of planned) add(p.id, "Your plan", "plan");
   if (top) {
     if (top.key === "opening" && worst) {
       const c = openingCourse(worst.name, worst.colour);

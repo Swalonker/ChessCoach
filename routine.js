@@ -11,7 +11,8 @@
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { loadIndex, loadCourse, known } from "./courses.js?v=20261222o";
+import { logAttempt } from "./traininglog.js?v=20261222p";
+import { loadIndex, loadCourse, known } from "./courses.js?v=20261222p";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -139,6 +140,7 @@ export function createRoutine(deps) {
   function score(kind, r, rating) {
     const g = grade(r);
     s.results.push({ kind, grade: g, rating, slips: r.slips, revealed: Boolean(r.revealed) });
+    logAttempt("routine", kind, g !== "fail");
     s.form += POINTS[g];
     const was = s.lastGrade;
     s.lastGrade = g;
