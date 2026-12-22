@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.22l";
+const VERSION = "2026.12.22n";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,32 @@ const VERSION = "2026.12.22l";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261222l";
-import * as core from "./core.js?v=20261222l";
-import { openArchive } from "./store.js?v=20261222l";
-import { PIECES } from "./pieces.js?v=20261222l";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261222l";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261222l";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261222l";
-import { playerProfile } from "./profile.js?v=20261222l";
-import { Chess } from "./chess.js?v=20261222l";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261222l";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261222l";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261222l";
-import { showBots, mountBattle } from "./botsview.js?v=20261222l";
-import { buildBot } from "./bots.js?v=20261222l";
-import * as account from "./account.js?v=20261222l";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261222l";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261222l";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261222l";
-import * as quest from "./quest.js?v=20261222l";
-import * as aiCoach from "./aicoach.js?v=20261222l";
-import * as own from "./mypuzzles.js?v=20261222l";
-import { BotEngine, chooseMove } from "./bots.js?v=20261222l";
-import { showScout } from "./scoutview.js?v=20261222l";
-import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261222l";
-import { showBoard } from "./board.js?v=20261222l";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261222l";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261222l";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261222l";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261222l";
+import { viewIsNew, newTag, opened as openedView } from "./whatsnew.js?v=20261222n";
+import * as core from "./core.js?v=20261222n";
+import { openArchive } from "./store.js?v=20261222n";
+import { PIECES } from "./pieces.js?v=20261222n";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261222n";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261222n";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261222n";
+import { playerProfile } from "./profile.js?v=20261222n";
+import { Chess } from "./chess.js?v=20261222n";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261222n";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261222n";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261222n";
+import { buildBot } from "./bots.js?v=20261222n";
+import * as account from "./account.js?v=20261222n";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261222n";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261222n";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261222n";
+import * as quest from "./quest.js?v=20261222n";
+import * as aiCoach from "./aicoach.js?v=20261222n";
+import * as own from "./mypuzzles.js?v=20261222n";
+import { BotEngine, chooseMove } from "./bots.js?v=20261222n";
+import { showCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261222n";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261222n";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261222n";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261222n";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261222n";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -131,7 +128,7 @@ const state = {
   stats: { attempts: 0, correct: 0, player: "" },
   engine: new core.Engine(),
   pool: [],             // extra engines, started for an import
-  engineState: "loading",   // loading | ready | failed
+  engineState: "idle",      // idle (not asked for yet) | loading | ready | failed
   run: null,            // {ids, pos, results: [{category, correct}]}
   puzzle: null,
   hints: [],
@@ -1803,8 +1800,23 @@ function rememberSeenGames() {
 const LEARN = ["courses", "endgames", "books", "quest"];
 const TRAIN = ["home", "puzzles", "routine", "practice", "board", "coach", "strategy"];
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN]];
+// Pages that will soon ask the engine for a move start it on the way in.
+const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
+function warmEngine() { state.engine.start().catch(() => {}); }
+
+// Pages whose code is fetched when they are first opened (Analysis board, Scout,
+// Bots). If you move on before it arrives, the page you went to stays.
+var navCount = 0;      // var: setNav may run before this line
+function later(load, run) {
+  const at = navCount;
+  load().then((m) => { if (navCount === at) run(m); },
+    () => toast("That page could not load. Check your connection and try again."));
+}
+
 function setNav(current, opts) {
+  navCount += 1;
   routeTo(current, opts);
+  if (ENGINE_VIEWS.includes(current)) warmEngine();
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
   }
@@ -2630,6 +2642,7 @@ function setNote(text) {
 }
 
 function showPuzzle(practice = false) {
+  warmEngine();
   const run = state.run;
   if (!run || run.pos >= run.ids.length) return showSummary();
   const found = findMistake(run.ids[run.pos]);
@@ -3440,6 +3453,7 @@ function gameHistory() {
 }
 
 function startWalk(game) {
+  warmEngine();
   const ids = game.mistakes.slice()
     .sort((a, b) => plyOf(game, a.fen) - plyOf(game, b.fen))
     .map((m) => m.id);
@@ -4604,7 +4618,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261222l" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261222n" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4650,7 +4664,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261222l" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261222n" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -6464,9 +6478,9 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261222n"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
-    { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } });
+    { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
 
 // The game in progress: read its moves now, then again every half minute for as
@@ -8915,7 +8929,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  showBots({
+  later(() => import("./botsview.js?v=20261222n"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -8923,7 +8937,7 @@ function openBots() {
       const name = state.stats.player;
       return games.length && name ? { pgn: games.map((g) => g.pgn).join("\n\n"), name, count: games.length } : null;
     },
-  });
+  }));
 }
 
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
@@ -8961,8 +8975,8 @@ function openBoard() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
-    openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
+  later(() => import("./board.js?v=20261222n"), ({ showBoard }) => showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
+    openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } }));
 }
 
 // ------------------------------------------------------ the daily routine
@@ -9059,7 +9073,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  showScout({
+  later(() => import("./scoutview.js?v=20261222n"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     // The engines an import uses: the coach's own and one per spare core.
     async engines(count) {
@@ -9070,7 +9084,7 @@ function openScout() {
       for (const e of state.pool.slice(0, extra)) if (await e.start().then(() => true, () => false)) list.push(e);
       return list;
     },
-  });
+  }));
 }
 
 // The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
@@ -9091,11 +9105,22 @@ function openScout() {
 
 (async function boot() {
   view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
-  showEngine();
-  state.engine.start().then(
-    () => { state.engineState = "ready"; showEngine(); },
-    () => { state.engineState = "failed"; showEngine(); if (document.querySelector('#app[data-view="home"]')) showHome(); },
-  );
+  // The engine (1.2 MB) is fetched the first time a page asks it for anything,
+  // not when the site opens: Courses, Books and most pages never need it.
+  const startEngine = state.engine.start.bind(state.engine);
+  state.engine.start = () => {
+    const first = state.engineState === "idle";
+    const started = startEngine();
+    if (first) {
+      state.engineState = "loading";
+      showEngine();
+      started.then(
+        () => { state.engineState = "ready"; showEngine(); },
+        () => { state.engineState = "failed"; showEngine(); if (document.querySelector('#app[data-view="home"]')) showHome(); },
+      );
+    }
+    return started;
+  };
   setUpDesktop();
   const archive = await openArchive();
   state.store = account.wrapStore(archive.store);
