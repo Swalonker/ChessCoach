@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222s";
-import * as aiCoach from "./aicoach.js?v=20261222s";
-import { newTag } from "./whatsnew.js?v=20261222s";
-import { BOOKS } from "./principles.js?v=20261222s";
-import { logAttempt } from "./traininglog.js?v=20261222s";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222s";
+import * as core from "./core.js?v=20261222t";
+import * as aiCoach from "./aicoach.js?v=20261222t";
+import { newTag } from "./whatsnew.js?v=20261222t";
+import { BOOKS } from "./principles.js?v=20261222t";
+import { logAttempt } from "./traininglog.js?v=20261222t";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222t";
 
-const V = "20261222s";
+const V = "20261222t";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1041,40 +1041,14 @@ function showBook(course, questions, to = null, at = null) {
   };
   if (readBtn) readBtn.onclick = () => (reader.on ? setRead(false) : startRead());
 
-  // Turning a page: a copy of the page you leave lifts at the spine and turns over, with a shadow that
-  // follows it. With two pages open it lands on the other side, showing the new page on its back.
-  const turnLeaf = (before, dir) => {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    for (const x of stage.querySelectorAll(".book-leaf, .book-under")) x.remove();
-    const copy = (el) => { const k = el.cloneNode(true); k.classList.remove("on", "turn-on", "turn-back"); for (const x of k.querySelectorAll("[id]")) x.removeAttribute("id"); return k; };
-    const spread = before.length > 1;
-    const from = dir > 0 ? before[before.length - 1] : before[0];
-    const now = pages.filter((p) => p.classList.contains("on") && p.offsetWidth);
-    const land = spread ? (dir > 0 ? now[0] : now[now.length - 1]) : null;
-    const leaf = document.createElement("div");
-    leaf.className = `book-leaf ${dir > 0 ? "fwd" : "back"}${spread ? " spread" : ""}`;
-    leaf.style.cssText = from.box;
-    const front = copy(from.el), rear = land ? copy(land) : document.createElement("div");
-    front.classList.add("face", "front"); rear.classList.add("face", "rear");
-    if (!land) rear.className = "book-page face rear blank";
-    leaf.append(front, rear);
-    const parts = [leaf];
-    if (spread) {                                       // the facing page stays as it was until the leaf covers it
-      const keep = dir > 0 ? before[0] : before[before.length - 1];
-      const under = copy(keep.el); under.classList.add("book-under"); under.style.cssText = keep.box;
-      parts.unshift(under);
-    }
-    stage.append(...parts);
-    stage.classList.add("turning");
-    const done = () => { for (const x of parts) x.remove(); if (!stage.querySelector(".book-leaf")) stage.classList.remove("turning"); };
-    leaf.addEventListener("animationend", done, { once: true });
-    setTimeout(done, 1200);
-  };
   const show = (n, dir = 0) => {
     cur = Math.min(Math.max(n, 0), pages.length - 1);
-    const before = dir ? pages.filter((p) => p.classList.contains("on") && p.offsetWidth).map((el) => ({ el, box: `left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px` })) : [];
-    pages.forEach((page, i) => page.classList.toggle("on", i === cur));
-    if (before.length) turnLeaf(before, dir);
+    pages.forEach((page, i) => {
+      const on = i === cur;
+      page.classList.toggle("on", on);
+      page.classList.remove("turn-on", "turn-back");
+      if (on && dir) { void page.offsetWidth; page.classList.add(dir > 0 ? "turn-on" : "turn-back"); }
+    });
     pick();
     mark();
     const page = pages[cur];
