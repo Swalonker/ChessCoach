@@ -901,11 +901,15 @@ function showBook(course, questions, to = null, at = null) {
       if (to && to !== o.at) { if (o.take) o.take(0); o.go(to); }
     }
     b.querySelector(`[data-sq="${name}"]`)?.classList.add("book-say");
-    const uci = b.dataset.fen && bookArrow(b.dataset.fen, b.dataset.last, name, pc);
-    if (!uci) return;
-    b.querySelector(`[data-sq="${uci.slice(0, 2)}"]`)?.classList.add("book-from");
+    const fen = b.dataset.fen;
+    if (!fen) return;
+    // The piece the text sends there, or else every piece that reaches the square: White's in blue, Black's in red.
+    const uci = pc && bookArrow(fen, b.dataset.last, name, pc);
+    const list = uci ? [[uci, IDEA]] : bookReach(fen, name);
+    if (!list.length) return;
+    for (const [u] of list) b.querySelector(`[data-sq="${u.slice(0, 2)}"]`)?.classList.add("book-from");
     const grid = b.querySelector(".mini-board") || b;
-    grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-arrow" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(uci, IDEA, b.dataset.side === "b")}</svg>`);
+    grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-arrow" viewBox="0 0 8 8" preserveAspectRatio="none">${list.map(([u, c]) => miniArrow(u, c, b.dataset.side === "b")).join("")}</svg>`);
   };
   stage.addEventListener("pointerover", (ev) => {
     if (ev.pointerType !== "mouse") return;
@@ -1120,6 +1124,23 @@ function bookVis(el) {
     const grid = el.querySelector(".mini-board") || el;
     if (arrows.length) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-threat" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.slice(0, 6).map(([u]) => miniArrow(u, THREAT, el.dataset.side === "b")).join("")}</svg>`);
   }
+}
+
+// Every piece that covers `sq` or can move there (pawn pushes too), as [uci, colour] arrows.
+function bookReach(fen, sq) {
+  let cover;
+  try { cover = core.coverage(fen); } catch { return []; }
+  const out = new Map();
+  cover[sq][0].forEach((f) => out.set(f, IDEA));
+  cover[sq][1].forEach((f) => out.set(f, THREAT));
+  const parts = fen.split(" "), other = [parts[0], parts[1] === "w" ? "b" : "w", "-", "-", "0", parts[5] || "1"].join(" ");
+  for (const f of [fen, other]) {
+    let ok = [];
+    try { ok = core.legalMoves(f); } catch { ok = []; }
+    const colour = f.split(" ")[1] === "w" ? IDEA : THREAT;
+    for (const u of ok) if (u.slice(2, 4) === sq && !out.has(u.slice(0, 2))) out.set(u.slice(0, 2), colour);
+  }
+  return [...out].slice(0, 10).map(([f, c]) => [f + sq, c]);
 }
 
 // The move to draw for a square the text names: the last move if it went there, else the
