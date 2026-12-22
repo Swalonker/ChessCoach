@@ -1098,3 +1098,13 @@ export function ideaOf(puzzle, ucis) {
   }
   return done("A better position", "Nothing is won by force here. The idea is simply a better position: no loose pieces, no new weaknesses, and the more comfortable game.");
 }
+
+// Who covers each square: { e4: [white attackers, black attackers] }, the squares of each.
+export function coverage(fen) {
+  const game = new Chess(fen), out = {};
+  for (const f of "abcdefgh") for (let r = 1; r <= 8; r++) {
+    const sq = f + r;
+    out[sq] = [game.attackers(sq, "w"), game.attackers(sq, "b")];
+  }
+  return out;
+}

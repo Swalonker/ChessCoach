@@ -720,16 +720,29 @@ function showBook(course, questions, to = null, at = null) {
     }
   }
   let paras = 0;
+  const paraText = [];                                 // the text of each paragraph, to find it in the voice's timings
   blocks.forEach((el, i) => {
     el.dataset.block = i;
     if (el.tagName !== "P" || el.children.length || el.hasAttribute("data-keep")) return;
     const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
+    paraText.push(el.textContent);
     const raw = el.textContent.split(" ");
     // A move the text names plays on the big board, a square it names lights up there. Each word
     // has its number, so the voice that reads the section can light the word it is saying.
+    const vis = sentenceVis(raw);
     el._words = (line ? bookMoves(el.textContent, line) : raw.map(esc)).map((h, k) => {
       const at = !h.includes("<") && raw[k].match(/^[("“]*([a-h][1-8])[.,;:!?)”"]*$/);
-      return at ? `<span class="w book-sq" data-w="${k}" data-sq="${at[1]}">${h}</span>` : `<span class="w" data-w="${k}">${h}</span>`;
+      const v = vis[k] ? ` data-v="${vis[k]}"` : "";
+      if (!at) return `<span class="w" data-w="${k}"${v}>${h}</span>`;
+      // The piece named just before the square ("the knight comes to f6") is the one the arrow starts from.
+      let pc = "";
+      for (let j = k - 1; j >= Math.max(0, k - 6) && !pc; j--) {
+        const t = raw[j].toLowerCase().replace(/[^a-z-]/g, "");
+        if (/^[a-h][1-8]$/.test(t)) break;
+        const m = t.match(/^(?:[a-h]-)?(knight|bishop|rook|queen|king|pawn)s?$/);
+        if (m) pc = { knight: "n", bishop: "b", rook: "r", queen: "q", king: "k", pawn: "p" }[m[1]];
+      }
+      return `<span class="w book-sq" data-w="${k}"${v} data-sq="${at[1]}"${pc ? ` data-pc="${pc}"` : ""}>${h}</span>`;
     });
     el.dataset.para = paras++;
     el.innerHTML = el._words.join(" ");
@@ -867,22 +880,51 @@ function showBook(course, questions, to = null, at = null) {
     if (word.dataset.side) { const k = Number(word.dataset.side); const o = panel.owner && panel.owner.kind === "side" && panel.owner.k === k ? panel.owner : sideLine(k); panel.use(o); o.go(Number(word.dataset.ply)); }
   };
   // Pointing at a square the text names ("e4", "d5") lights it on the big board.
-  const light = (name) => {
-    for (const x of panel.box.querySelectorAll(".sq.book-say")) x.classList.remove("book-say");
-    if (name) panel.box.querySelector(`.book-board [data-sq="${name}"]`)?.classList.add("book-say");
+  // What the sentence talks about, drawn over the board: who controls which squares (heat map)
+  // and what is under attack (red arrows). It stays on while the moves change.
+  const showVis = (v = "") => {
+    if ((panel.board._vis || "") === v) return;
+    panel.board._vis = v;
+    bookVis(panel.board);
+  };
+  // When the text names a piece going there ("the knight comes to f6"), an arrow shows which piece.
+  const light = (name, pc = "") => {
+    const b = panel.board;
+    for (const x of b.querySelectorAll(".sq.book-say, .sq.book-from")) x.classList.remove("book-say", "book-from");
+    b.querySelector(".book-arrow")?.remove();
+    if (!name) return;
+    // If the game on the board has that piece going there, show the board right after that move.
+    const o = panel.owner;
+    if (pc && o && o.ucis && o.go) {
+      const hits = o.ucis.map((u, i) => (u.slice(2, 4) === name && (o.fen(i).split(" ")[0].replace(/\d/g, (d) => ".".repeat(d)).replace(/\//g, "")["abcdefgh".indexOf(u[0]) + 8 * (8 - Number(u[1]))] || "").toLowerCase() === pc ? i + 1 : -1)).filter((i) => i > 0);
+      const to = hits.find((i) => i >= o.at) || hits[hits.length - 1];
+      if (to && to !== o.at) { if (o.take) o.take(0); o.go(to); }
+    }
+    b.querySelector(`[data-sq="${name}"]`)?.classList.add("book-say");
+    const fen = b.dataset.fen;
+    if (!fen) return;
+    // The piece the text sends there, or else every piece that reaches the square: White's in blue, Black's in red.
+    const uci = pc && bookArrow(fen, b.dataset.last, name, pc);
+    const list = uci ? [[uci, IDEA]] : bookReach(fen, name);
+    if (!list.length) return;
+    for (const [u] of list) b.querySelector(`[data-sq="${u.slice(0, 2)}"]`)?.classList.add("book-from");
+    const grid = b.querySelector(".mini-board") || b;
+    grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-arrow" viewBox="0 0 8 8" preserveAspectRatio="none">${list.map(([u, c]) => miniArrow(u, c, b.dataset.side === "b")).join("")}</svg>`);
   };
   stage.addEventListener("pointerover", (ev) => {
     if (ev.pointerType !== "mouse") return;
-    const word = ev.target.closest(".book-mv"), at = ev.target.closest(".book-sq");
+    const word = ev.target.closest(".book-mv"), at = ev.target.closest(".book-sq"), w = ev.target.closest(".w");
+    if (w && !reader.on) showVis(w.dataset.v);
     if (word) point(word);
-    else if (at) light(at.dataset.sq);
+    else if (at) light(at.dataset.sq, at.dataset.pc);
   });
   stage.addEventListener("pointerout", (ev) => { if (ev.target.closest(".book-sq") && !reader.on) light(null); });
   stage.addEventListener("click", (ev) => {
     const word = ev.target.closest(".book-mv"), at = ev.target.closest(".book-sq"), w = ev.target.closest(".w");
     if (reader.on && w) reader.from(w);
+    if (w && !reader.on) showVis(w.dataset.v);
     if (word) { point(word); return; }
-    if (at) { light(at.dataset.sq); return; }
+    if (at) { light(at.dataset.sq, at.dataset.pc); return; }
     if (w) return;
     const game = ev.target.closest(".book-game"), side = ev.target.closest(".book-line");
     if (game) { const g = examples.get(game.dataset.game); if (g && panel.owner !== g) { panel.use(g); g.go(g.at); } }
@@ -905,14 +947,15 @@ function showBook(course, questions, to = null, at = null) {
     if (p === reader.p && w === reader.w) return;
     reader.p = p; reader.w = w;
     for (const x of stage.querySelectorAll(".w.reading")) x.classList.remove("reading");
-    const span = stage.querySelector(`[data-para="${p}"] .w[data-w="${w}"]`);
+    const span = stage.querySelector(`[data-para="${reader.dom[p]}"] .w[data-w="${w}"]`);
     if (!span) return;
     span.classList.add("reading");
+    showVis(span.dataset.v);
     const n = pages.indexOf(span.closest(".book-page"));
     if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
     const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
     if (mv) point(mv);
-    if (span.dataset.sq) { light(span.dataset.sq); reader.lit = { p, w }; }
+    if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc); reader.lit = { p, w }; }
     else if (reader.lit && (reader.lit.p !== p || w - reader.lit.w > 5)) { light(null); reader.lit = null; }     // a square stays lit for a few words
   };
   const tick = () => {
@@ -933,7 +976,7 @@ function showBook(course, questions, to = null, at = null) {
   reader.from = (span) => {
     const d = reader.data, box = span && span.closest("[data-para]");
     if (!d || !box) return;
-    const para = d.paras[Number(box.dataset.para)];
+    const para = d.paras.find((x) => x.t === paraText[Number(box.dataset.para)]);
     if (!para) return;
     reader.audio.currentTime = para.w[Number(span.dataset.w)] ?? para.s;
     reader.p = reader.w = -1;
@@ -945,6 +988,7 @@ function showBook(course, questions, to = null, at = null) {
         const r = await fetch(`${base}.json?v=${V}`);
         if (!r.ok) throw new Error(String(r.status));
         reader.data = await r.json();
+        reader.dom = reader.data.paras.map((x) => paraText.indexOf(x.t));
       } catch (e) { if (readBtn) { readBtn.disabled = true; readBtn.textContent = "No voice here yet"; } return; }
       reader.audio = new Audio(`${base}.mp3?v=${V}`);
       reader.audio.preload = "auto";
@@ -1023,10 +1067,98 @@ function showBook(course, questions, to = null, at = null) {
 // A still board in `el` for `fen`, seen from `side`, with each square named in data-sq.
 function bookDraw(el, fen, side, last = []) {
   el.innerHTML = app.stillBoard(fen, side, last);
+  Object.assign(el.dataset, { fen, side, last: last.join("") });
+  const grid = el.querySelector(".mini-board") || el;
+  if (last.length === 2) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-last" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(last.join(""), BRANCH, side === "b")}</svg>`);
+  if (el._vis) setTimeout(() => bookVis(el), 0);
   [...el.querySelectorAll(".sq")].forEach((sq, i) => {
     const row = Math.floor(i / 8), col = i % 8;
     sq.dataset.sq = side === "b" ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
   });
+}
+// Which pictures a sentence asks for: "h" a heat map of control, "t" the pieces under attack.
+const HEAT_WORDS = /^(control\w*|command\w*|cover\w*|centre|center|central\w*|space|mobil\w*|squares?|influence|cramp\w*|freedom|free|outposts?|files?|diagonals?|ranks?|develop\w*|activ\w*|tension|mobilisation|mobilization|domina\w*|occup\w*|blockade\w*|grip|strong|weak\w*|holes?)$/i;
+const THREAT_WORDS = /^(attack\w*|threat\w*|win\w*|won|captur\w*|take|takes|taking|took|hang\w*|tactic\w*|fork\w*|pin\w*|pinned|trap\w*|check|mate|checkmate|lose|loses|losing|lost|grab\w*|snatch\w*|hunt\w*|danger\w*|exchange\w*|trade\w*|traded|defen\w*|protect\w*|guard\w*|undefended|loose)$/i;
+function sentenceVis(raw) {
+  const out = new Array(raw.length).fill("");
+  let from = 0;
+  for (let k = 0; k <= raw.length; k++) {
+    if (k < raw.length && !/[.!?]["”)]*$/.test(raw[k])) continue;
+    const words = raw.slice(from, k + 1).map((w) => w.replace(/[^A-Za-z]/g, ""));
+    const v = (words.some((w) => HEAT_WORDS.test(w)) ? "h" : "") + (words.some((w) => THREAT_WORDS.test(w)) ? "t" : "");
+    for (let j = from; j <= Math.min(k, raw.length - 1); j++) out[j] = v;
+    from = k + 1;
+  }
+  return out;
+}
+
+// Draw the pictures the board's _vis asks for (see sentenceVis) over the board `el`.
+const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+function bookVis(el) {
+  for (const x of el.querySelectorAll(".book-heat, .book-threat")) x.remove();
+  const v = el._vis || "", fen = el.dataset.fen;
+  if (!v || !fen) return;
+  let cover;
+  try { cover = core.coverage(fen); } catch { return; }
+  if (v.includes("h")) {
+    for (const sq of el.querySelectorAll(".sq[data-sq]")) {
+      const [w, b] = cover[sq.dataset.sq].map((x) => x.length), net = w - b;
+      if (!w && !b) continue;
+      const a = Math.min(0.16 + 0.12 * Math.abs(net), 0.6);
+      const bg = net > 0 ? `rgba(66,135,210,${a})` : net < 0 ? `rgba(209,82,75,${a})` : "rgba(150,90,190,0.32)";
+      sq.insertAdjacentHTML("afterbegin", `<i class="book-heat" style="background:${bg}"></i>`);
+    }
+  }
+  if (v.includes("t")) {
+    const at = {};
+    fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const c of row) { if (/\d/.test(c)) f += Number(c); else at["abcdefgh"[f++] + (8 - r)] = c; } });
+    const arrows = [];
+    for (const [sq, c] of Object.entries(at)) {
+      const white = c === c.toUpperCase(), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
+      if (!them.length) continue;
+      const cheap = them.reduce((m, s) => (WORTH[at[s].toLowerCase()] < WORTH[at[m].toLowerCase()] ? s : m));
+      const worth = WORTH[c.toLowerCase()];
+      if (!us.length || WORTH[at[cheap].toLowerCase()] < worth) arrows.push([cheap + sq, worth]);
+    }
+    arrows.sort((a, b) => b[1] - a[1]);
+    const grid = el.querySelector(".mini-board") || el;
+    if (arrows.length) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-threat" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.slice(0, 6).map(([u]) => miniArrow(u, THREAT, el.dataset.side === "b")).join("")}</svg>`);
+  }
+}
+
+// Every piece that covers `sq` or can move there (pawn pushes too), as [uci, colour] arrows.
+function bookReach(fen, sq) {
+  let cover;
+  try { cover = core.coverage(fen); } catch { return []; }
+  const out = new Map();
+  cover[sq][0].forEach((f) => out.set(f, IDEA));
+  cover[sq][1].forEach((f) => out.set(f, THREAT));
+  const parts = fen.split(" "), other = [parts[0], parts[1] === "w" ? "b" : "w", "-", "-", "0", parts[5] || "1"].join(" ");
+  for (const f of [fen, other]) {
+    let ok = [];
+    try { ok = core.legalMoves(f); } catch { ok = []; }
+    const colour = f.split(" ")[1] === "w" ? IDEA : THREAT;
+    for (const u of ok) if (u.slice(2, 4) === sq && !out.has(u.slice(0, 2))) out.set(u.slice(0, 2), colour);
+  }
+  return [...out].slice(0, 10).map(([f, c]) => [f + sq, c]);
+}
+
+// The move to draw for a square the text names: the last move if it went there, else the
+// one piece (of the kind named, if one is) that can go there now, for either side.
+function bookArrow(fen, last, sq, pc) {
+  const at = {};
+  fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const c of row) { if (/\d/.test(c)) f += Number(c); else at["abcdefgh"[f++] + (8 - r)] = c; } });
+  const kind = (s) => (at[s] || "").toLowerCase();
+  if (last && last.slice(2, 4) === sq && (!pc || kind(sq) === pc)) return last.slice(0, 4);
+  if (at[sq] && (!pc || kind(sq) === pc)) return null;
+  const parts = fen.split(" "), other = [parts[0], parts[1] === "w" ? "b" : "w", "-", "-", "0", parts[5] || "1"].join(" ");
+  for (const f of [fen, other]) {
+    let ok = [];
+    try { ok = core.legalMoves(f).filter((u) => u.slice(2, 4) === sq && (!pc || kind(u.slice(0, 2)) === pc)); } catch { ok = []; }
+    const froms = [...new Set(ok.map((u) => u.slice(0, 2)))];
+    if (froms.length === 1 || (pc && froms.length)) return froms[0] + sq;
+  }
+  return null;
 }
 const sanNo = (fen, san) => `${Number(fen.split(" ")[5]) || 1}${fen.split(" ")[1] === "b" ? "..." : "."}${san}`;
 
@@ -1100,7 +1232,7 @@ function bookGame(course, full, panel) {
   const n = full.moves.length;
   let timer = 0;
   const g = {
-    kind: "game", id: full.id, name: full.name, moves: n, fen: (i) => fenAt(full, i), at: 0, auto: false, touched: false,
+    kind: "game", id: full.id, name: full.name, moves: n, fen: (i) => fenAt(full, i), ucis: full.moves.map((m) => m.uci), at: 0, auto: false, touched: false,
     draw(miss = "") {
       panel.drawn();
       const at = g.at;
@@ -1153,7 +1285,7 @@ function bookBranch(item, k, game, panel) {
   const n = item.moves.length;
   let back = -1;                                       // the move of the game where the side line starts, if it starts in the game
   const s = {
-    kind: "side", k, game, at: 0,
+    kind: "side", k, game, at: 0, fen: (i) => fens[i], ucis: item.moves.map((m) => m.uci),
     draw() {
       panel.drawn();
       bookDraw(panel.board, fens[s.at], item.me, s.at ? squares(item.moves[s.at - 1].uci) : []);

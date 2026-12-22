@@ -786,7 +786,7 @@ async function homeRecommend() {
 
   // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
   // explaining lines (his words: "this over explaining ... don't do that").
-  box.innerHTML = `<img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()">
+  box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
     <div class="rec-ladder">${BANDS.map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
     ${top ? `<div class="rec-main">
