@@ -101,7 +101,6 @@ export const NEW = [
   { id: "faster-site", date: "2026-12-22", view: "home", title: "Faster: the site opens from your phone's own copy" },
   { id: "learn-phases", date: "2026-12-22", view: "middlegame", title: "Learn by phase: Openings, Middlegame, Endgames" },
   { id: "stats-in-profile", date: "2026-12-22", view: "stats", title: "Stats now sits under Profile" },
-  { id: "book-page-turn", date: "2026-12-22", view: "books" , title: "Books: pages turn like a real book" },
 ];
 
 const DAYS = 21;
