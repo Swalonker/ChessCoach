@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222u";
-import * as aiCoach from "./aicoach.js?v=20261222u";
-import { newTag } from "./whatsnew.js?v=20261222u";
-import { BOOKS } from "./principles.js?v=20261222u";
-import { logAttempt } from "./traininglog.js?v=20261222u";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222u";
+import * as core from "./core.js?v=20261222v";
+import * as aiCoach from "./aicoach.js?v=20261222v";
+import { newTag } from "./whatsnew.js?v=20261222v";
+import { BOOKS } from "./principles.js?v=20261222v";
+import { logAttempt } from "./traininglog.js?v=20261222v";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222v";
 
-const V = "20261222u";
+const V = "20261222v";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -697,7 +697,7 @@ function showBook(course, questions, to = null, at = null) {
         <div class="book-board"></div>
         <div class="book-ctl"><button class="btn secondary" data-step="-1" aria-label="Back">‹</button><p class="course-move book-move"></p><button class="btn" data-step="1" aria-label="Next">›</button></div>
         <p class="book-note"></p>
-        <div class="book-show">${["heat", "threat"].map((k) => `<button class="book-switch" data-show-opt="${k}" aria-pressed="${bookShow()[k]}">${k === "heat" ? "Control" : "Threats"}</button>`).join("")}</div>
+        <div class="book-show"><button class="book-switch book-aids-btn" data-aids aria-expanded="false">Board aids</button><span class="book-aids" hidden>${BOOK_AIDS.map(([k, label]) => `<button class="book-switch" data-show-opt="${k}" aria-pressed="${bookShow()[k]}">${label}</button>`).join("")}</span></div>
         <button class="btn quiet" data-memory hidden>Play it from memory</button>
       </div>
       <div class="book-stage" id="book-stage" tabindex="-1"></div>
@@ -943,7 +943,7 @@ function showBook(course, questions, to = null, at = null) {
     if (!fen) return;
     // The piece the text sends there, or else every piece that reaches the square: White's in blue, Black's in red.
     const uci = pc && bookArrow(fen, b.dataset.last, name, pc);
-    const list = uci ? [[uci, IDEA]] : bookReach(fen, name);
+    const list = uci ? [[uci, IDEA]] : bookShow().text ? bookReach(fen, name, pc) : [];
     if (!list.length) return;
     for (const [u] of list) b.querySelector(`[data-sq="${u.slice(0, 2)}"]`)?.classList.add("book-from");
     const grid = b.querySelector(".mini-board") || b;
@@ -1126,7 +1126,8 @@ function sentenceVis(raw) {
     if (k < raw.length && !/[.!?]["”)]*$/.test(raw[k])) continue;
     const words = raw.slice(from, k + 1).map((w) => w.replace(/[^A-Za-z]/g, ""));
     const pcs = words.some((w) => COVER_WORDS.test(w)) ? [...new Set(words.map((w) => PIECE_LETTER[w.toLowerCase()]).filter((x) => x && x !== "k" && x !== "p"))].join("") : "";
-    const v = (words.some((w) => HEAT_WORDS.test(w)) ? "h" : "") + (words.some((w) => THREAT_WORDS.test(w)) ? "t" : "") + (pcs ? `c${pcs}` : "");
+    const sqs = raw.slice(from, k + 1).map((w) => (w.match(/^[("“]*([a-h][1-8])[.,;:!?)”"]*$/) || [])[1]).filter(Boolean).join("");
+    const v = (words.some((w) => HEAT_WORDS.test(w)) ? "h" : "") + (words.some((w) => THREAT_WORDS.test(w)) ? "t" : "") + (pcs ? `c${pcs}` : "") + (sqs ? `|${sqs}` : "");
     for (let j = from; j <= Math.min(k, raw.length - 1); j++) out[j] = v;
     from = k + 1;
   }
@@ -1135,47 +1136,65 @@ function sentenceVis(raw) {
 
 // Draw the pictures the board's _vis asks for (see sentenceVis) over the board `el`.
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
-const bookShow = () => ({ heat: true, threat: true, ...JSON.parse(localStorage.getItem("chess-coach.book-show") || "{}") });
+// Board aids. "text" = arrows for what the sentence talks about; the rest are extra pictures you
+// switch on yourself. Only the quiet ones are on by default.
+const BOOK_AIDS = [
+  ["text", "Text arrows"],
+  ["danger", "Loose pieces"],
+  ["heat", "Control"],
+  ["count", "Attackers"],
+  ["king", "King safety"],
+  ["hits", "Captures & checks"],
+  ["pins", "Pins"],
+  ["reach", "Every piece's reach"],
+];
+const bookShow = () => {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("chess-coach.book-aids") || "{}"); } catch (e) { /* none */ }
+  return { text: true, danger: true, heat: false, count: false, king: false, hits: false, pins: false, reach: false, ...saved };
+};
+const boardOf = (fen) => {
+  const at = {};
+  fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const c of row) { if (/\d/.test(c)) f += Number(c); else at["abcdefgh"[f++] + (8 - r)] = c; } });
+  return at;
+};
+// The far end of every line a piece on `sq` covers (one arrow per direction, one per knight jump).
+function rays(cover, sq, white, knight) {
+  const far = {};
+  for (const [to, who] of Object.entries(cover)) {
+    if (!who[white ? 0 : 1].includes(sq)) continue;
+    const df = to.charCodeAt(0) - sq.charCodeAt(0), dr = Number(to[1]) - Number(sq[1]);
+    const key = knight ? to : `${Math.sign(df)},${Math.sign(dr)}`, d = Math.max(Math.abs(df), Math.abs(dr));
+    if (!far[key] || far[key][1] < d) far[key] = [to, d];
+  }
+  return Object.values(far).map(([to]) => sq + to);
+}
+const fat = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.24"').replace('opacity="0.92"', 'opacity="0.7"');
+const thin = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.1"').replace('opacity="0.92"', 'opacity="0.55"');
 function bookVis(el) {
-  for (const x of el.querySelectorAll(".book-heat, .book-threat, .book-cover, .book-danger")) x.remove();
+  for (const x of el.querySelectorAll(".book-heat, .book-threat, .book-cover, .book-danger, .book-count, .book-kz, .book-aid")) x.remove();
   for (const x of el.querySelectorAll(".sq.book-check")) x.classList.remove("book-check");
-  const v = el._vis || "", fen = el.dataset.fen, opt = bookShow();
+  const [flags = "", named = ""] = (el._vis || "").split("|"), fen = el.dataset.fen, opt = bookShow();
   if (!fen) return;
   let cover;
   try { cover = core.coverage(fen); } catch { return; }
-  const pieceAt = {};
-  fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const c of row) { if (/\d/.test(c)) f += Number(c); else pieceAt["abcdefgh"[f++] + (8 - r)] = c; } });
+  const pieceAt = boardOf(fen), kind = (s) => (pieceAt[s] || "").toLowerCase();
+  const isWhite = (s) => pieceAt[s] === pieceAt[s].toUpperCase();
   const flipped = el.dataset.side === "b", grid = el.querySelector(".mini-board") || el;
-  // Always, quietly: a thin red ring on a piece that can be taken for free (or by a cheaper piece), and a red king in check.
-  if (opt.threat) {
+  const box = (sq) => el.querySelector(`[data-sq="${sq}"]`);
+  const svg = (cls, arrows) => arrows.length && grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows ${cls}" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.join("")}</svg>`);
+  // Loose pieces: a thin red ring on a piece that can be taken for free (or by a cheaper piece), a red glow on a king in check.
+  if (opt.danger) {
     for (const [sq, c] of Object.entries(pieceAt)) {
-      const white = c === c.toUpperCase(), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
+      const white = isWhite(sq), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
       if (!them.length) continue;
-      const box = el.querySelector(`[data-sq="${sq}"]`);
-      if (c.toLowerCase() === "k") { box?.classList.add("book-check"); continue; }
-      const cheap = Math.min(...them.map((s) => WORTH[pieceAt[s].toLowerCase()]));
-      if (!us.length || cheap < WORTH[c.toLowerCase()]) box?.insertAdjacentHTML("beforeend", `<i class="book-danger"></i>`);
+      if (kind(sq) === "k") { box(sq)?.classList.add("book-check"); continue; }
+      const cheap = Math.min(...them.map((s) => WORTH[kind(s)]));
+      if (!us.length || cheap < WORTH[c.toLowerCase()]) box(sq)?.insertAdjacentHTML("beforeend", `<i class="book-danger"></i>`);
     }
   }
-  // "The bishop covers ...": big arrows along everything that kind of piece reaches.
-  const cv = v.match(/c([nbrq]+)/);
-  if (cv) {
-    const arrows = [];
-    for (const [sq, c] of Object.entries(pieceAt)) {
-      if (!cv[1].includes(c.toLowerCase())) continue;
-      const white = c === c.toUpperCase(), far = {};
-      for (const [to, who] of Object.entries(cover)) {
-        if (!who[white ? 0 : 1].includes(sq)) continue;
-        const df = to.charCodeAt(0) - sq.charCodeAt(0), dr = Number(to[1]) - Number(sq[1]);
-        const key = c.toLowerCase() === "n" ? to : `${Math.sign(df)},${Math.sign(dr)}`, d = Math.max(Math.abs(df), Math.abs(dr));
-        if (!far[key] || far[key][1] < d) far[key] = [to, d];
-      }
-      for (const [to] of Object.values(far)) arrows.push(miniArrow(sq + to, white ? IDEA : THREAT, flipped).replace('stroke-width="0.17"', 'stroke-width="0.24"').replace('opacity="0.92"', 'opacity="0.7"'));
-    }
-    if (arrows.length) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-cover" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.join("")}</svg>`);
-  }
-  if (!v) return;
-  if (v.includes("h") && opt.heat) {
+  // Control: a heat map, blue where White has more pieces on a square, red where Black has.
+  if (opt.heat) {
     for (const sq of el.querySelectorAll(".sq[data-sq]")) {
       const [w, b] = cover[sq.dataset.sq].map((x) => x.length), net = w - b;
       if (!w && !b) continue;
@@ -1184,25 +1203,102 @@ function bookVis(el) {
       sq.insertAdjacentHTML("afterbegin", `<i class="book-heat" style="background:${bg}"></i>`);
     }
   }
-  if (v.includes("t") && opt.threat) {
-    const at = {};
-    fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const c of row) { if (/\d/.test(c)) f += Number(c); else at["abcdefgh"[f++] + (8 - r)] = c; } });
+  // King safety: the squares around each king, redder the more enemy pieces bear on them.
+  if (opt.king) {
+    for (const [sq] of Object.entries(pieceAt).filter(([s]) => kind(s) === "k")) {
+      const white = isWhite(sq), f = sq.charCodeAt(0), r = Number(sq[1]);
+      for (let df = -1; df <= 1; df++) for (let dr = -1; dr <= 1; dr++) {
+        const to = String.fromCharCode(f + df) + (r + dr);
+        if (!cover[to]) continue;
+        const n = cover[to][white ? 1 : 0].length;
+        box(to)?.insertAdjacentHTML("afterbegin", `<i class="book-kz" style="background:${n ? `rgba(209,82,75,${Math.min(0.18 + 0.14 * n, 0.6)})` : "rgba(110,180,120,0.22)"}"></i>`);
+      }
+    }
+  }
+  // Attackers: on each piece, how many enemy pieces attack it (red) and how many friends defend it (blue).
+  if (opt.count) {
+    for (const sq of Object.keys(pieceAt)) {
+      const white = isWhite(sq), them = cover[sq][white ? 1 : 0].length, us = cover[sq][white ? 0 : 1].length;
+      if (!them && !us) continue;
+      box(sq)?.insertAdjacentHTML("beforeend", `<i class="book-count">${them ? `<b class="a">${them}</b>` : ""}${us ? `<b class="d">${us}</b>` : ""}</i>`);
+    }
+  }
+  // Captures & checks the side to move has now, as thin arrows.
+  if (opt.hits) {
+    const side = fen.split(" ")[1], out = [];
+    let moves = [];
+    try { moves = core.legalMoves(fen); } catch { moves = []; }
+    for (const u of moves) {
+      let check = false;
+      try { check = core.inCheck(core.fenAfter(fen, [u])); } catch { check = false; }
+      if (pieceAt[u.slice(2, 4)] || check) out.push(thin(miniArrow(u.slice(0, 4), check ? SPOT : side === "w" ? IDEA : THREAT, flipped)));
+    }
+    svg("book-aid", out.slice(0, 16));
+  }
+  // Pins: a line from the pinning piece through the pinned one to the king behind it.
+  if (opt.pins) {
+    const out = [];
+    for (const [sq, c] of Object.entries(pieceAt)) {
+      const k = c.toLowerCase();
+      if (!"brq".includes(k)) continue;
+      const dirs = [...(k !== "b" ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : []), ...(k !== "r" ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : [])];
+      for (const [df, dr] of dirs) {
+        let f = sq.charCodeAt(0) + df, r = Number(sq[1]) + dr, first = null;
+        while (f >= 97 && f <= 104 && r >= 1 && r <= 8) {
+          const to = String.fromCharCode(f) + r;
+          if (pieceAt[to]) {
+            if (!first) { if (isWhite(to) === isWhite(sq)) break; first = to; }
+            else { if (kind(to) === "k" && isWhite(to) !== isWhite(sq) || WORTH[kind(to)] > WORTH[kind(first)] && isWhite(to) !== isWhite(sq)) out.push(miniArrow(sq + to, isWhite(sq) ? IDEA : THREAT, flipped)); break; }
+          }
+          f += df; r += dr;
+        }
+      }
+    }
+    svg("book-aid", out);
+  }
+  // Every piece's reach: all lines every piece covers. Busy, so only when asked for.
+  if (opt.reach) {
+    const out = [];
+    for (const sq of Object.keys(pieceAt)) if (kind(sq) !== "k" && kind(sq) !== "p") for (const u of rays(cover, sq, isWhite(sq), kind(sq) === "n")) out.push(thin(miniArrow(u, isWhite(sq) ? IDEA : THREAT, flipped)));
+    svg("book-aid", out);
+  }
+  if (!opt.text) return;
+  // What the sentence talks about. "The bishop covers ...": big arrows along the lines of THAT bishop:
+  // the one that just moved, or the one that reaches the square the sentence names, or the only one there is.
+  const cv = flags.match(/c([nbrq]+)/);
+  if (cv) {
+    const of = Object.keys(pieceAt).filter((s) => cv[1].includes(kind(s)));
+    const last = el.dataset.last && el.dataset.last.slice(2, 4);
+    const sqs = named.match(/[a-h][1-8]/g) || [];
+    let pick = of.filter((s) => s === last);
+    if (!pick.length && sqs.length) pick = of.filter((s) => sqs.some((t) => t === s || cover[t] && cover[t][isWhite(s) ? 0 : 1].includes(s)));
+    if (!pick.length && of.length === 1) pick = of;
+    const out = [];
+    // With squares named, only the arrows to those squares; otherwise every line of that one piece.
+    const to = (sq) => sqs.filter((t) => t !== sq && cover[t] && cover[t][isWhite(sq) ? 0 : 1].includes(sq));
+    for (const sq of pick.slice(0, 2)) {
+      const list = sqs.length ? to(sq).map((t) => sq + t) : pick.length === 1 ? rays(cover, sq, isWhite(sq), kind(sq) === "n") : [];
+      for (const u of list.slice(0, 8)) out.push(fat(miniArrow(u, isWhite(sq) ? IDEA : THREAT, flipped)));
+    }
+    svg("book-cover", out);
+  }
+  // "... attacks / wins / threatens ...": the two most valuable pieces that can be won, with the arrow of the piece that wins them.
+  if (flags.includes("t")) {
     const arrows = [];
-    for (const [sq, c] of Object.entries(at)) {
-      const white = c === c.toUpperCase(), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
-      if (!them.length) continue;
-      const cheap = them.reduce((m, s) => (WORTH[at[s].toLowerCase()] < WORTH[at[m].toLowerCase()] ? s : m));
+    for (const [sq, c] of Object.entries(pieceAt)) {
+      const white = isWhite(sq), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
+      if (!them.length || kind(sq) === "k") continue;
+      const cheap = them.reduce((m, s) => (WORTH[kind(s)] < WORTH[kind(m)] ? s : m));
       const worth = WORTH[c.toLowerCase()];
-      if (!us.length || WORTH[at[cheap].toLowerCase()] < worth) arrows.push([cheap + sq, worth]);
+      if (!us.length || WORTH[kind(cheap)] < worth) arrows.push([cheap + sq, worth]);
     }
     arrows.sort((a, b) => b[1] - a[1]);
-    const grid = el.querySelector(".mini-board") || el;
-    if (arrows.length) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-threat" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.slice(0, 6).map(([u]) => miniArrow(u, THREAT, el.dataset.side === "b")).join("")}</svg>`);
+    svg("book-threat", arrows.slice(0, 2).map(([u]) => miniArrow(u, THREAT, flipped)));
   }
 }
 
 // Every piece that covers `sq` or can move there (pawn pushes too), as [uci, colour] arrows.
-function bookReach(fen, sq) {
+function bookReach(fen, sq, pc = "") {
   let cover;
   try { cover = core.coverage(fen); } catch { return []; }
   const out = new Map();
@@ -1215,7 +1311,8 @@ function bookReach(fen, sq) {
     const colour = f.split(" ")[1] === "w" ? IDEA : THREAT;
     for (const u of ok) if (u.slice(2, 4) === sq && !out.has(u.slice(0, 2))) out.set(u.slice(0, 2), colour);
   }
-  return [...out].slice(0, 10).map(([f, c]) => [f + sq, c]);
+  const at = boardOf(fen);
+  return [...out].filter(([f]) => !pc || (at[f] || "").toLowerCase() === pc).slice(0, 4).map(([f, c]) => [f + sq, c]);
 }
 
 // The move to draw for a square the text names: the last move if it went there, else the
@@ -1300,9 +1397,15 @@ function bookPanel(course, box) {
     from = sq; el.classList.add("selected");
   };
   panel.drawn = () => { from = null; };
+  const aidsBtn = box.querySelector("[data-aids]");
+  if (aidsBtn) aidsBtn.onclick = () => {
+    const row = box.querySelector(".book-aids"), open = row.hidden;
+    if (row.parentElement !== box) box.append(row);
+    row.hidden = !open; aidsBtn.setAttribute("aria-expanded", String(open));
+  };
   for (const b of box.querySelectorAll("[data-show-opt]")) b.onclick = () => {
     const opt = bookShow(); opt[b.dataset.showOpt] = !opt[b.dataset.showOpt];
-    localStorage.setItem("chess-coach.book-show", JSON.stringify(opt));
+    localStorage.setItem("chess-coach.book-aids", JSON.stringify(opt));
     b.setAttribute("aria-pressed", String(opt[b.dataset.showOpt]));
     bookVis(panel.board);
   };
