@@ -18,6 +18,7 @@ const FUNCTIONS = [
   ["trend", "stats_rating_trend", () => ({})],
   ["clock", "stats_clock", () => ({})],
   ["training", "stats_training", () => ({ tz: tz() })],
+  ["plan", "stats_plan", () => ({ days: 7 })],
 ];
 
 let unsubscribe = null;
@@ -91,6 +92,7 @@ async function load(deps, head) {
   }
   view.innerHTML = head + [
     summaryCard(s),
+    data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
     data.trend ? trendCard(data.trend) : "",
     data.openings ? openingsCard(data.openings, deps) : "",
     data.phases ? phasesCard(data.phases, s) : "",
@@ -99,6 +101,7 @@ async function load(deps, head) {
     data.clock ? clockCard(data.clock) : "",
     data.training ? trainingCard(data.training, s) : "",
   ].join("");
+  for (const b of view.querySelectorAll("[data-go]")) b.onclick = () => deps.open(b.dataset.go);
 }
 
 // ------------------------------------------------------------ pieces
@@ -272,5 +275,77 @@ function trainingCard(t, s) {
       ${columns(weeks.map((w) => ({ label: weekLabel(w.week), value: w.mistakes || 0, text: w.games ? num(w.mistakes) : "", cls: "st-mis",
         title: `${w.games} games${w.rating_change ? `, rating ${w.rating_change > 0 ? "+" : ""}${w.rating_change}` : ""}` })), 0, "st-small st-weeks")}` : ""}
     ${compare}
+  </div>`;
+}
+
+// ------------------------------------------------------------ your plan
+// Rows of stats_plan(7): {day, step, focus, course_id, why, weight}. Each step gets a board
+// from your own games: the opening you play, or your costliest mistake of that kind.
+const STEP_NAME = { opening: "Study the course", "change-opening": "Try another opening", phase: "Course",
+  keep: "Keep going", switch: "Try something else", puzzles: "Puzzles", clock: "Slow down" };
+const COURSE_NAME = { puzzles: "Your puzzles", endgames: "Endgames", "tactics-double": "Double attacks",
+  "tactics-king": "Attack the king", "tactics-mates": "Checkmate patterns", "endgame-pawns": "Pawns in the ending",
+  "endgame-pieces": "Pieces in the ending", "endgame-rooks": "Rook endings", "endgame-essentials": "Endgame Essentials",
+  "endgame-five-pawns": "Five-pawn endings" };
+
+function planBoard(row, openings, deps) {
+  const games = deps.games ? deps.games() : [];
+  const pickMistake = (test) => {
+    let best = null;
+    for (const g of games) for (const m of g.mistakes || []) {
+      if (m.fen && test(m, g) && (!best || m.drop > best.m.drop)) best = { m, g };
+    }
+    return best ? deps.stillBoard(best.m.fen, best.g.colour === "Black" ? "b" : "w") : "";
+  };
+  if (row.step === "opening" || row.step === "change-opening") {
+    const family = row.focus.replace(/ as (White|Black)$/, ""), colour = / as Black$/.test(row.focus) ? "b" : "w";
+    const o = openings.find((x) => x.family === family && x.colour === colour);
+    if (o && o.line) {
+      try {
+        const chess = new deps.Chess();
+        let last = [];
+        for (const san of o.line.split(" ")) { const m = chess.move(san); last = [m.from, m.to]; }
+        return deps.stillBoard(chess.fen(), colour, last);
+      } catch (err) { /* fall through to a mistake */ }
+    }
+    return pickMistake((m, g) => m.phase === "opening" && String(g.opening || "").startsWith(family));
+  }
+  if (row.step === "clock") return pickMistake((m) => typeof m.clock === "number" && m.clock < 30);
+  const phase = String(row.focus).toLowerCase();
+  if (["opening", "middlegame", "endgame"].includes(phase)) return pickMistake((m) => m.phase === phase);
+  return pickMistake(() => true);
+}
+
+function dayName(n) {
+  if (n === 1) return "Today";
+  if (n === 2) return "Tomorrow";
+  const d = new Date(Date.now() + (n - 1) * 86400000);
+  return d.toLocaleDateString("en", { weekday: "long" });
+}
+
+function planCard(rows, openings, deps) {
+  const byDay = new Map();
+  for (const r of rows) { if (!byDay.has(r.day)) byDay.set(r.day, []); byDay.get(r.day).push(r); }
+  const boards = new Map();     // one picture per step, reused on later days
+  const item = (r) => {
+    const key = r.step + "|" + r.focus;
+    if (!boards.has(key)) boards.set(key, planBoard(r, openings, deps));
+    const target = r.step === "clock" ? "coach" : r.course_id;
+    const name = COURSE_NAME[r.course_id] || "";
+    return `<div class="pl-item">
+      <div class="pl-board">${boards.get(key)}</div>
+      <div class="pl-text">
+        <span class="pl-step">${esc(STEP_NAME[r.step] || r.step)}</span>
+        <b>${esc(r.focus)}</b>
+        <span class="pl-why">${esc(r.why)}</span>
+        ${target ? `<button class="btn small" data-go="${esc(target)}">${esc(name || (r.step === "clock" ? "Play a slow game" : "Open the course"))}</button>` : ""}
+      </div></div>`;
+  };
+  const days = [...byDay.keys()].sort((a, b) => a - b);
+  const later = days.filter((d) => d !== days[0]);
+  return `<div class="card wide st-card pl-card"><h3>Your plan${deps.newTag("stats-plan")}</h3>
+    <div class="pl-day pl-today"><h4>${esc(dayName(days[0]))}</h4>${byDay.get(days[0]).map(item).join("")}</div>
+    ${later.length ? `<div class="pl-week">${later.map((d) => `<div class="pl-row"><span class="pl-when">${esc(dayName(d))}</span>
+      <span class="pl-chips">${byDay.get(d).map((r) => `<span class="pl-chip pl-${esc(r.step)}">${esc(r.focus)}</span>`).join("")}</span></div>`).join("")}</div>` : ""}
   </div>`;
 }

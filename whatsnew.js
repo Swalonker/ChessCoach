@@ -94,6 +94,7 @@ export const NEW = [
   { id: "book-read-along", date: "2026-12-21", view: "books" },
   { id: "book-pictures", date: "2026-12-21", view: "books" },
   { id: "stats-page", date: "2026-12-22", view: "stats" },
+  { id: "stats-plan", date: "2026-12-22", view: "stats" },
 ];
 
 const DAYS = 21;
