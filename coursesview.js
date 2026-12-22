@@ -1209,12 +1209,16 @@ const sanNo = (fen, san) => `${Number(fen.split(" ")[5]) || 1}${fen.split(" ")[1
 // "dot" marks the midpoint of the board, "border" draws the line between the two halves.
 function bookMarks(board, mark) {
   const grid = board.querySelector(".mini-board") || board;
-  let lit = false;
+  let lit = false, arrow = false;
+  const arrows = [];
   for (const w of mark.split(/\s+/)) {
-    if (w === "lit") { lit = true; continue; }
-    if (w === "dot" || w === "border") { lit = false; const el = document.createElement("i"); el.className = `book-${w}`; grid.append(el); continue; }
+    if (w === "lit") { lit = true; arrow = false; continue; }
+    if (w === "arrow") { arrow = true; lit = false; continue; }
+    if (arrow && /^[a-h][1-8][a-h][1-8]$/.test(w)) { arrows.push(miniArrow(w, IDEA, board.dataset.side === "b").replace('stroke-width="0.17"', 'stroke-width="0.24"')); continue; }
+    if (w === "dot" || w === "border") { lit = false; arrow = false; const el = document.createElement("i"); el.className = `book-${w}`; grid.append(el); continue; }
     if (lit && /^[a-h][1-8]$/.test(w)) board.querySelector(`[data-sq="${w}"]`)?.classList.add("book-lit");
   }
+  if (arrows.length) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-marks" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.join("")}</svg>`);
 }
 
 /**
