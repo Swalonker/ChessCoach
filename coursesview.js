@@ -4,13 +4,13 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261222l";
-import * as aiCoach from "./aicoach.js?v=20261222l";
-import { newTag } from "./whatsnew.js?v=20261222l";
-import { BOOKS } from "./principles.js?v=20261222l";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222l";
+import * as core from "./core.js?v=20261222m";
+import * as aiCoach from "./aicoach.js?v=20261222m";
+import { newTag } from "./whatsnew.js?v=20261222m";
+import { BOOKS } from "./principles.js?v=20261222m";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261222m";
 
-const V = "20261222l";
+const V = "20261222m";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -278,19 +278,19 @@ function streakCard(s = streak()) {
 }
 
 function card(course) {
-  const s = status(course);
+  const s = status(course), book = course.group === "book";      // a book is read, not learned and reviewed like a course
   const pct = Math.round((100 * s.learned) / s.total);
   return `<div class="card course-card">
     <button class="course-top" data-open="${course.id}">
       ${BOOKS[course.teacher] ? `<span class="course-cover course-author"><img src="${BOOKS[course.teacher].face}?v=${V}" alt="${BOOKS[course.teacher].name}"></span>`
         : course.cover ? `<span class="course-cover">${app.stillBoard(course.cover, course.side)}</span>` : ""}
-      <span class="course-name"><span class="eyebrow">${kindOf(course)} · ${plural(s.total, "line")}</span>
+      <span class="course-name"><span class="eyebrow">${book ? kindOf(course) : `${kindOf(course)} · ${plural(s.total, "line")}`}</span>
         <h2>${esc(course.title)}${newTag(`course-${course.id}`)}</h2></span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>
-    <div class="progress"><div class="track"><i style="width:${pct}%"></i></div>
+    ${book ? `<button class="btn" data-open="${course.id}">Read</button>` : `<div class="progress"><div class="track"><i style="width:${pct}%"></i></div>
       <span class="label">${s.learned} of ${s.total} learned${!s.due.length && s.next < Infinity ? ` · review in ${shortWait(s.next - Date.now())}` : ""}</span></div>
-    ${buttons(course, s)}
+    ${buttons(course, s)}`}
   </div>`;
 }
 
@@ -633,7 +633,8 @@ function showBook(course, questions, to = null, at = null) {
   }
   const who = BOOKS[course.teacher], unit = course.unit || "Chapter";
   const text = chapter.read && chapter.read.length ? chapter.read : chapter.about ? [chapter.about] : [];
-  const puzzles = chapter.lines.flatMap((line) => (line.puzzles || []).map((z) => ({ line, z })));
+  // A book reads like a story: no puzzles that send you back to earlier positions (that is what the courses are for).
+  const puzzles = [];
   const sideItems = [];
   const state = (line) => {
     const k = known(line.id);
@@ -655,7 +656,6 @@ function showBook(course, questions, to = null, at = null) {
       <button class="btn secondary book-open" id="book-contents" aria-expanded="false">Contents</button>
     </div>
     <div class="card wide book-head" id="book-list" hidden>
-      <div class="progress"><div class="track"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
       <div class="book-chapters">${course.chapters.map((ch, i) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"><b>${i + 1}</b> ${esc(ch.title)}</button>`).join("")}</div>
       <button class="btn quiet spaced" id="all-courses">All books</button>
     </div>
@@ -685,8 +685,6 @@ function showBook(course, questions, to = null, at = null) {
     </div>`).join("")}
     <div class="book-foot">
       <p class="book-end">End of ${esc(unit.toLowerCase())} ${c + 1}</p>
-      ${buttons(course, s)}
-      ${questions.length ? `<button class="btn secondary spaced quiz-start" id="course-quiz"><span>Quiz</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button>` : ""}
     </div>
     </div>`;
   wire([course]);
@@ -694,7 +692,6 @@ function showBook(course, questions, to = null, at = null) {
   const list = document.getElementById("book-list"), open = document.getElementById("book-contents");
   open.onclick = () => { list.hidden = !list.hidden; open.setAttribute("aria-expanded", String(!list.hidden)); };
   document.getElementById("all-courses").onclick = () => showBooks(app);
-  if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
   for (const b of app.view.querySelectorAll("[data-chapter]")) b.onclick = () => { showBook(course, questions, Number(b.dataset.chapter)); window.scrollTo(0, 0); };
 
   // One big board for the whole section. Whatever the text talks about plays on it: the example's
@@ -870,9 +867,14 @@ function showBook(course, questions, to = null, at = null) {
     else { const of = page.querySelector("[data-of]"); if (of) owner = examples.get(of.dataset.of); }
     if (!owner) { if (!panel.owner) { const g = examples.values().next().value; if (g) panel.use(g); else if (sides.length) panel.use(sideLine(0)); } return; }
     if (owner.kind === "game" && panel.owner && panel.owner.kind === "side" && panel.owner.game === owner) return;       // a side line of this game stays open
-    if (owner === panel.owner || (owner.kind === "side" && panel.owner && panel.owner.kind === "side" && panel.owner.k === owner.k)) return;
-    panel.use(owner);
-    if (owner.kind === "game") owner.play();
+    if (!(owner === panel.owner || (owner.kind === "side" && panel.owner && panel.owner.kind === "side" && panel.owner.k === owner.k))) panel.use(owner);
+    // The board follows the story forward: turning the page shows the first move on it that is
+    // further on than the board, and never jumps back to an earlier position by itself.
+    if (owner.kind === "game") {
+      const ahead = [...page.querySelectorAll(`.book-mv[data-ex="${owner.id}"]`)].map((x) => Number(x.dataset.ply)).find((n) => n > owner.at);
+      if (ahead && !bookReading) owner.go(ahead);
+      else owner.draw();
+    }
   };
   // Pointing at a move in the text (or tapping it) puts the big board on that position.
   const point = (word) => {
@@ -1247,7 +1249,7 @@ function bookGame(course, full, panel) {
       panel.next.disabled = false;
       panel.next.textContent = at === n ? "↺" : "›";
       panel.next.setAttribute("aria-label", at === n ? "Again" : "Next");
-      panel.memory.hidden = at !== n;
+      panel.memory.hidden = true;
       panel.memory.onclick = () => { const k = known(full.id); if (!k) startLearn(course, [full]); else startReview(course, [full], k.d > Date.now()); };
       panel.changed();
     },
@@ -1273,7 +1275,7 @@ function bookGame(course, full, panel) {
       };
       timer = setTimeout(tick, 1500);
     },
-    leave() { if (g.auto) { clearTimeout(timer); timer = 0; g.auto = false; g.at = 0; } },
+    leave() { if (g.auto) { clearTimeout(timer); timer = 0; g.auto = false; } },
   };
   return g;
 }
