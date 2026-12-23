@@ -1503,16 +1503,16 @@ button.rep-row:last-child { border-bottom: 0; }
   :is(.tp-side, #result .routine-say) .walk-say { margin: 0; padding: 10px 14px; font-size: 0.94rem; line-height: 1.42; align-self: start; }
   :is(.tp-side, #result .routine-say) .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
   /* One row over the board: the theme or the game, your side, and how far you are. */
-  .course-board:has(.tp-top) .category { display: none; }
-  .course-board:has(.tp-top) #coach:not([hidden]) ~ #so-far { display: none; }      /* the moves so far give way to the coach */
+  .course-board.tp-run .category { display: none; }
+  .course-board.tp-run #coach:not([hidden]) ~ #so-far { display: none; }      /* the moves so far give way to the coach */
   .tp-top { min-height: 20px; }
   .tp-top .cat-line { flex: 0 1 auto; min-width: 0; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 /* A theme on a phone or a tablet: the steps by name in one row, on a phone where the tabs were, so that
    the board, the coach's words and the buttons are in one view. */
 @media (max-width: 699px) {
-  #app:has(.tp-page) .nav { display: none; }
-  #app:has(.tp-page) .top { margin-bottom: 6px; }
+  #app[data-layout="theme"] .nav { display: none; }
+  #app[data-layout="theme"] .top { margin-bottom: 6px; }
 }
 @media (max-width: 600px) { .tp-side .course-coach { --coach-face: 72px; } }
 @media (max-width: 899px) {
@@ -1535,8 +1535,8 @@ button.rep-row:last-child { border-bottom: 0; }
 }
 /* A short phone (the browser's bars are up): three lines of the coach's words fit between the board and the buttons. */
 @media (max-width: 699px) and (max-height: 740px) {
-  .course-board:has(.tp-top) .cap-above { display: none; }
-  .course-board:has(.tp-top) .board-wrap { max-width: max(270px, calc(100svh - 330px)); }
+  .course-board.tp-run .cap-above { display: none; }
+  .course-board.tp-run .board-wrap { max-width: max(270px, calc(100svh - 330px)); }
 }
 /* On a computer the steps stand in the row of the theme's name, and the board is as tall as the window allows. */
 @media (min-width: 900px) {
@@ -1550,7 +1550,7 @@ button.rep-row:last-child { border-bottom: 0; }
   .tp-stage { grid-template-columns: clamp(360px, calc(100dvh - 268px), 620px) minmax(0, 1fr); gap: 24px; align-items: start; }
   .tp-board .board-wrap, .tp-still { max-width: none; }
 }
-@media (min-width: 900px) and (max-width: 959px) { #app:has(:is(.tp-pick, .tp-page)) { max-width: 1040px; } }
+@media (min-width: 900px) and (max-width: 959px) { #app[data-view="middlegame"] { max-width: 1040px; } }
 /* The column beside a board begins 12px above its first card's edge: the coach at the end of a line too. */
 @media (min-width: 960px) { .course-board #result > .routine-say:first-child { margin-top: 12px; } }
 .routine-say { margin: 0 0 12px; }

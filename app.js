@@ -2073,7 +2073,9 @@ function setNav(current, opts) {
   markNew();
   document.getElementById("nav").hidden = current === null;
   // The wide-screen layout depends on which page is showing.
-  document.getElementById("app").dataset.view = current || "";
+  const frame = document.getElementById("app");
+  frame.dataset.view = current || "";
+  delete frame.dataset.layout;      // set by a page whose own head takes the place of the tabs on a phone (tacticspath.js)
 }
 
 // ------------------------------------------------------------ addresses

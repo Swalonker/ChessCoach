@@ -1880,7 +1880,7 @@ function showLine() {
   run.current = o;
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
-  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}${run.routine && run.routine.top ? " tp-run" : ""}"><div class="stage">
     ${run.routine ? run.routine.top || routineStrip(run.routine) : `<div class="progress">
       <span class="eyebrow phase-top"></span>
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>

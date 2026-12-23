@@ -394,6 +394,7 @@ async function openTheme(id, at = null) {
     path.stepAt(AREA, id, step);
     app.view.innerHTML = path.shell({ back: "Tactics", pic: themePic(theme), eyebrow: "Middlegame tactics", title: theme.name, steps: stepPics(theme, list, mine), at: step });
     app.view.querySelector(".path").classList.add("tp-page");      // the steps in one row, so that the board is in view
+    document.getElementById("app").dataset.layout = "theme";
     path.wireShell(app.view, (s) => { turn += 1; draw(s); }, () => showTactics(null, app));
     const body = document.getElementById("path-body");
     const ctx = { theme, list, mine, body, go: (s) => { turn += 1; draw(s); },
