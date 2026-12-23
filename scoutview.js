@@ -6,7 +6,7 @@
 
 import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261224m";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261224m";
+  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261224m";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -132,7 +132,7 @@ function planLines(r, spots) {
   const lines = [];
   const w = r.sides.w, b = r.sides.b;
   if (w.first.length) {
-    const f = w.first[0], top = w.openings[0];
+    const f = w.first[0], top = w.openings.find((o) => o.name !== OTHER);
     lines.push(["♔", `Opens **${firstMove(f.san)}** in ${f.share}% of White games${top && top.games >= 2 ? `, most often the **${top.name}**` : ""}.`]);
   }
   if (b.answers.length) {

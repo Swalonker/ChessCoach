@@ -535,12 +535,11 @@ function planFrames(line, side) {
   }
   return frames.length > 1 ? frames : null;
 }
-// A board that plays itself, in this page's colours. Its move chips stay on one row
-// that follows the move, and it keeps room for its longest words (the coach's why
-// under the buttons), so nothing below it jumps while it plays.
+// A board that plays itself, in this page's colours. It keeps room for its longest
+// words (the coach's why under the buttons), so nothing below it jumps while it plays.
 function playBoard(el, side, frames) {
   app.miniBoard(el, { orientation: side, frames, ink: { best: BOOK, reply: THEIR } });
-  const controls = el.querySelector(".replay"), cap = el.querySelector(".mini-caption");
+  const cap = el.querySelector(".mini-caption");
   if (cap) {
     // All of them at once, out of sight and as wide as the real one: measured in one go.
     const all = document.createElement("div");
@@ -551,13 +550,6 @@ function playBoard(el, side, frames) {
     all.remove();
     if (h) el.style.minHeight = `${tall}px`;
   }
-  if (!controls) return;
-  const follow = () => {
-    const row = controls.querySelector(".moves"), chip = row && row.querySelector(".chip.current");
-    if (chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
-  };
-  if ("MutationObserver" in window) new MutationObserver(follow).observe(controls, { childList: true });
-  follow();
 }
 
 // How many moves the lines share from the first one (not the whole of the shortest).

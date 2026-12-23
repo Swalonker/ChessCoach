@@ -80,13 +80,13 @@ function sideReport(own, colour) {
   }));
   // Where they score worst: an opening they play often enough for it to mean something.
   const floor = Math.max(4, Math.ceil(total.games * 0.06));
-  const worst = openings.filter((o) => o.games >= floor && o.score <= 45 && o.score <= scoreOf(total) - 8)
+  const worst = openings.filter((o) => o.name !== OTHER && o.games >= floor && o.score <= 45 && o.score <= scoreOf(total) - 8)
     .sort((a, b) => a.score - b.score)[0] || null;
   return {
     ...total, score: scoreOf(total),
     first: [...firsts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
       .map(([san, count]) => ({ san, count, share: share(count, total.games) })),
-    answers: [...answers.values()].sort((a, b) => b.games - a.games).filter((a, i) => i < 3 && a.games >= Math.min(3, total.games))
+    answers: [...answers.values()].sort((a, b) => b.games - a.games).filter((a, i) => i < 3 && a.games >= (total.games < 12 ? 1 : 3))
       .map((a) => ({ to: a.to, games: a.games,
         replies: [...a.replies.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2)
           .map(([san, count]) => ({ san, count, share: share(count, a.games) })) })),
@@ -100,7 +100,8 @@ const tidy = (name) => name.replace(/\b(King|Queen|Bishop|Alekhine|Bird|Petrov|P
   .replace(/\bKings Fianchetto\b/, "King's Fianchetto").replace(/\bNimzowitsch Larsen\b/, "Nimzowitsch-Larsen");
 
 /** The opening's family name from a game's headers, as shown on the page. */
-export const openingOf = (headers) => tidy(openingName(headers) || headers.ECO || "Other openings");
+export const OTHER = "Other openings";       // games without a name for it
+export const openingOf = (headers) => tidy(openingName(headers) || headers.ECO || OTHER);
 
 function tally(r, result) {
   r.games += 1;

@@ -1676,6 +1676,11 @@ async function setUpDesktop() {
   refreshInstall();
 }
 
+// A line's moves on one row (a phone, the Openings page) slide along with the move shown.
+function slideTo(row, chip) {
+  if (chip && row.scrollWidth > row.clientWidth) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+}
+
 // ------------------------------------------------------------- lessons
 // Small boards that step through a line from your own games, with arrows,
 // rings around the pieces that matter, and a sentence for every move.
@@ -1692,9 +1697,21 @@ function miniBoard(el, { orientation, frames, start = 0, ink = INK }) {
   el.innerHTML = `<div class="mini"><div class="mini-board"></div>
       <svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
     <p class="replay-caption mini-caption"></p>
-    <div class="replay"></div>`;
+    <div class="replay">${frames.length > 1 ? `
+      <button class="step" aria-label="Previous move">‹</button>
+      <div class="moves">${frames.map((f) => `<button class="chip">${esc(f.label)}</button>`).join("")}</div>
+      <button class="step" aria-label="Next move">›</button>
+      <button class="step play"></button>` : ""}</div>`;
   const boardEl = el.querySelector(".mini-board"), svg = el.querySelector(".mini-arrows");
-  const caption = el.querySelector(".mini-caption"), controls = el.querySelector(".replay");
+  const caption = el.querySelector(".mini-caption"), row = el.querySelector(".replay .moves");
+  const [back, next, playButton] = el.querySelectorAll(".replay .step"), chips = [...el.querySelectorAll(".replay .chip")];
+  if (row) {
+    const to = (i) => { stop(); go(i); };
+    chips.forEach((b, i) => { b.onclick = () => to(i); });
+    back.onclick = () => to(at - 1);
+    next.onclick = () => to(at + 1);
+    playButton.onclick = () => (timer ? (stop(), draw()) : play());
+  }
 
   function draw(previous) {
     const f = frames[at];
@@ -1757,16 +1774,13 @@ function miniBoard(el, { orientation, frames, start = 0, ink = INK }) {
       if (cell) cell.classList.add("lane");
     }
     caption.innerHTML = rich(f.caption || "");
-    controls.innerHTML = frames.length > 1 ? `
-      <button class="step" data-go="${at - 1}" ${at === 0 ? "disabled" : ""} aria-label="Previous move">‹</button>
-      <div class="moves">${frames.map((fr, i) => `<button class="chip ${at === i ? "current" : ""}" data-go="${i}">${esc(fr.label)}</button>`).join("")}</div>
-      <button class="step" data-go="${at + 1}" ${at === frames.length - 1 ? "disabled" : ""} aria-label="Next move">›</button>
-      <button class="step play" data-play="1" aria-label="${timer ? "Pause" : "Play"}">${timer ? "❚❚" : "▶"}</button>` : "";
-    for (const b of controls.querySelectorAll("[data-go]")) {
-      b.onclick = () => { stop(); go(Number(b.dataset.go)); };
-    }
-    const playButton = controls.querySelector("[data-play]");
-    if (playButton) playButton.onclick = () => (timer ? (stop(), draw()) : play());
+    if (!row) return;
+    chips.forEach((b, i) => b.classList.toggle("current", i === at));
+    back.disabled = at === 0;
+    next.disabled = at === frames.length - 1;
+    playButton.textContent = timer ? "❚❚" : "▶";
+    playButton.setAttribute("aria-label", timer ? "Pause" : "Play");
+    slideTo(row, chips[at]);
   }
   function go(i) {
     const previous = at;
@@ -3670,6 +3684,7 @@ function renderReplay() {
   for (const button of document.querySelectorAll("#replay [data-go]")) {
     button.onclick = () => { stopAutoplay(); r.index = Number(button.dataset.go); renderReplay(); };
   }
+  slideTo(document.querySelector("#replay .moves"), document.querySelector("#replay .chip.current"));
   const play = document.getElementById("play");
   if (play) play.onclick = () => (r.timer ? (stopAutoplay(), renderReplay()) : autoplay(300));
 }
