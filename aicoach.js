@@ -375,7 +375,8 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261223y" alt="Coach"></span>`;
+const V = "20261223y";
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;

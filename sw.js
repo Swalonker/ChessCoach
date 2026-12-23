@@ -9,6 +9,7 @@
 
 const ASSETS = "e4c5-assets";
 const PAGES = "e4c5-pages";
+const BUILD = [];
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));

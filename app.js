@@ -780,7 +780,7 @@ window.addEventListener("resize", seatBoard);
     puzzleAids.fen = options.fen || null;
     puzzleAids.flipped = Boolean(options.flipped);
     puzzleAids.insight = null;
-    setTimeout(() => syncPuzzleAids(), 0);
+    queueMicrotask(() => syncPuzzleAids());        // once the page around the board is complete, before it is painted
     syncCaptured(puzzleAids.fen, puzzleAids.flipped);
     seatBoard();
     seated.disconnect();
@@ -1177,6 +1177,7 @@ function openRun(id) {
     state.puzzle = null;
     state.replay = null;
     state.tactics = run;
+    if (early.page) run.ledIn = run.pos;          // its board is there already: the moves before it are not played first
     track("lichess-run");
     window.scrollTo(0, 0);
     showTactic();
@@ -2053,6 +2054,11 @@ function later(load, run) {
   const at = navCount;
   load().then((m) => { if (navCount === at) run(m); },
     () => toast("That page could not load. Check your connection and try again."));
+}
+
+// While a page waits for its contents. A page that came with them keeps showing them (early in first.js).
+function loading(text = "Loading…") {
+  if (!early.page) view.innerHTML = `<div class="card"><p class="muted">${text}</p></div>`;
 }
 
 function setNav(current, opts) {
@@ -4931,7 +4937,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223y" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4977,7 +4983,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223y" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -5837,7 +5843,7 @@ function routineStrip(h) {
   return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
     `<li class="${i < h.stage ? "done" : i === h.stage ? "now" : ""}"><i></i><span>${esc(name)}</span></li>`).join("")}</ol>`;
 }
-const routineFace = () => `<span class="q-face course-face"><img src="art/ai-coach.webp?v=${VERSION.replace(/\./g, "")}" alt="Coach"></span>`;
+const routineFace = () => `<span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span>`;
 function routineCoachBox() {
   return `<div class="course-coach" id="r-coach" hidden><div class="course-who">${routineFace()}</div><p class="walk-say" id="r-say"></p></div>`;
 }
@@ -7626,7 +7632,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = VERSION.replace(/\./g, "");
+const ART_V = "20261223y";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -9306,7 +9312,7 @@ function openBots() {
 
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
 function courseDeps() {
-  return { view, setNav, nameTab, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
+  return { view, loading, setNav, nameTab, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
     endgames: () => { window.scrollTo(0, 0); go(showEndgames); },
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
@@ -9452,7 +9458,7 @@ function openScout() {
 
 (async function boot() {
   early.over();
-  if (!early.card) view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
+  if (!early.card) loading("Loading your archive…");
   // The engine (1.2 MB) is fetched the first time a page asks it for anything,
   // not when the site opens: Courses, Books and most pages never need it.
   const startEngine = state.engine.start.bind(state.engine);
@@ -9498,6 +9504,7 @@ function openScout() {
   window.chessCoachStarted = true;
   // Someone who arrives through a password-reset link chooses the new password first.
   // Someone who opens the address of a page gets that page.
+  if (early.page && routes.here.view === "endgames") await courseIndex().catch(() => {});       // its courses are drawn with it
   if (account.snapshot().recovery) openAccount();
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
   else if (!(await morning())) showHome();

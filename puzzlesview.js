@@ -85,7 +85,8 @@ async function pick(set, want, deps) {
   const seen = new Set(quest.seenIds());
   const nearest = (list) => {
     const fresh = list.filter((p) => !seen.has(p.id)).sort((a, b) => Math.abs(a.rating - want) - Math.abs(b.rating - want));
-    return fresh[Math.floor(Math.random() * Math.min(NEAR, fresh.length))] || null;
+    // The very first one is the same for everybody: its page comes with that board (tools/build_site.mjs).
+    return fresh[seen.size ? Math.floor(Math.random() * Math.min(NEAR, fresh.length)) : 0] || null;
   };
   const fromPacks = async (levels) => {
     for (const n of levels) for (const pack of set.key === MIXED ? MIXED_PACKS : [set.key]) {

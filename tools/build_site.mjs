@@ -1,0 +1,175 @@
+// Makes the site the way visitors get it, from the files in this repository:
+//
+//   npm ci --prefix tools
+//   node tools/build_site.mjs [folder]        (default: _site, which git ignores)
+//
+// - every module shortened and named after its contents (build/courses-1a2b3c4d.js), so that a
+//   phone downloads less and, after an update, only what changed;
+// - one style sheet;
+// - a complete page for every address (tools/pages.mjs): what a first visitor sees there stands in
+//   it, before any code has arrived. first.js hands it over to the app;
+// - sw.js with the list of those files, and files.json with a mark for the contents of all the others.
+//
+// .github/workflows/publish.yml runs this for every push to gh-pages. The files of the repository
+// also work as they are, on any server that shows a folder: that is how you try a change.
+import { createHash } from "node:crypto";
+import { existsSync, linkSync, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { transform } from "esbuild";
+import { openBrowser } from "./browser.mjs";
+import { pages } from "./pages.mjs";
+import { serve } from "./serve.mjs";
+
+const root = resolve(fileURLToPath(new URL("..", import.meta.url))) + sep;
+const out = resolve(process.argv[2] || `${root}_site`) + sep;
+const read = (file) => readFileSync(root + file, "utf8");
+const mark = (data) => createHash("sha256").update(data).digest("hex").slice(0, 8);
+const swap = (text, what, by) => {
+  if (!(typeof what === "string" ? text.includes(what) : what.test(text))) throw new Error(`not found: ${what}`);
+  return text.replace(what, () => by);
+};
+
+// ------------------------------------------------------------ the folder
+if (existsSync(out) && readdirSync(out).length) {
+  if (!existsSync(`${out}files.json`)) throw new Error(`${out} holds something else: name an empty folder`);
+  rmSync(out, { recursive: true });
+}
+// Not part of the site.
+const LEFT_OUT = /^(\.git|\.github|\.gitignore|tools|supabase|node_modules|_site)$/;
+const others = [];                 // every file the app may ask for that is not code
+(function copy(dir) {
+  mkdirSync(out + dir, { recursive: true });
+  for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
+    const file = dir + entry.name;
+    if ((!dir && LEFT_OUT.test(entry.name)) || root + file + sep === out) continue;
+    if (entry.isDirectory()) copy(`${file}/`);
+    else {
+      try { linkSync(root + file, out + file); } catch (err) { copyFileSync(root + file, out + file); }
+      if (dir && !/^(books|share)\//.test(file) && !/\.(html|css|mp3|mp4)$/.test(file)) others.push(file);
+    }
+  }
+})("");
+// The copies are links to the files of the repository: a new text never goes into one.
+function write(file, text) {
+  mkdirSync(dirname(out + file), { recursive: true });
+  rmSync(out + file, { force: true });
+  writeFileSync(out + file, text);
+}
+
+// The files that are not code keep their names. One label stands for all of them, and the service
+// worker looks up in files.json which ones really changed.
+const files = Object.fromEntries(others.sort().map((file) => [file, mark(readFileSync(root + file))]));
+const label = mark(JSON.stringify(files));
+write("files.json", JSON.stringify({ label, files }));
+
+// ------------------------------------------------------------ the code
+const html = read("index.html");
+const LABEL = /app\.js\?v=([\w.]+)"/.exec(html)[1];
+const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)"\.\/([\w-]+)\.js(?:\?v=[\w.]*)?"/g;
+const modules = new Map();         // its name -> { file, needs: what it imports, later: what it loads when it is needed }
+async function add(name, above = []) {
+  if (above.includes(name)) throw new Error(`these modules import each other: ${[...above, name].join(", ")}`);
+  if (modules.has(name)) return modules.get(name);
+  const needs = new Set(), later = new Set();
+  let code = read(`${name}.js`);
+  for (const [, how, other] of code.matchAll(IMPORT)) (how.includes("(") ? later : needs).add(other);
+  for (const other of [...needs, ...later]) await add(other, [...above, name]);
+  code = code.replace(IMPORT, (all, how, other) => `${how}"./${modules.get(other).file.slice("build/".length)}"`)
+    .replaceAll(`= "${LABEL}"`, "= globalThis.e4c5Files").replaceAll(LABEL, label);
+  const small = await transform(code, { format: "esm", minify: true, target: "es2022", legalComments: "none",
+    define: { "import.meta.url": "document.baseURI" }, sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
+  const file = `build/${name}-${mark(small.code)}.js`;
+  write(file, `${small.code}//# sourceMappingURL=${file.slice("build/".length)}.map\n`);
+  write(`${file}.map`, small.map);
+  modules.set(name, { file, needs: [...needs], later: [...later] });
+  return modules.get(name);
+}
+await add("first");
+await add("app");
+// A module and everything it imports, the deepest first.
+const withNeeds = (names, seen = new Set()) => { for (const name of names) if (!seen.has(name)) { withNeeds(modules.get(name).needs, seen); seen.add(name); } return seen; };
+
+const css = await transform(read("fonts/fonts.css").replace(/url\((?!["']?(?:\/|data:))/g, "url(../fonts/") + read("style.css"),
+  { loader: "css", minify: true, legalComments: "none", target: ["chrome100", "firefox100", "safari15.4"] });
+const sheet = `build/style-${mark(css.code)}.css`;
+write(sheet, css.code);
+
+const BUILD = [sheet, ...[...modules.values()].map((m) => m.file)];
+write("sw.js", swap(read("sw.js"), "const BUILD = [];", `const BUILD = ${JSON.stringify(BUILD)};`));
+
+// ------------------------------------------------------------ the pages
+const preload = (names, how = "") => names.map((name) => `<link rel="modulepreload" href="${modules.get(name).file}"${how}>`);
+const early = [...withNeeds(["first"])];
+// index.html with the files above. For a page that comes with its contents: what the app asked for
+// there (modules, and data and fonts by their address), so that all of it is on its way at once.
+function shell(asked = null) {
+  const rest = [...withNeeds(["app", ...(asked ? asked.modules : [])])].filter((name) => !early.includes(name) && name !== "app");
+  const files = asked ? asked.files.map((file) => (file.endsWith(".woff2") ? `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>` : `<link rel="preload" href="${file}" as="fetch" crossorigin fetchpriority="low">`)) : [];
+  let text = html.replace(/ *<link rel="modulepreload"[^>]*>\n/g, "").replace(/ *<link rel="stylesheet"[^>]*>\n/g, "");
+  text = swap(text, '<base href="/">', `<base href="/">\n  <script>globalThis.e4c5Files = "${label}";</script>`);
+  text = swap(text, /<script type="module" src="first\.js[^>]*><\/script>/, [`<link rel="stylesheet" href="${sheet}">`, ...preload(early.filter((name) => name !== "first"), ' fetchpriority="high"'),
+    `<script type="module" src="${modules.get("first").file}" fetchpriority="high"></script>`, ...files].join("\n  "));
+  return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}"></script>`].join("\n  "));
+}
+const BLOCK = /<!--page-->[^]*?<!--\/page-->/, APP = /<div id="app">[^]*?<\/div>(?=\s*<div id="toast")/;
+const block = (file) => BLOCK.exec(read(file))[0];
+write("index.html", shell());
+write("404.html", swap(shell(), BLOCK, block("404.html")));
+
+// What a first visitor sees at an address, on a phone. The style sheet does the rest on a wide screen.
+// Boards are measured: what is on these pages before the app has done that is right on a phone only.
+const MEASURED = /^\/(analysis|books\/|puzzles\/)/;
+const list = pages().filter((page) => page.path !== "/");
+const server = await serve(out), browser = await openBrowser(), at = `http://localhost:${server.address().port}`;
+let next = 0;
+await Promise.all([0, 1, 2, 3].map(async () => {
+  while (next < list.length) {
+    const page = list[next++], file = `${page.path.slice(1)}.html`;
+    write(file, swap(shell(), BLOCK, block(file)));
+    const { view, asked } = await firstView(page.path);
+    write(file, swap(swap(shell(asked), BLOCK, block(file)), APP, view));
+  }
+}));
+await browser.close();
+server.close();
+
+async function firstView(path) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => { window.e4c5Drawing = true; });
+    // Whatever comes from elsewhere, and the engine's lines, are still on their way on this page.
+    await page.route((url) => url.origin !== at || /^\/(vendor|engine)\//.test(url.pathname), () => {});
+    const asked = { modules: new Set(), files: new Set() };
+    page.on("request", (req) => {
+      const url = new URL(req.url()), file = url.pathname.slice(1), module = [...modules].find(([, m]) => m.file === file);
+      if (url.origin !== at) return;
+      if (module) asked.modules.add(module[0]);
+      else if (/\.(json|woff2)$/.test(file) && !html.includes(`href="${file}"`)) asked.files.add(file + url.search);
+    });
+    await page.goto(at + path, { waitUntil: "domcontentloaded" });
+    const view = await page.evaluate((measured) => new Promise((done, failed) => {
+      const app = document.getElementById("app"), view = document.getElementById("view"), start = performance.now();
+      let still = 0, last = "";
+      const look = () => {
+        const now = window.chessCoachStarted && view.childElementCount ? app.innerHTML : "";
+        still = now && now === last ? still + 1 : 0;
+        last = now;
+        if (still < 4 && performance.now() - start < 15000) return setTimeout(look, 60);
+        if (!now) return failed(new Error("nothing was drawn"));
+        document.getElementById("engine").outerHTML = `<span id="engine" class="engine" hidden></span>`;
+        app.removeAttribute("style");
+        if (measured) view.classList.add("phone-first");
+        for (const input of view.querySelectorAll("input")) input.readOnly = true;       // typing starts when the app is there
+        for (const today of view.querySelectorAll(".routine-say .walk-say, .streak-week")) today.style.visibility = "hidden";     // the hour, the day of the week
+        done(app.outerHTML);
+      };
+      look();
+    }), MEASURED.test(path));
+    return { view, asked: { modules: [...asked.modules], files: [...asked.files].sort((a, b) => b.endsWith(".woff2") - a.endsWith(".woff2")) } };
+  } finally { await context.close(); }
+}
+
+const size = (files) => files.reduce((sum, file) => sum + readFileSync(out + file).length, 0);
+console.log(`${out}: ${modules.size} modules (${Math.round(size(BUILD) / 1000)} KB with the style sheet), ${list.length} pages, label ${label}`);

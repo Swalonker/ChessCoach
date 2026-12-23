@@ -4,6 +4,8 @@
 // same card over, with what was typed in it (keepEarly in app.js).
 import { PIECES } from "./pieces.js?v=20261223y";
 
+const V = "20261223y";
+
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // The site, the name, the button and the line that says how it goes.
@@ -107,13 +109,14 @@ export function demoBoard(el, which = 0) {
 
 // ------------------------------------------------------- before the app is there
 // card: the card standing on the page. go: its button was pressed. tap: a tab or a button of
-// the header was pressed. The app does both as soon as it is there (app.js).
-export const early = { card: null, go: false, tap: null, over() {} };
+// the header was pressed. The app does both as soon as it is there (app.js). page: the whole page
+// came with its address (tools/build_site.mjs) and stays until the app draws it.
+export const early = { card: null, go: false, tap: null, page: false, over() {} };
 
 // The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
 (function logo() {
   const el = document.querySelector(".brand-logo");
-  if (!el) return;
+  if (!el || el.firstElementChild) return;
   const start = "rnbqkbnrpppppppp" + " ".repeat(32) + "PPPPPPPPRNBQKBNR";
   let html = "";
   for (let i = 0; i < 64; i++) {
@@ -128,14 +131,55 @@ export const early = { card: null, go: false, tap: null, over() {} };
 
 // Opened on a course or a book: its moves and words are on the way while the app itself still loads,
 // and so is the typeface that a book's pages are laid out with.
-const opened = window.e4c5Routes && /^\/(courses|books)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
-if (opened) {
-  for (const file of opened[2] ? [opened[2], "quiz"] : ["index"]) {
+const opened = window.e4c5Routes && /^\/(courses|books|middlegame|endgames)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+if (opened && !document.querySelector("#view > *")) {
+  for (const file of !opened[2] ? ["index"] : /^(book|tactics|endgame)-/.test(opened[2]) ? [opened[2]] : [opened[2], `quiz/${opened[2]}`]) {
     const link = document.createElement("link");
-    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json${new URL(import.meta.url).search}`, import.meta.url).href });
+    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
+}
+
+function rememberTaps() {
+  const tapped = (event) => { early.tap = event.target.closest("#nav button, .top button") || early.tap; };
+  document.addEventListener("click", tapped);
+  early.over = () => document.removeEventListener("click", tapped);
+}
+
+// A page that came with its address: the app draws the same page again, now with everything connected.
+// What was unfolded stays open, the page stays where it was scrolled to, and a button that was
+// pressed in the meantime is pressed then.
+const page = document.getElementById("view");
+if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the tool that makes these pages is looking
+  early.page = true;
+  rememberTaps();
+  const all = (what, nodes = [page]) => nodes.flatMap((node) => (node.querySelectorAll ? [...(node.matches(what) ? [node] : []), ...node.querySelectorAll(what)] : []));
+  let y = window.scrollY, pressed = -1;
+  const scrolled = () => { y = window.scrollY; };
+  const press = (event) => {
+    const button = event.target.closest("button, input");
+    if (!button) return;
+    for (const other of all(".pressed")) other.classList.remove("pressed");
+    button.classList.add("pressed");
+    pressed = all("button, input").indexOf(button);
+  };
+  window.addEventListener("scroll", scrolled, { passive: true });
+  page.addEventListener("click", press);
+  new MutationObserver((changes, watcher) => {
+    watcher.disconnect();
+    window.removeEventListener("scroll", scrolled);
+    page.removeEventListener("click", press);
+    page.classList.remove("phone-first");
+    early.page = false;
+    const before = changes.flatMap((change) => [...change.removedNodes]), folds = all("details", before), now = all("details");
+    if (folds.length === now.length) folds.forEach((fold, i) => { if (now[i].open !== fold.open) now[i].open = fold.open; });
+    window.scrollTo(0, y);
+    // The same page a second time: it does not fade in again.
+    if (page.getAnimations) for (const move of page.getAnimations({ subtree: true })) if (move.effect.getComputedTiming().endTime !== Infinity) move.finish();
+    const was = all("button, input", before)[pressed], button = all("button, input")[pressed];
+    if (was && button && was.textContent === button.textContent) setTimeout(() => (button.matches("input:not([type=checkbox], [type=radio])") ? button.focus() : button.click()));
+  }).observe(page, { childList: true });
 }
 
 // The home page, in a browser that has never been here (nothing is saved under our name).
@@ -158,9 +202,7 @@ if (newcomer()) {
   login.className = "options-button account-button";
   login.innerHTML = '<span class="acct-dot" aria-hidden="true"></span><span class="acct-name">Log in</span>';
   document.getElementById("options-button").before(login);
-  const tapped = (event) => { early.tap = event.target.closest("#nav button, .top button") || early.tap; };
-  document.addEventListener("click", tapped);
-  early.over = () => document.removeEventListener("click", tapped);
+  rememberTaps();
 
   const button = document.getElementById("main-load"), user = document.getElementById("main-user");
   button.onclick = () => {
