@@ -126,6 +126,16 @@ export const early = { card: null, go: false, tap: null, over() {} };
   el.innerHTML = `<div class="logo-grid">${html}</div>`;
 })();
 
+// Opened on a course or a book: its moves and words are on the way while the app itself still loads.
+const opened = window.e4c5Routes && /^\/(?:courses|books)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+if (opened) {
+  for (const file of opened[1] ? [opened[1], "quiz"] : ["index"]) {
+    const link = document.createElement("link");
+    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json${new URL(import.meta.url).search}`, import.meta.url).href });
+    document.head.append(link);
+  }
+}
+
 // The home page, in a browser that has never been here (nothing is saved under our name).
 function newcomer() {
   if (!window.e4c5Routes || location.pathname !== "/" || /[#&?](access_token|code|error_description|token_hash)=/.test(location.hash + location.search)) return false;

@@ -2,7 +2,7 @@
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
 import { Chess } from "./chess.js?v=20261223w";
-import { replay, headersOf } from "./position.js?v=20261223w";
+import { Position, replay, headersOf } from "./position.js?v=20261223w";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -897,6 +897,19 @@ export function fenAfter(fen, ucis) {
     try { board.move(uciParts(uci)); } catch (err) { break; }
   }
   return board.fen();
+}
+
+/** Every position on the way: [fen, after one move, after two, ...]. After an illegal move it stays where it was. */
+export function fensAlong(fen, ucis) {
+  let board;
+  try { board = new Position(fen); } catch (err) { return [...ucis, ""].map((_, i) => fenAfter(fen, ucis.slice(0, i))); }
+  const list = [board.fen()];
+  for (const uci of ucis) {
+    try { board.move(uciParts(uci)); } catch (err) { break; }
+    list.push(board.fen());
+  }
+  while (list.length <= ucis.length) list.push(list[list.length - 1]);
+  return list;
 }
 
 export function sanOf(fen, uci) {
