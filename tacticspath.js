@@ -9,14 +9,14 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261224b";
-import { legalMoves } from "./core.js?v=20261224b";
-import * as path from "./learnpath.js?v=20261224b";
-import { loadCourse, known, START } from "./courses.js?v=20261224b";
-import { miniArrow } from "./pieces.js?v=20261224b";
-import { moveTheme } from "./advice.js?v=20261224b";
-import { newTag } from "./whatsnew.js?v=20261224b";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261224b";
+import { Position } from "./position.js?v=20261224d";
+import { legalMoves } from "./core.js?v=20261224d";
+import * as path from "./learnpath.js?v=20261224d";
+import { loadCourse, known, START } from "./courses.js?v=20261224d";
+import { miniArrow } from "./pieces.js?v=20261224d";
+import { moveTheme } from "./advice.js?v=20261224d";
+import { newTag } from "./whatsnew.js?v=20261224d";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261224d";
 
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
@@ -423,7 +423,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261224b" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261224d" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}
