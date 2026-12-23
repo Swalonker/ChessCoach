@@ -2077,7 +2077,7 @@ details.fold.spar-fold { max-width: 560px; margin: 12px auto 0; }
 @media (prefers-reduced-motion: reduce) { .book-page.turn-on, .book-page.turn-back { animation: none; } }
 @media (min-width: 900px) { .book-stage { width: min(1040px, calc(100vw - 40px)); margin-left: calc((100% - min(1040px, calc(100vw - 40px))) / 2); } }
 .book-body .book-puzzle .quiz-opts { gap: 6px; margin-top: 6px; }
-.book-body .book-puzzle .quiz-opt { padding: 8px 12px; font-size: 0.9rem; line-height: 1.3; }
+.book-body .book-puzzle .quiz-opt { padding: 8px 34px 8px 12px; font-size: 0.9rem; line-height: 1.3; }
 .book-body .book-puzzle .book-note { margin-bottom: 6px; line-height: 1.4; }
 .book-body .book-puzzle.tight .book-board { max-width: min(440px, max(210px, calc(var(--book-h) - 430px))); }
 .book-stage[data-per="2"] .book-page.alone { flex: 0 0 var(--book-w); }
