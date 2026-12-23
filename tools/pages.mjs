@@ -10,6 +10,7 @@
 //   board     {fen, side, last: [from, to], arrows: ["e2e4"]}, art: a picture instead, face: a portrait
 //   chapters  their titles, for a reader without scripts
 //   hidden    only yours (your profile, your stats): not for search
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BOOKS } from "../principles.js";
 import { SCENARIOS } from "../endgames.js";
@@ -27,6 +28,9 @@ function line(text, most = 200) {
   return cut.slice(0, Math.max(cut.lastIndexOf(", "), cut.lastIndexOf(": "))) + ".";
 }
 
+// What is on a page's picture, in short: share/drawn.json holds it for every picture there is.
+export const drawing = (p) => createHash("sha256").update(JSON.stringify([p.kicker, p.name, p.facts, p.board, p.art, p.face, p.faces])).digest("hex").slice(0, 10);
+
 // The address of a puzzle theme, as puzzlesview.js makes it from the name.
 export const slug = (name) => name.normalize("NFD").replace(/[^a-zA-Z0-9]+/g, (c) => (/^['’\u0300-\u036f]+$/.test(c) ? "" : "-")).toLowerCase().replace(/^-|-$/g, "");
 
@@ -38,7 +42,7 @@ export function pages() {
   // A theme's example: White to move, or an opening from the side that plays it, with its last move lit.
   const example = (t, opening) => ({ fen: t.fen, side: t.black ? "b" : "w", last: opening ? [t.move.slice(0, 2), t.move.slice(2, 4)] : [] });
   const sideName = (side) => (side === "w" ? "White" : "Black");
-  const books = of("book");
+  const books = of("book"), face = (book) => (book.teacher === "morphy" ? null : BOOKS[book.teacher].face);   // of Morphy there are only initials
 
   const main = [
     { path: "/", name: "Your games become puzzles", title: "e4c5: your chess games become puzzles", picture: "home", kicker: "Chess training",
@@ -54,9 +58,9 @@ export function pages() {
       about: `${SCENARIOS.length} endings to play out against the engine, from the first mates to rook endings, and courses on the ones every player needs.`,
       facts: `${SCENARIOS.length} endings to play out`, board: cover("endgame-essentials") },
     { path: "/books", name: "Books", title: "Chess books on a board · e4c5", picture: "books", kicker: "Learn",
-      about: `${books.length} chess books to play through, from Philidor and Morphy to Capablanca and Nimzowitsch. Every position in them is on the board.`,
-      facts: `${books.length} chess books on a board`, board: cover("book-morphy"),
-      faces: ["philidor", "staunton", "steinitz", "lasker", "capablanca", "nimzowitsch"].map((who) => BOOKS[who].face) },
+      about: `${books.length} chess books to play through in reading order, from ${books[0].title} to ${books.at(-1).title}. Every position in them is on the board.`,
+      facts: `${books.length} chess books on a board`, board: cover((books.find((c) => c.id === "book-nimzowitsch") || books[0]).id),
+      faces: [...new Set(books.map(face).filter(Boolean))].slice(0, 6) },
     { path: "/story", name: "Story", title: "Chess history, one champion at a time · e4c5", picture: "story", kicker: "Chess history",
       about: "Travel through chess history and learn from every world champion: their openings, their endgames and their best ideas.",
       facts: "One champion at a time", art: "art/scene-1-1.webp" },
@@ -90,8 +94,7 @@ export function pages() {
     const page = { path: `/${c.group === "book" ? "books" : "courses"}/${c.id}`, name: c.title, about: line(text.blurb), picture: c.id,
       board: { fen: c.cover, side: c.side }, chapters: text.chapters.map((chapter) => chapter.title) };
     if (c.group === "book") {
-      const face = c.teacher === "morphy" ? null : BOOKS[c.teacher].face;         // of Morphy the site has only the initials
-      return { ...page, title: `${c.title}, an interactive chess book · e4c5`, kicker: "Interactive book", facts: "Every position on the board", face };
+      return { ...page, title: `${c.title}, an interactive chess book · e4c5`, kicker: "Interactive book", facts: "Every position on the board", face: face(c) };
     }
     const kind = /endgame/i.test(`${c.kind} ${c.id}`) ? ["Endgame course", "chess endgames"] : c.group === "tactics" ? [c.kind, "chess tactics"]
       : [`Opening for ${sideName(c.side)}`, `chess opening for ${sideName(c.side)}`];

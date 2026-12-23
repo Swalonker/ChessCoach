@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pages } from "./pages.mjs";
+import { drawing, pages } from "./pages.mjs";
 
 const SITE = "https://e4c5.org";
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -26,7 +26,6 @@ const fileOf = (page) => (page.path === "/" ? "index.html" : `${page.path.slice(
 
 function picture(name) {
   const file = [name, "home"].map((n) => `share/${n}.jpg`).find((f) => existsSync(root + f));
-  if (!existsSync(`${root}share/${name}.jpg`)) console.log(`no picture yet: node tools/share_pictures.mjs ${name}`);
   return `${SITE}/${file}?v=${createHash("sha256").update(readFileSync(root + file)).digest("hex").slice(0, 8)}`;
 }
 
@@ -109,4 +108,8 @@ write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 for (const dir of ["", "courses/", "books/", "puzzles/"]) for (const name of readdirSync(root + dir)) {
   if (name.endsWith(".html") && !made.has(dir + name) && read(dir + name).includes(MARK)) { rmSync(root + dir + name); console.log(`gone: ${dir}${name}`); }
 }
+const pictures = [...list, list.about].filter((p) => p.picture), drawn = existsSync(`${root}share/drawn.json`) ? JSON.parse(read("share/drawn.json")) : {};
+const redraw = pictures.filter((p, i) => pictures.findIndex((q) => q.picture === p.picture) === i && drawn[p.picture] !== drawing(p)).map((p) => p.picture);
+if (redraw.length) console.log(`pictures to draw (node tools/share_pictures.mjs, then this again): ${redraw.join(" ")}`);
+for (const name of readdirSync(`${root}share`)) if (name.endsWith(".jpg") && !pictures.some((p) => `${p.picture}.jpg` === name)) console.log(`no page uses share/${name}`);
 console.log(`${list.length} pages, ${shown.length} in the sitemap`);

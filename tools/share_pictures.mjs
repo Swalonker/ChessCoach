@@ -1,15 +1,15 @@
 // Draws the pictures that go with a shared link: share/<name>.jpg, 1200 x 630.
 //
-//   node tools/share_pictures.mjs              the ones that are missing
+//   node tools/share_pictures.mjs              the ones that are missing or show something old
 //   node tools/share_pictures.mjs rep-london   these again
 //   node tools/share_pictures.mjs --all        every one again
 //
 // What is on them comes from tools/pages.mjs. Needs Playwright with Chromium.
 // Run tools/build_pages.mjs afterwards: it puts the pictures into the pages.
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { pages } from "./pages.mjs";
+import { drawing, pages } from "./pages.mjs";
 import { PIECES } from "../pieces.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -73,9 +73,11 @@ const style = `
   .site { position: absolute; left: 634px; bottom: 48px; display: flex; align-items: center; gap: 18px; font-size: 38px; }
   .logo { display: grid; grid-template-columns: repeat(4, 20px); grid-template-rows: repeat(4, 20px); border: 2px solid #4a3524; outline: 2px solid #cfa85a; border-radius: 3px; }`;
 
-const wanted = process.argv.slice(2), all = wanted.includes("--all");
-const every = pages(), list = new Map([...every, every.about].filter((p) => p.picture).map((p) => [p.picture, p]).reverse());
-const todo = [...list.values()].reverse().filter((p) => all || (wanted.length ? wanted.includes(p.picture) : !existsSync(`${root}share/${p.picture}.jpg`)));
+const wanted = process.argv.slice(2), every = pages();
+const list = new Map([every.about, ...every].reverse().filter((p) => p.picture).map((p) => [p.picture, p]));   // two pages may share one: the first counts
+const known = `${root}share/drawn.json`, drawn = existsSync(known) ? JSON.parse(readFileSync(known, "utf8")) : {};
+const old = (p) => !existsSync(`${root}share/${p.picture}.jpg`) || drawn[p.picture] !== drawing(p);
+const todo = [...list.values()].reverse().filter((p) => (wanted.includes("--all") ? true : wanted.length ? wanted.includes(p.picture) : old(p)));
 if (!todo.length) console.log("Every page has its picture.");
 else {
   const { chromium } = createRequire(import.meta.url)("playwright");
@@ -95,7 +97,10 @@ else {
       return px;
     }, picture(page));
     await tab.screenshot({ path: `${root}share/${page.picture}.jpg`, type: "jpeg", quality: 84 });
+    drawn[page.picture] = drawing(page);
     console.log(page.picture, size);
   }
   await browser.close();
+  const kept = Object.keys(drawn).filter((name) => list.has(name)).sort();
+  writeFileSync(known, JSON.stringify(Object.fromEntries(kept.map((name) => [name, drawn[name]])), null, 1) + "\n");
 }
