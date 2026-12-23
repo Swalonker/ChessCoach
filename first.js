@@ -126,14 +126,16 @@ export const early = { card: null, go: false, tap: null, over() {} };
   el.innerHTML = `<div class="logo-grid">${html}</div>`;
 })();
 
-// Opened on a course or a book: its moves and words are on the way while the app itself still loads.
-const opened = window.e4c5Routes && /^\/(?:courses|books)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+// Opened on a course or a book: its moves and words are on the way while the app itself still loads,
+// and so is the typeface that a book's pages are laid out with.
+const opened = window.e4c5Routes && /^\/(courses|books)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
 if (opened) {
-  for (const file of opened[1] ? [opened[1], "quiz"] : ["index"]) {
+  for (const file of opened[2] ? [opened[2], "quiz"] : ["index"]) {
     const link = document.createElement("link");
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json${new URL(import.meta.url).search}`, import.meta.url).href });
     document.head.append(link);
   }
+  if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
 // The home page, in a browser that has never been here (nothing is saved under our name).

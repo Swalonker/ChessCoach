@@ -661,10 +661,10 @@ function bookMoves(text, line) {
   });
 }
 
-// Where a page of a book ends depends on its typeface, so that is there before the pages are laid
-// out. When it takes long they are, and once more when it has arrived (showBook).
-const typeface = () => Promise.race([wait(800),
-  Promise.all(["", "bold "].map((style) => document.fonts.load(`${style}16px "Libre Caslon Text"`)))]).catch(() => {});
+// Where a page of a book ends depends on its typefaces, so those are there before the pages are laid
+// out. When that takes long they are not, and the pages are laid out again when they have arrived (showBook).
+const FACES = ['16px "Libre Caslon Text"', 'bold 16px "Libre Caslon Text"', "16px Karla", "600 16px Karla", "bold 16px Karla"];
+const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => document.fonts.load(face)))]).catch(() => {});
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 
@@ -1239,7 +1239,7 @@ function showBook(course, questions, to = null, at = null) {
     const bar = document.querySelector(".book-bar");
     if (bar) window.scrollTo(0, Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 6));
   }
-  if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (stage.isConnected) { at = first(pages[cur]); open0(); } });
+  if (Array.from(document.fonts).some((face) => face.status === "loading")) document.fonts.ready.then(() => { if (stage.isConnected) { at = first(pages[cur]); open0(); } });
 
   if (bookEvents) bookEvents();
   let wide = window.innerWidth, tall = window.innerHeight, timer = 0;
