@@ -35,7 +35,7 @@ function head(page) {
   return `<!--page-->
   <title>${safe(page.title)}</title>
   <meta name="description" content="${safe(page.about)}">
-  <link rel="canonical" href="${at}">${page.hidden ? `\n  <meta name="robots" content="noindex">` : ""}${tag("site_name", "e4c5")}${tag("type", "website")}${tag("url", at)}${tag("title", page.name)}${tag("description", page.about)}${tag("image", picture(page.picture || "home"))}${tag("image:width", "1200")}${tag("image:height", "630")}${tag("image:alt", page.facts ? `${page.name}. ${page.facts}.` : page.name)}
+  <link rel="canonical" href="${at}">${page.hidden ? `\n  <meta name="robots" content="noindex">` : ""}${tag("site_name", "e4c5")}${tag("type", "website")}${tag("url", at)}${tag("title", page.name)}${tag("description", page.about)}${tag("image", picture(page.picture || "home"))}${tag("image:width", "1200")}${tag("image:height", "630")}${tag("image:alt", page.facts ? `${page.name}. ${page.facts.replace(/\.$/, "")}.` : page.name)}
   <meta name="twitter:card" content="summary_large_image">
   <!--/page-->`;
 }
@@ -108,7 +108,7 @@ ${[...shown.map((p) => p.path), "/about"].map((path) => `  <url><loc>${SITE}${pa
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // A page whose course or theme is gone.
-for (const dir of ["", "courses/", "books/", "puzzles/"]) for (const name of readdirSync(root + dir)) {
+for (const dir of ["", "middlegame/", "courses/", "books/", "puzzles/"]) for (const name of readdirSync(root + dir)) {
   if (name.endsWith(".html") && !made.has(dir + name) && read(dir + name).includes(MARK)) { rmSync(root + dir + name); console.log(`gone: ${dir}${name}`); }
 }
 const pictures = [...list, list.about].filter((p) => p.picture), drawn = existsSync(`${root}share/drawn.json`) ? JSON.parse(read("share/drawn.json")) : {};

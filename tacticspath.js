@@ -9,13 +9,13 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Chess } from "./chess.js?v=20261223x";
-import * as path from "./learnpath.js?v=20261223x";
-import { loadCourse, known, START } from "./courses.js?v=20261223x";
-import { miniArrow } from "./coursesview.js?v=20261223x";
-import { moveTheme } from "./advice.js?v=20261223x";
-import { newTag } from "./whatsnew.js?v=20261223x";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223x";
+import { Chess } from "./chess.js?v=20261223z";
+import * as path from "./learnpath.js?v=20261223z";
+import { loadCourse, known, START } from "./courses.js?v=20261223z";
+import { miniArrow } from "./coursesview.js?v=20261223z";
+import { moveTheme } from "./advice.js?v=20261223z";
+import { newTag } from "./whatsnew.js?v=20261223z";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223z";
 
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
@@ -383,7 +383,7 @@ async function openTheme(id, at = null) {
   const theme = THEMES.find((t) => t.id === id);
   if (!theme) return showTactics(null, app);
   const me = (turn += 1);
-  app.setNav(VIEW, { sub: id });
+  app.setNav(VIEW, { sub: id, name: theme.name });
   try { await load(); } catch (err) { return showTactics(null, app); }
   if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
   window.scrollTo(0, 0);
@@ -422,7 +422,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261223x" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261223z" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}

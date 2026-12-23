@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223y";
-import * as aiCoach from "./aicoach.js?v=20261223y";
-import { newTag } from "./whatsnew.js?v=20261223y";
-import { BOOKS } from "./principles.js?v=20261223y";
-import { logAttempt } from "./traininglog.js?v=20261223y";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223y";
+import * as core from "./core.js?v=20261223z";
+import * as aiCoach from "./aicoach.js?v=20261223z";
+import { newTag } from "./whatsnew.js?v=20261223z";
+import { BOOKS } from "./principles.js?v=20261223z";
+import { logAttempt } from "./traininglog.js?v=20261223z";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223z";
 
-const V = "20261223y";
+const V = "20261223z";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -165,7 +165,7 @@ export async function showCourses(deps) {
 export async function showMiddlegame(deps) {
   app = deps;
   stop();
-  app.setNav("middlegame", { sub: "courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
+  app.setNav("middlegame", { sub: "courses", name: "Middlegame courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
   app.track("view-middlegame");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   let all;
