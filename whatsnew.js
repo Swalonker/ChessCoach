@@ -121,6 +121,7 @@ export const NEW = [
   { id: "tactics-path", date: "2026-12-23", view: "middlegame", title: "Middlegame: learn a tactic from its idea, a famous game and your games" },
   { id: "home-screen-app", date: "2026-12-23", view: "home", title: "e4c5 on your home screen: install it from Options" },
   { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
+  { id: "tactic-course", date: "2026-12-23", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
