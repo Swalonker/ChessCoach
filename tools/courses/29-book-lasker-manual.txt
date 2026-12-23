@@ -6,7 +6,7 @@ kind: Interactive book
 teacher: lasker
 unit: Part
 audio: bm_lewis
-shelf: off
+order: 3
 level: Club
 cover: 4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/3P1PPP/R1B2RK1 b - - 0 1
 blurb: The world champion's textbook on the combination, in his own words: what a combination is, its motifs, the desperado, threats, the typical sacrifices, the critic's eye, Zugzwang and the passed pawn, with about eighty positions on the board.
