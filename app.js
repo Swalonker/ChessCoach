@@ -18,11 +18,13 @@ import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.
 import * as core from "./core.js?v=20261223w";
 import { openArchive } from "./store.js?v=20261223w";
 import { PIECES } from "./pieces.js?v=20261223w";
+import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261223w";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261223w";
 import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261223w";
 import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261223w";
 import { playerProfile } from "./profile.js?v=20261223w";
 import { Chess } from "./chess.js?v=20261223w";
+import { gameMoves } from "./position.js?v=20261223w";
 import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261223w";
 import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261223w";
 import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261223w";
@@ -993,12 +995,14 @@ function showHome() {
       Rules: chess.js. Piece drawings: python-chess. Version ${VERSION}.${WEB ? `
       <a href="https://github.com/Swalonker/ChessCoach" target="_blank" rel="noopener">Source code</a>.
       <a href="about.html">About</a>.` : ""}</p>`;
-  view.innerHTML = html;
+  const kept = keepEarly(html);
+  if (!kept) view.innerHTML = html;
   homeCourse();
   homeRecommend();
   mountBoards(view, [], report);
   const demo = document.getElementById("demo");
-  if (demo) demoBoard(demo);
+  if (kept) writeJson(DEMO_KEY, 0);        // its board already plays the first game
+  else if (demo) playDemo(demo);
 
   const toPuzzles = document.getElementById("to-puzzles");
   if (toPuzzles) toPuzzles.onclick = () => { window.scrollTo(0, 0); showPuzzles(); };
@@ -1191,18 +1195,18 @@ function bestMoveCandidates() {
   const found = [];
   for (const g of state.games.slice().sort(byNewest).slice(0, 40)) {
     let plies;
-    try { plies = gamePlies(g); } catch (err) { continue; }
+    try { plies = gameMoves(g); } catch (err) { continue; }
     const me = g.colour === "White" ? "w" : "b";
     const bad = new Set(g.mistakes.map((m) => plyOf(g, m.fen)));
+    const lead = plies.map((m) => materialLead(m.after, me));                 // after each move
     plies.forEach((m, i) => {
-      if (i < 8 || m.before.split(" ")[1] !== me || bad.has(i) || /#/.test(m.san)) return;
-      const later = plies[Math.min(plies.length - 1, i + 3)];
-      const gain = materialLead(later.after, me) - materialLead(m.before, me);
-      const sacrifice = materialLead((plies[i + 1] || m).after, me) < materialLead(m.before, me) && gain >= 0;
+      if (i < 8 || m.color !== me || bad.has(i) || /#/.test(m.san)) return;
+      const gain = lead[Math.min(plies.length - 1, i + 3)] - lead[i - 1];
+      const sacrifice = (lead[i + 1] ?? lead[i]) < lead[i - 1] && gain >= 0;
       // A quiet move or a sacrifice that still wins is the most impressive kind.
       // Taking a loose piece is easy; material that only falls a few moves later
       // (a fork, a pin, a quiet threat) is what stronger players find.
-      const now = materialLead(m.after, me) - materialLead(m.before, me), delayed = gain - Math.max(0, now);
+      const now = lead[i] - lead[i - 1], delayed = gain - Math.max(0, now);
       const score = 0.5 * gain + delayed + (sacrifice ? 3 : 0) + (!/x/.test(m.san) && gain >= 2 ? 1.5 : 0)
         + (/\+/.test(m.san) ? 0.3 : 0) - (m.san[0] === "K" ? 2 : 0);
       if (gain >= 2 || sacrifice) found.push({ key: g.key, ply: i, score, gain, sacrifice });
@@ -1221,7 +1225,7 @@ function bestMoveHtml() {
 function bestMoveBody(b) {
   const g = state.games.find((x) => x.key === b.key);
   if (!g) return "";
-  const plies = gamePlies(g), m = plies[b.ply];
+  const plies = gameMoves(g), m = plies[b.ply];
   if (!m) return "";
   const me = g.colour === "White" ? "w" : "b", no = Number(m.before.split(" ")[5]);
   const what = b.sacrifice ? "A sacrifice that pays off" : b.gain >= 9 ? "Wins the queen" : b.gain >= 5 ? "Wins a rook" : b.gain >= 3 ? "Wins a piece" : "Wins material";
@@ -1238,7 +1242,7 @@ async function findBestMove() {
   try {
     await state.engine.start();
     for (const c of list) {
-      const g = state.games.find((x) => x.key === c.key), m = gamePlies(g)[c.ply];
+      const g = state.games.find((x) => x.key === c.key), m = gameMoves(g)[c.ply];
       const me = g.colour === "White" ? "w" : "b";
       const r = await core.chancesFor(state.engine, m.before, me, DAILY_NODES);
       if (r.best === m.uci) { pick = { ...c, verified: true }; break; }
@@ -1390,28 +1394,7 @@ function mainCard(plan, saved, favButton, mistakes, compact = false) {
   const games = state.games.length, puzzles = mistakes.length;
   const fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
   const site = remembered("site", "chesscom"), username = siteUser(site);
-  const step = (n, title, note, done) => `<li class="${done ? "done" : ""}"><b>${done ? "✓" : n}</b>
-    <span><strong>${title}</strong>${note ? `<small>${note}</small>` : ""}</span></li>`;
-  const flow = `<ol class="flow">
-    ${step(1, "Load your games", games ? `${games} game${games === 1 ? "" : "s"} loaded` : "", games > 0)}
-    ${step(2, "The engine analyses them", games ? "Every move checked" : "", games > 0)}
-    ${step(3, "Your mistakes become puzzles", puzzles ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} made` : "", puzzles > 0)}
-  </ol>`;
-  const loader = canFetch() ? `<div class="main-load">
-      <select id="main-site" aria-label="Site">
-        <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
-        <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
-      </select>
-      <input type="text" id="main-user" value="${esc(username)}" placeholder="Your username" aria-label="Username"
-             autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
-      <button class="btn ${puzzles ? "secondary" : ""}" id="main-load">${games ? "Load my new games" : "Load my games"}</button>
-    </div>
-    <div id="main-progress" hidden><div class="bar tall"><i id="main-bar" style="width:3%"></i></div></div>
-    <p class="muted" id="main-status" role="status">${games ? "" : "No password needed."}</p>
-    <div id="main-busy" hidden>
-      ${puzzles ? `<button class="btn quiet" id="main-wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
-      <button class="btn secondary" id="main-stop">Stop</button>
-    </div>`
+  const loader = canFetch() ? loadForm({ site, username, games, puzzles })
     : `<button class="btn ${puzzles ? "secondary" : ""}" id="main-import">${games ? "Import new games" : "Import your games"}</button>`;
   const freshPart = fresh ? `<div class="verdict success"><strong>${fresh.ids.length} new puzzle${fresh.ids.length === 1 ? "" : "s"}</strong>
       from your mistakes in ${fresh.games} new game${fresh.games === 1 ? "" : "s"}.
@@ -1436,21 +1419,30 @@ function mainCard(plan, saved, favButton, mistakes, compact = false) {
   }
   practise += favButton;
   if (compact && puzzles) practise += `<button class="btn quiet" id="to-puzzles">All puzzles</button>`;
-  const body = `<p class="eyebrow">Your games become puzzles</p>
-    <h2>${games ? `${puzzles} puzzle${puzzles === 1 ? "" : "s"} from ${games} game${games === 1 ? "" : "s"}` : "Load your games. Practise your mistakes."}</h2>
-    ${games ? "" : flow}${freshPart}${loader}${practise}`;
+  if (!games) return firstCard(freshPart + loader + practise);
   if (games && compact) {
     return `<div class="card main-card panel import-card"><p class="eyebrow">Your games</p>
       ${freshPart}${loader}
       ${canFetch() ? `<button class="btn quiet" id="import">Import a PGN file or older games</button>` : ""}</div>`;
   }
-  if (!games) {
-    // The words and the form come first, so that a phone shows them without scrolling;
-    // on a wide screen the board stands to their left.
-    return `<div class="card hero main-card"><div class="hero-text">${body}</div>
-      <div id="demo" class="demo"></div></div>`;
-  }
-  return `<div class="card main-card panel">${body}</div>`;
+  return `<div class="card main-card panel"><p class="eyebrow">Your games become puzzles</p>
+    <h2>${puzzles} puzzle${puzzles === 1 ? "" : "s"} from ${games} game${games === 1 ? "" : "s"}</h2>
+    ${freshPart}${loader}${practise}</div>`;
+}
+
+// On a first visit first.js has put the card there before the app came. It stays as it is,
+// because someone may be typing in it; the rest of the page goes around it.
+function keepEarly(html) {
+  const card = early.card;
+  early.card = null;
+  if (!card || !card.isConnected || state.games.length) return false;
+  const page = document.createElement("div");
+  page.innerHTML = html;
+  const made = page.querySelector(".hero"), nodes = [...page.childNodes], at = nodes.indexOf(made);
+  if (at < 0) return false;
+  card.before(...nodes.slice(0, at));
+  card.after(...nodes.slice(at + 1));
+  return true;
 }
 
 function wireMain() {
@@ -1466,12 +1458,19 @@ function wireMain() {
   load.onclick = quickLoad;
   user.onkeydown = (event) => { if (event.key === "Enter") quickLoad(); };
   user.onfocus = warmEngine;               // it is needed right after the name is typed
+  if (document.activeElement === user) warmEngine();
+  const file = document.getElementById("main-file");
+  if (file) file.onclick = () => { showImport(); document.getElementById("manual").open = true; };
   const waitDrop = document.getElementById("main-wait-drop");
   if (waitDrop) waitDrop.onclick = () => { window.scrollTo(0, 0); startDrop(); };
   if (state.importing) {
     // An analysis is already running (for example the morning check).
     load.disabled = true;
     document.getElementById("main-status").textContent = "Your games are being analysed…";
+  } else if (early.go) {
+    // Pressed before the app was there.
+    early.go = load.disabled = false;
+    quickLoad();
   }
   wireFresh();
 }
@@ -1526,8 +1525,12 @@ function firstPuzzle(record) {
 async function quickLoad() {
   const status = document.getElementById("main-status");
   const button = document.getElementById("main-load");
-  const site = document.getElementById("main-site").value;
-  const username = document.getElementById("main-user").value.trim();
+  const siteBox = document.getElementById("main-site"), user = document.getElementById("main-user");
+  const typed = core.nameFrom(user.value), username = typed.name;
+  if (typed.site) siteBox.value = typed.site;
+  user.value = username;
+  const site = siteBox.value;
+  const first = !state.games.length, hero = first && button.closest(".hero");
   const say = (text, pct) => {
     if (status.isConnected) {
       status.textContent = text;
@@ -1537,32 +1540,36 @@ async function quickLoad() {
       }
     } else if (state.importing) waitChip(text);
   };
-  if (!USERNAME.test(username)) { say("Type your username first."); document.getElementById("main-user").focus(); return; }
+  // It did not work: say why, and on a first visit offer the way that needs no account.
+  const fail = (text) => {
+    say(text);
+    if (status.isConnected) document.getElementById("main-progress").hidden = true;
+    if (hero) hero.classList.add("stuck");
+  };
+  if (!USERNAME.test(username)) {
+    say(badName(site, username));
+    user.focus();
+    return;
+  }
   if (state.importing) { say("Your games are already being analysed."); return; }
   rememberUser(site, username);
   button.disabled = true;
+  if (hero) hero.classList.remove("stuck");
   const controller = new AbortController();
   let busy = false;
   try {
     const granted = WEB ? { "full-access": "granted" } : await state.desktop.permissions.request(["full-access"]);
     if (granted["full-access"] !== "granted") {
-      say("Without that permission the app cannot download for you. Use “Import a PGN file” below.");
+      fail("Without that permission the app cannot download for you. A PGN file works too.");
       return;
     }
-    const first = !state.games.length, hero = first && button.closest(".hero");
-    say(`Looking for your games on ${site === "lichess" ? "Lichess" : "Chess.com"}…`, 5);
-    const text = await fetchGames(site, username, first ? 3 : 1, (t) => say(t));
-    const finished = core.readGames(text).filter(core.isFinished);
-    const name = core.playerNames(finished).find((n) => n.toLowerCase() === username.toLowerCase());
-    if (!name) {
-      say(finished.length ? `None of these games were played by ${username}.` : "No finished games found for the last month. Try “Import a PGN file or older games” below.");
-      document.getElementById("main-progress").hidden = true;
-      return;
-    }
+    say(`Looking for your games on ${siteName(site)}…`, 5);
     const have = new Set(state.games.map((g) => g.id));
-    const fresh = finished.filter((g) => !have.has(core.gameId(g)))
-      .filter((g) => [g.headers.White, g.headers.Black].includes(name))
-      .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a))).slice(0, first ? 25 : 10);
+    const { name, games: fresh } = await newestGames(site, username, first ? 25 : 10, (t) => say(t));
+    if (!name) {
+      fail(`No finished games by ${username} on ${siteName(site)}.`);
+      return;
+    }
     if (!fresh.length) {
       say("No new games since last time: you are up to date.", 100);
       return;
@@ -1604,11 +1611,12 @@ async function quickLoad() {
     showHome();
     if (!ids.length) {
       const after = document.getElementById("main-status");
-      if (after) after.textContent = records.length ? `${summary} Well played!` : summary;
+      if (after) after.textContent = !records.length ? "Stopped." : `${summary} Well played!`;
+      if (first && records.length) toast(`${summary} Well played!`);
     }
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    say(message === "not found" ? `No player called "${username}" was found.`
+    fail(message === "not found" ? `No player called "${username}" on ${siteName(site)}.`
       : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     if (busy) { state.importing = null; waitChip(null); }
@@ -1906,7 +1914,7 @@ async function morning() {
       <button class="btn" id="wait-drop">Play a drop-in run while you wait ⤓</button>
       <button class="btn secondary" id="skip">Skip to training</button>
     </div>`;
-  demoBoard(document.getElementById("demo"));
+  playDemo(document.getElementById("demo"));
   document.getElementById("wait-drop").onclick = () => { window.scrollTo(0, 0); startDrop(); };
   const bar = document.getElementById("morning-bar"), text = document.getElementById("morning-text");
   const say = (t, pct) => {
@@ -1922,15 +1930,10 @@ async function morning() {
   if (canFetch() && USERNAME.test(username) && site) {
     try {
       say(`Looking for your new games on ${site === "lichess" ? "Lichess" : "Chess.com"}…`, 8);
-      const textPgn = await fetchGames(site, username, 1, (t) => say(t));
-      const have = new Set(state.games.map((g) => g.id));
-      const player = state.stats.player || username;
-      fresh = core.readGames(textPgn).filter(core.isFinished)
-        .filter((g) => !have.has(core.gameId(g)))
-        .filter((g) => [g.headers.White, g.headers.Black].some((n) => (n || "").toLowerCase() === player.toLowerCase()))
-        .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a))).slice(0, 10);
+      const found = await newestGames(site, username, 10, (t) => say(t), state.stats.player || username);
+      fresh = found.games;
       if (fresh.length) {
-        const name = [fresh[0].headers.White, fresh[0].headers.Black].find((n) => (n || "").toLowerCase() === player.toLowerCase());
+        const name = found.name;
         const progress = new Array(fresh.length).fill(0);
         say(`Analysing ${fresh.length} new game${fresh.length === 1 ? "" : "s"}…`, 15);
         const outcome = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, (i, f) => {
@@ -2394,6 +2397,8 @@ function showProfile() {
 // So the page builds the download link for the player's games on Chess.com or
 // Lichess; the browser fetches the file, and the player then picks it here.
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
+const siteName = (site) => (site === "lichess" ? "Lichess" : "Chess.com");
+const badName = (site, name) => (name ? `A username on ${siteName(site)} has 2 to 30 letters, numbers, - or _.` : "Type your username first.");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
 
@@ -2479,18 +2484,24 @@ function download(url) {
   });
 }
 
+const LICHESS_GAMES = "&clocks=true&opening=true&finished=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence";
+
+// The months in which someone played on Chess.com, newest first.
+async function chesscomMonths(username) {
+  const listing = JSON.parse(await download(
+    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`));
+  return (Array.isArray(listing.archives) ? listing.archives : [])
+    .filter((url) => typeof url === "string" && ARCHIVE_URL.test(url)).reverse();
+}
+
 async function fetchGames(site, username, months, report) {
   if (site === "lichess") {
     report("Downloading from Lichess…");
     return download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
-      `?since=${Date.now() - months * 31 * 86400000}&max=500&clocks=true&opening=true&finished=true` +
-      "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence");
+      `?since=${Date.now() - months * 31 * 86400000}&max=500` + LICHESS_GAMES);
   }
   report("Looking up your games on Chess.com…");
-  const listing = JSON.parse(await download(
-    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`));
-  const archives = (Array.isArray(listing.archives) ? listing.archives : [])
-    .filter((url) => typeof url === "string" && ARCHIVE_URL.test(url)).slice(-months).reverse();
+  const archives = (await chesscomMonths(username)).slice(0, months);
   const texts = [];
   for (const [i, url] of archives.entries()) {
     report(`Downloading month ${i + 1} of ${archives.length}…`);
@@ -2499,13 +2510,42 @@ async function fetchGames(site, username, months, report) {
   return texts.join("\n\n");
 }
 
+// The newest finished games of a player that are not on the site yet, `max` at most, for one tap.
+// Lichess is asked for the newest ones only. Chess.com hands out whole months: the newest comes
+// first, and an older one only while there are too few games and none that is already here.
+async function newestGames(site, username, max, report, player = username) {
+  const known = new Set(state.games.map((g) => g.id)), all = [];
+  const is = (name) => name.toLowerCase() === player.toLowerCase();
+  const add = (text) => all.push(...core.listGames(text).filter((g) => core.isFinished(g) && (is(g.headers.White) || is(g.headers.Black))));
+  const unknown = () => all.filter((g) => !known.has(core.gameId(g)));
+  if (site === "lichess") {
+    report("Downloading from Lichess…");
+    add(await download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=50` + LICHESS_GAMES));
+  } else {
+    report("Looking up your games on Chess.com…");
+    for (const url of (await chesscomMonths(username)).slice(0, 12)) {
+      report(all.length ? "Looking one month further back…" : "Downloading your newest games…");
+      try { add(await download(url + "/pgn")); } catch (err) { if (!all.length) throw err; break; }
+      if (unknown().length >= max || unknown().length < all.length) break;
+    }
+  }
+  const chosen = unknown().sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a))).slice(0, max);
+  const games = await core.readMany(chosen.map((g) => g.pgn));
+  const [one] = all;
+  return { games, name: one && (is(one.headers.White) ? one.headers.White : one.headers.Black) };
+}
+
 async function importByUsername() {
-  const site = document.getElementById("site").value;
-  const username = document.getElementById("username").value.trim();
+  const siteBox = document.getElementById("site"), user = document.getElementById("username");
+  const typed = core.nameFrom(user.value), username = typed.name;
+  if (typed.site) siteBox.value = typed.site;
+  user.value = username;
+  user.dispatchEvent(new Event("input"));                      // remembers them, and the download links follow
+  const site = siteBox.value;
   const status = document.getElementById("fetch-status");
   const button = document.getElementById("fetch");
   const report = (text) => { status.textContent = text; };
-  if (!USERNAME.test(username)) return report("Type your username first.");
+  if (!USERNAME.test(username)) return report(badName(site, username));
   button.disabled = true;
   try {
     // Asked from this click: the app shows its own permission dialog once.
@@ -2523,7 +2563,7 @@ async function importByUsername() {
     if (!document.querySelector("#import-step .card, #import-step .verdict")) report("No games found.");
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    report(message === "not found" ? `No player called "${username}" was found.`
+    report(message === "not found" ? `No player called "${username}" on ${siteName(site)}.`
       : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     button.disabled = false;
@@ -2553,7 +2593,7 @@ function showImport() {
         </select></label>
       <label class="field">Username
         <input type="text" id="username" value="${esc(username)}" autocomplete="off"
-               autocapitalize="none" spellcheck="false" maxlength="30"></label>`;
+               autocapitalize="none" spellcheck="false" maxlength="120"></label>`;
   const manual = `
       <p class="muted">${direct ? "" : "Enter your username and tap a link. "}Your browser downloads
       the games as a PGN file. Then choose that file here.</p>
@@ -2623,11 +2663,11 @@ function showImport() {
 
 function offerGames(text) {
   const step = document.getElementById("import-step");
-  const parsed = core.readGames(text);
+  const parsed = core.listGames(text);
   const finished = parsed.filter(core.isFinished);
   if (!finished.length) {
     step.innerHTML = `<div class="verdict warning"><strong>No finished games found.</strong>
-      The text has to be in PGN format, and unfinished games are skipped.</div>`;
+      The text has to be in PGN format. Unfinished games and variants such as Chess960 are skipped.</div>`;
     return;
   }
   const have = new Set(state.games.map((g) => g.id));
@@ -2665,10 +2705,15 @@ function offerGames(text) {
         </select></label>
       <button class="btn" id="analyse" ${state.engineState === "failed" ? "disabled" : ""}>Analyse</button>
     </div>`;
-  document.getElementById("analyse").onclick = () => {
+  document.getElementById("analyse").onclick = async (event) => {
+    event.target.disabled = true;
     const count = Math.max(1, Math.min(fresh.length, Number(document.getElementById("count").value) || 1));
-    runImport(fresh.slice(0, count), document.getElementById("player").value,
-              SPEEDS[document.getElementById("speed").value]);
+    const player = document.getElementById("player").value, nodes = SPEEDS[document.getElementById("speed").value];
+    const games = await core.readMany(fresh.slice(0, count).map((g) => g.pgn));
+    if (!step.isConnected) return;
+    if (games.length) return runImport(games, player, nodes);
+    step.innerHTML = `<div class="verdict warning"><strong>${count === 1 ? "This game" : "These games"} could not be read.</strong>
+      One of the moves is not possible, or the file is not complete.</div>`;
   };
 }
 
@@ -2791,94 +2836,12 @@ async function runImport(games, player, nodes) {
   if (allLessons) allLessons.onclick = () => { window.scrollTo(0, 0); showStrategy(); };
 }
 
-// A small board that plays the opening this site is named after, once.
-// Famous games that opened 1.e4 c5: the demo board plays the first moves of
-// one, and the next one on the next visit.
-const FAMOUS = [
-  { name: "Spassky – Fischer, Reykjavik 1972 (game 11)", uci: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "a7a6", "c1g5", "e7e6", "f2f4", "d8b6", "d1d2", "b6b2", "d4b3", "b2a3", "g5f6", "g7f6"], san: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6", "Bg5", "e6", "f4", "Qb6", "Qd2", "Qxb2", "Nb3", "Qa3", "Bxf6", "gxf6"] },
-  { name: "Karpov – Kasparov, Moscow 1985 (game 16)", uci: ["e2e4", "c7c5", "g1f3", "e7e6", "d2d4", "c5d4", "f3d4", "b8c6", "d4b5", "d7d6", "c2c4", "g8f6", "b1c3", "a7a6", "b5a3", "d6d5", "c4d5", "e6d5", "e4d5", "c6b4"], san: ["e4", "c5", "Nf3", "e6", "d4", "cxd4", "Nxd4", "Nc6", "Nb5", "d6", "c4", "Nf6", "N1c3", "a6", "Na3", "d5", "cxd5", "exd5", "exd5", "Nb4"] },
-  { name: "Deep Blue – Kasparov, Philadelphia 1996 (game 1)", uci: ["e2e4", "c7c5", "c2c3", "d7d5", "e4d5", "d8d5", "d2d4", "g8f6", "g1f3", "c8g4", "f1e2", "e7e6", "h2h3", "g4h5", "e1g1", "b8c6", "c1e3", "c5d4", "c3d4", "f8b4"], san: ["e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4", "Nf6", "Nf3", "Bg4", "Be2", "e6", "h3", "Bh5", "O-O", "Nc6", "Be3", "cxd4", "cxd4", "Bb4"] },
-  { name: "Caruana – Carlsen, London 2018 (game 8)", uci: ["e2e4", "c7c5", "g1f3", "b8c6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3", "e7e5", "d4b5", "d7d6", "c3d5", "f6d5", "e4d5", "c6b8", "c2c4", "a7a6", "b5c3", "f8e7"], san: ["e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "e5", "Ndb5", "d6", "Nd5", "Nxd5", "exd5", "Nb8", "c4", "a6", "Nc3", "Be7"] },
-];
+// The small board of first.js plays another famous game on the next visit.
 const DEMO_KEY = "chess-coach.demo-game";
-function demoBoard(el) {
-  const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
-  const place = (piece, sq) => {
-    piece.style.left = `${"abcdefgh".indexOf(sq[0]) * 12.5}%`;
-    piece.style.top = `${(8 - Number(sq[1])) * 12.5}%`;
-  };
-  const squares = Array.from({ length: 64 }, (_, i) =>
-    `<i class="${(Math.floor(i / 8) + i) % 2 ? "dark" : "light"}"></i>`).join("");
-  let which = (Number(readJson(DEMO_KEY, -1)) + 1) % FAMOUS.length;
-  let DEMO_LINE = [], DEMO_SAN = [], moves = [];
-  el.innerHTML = `<p class="demo-game"></p><div class="demo-board">${squares}<b class="demo-from"></b><b class="demo-to"></b></div>
-    <p class="demo-moves" aria-hidden="true"></p>`;
-  const boardEl = el.querySelector(".demo-board");
-  const pick = () => {
-    const g = FAMOUS[which];
-    writeJson(DEMO_KEY, which);
-    DEMO_LINE = g.uci; DEMO_SAN = g.san;
-    el.querySelector(".demo-game").textContent = g.name;
-    el.querySelector(".demo-moves").innerHTML = DEMO_SAN.filter((m, i) => i % 2 === 0).map((m, k) =>
-      `<span class="pair"><span class="no">${k + 1}.</span> <span class="mv">${m}</span> <span class="mv">${DEMO_SAN[2 * k + 1] || ""}</span></span>`).join(" ");
-    moves = el.querySelectorAll(".mv");
-    which = (which + 1) % FAMOUS.length;
-  };
-  const hiFrom = el.querySelector(".demo-from"), hiTo = el.querySelector(".demo-to");
-  let pieces = {}, step = 0;
-
-  function reset() {
-    pick();
-    for (const p of Object.values(pieces)) p.remove();
-    pieces = {};
-    START.split("/").forEach((row, r) => {
-      let file = 0;
-      for (const ch of row) {
-        if (/\d/.test(ch)) { file += Number(ch); continue; }
-        const sq = "abcdefgh"[file] + (8 - r);
-        const piece = document.createElement("div");
-        piece.className = "demo-piece";
-        piece.innerHTML = PIECES[ch];
-        piece.dataset.p = ch;
-        place(piece, sq);
-        boardEl.appendChild(piece);
-        pieces[sq] = piece;
-        file += 1;
-      }
-    });
-    hiFrom.style.opacity = hiTo.style.opacity = 0;
-    moves.forEach((m) => m.classList.remove("on", "done"));
-    step = 0;
-  }
-
-  function next() {
-    if (!el.isConnected) return;                 // the page changed: stop
-    if (step >= DEMO_LINE.length) return;         // played once: the position stays, no loop
-    const uci = DEMO_LINE[step], from = uci.slice(0, 2), to = uci.slice(2, 4);
-    if (pieces[to]) {
-      const taken = pieces[to];
-      taken.classList.add("taken");
-      setTimeout(() => taken.remove(), 400);
-    }
-    pieces[to] = pieces[from];
-    delete pieces[from];
-    place(pieces[to], to);
-    // Castling: the rook moves too.
-    const rook = { e1g1: ["h1", "f1"], e1c1: ["a1", "d1"], e8g8: ["h8", "f8"], e8c8: ["a8", "d8"] }[uci];
-    if (rook && /^[Kk]$/.test(pieces[to].dataset.p || "") && pieces[rook[0]]) {
-      pieces[rook[1]] = pieces[rook[0]];
-      delete pieces[rook[0]];
-      place(pieces[rook[1]], rook[1]);
-    }
-    place(hiFrom, from); place(hiTo, to);
-    hiFrom.style.opacity = hiTo.style.opacity = 1;
-    moves.forEach((m, i) => { m.classList.toggle("on", i === step); m.classList.toggle("done", i < step); });
-    step += 1;
-    setTimeout(next, 1400);
-  }
-
-  reset();
-  setTimeout(next, 900);
+function playDemo(el) {
+  const which = (Number(readJson(DEMO_KEY, -1)) + 1) % FAMOUS.length;
+  writeJson(DEMO_KEY, which);
+  demoBoard(el, which);
 }
 
 // -------------------------------------------------------------- puzzle
@@ -3694,7 +3657,7 @@ function stillBoard(fen, orientation, last = []) {
  */
 function goodMoveIn(game) {
   let plies;
-  try { plies = gamePlies(game); } catch (err) { return null; }
+  try { plies = gameMoves(game); } catch (err) { return null; }
   if (!plies || !plies.length) return null;
   const me = game.colour === "White" ? "w" : "b";
   const bad = new Set(game.mistakes.map((m) => plyOf(game, m.fen)));
@@ -3720,7 +3683,7 @@ function goodMoveIn(game) {
 function dropPreview() {
   const g = state.games.slice().sort(byNewest)[0];
   let plies = [];
-  try { plies = gamePlies(g); } catch (err) { return ""; }
+  try { plies = gameMoves(g); } catch (err) { return ""; }
   const m = plies[Math.min(plies.length - 1, 30)];
   return m ? `<div class="drop-preview">${stillBoard(m.after, g.colour === "White" ? "w" : "b", squaresOf(m.uci))}</div>` : "";
 }
@@ -3791,7 +3754,7 @@ async function walkEnding() {
   const run = state.run, walk = run && run.walk;
   const game = walk && state.games.find((g) => g.key === walk.key);
   if (!game) return showSummary();
-  const plies = gamePlies(game);
+  const plies = gameMoves(game);
   const from = Math.max(0, walk.stop);
   state.puzzle = null;
   setNav(null);
@@ -4396,7 +4359,7 @@ const sparCache = { sig: "", w: null, b: null };
 function sparFor(me) {
   const sig = `${state.games.length}:${state.games.length ? state.games[state.games.length - 1].key : ""}`;
   if (sparCache.sig !== sig) { sparCache.sig = sig; sparCache.w = sparCache.b = null; }
-  return sparCache[me] || (sparCache[me] = sparData(state.games, me, gamePlies));
+  return sparCache[me] || (sparCache[me] = sparData(state.games, me, gameMoves));
 }
 function sparArrow(uci, color, flipped) {
   const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
@@ -5674,7 +5637,7 @@ function reviewPlayFrom(r, i) {
 
 function reviewLoadedGame(game) {
   window.scrollTo(0, 0);
-  showGameReview({ moves: gamePlies(game).map((p) => p.uci), me: game.colour === "Black" ? "b" : "w",
+  showGameReview({ moves: gameMoves(game).map((p) => p.uci), me: game.colour === "Black" ? "b" : "w",
     title: `You vs ${game.opponent}${game.date ? ` · ${game.date}` : ""}`, oppElo: opponentElo(game) });
 }
 // The opponent's rating in an imported game, from the PGN's Elo tag.
@@ -6798,7 +6761,7 @@ async function topPlayerBot(main, news) {
   // Who is playing: today's round when it is live, otherwise the last finished one.
   const { round: roundPgn, tour: all } = await eventPgns(main, news);
   const seen = new Map();
-  for (const g of core.readGames(roundPgn || "")) {
+  for (const g of core.listGames(roundPgn || "")) {
     for (const side of ["White", "Black"]) {
       const name = g.headers[side], elo = Number(g.headers[side + "Elo"]) || 0;
       if (name && (!seen.has(name) || seen.get(name) < elo)) seen.set(name, elo);
@@ -6807,7 +6770,8 @@ async function topPlayerBot(main, news) {
   const top = [...seen.entries()].sort((a, b) => b[1] - a[1])[0];
   if (!top || !all) return null;
   // Their games: every round of this event so far.
-  const bot = buildBot(core.readGames(all), top[0], "broadcast");
+  const theirs = core.listGames(all).filter((g) => g.headers.White === top[0] || g.headers.Black === top[0]);
+  const bot = buildBot(await core.readMany(theirs.map((g) => g.pgn)), top[0], "broadcast");
   if (!bot) return null;
   bot.name = fideName(top[0]);
   if (top[1]) bot.rating = top[1];
@@ -6816,12 +6780,16 @@ async function topPlayerBot(main, news) {
   return bot;
 }
 
-function yourBot() {
+let yourBotCache = null;  // { key, bot }
+async function yourBot() {
   const games = state.games.filter((g) => g.pgn);
   const name = state.stats.player;
   if (!games.length || !name) return null;
-  const bot = buildBot(core.readGames(games.map((g) => g.pgn).join("\n\n")), name, "mine");
+  const key = `${name} ${games.length} ${games[games.length - 1].id}`;
+  if (yourBotCache && yourBotCache.key === key) return yourBotCache.bot;
+  const bot = buildBot(await core.readMany(games.map((g) => g.pgn)), name, "mine");
   if (bot) bot.name = "You";
+  yourBotCache = { key, bot };
   return bot;
 }
 
@@ -6834,7 +6802,8 @@ async function youVs(main, news) {
     card().innerHTML = `<p class="eyebrow">You vs the top board</p><p class="muted">The players' games could not be read just now.</p>`;
     return;
   }
-  const you = yourBot();
+  const you = await yourBot();
+  if (!card()) return;
   if (!you) {
     card().innerHTML = `<h2>You vs ${esc(rival.name)}</h2>
       <p class="muted">Your bot plays ${esc(rival.name)}'s bot, move by move. Load your games first so your bot learns your openings and your level.</p>
@@ -6908,23 +6877,8 @@ function materialLead(fen, me) {
   return lead;
 }
 
-// Every move of a game, with the positions around it. Kept per game.
-const plyCache = new Map();
-function gamePlies(game) {
-  const key = game.key || game.id;
-  if (plyCache.has(key)) return plyCache.get(key);
-  let plies = [];
-  try {
-    const board = new Chess();
-    board.loadPgn(game.pgn || "");
-    plies = board.history({ verbose: true }).map((m) => ({
-      uci: m.from + m.to + (m.promotion || ""), san: m.san, before: m.before, after: m.after }));
-  } catch (err) { plies = []; }
-  plyCache.set(key, plies);
-  return plies;
-}
 const spot = (fen) => fen.split(" ").slice(0, 4).join(" ");
-const plyOf = (game, fen) => gamePlies(game).findIndex((m) => spot(m.before) === spot(fen));
+const plyOf = (game, fen) => { const place = spot(fen) + " "; return gameMoves(game).findIndex((m) => m.before.startsWith(place)); };
 const moveLabel = (m) => { const [, turn, , , , no] = m.before.split(" "); return `${no}${turn === "w" ? "." : "..."} ${m.san}`; };
 
 /** Which game to drop into, and the opening and middlegame puzzles from it. */
@@ -6964,8 +6918,8 @@ function planDrop() {
   const inPhase = (g, phase) => g.mistakes.filter((m) => m.phase === phase && plyOf(g, m.fen) >= 0);
   const choose = (list) => list.filter(fresh).length ? list.filter(fresh) : list;
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
-  const reachesEnd = (g) => gamePlies(g).some((m) => phaseAt(m.before) === "Endgame");
-  const scored = state.games.filter((g) => gamePlies(g).length >= 30).map((g) => {
+  const reachesEnd = (g) => gameMoves(g).some((m) => phaseAt(m.before) === "Endgame");
+  const scored = state.games.filter((g) => gameMoves(g).length >= 30).map((g) => {
     const opening = inPhase(g, "Opening"), middle = inPhase(g, "Middlegame"), ending = inPhase(g, "Endgame");
     const score = (opening.length ? 6 : 0) + (reachesEnd(g) ? 5 : 0) + (middle.length ? 3 : 0) + (ending.length ? 3 : 0)
       + (opening.some(fresh) ? 1 : 0) - (recent.includes(g.key) ? 3 : 0) + Math.random() * 2;
@@ -6994,7 +6948,7 @@ function planDrop() {
 // A puzzle made on the spot: a move of yours in this phase of the game where the
 // engine found something clearly better. Built like an analysed mistake.
 async function findMoment(engine, game, from, phase) {
-  const me = game.colour === "White" ? "w" : "b", sign = me === "w" ? 1 : -1, plies = gamePlies(game);
+  const me = game.colour === "White" ? "w" : "b", sign = me === "w" ? 1 : -1, plies = gameMoves(game);
   let best = null, tried = 0;
   for (let i = Math.max(1, from); i < plies.length && tried < 14; i++) {
     const m = plies[i];
@@ -7274,7 +7228,7 @@ async function runDescent({ drop, key, plies, to, title, subtitle, finalFen, las
 // The drop-in before an opening or middlegame puzzle.
 async function dropIntoPuzzle(p) {
   const run = state.run, drop = run.drop, { game, mistake } = p;
-  const plies = gamePlies(game);
+  const plies = gameMoves(game);
   // A Lichess puzzle starts after the last move of its game's moves: play them all.
   let to = plyOf(game, mistake.fen);
   if (to < 0 && plies.length && spot(plies[plies.length - 1].after) === spot(mistake.fen)) to = plies.length;
@@ -7295,7 +7249,7 @@ async function replayGame(p, walk = null) {
   const lead = walk ? Infinity : leadMoves();
   if (lead === 0) return;
   let plies, to;
-  try { plies = gamePlies(game); to = plyOf(game, mistake.fen); } catch (err) { return; }
+  try { plies = gameMoves(game); to = plyOf(game, mistake.fen); } catch (err) { return; }
   if (!plies || to <= 0) return;
   // Replaying a whole game: play on from the last puzzle, every move.
   const first = walk && walk.stop < 0;
@@ -7344,7 +7298,7 @@ function afterReply(board, uci) {
 }
 
 async function scanGame(engine, game, from, budget) {
-  const me = game.colour === "White" ? "w" : "b", plies = gamePlies(game);
+  const me = game.colour === "White" ? "w" : "b", plies = gameMoves(game);
   const spots = [];
   for (let i = Math.max(1, from); i < plies.length; i++) if (plies[i].before.split(" ")[1] === me) spots.push(i);
   // Endgame positions first, as the last stage is the endgame.
@@ -7422,7 +7376,7 @@ async function findFinale(plan, after) {
   }
   if (!found) found = storedFinale(game.key, limits);
   if (!found) {
-    const others = state.games.filter((g) => !firsts.includes(g) && gamePlies(g).length >= 40)
+    const others = state.games.filter((g) => !firsts.includes(g) && gameMoves(g).length >= 40)
       .sort(() => Math.random() - 0.5).slice(0, 3);
     budget.left = SCOUT_LIMIT;
     for (const g of others) {
@@ -7495,7 +7449,7 @@ async function showFinale() {
     shown: false, line: [], expected: null, run };
   state.finale = fin;
   Board.mount({ fen: f.fen, legal: [], flipped: f.me === "b", last: f.last, interactive: false, onMove: finaleMove });
-  const plies = f.game ? gamePlies(f.game) : f.plies || [];
+  const plies = f.game ? gameMoves(f.game) : f.plies || [];
   await runDescent({ drop, key: f.key, plies, to: f.ply,
     title: `Stage ${at + 1} · The finish`,
     subtitle: f.source === "game" && drop.stop && drop.stop.key === f.key ? `The game goes on, to move ${esc(f.fen.split(" ")[5])}`
@@ -9348,7 +9302,7 @@ function courseDeps() {
     },
     // Your games' first moves, for "Your repertoire".
     games: () => state.games.filter((g) => g.pgn).map((g) => ({
-      me: g.colour === "Black" ? "b" : "w", result: g.result, moves: gamePlies(g).slice(0, 30).map((p) => p.uci) })) };
+      me: g.colour === "Black" ? "b" : "w", result: g.result, moves: gameMoves(g).slice(0, 30).map((p) => p.uci) })) };
 }
 function openBooks() {
   state.puzzle = null;
@@ -9508,24 +9462,9 @@ function openScout() {
   }));
 }
 
-// The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
-(function logo() {
-  const el = document.querySelector(".brand-logo");
-  if (!el) return;
-  const start = "rnbqkbnrpppppppp" + " ".repeat(32) + "PPPPPPPPRNBQKBNR";
-  let html = "";
-  for (let i = 0; i < 64; i++) {
-    const row = Math.floor(i / 8), col = i % 8, ch = start[i].trim();
-    const sq = "abcdefgh"[col] + (8 - row);
-    const mover = sq === "e2" ? " e-pawn" : sq === "c7" ? " c-pawn" : "";
-    const mark = sq === "e2" || sq === "e4" ? " e-sq" : sq === "c7" || sq === "c5" ? " c-sq" : "";
-    html += `<i class="${(row + col) % 2 ? "d" : "l"}${mark}">${ch ? `<b class="pc${mover}">${PIECES[ch]}</b>` : ""}</i>`;
-  }
-  el.innerHTML = `<div class="logo-grid">${html}</div>`;
-})();
-
 (async function boot() {
-  view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
+  early.over();
+  if (!early.card) view.innerHTML = `<div class="card"><p class="muted">Loading your archive…</p></div>`;
   // The engine (1.2 MB) is fetched the first time a page asks it for anything,
   // not when the site opens: Courses, Books and most pages never need it.
   const startEngine = state.engine.start.bind(state.engine);
@@ -9576,4 +9515,6 @@ function openScout() {
   else if (!(await morning())) showHome();
   rememberSeenGames();
   firstLinesNow();
+  // A tab that was pressed before the app was there.
+  if (early.tap) { const tap = early.tap; early.tap = null; tap.click(); }
 })();

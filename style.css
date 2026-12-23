@@ -155,8 +155,8 @@ button { touch-action: manipulation; }
 .promo button svg { display: block; width: 100%; height: 100%; }
 .promo button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (hover: hover) { .promo button:hover { background: #e2c27c; } }
-.sq.light .coord { color: #8a6140; }
-.sq.dark .coord { color: var(--sq-light); }
+.sq.light .coord { color: #6f4a2b; }
+.sq.dark .coord { color: #fff4dc; }
 #drag { position: fixed; pointer-events: none; z-index: 20; display: none; }
 #drag svg { width: 100%; height: 100%; display: block; }
 #arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
@@ -443,14 +443,16 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
   .hero .demo-moves .pair { display: contents; }
   .hero > .own .btn { grid-column: 1 / -1; margin-top: 18px; }
 }
-/* While your games are analysed the form makes room: how far it is, Stop, and your first puzzle. */
-.hero.busy .hero-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
-.hero.busy .hero-text > * { grid-column: 1 / -1; }
-.hero.busy .hero-text > .main-load { display: none; }
+/* While your games are analysed the form makes room: how far it is, Stop, and your first puzzle.
+   When they cannot be loaded, the reason stands there with the way to a PGN file beside it. */
+.hero:is(.busy, .stuck) .hero-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.hero:is(.busy, .stuck) .hero-text > * { grid-column: 1 / -1; }
+.hero:is(.busy, .stuck) .hero-text > #main-status { grid-column: 1; margin: 0; }
+.hero.busy .hero-text > .main-load, .hero:not(.stuck) #main-file { display: none; }
 .hero.busy .hero-text > #main-progress { margin-top: 14px; }
-.hero.busy .hero-text > #main-status { grid-column: 1; margin: 0; }
-.hero.busy .hero-text > #main-busy { grid-column: 2; }
-.hero.busy #main-busy .btn { flex: none; padding: 8px 16px; min-height: 40px; }
+.hero.busy .hero-text > #main-busy, .hero.stuck .hero-text > #main-file { grid-column: 2; }
+.hero #main-busy .btn, .hero #main-file { flex: none; margin: 0; padding: 8px 16px; min-height: 40px; }
+.hero.stuck .hero-text > .main-load { margin-bottom: 8px; }
 .hero > .own { animation: fade 300ms ease; }
 .own .rec-board .mini-board { box-shadow: 0 0 0 4px #4a3524, 0 0 0 5px var(--accent); }
 .demo-moves .mv.slip { background: var(--bad); color: #2b0f0b; }
@@ -1799,6 +1801,18 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
    the moves from here. Its height is fixed (5 rows) so the board never jumps. */
 .an-tree { display: flex; align-items: center; min-height: 146px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
 .an-tree::-webkit-scrollbar { display: none; }
+/* On a low phone the list of openings stands beside a tree of three rows, so that the whole board is in view. */
+.analysis-board.low .stage { display: grid; grid-template-columns: minmax(0, 1fr) 112px; }
+.analysis-board.low .stage > * { grid-column: 1 / -1; }
+.analysis-board.low .an-tree { grid-area: 1 / 1; min-height: 86px; margin: 0 8px 0 0; }
+.analysis-board.low .an-tree .an-fold { margin-right: 6px; }
+.analysis-board.low .an-tree .an-node { margin-right: 9px; }
+.analysis-board.low .an-tree .an-node:last-child { margin-right: 0; }
+.analysis-board.low .an-tree .an-twigs { width: 16px; }
+.analysis-board.low .an-tree .an-fork { flex: 0 1 auto; min-width: 122px; max-width: 166px; }
+.analysis-board.low .an-tree .an-opt { gap: 6px; padding: 0 8px; min-width: 0; max-width: 100%; }
+.analysis-board.low .an-tree.folded { min-height: 0; }
+.analysis-board.low .an-pick { grid-area: 1 / 2; align-self: center; margin: 0; padding-right: 4px; text-overflow: ellipsis; }
 .an-trunk { display: flex; align-items: center; flex: none; }
 .an-node { flex: none; position: relative; margin-right: 12px; font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text);
   background: var(--card); border: 1px solid var(--card-edge); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
@@ -2733,4 +2747,27 @@ button.upd-row { cursor: pointer; }
 @media (max-width: 1000px) {
   .history-count { display: none; }
   .history-list:not(.open) > .history-row:nth-child(n + 10) { display: none; }
+}
+
+/* -------------------------------------------------------------- thumbs */
+/* On a touch screen the small buttons and links answer to a tap just beside them too. They look the same. */
+@media (pointer: coarse) {
+  :is(.options-button, .review-btn, .aid-pill, .plan-chip, .chip, .side-pick, .fav, .an-opt, .walk-dot, .rv-phase) { position: relative; }
+  :is(.options-button, .review-btn, .aid-pill, .plan-chip, .chip, .side-pick, .fav, .an-opt, .an-fold, .walk-dot, .rv-phase)::after { content: ""; position: absolute; inset: -3px; }
+  .options-button::after { inset: -6px -4px; }
+  .review-btn::after { inset: -9px -6px; }
+  .puzzle-aids .aids-toggle::after { inset: -3px -4px -8px; }              /* the board is right above it */
+  .an-opt::after { inset: -2px 0; }
+  .rv-phase::after { inset: -4px 0; }
+  .an-fold::after { inset: -10px -3px; }
+  .walk-dots { gap: 14px; }
+  .walk-dot::after { inset: -14px -7px; }
+  .an-node::before { content: ""; position: absolute; inset: -8px -3px; }
+  .an-node.root::before { inset: -14px -6px; }
+  .stream-links a { padding: 9px 6px; margin: -9px -6px; }
+  .footnote a { padding: 10px 0; }
+  .options-foot { row-gap: 0; }
+  .options-foot a { min-height: 40px; }
+  details.paste summary { padding: 10px 0; margin: -10px 0; }
+  .level-pick input[type=range] { display: block; height: 40px; margin: -6px 0; }
 }

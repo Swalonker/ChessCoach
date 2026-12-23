@@ -10,7 +10,7 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Chess } from "./chess.js?v=20261223w";
+import { Position, replay, gameMoves } from "./position.js?v=20261223w";
 import { isAttack, openingOf } from "./strategy.js?v=20261223w";
 
 export const INK = {
@@ -31,7 +31,7 @@ const plural = (n, word, many = word + "s") => `${n} ${n === 1 ? word : many}`;
 const uciParts = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
 function load(fen) {
-  try { return new Chess(fen); } catch (err) { return null; }
+  try { return new Position(fen); } catch (err) { return null; }
 }
 
 /** Play a move (UCI or SAN) on a copy of the position; null if it is not legal. */
@@ -46,11 +46,7 @@ function play(fen, move) {
   }
 }
 
-function piecesOf(board, colour) {
-  const out = [];
-  board.board().forEach((row) => row.forEach((p) => { if (p && p.color === colour) out.push(p); }));
-  return out;
-}
+const piecesOf = (board, colour) => board.pieces(colour);
 
 const material = (board, colour) => piecesOf(board, colour).reduce((s, p) => s + VALUE[p.type], 0);
 const balance = (board, me) => material(board, me) - material(board, other(me));
@@ -430,25 +426,10 @@ function noQueens(board) {
 
 /** Where in a game both queens came off the board, as a ply index, or -1. */
 function queenTradePly(moves) {
-  for (let i = 0; i < moves.length; i++) {
-    const before = load(moves[i].before), after = load(moves[i].after);
-    if (!before || !after) return -1;
-    if (!queenOf(after, "w") && !queenOf(after, "b")) {
-      return bothQueens(before) || (i > 0 && bothQueens(load(moves[i - 1].before))) ? i : -1;
-    }
-  }
-  return -1;
-}
-
-function gameMoves(game) {
-  if (game._moves) return game._moves;
-  const board = new Chess();
-  try { board.loadPgn(game.pgn || ""); } catch (err) { return []; }
-  const moves = board.history({ verbose: true }).map((m) => ({
-    san: m.san, uci: m.from + m.to + (m.promotion || ""), color: m.color, before: m.before, after: m.after,
-  }));
-  Object.defineProperty(game, "_moves", { value: moves, enumerable: false });
-  return moves;
+  const queens = (fen) => fen.split(" ")[0].replace(/[^qQ]/g, "");
+  const both = (fen) => /q/.test(queens(fen)) && /Q/.test(queens(fen));
+  const i = moves.findIndex((m) => m.captured === "q" && !queens(m.after));
+  return i >= 0 && (both(moves[i].before) || (i > 0 && both(moves[i - 1].before))) ? i : -1;
 }
 
 const points = (g) => (g.result === "Win" ? 1 : g.result === "Draw" ? 0.5 : 0);
@@ -595,7 +576,7 @@ const TRAPS = [
 
 /** Check each trap line once, and keep its moves in UCI. */
 const traps = TRAPS.map((t) => {
-  const board = new Chess();
+  const board = new Position();
   const ucis = [];
   for (const san of t.line.split(" ")) {
     try {
@@ -682,7 +663,7 @@ function knownTrapLesson(games) {
   }
   if (!bestFit) return null;
   const { trap, fits, fell } = bestFit;
-  const start = new Chess();
+  const start = new Position();
   for (const uci of trap.ucis.slice(0, trap.bad)) start.move(uciParts(uci));
   const fen = start.fen();
   const line = trap.ucis.slice(trap.bad);
@@ -718,22 +699,8 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const rankOf = (sq) => Number(sq[1]);
 const backRank = (colour) => (colour === "w" ? 1 : 8);
 
-/** Play a line from `fen`; returns the boards after each move (null where it stops). */
-function walk(fen, ucis) {
-  const out = [];
-  let board = load(fen);
-  for (const uci of ucis) {
-    const made = board && play(board.fen(), uci);
-    if (!made) break;
-    board = made.board;
-    out.push({ board, move: made.move });
-  }
-  return out;
-}
-
-/** The fork made by `uci` in `fen`: targets the moved piece hits at once, or null. */
-function forkOf(fen, uci, me) {
-  const made = play(fen, uci);
+/** The fork made by a move, as play() returns it: targets the moved piece hits at once, or null. */
+function forkOf(made, me) {
   if (!made || made.move.piece === "k") return null;
   const after = made.board, to = made.move.to, mover = made.move.piece;
   const targets = piecesOf(after, other(me)).filter((p) =>
@@ -743,8 +710,7 @@ function forkOf(fen, uci, me) {
 }
 
 /** A pin or skewer made by a bishop, rook or queen move: {kind, front, back}, or null. */
-function lineTactic(fen, uci, me) {
-  const made = play(fen, uci);
+function lineTactic(made, me) {
   if (!made || !"brq".includes(made.move.piece)) return null;
   const board = made.board, from = made.move.to;
   const dirs = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
@@ -772,8 +738,7 @@ function lineTactic(fen, uci, me) {
   return null;
 }
 
-function isPassedPawnPush(fen, uci, me) {
-  const made = play(fen, uci);
+function isPassedPawnPush(made, me) {
   if (!made || made.move.piece !== "p" || made.move.captured) return false;
   const board = made.board, f = FILES.indexOf(made.move.to[0]), r = rankOf(made.move.to);
   const ahead = me === "w" ? 1 : -1;
@@ -787,15 +752,20 @@ function isPassedPawnPush(fen, uci, me) {
   return true;
 }
 
-/** The checkmate at the end of a line, with the mating move, or null. */
+/** The checkmate at the end of a line: the mating move, or null. */
 function mateIn(fen, ucis) {
-  const steps = walk(fen, ucis);
-  const i = steps.findIndex((s) => s.board.isCheckmate());
-  return i < 0 ? null : { at: i, ...steps[i] };
+  const board = load(fen);
+  let made = null;
+  try { for (const uci of ucis) made = board.move(uciParts(uci)); } catch (err) { /* the line stops here */ }
+  return made && made.san.endsWith("#") ? made : null;
 }
 
+/** Every mistake with its moves on the board, as play() returns them: the one you played, the reply to it, the best one. */
 function allMistakes(games) {
-  return games.flatMap((game) => game.mistakes.map((m) => ({ game, m, me: colourOf(game) })));
+  return games.flatMap((game) => game.mistakes.map((m) => {
+    const played = play(m.fen, m.played), answer = (m.refutation || [])[0];
+    return { game, m, me: colourOf(game), played, best: play(m.fen, m.best), reply: played && answer ? play(played.board.fen(), answer) : null };
+  }));
 }
 
 /**
@@ -809,8 +779,7 @@ function patternLesson(hits, used, { kind, eyebrow, title, intro, example, habit
   const hit = sorted.find((h) => !used.has(h.m.id));
   if (!hit) return null;
   used.add(hit.m.id);
-  const { game, m, me } = hit;
-  const played = play(m.fen, m.played), best = play(m.fen, m.best);
+  const { game, m, me, played, best } = hit;
   if (!played || !best) return null;
   const cost = Math.round(hits.reduce((s, h) => s + h.m.drop, 0));
   const games_ = new Set(hits.map((h) => h.game.id)).size;
@@ -854,22 +823,21 @@ function moreLessons(games, used) {
   const add = (lesson) => { if (lesson && lesson.frames.length > 1) out.push(lesson); };
 
   // Hanging pieces: your move left a piece undefended and it was taken at once.
-  add(patternLesson(all.filter(({ m, me }) => {
-    const steps = walk(m.fen, [m.played, ...(m.refutation || []).slice(0, 1)]);
-    if (steps.length < 2 || !steps[1].move.captured || VALUE[steps[1].move.captured] < 3) return false;
+  add(patternLesson(all.filter(({ me, played, reply }) => {
+    if (!reply || !reply.move.captured || VALUE[reply.move.captured] < 3) return false;
     // A trade is not a loose piece: what you took must be worth clearly less.
-    if (steps[0].move.captured && VALUE[steps[0].move.captured] >= VALUE[steps[1].move.captured] - 1) return false;
-    return !steps[0].board.attackers(steps[1].move.to, me).length;
-  }).map((h) => ({ ...h, square: play(play(h.m.fen, h.m.played).board.fen(), h.m.refutation[0]).move.to })), used, {
+    if (played.move.captured && VALUE[played.move.captured] >= VALUE[reply.move.captured] - 1) return false;
+    return !played.board.attackers(reply.move.to, me).length;
+  }), used, {
     kind: "hanging", eyebrow: "Loose pieces · from your games", title: "Keep your pieces protected",
     intro: (n, g) => `You left a piece undefended and lost it straight away ${times(n)}, in ${plural(g, "game")}.`,
-    example: (hit) => `That left the piece on **${hit.square}** (ringed after your move) with no defender, and it was taken.`,
+    example: (hit) => `That left the piece on **${hit.reply.move.to}** (ringed after your move) with no defender, and it was taken.`,
     habit: "After choosing a move, check every piece: is it defended, and can it be taken?",
-    line: "played", rings: (hit) => [hit.square],
+    line: "played", rings: (hit) => [hit.reply.move.to],
   }));
 
   // Missed forks.
-  add(patternLesson(all.map((h) => ({ ...h, fork: forkOf(h.m.fen, play(h.m.fen, h.m.best)?.uci || "", h.me) }))
+  add(patternLesson(all.map((h) => ({ ...h, fork: forkOf(h.best, h.me) }))
     .filter((h) => h.fork), used, {
     kind: "fork", eyebrow: "Forks · from your games", title: "Look for forks",
     intro: (n, g) => `You missed a fork ${times(n)}, in ${plural(g, "game")}: one move that attacks two things at once.`,
@@ -879,7 +847,7 @@ function moreLessons(games, used) {
   }));
 
   // Pins and skewers.
-  add(patternLesson(all.map((h) => ({ ...h, tactic: lineTactic(h.m.fen, play(h.m.fen, h.m.best)?.uci || "", h.me) }))
+  add(patternLesson(all.map((h) => ({ ...h, tactic: lineTactic(h.best, h.me) }))
     .filter((h) => h.tactic), used, {
     kind: "pin", eyebrow: "Pins and skewers · from your games", title: "Use pins and skewers",
     intro: (n, g) => `You missed a pin or a skewer ${times(n)}, in ${plural(g, "game")}: a piece stuck in front of a more valuable one, or the other way round.`,
@@ -891,12 +859,10 @@ function moreLessons(games, used) {
   }));
 
   // Back rank: a mate on the back rank, allowed or missed.
-  const backRankHits = all.filter(({ m, me }) => {
-    const allowed = mateIn(m.fen, [play(m.fen, m.played)?.uci || "", ...(m.refutation || [])]);
-    if (allowed && rankOf(allowed.move.to) === backRank(me) && "rq".includes(allowed.move.piece)) return true;
-    return false;
-  });
-  add(patternLesson(backRankHits, used, {
+  add(patternLesson(all.filter(({ m, me, played }) => {
+    const mate = played && mateIn(played.board.fen(), m.refutation || []);
+    return mate && rankOf(mate.to) === backRank(me) && "rq".includes(mate.piece);
+  }), used, {
     kind: "backrank", eyebrow: "Back rank · from your games", title: "Give your king an escape square",
     intro: (n, g) => `You were mated, or could have been, on your back rank ${times(n)}, in ${plural(g, "game")}.`,
     example: () => "Your king is stuck behind its own pawns, so a rook or queen on the back rank is mate. The back rank is shaded.",
@@ -914,49 +880,40 @@ function moreLessons(games, used) {
   }));
 
   // Free material you did not take.
-  add(patternLesson(all.filter(({ m, me }) => {
-    const best = play(m.fen, m.best);
-    return best && best.move.captured && VALUE[best.move.captured] >= 3
-      && !best.board.attackers(best.move.to, other(me)).length
-      && (m.last_move || "").slice(2, 4) !== best.move.to;          // not a plain recapture
-  }), used, {
+  add(patternLesson(all.filter(({ m, me, best }) => best && best.move.captured && VALUE[best.move.captured] >= 3
+    && !best.board.attackers(best.move.to, other(me)).length
+    && (m.last_move || "").slice(2, 4) !== best.move.to)          // not a plain recapture
+  , used, {
     kind: "free", eyebrow: "Free material · from your games", title: "Take what your opponent gives you",
     intro: (n, g) => `Your opponent left a piece hanging and you did not take it ${times(n)}, in ${plural(g, "game")}.`,
     example: (hit, played, best) => `**${hit.m.best}** takes the ${NAME[best.move.captured]} for free: nothing can take back on ${best.move.to}.`,
     habit: "At the start of every move, ask: what did my opponent's last move leave undefended?",
-    line: "best", rings: (hit) => [play(hit.m.fen, hit.m.best).move.to],
+    line: "best", rings: (hit) => [hit.best.move.to],
   }));
 
   // Passed pawns.
-  add(patternLesson(all.filter(({ m, me }) => m.phase !== "Opening" && isPassedPawnPush(m.fen, play(m.fen, m.best)?.uci || "", me)), used, {
+  add(patternLesson(all.filter(({ m, me, best }) => m.phase !== "Opening" && isPassedPawnPush(best, me)), used, {
     kind: "passer", eyebrow: "Passed pawns · from your games", title: "Push your passed pawn",
     intro: (n, g) => `The best move was to push a passed pawn ${times(n)}, in ${plural(g, "game")}, and you played something else.`,
     example: (hit) => `**${hit.m.best}**: no enemy pawn can stop this pawn, so every step forward ties down more of your opponent's pieces.`,
     habit: "Passed pawns must be pushed. Count the squares to promotion every time it can move.",
-    line: "best", rings: (hit) => [play(hit.m.fen, hit.m.best).move.to],
+    line: "best", rings: (hit) => [hit.best.move.to],
   }));
 
   // The king in the endgame.
   const centre = (sq) => Math.max(Math.abs(FILES.indexOf(sq[0]) - 3.5), Math.abs(rankOf(sq) - 4.5));
-  add(patternLesson(all.filter(({ m }) => {
-    const best = m.phase === "Endgame" && play(m.fen, m.best);
-    return best && best.move.piece === "k" && centre(best.move.to) < centre(best.move.from);
-  }), used, {
+  add(patternLesson(all.filter(({ m, best }) => m.phase === "Endgame" && best && best.move.piece === "k"
+    && centre(best.move.to) < centre(best.move.from)), used, {
     kind: "king-endgame", eyebrow: "Endgames · from your games", title: "Use your king in the endgame",
     intro: (n, g) => `In the endgame, a king move was best ${times(n)}, in ${plural(g, "game")}, and you moved something else.`,
     example: (hit) => `**${hit.m.best}** brings the king forward. With few pieces left, the king is a strong fighter and should head for the centre and the pawns.`,
     habit: "When the queens are off, bring your king toward the centre and the action.",
-    line: "best", rings: (hit) => [play(hit.m.fen, hit.m.best).move.to],
+    line: "best", rings: (hit) => [hit.best.move.to],
   }));
 
   // King safety: checks against an uncastled king in the middlegame.
-  add(patternLesson(all.filter(({ m, me }) => {
-    if (m.phase !== "Middlegame" || !(m.refutation || []).length) return false;
-    const steps = walk(m.fen, [m.played, m.refutation[0]]);
-    if (steps.length < 2 || !steps[1].board.inCheck()) return false;
-    const king = kingSquare(steps[1].board, me);
-    return king && "de".includes(king[0]);
-  }), used, {
+  add(patternLesson(all.filter(({ m, me, reply }) => m.phase === "Middlegame" && reply && reply.board.inCheck()
+    && "de".includes(kingSquare(reply.board, me)[0])), used, {
     kind: "king-safety", eyebrow: "King safety · from your games", title: "Get your king to safety",
     intro: (n, g) => `Your king was caught in the middle and punished with checks ${times(n)}, in ${plural(g, "game")}.`,
     example: (hit) => "With the king still in the centre, the checks come with tempo and your pieces cannot help.",
@@ -965,10 +922,8 @@ function moreLessons(games, used) {
   }));
 
   // Opening development: the best move developed a knight or bishop and you did something else.
-  add(patternLesson(all.filter(({ m, me }) => {
-    if (m.phase !== "Opening") return false;
-    const best = play(m.fen, m.best), played = play(m.fen, m.played);
-    if (!best || !played) return false;
+  add(patternLesson(all.filter(({ m, me, best, played }) => {
+    if (m.phase !== "Opening" || !best || !played) return false;
     const develops = "nb".includes(best.move.piece) && rankOf(best.move.from) === backRank(me) && !best.move.captured;
     const wasted = played.move.piece === "q" || (played.move.piece === "p" && "abgh".includes(played.move.from[0]));
     return develops && wasted;
@@ -1142,21 +1097,21 @@ export const THEMES = {
 };
 
 /**
- * The theme of a move: {theme, text, targets} or null. `phase` is Opening,
- * Middlegame or Endgame; `lastUci` is the opponent's move just before.
+ * The theme of a move (UCI or SAN): {theme, text, targets} or null. `phase` is
+ * Opening, Middlegame or Endgame; `lastUci` is the opponent's move just before.
  */
-export function moveTheme(fen, uci, me, phase, lastUci = "") {
-  const made = play(fen, uci);
+export function moveTheme(fen, move, me, phase, lastUci = "") {
+  const made = play(fen, move);
   if (!made) return null;
-  const m = made.move, after = made.board, before = load(fen);
+  const m = made.move, after = made.board;
   if (after.isCheckmate()) return null;                      // mates are not a lesson
-  const fork = forkOf(fen, uci, me);
+  const fork = forkOf(made, me);
   if (fork) {
     const named = fork.targets.map((p) => (p.type === "k" ? "the king" : `the ${NAME[p.type]} on ${p.square}`));
     return { theme: "fork", targets: fork.targets.map((p) => p.square),
       text: `your ${NAME[fork.piece]} attacks ${named.slice(0, -1).join(", ")} and ${named[named.length - 1]} at once` };
   }
-  const line = lineTactic(fen, uci, me);
+  const line = lineTactic(made, me);
   if (line) {
     return { theme: "pin", targets: [line.front.square, line.back.square],
       text: line.kind === "pin"
@@ -1171,7 +1126,8 @@ export function moveTheme(fen, uci, me, phase, lastUci = "") {
     return { theme: "free", targets: [m.to], text: `you take the ${NAME[m.captured]} for free: nothing can take back on ${m.to}` };
   }
   // Saving a piece: it stood attacked and loose (or attacked by something cheaper), and now it is safe.
-  if (m.piece !== "k" && m.piece !== "p" && !m.captured && before) {
+  if (m.piece !== "k" && m.piece !== "p" && !m.captured) {
+    const before = load(fen);
     const threatened = before.attackers(m.from, other(me)).map((sq) => before.get(sq));
     const loose = threatened.length && (!before.attackers(m.from, me).length
       || threatened.some((p) => VALUE[p.type] < VALUE[m.piece]));
@@ -1180,7 +1136,7 @@ export function moveTheme(fen, uci, me, phase, lastUci = "") {
       return { theme: "defend", targets: [m.to], text: `your ${NAME[m.piece]} was under attack on ${m.from}, and you moved it to safety` };
     }
   }
-  if (phase !== "Opening" && isPassedPawnPush(fen, uci, me)) {
+  if (phase !== "Opening" && isPassedPawnPush(made, me)) {
     return { theme: "passer", targets: [m.to], text: "you push your passed pawn, and no enemy pawn can stop it" };
   }
   const centre = (sq) => Math.max(Math.abs(FILES.indexOf(sq[0]) - 3.5), Math.abs(rankOf(sq) - 4.5));
@@ -1209,8 +1165,7 @@ export function practisedThemes(games) {
   const pool = tried.length ? tried : mistakes;
   const counts = {};
   for (const { m, me } of pool) {
-    const best = play(m.fen, m.best);
-    const t = best && moveTheme(m.fen, best.uci, me, m.phase, m.last_move || "");
+    const t = moveTheme(m.fen, m.best, me, m.phase, m.last_move || "");
     if (t) counts[t.theme] = (counts[t.theme] || 0) + 1;
   }
   return { counts, tried: tried.length > 0 };
@@ -1300,26 +1255,25 @@ const names = (text, hero, villain) => text
   .replace(/\bYour\b/g, `${hero}'s`).replace(/\byour\b/g, `${hero}'s`)
   .replace(/\bTheir\b/g, `${villain}'s`).replace(/\btheir\b/g, `${villain}'s`);
 
+// Lichess can put several comments after one move; chess.js wants one.
+const firstGame = (pgn) => String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
+
 /**
  * The game being played right now, from a broadcast round's PGN: the last few
  * moves as a board that opens on the newest one. Null if it cannot be read.
  */
 export function liveGame(pgn, last = 10) {
-  const first = String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
-  const board = new Chess();
-  try { board.loadPgn(first); } catch (err) { return null; }
-  const head = board.getHeaders ? board.getHeaders() : board.header();
-  const moves = board.history({ verbose: true });
+  let game;
+  try { game = replay(firstGame(pgn), { notes: true }); } catch (err) { return null; }
+  const { headers: head, moves } = game;
   const white = surname(head.White), black = surname(head.Black);
   const result = head.Result && head.Result !== "*" ? head.Result.replace("1/2-1/2", "½-½") : "";
   const base = { white, black, result, plies: moves.length, opening: head.Opening || "",
     url: head.GameURL || head.BroadcastURL || "" };
   if (!moves.length) return { ...base, board: null, clocks: {}, toMove: "w" };
-  const notes = {};
-  for (const c of board.getComments()) notes[c.fen] = c.comment;
   const clocks = {};
   for (const m of moves) {
-    const found = /%clk\s+([\d:]+)/.exec(notes[m.after] || "");
+    const found = /%clk\s+([\d:]+)/.exec(m.note);
     if (found) clocks[m.color] = found[1].replace(/^0:/, "");
   }
   const from = Math.max(0, moves.length - last);
@@ -1332,18 +1286,13 @@ export function liveGame(pgn, last = 10) {
 
 /** The first game of a broadcast round's PGN, as a board at its turning point; null if it cannot be read. */
 export function featuredGame(pgn) {
-  // Lichess can put several comments after one move; the reader wants one.
-  const first = String(pgn || "").split(/\n\s*\n(?=\[Event )/)[0].replace(/\}\s*\{/g, " ");
-  const board = new Chess();
-  try { board.loadPgn(first); } catch (err) { return null; }
-  const head = board.getHeaders ? board.getHeaders() : board.header();
-  const moves = board.history({ verbose: true });
+  let game;
+  try { game = replay(firstGame(pgn), { notes: true }); } catch (err) { return null; }
+  const { headers: head, moves } = game;
   if (moves.length < 8) return null;
-  const notes = {};
-  for (const c of board.getComments()) notes[c.fen] = c.comment;
   // The score after each move, in pawns, from White's side. A mate counts as ten.
   const scores = moves.map((m) => {
-    const found = /%eval\s+(#?)(-?[\d.]+)/.exec(notes[m.after] || "");
+    const found = /%eval\s+(#?)(-?[\d.]+)/.exec(m.note);
     if (!found) return null;
     return found[1] ? (Number(found[2]) < 0 ? -10 : 10) : Math.max(-10, Math.min(10, Number(found[2])));
   });
