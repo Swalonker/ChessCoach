@@ -14,6 +14,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BOOKS } from "../principles.js";
 import { SCENARIOS } from "../endgames.js";
+import { THEMES } from "../tacticsdata.js";
+import { Chess } from "../chess.js";
 
 const read = (file) => JSON.parse(readFileSync(new URL("../" + file, import.meta.url), "utf8"));
 const count = (n) => n.toLocaleString("en-US");
@@ -52,7 +54,7 @@ export function pages() {
       about: `${of("repertoire").length} opening repertoires for White and Black. Every line is on the board, with the reason behind each move, and you drill it from memory.`,
       facts: `${of("repertoire").length} repertoires for White and Black`, board: cover("rep-open-sicilian") },
     { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
-      about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself.",
+      about: `${THEMES.length} tactics, from the fork to the X-ray. See each idea on a board, find it in a famous game, practise it, and replay the moments you missed it yourself.`,
       facts: "Tactics and attacks", board: cover("tactics-lure") },
     { path: "/endgames", name: "Endgames", title: "Chess endgames to play out · e4c5", picture: "endgames", kicker: "Learn",
       about: `${SCENARIOS.length} endings to play out against the engine, from the first mates to rook endings, and courses on the ones every player needs.`,
@@ -112,7 +114,25 @@ export function pages() {
       board: example(t, group.id === "openings") };
   };
 
-  const all = [...main, ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
+  // A tactic of the middlegame page: its small position after the move that shows the idea.
+  const tactic = (t) => {
+    const { fen, me, moves } = t.demo, chess = new Chess(fen);
+    let move = null;
+    for (const [san, note, draw = []] of moves) {
+      move = chess.move(san);
+      if (move.color !== me || !note) continue;
+      const by = (side) => draw.filter((d) => d.replace("x", "").startsWith(`${side}:`)).map((d) => d.split(":")[1]);
+      return { path: `/middlegame/${t.id}`, name: t.name, title: `${t.name}: chess tactics · e4c5`, picture: `tactic-${t.id}`, kicker: "Chess tactic", facts: t.say,
+        about: `${t.say} See it on a board, ${t.classic ? "find it in a famous game, " : ""}then practise it until you spot it by yourself.`,
+        board: { fen: chess.fen(), side: me, last: [move.from, move.to], arrows: by(me), theirs: by(me === "w" ? "b" : "w") } };
+    }
+    throw new Error(`${t.id}: no move with a note`);
+  };
+
+  const all = [...main, ...THEMES.map(tactic),
+    { path: "/middlegame/courses", name: "Middlegame courses", title: "Chess middlegame courses · e4c5", picture: "middlegame",
+      about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself." },
+    ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
     { path: "/puzzles/mixed", name: "Mixed puzzles", title: "Mixed chess puzzles · e4c5", picture: "puzzles", kicker: "Train", board: example(tile("sacrifice")), facts: main.find((p) => p.path === "/puzzles").facts,
       about: "Chess puzzles from every theme, one after the other. They start at your level and get harder as you solve them." }];
   // about.html is a page of its own, not one of the app's.
