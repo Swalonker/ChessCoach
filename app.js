@@ -918,6 +918,8 @@ function showHome() {
     if (button) button.onclick = showImport;
   }
   wireMain();
+  fitHistory();
+  if (document.fonts) document.fonts.ready.then(() => { if (document.getElementById("app").dataset.view === "home") fitHistory(); });
   for (const b of view.querySelectorAll("[data-upd]")) b.onclick = () => {
     const to = document.querySelector(`#nav button[data-view="${b.dataset.upd}"]`);
     window.scrollTo(0, 0);
@@ -3466,6 +3468,33 @@ function dropPreview() {
 
 // Accuracy from the winning chances lost per move (the usual curve).
 const accuracy = (g) => Math.max(0, Math.min(100, Math.round(103.17 * Math.exp(-0.0435 * (g.avg_loss || 0)) - 3.17)));
+
+// Wide screens: Game history shows as many games as fit beside the Your games and
+// What's new cards, and its card ends level with What's new. Rows already in the
+// page move out of "All N games", so their click handlers stay attached.
+function fitHistory() {
+  const mid = view.querySelector(".home-mid"), card = mid && mid.querySelector(".card.history"), side = mid && mid.querySelector(".home-side");
+  if (!card || !side) return;
+  card.style.minHeight = "";
+  if (side.offsetTop !== card.offsetTop || side.offsetLeft <= card.offsetLeft) return;   // one column: leave it
+  const more = card.querySelector("details.more-games");
+  while (more) {
+    const next = more.querySelector(".history-row");
+    if (!next) { more.remove(); break; }
+    const last = card.querySelectorAll(":scope > .history-row");
+    const h = last.length ? last[last.length - 1].offsetHeight : 62;
+    if (card.offsetHeight + h > side.offsetHeight) break;
+    more.before(next);
+  }
+  if (more && more.isConnected) {
+    const left = more.querySelectorAll(".history-row").length;
+    const summary = more.querySelector("summary");
+    if (summary) summary.textContent = `All ${state.games.length} games`;
+    if (!left) more.remove();
+  }
+  card.style.minHeight = side.offsetHeight + "px";
+}
+addEventListener("resize", () => { if (document.getElementById("app").dataset.view === "home") fitHistory(); });
 
 function gameHistory() {
   const games = state.games.slice().sort(byNewest);
