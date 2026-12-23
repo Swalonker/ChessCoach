@@ -2260,6 +2260,11 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .open-master h2 { margin: 2px 0 10px; }
 .open-res { color: var(--accent); font-family: var(--body); font-size: 1rem; font-weight: 700; margin-left: 6px; }
 .open-master .stage > .open-say { margin: 8px 6px 0; }
+/* A short phone (the browser's bars are up): four lines of the coach's words fit between the board and the buttons. */
+@media (max-width: 699px) and (max-height: 740px) {
+  .open-master .cap-above { display: none; }
+  .open-master .board-wrap { max-width: max(270px, calc(100svh - 331px)); }
+}
 .dock .pair.open-dock { grid-template-columns: 1fr 1fr 1fr 1.5fr 1.5fr; gap: 8px; }
 .dock .pair.open-dock.guessing { grid-template-columns: 1fr 1fr 1.5fr 1.5fr; }
 .dock .open-dock .btn { margin-top: 0; padding-left: 6px; padding-right: 6px; }

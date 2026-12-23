@@ -699,6 +699,7 @@ function showMaster(n) {
   const mineAt = (k) => (k % 2 === 0) === (o.side === "w");
   app.setNav("openings", { deep: true });
   document.getElementById("app").dataset.view = "puzzle";
+  document.getElementById("app").dataset.layout = "theme";      // no tabs on a phone, as on the page it came from
   app.view.innerHTML = `<div class="puzzle open-master"><div class="stage">
     <p class="category">${esc(o.name)} · ${esc(g.wn)} – ${esc(g.bn)}</p>
     <div class="board-wrap">
