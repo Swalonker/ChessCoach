@@ -9,13 +9,13 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Chess } from "./chess.js?v=20261223v";
-import * as path from "./learnpath.js?v=20261223v";
-import { loadCourse, known, START } from "./courses.js?v=20261223v";
-import { miniArrow } from "./coursesview.js?v=20261223v";
-import { moveTheme } from "./advice.js?v=20261223v";
-import { newTag } from "./whatsnew.js?v=20261223v";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223v";
+import { Chess } from "./chess.js?v=20261223w";
+import * as path from "./learnpath.js?v=20261223w";
+import { loadCourse, known, START } from "./courses.js?v=20261223w";
+import { miniArrow } from "./coursesview.js?v=20261223w";
+import { moveTheme } from "./advice.js?v=20261223w";
+import { newTag } from "./whatsnew.js?v=20261223w";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223w";
 
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
