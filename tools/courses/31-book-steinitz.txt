@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: steinitz
 unit: Chapter
+audio: bm_lewis
 level: Club
 cover: rnb2bkr/pppq2pp/8/3pp1N1/8/5Q2/PPPP1PPP/R1B1K1NR w KQ - 0 1
 blurb: The first world champion explains the modern school: why wild attacks fail against good play, why weak squares lose games, and why the king is a strong piece. His chapter on the modern school and his chapter on the king.

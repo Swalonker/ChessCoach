@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: klinghorwitz
 unit: Part
+audio: bm_lewis
 level: All levels
 cover: 8/8/8/2p5/2Pp4/3K2Pk/7P/8 w - - 0 1
 blurb: The first great book of endgames, from 1851. Seventeen of its studies to play out: pawn endings, bishops, a rook against pawns, rook endings and a queen against a pawn.

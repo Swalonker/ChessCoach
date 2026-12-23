@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: philidor
 unit: Party
+audio: bm_lewis
 level: All levels
 cover: r4rk1/1p1n4/2p1q1pp/1p2P3/3p1PP1/1P1Bn1NP/P2Q4/4RRK1 w - - 3 24
 blurb: The book of 1749 that said pawns are the soul of chess. Philidor plays a whole game for you and tells you at every step why the pawns go where they go. The first party, with its two back games.

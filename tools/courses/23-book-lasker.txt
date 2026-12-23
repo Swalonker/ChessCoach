@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: lasker
 unit: Lecture
+audio: bm_lewis
 level: All levels
 cover: rn1q1rk1/pbp1bppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R2QK2R w KQ - 1 10
 blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lecture one: bring your pieces out.

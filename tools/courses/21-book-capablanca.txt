@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: capablanca
 unit: Section
+audio: bm_lewis
 level: All levels
 cover: 5k2/6p1/4K1P1/5P2/8/8/8/8 w - - 0 1
 blurb: The world champion's 1921 classic, played on the board: his own positions, with the reason behind every move.
