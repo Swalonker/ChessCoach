@@ -772,3 +772,85 @@ source: Common Sense in Chess, lecture 9
 !? 0 1 | Black threatens Nxf3+, Bxf3 and Qe1+. How does White save the game? | Kf1, the only move | Kg2, guarding f3 ~ Then Nxf3, Nxf3 Ne5 and an irresistible attack follows. | Re2, guarding e1 ~ Then Rc1, Bc2 Qd5 and f3 falls. | Rf2, offering the exchange ~ Rxf2, Qxf2 Qc6 and Black keeps the extra pawn.
 !! 0 1 | Find the only move that saves the game.
 
+part: Lectures | 10 | The tenth lecture: the end game and the principle of exhaustion
+# The tenth lecture: the end game and the principle of exhaustion
+> In the end game the King becomes a weapon, passed pawns run to queen, and the move itself can be a burden. Lasker shows the principle of exhaustion in five king and pawn endings.
+| Gentlemen, when both parties through the struggles of the middle game have held their own, when by the exertions undergone in attack and defence the material forces on both sides have become decimated, and direct attacks on the King have consequently lost any chance of success, the game enters upon a new stage, differing in many points from those preceding it.
+|_ In the end game the King, hitherto the object of attack, becomes a powerful weapon of offence and aggression in your hands.
+| When the game enters this last stage, the general rules for attack and defence are not changed in any particular. Weaknesses will principally be represented by Pawns, which are blocked, or cannot advance for some other reason, and which, besides, cannot be defended by other Pawns. Here again the attack will direct itself against the weaknesses. Here also the attacking party needs, for success, a superiority of some kind.
+| But two new factors enter into the end game, which give it its peculiar character. The first is based on the greater facility acquired (in consequence of the exhaustion of the material forces) to lead your passed Pawns to Queen. For that purpose there are never more than five separate moves required, and often less. Points and lines through which the hostile men prevent the advance of the passed Pawn may be called points of vantage in regard to it. The game will very often then present a fight for the command of these points or lines of advance.
+| When attack and defence in the very latest stages of the game are so evenly balanced that, unless the adversary voluntarily gives way, neither party can improve his position, when, in other words, the move ceases to be a privilege, "time" will assume a new and very different character. To have to move means often a loss in the working power of your pieces, and it may consequently lose you the game.
+|_ The principle of exhaustion: hold back the moves that improve your position, or at least do not harm it, until the right moment comes to make them.
+## The principle of exhaustion
+| The principle of exhaustion may be illustrated by the diagrams. White, manoeuvring on the h-file or g-file, has no chance to force the win; there is not sufficient space at his disposal. For instance, after 1.Kh3, Kh6; 2.Kh4, Kg6, he would have to recede; therefore we must leave that quarter of the board to the Black King. Our h-pawn will consequently be a weakness, and it will be wise to hold it back as long as possible.
+| The best position for the Black King to occupy will be g4. Whenever he will occupy that, our King must be ready to march to e3 or e5. From this we deduce the following line of play.
+fen: 8/8/8/5p1k/5P2/6K1/7P/8 w - - 0 1
+source: Common Sense in Chess, lecture 10
+1. Kh3 {The king waits.} 1... Kh6 {So does Black.} 2. Kg2 {White keeps the h-pawn back.} 2... Kh5 {Black approaches.} 3. Kg3 {The first manifestation of the principle.} 3... Kh6 {Black must give way.} 4. Kf2 {White heads for the centre.} 4... Kh5 5. Ke2 {Not Ke3, as Kg4 would win a pawn.} 5... Kh4 6. Kd3 6... Kg4 7. Ke3 7... Kh3 8. Kd4 8... Kxh2 9. Ke5 {Winning the f-pawn and the game.}
+= White kept the h-pawn back until Black's king used up his moves; then the king marched round to win the f-pawn.
+| 3.Kg3, the first manifestation of the principle. 5.Ke2, not 5.Ke3, as 5...Kg4 would win a Pawn.
+!! 4 1 | Black's king is on h5. Hold the move back: which square keeps him out?
+!! 16 1 | Black took the h-pawn. Win the f-pawn.
+
+## Changing the move
+| White has two chances of winning, the one based on his passed Pawn, the other on the weakness of the Black a-pawn. The Black King occupies at present a position of advantage in regard to both. This is changed by the following manoeuvre.
+fen: 8/2k5/p1P5/P1K5/8/8/8/8 w - - 0 1
+source: Common Sense in Chess, lecture 10
+1. Kd5 {White steps away.} 1... Kc8 {Black keeps the opposition.} 2. Kc4 {A triangle.} 2... Kd8 3. Kd4 3... Kc8 4. Kd5 4... Kc7 5. Kc5 {Now the move is changed, and White wins easily.}
+= The king walked a triangle so that the same position came back with Black to move.
+| Or 4...Kd8; 5.Kd6, Kc8; 6.c7, Kb7; 7.Kd7 and mates in a few more moves.
+|? @7 ; Kd8 Kd6 Kc8 c7 Kb7 Kd7 ; Or 4...Kd8 5.Kd6 Kc8 6.c7 Kb7 7.Kd7, and the pawn queens.
+!? 0 1 | The kings face each other and the same position with Black to move would win. What does White do? | Walk a triangle with the king to give Black the move | Push c7 at once ~ Then Kxc7 and the a-pawn holds nothing. | Attack the a-pawn with Kb6 ~ That square is not reachable: Black's king guards b6.
+!! 8 1 | Now the move is changed. Finish it.
+
+## Mr. Locock's ending: corresponding squares
+| An ending by Mr. Locock. White has two dangerous attacks; the one against the weak Black g-pawn, the King threatening it from f4; the object of the other is to advance his e-pawn to e5, supported by the King at d4.
+| Therefore, when the White King will be at e3, the Black King must be able to occupy in that moment g5; and when the White King will stand on d4, the Black King must prevent the threatened advance by marching to f6. If then the White King is at d3, ready to go in one move to either of these squares, the hostile King must stand on g6. Thus, the different squares on each side correspond to each other.
+| This mode of reasoning followed up, we shall come to the conclusion that White with the move draws, Black with the move loses. For example, if Black moves first.
+fen: 6k1/3p4/3p4/3P4/4P1p1/6P1/8/1K6 b - - 0 1
+source: Common Sense in Chess, lecture 10
+1... Kh8 2. Kb2 2... Kg8 3. Kb3 3... Kh7 4. Kc2 4... Kh6 5. Kd2 5... Kh5 6. Kc3 6... Kg5 7. Kc4 7... Kg6 8. Kd3 8... Kg5 9. Ke3 {And wins.}
+= With Black to move, each Black king step meets the White king on the matching square, until g4 or e5 falls.
+| Or 8...Kf6; 9.Kd4, Kg6; 10.e5, dxe5+; 11.Kxe5, Kf7; 12.Kf5 winning.
+| Now let White have the move: 1.Kc2, Kh7; 2.Kd2, Kh6; 3.Ke2, Kh5; 4.Kd2, Kh6; 5.Kc2, Kh7; 6.Kc3, Kg7; 7.Kc4, Kf7; 8.Kd4, Kf6; 9.Kd3, Kg6; 10.Ke3, Kg5, and so on: Black always finds the matching square.
+|? @14 ; Kf6 Kd4 Kg6 e5 dxe5+ Kxe5 Kf7 Kf5 ; Or 8...Kf6 9.Kd4 Kg6 10.e5 dxe5+ 11.Kxe5 Kf7 12.Kf5, winning.
+!! 15 1 | Black's king is on g5, ready for e3. Go there anyway: g4 falls next.
+
+## Mr. McLaren's question
+| One of the gentlemen present, Mr. McLaren, asked for the explanation of the following position. This position depends also on the principle of exhaustion.
+| Black's points of advantage, from where he attacks the White Pawn, are three: e2, e3 and f4. The most forward, and therefore best, of these is e2. Whenever the Black King is there, the White King must be ready to occupy g2; and whenever the Black King marches to e3, the White King must take the point g3. The game will run therefore as follows.
+fen: 8/8/8/4p1p1/8/5P2/8/3k2K1 w - - 0 1
+source: Common Sense in Chess, lecture 10
+1. Kh1 1... Kd2 2. Kh2 2... Kd3 3. Kh3 3... Kd4 4. Kg4 4... Ke3 5. Kg3 5... Ke2 6. Kg2 6... Kd1 7. Kh1 {And draws.}
+= The White king always steps to the square that matches Black's: g2 for e2, g3 for e3.
+| An attempt to force one of the passed Pawns will fail: 1.Kh1, g4; 2.Kg2, and draws. Black with the move will win: 1...Ke1; 2.Kg2, Ke2; 3.Kg3, Kf1; 4.Kh3, Kf2; 5.Kg4, Kg2 winning.
+|? @1 ; g4 Kg2 ; An attempt to force a passed pawn fails: 1...g4 2.Kg2 and draws.
+!? 0 1 | Black's king heads for e2, e3 and f4. Where does White's king wait? | Kh1, ready to take g2 when Black reaches e2 | Kf2, guarding the pawn ~ Then Kd2 and the Black king walks in to e3 or f4 with the opposition. | Kg2 at once ~ Then Black takes e2 with the move in hand: Ke2 forces the White king back.
+!! 0 1 | Find the waiting move: g2 must stay free for when Black reaches e2.
+
+## The power of the passed pawn
+| The following positions are illustrative of the power of the passed Pawn. White wins by a clever stroke, in which all the powers of the Pawn at b7 are made use of.
+fen: 1k1r4/pP2q3/8/Q7/8/6bP/6P1/2R4K w - - 0 1
+source: Common Sense in Chess, lecture 10
+1. Rc8+ {The rook is given.} 1... Rxc8 {Black takes.} 2. Qxa7+ {The queen is given.} 2... Kxa7 {Black takes.} 3. bxc8=N+ {A knight, with check, and the queen falls.}
+= Both heavy pieces are given so that the pawn on b7 can take on c8 and become a knight with check.
+| The above is more of a mid game combination than an end game type; but even backed by very little force, a passed Pawn can be very dangerous.
+!! 0 5 | Use every power of the pawn on b7.
+
+## Knight against bishop
+| In this ending the knight shuts out the bishop.
+fen: 7k/5K2/4P3/8/7b/8/8/6N1 w - - 0 1
+source: Common Sense in Chess, lecture 10
+1. Nf3 {The knight attacks the bishop.} 1... Bd8 {It goes to d8.} 2. Ne5 {The knight comes forward.} 2... Kh7 {Black waits.} 3. Ng4 {Heading for f6.} 3... Kh8 {Black waits again.} 4. Nf6 {And wins, as Black has to move.}
+= On f6 the knight blocks the bishop's diagonal to e7, and Black has to move.
+| And wins, as Black has to move; if 3...Bh4 (or Bg5); 4.Nf6+ would obstruct the Bishop's line and therefore win.
+!! 6 1 | Block the bishop's line with the knight.
+
+## Bishop against bishop
+fen: 2K1k3/1P6/8/8/8/8/7b/B7 w - - 0 1
+source: Common Sense in Chess, lecture 10
+1. Bd4 {The bishop aims at b8.} 1... Bg3 {Black keeps watch.} 2. Ba7 {It heads for b8.} 2... Bf4 {Black keeps the diagonal.} 3. Bb8 {White's bishop covers it.} 3... Be3 {Black keeps the other diagonal.} 4. Bc7 4... Ba7 5. Bb6 {And wins in a few more moves.}
+= White's bishop shuts off the diagonal to b8 and then to a7; in both these endings the winning king is exceedingly well placed.
+| In both of the latter cases the King of the winning party is exceedingly well placed.
+!! 4 1 | Take away b8 from Black's bishop.
+
