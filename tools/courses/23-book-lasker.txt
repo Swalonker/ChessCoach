@@ -854,3 +854,82 @@ source: Common Sense in Chess, lecture 10
 | In both of the latter cases the King of the winning party is exceedingly well placed.
 !! 4 1 | Take away b8 from Black's bishop.
 
+part: Lectures | 11 | The eleventh lecture: the king and the rook in the ending
+# The eleventh lecture: the king and the rook in the ending
+> When the end game nears, the value of the pieces changes. Lasker shows the king's power in rook endings and pawn races, then three endings from Morphy's and his own games.
+## The king decides
+| The difference in the position of the Kings decides the struggle.
+fen: 2K5/2P2R2/k7/8/8/8/2r2p2/8 w - - 0 1
+source: Common Sense in Chess, lecture 11
+1. Kb8 {The king steps out.} 1... Rb2+ {Check.} 2. Ka8 {The corner.} 2... Rc2 {The rook goes back to the c-file.} 3. Rf6+ {Now White checks.} 3... Ka5 {The king goes down.} 4. Kb8 {The king steps out again.} 4... Rb2+ 5. Ka7 5... Rc2 6. Rf5+ 6... Ka4 7. Kb7 7... Rb2+ 8. Ka6 8... Rc2 9. Rf4+ 9... Ka3 10. Kb6 10... Rb2+ 11. Ka5 11... Rc2 12. Rf3+ 12... Ka2 13. Rxf2 {And wins by queen against rook.}
+= Each rook check pushes Black's king one rank down, until the White rook can take the f-pawn and the c-pawn queens.
+| 3...Ka5. If Kb5, 4.Kb8 would speedily win.
+!! 4 1 | Check the king and drive it down the board.
+
+## Promote to a rook
+fen: 8/5P2/8/P7/8/7k/7r/6K1 b - - 0 1
+source: Common Sense in Chess, lecture 11
+1... Rg2+ {Check.} 2. Kf1 {The king steps aside.} 2... Rg4 {The rook prepares a sacrifice.} 3. f8=R {The pawn becomes a rook.} 3... Ra4 {Behind the a-pawn.} 4. Ra8 {White's rook goes to the a-file.} 4... Kg4 {An excellent move.} 5. Ke2 5... Kf5 6. a6 6... Kf6 7. Kd3 {The decisive manoeuvre.} 7... Kg7 8. Kc3 8... Kh7 9. Kb3 9... Ra5 10. Kb4 10... Ra1 11. Kb5 11... Rb1+ 12. Kc6 12... Rc1+ 13. Kb7 13... Rb1+ 14. Ka7 {Without this place of refuge the game would never be won.} 14... Kg7 15. Rb8 15... Ra1 16. Rb6 16... Kf7 17. Kb7 {Winning easily.}
+= A queen would allow stalemate by Rf4+; a new rook wins, and the king walks to a7 for shelter from the checks.
+| 3.f8=R. If the Pawn Queens instead, Rf4+, sacrificing itself, would force the stalemate.
+| 4...Kg4, an excellent move. White threatened a6, a7, and then a check with his Rook. If now 5.a6, Kf3, threatening mate, will force the draw, for instance 6.Ke1, Ke3; 7.Kd1, Kd3; 8.Kc1, Kc3; 9.Kb1, Rb5+ and so on.
+| 6...Kf6, not Ke6, as 7.a7, Kd7; 8.Rh8 would gain the Rook.
+| 7.Kd3. The decisive manoeuvre. The King comes now to the support of the Pawn, in order to liberate the Rook, while Black can do nothing to change the position to his advantage. The square a7 is left free for the King, to allow him a place of safety against the checks of the Black Rook.
+|? @3 ; f8=Q Rf4+ Qxf4 ; If the pawn queens, Rf4+ forces stalemate.
+!? 3 1 | The f-pawn can promote now, but the Black rook waits on g4. What does White play? | f8=R, a rook: no stalemate trick | f8=Q, a queen ~ Then Rf4+ and Qxf4 is stalemate. | Ke2, waiting ~ Then Rg7 or Rf4 and the pawn falls.
+!! 3 1 | Promote without allowing stalemate.
+!! 11 1 | Bring the king to support the pawn.
+
+## The race of the pawns
+| Here White wins by his superior King position and because his Pawns are further advanced than those of Black.
+fen: 4k3/2p5/4PP2/8/3p4/5K2/8/8 w - - 0 1
+source: Common Sense in Chess, lecture 11
+1. Kf4 {It is necessary to time the winning manoeuvre correctly.} 1... Kf8 {Black waits.} 2. Ke4 {Now the king goes to e4.} 2... c5 {Black's c-pawn runs.} 3. Kd3 {The king stops both pawns.} 3... Ke8 {Black waits.} 4. e7 {The right moment for the advance.} 4... Kd7 {All Black's movements are forced.} 5. Kc4 5... Ke8 6. Kxc5 6... d3 7. Kd6 7... d2 8. Ke6 8... d1=Q 9. f7# {Checkmate.}
+= The White king waited until the right moment, then e7 forced the Black king back, and f7 mated.
+| 1.Kf4. Therefore we must not at once march to e4. 4.e7, the right moment for the advance. Now all Black's movements are forced.
+!! 6 1 | The right moment for the advance.
+
+## Bishop against two pawns
+fen: 5b2/8/5k2/3K4/P5P1/8/8/8 w - - 0 1
+source: Common Sense in Chess, lecture 11
+1. a5 {The a-pawn runs.} 1... Bh6 {The bishop must hurry to stop it.} 2. g5+ {The other pawn is given with check.} 2... Bxg5 {Now the bishop is obstructed by his own king.} 3. Ke4 {The king comes up.} 3... Bh4 {The bishop tries another diagonal.} 4. Kf3 {And the pawn will queen.}
+= The g-pawn's sacrifice puts the bishop behind its own king, and the White king blocks the last road to a7.
+| 1...Bh6. The White a-pawn has only to pass one more Black square, and that within two moves; therefore the Bishop must hurry to stop it. 2...Bxg5. Now the Bishop is obstructed by his own King.
+!! 2 1 | Give the second pawn to obstruct the bishop.
+
+## The value of the pieces in the ending
+| When the end game stage is nearing, the power of the various pieces is altered to a marked degree. Different issues being at stake, different measures must be adopted, and ideas, correct in the early part of the game, become sensibly modified. The men have a certain average value, which will be determined by their fighting capacity against the adverse King as an aggressive piece, and against passed Pawns, and finally their reach or power of offence, when obstructions (as is usual in end games) are few.
+| Let us first consider the King. Being placed in opposition to the adverse King, he will take three squares from him, and can thus hinder him from advancing. He can, single-handed, stop three united passed Pawns, not advanced beyond the sixth row; and two, one of which is on the seventh row. He can attack every square on the board, and that, if he is in a central point, for instance at e4, in no more than three moves. His reach is totally uninfluenced by obstructions other than the natural limits of the board. He is therefore a powerful weapon, if well developed in one of the central points or near important points.
+## Harrwitz against Morphy
+| The annexed position occurred in one of Morphy's match games. The game went on as follows.
+fen: 4r1k1/pbp4p/1p1p1np1/1P1P1p2/2P2P2/P3P1P1/6K1/1B2RN2 b - - 0 1
+source: Common Sense in Chess, lecture 11
+as: b
+1... a6 {Black opens the a-file.} 2. a4 2... axb5 3. axb5 3... Ra8 {An unopposed open file for the rook.} 4. Nd2 4... Ra3 5. e4 5... fxe4 6. Nxe4 6... Nxe4 7. Bxe4 7... Rc3 8. Bf3 {Threatening Re8+ and Rb8.} 8... Kf7 9. Re4 9... Bc8 10. Be2 10... Bf5 11. Rd4 11... h5 {Through this move f5 becomes strong.} 12. Kf2 12... Kf6 13. Rd2 13... Bc2 14. Ke1 14... Be4 15. Kf2 15... Kf5 {The Black king advances unchecked.} 16. Ra2 16... h4 {Forcing the way for his king.} 17. gxh4 17... Kxf4 18. Ra7 18... Rh3 19. Rxc7 19... Rh2+ 20. Ke1 20... Ke3 {Crushing every resistance.}
+= Black took the open a-file, then the king walked through f5 and f4 into White's camp while White's king was held back by the rook.
+| 3...Ra8. The first advantage, an unopposed open file for the Rook, is now established. 8.Bf3, threatening now, of course, Re8+ and Rb8.
+| 11...h5. Through this last move the important point at f4 becomes strong. 15...Kf5. The White King is kept back by the Black Rook; the Black King, however, can advance unchecked. 16...h4, forcing the way for his King, which will soon become a dangerous assailant.
+!! 0 1 | Open a file for the rook.
+!! 30 1 | Force the way for the king.
+
+## Lasker against Steinitz: the king enters the fight
+| In one of my match games with Mr. Steinitz the above position occurred, White to move.
+fen: 4k3/1p2b2p/r2pp1p1/1p6/r2BP3/1KPR1P2/1P4PP/7R w - - 0 1
+source: Common Sense in Chess, lecture 11
+1. Rhd1 1... e5 2. Be3 2... Kd7 3. Bc5 3... Ra1 4. R1d2 4... Ke6 5. Ba3 5... g5 6. Rd5 6... Rb6 7. Kb4 {Now the king actively enters into the fight.} 7... g4 {A subtle counter-attack.} 8. Ka5 8... Ra6+ 9. Kxb5 9... h5 10. Rd1 10... Rxd1 11. Rxd1 11... gxf3 12. gxf3 12... Ra8 13. Kb6 13... Rg8 14. Kxb7 14... Rg2 15. h4 15... Rh2 16. Kc6 {This manoeuvre makes the Black game untenable.} 16... Bxh4 17. Rxd6+ 17... Kf7 18. Kd5 18... Bf6 19. Rd7+ 19... Kg6 20. Ke6 {To check the advance of the Black king.} 20... h4 21. Rd1 21... h3 22. Rg1+ 22... Rg2 23. Rxg2+ 23... hxg2 24. Bc5 {And wins with his passed pawns.}
+= The White king walked from b3 to b5, a5, b5 and on to e6, while the rook and bishop kept Black's pieces busy.
+| 1.Rhd1. If Kd2 at once, f5 will give White a good game. 7.Kb4. Now the King actively enters into the fight. 7...g4, the initiation of a subtle counter-attack which nearly succeeded in turning the tables.
+| 8.Ka5. It might have been wiser first to accept the offered Pawn, thus: 8.fxg4, Re8; 9.Ka5, Bd8; 10.Rxd6, Ra6+; 11.Kb4, Rxa2; 12.Kb3 remaining a Pawn ahead.
+| 16.Kc6. This manoeuvre makes the Black game untenable. 20.Ke6, to check the advance of the Black King, and White wins after a few more moves with his passed Pawns.
+!! 30 1 | Make the Black game untenable with the king.
+
+## Morphy's king walks in
+| Another of Morphy's energetic end game attacks.
+fen: 3b3r/3P1kp1/3p2p1/1B1P1p2/5P2/6P1/7P/4R1K1 w - - 0 1
+source: Common Sense in Chess, lecture 11
+1. Re8 1... Rf8 2. Kf2 2... g5 3. Ke3 3... g4 4. Kd3 4... g5 5. Bc6 5... gxf4 6. gxf4 6... Rg8 7. Kc4 {The king is all that is needed.} 7... Rf8 8. Kb5 8... Rg8 9. Ka6 9... Rf8 10. Kb7 10... Rg8 11. Kc8 11... Bb6 12. Rxg8 12... Kxg8 13. d8=Q+ 13... Bxd8 14. Kxd8 {And Black resigns.}
+= Rook, pawn and bishop tie up every Black piece; the king walks to c8 and decides the day.
+| 7.Kc4. The Black forces being all engaged by the combined action of the White Rook, passed Pawn and Bishop, the co-operation of the King is all that is necessary to decide the day.
+| Examples concerning the power of the King could be readily multiplied. But we leave this for a future occasion, the King as an assailant, or as strong protective power being an essential element, yea, almost an organic part of each approximately even end game.
+!? 12 1 | Rook, bishop and the d7 pawn tie up every Black piece. What decides the day? | The king marches across to the queen's side and c8 | Push the f-pawn ~ It gives Black's pieces air and changes nothing on the queen's side. | Take on g6 with the bishop ~ The bishop must keep watching e8 and the pawn on d7.
+
