@@ -111,7 +111,8 @@ export function demoBoard(el, which = 0) {
 // card: the card standing on the page. go: its button was pressed. tap: a tab or a button of
 // the header was pressed. The app does both as soon as it is there (app.js). page: the whole page
 // came with its address (tools/build_site.mjs) and stays until the app draws it.
-export const early = { card: null, go: false, tap: null, page: false, over() {} };
+// free: nobody is in the middle of something there.
+export const early = { card: null, go: false, tap: null, page: false, over() {}, free() {} };
 
 // The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
 (function logo() {
@@ -149,28 +150,52 @@ function rememberTaps() {
 }
 
 // A page that came with its address: the app draws the same page again, now with everything connected.
-// What was unfolded stays open, the page stays where it was scrolled to, and a button that was
-// pressed in the meantime is pressed then.
+// What was unfolded or filled in stays so, the page stays where it was scrolled to, and a button that
+// was pressed in the meantime is pressed then. Nobody is interrupted: with a finger on the page or the
+// keyboard open, the app waits until they are done.
 const page = document.getElementById("view");
 if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the tool that makes these pages is looking
   early.page = true;
   rememberTaps();
   const all = (what, nodes = [page]) => nodes.flatMap((node) => (node.querySelectorAll ? [...(node.matches(what) ? [node] : []), ...node.querySelectorAll(what)] : []));
-  let y = window.scrollY, pressed = -1;
-  const scrolled = () => { y = window.scrollY; };
-  const press = (event) => {
-    const button = event.target.closest("button, input");
-    if (!button) return;
+  // The same button on the other page: the one with its id, or with its words in the same place.
+  const twins = (button, nodes) => all("button, input, select", nodes).filter((other) => (other.id || other.textContent) === (button.id || button.textContent));
+  const again = (button, nth, act, tries = 25) => {          // some pages draw a part of themselves a moment later
+    const twin = twins(button)[nth];
+    if (twin) act(twin);
+    else if (tries) setTimeout(again, 40, button, nth, act, tries - 1);
+  };
+  const on = (kind, run) => page.addEventListener(kind, (event) => { if (early.page) run(event); });
+  const field = () => all("input, select").find((one) => one === document.activeElement);
+
+  let y = window.scrollY, pressed = null, place = 0, entered = false, held = false, goOn = null;
+  const done = () => { if (goOn) goOn(); };
+  const press = (button) => {
     for (const other of all(".pressed")) other.classList.remove("pressed");
     button.classList.add("pressed");
-    pressed = all("button, input").indexOf(button);
+    pressed = button;
+    place = twins(button).indexOf(button);
+    done();
   };
+  early.free = () => new Promise((resolve) => { if (early.page && !pressed && (held || field())) goOn = resolve; else resolve(); });
+  on("click", (event) => { const button = event.target.closest("button"); if (button) press(button); });
+  on("submit", (event) => event.preventDefault());
+  on("change", done);
+  on("keydown", (event) => {
+    if (event.key !== "Enter" || !event.target.matches("input")) return;
+    event.preventDefault();
+    entered = true;
+    press(event.target);
+  });
+  on("pointerdown", () => { held = true; });
+  for (const kind of ["pointerup", "pointercancel"]) window.addEventListener(kind, (event) => { held = false; if (event.target !== field()) setTimeout(done, 80); });
+  on("focusout", () => setTimeout(() => { if (!held && !field()) done(); }, 80));
+
+  const scrolled = () => { y = window.scrollY; };
   window.addEventListener("scroll", scrolled, { passive: true });
-  page.addEventListener("click", press);
   new MutationObserver((changes, watcher) => {
     watcher.disconnect();
     window.removeEventListener("scroll", scrolled);
-    page.removeEventListener("click", press);
     page.classList.remove("phone-first");
     early.page = false;
     const before = changes.flatMap((change) => [...change.removedNodes]), folds = all("details", before), now = all("details");
@@ -178,8 +203,18 @@ if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the
     window.scrollTo(0, y);
     // The same page a second time: it does not fade in again.
     if (page.getAnimations) for (const move of page.getAnimations({ subtree: true })) if (move.effect.getComputedTiming().endTime !== Infinity) move.finish();
-    const was = all("button, input", before)[pressed], button = all("button, input")[pressed];
-    if (was && button && was.textContent === button.textContent) setTimeout(() => (button.matches("input:not([type=checkbox], [type=radio])") ? button.focus() : button.click()));
+    for (const old of all("input, select", before)) {
+      if (old.value === (old.options ? ([...old.options].find((option) => option.defaultSelected) || old.options[0]).value : old.defaultValue)) continue;
+      again(old, 0, (twin) => {
+        twin.value = old.value;
+        for (const kind of ["input", "change"]) twin.dispatchEvent(new Event(kind, { bubbles: true }));
+      });
+    }
+    if (pressed) setTimeout(again, 0, pressed, place, (button) => {
+      if (!entered) button.click();
+      else if (button.form) button.form.querySelector("[type=submit]").click();
+      else button.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
   }).observe(page, { childList: true });
 }
 

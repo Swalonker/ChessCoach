@@ -181,7 +181,6 @@ async function firstView(path) {
         document.getElementById("engine").outerHTML = `<span id="engine" class="engine" hidden></span>`;
         app.removeAttribute("style");
         if (measured) view.classList.add("phone-first");
-        for (const input of view.querySelectorAll("input")) input.readOnly = true;       // typing starts when the app is there
         for (const today of view.querySelectorAll(".routine-say .walk-say, .streak-week")) today.style.visibility = "hidden";     // the hour, the day of the week
         done(app.outerHTML);
       };

@@ -2093,7 +2093,7 @@ function setNav(current, opts) {
     const tab = document.getElementById(id);
     if (tab) tab.classList.toggle("current", views.includes(current));
   }
-  closeTrainMenu();
+  if (!early.page) closeTrainMenu();              // it may have been opened while the app was on its way
   if (current) openedView(current);
   markNew();
   document.getElementById("nav").hidden = current === null;
@@ -9525,6 +9525,7 @@ function openScout() {
   // Someone who arrives through a password-reset link chooses the new password first.
   // Someone who opens the address of a page gets that page.
   if (early.page && routes.here.view === "endgames") await Promise.all([courseIndex(), coursesView()]).catch(() => {});       // its courses are drawn with it
+  await early.free();
   if (account.snapshot().recovery) openAccount();
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
   else if (!(await morning())) showHome();
