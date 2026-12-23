@@ -443,14 +443,16 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
   .hero .demo-moves .pair { display: contents; }
   .hero > .own .btn { grid-column: 1 / -1; margin-top: 18px; }
 }
-/* While your games are analysed the form makes room: how far it is, Stop, and your first puzzle. */
-.hero.busy .hero-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
-.hero.busy .hero-text > * { grid-column: 1 / -1; }
-.hero.busy .hero-text > .main-load { display: none; }
+/* While your games are analysed the form makes room: how far it is, Stop, and your first puzzle.
+   When they cannot be loaded, the reason stands there with the way to a PGN file beside it. */
+.hero:is(.busy, .stuck) .hero-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.hero:is(.busy, .stuck) .hero-text > * { grid-column: 1 / -1; }
+.hero:is(.busy, .stuck) .hero-text > #main-status { grid-column: 1; margin: 0; }
+.hero.busy .hero-text > .main-load, .hero:not(.stuck) #main-file { display: none; }
 .hero.busy .hero-text > #main-progress { margin-top: 14px; }
-.hero.busy .hero-text > #main-status { grid-column: 1; margin: 0; }
-.hero.busy .hero-text > #main-busy { grid-column: 2; }
-.hero.busy #main-busy .btn { flex: none; padding: 8px 16px; min-height: 40px; }
+.hero.busy .hero-text > #main-busy, .hero.stuck .hero-text > #main-file { grid-column: 2; }
+.hero #main-busy .btn, .hero #main-file { flex: none; margin: 0; padding: 8px 16px; min-height: 40px; }
+.hero.stuck .hero-text > .main-load { margin-bottom: 8px; }
 .hero > .own { animation: fade 300ms ease; }
 .own .rec-board .mini-board { box-shadow: 0 0 0 4px #4a3524, 0 0 0 5px var(--accent); }
 .demo-moves .mv.slip { background: var(--bad); color: #2b0f0b; }

@@ -5,7 +5,7 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { Chess } from "./chess.js?v=20261223r";
+import { gameMoves } from "./position.js?v=20261223r";
 import { drillIds } from "./strategy.js?v=20261223r";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
@@ -13,15 +13,10 @@ const cache = new Map();
 
 function tally() { return { moves: 0, checks: 0, takes: 0, forward: 0 }; }
 
-/** Counts for one archived game, from its PGN. */
+/** Counts for one archived game, from its PGN. An unreadable game counts for nothing. */
 function features(game) {
   if (cache.has(game.id)) return cache.get(game.id);
-  let history = [];
-  try {
-    const board = new Chess();
-    board.loadPgn(game.pgn);
-    history = board.history({ verbose: true });
-  } catch (err) { /* an unreadable game counts for nothing */ }
+  const history = gameMoves(game);
   const me = game.colour === "White" ? "w" : "b";
   const f = { me: tally(), opp: tally(), castle: {}, queensOff: null, endgameAt: null,
     moves: Math.ceil(history.length / 2), ok: history.length > 0 };
