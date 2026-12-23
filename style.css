@@ -2990,6 +2990,7 @@ button.upd-row { cursor: pointer; }
 @media (max-width: 899px) {
   .end-see-side { display: contents; }
   .end-coach { order: -1; }
+  .end-see .end-ideas { order: 1; margin: 6px 0 0; }      /* step 2: the button right under the board, the ideas were just read */
   .end-see { gap: 7px; }
   .end-say { padding: 8px 12px; font-size: 0.88rem; line-height: 1.32; }
   .end-move { margin-top: 5px; min-height: 24px; }
@@ -3008,7 +3009,8 @@ button.upd-row { cursor: pointer; }
 .end-none h2 { margin: 0 0 10px; font-size: 1.1rem; }
 @media (min-width: 900px) {
   .end-kinds { flex-wrap: wrap; overflow: visible; }
-  .end-see { grid-template-columns: minmax(0, 440px) minmax(280px, 1fr); gap: 24px; align-items: start; }
+  /* The board and the line under it stay above the edge of a low window. */
+  .end-see { grid-template-columns: clamp(300px, calc(100vh - 292px), 440px) minmax(280px, 1fr); gap: 24px; align-items: start; }
   .end-see-side { display: grid; gap: 14px; }
   .end-see-board { margin: 0; }
   .end-ctl { position: static; background: none; }
