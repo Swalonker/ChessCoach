@@ -9,14 +9,14 @@ audio: bm_lewis
 order: 2
 level: All levels
 cover: rn1q1rk1/pbp1bppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R2QK2R w KQ - 1 10
-blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to eight so far: development, the openings and the attack.
+blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to nine so far: development, the openings, the attack and the defence.
 // Source: Emanuel Lasker, Common Sense in Chess (London 1896), an abstract of twelve lectures
 // given in London in the spring of 1895. The author died in 1941, so the book is in the public
 // domain. The "|" lines are the book's own words, with the moves rewritten in modern notation;
 // the "|?" side lines are the variations the text gives. The notes on the moves, the "="
 // summaries and the "!" puzzles are written for this site in our own words. Where Stockfish
 // finds something the book did not, the note says so.
-// Lectures 1 to 8 are complete. Lectures 9 to 12 are still to come.
+// Lectures 1 to 9 are complete. Lectures 10 to 12 are still to come.
 
 part: Lectures | 1 | The first lecture: mobilise
 # The first lecture: mobilise
@@ -671,4 +671,104 @@ source: Common Sense in Chess, lecture 8
 | White's King came to d2 and the h-pawn went forward. 46.h5, the decisive manoeuvre: if the Pawn is taken, the two isolated rook's Pawns will be a splendid object of attack, well worth the sacrifice. Later g4, gxf5 and g5 threatened Ng4 and Nf6; the White Rook finally entered via c7 into the Black camp, and White won easily.
 !? 36 1 | Black's king's side has no weaknesses. Where does White attack? | On the queen's side, with b4 and a4 | On the king's side, with g4 ~ Black's king's side presents no weaknesses, and f5 has stopped e4. | In the centre, with e4 at once ~ Black's pawn on f5 has stopped that. The queen's side is open to attack.
 !! 56 1 | Bring the rook behind the a-pawn.
+
+part: Lectures | 9 | The ninth lecture: the defence
+# The ninth lecture: the defence
+> The defence is the art of strengthening obstructions. Lasker shows how to answer a premature attack with a counter-blow, how to hold a compromised position, and two defences from his own matches with Steinitz.
+| Gentlemen, the principles of defence will be the subject of our lecture to-night. If the attack is the process through which obstructions are brought out of the way, the defence is the art of strengthening them, of giving firmness to your position, and of averting the blow directed against you.
+|_ When your position is not inferior and your opponent prepares an attack, disregard it: develop reserve forces, avoid his attack by the slightest defensive movement possible, and institute a quick counter action.
+| Like a first-rate boxer, who in the nick of time and with an almost imperceptible movement evades the blow.
+| When you, however, have been unfortunate enough to compromise yourself, to give your opponent an undeniable reason for, and tangible object of attack (which may occur to the best and most cautious player, as the result of an unsuccessful attack) you have to act very differently. Also here common sense tells us exactly how to proceed.
+| An attack will direct itself in the first instance against your weakest points, for instance against the h-pawn and g-pawn after castling, or against a Knight at f6. You will, therefore, first of all, vacate these points, if they are occupied by men of great importance; secondly, you will have to give them support; place the support in points which are not easily accessible by the enemy. The rest of your army is best employed in engaging the reserve force of the enemy.
+|_ The object of your opponent's attack is to change the position of your men by force. Abstain from changing it voluntarily, except for most forcible reasons.
+| This is where most chess players fail. In order, for instance, to avoid the approach of a Knight or Bishop to g5, they advance the h-pawn to h6, losing a move, and besides impairing the strength of the chain of Pawns on the wing; or they advance the g-pawn to drive a Knight away posted at f5, which, however well placed, is usually not half as dangerous as this move. Wait with all such moves until your antagonist has expended some of the "power" at his disposal on them.
+|_ Reverse the rules for attack: prevent your opponent from creating strong points very near your line of defence.
+## A premature attack in the Scotch
+source: Common Sense in Chess, lecture 9
+as: b
+1. e4 1... e5 2. Nf3 2... Nc6 3. d4 3... exd4 4. Nxd4 4... Nf6 5. Nxc6 5... bxc6 6. Bd3 6... d5 7. e5 {Premature.} 7... Ng4 {The knight hits e5.} 8. O-O 8... Bc5 {Black develops.} 9. h3 {White drives the knight.} 9... Nxe5 {A clever stroke.} 10. Re1 {The rook pins the knight.} 10... Qf6 {Black guards it.} 11. Qe2 {More pressure.} 11... O-O {Black castles.} 12. Qxe5 {White takes the knight.} 12... Qxf2+ {The queen takes f2 with check.} 13. Kh1 {The king steps aside.} 13... Bxh3 {The bishop takes h3.} 14. gxh3 {White takes it.} 14... Qf3+ {Check.} 15. Kh2 {Forced.} 15... Bd6 {And Black wins.}
+= Black gave White no object of attack, so the premature advance e5 met a counter-stroke against f2 and h3.
+| 7.e5. Black has followed up to this point the rules of development. He has given to White no object of attack, none of his pieces being in a weak position. White's attacking manoeuvre is therefore premature.
+| 9.h3. Now follows a clever stroke, which shows how unsound all White's play has been.
+!! 17 1 | White has driven the knight. Find the clever stroke.
+!! 23 1 | Take with check.
+
+## The Max Lange attack
+source: Common Sense in Chess, lecture 9
+as: b
+1. e4 1... e5 2. Nf3 2... Nc6 3. d4 3... exd4 4. Bc4 4... Bc5 5. O-O 5... Nf6 {Slightly inferior: d6 is more in conformity with our rules.} 6. e5 {A violent onslaught.} 6... d5 {The right reply.} 7. exf6 {White takes.} 7... dxc4 {Black takes back.} 8. Re1+ 8... Be6 9. Ng5 9... Qd5 {Not Qd7.} 10. Nc3 10... Qf5 11. g4 11... Qg6 {Black must not take the f-pawn.} 12. Nce4 12... Bb6 13. f4 13... O-O-O {With a magnificent game.} 14. f5 14... Bxf5 15. gxf5 15... Qxf5 {Three pawns ahead.} 16. fxg7 16... Rhe8 17. Ng3 17... d3+ 18. Be3 18... Bxe3+ 19. Rxe3 19... Qc5 {Winning.}
+= White's violent attack recovers a piece for three pawns, but his king is unsafe and Black's c-pawn and d-pawn are ready for action.
+| 5...Nf6. 5...d6 would be more in conformity with our rules. The next move is slightly inferior, and gives White the opportunity to a violent onslaught, which, however, in the face of Black's splendid development, fails against the best line of defence.
+| 6...d5. The right reply. To remove the Knight would be vastly inferior. If, for instance, 6...Ne4; 7.Bd5 would disorganise Black's game; and if 6...Ng4; 7.Bxf7+, Kxf7; 8.Ng5+, might follow.
+| 9...Qd5. Not Qd7, as 10.Nxe6, fxe6; 11.Qh5+ would allow White to gain the king's bishop.
+| 11...Qg6. Black must not take the f-pawn, as White would answer with 12.Nd5, Qd8; 13.Rxe6+, fxe6; 14.Nxe6. Now Black threatens to castle on the queen's side with a magnificent game, as White through his attacking manoeuvres has vastly impaired the solidity of his position.
+| 15...Qxf5. At last White has recouped himself in material, but at what an expense! He is three Pawns behind, his King is in a totally unsafe position, his enemy is brilliantly developed, and the d-pawn and c-pawn, far advanced and well protected, are ready for decisive action whenever the slightest opportunity is offered. All this for a minor piece.
+!? 11 1 | White has pushed e5 against your knight. How do you defend? | d5, attacking the bishop: the right reply | Ne4, saving the knight ~ Then Bd5 disorganises your game. | Ng4, saving the knight ~ Then Bxf7+ Kxf7 Ng5+ and your king is exposed.
+!! 11 1 | The right reply: counter-attack.
+
+## If White sacrifices 13.Nxf7
+| Similar conclusions follow in any variations that White may choose after move 13. Therefore let us go back to that position, and vary the attack. 13.Nxf7, a bold sacrifice, to maintain the attack.
+| If King or Queen takes the Knight, Ng5 will regain the piece with an excellent position. If Bxf7, White must be satisfied with driving the King into a somewhat exposed position by 14.fxg7, Qxg7; 15.Nf6+, Kd8; 16.Qf3 with good attacking possibilities against the exposed King. Black, however, has just as bold a reply, which utterly turns the tables and gives him the attack against the weakened king's side of White.
+fen: r3k2r/ppp2Npp/1bn1bPq1/8/2ppN1P1/8/PPP2P1P/R1BQR1K1 b kq - 0 13
+source: Common Sense in Chess, lecture 9
+as: b
+13... O-O {Now all of the White pieces become badly placed.} 14. Nfg5 {The knight returns.} 14... Bd5 {The bishop takes the long diagonal.} 15. fxg7 {White takes on g7.} 15... Rfe8 {The rook takes the e-file.} 16. Ng3 {The knight steps back.} 16... h6 {Black drives the other knight.} 17. Nh3 {It retreats.} 17... Ne5 {And Black should win.}
+= Black castles and every White piece is suddenly out of place: the tide turns and the reaction sets in.
+| 13...O-O. Now, at once all of the White pieces become badly placed, and must speedily return to their camp. The tide turns and the reaction sets in.
+!! 0 1 | Turn the tables: castle, and the rook attacks the knight on f7.
+
+## The Ponziani
+source: Common Sense in Chess, lecture 9
+as: b
+1. e4 1... e5 2. Nf3 2... Nc6 3. c3 {The Ponziani: a questionable early advance.} 3... d5 {An excellent answer.} 4. Qa4 4... dxe4 5. Nxe5 5... Qd5 6. Bb5 6... Ne7 7. f4 {Staunton's move.} 7... Bd7 {A better reply.} 8. Nxd7 8... Kxd7 9. O-O 9... Nf5 {Black threatens Bc5+.} 10. b4 10... a5 11. Kh1 11... axb4 12. Bxc6+ 12... bxc6 13. Qxa8 13... Bc5 14. Qxh8 14... Ng3+ 15. hxg3 15... Qh5# {Checkmate.}
+= With far better development, Black gave a king's walk and two rooks for a mating attack on h-file.
+| 3.c3. The Ponziani opening. I cannot recommend it to you on account of the questionable early advance of the c-pawn which it involves.
+| 3...d5. An excellent answer. By his third move White has weakened the square d3; so Black tries to open the d-file, to get possession of that very important point.
+| 7.f4. This is the move given by Staunton. It is intended to keep up the attack, which by the exchange of the minor pieces would be utterly lost. White threatens now Bc4, and Staunton lets Black, therefore, reply by exf3 e.p. A fine Liverpool player, looking at the position with the instinct of a true chess player, thought that there must be, against such precipitate attack as White has undertaken, a better reply. And this is how he defeated one of his opponents in a match game.
+| 9...Nf5. Black has by far the better development, and now threatens Bc5+.
+!! 5 1 | White has weakened d3. Open the d-file.
+!! 27 3 | Mate in two.
+
+## Blackburne against Burn: a long siege
+source: Common Sense in Chess, lecture 9
+as: b
+1. e4 1... e6 2. d4 2... d5 3. Nc3 3... Nf6 4. e5 4... Nfd7 5. f4 5... c5 6. dxc5 6... Bxc5 7. Qg4 7... O-O 8. Bd3 8... f5 9. Qh3 9... Nc6 10. Nf3 10... Re8 {Preparing for a long siege.} 11. g4 11... g6 12. a3 {A superfluous defensive move.} 12... Bb6 13. Bd2 13... a5 14. gxf5 14... gxf5 15. O-O-O 15... Nf8 16. Rdg1+ {A bold sacrifice.} 16... Bxg1 17. Rxg1+ 17... Ng6 18. Ne2 18... Ra7 {Another excellent defensive manoeuvre.} 19. Ng3 19... Re7 20. Nh5 20... Kh8 21. Nf6 21... Rg7 22. Qh6 22... Nf8 23. Ng5 {Black is practically out of danger.}
+= Black's rooks guarded every weak point and blocked the g-file: after the exchange sacrifice White's attack slowly ran out.
+| 10...Re8. Black is evidently preparing his king's side for a long siege. His last move answers that purpose excellently. The Rook vacates the square f8 for the Knight, which is there quite secure, and gives his support to the weakest point, the h-pawn, besides to e6 and to g6, and is always ready to obstruct the g-file.
+| 12.a3. One of those harmless looking moves, to prevent something that really is no threat at all. Those superfluous defensive moves spoil many a game. Why not at once Qg3, and then a vigorous advance of the h-pawn?
+| 16.Rg1+. A bold and promising sacrifice, which yields a violent attack very difficult to meet.
+| 18...Ra7. Again an excellent defensive manoeuvre. The Rook protects several of the weakest points, and can be used as a means of obstructing the open g-file.
+| 23.Ng5. Black is practically out of danger, but must yet play very carefully. White intends now to continue with 24.Qxg7+, Rxg7; 25.Nf7+, Rxf7; 26.Rg8 mate.
+| Black defended with Rg6, the other rook to g7 and Qe7, another protection to the h-pawn. White's attack slackened down because his two Bishops could not find an opening to add their weight to it. Then Black gave back the exchange on f6, vigorous and decisive, and won after a few more moves.
+
+## Lasker against Steinitz: the key to the defence
+| The annexed position occurred in my match with Mr. Steinitz; White to move. I played somewhat hastily 1.Rf1, being under the impression that Nxd7 would lead to a draw by perpetual check.
+fen: 5N2/1k1r2pp/1ppp1p2/4nP2/1P2P3/2PqB1Q1/1P4PP/4K2R w K - 0 1
+source: Common Sense in Chess, lecture 9
+1. Rf1 {Played somewhat hastily.} 1... Qc2 {The queen comes in.} 2. Bd2 {White defends b2.} 2... Re7 {Black brings the rook.} 3. Ne6 {The knight comes back.} 3... Qxe4+ {Black takes e4 with check.} 4. Qe3 {White must be extremely careful.} 4... Qxg2 {Black takes g2.} 5. b3 {The key to White's defence.} 5... Re8 {Black does not take the h-pawn.} 6. Qe2 {The queen defends.} 6... Qh3 {The first sign of the exhaustion of Black's attack.} 7. Kd1 {The king steps out.} 7... Ra8 {The rook goes to the a-file.} 8. Rf2 {White defends.} 8... Ra2 {Black's pieces threaten nothing.} 9. b5 {White goes forward.} 9... c5 {Black blocks.} 10. Nxg7 {White takes g7.} 10... d5 {Black strikes in the centre.} 11. Kc1 {White threatens to drive the rook away.} 11... Qd3 {Black offers the queens.} 12. Qxd3 {White takes.} 12... Nxd3+ {Black takes back.} 13. Kb1 {The king steps aside.} 13... Rb2+ {Check.} 14. Ka1 {The corner.} 14... Rxb3 {Black takes h2.} 15. Rf3 {And White won the ending.}
+= After the hasty first move White needed great care: b3 kept the queen's side closed, and Black's attack slowly ran out.
+| This is, however (as, I believe, first pointed out by Tschigorin) not the case: 1.Nxd7, Qb1+; 2.Kd2, Qxb2+; 3.Kd1, Qb3+; 4.Ke2, Qc4+; 5.Ke1, Qxc3+; 6.Bd2, Qa1+; 7.Ke2, and White should easily win.
+| 3...Qxe4+. Here White must be extremely careful in selecting his reply. If he plays the plausible 4.Kd1, Qb1+; 5.Bc1, Nd3; 6.Qxd6, Nxb2+; 7.Ke2, Qe4+; 8.Be3, Qxe3+, equalising the material forces, and with good chances for a draw.
+| 5.b3. A very important manoeuvre, the key to White's defence. 5.Qe2 instead, Black will answer by Qd5, and have all the queen's side at his own disposal.
+| 5...Re8. To take the a-pawn would not be sufficient to keep the balance of forces; White would reply with Kd1 or b5, and very soon be able to assume the attack.
+| 6...Qh3. The first symptom of the gradual exhaustion of Black's attack. The Queen would be better posted somewhere on the queen's side; but Qd5 is not playable, as c4 would now force the exchange of Queens.
+| 8...Ra2. Black's pieces are well placed, but they do not threaten anything. 11.Kc1. White threatens to drive the Rook away, in order to bring matters speedily to a climax.
+|? @0 ; Nxd7 Qb1+ Kd2 Qxb2+ Kd1 Qb3+ Ke2 Qc4+ Ke1 Qxc3+ Bd2 Qa1+ Ke2 ; Better was 1.Nxd7! There is no perpetual check: 1...Qb1+ 2.Kd2 Qxb2+ 3.Kd1 Qb3+ 4.Ke2 Qc4+ 5.Ke1 Qxc3+ 6.Bd2 Qa1+ 7.Ke2 and White should easily win.
+!? 0 1 | Lasker played Rf1 here, fearing a perpetual check after Nxd7. What was stronger? | Nxd7, taking the rook: the checks run out | Rf1, the move played ~ Safe enough, but Nxd7 wins a whole rook and the checks soon stop. | Bc1, guarding b2 ~ Safe, but Nxd7 wins a whole rook.
+!! 8 1 | Find the key to the defence.
+
+## Steinitz against Lasker: only one move saves
+| This diagram shows the state of the game No. 18, at move 33, White to play, of my match with Mr. Steinitz. I recommend you the careful study of this position, in which White can keep the balance only by a very ingenious manoeuvre of defence.
+| The question concerns only the next move of White. Black threatens 1...Nxf3+; 2.Nxf3, Bxf3; 3.Qxf3, Qe1+, winning. How is White to save his game?
+fen: 2r3k1/1b1n3p/p3q1p1/1p2np2/8/1P3PP1/P2R1Q1P/1B1NN1K1 w - - 0 33
+source: Common Sense in Chess, lecture 9
+33. Kf1 {The only move to save the game.}
+= Only the quiet king move meets every threat; the game ended in a draw.
+| If 33.Rf2, Rxf2; 34.Qxf2, Qc6; 35.Kg2, Nxf3; 36.Nxf3, Ne5, will regain the piece and keep the Pawn plus.
+| If 33.Re2, Rc1; 34.Bc2, Qd5; 35.Ne3, Qxf3, or else 35.Rd2, Nxf3+; 36.Nxf3, Qxf3; 37.Qxf3, Bxf3; 38.Rxd7, Rxc2, should win. 33.Ne3 may be answered by 33...Rc1; 34.Rd1, Nxf3+; 35.Nxf3, Rxd1+; 36.Nxd1, Qd5, again remaining a Pawn ahead.
+| If 33.Kg2, Nxf3; 34.Nxf3, Ne5; 35.Rd3, Rc1; 36.Rd8+, Kg7; 37.Qa7, Qc6, will yield an irresistible attack to the second player.
+| The move actually made, and the only one to save the game (which ended in a draw) was 33.Kf1! against which Black must play very cautiously not to be at a disadvantage; any too violent attack will fail.
+| You will have sometimes to look very deep into the position to find a good move for the defence. But this much, I believe, I can promise you, that if you follow the rules laid down, you will not search in vain. If you will seek you will find, no matter how dangerous the attack may look.
+!? 0 1 | Black threatens Nxf3+, Bxf3 and Qe1+. How does White save the game? | Kf1, the only move | Kg2, guarding f3 ~ Then Nxf3, Nxf3 Ne5 and an irresistible attack follows. | Re2, guarding e1 ~ Then Rc1, Bc2 Qd5 and f3 falls. | Rf2, offering the exchange ~ Rxf2, Qxf2 Qc6 and Black keeps the extra pawn.
+!! 0 1 | Find the only move that saves the game.
 
