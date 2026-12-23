@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224g";
-import * as aiCoach from "./coachaccess.js?v=20261224g";
-import { BOOKS } from "./authors.js?v=20261224g";
-import { PIECES, miniArrow } from "./pieces.js?v=20261224g";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224g";
-import { logAttempt } from "./traininglog.js?v=20261224g";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224g";
+import * as core from "./core.js?v=20261224m";
+import * as aiCoach from "./coachaccess.js?v=20261224m";
+import { BOOKS } from "./authors.js?v=20261224m";
+import { PIECES, miniArrow } from "./pieces.js?v=20261224m";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224m";
+import { logAttempt } from "./traininglog.js?v=20261224m";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224m";
 
-const V = "20261224g";
+const V = "20261224m";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1151,6 +1151,9 @@ function showBook(course, questions, to = null, at = null) {
     if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
     const pic = span.closest("[data-para]").dataset.pic;
     if (began && pic) picture(Number(pic));
+    // A paragraph of an example puts that example on the board, so what the sentence names is there to see.
+    const of = span.closest("[data-para]").dataset.of, ex = of && examples.get(of);
+    if (began && ex && panel.owner !== ex) { panel.use(ex); ex.go(0); }
     const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
     if (mv) point(mv);
     // While a sentence is read, every square it names turns red and every piece it names gets a circle.
@@ -1370,9 +1373,10 @@ function bookVis(el) {
   if (el._marks && el._marks.length && el.dataset.fen) {
     const at = boardOf(el.dataset.fen), flip = el.dataset.side === "b", grid = el.querySelector(".mini-board") || el;
     const xy = (sq) => { const x = "abcdefgh".indexOf(sq[0]), y = 8 - Number(sq[1]); return flip ? [7 - x, 7 - y] : [x, y]; };
-    const shapes = el._marks.map(([sq, pc]) => {
+    // A piece that is not on the board yet (the board still shows the last example) waits for its board.
+    const shapes = el._marks.filter(([sq, pc]) => !pc || (at[sq] || "").toLowerCase() === pc).map(([sq, pc]) => {
       const [x, y] = xy(sq);
-      return pc && (at[sq] || "").toLowerCase() === pc
+      return pc
         ? `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.44" class="book-ring"/>`
         : `<rect x="${x}" y="${y}" width="1" height="1" class="book-red"/>`;
     });
