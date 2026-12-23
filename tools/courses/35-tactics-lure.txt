@@ -1,0 +1,129 @@
+id: tactics-lure
+title: Lure and deflect
+side: w
+kind: Middlegame tactics
+level: 900 to 1800
+cover: 2knR3/ppp2rpp/3b4/5q2/3p4/7P/PPP1QPP1/4R1K1 w - - 4 19
+blurb: Pull a defender away, lure a piece onto a bad square, or take the guard.
+// Positions from the Lichess open puzzle database (CC0), notes written for this course.
+
+# Deflection
+> A deflection forces a defender to leave its post. Look at what each enemy piece guards. If one piece does an important job, give it something it must take or a check it must answer, and the job is left undone.
+
+## Pull the king off g3
+fen: 6k1/1rp2p1p/1q1p2p1/3P3n/1PRbPP2/6PP/2Q3BK/4R3 w - - 3 35
+as: b
+rating: 808
+source: lichess.org/training/UeqD3
+Re2 Bg1+ {The king on h2 is the only guard of the g3 pawn. Bg1+ makes it step away, and the queen on b6 backs the bishop down the long diagonal.} Kh1 Nxg3# {The knight takes g3 with check. The bishop on g1 covers h2 and the queen covers g1: mate.}
+
+## Give a rook, take a queen
+fen: 1q2r2k/4Q1bp/2p3p1/p7/8/7P/P4PP1/2RR2K1 w - - 1 26
+as: b
+rating: 1075
+source: lichess.org/training/COwcm
+Qd6 Re1+ {The white queen on d6 is guarded only by the rook on d1. Re1+ gives your rook with check, and that rook must take it.} Rxe1 Qxd6 {The d1 rook left the d-file, so d6 has no guard now. Take the queen.} Re8+ Bf8 {Block the check with the bishop. You are a queen for a rook up.}
+
+## The knight that guards g8
+fen: 6rk/1p4b1/p1nN2Qn/P1p4p/3p1p1q/3P1P2/1PPB3N/6RK b - - 0 32
+as: w
+rating: 1388
+source: lichess.org/training/dNcyj
+Bf8 Nf7+ {Only the knight on h6 guards the rook on g8. Nf7+ checks the king, and the h6 knight has to take.} Nxf7 Qxg8# {g8 lost its guard. Take the rook: the rook on g1 backs the queen up the g-file, and it is mate.}
+
+## The queen that guards f3
+fen: 4r1k1/5ppp/1NP5/pP6/3P4/2q2PPb/7P/R2Q3K w - - 3 28
+as: b
+rating: 1478
+source: lichess.org/training/iE4t7
+Nd5 Re1+ {The queen on d1 guards f3 along the diagonal. Re1+ forces it to take your rook on e1.} Qxe1 Qxf3+ {Now f3 is loose. Take it with check, and the bishop on h3 is ready to back up g2.} Kg1 Qg2# {The bishop guards the queen on g2: mate.}
+
+## Drive the king from d8
+fen: 2krr3/ppp2ppb/8/3NP3/q2n2PP/P7/1PPQ2B1/2KR3R b - - 2 21
+as: w
+rating: 1612
+source: lichess.org/training/LKwFr
+Nxc2 Ne7+ {The king on c8 and the rook on e8 both guard the rook on d8. Ne7+ chases the king into the corner.} Kb8 Qxd8+ {Now only the e8 rook guards d8. Give your queen there: it must take.} Rxd8 Rxd8# {The pawns on a7, b7 and c7 lock the king in. The rook on d8 is mate.}
+
+# Lure
+> A lure, or decoy, is the other way round: you force an enemy piece onto a square where it gets hit. Most often it is the king. A sacrifice pulls it onto a square next to your next check, or onto the same line as something else you can hit.
+
+## Pull the king to d8
+fen: 2knR3/ppp2rpp/3b4/3q4/3p4/7P/PPP1QPP1/4R1K1 b - - 3 18
+as: w
+rating: 972
+source: lichess.org/training/IfnJ6
+Qf5 Rxd8+ {Take the knight with check. If the king takes back, it stands on d8, right next to e8.} Kxd8 Qe8# {The rook on e1 guards your queen. The king has nowhere to go: mate.}
+
+## Pull the king to f1
+fen: 6k1/1p1R2p1/7p/8/8/2qP1PP1/4rQ1P/4rRK1 w - - 5 28
+as: b
+rating: 1283
+source: lichess.org/training/QppQM
+Qd4 Rxf1+ {Take the rook with check. The king has to take back, and it lands on the back rank.} Kxf1 Qe1# {The rook on e2 guards your queen and holds the second rank. Mate.}
+
+## Lure the rook to d3
+fen: 3r2k1/ppp4p/4q1p1/8/2P5/3r1QRP/PP3P2/6RK w - - 0 32
+as: b
+rating: 1350
+source: lichess.org/training/tCITO
+Qxd3 Rxd3 {White took your rook. Take the queen back: if the rook on g3 takes again, it lands on d3.} Rxd3 Qe4+ {Check to the king, and the queen hits the rook on d3 at the same time.} Kh2 Qxd3 {Take the rook. You have a queen against a rook.}
+
+## Pull the king into the open
+fen: r3k1nr/3bbpp1/1q2p3/3pP3/1p1P1PP1/1p1QBN1p/1P1NB2P/K1R4R w kq - 0 24
+as: b
+rating: 1452
+source: lichess.org/training/Utel0
+Kb1 Ra1+ {Give the rook. If the king takes, it stands on the open a-file.} Kxa1 Qa5+ {Check down the a-file. The king has to go back to b1.} Kb1 Qa2# {The b3 pawn guards your queen and covers c2. Mate.}
+
+## A queen for a fork
+fen: r5k1/b2b2pp/p3p3/1pN1q3/1Pp5/P4Q2/5PPP/2R3K1 b - - 1 21
+as: w
+rating: 1585
+source: lichess.org/training/OPcSU
+Rf8 Qxf8+ {Give the queen for the rook. The king has to take back, and f8 is a knight's jump from d7.} Kxf8 Nxd7+ {Take the bishop with check. The knight on d7 hits the king and the queen on e5.} Ke8 Nxe5 {Take the queen. You won a rook and a bishop.}
+
+# Take the defender
+> If a piece is guarded once, take the guard and the piece hangs. Count the guards of every target. When there is only one, ask: can I take it, trade it off, or chase it away?
+
+## Trade off the guard
+fen: 6k1/1p4p1/3p3p/1Pp1p3/r1b1P3/5P1P/3N2P1/1R5K b - - 0 35
+as: w
+rating: 865
+source: lichess.org/training/yB3mq
+Rb4 Rxb4 {The rook on b4 is the only guard of the bishop on c4. Take it.} cxb4 Nxc4 {The pawn took back, and nothing guards the bishop now. Take it.}
+
+## The bishop that guards f5
+fen: r4r1k/1b3p1p/5p2/p4N2/Pb5R/1P1B1qPP/4RP2/3Q2K1 w - - 5 33
+as: b
+rating: 1069
+source: lichess.org/training/ZPQu2
+Be4 Bxe4 {The bishop on e4 hits your queen and guards the knight on f5. Take it.} Rhxe4 Qxf5 {White took back with the rook, and nothing guards f5 any more. Take the knight.}
+
+## The knight that guards a4
+fen: 2kr3r/1pp1nppp/p5b1/1B6/1b1qP3/2N4P/PPPBQPP1/2KR3R w - - 0 15
+as: b
+rating: 1295
+source: lichess.org/training/gCdbV
+Ba4 Bxc3 {Only the knight on c3 guards the bishop on a4. Take the knight.} Bxc3 Qxa4 {The bishop took back and hit your queen, but the queen escapes by taking on a4.}
+
+## Block the queen's guard
+fen: 5rk1/pp3pp1/3br1qp/3R4/3P4/2P1PR2/PP3QPP/6K1 b - - 0 29
+as: w
+rating: 1091
+source: lichess.org/training/i41kJ
+Rf6 Rxf6 {The rook on f6 guards the bishop on d6. Take it.} gxf6 Rxd6 {The pawn took back on f6, and now it stands between the queen on g6 and d6. Take the bishop.} Qb1+ Qf1 {Block the check. You are a bishop up.}
+
+## Trade the queens first
+fen: 3r2k1/3rqpp1/p2Nb2p/1p2P3/2pR4/P4Q1P/1P3PP1/4R1K1 b - - 2 31
+as: w
+rating: 1656
+source: lichess.org/training/1kfQF
+f6 exf6 {Take the pawn: it hits the queen on e7.} Qxf6 Qxf6 {Trade queens. The black queen was the only guard of the bishop on e6.} gxf6 Rxe6 {The f7 pawn is gone and so is the queen. Nothing guards e6: take the bishop.}
+
+## The bishop that guards g7
+fen: rn1q1rk1/pp2pp2/2p2b1P/6B1/3Pp1Q1/2P1P3/PP3PP1/R3K2R b KQ - 2 15
+as: w
+rating: 842
+source: lichess.org/training/taCR4
+Kh8 Bxf6+ {The bishop on f6 is the one piece that guards g7. Take it, with check.} exf6 Qg7# {The pawn on h6 guards your queen. Mate.}

@@ -284,7 +284,8 @@ function trainingCard(t, s) {
 const STEP_NAME = { opening: "Study the course", "change-opening": "Try another opening", phase: "Course",
   keep: "Keep going", switch: "Try something else", puzzles: "Puzzles", clock: "Slow down" };
 const COURSE_NAME = { puzzles: "Your puzzles", endgames: "Endgames", "tactics-double": "Double attacks",
-  "tactics-king": "Attack the king", "tactics-mates": "Checkmate patterns", "endgame-pawns": "Pawns in the ending",
+  "tactics-king": "Attack the king", "tactics-mates": "Checkmate patterns", "tactics-lure": "Lure and deflect",
+  "tactics-surprise": "Surprise moves", "endgame-pawns": "Pawns in the ending",
   "endgame-pieces": "Pieces in the ending", "endgame-rooks": "Rook endings", "endgame-essentials": "Endgame Essentials",
   "endgame-five-pawns": "Five-pawn endings" };
 

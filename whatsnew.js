@@ -102,6 +102,8 @@ export const NEW = [
   { id: "faster-site", date: "2026-12-22", view: "home", title: "Faster: the site opens from your phone's own copy" },
   { id: "learn-phases", date: "2026-12-22", view: "middlegame", title: "Learn by phase: Openings, Middlegame, Endgames" },
   { id: "stats-in-profile", date: "2026-12-22", view: "stats", title: "Stats now sits under Profile" },
+  { id: "course-tactics-lure", date: "2026-12-23", view: "middlegame", title: "New middlegame tactics: Lure and deflect, Surprise moves" },
+  { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
 ];
 
 const DAYS = 21;

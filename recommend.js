@@ -5,16 +5,16 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Chess } from "./chess.js?v=20261223b";
+import { Chess } from "./chess.js?v=20261223c";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first.
 export const BANDS = [
   { upTo: 1000, name: "Loose pieces", tip: "Games are decided by pieces left unprotected: you hang them or miss free ones.", range: "under 1000",
     courses: ["tactics-mates", "e4-starter", "endgame-essentials", "tactics-double"] },
   { upTo: 1400, name: "Tactics", tip: "Games are decided by short combinations: forks, pins and attacks on the king.", range: "1000 to 1400",
-    courses: ["tactics-double", "tactics-king", "endgame-pawns", "book-capablanca"] },
+    courses: ["tactics-double", "tactics-king", "tactics-lure", "endgame-pawns", "book-capablanca"] },
   { upTo: 1800, name: "Plans", tip: "Games are decided by what you do in quiet positions: where your pieces go and which pawn breaks to play.", range: "1400 to 1800",
-    courses: ["book-capablanca", "tactics-king", "endgame-rooks", "endgame-pieces", "book-nimzowitsch"] },
+    courses: ["book-capablanca", "tactics-surprise", "tactics-king", "endgame-rooks", "endgame-pieces", "book-nimzowitsch"] },
   { upTo: Infinity, name: "Endgames", tip: "Games are decided after the trade-offs: converting small edges and holding worse endings.", range: "1800 and up",
     courses: ["endgame-five-pawns", "book-nimzowitsch", "endgame-rooks", "book-lasker"] },
 ];
@@ -29,7 +29,7 @@ function forWeakSpot(key, band) {
   switch (key) {
     case "missedMate": return ["tactics-mates", "tactics-king"];
     case "allowedMate": return ["tactics-king", "tactics-mates"];
-    case "fork": case "pin": case "tactic": case "free": return ["tactics-double", "tactics-king"];
+    case "fork": case "pin": case "tactic": case "free": return ["tactics-double", "tactics-lure", "tactics-surprise", "tactics-king"];
     case "hanging": return band < 2 ? ["tactics-double", "tactics-mates"] : ["book-capablanca", "tactics-double"];
     case "middlegame": return band < 2 ? ["book-capablanca", "book-nimzowitsch"] : ["book-nimzowitsch", "book-capablanca"];
     case "endgame": return [ENDGAMES[band], ...ENDGAMES];
