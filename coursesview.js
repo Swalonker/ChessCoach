@@ -810,6 +810,9 @@ function showBook(course, questions, to = null, at = null) {
     });
     el.dataset.para = paras++;
     el.innerHTML = el._words.join(" ");
+    // A diagram without moves shows what the paragraph just before it says: the board puts it up with that paragraph.
+    const next = blocks[i + 1], k = next && next.matches(".book-line") && !el.dataset.of ? Number(next.dataset.side) : -1;
+    if (k >= 0 && !sides[k].item.moves.length) el.dataset.pic = k;
   });
   src.remove();
   let pages = [], cur = 0, per = 1, rest = [];
@@ -871,6 +874,7 @@ function showBook(course, questions, to = null, at = null) {
       if (el.matches(".book-play") && body.children.length) body = newPage();      // every puzzle has a page, so the board shows the one you see
       body.append(el);
       if (fits()) continue;
+      if (el.matches(".book-foot") && !el.querySelector("button") && body.children.length > 1) { el.remove(); continue; }      // "End of chapter 2" gets no page of its own
       if (el._words) {                                 // a paragraph runs on to the next page
         const words = el._words;
         let lo = 0, hi = words.length - 1;
@@ -885,6 +889,7 @@ function showBook(course, questions, to = null, at = null) {
           more.innerHTML = more._words.join(" ");
           more.dataset.rest = "1"; more.dataset.block = el.dataset.block; more.dataset.para = el.dataset.para;
           if (el.dataset.of) more.dataset.of = el.dataset.of;
+          if (el.dataset.pic) more.dataset.pic = el.dataset.pic;
           rest.push(more); queue.unshift(more);
           body = newPage();
           continue;
@@ -927,10 +932,10 @@ function showBook(course, questions, to = null, at = null) {
   const pick = () => {
     const page = pages[cur];
     if (!page) return;
-    const el = page.querySelector(".book-game, .book-line, .book-puzzle");
+    const el = page.querySelector(".book-game, .book-line, .book-puzzle, [data-pic]");
     let owner = null;
     if (el && el.matches(".book-game")) owner = examples.get(el.dataset.game);
-    else if (el && el.matches(".book-line")) owner = sideLine(Number(el.dataset.side));
+    else if (el && el.matches(".book-line, [data-pic]")) owner = sideLine(Number(el.dataset.side ?? el.dataset.pic));
     else if (el) owner = puzzleOwners[Number(el.dataset.puzzle)];
     else { const of = page.querySelector("[data-of]"); if (of) owner = examples.get(of.dataset.of); }
     if (!owner) { if (!panel.owner) { const g = examples.values().next().value; if (g) panel.use(g); else if (sides.length) panel.use(sideLine(0)); } return; }
@@ -955,6 +960,7 @@ function showBook(course, questions, to = null, at = null) {
     stopPace();
     if (bookReading || !owner || !owner.go || owner.kind === "puzzle") return;
     try { if (reader.on) return; } catch (e) { return; }
+    if (owner.kind === "side" && !owner.ucis.length) { pictures(page); return; }
     let to = 0;
     if (owner.kind === "game") {
       const plies = [...page.querySelectorAll(`.book-mv[data-ex="${owner.id}"]`)].map((x) => Number(x.dataset.ply));
@@ -994,6 +1000,32 @@ function showBook(course, questions, to = null, at = null) {
     };
     paceTimer = setTimeout(tick, next());
   };
+  // The still diagram of a paragraph goes on the board.
+  const picture = (k) => {
+    const o = panel.owner;
+    if (!(o && o.kind === "side" && o.k === k)) panel.use(sideLine(k));
+  };
+  // A page with several of them: each one goes on when the reader gets to its paragraph.
+  const pictures = (page) => {
+    const list = [];
+    let words = 0;
+    for (const el of page.querySelector(".book-body").children) {
+      if (el.dataset.pic) list.push([Number(el.dataset.pic), words]);
+      words += el.textContent.split(/\s+/).filter(Boolean).length;
+    }
+    const began = Date.now(), word = 60000 / readSpeed();
+    let was = panel.owner;
+    const turn = (i) => {
+      if (i >= list.length) { paceTimer = 0; return; }
+      paceTimer = setTimeout(() => {
+        if (panel.owner !== was || !stage.isConnected || pages[cur] !== page) { paceTimer = 0; return; }      // the reader chose another board, or left
+        picture(list[i][0]);
+        was = panel.owner;
+        turn(i + 1);
+      }, Math.max(list[i][1] * word - (Date.now() - began), 1800));
+    };
+    turn(list.length && list[0][0] === panel.owner.k ? 1 : 0);
+  };
   // How fast this reader reads, learned from the time spent on each page (words a minute).
   // A page flipped much faster than usual is skimmed, not read, and does not count.
   const SPEED = "chess-coach.book-wpm";
@@ -1030,9 +1062,11 @@ function showBook(course, questions, to = null, at = null) {
     b.querySelector(".book-arrow")?.remove();
     if (!name) return;
     // If the game on the board has that piece going there, show the board right after that move.
+    // When it stands there already ("the knight on c6"), the text is about this position: the board stays.
     const o = panel.owner;
     if (pc && o && o.ucis && o.go) {
-      const hits = o.ucis.map((u, i) => (u.slice(2, 4) === name && (o.fen(i).split(" ")[0].replace(/\d/g, (d) => ".".repeat(d)).replace(/\//g, "")["abcdefgh".indexOf(u[0]) + 8 * (8 - Number(u[1]))] || "").toLowerCase() === pc ? i + 1 : -1)).filter((i) => i > 0);
+      const on = (i, sq) => (o.fen(i).split(" ")[0].replace(/\d/g, (d) => ".".repeat(d)).replace(/\//g, "")["abcdefgh".indexOf(sq[0]) + 8 * (8 - Number(sq[1]))] || "").toLowerCase();
+      const hits = on(o.at, name) === pc ? [] : o.ucis.map((u, i) => (u.slice(2, 4) === name && on(i, u) === pc ? i + 1 : -1)).filter((i) => i > 0);
       const to = hits.find((i) => i >= o.at) || hits[hits.length - 1];
       if (to && to !== o.at) { if (o.take) o.take(0); o.go(to); }
     }
@@ -1081,6 +1115,7 @@ function showBook(course, questions, to = null, at = null) {
     let w = 0;
     while (w + 1 < times.length && times[w + 1] <= t) w++;
     if (p === reader.p && w === reader.w) return;
+    const began = p !== reader.p;
     reader.p = p; reader.w = w;
     for (const x of stage.querySelectorAll(".w.reading")) x.classList.remove("reading");
     const span = stage.querySelector(`[data-para="${reader.dom[p]}"] .w[data-w="${w}"]`);
@@ -1089,6 +1124,8 @@ function showBook(course, questions, to = null, at = null) {
     showVis(span.dataset.v);
     const n = pages.indexOf(span.closest(".book-page"));
     if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
+    const pic = span.closest("[data-para]").dataset.pic;
+    if (began && pic) picture(Number(pic));
     const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
     if (mv) point(mv);
     if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc); reader.lit = { p, w }; }
