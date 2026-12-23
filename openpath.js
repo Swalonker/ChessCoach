@@ -887,6 +887,18 @@ function leftText(left) {
   if (left.kind === "they") return `<b class="tree-move">${dot(THEIR)}They: ${esc(moveNo(left.ply, left.san))}</b><span class="tree-why">Not in the book</span>`;
   return `<b class="tree-move">${dot("var(--good)")}Book to move ${Math.max(1, Math.ceil(left.ply / 2))}</b>`;
 }
+// Games that left the book by the same move from the same position: one card. The way out met most
+// comes first, and in each the newest game.
+function waysOut(games) {
+  const out = new Map();
+  for (const g of games) {
+    const key = [g.left.kind, spot(g.left.before), g.left.played].join("|");
+    if (!out.has(key)) out.set(key, []);
+    out.get(key).push(g);
+  }
+  return [...out.values()].sort((a, b) => b.length - a.length);
+}
+
 function stepGames(body) {
   const { o, bk, games } = cur;
   if (!games.length) {
@@ -901,20 +913,21 @@ function stepGames(body) {
   }
   const count = (k) => games.filter((g) => g.left.kind === k).length;
   const bar = (k, label, color) => `<div class="open-tally"><b>${count(k)}</b><span>${label}</span><span class="spar-share"><i style="width:${Math.round((100 * count(k)) / games.length)}%;background:${color}"></i></span></div>`;
-  const shown = games.slice(0, 24);
+  const shown = waysOut(games).slice(0, 24);
   body.innerHTML = `<div class="card open-card open-tallies">
       ${bar("you", "You left the book first", SLIP)}${bar("they", "They left it first", THEIR)}${bar("end", "Book to its last move", "var(--good)")}
     </div>
-    <div class="open-games">${shown.map((g, i) => {
+    <div class="open-games">${shown.map((same, i) => {
+      const g = same[0];
       const go = g.left.kind === "you" ? "Learn this line" : g.left.kind === "they" ? "Analyse" : "Play this line from memory";
       return `<button class="tree-opt open-game" data-mine="${i}">
         <span class="tree-board">${leftPic(g.left, o.side)}</span>
         <span class="tree-text">${leftText(g.left)}
-          <span class="muted open-who">${esc(g.title)}${g.result ? ` · ${esc(g.result)}` : ""}</span>
+          <span class="muted open-who">${same.length > 1 ? `${same.length} games, last ` : ""}${esc(g.title)}${g.result ? ` · ${esc(g.result)}` : ""}</span>
           <span class="count">${go} ›</span></span>
       </button>`; }).join("")}</div>${nextRow("games")}`;
   for (const b of body.querySelectorAll("[data-mine]")) b.onclick = () => {
-    const left = shown[Number(b.dataset.mine)].left;
+    const left = shown[Number(b.dataset.mine)][0].left;
     path.stepDone(AREA, o.id, "games");
     if (left.kind === "they" || !left.lines[0]) { top(); return app.analyse(left.moves, o.side === "b"); }
     learn(o, bk, [left.lines[0]], "games");

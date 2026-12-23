@@ -2272,12 +2272,13 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .open-moves .chip.on { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
 @media (min-width: 700px) {
   .open-structs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .open-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 900px) {
   .open-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; align-items: start; }
   .open-ideas > .open-plans { grid-column: 2; grid-row: 2 / span 2; }      /* the other cards stand left of it */
-  .open-path .path-body > .open-play-card, .open-path .path-body > .open-tallies { max-width: 520px; }
+  .open-ideas > .card:nth-child(-n+2) { align-self: stretch; }              /* the two boards on top end on one line */
+  .open-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .open-path .path-body > .open-play-card, .open-path .path-body > .open-tallies { max-width: calc(50% - 5px); }      /* as wide as a card in the left column */
   .open-moves { max-height: 260px; }
 }
 .home-course[hidden] { display: none !important; }
