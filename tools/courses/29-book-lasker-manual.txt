@@ -256,3 +256,225 @@ source: Lasker's Manual of Chess, Third Book, example 21 (Prof. Berger v Dr. Sch
 1. g4 {The pawn attacks the bishop that pins, and the f-pawn that guards.} 1... Bg6 2. gxf5 2... Bxf5 3. Bxe4 3... Bxe4 4. Nc3 4... Bxf3 5. Nxd5 5... Bxd1 6. Nxc7+ 6... Kf7 7. Nxa8 7... Bf3 8. dxe5 {And White won.}
 = A web of tasks: the f-pawn guards the knight, the bishop pins; attack the f-pawn and the web tears.
 
+
+part: Third Book | 3 | Desperadoes, intentions and threats
+# Desperadoes, intentions and threats
+> A piece with a task loses its freedom; a piece that is lost anyway runs amok; and a threat is a combination that has not happened yet. Twelve positions.
+## A king with a task
+| 22. White to play. The Black King has the function of guarding the Queen; its domain is therefore decreased; it cannot go to f8 nor to f7. The Black Queen has to guard against two Mates. Therefore, 1.Bf7+ wins the Queen or forces mate.
+fen: 4k3/1pQq4/b2P4/3B4/8/8/8/6K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 22
+1. Bf7+ {The bishop checks from the square the king may not take.} 1... Kxf7 {If the king takes, he leaves the queen.} 2. Qxd7+ {The queen falls.}
+= The king had to guard the queen, the queen had to guard two mates: one check overloads them both.
+|? @1 ; Kf8 Qd8+ Qe8 Qxe8+ ; If the king steps aside, the queen mates on the back rank.
+!! 0 1 | His king must guard the queen and his queen two mates. Check where the king cannot take in peace.
+| Sometimes a piece, without intending to, performs a task favourable to the opponent. For instance, it obstructs a passed pawn that would otherwise Queen; or it renders a too feeble resistance and threatens to fall an easy prey. Such pieces are possessed of a veritable fury of aggression. They run "amok." They are desperadoes.
+|_ The "desperado" motif is very frequent.
+## The desperado rook
+| 23. Black to play. In diagram 23 the Rook is desperado. As long as it stays on a1 merely protecting a2 everything is in danger. Therefore it seeks a target, the most valuable to the opponent, the King.
+fen: 7k/8/6P1/7P/8/1B6/p1K5/r7 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 23
+1... Rc1+ {The rook gives itself up with check, and the pawn queens.} 2. Kxc1 2... a1=Q+ {And Black wins.}
+= A rook that only blocks its own pawn is worth more as a sacrifice that lets the pawn through.
+!! 0 3 | Your rook on a1 is in the way of its own pawn. Give it up with check.
+## Forgacs v Duras
+| 24. Black, Duras, to play. The Queen on d6 is desperado because on its account the rook on e2 is in danger. It therefore annihilates the strongest adversary that happens to be within its reach. 1...Qxe5 and wins.
+fen: 4r2k/pp1n1p1p/2pq1pp1/3PB2b/2P2P2/1P1B2R1/P3rQ1P/1K4R1 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 24 (Forgacs v Duras)
+1... Qxe5 {The queen takes the strongest piece in reach.}
+= A piece in danger takes the most valuable thing it can reach before it goes.
+## Marco's missed mate
+| 25. Black, Marco, to play, against Popiel. The Black Bishop on d4 is pinned! if it moves, the Rook is lost. It is also assailed by overpowering numbers. It looks for something to attack. It can indeed threaten, the greatest threat of all, namely, Checkmate by Bg1. Marco did not see the move and resigned a game that he should have won.
+fen: 7k/1b1r2p1/p6p/1p2qN2/3bP3/3Q4/P5PP/1B1R3K b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 25 (Popiel v Marco)
+1... Bg1 {The pinned bishop threatens mate on h2.}
+= A pinned piece that is lost anyway can still make the biggest threat on the board.
+|? @1 ; Kxg1 Qxh2+ ; If the king takes the bishop, the queen comes in with check.
+!! 0 1 | Your bishop on d4 is pinned and attacked. Find the move that threatens mate.
+!? 0 1 | The bishop on d4 is pinned and attacked by many. What should it do? | Move anyway, to g1, threatening Qxh2 mate | Stay, as moving loses the rook on d7 ~ It is lost anyway; the mate threat outweighs the rook. | Resign, as Marco did ~ That was the mistake: Bg1 wins.
+## White v Oppen
+| 26. White, against Oppen, to play. The White Knight obstructs its own Rook which otherwise would be able to strike a death-blow by Re7. It is desperado and makes the furious attack 1.Nd5. Black replies cxd5. Now 2.Re7 would have won, but 2.Rxh7+ Kxh7 3.Qh5+ Kg8 4.Re7 is still more conclusive.
+fen: r4r1k/ppR4p/1qp2p2/6p1/1PPn4/P3N3/6PP/3QR2K w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 26
+1. Nd5 {The knight gets out of the rook's way with a furious attack.} 1... cxd5 2. Rxh7+ {Still more conclusive than 2.Re7.} 2... Kxh7 3. Qh5+ 3... Kg8 4. Re7 {The rook strikes the death-blow on the seventh rank.}
+= A knight that blocks its own rook throws itself at the enemy, and the rook comes through.
+|? @2 ; Ree7 ; 2.Re7 would also have won.
+!! 0 1 | Your knight on e3 is in the way of the rook on e1. Throw it into the attack.
+## The knight in desperado mood
+| 27. White to play and win. The Knight on e5 and the Pawn on f6 obstruct their own Queen. The Pawn on f6 is blocked by the Black Pawn on f7, which guards the queen's bishop and the g-pawn. That g-pawn is also guarded by the h-pawn, which has to protect the King against Qh4. The Knight on e5 is in desperado mood. Is that Black g-pawn guarded at all? All functions considered, no! Hence 1.Nxg6+ Kg8 2.Qh4 and wins.
+fen: 3q1r1k/2p2p1p/3bbPp1/3pN1N1/3Q4/7P/5PP1/6K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 27
+1. Nxg6+ {The knight clears the diagonal of the queen with check.} 1... Kg8 2. Qh4 {And wins: Qh7 mate is coming.}
+= Count the functions: the pawn that seems twice guarded is guarded by no one.
+|? @1 ; hxg6 Qh4+ ; If the h-pawn takes, the queen checks on h4 and mates.
+|? @1 ; fxg6 f7+ ; If the f-pawn takes, the f-pawn checks with discovery.
+!! 0 3 | Your knight on e5 blocks the queen. Take on g6 with check, then bring the queen to the h-file.
+| To understand the motifs of this combination one must dig deep.
+## Tarrasch v Lasker
+| 28. Black, Em. Lasker, to play, against Tarrasch. White is attacking Queen and Rook with his e-pawn; hence, both are desperados: they look for checks, for an attack on the Queen, for captures, for strong threats regardless of the sacrifice involved. 1...Rd1+ suggests itself, but that check is adequately guarded by the White Queen. Here is the function motif holding the White Queen. The White Queen guards the f-pawn, which also is guarded by the g-pawn; and that g-pawn has to guard against the Check of the Black Queen. Considering the functions of the White Queen and g-pawn, the White f-pawn is not defended at all. Hence 1...Rxf4 and everything else follows easily. Black wins.
+fen: 6k1/1p3pp1/1n1r1q1p/1N2P3/ppr2P2/2P1RQP1/P6P/6K1 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 28 (Tarrasch v Em. Lasker)
+1... Rxf4 {The f-pawn is guarded twice, by queen and g-pawn, and by neither in truth.}
+= Two attacked pieces become desperadoes, and the pawn that looks guarded twice is the target.
+!! 0 1 | Your queen and rook on d6 are attacked by the e-pawn. Which White pawn is not really guarded?
+| Even after the Chess-player in trying to detect the combination latent in a position has recognized the motifs at his disposal and by them has been led to unearth the various forcible moves which promise success, he has often still to determine the order in which these violent blows should be struck. To choose this order indifferently may permit a defence that, with proper discrimination, would not have been possible.
+## The order of the blows
+| 29. White, Bogoljubow, Reti and Spielmann, to play, against Englund, Jacobson, Nyholm and Olson. The attack on f7 has been beaten back, but White contemplates a move that attacks several things at once, namely, Re7. This move cannot be prevented if preceded by Rfe1 or by Qe3. On the other hand, White has a weak d-pawn and Black threatens, after Rad8 to force the exchange of Queens.
+| Against 1.Rfe1 the reply Rad8 would force 2.d5 cxd5, and Black would breathe, possibly win. There remains 1.Qe3. Of course, the reply Rae8 would fail because of 2.Rxf7, since the Black king's rook would be overburdened with functions. But how about 1...Rad8? Then 2.Re7 fails on account of 2...Qxd4, and White has no time for 3.Rxf7 before exchanging Queens, nor afterwards because of 4...Rxd4.
+| This being the state of affairs, everything depends on timing the various moves rightly. Thus the idea occurs to precede Re7 by Rxf7. And now the combination is discovered.
+fen: r4rk1/pp1q1ppp/2p5/4R3/2BP1Q1P/8/PPb3P1/5RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 29 (Bogoljubow, Reti and Spielmann v Englund, Jacobson, Nyholm and Olson)
+1. Qe3 1... Rad8 2. Rxf7 2... Rxf7 3. Re7 {Now the rook attacks queen and rook at once.} 3... Qc8 {If now 3...Qxd4 4.Qxd4, and 5.Re8 mate.} 4. Rxf7 4... Kh8 5. Rxg7 {And the Black King, uncovered on the seventh row, is soon checkmated.}
+= The right order: take on f7 first, so that Re7 hits a pinned and overloaded rook.
+|? @5 ; Qxd4 Qxd4 Rxd4 Re8# ; If 3...Qxd4 4.Qxd4 Rxd4 5.Re8 mate: the rook on f7 is pinned.
+!! 2 1 | Black answered Rad8. Strike first on f7.
+!? 0 1 | White wants Re7. Why play Qe3 first, and then Rxf7 before Re7? | So that each blow comes when Black has no time to trade queens or win the d-pawn | To win the bishop on c2 ~ The bishop is not the target; the f7 point is. | To protect the d-pawn with the queen ~ The queen on e3 guards d4 only for one move; the order of the blows does the work.
+## Troitzki's three diagonals
+| 30. By A. Troitzki. White to play and win. Here White has two strong moves to choose from, both hampering the mobility of Black greatly, namely, Qb4+ or Bh7+. The more forceful move is the check with the Bishop which permits only one reply, 1...Kd4. After this reply the Check with the Queen comes in strongly, again permitting but one reply, namely 2...Kd5. Now a Queen Check would not avail, but 3.Bg8+ develops the geometrical motif on two diagonals and one file.
+fen: 4q1B1/8/8/8/4k3/1Q6/7K/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 30 (A. Troitzki)
+1. Bh7+ 1... Kd4 2. Qb4+ 2... Kd5 3. Bg8+ {The bishop offers itself on the long diagonal of the king.} 3... Qxg8 4. Qb3+ {King and queen on one diagonal.}
+= Each check leaves the king one square, until king and queen stand on a line the queen can skewer.
+|? @5 ; Kc6 Qa4+ ; Or 3...Kc6 4.Qa4+, and the queen on e8 falls.
+|? @5 ; Ke5 Qe1+ ; Or 3...Ke5 4.Qe1+, on the e-file.
+!! 0 1 | Find the check that leaves the king only one square.
+| By far the largest number of combinations that play a part in the drama of a game do not actually occur, though they aid in determining the course of events nevertheless. It is sufficient that they be recognized as intentions, as possibilities with which players must reckon.
+| An intended combination is named a "threat." A threat becomes an attack unless the threatened party parries, defends, prevents, forestalls, defeats the intention. Ordinarily, this can be done in a multitude of ways from among which the defender has the choice.
+|_ It is good policy to assign the defence to a threat to an inactive piece. If, however, no reserve force is available, one has to choose the piece that is least burdened. If a piece has too many tasks to perform all at once, its force will be found insufficient and the structure erected by the defence will crumble.
+## Tarrasch v Burn
+| 31. White, Dr. Tarrasch, to play, against Burn. Black threatens to win a piece by c5, since the Knight has to guard the Bishop on b3, he also threatens Re8 which would attack Queen and Rook simultaneously. How can the menaced Rook on e1 move and prevent c5 at the same time? 1.Re3 does not help, because 1...Re8 then makes the double attack with the same effect. Perhaps 1.Rc1? But then 1...Re8 2.Qc5 Re1+ 3.Kf2 Qd2+ 4.Kg3 Na4+. If the Rook moves, the square d2 must be guarded. There remains 1.Rd1.
+| 1...c5 will have to be defeated by counter-attack for which purpose, it is true, the Queen is now released. Thus 1.Rd1 c5 2.Qe7 (pinning the c-pawn) Rf8 3.Ne6 Nxe6 4.Bxe6 fxe6 5.Qxe6+ Kg7 6.Qe7+ Rf7 7.Qe5+. Draws. Or else 2.Bxf7+ followed by 3.Nc6. The move by which White can parry all threats is therefore indicated.
+fen: r5k1/2p2pnp/1n4p1/4Q3/1q1N1P2/1B6/1P4PP/4R1K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 31 (Tarrasch v Burn)
+1. Rd1 {The rook parries every threat.} 1... c5 {Black still thinks in the same channels as before.} 2. Bxf7+ 2... Kxf7 3. Nc6 3... Qb3 {Black lost his head. 3...Qb5 was indicated, although also then White had the best of it.} 4. Qe7+ 4... Kg8 5. Rd8+ 5... Rxd8 6. Qxd8+ 6... Kf7 7. Ne5+ 7... Ke6 8. Qg8+ {And wins the queen.}
+= Give the defence to the piece that is least burdened: the rook on d1 guards d2 and leaves the queen free for counter-attack.
+| Black should have studied the situation carefully and would then have seen that his threats had indeed been warded off. In reply to his 1...c5 he should have considered the effect of 2.Bxf7+ (for 2.Bd5 would, after 2...Re8 lead to the consolidation of Black's game). His correct move was 1...Ne8, giving a flight square to his King and protecting the weak square f6 as well as his c-pawn. He, however, still thinks in the same channels as before, though the position has been materially changed by White's defence.
+|? @1 ; Ne8 ; Black's correct move: the knight gives the king a flight square and guards f6 and c7.
+## Tartakower v Capablanca
+| 32. Black, Capablanca, to play, against Dr. Tartakower. After 1...Rxb8 White would win by 2.Qa4+. But Black has a victorious alternative. He protects the king's bishop and attacks the King at the same time. 1...Nd5. If now 2.Bf4, 2...Qf6, whereupon again 3...Ne3+ is threatened.
+fen: rBbqk2r/pp3ppp/5n2/8/1bpP4/8/PP2BPPP/RN1Q1KNR b kq - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 32 (Tartakower v Capablanca)
+1... Nd5 {The knight protects the bishop on b4 and threatens Ne3+.} 2. Bf4 2... Qf6 {Again Ne3+ is threatened.}
+= Do not take back at once: first find the move that defends and attacks together.
+|? @0 ; Rxb8 Qa4+ ; After 1...Rxb8, 2.Qa4+ wins the bishop on b4.
+!? 0 1 | Why not take the bishop on b8 at once? | Qa4+ would fork king and bishop; first Nd5 guards b4 and threatens Ne3+ | Because the rook on a8 would be lost ~ Nothing attacks the rook; the danger is the check on a4. | Because the bishop on b8 is poisoned by mate ~ There is no mate; it is the fork on a4.
+## John v Suchting
+| 33. White, John, to play, against Suchting. Black's threat is Rxd2 followed by Qf3. The parry with f3 would be weak because the f-pawn has the function of safeguarding the second row. In fact, if 1.f3 Qh3 would be annihilating. If 1.Ne4 the square f3 is abandoned and Black can continue, as indeed he did, by 1...Qf3 2.Qa5 Rxe4 3.c4 Rxc4 and White resigns.
+| The correct defence was 1.Rae1 which utilises an inactive piece. Then 1...Rxd2 is met by 2.Qxd2 Qf3 3.Re4. And 1...Rae8 by 2.Ne4! Qf3 3.Rxe2 Rxe4 4.dxe4, and the game should be a draw.
+fen: r5k1/ppp3p1/2p4p/3b4/6q1/1PQP2P1/P1PNrP1P/R4RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 33 (John v Suchting)
+1. Rae1 {The inactive rook takes the defence on itself.} 1... Rxd2 2. Qxd2 2... Qf3 3. Re4 {And the threat is parried.}
+= Hand the defence to the piece that has nothing to do: the rook on a1.
+|? @0 ; Ne4 Qf3 Qa5 Rxe4 c4 Rxc4 ; In the game: 1.Ne4 left f3 and lost.
+|? @0 ; f3 Qh3 ; 1.f3 is weak: the f-pawn guarded the second row, and Qh3 is annihilating.
+| Of the above motifs, some occur often, some rarely. The reason for this difference in frequency is the initial position. There the pieces have certain prescribed positions; the struggle in which they engage, though very varied, still follows a certain trend, and therefore certain types of combinations tend to recur.
+
+
+part: Third Book | 4 | Combinations that recur
+# Combinations that recur
+> The opening position gives the struggle a trend, so some combinations come back again and again: sacrifices on the castled king, the eighth rank, the seventh rank, the pinned knight. Lasker shows each, and then how to defend.
+| 1. As a natural outgrowth of attacks against the Castled King, pressure on the Pawns round the King and sacrifices of pieces for them are frequent.
+| 2. Again as a means of attacking the King, control of the 8th rank where the Queen or Rooks might Check the King becomes often the object of a combination.
+| 3. For attacks against the King and also against Pawns the seventh rank is often utilised efficiently by Rooks and Queen.
+| 4. The Knights on c3 or f3 are frequently pinned by Bishops and a contest ensues round the pinned pieces.
+| It is not that combinations of the above type differ logically, not at all; only the frequency of such combinations causes us to pay them particular attention.
+## Morphy v Baucher
+| 34. White, Morphy, to play, against Baucher. 1.Rh3, intending Rxh7+, followed by Qh5 Mate. If Black defends with 1...Be8, the Knight on e6 retains its dominating post undisturbed. Thus Baucher was induced to play 1...h6, whereupon 2.Qd2 threatens Rxh6+ (or Qxh6+), and wins with ease.
+fen: r1q3rk/1ppbb1pp/4Np2/p3pP2/P3P3/2N2R2/1PP1Q1PP/3R2K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 34 (Morphy v Baucher)
+1. Rh3 {Intending Rxh7+ and Qh5 mate.} 1... h6 {Baucher stops the mate, but now the h-pawn is a target.} 2. Qd2 {Threatening Rxh6+ or Qxh6+.}
+= Pressure on the pawns in front of a castled king: the rook swings to the h-file and the queen joins.
+|? @1 ; Be8 ; If 1...Be8, the knight on e6 keeps its post and the attack goes on.
+!! 0 1 | His king is in the corner behind the h-pawn. Swing the rook to the h-file.
+## de Riviere v Morphy
+| 35. Black, Morphy, to play, against A. de Riviere. 1...Nf3+, depriving the h-pawn of its only efficient protection. 2.gxf3 Qh4 3.Rh1 Bxh3. Thus the White King is held fast. 4.Bd2 Rf6. White resigns.
+fen: r1bq1rk1/ppp3pn/7p/3P2n1/2PQ1p2/1N5P/PPP2PPK/R1B2R2 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 35 (A. de Riviere v Morphy)
+1... Nf3+ {The knight is given to take away the g-pawn, the h-pawn's only guard.} 2. gxf3 2... Qh4 3. Rh1 3... Bxh3 {The white king is held fast.} 4. Bd2 4... Rf6 {The last rook comes to the h-file. White resigns.}
+= Give a piece for the pawn that guards the pawn in front of the king, and the king is held fast.
+!! 0 1 | The g-pawn is the only guard of the h-pawn. Remove it with a knight check.
+## Steinitz v Amateur
+| 36. White, Steinitz, to play, against an amateur.
+fen: 2r1nrk1/5ppp/p4b2/1pqNpP2/4B3/P2P2RQ/1P1BKN1P/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 36 (Steinitz v Amateur)
+1. Nxf6+ {The knight removes the bishop that guards g7.} 1... Nxf6 2. Rxg7+ {The rook is given for the g-pawn.} 2... Kxg7 3. Qh6+ 3... Kg8 4. Qg5+ 4... Kh8 5. Qxf6+ 5... Kg8 6. Qg5+ 6... Kh8 7. f6 {The pawn closes the net.} 7... Rg8 8. Qh6 {And wins.}
+= Take the defender, give the rook for the pawn in front of the king, and the queen and pawn finish.
+!! 2 1 | The knight took back. Give the rook for the g-pawn.
+## Lasker v Bauer
+| 37. White, Em. Lasker, to play, against Bauer. This motif: that of tearing away the safeguards of the hostile King at the expense of some pieces occurs frequently.
+fen: r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 37 (Em. Lasker v Bauer)
+1. Bxh7+ {The first bishop is given for the h-pawn.} 1... Kxh7 2. Qxh5+ 2... Kg8 3. Bxg7 {The second bishop is given for the g-pawn.} 3... Kxg7 4. Qg4+ 4... Kh7 5. Rf3 {The rook comes to the h-file.} 5... e5 6. Rh3+ 6... Qh6 7. Rxh6+ 7... Kxh6 8. Qd7 {The queen forks the two bishops, and White wins.}
+= Two bishops given for the two pawns in front of the king; the rook swings over and the queen wins the material back.
+!! 0 1 | Tear away the safeguards: start with the h-pawn.
+!? 0 1 | Why can White give both bishops? | With the pawns gone, the queen and rook check the bare king and win the material back | Because Black's queen is trapped ~ The queen is free; it is the bare king that pays. | To reach an ending a pawn up ~ White is two pieces down for a while; the attack, not the ending, wins.
+## Steneberg v Bolte
+| 38. Black, Bolte, to play, against Steneberg. Here the White King is principally defended by the h-pawn and the g-pawn, hence 1...Bxh2+ 2.Kxh2 Qh4+ 3.Kg1 Bxg2 4.Kxg2 (or 4.f3 Rg8) Rg8+ 5.Bxg8 Rxg8+ 6.Kf3 Qe4 mate. True, White's position was weak. Black could equally have won with 1...Qh4.
+fen: 3r1r1k/pp2q3/3bB2p/5p2/3Nb3/2P5/PP3PPP/R2Q1RK1 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 38 (Steneberg v Bolte)
+1... Bxh2+ 2. Kxh2 2... Qh4+ 3. Kg1 3... Bxg2 4. Kxg2 4... Rg8+ 5. Bxg8 5... Rxg8+ 6. Kf3 6... Qe4# {Mate.}
+= The two bishops are given for the two pawns that guard the king, and the rook and queen mate.
+|? @0 ; Qh4 ; Black could equally have won with 1...Qh4.
+!! 0 1 | The h- and g-pawns guard his king. Give a bishop for the h-pawn.
+## The eighth rank
+| 39. White, Steinitz, to play, from a game at odds. The Black Rook on g5 must guard against mate in three moves, and is therefore bound to the g-file. White won differently but this was the most direct way, illustrating a combination in which the 7th and 8th ranks are exploited.
+fen: r5k1/pp1RR1pp/1b6/6r1/2p5/B6P/P4qPK/3Q4 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 39 (Steinitz, at odds)
+1. Qd5+ {The queen checks; the rook on g5 cannot block.} 1... Kh8 2. Rd8+ 2... Rxd8 3. Qxd8+ 3... Bxd8 4. Re8+ {Mate.}
+= Rooks on the seventh and the queen on the open file: when the back rank has no guard, every check is a threat of mate.
+!! 0 1 | The rook on g5 is tied to the g-file. Check from d5.
+## Boden v Owen
+| 40. White, Boden, to play, against Owen. Black threatens Rxf6 followed by Qxd3. White forestalls him in the task of taking the King by storm. 10.g4 and Black resigned.
+fen: 5rr1/p1b4k/1p2PBp1/4Pp2/3q3P/3B4/P3Q1P1/5R1K w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 40 (Boden v Owen)
+1. Rxf5 {The rook takes the pawn in front of the king.} 1... Rxf6 2. Qh5+ {The queen is given to open the h-file.} 2... gxh5 3. Rxh5+ {Double check from rook and bishop.} 3... Kg7 4. Rh7+ 4... Kf8 5. e7+ 5... Ke8 6. Bb5+ 6... Qd7 7. Bxd7+ 7... Kxd7 8. exf6 8... Rg4 9. Rh8 9... Re4 10. g4 {And Black resigned.}
+= Strike first: the queen is given for the h-file, and the rook and bishop give double check on the seventh rank.
+!! 2 1 | Black took the bishop. Give the queen on h5 to open the file.
+## Albin v Steinitz
+| 41. White, Albin, to play, against Steinitz. An attack on g7 is indicated. To get the obstructions out of the way is White's first objective. 1.h6 would be far from serving the purpose; in fact, would defeat it, because Black would refuse to exchange Pawns by pushing g6, whereby both files would remain closed. Either the obstructing pawn must first be blocked and then attacked by h6 or it must be forced away at the cost of a piece. The former is too slow so 1.Bf6!
+| If Black defends the square g8 with 2...Ne7 the combination proceeds as above except 6.Rf8 Mate.
+fen: 8/pp3qpk/2n1b3/b2pPpBP/3r1P2/4N3/6QR/6RK w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 41 (Albin v Steinitz)
+1. Bf6 {The bishop is given to force the g-pawn away.} 1... gxf6 2. h6 {A note for this site: here the engine prefers 2.Qg6+; after 2.h6 Black can defend with 2...Rd2.} 2... Rxf4 3. Qg7+ 3... Qxg7 4. hxg7+ 4... Kg8 5. Rh8+ 5... Kf7 6. g8=Q+ {And wins.}
+= The pawn on h6 gathers enormous strength once the bishop has forced the g-pawn off its file.
+|? @0 ; h6 g6 ; 1.h6 g6, and both files stay closed.
+|? @3 ; Rd2 ; The defence Black missed: the rook attacks the queen and keeps the g-file.
+!! 0 1 | The g-pawn blocks your attack on g7. Force it away at the cost of a piece.
+!? 0 1 | Why not 1.h6 at once? | Black answers g6 and both files stay closed | Because h6 loses the pawn ~ The pawn is safe; it is the closed files that are the problem. | Because the bishop on g5 would be lost ~ The bishop is not attacked.
+| The h-pawn gathered an enormous strength by the sacrifice of the Bishop. This combination of Albin's has, it is true, a very common motif: the tearing down of a safeguard of the hostile King; but it compensates for this by joining with this motif others artistically interwoven with it: opening of files, power of the passed pawn and a clever mate.
+## Kolisch v Paulsen
+| 42. White, Kolisch, to play, against L. Paulsen. A typical attack on a pinned Knight. If 5...Bxd5 6.Bxd5 gxf6 7.Qg6+ with a safe Draw and the opportunity of getting a Rook into action by Kh1 and f4.
+| 8...Qf5, offering exchange of Queens, the typical defence to heavy attacks against the King. The f-pawn had to be defended. White has evidently the advantage.
+fen: r4rk1/ppp1qppp/2npbn2/2b1p1B1/4P3/1BNP1N2/PPP2PPP/R2Q1RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 42 (Kolisch v L. Paulsen)
+1. Nh4 1... h6 2. Nf5 {The knight joins the attack on the pinned knight.} 2... Bxf5 3. Nd5 {The other knight attacks it too.} 3... Qd7 4. Bxf6 4... Be6 5. Qh5 5... Kh7 6. Kh1 {Getting a rook into action by f4.} 6... Bxd5 7. exd5 7... Nd4 8. f4 {With a variation like 8...exf4 9.dxe5 in mind.} 8... Qf5 {The queen offers the exchange: the typical defence.} 9. Qxf5+ 9... Nxf5 10. fxe5 10... Ne3 11. Be7 11... Nxf1 12. Rxf1 12... Rae8
+= Pile up on the pinned knight; the defender's answer is to offer the exchange of queens.
+|? @9 ; Bxd5 Bxd5 gxf6 Qg6+ ; If 5...Bxd5 6.Bxd5 gxf6 7.Qg6+ draws at once.
+| So easy does it seem to concentrate pieces against the King and to sacrifice a piece or two for its safeguards, but this device can be easily met. The defensive power of the King must not be underrated. If the hostile King retains mobility, and if the hostile pieces are protected, and thus are not an easy prey to a simultaneous attack, combinations of the above type will fail. The hostile King will simply flee and finally reach a point of comparative safety. Then Queens will be exchanged and the attack fade away.
+## Zukertort v Steinitz
+| 43. White, Zukertort, to play, against Steinitz. White has a difficult game, but could attempt to make a fight by 1.Qh3 g6 2.Rxe8+ Rxe8 3.Bxd6 cxd6 4.Qd7. Instead of a patient and conscientious defence, he essays a sacrificial attack without accurately probing it and thus violates the ethics of the Chess-master.
+| In fact, Steinitz did not make this move at once but repeated several times Kg8, Qh8+, Kf7, Qh5+ for purely technical reasons, having to consider the time allowed for deliberation and measured by a clock devised for the purpose. The fight is now decided. The sequence was 11.Re1+ Kf7 12.Bh6 Qh7 and White soon after resigned.
+fen: r3r1k1/ppp2ppp/2pb4/q2b4/5B2/1P1BRQ2/P1P2PPP/5RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 43 (Zukertort v Steinitz)
+1. Bxh7+ 1... Kxh7 2. Qh5+ 2... Kg8 3. Rh3 3... f6 {The king gets air.} 4. Qh8+ 4... Kf7 5. Qh5+ 5... Ke7 {The king walks out of the attack.} 6. Re3+ 6... Kf8 7. Qh8+ 7... Bg8 8. Bh6 8... Re7 9. Rxe7 9... Kxe7 10. Bxg7 10... Qf5 {The fight is now decided.} 11. Re1+ 11... Kf7 12. Bh6 12... Qh7
+= A sacrifice against a king that still has room to run is no combination: the king flees and the attack fades away.
+|? @0 ; Qh3 g6 Rxe8+ Rxe8 Bxd6 cxd6 Qd7 ; The patient defence Lasker recommends.
+!? 0 1 | Why does Bxh7+ fail here? | Black's king can run to the centre and his pieces are protected | Because the bishop is not protected ~ The bishop on d3 is guarded; the point is the king's escape. | Because Black mates first ~ Black has no mate; he simply walks away.
+## Tartakower v Alekhin
+| 45. Again, compare with the former drab combinations the following very individual ingenious play by Alekhin. Black, Dr. Alekhin, to play, against Dr. Tartakower.
+| The last move, 3.dxc6, was not made in the game, but it forms the principal variant of the combination. Before making this series of moves Black had to take into consideration other variations as well, such as 4.cxb7, 4.Qg3 and 4.Qe4; in each of them Black keeps the advantage or at least a fair position, thanks to the pawn on e3.
+fen: r4rk1/ppp2ppp/2n2q2/3P4/2P5/3QpR2/PP2b1PP/R5K1 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 45 (Tartakower v Alekhin)
+1... Qxb2 {The queen leaves the knight and takes the b-pawn.} 2. Rb1 2... Qxa2 3. dxc6 3... Rad8 {The rook hits the queen, and the pawn on e3 runs.}
+= An individual combination: leave the knight to be taken and play with the passed pawn on e3.
+| A combination must be sound. An unsound combination is no combination at all. It is merely an attempt, an error, a failure, a nonentity.
+| But a combination must not only be correct, it must satisfy other conditions that we shall now discuss. Therefore, besides the art of discovering and creating combinations there is also an art or science of criticism of combinations.
+
