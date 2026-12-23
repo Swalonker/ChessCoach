@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223c";
-import * as aiCoach from "./aicoach.js?v=20261223c";
-import { newTag } from "./whatsnew.js?v=20261223c";
-import { BOOKS } from "./principles.js?v=20261223c";
-import { logAttempt } from "./traininglog.js?v=20261223c";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223c";
+import * as core from "./core.js?v=20261223d";
+import * as aiCoach from "./aicoach.js?v=20261223d";
+import { newTag } from "./whatsnew.js?v=20261223d";
+import { BOOKS } from "./principles.js?v=20261223d";
+import { logAttempt } from "./traininglog.js?v=20261223d";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223d";
 
-const V = "20261223c";
+const V = "20261223d";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -908,12 +908,78 @@ function showBook(course, questions, to = null, at = null) {
     // further on than the board, and never jumps back to an earlier position by itself.
     if (owner.kind === "game") {
       const ahead = [...page.querySelectorAll(`.book-mv[data-ex="${owner.id}"]`)].map((x) => Number(x.dataset.ply)).find((n) => n > owner.at);
-      if (ahead && !bookReading) owner.go(ahead);
+      // Silent reading: stand just before the first move the page names; pace() plays it when you get there.
+      if (ahead && !bookReading) { if (ahead - 1 > owner.at) owner.go(ahead - 1); else owner.draw(); }
       else owner.draw();
     }
+    pace(page, owner);
   };
+  // While you read a page, the board plays that page's moves by itself, at a tempo set by how
+  // many words the page has, so the last move is on the board a little before you finish it.
+  // Touching the board, Listen or turning the page stops it. It never loops.
+  let paceTimer = 0;
+  const stopPace = () => { clearTimeout(paceTimer); paceTimer = 0; };
+  const pace = (page, owner) => {
+    stopPace();
+    if (bookReading || !owner || !owner.go || owner.kind === "puzzle") return;
+    try { if (reader.on) return; } catch (e) { return; }
+    let to = 0;
+    if (owner.kind === "game") {
+      const plies = [...page.querySelectorAll(`.book-mv[data-ex="${owner.id}"]`)].map((x) => Number(x.dataset.ply));
+      to = page.querySelector(`.book-game[data-game="${owner.id}"]`) ? owner.ucis.length : Math.max(0, ...plies);
+    } else if (owner.kind === "side" && page.querySelector(`.book-line[data-side="${owner.k}"]`)) to = owner.ucis.length;
+    const steps = to - owner.at;
+    if (steps < 1) return;
+    const body = page.querySelector(".book-body");
+    if (!body) return;
+    // Walk the page's words in order; a move named in the text is reached when the reader reaches it.
+    let words = 0;
+    const said = [];
+    const walk = (node) => {
+      if (node.nodeType === 3) { words += node.textContent.split(/\s+/).filter(Boolean).length; return; }
+      if (node.nodeType !== 1 || node.classList.contains("book-score")) return;
+      if (node.classList.contains("book-mv") && (owner.kind === "game" ? node.dataset.ex === owner.id : node.dataset.side === String(owner.k))) said.push([Number(node.dataset.ply), words]);
+      for (const c of node.childNodes) walk(c);
+    };
+    walk(body);
+    const read = (words / readSpeed()) * 60000 * 0.8;    // the last move lands at four fifths of the page
+    // When each ply should be on the board: at its mention, or spread evenly between mentions.
+    const marks = [[owner.at, 0], ...said.filter(([ply]) => ply > owner.at).sort((x, y) => x[0] - y[0]), [to, Math.max(words * 0.8, 1)]];
+    const when = {};
+    for (let i = 1; i < marks.length; i++) {
+      const [p0, w0] = marks[i - 1], [p1, w1] = marks[i];
+      for (let ply = p0 + 1; ply <= p1; ply++) when[ply] = when[ply] ?? (w0 + ((w1 - w0) * (ply - p0)) / (p1 - p0)) / Math.max(words * 0.8, 1) * read;
+    }
+    const began = Date.now();
+    const next = () => {
+      const ply = owner.at + 1;
+      return Math.max((when[ply] ?? 0) - (Date.now() - began), 1800);   // never faster than one move every 1.8 s
+    };
+    const tick = () => {
+      if (panel.owner !== owner || !stage.isConnected || owner.at >= to || (owner.free && owner.free.length)) { paceTimer = 0; return; }
+      owner.go(owner.at + 1);
+      paceTimer = owner.at < to ? setTimeout(tick, next()) : 0;
+    };
+    paceTimer = setTimeout(tick, next());
+  };
+  // How fast this reader reads, learned from the time spent on each page (words a minute).
+  // A page flipped much faster than usual is skimmed, not read, and does not count.
+  const SPEED = "chess-coach.book-wpm";
+  const readSpeed = () => Math.min(Math.max(Number(localStorage.getItem(SPEED)) || 230, 120), 400);
+  let pageSince = Date.now(), pageWords = 0;
+  const timePage = () => {
+    const secs = (Date.now() - pageSince) / 1000, was = readSpeed();
+    if (pageWords > 40 && secs > 8 && secs < 600) {
+      const wpm = pageWords / (secs / 60);
+      if (wpm < was * 2.5) { try { localStorage.setItem(SPEED, String(Math.round(was * 0.7 + Math.min(Math.max(wpm, 120), 400) * 0.3))); } catch (e) { /* private mode */ } }
+    }
+    pageSince = Date.now();
+    pageWords = (pages[cur]?.querySelector(".book-body")?.textContent || "").split(/\s+/).filter(Boolean).length;
+  };
+  document.getElementById("book-panel")?.addEventListener("pointerdown", stopPace, true);
   // Pointing at a move in the text (or tapping it) puts the big board on that position.
   const point = (word) => {
+    stopPace();
     if (word.dataset.ex) { const g = examples.get(word.dataset.ex); if (g) { panel.use(g); g.go(Number(word.dataset.ply)); } return; }
     if (word.dataset.side) { const k = Number(word.dataset.side); const o = panel.owner && panel.owner.kind === "side" && panel.owner.k === k ? panel.owner : sideLine(k); panel.use(o); o.go(Number(word.dataset.ply)); }
   };
@@ -1003,6 +1069,7 @@ function showBook(course, questions, to = null, at = null) {
   };
   const setRead = (on) => {
     reader.on = on;
+    if (on) stopPace();
     bookReading = on;
     if (readBtn) { readBtn.setAttribute("aria-pressed", String(on)); readBtn.textContent = on ? "Pause" : "Listen"; }
     stage.classList.toggle("reading-on", on);
@@ -1049,6 +1116,7 @@ function showBook(course, questions, to = null, at = null) {
       page.classList.remove("turn-on", "turn-back");
       if (on && dir) { void page.offsetWidth; page.classList.add(dir > 0 ? "turn-on" : "turn-back"); }
     });
+    timePage();
     pick();
     mark();
     const page = pages[cur];
