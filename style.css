@@ -324,10 +324,18 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   #app[data-view] #view > :is(h2, h3).section { margin: 12px 4px -4px; }
   #app[data-view="strategy"] #view > :is(h2, h3).section:first-child { margin-top: 0; }
   #app[data-view] #view > .footnote { margin: 0 8px; }
+  /* Profile: beside the style, one column of where the points go and the first puzzles, as long as the style's card. */
+  #app[data-view="profile"] #view > div.beside { grid-column: auto; display: flex; flex-direction: column; }
+  #app[data-view="profile"] .beside > .card { margin: 0; }
+  #app[data-view="profile"] .beside > .section { margin: 26px 4px 12px; }
+  #app[data-view="profile"] .beside > .set { flex: 1; display: flex; flex-direction: column; }
+  #app[data-view="profile"] .beside > .set .btn { margin-top: auto; }
+  #app[data-view="profile"] #view > .medals-card { order: 1; }
+  #app[data-view="profile"] #view > .wide .recommends { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   #app[data-view] #view > details { align-self: start; }
 
   /* Paired cards share a height; their buttons sit on the same line at the bottom. */
-  #app[data-view] #view > div.card:not(.hero):not(.lesson):not(.progress-card):not(.lessons-teaser) { display: flex; flex-direction: column; }
+  #app[data-view] #view > div.card:not(.hero):not(.lesson):not(.progress-card):not(.lessons-teaser):not(.q-equipped) { display: flex; flex-direction: column; }
   #app[data-view] #view > div.card > .btn:first-of-type { margin-top: auto; }
   #app[data-view] #view > div.card > :has(+ .btn:first-of-type) { margin-bottom: 14px; }
   #app[data-view] #view > div.card > .btn ~ .btn { margin-top: 8px; }
@@ -1161,6 +1169,7 @@ button.plan-chip.done { opacity: 0.7; }
 .medal.small::before { top: -8px; width: 14px; height: 8px; }
 .medal.big { width: 76px; height: 76px; border-width: 5px; }
 .medals-card .medal-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 8px; margin-top: 10px; isolation: isolate; }
+.medals-card .q-name b { white-space: normal; }
 .medal-shelf figure { margin: 0; display: grid; justify-items: center; gap: 6px; text-align: center; }
 .medal-shelf figcaption { font-size: 0.78rem; line-height: 1.25; }
 .medal-shelf figcaption small { display: block; color: var(--muted); }
@@ -1170,7 +1179,7 @@ button.plan-chip.done { opacity: 0.7; }
 .q-cast .q-face:first-child { margin-left: 0; }
 
 /* The campaign (2026-12-14): trail, challenges, tournament, players, achievements. */
-.q-section { margin: 16px 0 8px; }
+.q-section { margin: 22px 0 8px !important; }
 .q-challenge { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 12px; align-items: center; margin: 10px 0 12px;
   padding: 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: linear-gradient(135deg, #2c2115, var(--card)); }
 .q-challenge .eyebrow { margin: 0 0 2px; }
@@ -1616,12 +1625,22 @@ button.rep-row:last-child { border-bottom: 0; }
 .player-bar .btn { width: auto; margin: 0; padding: 9px 16px; }
 .player-bar .muted.small { margin: 0; }
 .player-open { margin-left: auto; color: var(--accent); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+@media (max-width: 959px) { .stream-player.waiting { display: none; } }
+.stream-player.waiting .player-frame { background: var(--bg); }
 @media (min-width: 960px) {
   #app[data-view="news"] #view { display: grid; grid-template-columns: minmax(0, 1fr) 44%; column-gap: 16px; align-items: start; margin-top: 12px; }
-  #app[data-view="news"] #view > :not(#stream-player) { grid-column: 1; }
+  #app[data-view="news"]:not([data-layout="quiet"]) #view > :not(#stream-player) { grid-column: 1; }
   #app[data-view="news"] #view > .card { margin: 0 0 12px; }
   #app[data-view="news"] #view > .card.lesson { display: block; grid-row: auto; }
-  #app[data-view="news"] #view > #stream-player { grid-column: 2; grid-row: 1 / span 30; position: sticky; top: 16px; display: block; }
+  /* The stream, and under it who else is live: as high as the first view of the page, the list scrolls. */
+  #app[data-view="news"] #view > #stream-player { grid-column: 2; grid-row: 1 / span 30; position: sticky; top: 16px; max-height: max(480px, calc(100dvh - 176px)); }
+  #app[data-view="news"] .player-box { flex: none; }
+  .stream-player > .streams-live { flex: 0 1 auto; min-height: 0; overflow-y: scroll; margin: 14px -16px -16px; padding: 14px 8px 10px 16px; border-width: 1px 0 0; border-radius: 0 0 var(--radius) var(--radius); background: none; box-shadow: none; }
+  .stream-player > .streams-live .stream-row.extra { display: grid; }
+  .stream-player > .streams-live :is(#streams-more, .eyebrow .live) { display: none; }
+  /* Nobody is streaming: the cards in pairs, as on the other pages. */
+  #app[data-view="news"][data-layout="quiet"] #view { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  #app[data-layout="quiet"] .streamer-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 /* "Streaming now" rows play their stream in the player above. */
@@ -2729,8 +2748,13 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 /* ------------------------------------------------------------ Stats page (statsview.js) */
 .st-card h3 { margin: 0 0 10px; font-family: var(--display); font-size: 1.1rem; }
 .st-card h4 { margin: 16px 0 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.st-login h3 { margin-top: 0; }
-.st-login .btn { margin-top: 8px; }
+.st-head .btn { margin-top: 10px; }
+/* Without an account: the page drawn from an example, fading out at the edge of the window. */
+.st-example { max-height: max(480px, calc(100svh - 268px)); overflow: hidden; opacity: 0.75; user-select: none;
+  -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.st-example > .eyebrow { margin: 14px 4px 0 !important; }
+.st-example > .card { margin-top: 8px; }
+.st-example > .card ~ .card { margin-top: 12px; }
 .st-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .st-tile { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--card-edge); border-radius: var(--radius); }
 .st-tile b { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
@@ -2940,12 +2964,12 @@ button.upd-row { cursor: pointer; }
 }
 /* The scrollbar of those lists and of the column beside a board. */
 @media (min-width: 960px) {
-  :is(.history-list, .upd-days, .puzzle .scroll)::-webkit-scrollbar { width: 8px; }
-  :is(.history-list, .upd-days, .puzzle .scroll)::-webkit-scrollbar-track { background: transparent; }
-  :is(.history-list, .upd-days, .puzzle .scroll)::-webkit-scrollbar-thumb { background: #5d4c39; border-radius: 4px; }
-  :is(.history-list, .upd-days, .puzzle .scroll):hover::-webkit-scrollbar-thumb { background: #7b664d; }
+  :is(.history-list, .upd-days, .streams-live, .puzzle .scroll)::-webkit-scrollbar { width: 8px; }
+  :is(.history-list, .upd-days, .streams-live, .puzzle .scroll)::-webkit-scrollbar-track { background: transparent; }
+  :is(.history-list, .upd-days, .streams-live, .puzzle .scroll)::-webkit-scrollbar-thumb { background: #5d4c39; border-radius: 4px; }
+  :is(.history-list, .upd-days, .streams-live, .puzzle .scroll):hover::-webkit-scrollbar-thumb { background: #7b664d; }
 }
-@supports not selector(::-webkit-scrollbar) { .history-list, .upd-days, .puzzle .scroll { scrollbar-width: thin; scrollbar-color: #5d4c39 transparent; } }
+@supports not selector(::-webkit-scrollbar) { .history-list, .upd-days, .streams-live, .puzzle .scroll { scrollbar-width: thin; scrollbar-color: #5d4c39 transparent; } }
 /* One column: the first eight games, then the button. */
 @media (max-width: 1000px) {
   .history-count { display: none; }

@@ -77,7 +77,7 @@ function trim() {
   const lessonsOnly = page === "strategy";
   const limit = lessonsOnly ? 2 : SHOWN;
   const cards = [...view.children].filter((el) => el.matches(lessonsOnly ? ".card.lesson" : ".card, details"));
-  if (cards.length <= limit) return;
+  if (cards.length <= limit + 1) return;      // a button for one card takes as much room as the card
   const extras = cards.slice(limit);
   const button = document.createElement("button");
   button.className = "btn quiet more-toggle";
@@ -113,8 +113,8 @@ function balance() {
   };
   for (const el of view.children) {
     el.classList.remove("span");
-    if (el.matches(".card, details") && !el.matches(FULL)) run.push(el);
-    else if (run.length) close();
+    if (el.matches(".card, details, .beside") && !el.matches(FULL)) run.push(el);
+    else if (run.length && !el.matches(".medals-card")) close();      // the medals go under the pair
   }
   if (run.length) close();
   watcher.observe(view, { childList: true });
@@ -2407,6 +2407,9 @@ function showProfile() {
     </div>`;
   html += medalsCard();
 
+  // On a wide screen: beside the style, where the points go and the puzzles for it.
+  const beside = profile.enough && profile.blind && profile.sets.length;
+  if (beside) html += `<div class="beside">`;
   if (profile.blind) {
     html += `<div class="card">
       <h2>Where your points go</h2>
@@ -2427,7 +2430,7 @@ function showProfile() {
         <h2>${esc(set.skill)}</h2>
         <p class="muted">${esc(set.why)}</p>
         <button class="btn ${i ? "quiet" : ""}" data-set="${i}">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} from your games</button>
-      </div>`).join("");
+      </div>${beside && !i ? "</div>" : ""}`).join("");
   } else {
     html += `<div class="card"><p class="muted">No puzzles from your own games are open right now: either none were found, or you have mastered them all.</p></div>`;
   }
@@ -6506,7 +6509,8 @@ let playerAt = 0;
 let playStream = null;   // (url) => plays that stream in the player, while one is on the page
 function mountPlayer(card, streams) {
   const list = streams.live.map((s) => ({ ...s, embed: embedOf(s) })).filter((s) => s.embed);
-  if (!list.length) { card.remove(); playStream = null; return; }
+  if (!list.length) { noPlayer(card); return; }
+  const box = card.querySelector(".player-box");
   playerAt %= list.length;
   const mark = () => {
     for (const el of view.querySelectorAll("[data-play]")) {
@@ -6515,14 +6519,14 @@ function mountPlayer(card, streams) {
   };
   const paint = () => {
     const s = list[playerAt];
-    card.innerHTML = `<p class="eyebrow"><span class="live">Live</span> ${titleTag(s.title)}${esc(s.name)}${newTag("media-player")}</p>
+    box.innerHTML = `<p class="eyebrow"><span class="live">Live</span> ${titleTag(s.title)}${esc(s.name)}${newTag("media-player")}</p>
       <div class="player-frame"><iframe src="${esc(s.embed)}" title="${esc(s.name)} live" allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
         allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <div class="player-bar">
         ${list.length > 1 ? `<button class="btn" id="player-next">Next stream</button><span class="muted small">${playerAt + 1} / ${list.length}</span>` : ""}
         <a class="player-open" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.service)} ↗</a>
       </div>`;
-    const next = card.querySelector("#player-next");
+    const next = box.querySelector("#player-next");
     if (next) next.onclick = () => { playerAt = (playerAt + 1) % list.length; paint(); };
     mark();
   };
@@ -6530,12 +6534,18 @@ function mountPlayer(card, streams) {
     const at = list.findIndex((s) => s.url === url);
     if (at < 0) return false;
     if (at !== playerAt) { playerAt = at; paint(); }
-    const box = card.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > window.innerHeight) card.scrollIntoView({ block: "start" });
+    const seen = box.getBoundingClientRect();
+    if (seen.top < 0 || seen.bottom > window.innerHeight) card.scrollIntoView({ block: "start" });
     return true;
   };
+  card.classList.remove("waiting");
   paint();
-  card.hidden = false;
+}
+/** Nobody to watch: the page goes without the player, and on a computer the cards take its place. */
+function noPlayer(card) {
+  card.remove();
+  playStream = null;
+  document.getElementById("app").dataset.layout = "quiet";
 }
 
 // Taps on "Watch" and on a live row play that stream here.
@@ -6562,12 +6572,15 @@ async function fillStreams() {
     if (streams && streams.live.length) {
       live.innerHTML = liveStreamsCard(streams);
       live.hidden = false;
+      // On a computer the list stands under the player, in one view with it.
+      const side = document.getElementById("stream-player");
+      if (side && matchMedia("(min-width: 960px)").matches) side.append(live);
       const more = document.getElementById("streams-more");
       if (more) more.onclick = () => { for (const row of live.querySelectorAll(".stream-row.extra")) row.classList.remove("extra"); more.remove(); };
     } else live.remove();
   }
   const player = document.getElementById("stream-player");
-  if (player) { if (streams && streams.live.length) mountPlayer(player, streams); else { player.remove(); playStream = null; } }
+  if (player) { if (streams && streams.live.length) mountPlayer(player, streams); else noPlayer(player); }
   for (const img of view.querySelectorAll(".streamer-face img")) img.onerror = () => img.remove();
 }
 
@@ -6578,8 +6591,8 @@ async function showNews() {
   // The streamers always show; the broadcasts above them need Lichess.
   const streamCards = () => `<div class="card streams-live" id="streams-live" hidden></div>`;
   // The live game comes first, the stream under it (beside the page on a wide screen).
-  const playerCard = () => `<div class="card stream-player" id="stream-player" hidden></div>`;
-  const listCard = () => `<div class="card streamers" id="streamers">${streamersCard(null)}</div>`;
+  const playerCard = () => `<div class="card stream-player waiting" id="stream-player"><div class="player-box"><p class="eyebrow">&nbsp;</p><div class="player-frame"></div></div></div>`;
+  const listCard = () => `<div class="card wide streamers" id="streamers">${streamersCard(null)}</div>`;
   if (!canFetch()) {
     view.innerHTML = `${listCard()}<div class="card"><h2>Live events</h2>
       <p class="muted">Live events and streams show on the website: <a href="https://e4c5.org" target="_blank" rel="noopener">e4c5.org</a>.</p></div>`;
@@ -6600,7 +6613,7 @@ async function showNews() {
   }
   if (document.getElementById("app").dataset.view !== "news") return;
   // The streamer cards may have been filled in meanwhile: keep them as they are.
-  const kept = [...view.querySelectorAll("#stream-player, #streams-live, #streamers")];
+  const kept = [...view.children].filter((el) => el.matches("#stream-player, #streams-live, #streamers"));
   // The playing stream is never moved: moving it would start it again.
   for (const el of [...view.children]) if (!kept.includes(el)) el.remove();
   if (!news.events.length) {
@@ -9142,7 +9155,7 @@ async function questGameEnd(g, score, how) {
 /** The achievement you equipped, at the top of the Profile ("" for none). */
 function equippedCard() {
   const on = quest.equipped();
-  return on ? `<div class="card q-equipped">
+  return on ? `<div class="card wide q-equipped">
       <img src="art/${esc(on.id)}.webp?v=${ART_V}" alt="${esc(on.name)}">
       <div><p class="eyebrow">Achievement</p><h2>${esc(on.title)}</h2><p class="muted">${esc(on.name)} · ${on.year}</p></div>
     </div>` : "";
@@ -9154,7 +9167,7 @@ function medalsCard() {
   if (!won.length) return "";
   const gold = won.filter((m) => m.kind === "boss").length;
   const list = quest.achievements(), on = quest.equipped();
-  return `<div class="card medals-card">
+  return `<div class="card wide medals-card">
       <p class="eyebrow">Story medals</p>
       <h2>${gold ? `${gold} gold` : ""}${gold && won.length > gold ? ", " : ""}${won.length > gold ? `${won.length - gold} silver` : ""}</h2>
       <div class="medal-shelf">${won.map((m) => `<figure>${questMedal(m)}<figcaption>${esc(m.name)}<small>Level ${m.level}</small></figcaption></figure>`).join("")}</div>
