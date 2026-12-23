@@ -47,8 +47,8 @@ html, body {
    so that a page that is in view as a whole does not scroll. */
 @media (max-width: 959px) {
   #app[data-view="puzzle"] { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
-  .session-end { margin-bottom: 82px; }
-  .session-end.two { margin-bottom: 146px; }
+  .card.session-end { margin-bottom: 78px; }
+  .card.session-end.two { margin-bottom: 142px; }
 }
 
 /* ------------------------------------------------------------- header */
@@ -275,6 +275,7 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
 .card.idea { border-color: var(--accent); border-left-width: 3px; }
 .dock .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dock .pair .btn + .btn { margin-top: 0; }
+.dock .btn + .pair { margin-top: 10px; }
 .replay { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
 .replay .moves { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .replay button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--card-edge); }

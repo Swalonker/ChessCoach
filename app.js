@@ -3687,13 +3687,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ------------------------------------------------------------- summary
-// What went wrong in a run, to see at once: a small board for each with the right move on it,
-// and (`again`) a button that plays them once more. A puzzle is { fen, uci, last }.
-function missedBoards(list, again = true) {
-  if (!list.length) return "";
-  return boardRow(list.map(({ fen, uci, last }) => ({ fen, side: fen.split(" ")[1], last: squaresOf(last), marks: [{ uci, color: MINE }], word: esc(core.sanOf(fen, uci)) })))
-    + (again ? `<button class="btn quiet" id="missed-again">${list.length === 1 ? "Try it again" : `Try these ${list.length} again`}</button>` : "");
-}
+// What went wrong in a run, to see at once: a small board for each with the right move on it.
+// A puzzle is { fen, uci, last }.
+const missedBoards = (list) => boardRow(list.map(({ fen, uci, last }) => ({ fen, side: fen.split(" ")[1], last: squaresOf(last), marks: [{ uci, color: MINE }], word: esc(core.sanOf(fen, uci)) })));
+// The button that plays them once more, and what it does.
+const againButton = (list) => (list.length ? `<button class="btn quiet" id="missed-again">${list.length === 1 ? "Try it again" : `Try these ${list.length} again`}</button>` : "");
 const onceMore = (go) => { const b = document.getElementById("missed-again"); if (b) b.onclick = () => { window.scrollTo(0, 0); go(); }; };
 // The puzzles of these mistakes in your games (or, in a drop-in run, from Lichess).
 const mistakesAt = (ids) => ids.map(findMistake).filter(Boolean).map(({ mistake: m }) => ({ id: m.id, fen: m.fen, uci: sanToUci(m.fen, m.best), last: m.last_move })).filter((m) => m.uci);
@@ -3722,7 +3720,7 @@ function showSummary() {
       ${missedBoards(missed)}
     </div>
     <div class="dock"><div>${weak ? `<button class="btn" id="weak-next">Next: ${WEAK_LICHESS} Lichess puzzles · ${esc(weak.themeName)}</button>` : ""}
-      <button class="btn ${weak ? "secondary" : ""}" id="again">${page.label}</button></div></div>`;
+      <div class="pair${missed.length ? "" : " one"}">${againButton(missed)}<button class="btn ${weak ? "secondary" : ""}" id="again">${page.label}</button></div></div></div>`;
   document.getElementById("again").onclick = () => goBackTo(page);
   if (weak) document.getElementById("weak-next").onclick = () => weakTactics(weak);
   // A second try counts for nothing: each of them comes back by itself.
@@ -6258,7 +6256,7 @@ function tacticSummary() {
   const clean = results.filter((r) => r.clean).length, page = cameFrom(), missed = slipsOf(run, results);
   view.innerHTML = `<div class="card"><p class="eyebrow">Tactics · ${esc(run ? run.name : "")}</p>
       <h2>${clean} of ${results.length} solved first time</h2>
-      ${missedBoards(missed)}
+      ${missedBoards(missed)}${againButton(missed)}
       ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
       <button class="btn secondary" id="tactics-home">${page.label}</button></div>`;
   const more = document.getElementById("more-tactics");
@@ -6299,7 +6297,7 @@ function ownPuzzlesDone(run, results) {
   const clean = results.filter((r) => r.clean).length, missed = slipsOf(run, results);
   view.innerHTML = `<div class="card"><p class="eyebrow">Your own puzzles</p>
       <h2>${clean} of ${results.length} solved first time</h2>
-      ${missedBoards(missed)}
+      ${missedBoards(missed)}${againButton(missed)}
       <button class="btn spaced" id="own-back">Back</button></div>`;
   document.getElementById("own-back").onclick = () => { window.scrollTo(0, 0); run.back(); };
   onceMore(() => startOwnPuzzles(missed.map((m) => m.puzzle.id), run.back));
@@ -7516,7 +7514,7 @@ function dropSummary() {
   view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run · ${esc(drop.focus)}</p>
       <h2>${solved} of ${drop.phases.length} solved without help</h2>
       ${drop.phases.map((p, i) => `<div class="result-row"><span>${esc(p)}</span><span>${drop.outcome[i] ? "✓ solved" : "✗ with help"}</span></div>`).join("")}
-      ${missedBoards(mistakesAt(run.ids.filter((id, i) => !drop.outcome[i])), false)}
+      ${missedBoards(mistakesAt(run.ids.filter((id, i) => !drop.outcome[i])))}
       <button class="btn spaced" id="drop-again">Three more ${esc(drop.focus.toLowerCase())} puzzles ⤓</button>
       <button class="btn secondary" id="drop-home">${page.label}</button></div>`;
   document.getElementById("drop-again").onclick = () => { window.scrollTo(0, 0); startDrop(drop.focus); };
