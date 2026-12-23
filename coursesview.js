@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223z";
-import * as aiCoach from "./coachaccess.js?v=20261223z";
-import { BOOKS } from "./authors.js?v=20261223z";
-import { miniArrow } from "./pieces.js?v=20261223z";
-import { logAttempt } from "./traininglog.js?v=20261223z";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223z";
+import * as core from "./core.js?v=20261224a";
+import * as aiCoach from "./coachaccess.js?v=20261224a";
+import { BOOKS } from "./authors.js?v=20261224a";
+import { miniArrow } from "./pieces.js?v=20261224a";
+import { logAttempt } from "./traininglog.js?v=20261224a";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224a";
 
-const V = "20261223z";
+const V = "20261224a";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
