@@ -108,6 +108,7 @@ export const NEW = [
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
   { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles on the board after every chapter" },
+  { id: "course-book-plan", date: "2026-12-23", view: "books", title: "New book: What Do I Do Now?" },
 ];
 
 const DAYS = 21;
