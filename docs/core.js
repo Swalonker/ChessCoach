@@ -1,7 +1,7 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261208t";
+import { Chess } from "./chess.js?v=20261212i";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -30,14 +30,33 @@ function play(fen, move) {
 }
 
 // ---------------------------------------------------------------- engine
-// Stockfish 10 compiled to JavaScript, loaded from a public script CDN inside a
-// Web Worker. Searches are limited by node count, not depth or time, so a
-// position gets the same verdict on a fast PC and on a phone.
+// Stockfish 19 as WebAssembly: the "lite, single-threaded" build of stockfish.js
+// (npm stockfish 19.0.1), served from vendor/ beside this file and run inside a
+// Web Worker. It needs no special server headers, so it also works on a plain
+// static host. A browser too old for it falls back on Stockfish 10 compiled to
+// JavaScript from a public script CDN. Searches are limited by node count, not
+// depth or time, so a position gets the same verdict on a fast PC and on a phone.
+const STOCKFISH = "19.0.1";      // the engine files in vendor/; change it when they change
 const ENGINE_SOURCES = [
-  "https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js",
-  "https://unpkg.com/stockfish.js@10.0.2/stockfish.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js",
+  { local: "./engine/stockfish.js", wasm: "./vendor/stockfish-19-lite-single.wasm" },
+  { remote: "https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js" },
+  { remote: "https://unpkg.com/stockfish.js@10.0.2/stockfish.js" },
+  { remote: "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js" },
 ];
+
+/** A worker for one engine source, and what to tidy up once it has started or failed. */
+function engineWorker(source) {
+  if (source.local) {
+    // The engine reads the address of its .wasm file from the worker's own "#...".
+    const wasm = new URL(`${source.wasm}?v=${STOCKFISH}`, import.meta.url).href;
+    const script = new URL(`${source.local}?v=${STOCKFISH}`, import.meta.url);
+    script.hash = encodeURIComponent(wasm);
+    return { worker: new Worker(script), tidy: () => {} };
+  }
+  const blobUrl = URL.createObjectURL(
+    new Blob([`importScripts(${JSON.stringify(source.remote)});`], { type: "text/javascript" }));
+  return { worker: new Worker(blobUrl), tidy: () => URL.revokeObjectURL(blobUrl) };
+}
 
 export class Engine {
   constructor() {
@@ -45,52 +64,71 @@ export class Engine {
     this.listener = null;
     this.queue = Promise.resolve();
     this.starting = null;
+    this.name = "";             // what the engine calls itself, once it has started
   }
 
   start() {
     if (!this.starting) {
       this.starting = ENGINE_SOURCES.reduce(
-        (attempt, url) => attempt.catch(() => this.spawn(url, 25000)),
+        (attempt, source) => attempt.catch(() => this.spawn(source, 25000)),
         Promise.reject(new Error("no engine source tried")));
       this.starting.catch(() => {});
     }
     return this.starting;
   }
 
-  spawn(url, timeoutMs) {
+  spawn(source, timeoutMs) {
     return new Promise((resolve, reject) => {
-      let worker, blobUrl;
+      let worker, tidy;
       try {
-        blobUrl = URL.createObjectURL(
-          new Blob([`importScripts(${JSON.stringify(url)});`], { type: "text/javascript" }));
-        worker = new Worker(blobUrl);
+        ({ worker, tidy } = engineWorker(source));
       } catch (err) {
         return reject(err);
       }
-      const done = () => { clearTimeout(timer); URL.revokeObjectURL(blobUrl); };
+      let name = "";
+      const done = () => { clearTimeout(timer); tidy(); };
       const fail = (err) => { done(); worker.terminate(); reject(err); };
       const timer = setTimeout(() => fail(new Error("engine start timed out")), timeoutMs);
       worker.onerror = (event) => fail(new Error(event.message || "engine failed to load"));
       worker.onmessage = (event) => {
-        if (String(event.data).trim() !== "uciok") return;
+        const line = String(event.data).trim();
+        if (line.startsWith("id name ")) name = line.slice(8);
+        if (line.startsWith("engine failed")) return fail(new Error(line));
+        if (line !== "uciok") return;
         done();
         worker.onerror = null;
         worker.onmessage = (ev) => { if (this.listener) this.listener(String(ev.data)); };
         this.worker = worker;
+        this.name = name;
         resolve();
       };
       worker.postMessage("uci");
     });
   }
 
-  /** Evaluate a position with a fixed node budget; the score is from White's point of view. */
-  evaluate(fen, nodes) {
+  /**
+   * Evaluate a position with a fixed node budget; the score is from White's point of view.
+   * A search that never reports back would hold up every later one, so each has
+   * a time limit (`maxMs`, or one that grows with the budget): the engine is then
+   * told to stop and its answer so far is used. If it still says nothing it is
+   * taken to have died: the call fails and the next one starts a fresh engine.
+   */
+  evaluate(fen, nodes, maxMs = 0) {
     const run = async () => {
       await this.start();
       const sign = toMove(fen) === "w" ? 1 : -1;
-      return new Promise((resolve) => {
-        let exact = null, any = null;
-        this.listener = (line) => {
+      const worker = this.worker;
+      return new Promise((resolve, reject) => {
+        let exact = null, any = null, kill = null;
+        const nudge = setTimeout(() => {
+          try { worker.postMessage("stop"); } catch (err) { /* the worker is gone */ }
+          kill = setTimeout(() => {
+            if (this.listener === listener) this.listener = null;
+            if (this.worker === worker) this.stop();
+            reject(new Error("the engine did not answer"));
+          }, 2500);
+        }, maxMs || Math.max(15000, nodes / 10));
+        const listener = (line) => {
           if (line.startsWith("info") && line.includes(" score ")) {
             const score = line.match(/ score (cp|mate) (-?\d+)/);
             const pv = line.match(/ pv (.+)$/);
@@ -106,12 +144,15 @@ export class Engine {
             if (!/ (lower|upper)bound/.test(line)) exact = parsed;
           } else if (line.startsWith("bestmove")) {
             const best = line.split(/\s+/)[1];
+            clearTimeout(nudge);
+            clearTimeout(kill);
             this.listener = null;
             resolve(exact || any || { cp: 0, mate: null, pv: best && best !== "(none)" ? [best] : [] });
           }
         };
-        this.worker.postMessage("position fen " + fen);
-        this.worker.postMessage("go nodes " + nodes);
+        this.listener = listener;
+        worker.postMessage("position fen " + fen);
+        worker.postMessage("go nodes " + nodes);
       });
     };
     const result = this.queue.then(run, run);
@@ -546,8 +587,9 @@ function whyBestWorks(fen, bestSan) {
 /** Everything the coach says after an answer, as separate paragraphs. */
 export function explain(puzzle, refutation, bestLine) {
   const theory = THEORY[puzzle.tag] || THEORY["Positional / other"];
-  let game = `In the game you played **${puzzle.played}**. ` + whatItAllowed(puzzle.fen, puzzle.played, refutation.reply);
-  if (refutation.line) game += ` The line: ${refutation.line}.`;
+  // A Lichess puzzle has no move of yours from the game.
+  let game = puzzle.played ? `In the game you played **${puzzle.played}**. ` + whatItAllowed(puzzle.fen, puzzle.played, refutation.reply) : "";
+  if (puzzle.played && refutation.line) game += ` The line: ${refutation.line}.`;
   let better = `The engine prefers **${puzzle.best}**. ` + whyBestWorks(puzzle.fen, puzzle.best);
   if (bestLine.line) better += ` A likely continuation: ${bestLine.line}.`;
   return {
@@ -692,14 +734,15 @@ export async function checkAnswer(engine, puzzle, uci, nodes) {
   if (answer === puzzle.played) { label = "Same as the game"; correct = false; }
   const [level, message] = verdict(puzzle, answer, loss, label);
   // The lines were stored when the game was analysed, so no further search is needed.
-  const playedUci = play(puzzle.fen, puzzle.played).uci;
+  const played = puzzle.played ? play(puzzle.fen, puzzle.played) : null;
+  const playedUci = played ? played.uci : null;
   const refutation = puzzle.refutation || [];
   return {
     answer, loss, correct, grade: label, level, message,
     answer_uci: made.uci,
     best_uci: play(puzzle.fen, puzzle.best).uci,
     coach: explain(puzzle,
-      { line: variationSan(puzzle.fen, [playedUci, ...refutation]), reply: refutation[0] || null },
+      { line: playedUci ? variationSan(puzzle.fen, [playedUci, ...refutation]) : "", reply: refutation[0] || null },
       { line: "" }),
   };
 }
