@@ -99,6 +99,7 @@ export const NEW = [
   { id: "plan-home", date: "2026-12-22", view: "home" , title: "Your plan on the home page" },
   { id: "book-free-play", date: "2026-12-22", view: "books" , title: "Books: play the positions yourself" },
   { id: "book-aids", date: "2026-12-22", view: "books" , title: "Books: board aids you can switch on (attackers, king safety, pins and more)" },
+  { id: "book-pace", date: "2026-12-23", view: "books" , title: "Books: the board plays along as you read, at your own reading speed" },
   { id: "faster-site", date: "2026-12-22", view: "home", title: "Faster: the site opens from your phone's own copy" },
   { id: "learn-phases", date: "2026-12-22", view: "middlegame", title: "Learn by phase: Openings, Middlegame, Endgames" },
   { id: "stats-in-profile", date: "2026-12-22", view: "stats", title: "Stats now sits under Profile" },
