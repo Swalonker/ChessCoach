@@ -6,7 +6,7 @@ kind: Interactive book
 teacher: capablanca
 unit: Chapter
 audio: bm_lewis
-order: 8
+shelf: off
 level: All levels
 cover: r5rk/pp1b1n1p/1q6/3pPpp1/3P4/PP1Q1N1P/1BP4K/4RR2 w - - 0 26
 blurb: Capablanca tells how he became the strongest player of his time, and shows his own games with the thoughts he had while playing them. Chapters one and two: the boy of twelve who beat the champion of Cuba.
