@@ -361,6 +361,7 @@ export async function showCourse(deps, id) {
   const s = status(course), now = Date.now();
   const questions = quizAll[course.id] || [];
   if (course.group === "book") return showBook(course, questions);
+  app.nameTab(course.title);
   const pct = Math.round((100 * s.learned) / s.total);
   const state = (line) => lineState(line, now);
   const tree = replyTree(course);
@@ -671,7 +672,7 @@ let bookReading = false;                               // the voice goes on read
 function showBook(course, questions, to = null, at = null) {
   const posKey = `${bookKey(course)}.at`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
-  app.setNav("books", { sub: course.id });
+  app.setNav("books", { sub: course.id, name: course.title });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
     try { const was = JSON.parse(localStorage.getItem(posKey) || "null"); if (was && was.c === c) at = was.i; } catch (e) { /* none */ }

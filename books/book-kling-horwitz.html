@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>Kling and Horwitz: Chess Studies, an interactive chess book · e4c5</title>
+  <meta name="description" content="The first great book of endgames, from 1851. Seventeen of its studies to play out: pawn endings, bishops, a rook against pawns, rook endings and a queen against a pawn.">
+  <link rel="canonical" href="https://e4c5.org/books/book-kling-horwitz">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/books/book-kling-horwitz">
+  <meta property="og:title" content="Kling and Horwitz: Chess Studies">
+  <meta property="og:description" content="The first great book of endgames, from 1851. Seventeen of its studies to play out: pawn endings, bishops, a rook against pawns, rook endings and a queen against a pawn.">
+  <meta property="og:image" content="https://e4c5.org/share/book-kling-horwitz.jpg?v=cf97b464">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kling and Horwitz: Chess Studies. Every position on the board.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>Kling and Horwitz: Chess Studies</h1>
+    <p>The first great book of endgames, from 1851. Seventeen of its studies to play out: pawn endings, bishops, a rook against pawns, rook endings and a queen against a pawn.</p>
+    <ol><li>King and pawns</li><li>Bishops and pawns</li><li>A rook against pawns</li><li>Rook endings</li><li>A queen against a pawn</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/courses">Openings</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>

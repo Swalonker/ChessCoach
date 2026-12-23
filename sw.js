@@ -23,11 +23,16 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(asset(req, url));
 });
 
+// The addresses that the home page shows itself (PATHS in app.js). On a first visit each has a small page
+// that fetches the home page (tools/build_pages.mjs); from here on that step is saved.
+const PLACES = /^\/(puzzles|routine|courses|middlegame|books|endgames|analysis|coach|story|scout|strategy|stats|profile|media|account)(\/[a-z0-9-]*)?$/;
+
 async function page(req) {
-  const cache = await caches.open(PAGES);
+  const cache = await caches.open(PAGES), { pathname } = new URL(req.url);
+  const home = pathname === "/" || PLACES.test(pathname);
   try {
-    const res = await fetch(req);
-    if (res.ok && new URL(req.url).pathname === "/") cache.put("/", res.clone());
+    const res = await fetch(home && pathname !== "/" ? new Request("/", { cache: req.cache }) : req);
+    if (home && res.ok) cache.put("/", res.clone());
     return res;
   } catch (err) {
     const saved = await cache.match("/");

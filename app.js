@@ -2058,6 +2058,7 @@ function later(load, run) {
 function setNav(current, opts) {
   navCount += 1;
   routeTo(current, opts);
+  if (!opts || !opts.deep) nameTab(opts && opts.name);
   if (ENGINE_VIEWS.includes(current)) warmEngine();
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
     button.classList.toggle("current", button.dataset.view === current);
@@ -2077,8 +2078,9 @@ function setNav(current, opts) {
 // ------------------------------------------------------------ addresses
 // Every page has its own address (e4c5.org/courses), so the browser's Back and
 // Forward buttons work and a page can be linked or reloaded. index.html switches
-// this on (and 404.html sends such an address to it); the copy in the Claude app
-// has no addresses.
+// this on; the copy in the Claude app has no addresses. A new page goes into PATHS
+// here, into tools/pages.mjs (its title, line and picture for a shared link and for
+// search) and into PLACES in sw.js.
 //
 // setNav(view) is a page. setNav(view, { sub }) is a page below it that can be
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
@@ -2143,6 +2145,17 @@ function cameFrom() {
   return { label: `Back to ${name}`, go: () => openRoute({ ...from, sub: from.view === "puzzles" ? null : from.sub, deep: false }) };
 }
 const goBackTo = (page) => { window.scrollTo(0, 0); page.go(); };
+
+// The title of the browser tab, and the address a phone shares: those of the page that shows.
+// The address the site was opened on keeps the title of its small page, the one a search engine lists.
+const canonical = document.querySelector("link[rel=canonical]"), openedOn = document.querySelector('meta[property="og:url"]');
+const openedAs = openedOn ? { path: new URL(openedOn.content).pathname, title: document.title } : {};
+function nameTab(name) {
+  if (!routes.on) return;
+  const path = pathOf(routes.here), page = name || (routes.here.view === "account" ? "Account" : PAGE_NAMES[routes.here.view]);
+  document.title = path === openedAs.path ? openedAs.title : page ? `${page} · e4c5` : "e4c5";
+  if (canonical) canonical.href = new URL(path, canonical.href).href;
+}
 if (routes.on) {
   routes.here = routeOf(location.pathname);
   try {
@@ -5760,7 +5773,7 @@ function showTactic() {
   const t = { puzzle, at: 0, tries: 0, slips: 0, times: [], hints: 0 };
   run.current = t;
   // A run of Lichess puzzles has an address of its own; the board takes the place of the tabs.
-  if (run.feed) { setNav("puzzles", { sub: run.feed.slug }); document.getElementById("nav").hidden = true; } else setNav(null);
+  if (run.feed) { setNav("puzzles", { sub: run.feed.slug, name: run.feed.title }); document.getElementById("nav").hidden = true; } else setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
   const rt = run.routine;
   view.innerHTML = `<div class="puzzle${rt ? " routine-board" : ""}"><div class="stage">
@@ -9293,7 +9306,7 @@ function openBots() {
 
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
 function courseDeps() {
-  return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
+  return { view, setNav, nameTab, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
     endgames: () => { window.scrollTo(0, 0); go(showEndgames); },
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },

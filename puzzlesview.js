@@ -134,6 +134,7 @@ export async function run(id, deps) {
   let coming = null, step = 0;
   const feed = {
     slug: set.key === MIXED ? MIXED : slug(set.name),
+    title: set.key === MIXED ? "Mixed puzzles" : set.name,
     strip: (now) => {
       const shown = now.results.slice(-MARKS), open = now.results.length <= now.pos;
       const solved = now.results.filter((r) => r.clean).length;
