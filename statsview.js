@@ -92,7 +92,7 @@ async function load(deps, head) {
   const s = data.summary;
   if (!s.games) {
     view.innerHTML = `${head}<div class="card wide"><h3>No games yet</h3>
-      <p class="muted">${deps.gameCount() ? "Your games are on their way to your account. Look again in a minute." : "Import your games on Training first."}</p></div>`;
+      <p class="muted">${deps.gameCount() ? "Your games are on their way to your account. Look again in a minute." : "Load your games on the home page first."}</p></div>`;
     return;
   }
   view.innerHTML = head + [
