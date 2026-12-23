@@ -1589,8 +1589,9 @@ button.rep-row:last-child { border-bottom: 0; }
 .tr .board-say .bs-move { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
 .tr :is(.bs-text, .walk-say) a { color: #7a4a12; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .tr-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tr-buttons[data-n="3"] { grid-template-columns: 52px 1fr 1fr; }
+.tr-buttons[data-n="3"] { grid-template-columns: 46px 1fr 1fr; gap: 8px; }
 .tr-buttons .btn { margin: 0; padding-inline: 8px; }
+.tr-buttons[data-n="3"] .btn { padding-inline: 4px; }
 .tr-side { margin: 0; }
 .tr-list { list-style: none; margin: 0; padding: 0; }
 .tr-list button { width: 100%; display: flex; gap: 10px; align-items: baseline; padding: 5px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 0.93rem; text-align: left; cursor: pointer; }

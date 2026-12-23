@@ -228,7 +228,7 @@ const queens = [
       no: "Start at your queen on d8 and walk down the diagonal." } },
   { head: "What does the pin cost?", draw: ["xb:f8b4", "xb:b4e1"],
     say: "If your knight takes on d5, White takes your queen. Then you have a check on b4. With what can White cover it?",
-    ask: { pick: ["Only the queen", "Knight or bishop"], right: 0, draw: ["xb:b4e1", "xw:d1d2"],
+    ask: { pick: ["Only the queen", "Any piece"], right: 0, draw: ["xb:b4e1", "xw:d1d2"],
       yes: "The king has no free square and the knight on g1 has not moved. So the queen must step in front, and you get a queen back.",
       no: "The bishop will be on d8 by then, and the knight on g1 does not reach c3 or d2. Only the queen can step in, and so you get a queen back." } },
   { head: "Pay it", draw: ["b:f6d5"],
