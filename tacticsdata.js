@@ -9,7 +9,7 @@
 //
 // A classic: a famous game played up to its moment, then you find the moves.
 // { name, who, where, me, moves (the game in SAN, from `fen` when it has one),
-// from (the ply of your first move), ask (the coach's words at that moment),
+// from (the ply of your first move), ask ([the coach's words at that moment, their drawings]),
 // notes: { ply: [note, draw] } }. A note is at most 95 characters: three lines
 // beside the coach on a phone.
 // tools/check_tactics.mjs plays every move and asks Stockfish about yours.
@@ -109,7 +109,7 @@ export const THEMES = [
 
 export const CLASSICS = {
   opera: { name: "The Opera Game", who: "Morphy against the Duke of Brunswick and Count Isouard", where: "Paris 1858", me: "w", from: 24,
-    ask: "Both black knights are pinned, and the king is still in the middle.",
+    ask: ["Both black knights are pinned, and the king is still in the middle.", ["w:b5e8", "w:g5e7", "s:d7", "s:f6"]],
     moves: "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#",
     notes: {
       24: ["Take the pinned knight: whatever takes back on d7 is pinned in its place.", ["w:b5e8", "s:d7"]],
@@ -118,14 +118,14 @@ export const CLASSICS = {
       30: ["The knight on d7 stands in the rook's way. The queen makes it take on b8.", ["b:d7b8", "xw:d1d8"]],
       32: ["Mate with the last two pieces: the bishop on g5 covers d8.", ["w:g5d8"]] } },
   reti: { name: "Réti's queen sacrifice", who: "Réti against Tartakower", where: "Vienna 1910", me: "w", from: 16,
-    ask: "Tartakower has just taken the knight on e4. His king is still in the middle.",
+    ask: ["Tartakower has just taken the knight on e4. His king is still in the middle.", ["s:e8"]],
     moves: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8 Bg5+ Kc7 Bd8#",
     notes: {
       16: ["The queen gives itself up to pull the king onto d8, into the line of the rook.", ["b:e8d8", "w:d1d8"]],
       18: ["The bishop steps aside: rook and bishop give check at once, so the king must move.", ["w:d1d8", "w:g5d8"]],
       20: ["Mate: the rook guards the bishop and the d-file, and Black's own pieces do the rest.", ["w:d1d8"]] } },
   evergreen: { name: "The Evergreen Game", who: "Anderssen against Dufresne", where: "Berlin 1852", me: "w", from: 40,
-    ask: "Black threatens mate on g2.",
+    ask: ["Black threatens mate on g2.", ["b:f3g2"]],
     moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3 Qb3 Qf6 e5 Qg6 Re1 Nge7 Ba3 b5 Qxb5 Rb8 Qa4 Bb6 Nbd2 Bb7 Ne4 Qf5 Bxd3 Qh5 Nf6+ gxf6 exf6 Rg8 Rad1 Qxf3 Rxe7+ Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#",
     notes: {
       40: ["Every move must be a check. The queen pulls the king onto d7, into the line of the rook.", ["b:f3g2", "b:e8d7", "w:d1d7"]],
@@ -133,7 +133,7 @@ export const CLASSICS = {
       44: ["Check again. The bishop on a3 and the pawn on f6 hold the net.", ["w:a3e7", "s:f6"]],
       46: ["Mate. The pawn on f6 guards the bishop.", ["w:f6e7"]] } },
   century: { name: "The Game of the Century", who: "Donald Byrne against Bobby Fischer, 13 years old", where: "New York 1956", me: "b", from: 33,
-    ask: "The bishop on c5 attacks your queen.",
+    ask: ["The bishop on c5 attacks your queen.", ["w:c5b6"]],
     moves: "Nf3 Nf6 c4 g6 Nc3 Bg7 d4 O-O Bf4 d5 Qb3 dxc4 Qxc4 c6 e4 Nbd7 Rd1 Nb6 Qc5 Bg4 Bg5 Na4 Qa3 Nxc3 bxc3 Nxe4 Bxe7 Qb6 Bc4 Nxc3 Bc5 Rfe8+ Kf1 Be6 Bxb6 Bxc4+ Kg1 Ne2+ Kf1 Nxd4+ Kg1 Ne2+ Kf1 Nc3+ Kg1 axb6",
     notes: {
       33: ["Fischer lets the queen go. If the bishop takes on e6, Qb5+ leads to a smothered mate.", ["b:e6c4", "xw:c5b6"]],
@@ -144,7 +144,7 @@ export const CLASSICS = {
       43: ["Check from the bishop again, and the knight now attacks the rook on d1.", ["b:c4f1", "b:c3d1"]],
       45: ["Take the bishop: now the rook attacks the queen, and the knight the rook on d1.", ["b:a8a3", "b:c3d1"]] } },
   "adams-torre": { name: "The queen that could not be taken", who: "Adams against Torre", where: "New Orleans 1920", me: "w", from: 34,
-    ask: "Your queen is attacked. The rook on e8 has two guards: the queen and the rook on c8.",
+    ask: ["Your queen is attacked. The rook on e8 has two guards: the queen and the rook on c8.", ["b:f6d4", "b:d7e8", "b:c8e8", "s:e8"]],
     moves: "e4 e5 Nf3 d6 d4 exd4 Qxd4 Nc6 Bb5 Bd7 Bxc6 Bxc6 Nc3 Nf6 O-O Be7 Nd5 Bxd5 exd5 O-O Bg5 c6 c4 cxd5 cxd5 Re8 Rfe1 a5 Re2 Rc8 Rae1 Qd7 Bxf6 Bxf6 Qg4 Qb5 Qc4 Qd7 Qc7 Qb5 a4 Qxa4 Re4 Qb5 Qxb7",
     notes: {
       34: ["The queen goes where it can be taken. If Black takes, Rxe8+ mates on the last rank.", ["w:e2e8", "b:d7e8", "b:c8e8"]],
@@ -154,14 +154,14 @@ export const CLASSICS = {
       42: ["Now the rook attacks the queen, and again it may not leave the diagonal.", ["w:e4a4", "b:a4e8"]],
       44: ["The black queen has no square left from which it guards e8.", ["w:b7b5", "s:e8"]] } },
   bernstein: { name: "Capablanca's last-rank shot", who: "Bernstein against Capablanca", where: "Moscow 1914", me: "b", from: 53,
-    ask: "White has just taken the pawn on c3.",
+    ask: ["White has just taken the pawn on c3.", []],
     moves: "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bg5 O-O e3 Nbd7 Rc1 b6 cxd5 exd5 Qa4 Bb7 Ba6 Bxa6 Qxa6 c5 Bxf6 Nxf6 dxc5 bxc5 O-O Qb6 Qe2 c4 Rfd1 Rfd8 Nd4 Bb4 b3 Rac8 bxc4 dxc4 Rc2 Bxc3 Rxc3 Nd5 Rc2 c3 Rdc1 Rc5 Nb3 Rc6 Nd4 Rc7 Nb5 Rc5 Nxc3 Nxc3 Rxc3 Rxc3 Rxc3 Qb2",
     notes: {
       53: ["Take back: every trade on c3 leaves White's last rank with fewer guards.", ["b:d5c3"]],
       55: ["Trade the rooks too.", ["b:c5c3"]],
       57: ["Queen and rook are attacked at once. If the white queen takes, Rd1 is mate.", ["b:b2e2", "b:b2c3", "xb:d8d1"]] } },
   lichtenhein: { name: "Morphy's move in between", who: "Lichtenhein against Morphy", where: "New York 1857", me: "b", from: 19,
-    ask: "White has just taken the knight on e4 and waits for the pawn to take back.",
+    ask: ["White has just taken the knight on e4 and waits for the pawn to take back.", ["xb:d5e4"]],
     moves: "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 e5 d5 Bb5 Ne4 Nxd4 Bd7 Nxc6 bxc6 Bd3 Bc5 Bxe4 Qh4 Qe2 dxe4 Be3 Bg4 Qc4 Bxe3 g3 Qd8 fxe3 Qd1+ Kf2 Qf3+ Kg1 Bh3",
     notes: {
       19: ["First the queen comes out, with a threat of mate on f2.", ["b:h4f2", "b:c5f2", "xb:d5e4"]],
@@ -173,14 +173,14 @@ export const CLASSICS = {
       31: ["Check again. The king is driven into the corner.", ["b:f3f2"]],
       33: ["Mate on g2 cannot be stopped.", ["b:f3g2", "b:h3g2"]] } },
   legal: { name: "Légal's mate", who: "Légal against Saint Brie", where: "Paris 1750", me: "w", from: 8,
-    ask: "The bishop on g4 pins the knight to your queen. Or does it?",
+    ask: ["The bishop on g4 pins the knight to your queen. Or does it?", ["b:g4d1", "s:f3"]],
     moves: "e4 e5 Bc4 d6 Nf3 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
     notes: {
       8: ["The knight moves anyway. If the pawn takes it, the queen takes the bishop on g4.", ["w:d1g4", "w:c4f7"]],
       10: ["Black took the queen. Three small pieces now do the work, starting with check.", ["w:e5f7"]],
       12: ["Mate. Bishop and two knights cover every square.", ["s:d6", "s:f6", "s:e8"]] } },
   "fork-trick": { name: "The fork trick", who: "An opening classic", where: "Four Knights", me: "b", from: 7,
-    ask: "The white bishop came to c4. A pawn on d5 would attack it.",
+    ask: ["The white bishop came to c4. A pawn on d5 would attack it.", ["s:d5", "xb:d5c4"]],
     moves: "e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 Bd6",
     notes: {
       7: ["Give the knight for a moment: after White takes it, a pawn forks bishop and knight.", ["b:d7d5"]],
@@ -189,7 +189,7 @@ export const CLASSICS = {
       13: ["Develop. Black has the freer game.", []] } },
   "a-pawn": { name: "The a-pawn trick", who: "A rook ending classic", where: "", me: "w", from: 0,
     fen: "R7/P4k2/8/8/8/8/7K/r7 w - - 0 1",
-    ask: "The rook is stuck in front of its own pawn.",
+    ask: ["The rook is stuck in front of its own pawn.", ["w:a7a8"]],
     moves: "Rh8 Rxa7 Rh7+ Ke6 Rxa7",
     notes: {
       0: ["The rook leaves with a threat: the pawn will queen, so Black has to take it.", ["w:a7a8"]],

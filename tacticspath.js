@@ -97,19 +97,16 @@ function marks(draw, me) {
     return { uci: v, color: kind.slice(-1) === me ? IDEA : THREAT, dashed, opacity: dashed ? 0.7 : 0.85 };
   });
 }
-// A small still board of a line after `k` moves, with that move's drawings.
-function picture(line, k, plain = false) {
+// A small still board of a line after `k` moves, with that move's drawings, or with `draw` in their place.
+function picture(line, k, draw = null) {
   const fen = fensOf(line)[k], flipped = line.me === "b", m = k ? line.moves[k - 1] : null;
-  let svg = "";
-  if (!plain && m) {
-    const drawn = marks(m.draw, line.me);
-    const list = drawn.length ? drawn : [{ uci: m.uci, color: mineAt(line, k - 1) ? IDEA : THEIRS }];
-    svg = list.map((a) => {
-      if (a.uci) return miniArrow(a.uci, a.color, flipped);
-      const f = "abcdefgh".indexOf(a.square[0]), r = Number(a.square[1]);
-      return `<circle cx="${(flipped ? 7 - f : f) + 0.5}" cy="${(flipped ? r - 1 : 8 - r) + 0.5}" r="0.42" fill="none" stroke="${a.color}" stroke-width="0.12"/>`;
-    }).join("");
-  }
+  let list = marks(draw || (m && m.draw), line.me);
+  if (!draw && m && !list.length) list = [{ uci: m.uci, color: mineAt(line, k - 1) ? IDEA : THEIRS }];
+  const svg = list.map((a) => {
+    if (a.uci) return miniArrow(a.uci, a.color, flipped, a.dashed);
+    const f = "abcdefgh".indexOf(a.square[0]), r = Number(a.square[1]);
+    return `<circle cx="${(flipped ? 7 - f : f) + 0.5}" cy="${(flipped ? r - 1 : 8 - r) + 0.5}" r="0.42" fill="none" stroke="${a.color}" stroke-width="0.12"/>`;
+  }).join("");
   return app.stillBoard(fen, line.me, m ? [m.uci.slice(0, 2), m.uci.slice(2, 4)] : []) + (svg ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${svg}</svg>` : "");
 }
 // The move of a line that shows its idea best: your first move with a note.
@@ -308,7 +305,7 @@ function stepPics(theme, list, mine) {
   return list.map((s) => {
     let pic = "";
     if (s.id === "idea") pic = themePic(theme);
-    else if (s.id === "classic") { const line = classicLine(theme); pic = picture(line, line.lead, true); }
+    else if (s.id === "classic") { const line = classicLine(theme); pic = picture(line, line.lead, line.ask[1]); }
     else if (s.id === "practise") { const lines = linesOf(theme), line = lines[Math.min(1, lines.length - 1)]; pic = picture(line, 1); }
     else if (mine && mine.length) pic = minePic(mine[0]);
     else pic = app.stillBoard(START, "w");
@@ -471,7 +468,7 @@ function stepClassic(ctx) {
   const { theme, body } = ctx, c = CLASSICS[theme.classic], line = classicLine(theme);
   const played = path.progress(AREA, theme.id).done.includes("classic");
   body.innerHTML = `<div class="tp-stage">
-    <div class="tp-board tp-still">${picture(line, line.lead, true)}</div>
+    <div class="tp-board tp-still">${picture(line, line.lead, line.ask[1])}</div>
     <div class="card tp-side">
       ${c.where ? `<p class="eyebrow">${esc(c.where)}</p>` : ""}
       <h2>${esc(c.name)}</h2>
@@ -501,7 +498,7 @@ function stepPractise(ctx) {
   body.innerHTML = `<div class="pair tp-actions">
       <button class="btn" id="tp-start">${!isDone ? (fresh.length < lines.length ? "Carry on" : "Start") : due.length ? `Review ${due.length}` : "All again"}</button>
       <button class="btn quiet" id="tp-fresh">New puzzles</button></div>
-    ${path.tiles(lines.map((l, i) => ({ id: l.id, name: String(i + 1), pic: picture(l, mineAt(l, 0) ? 0 : 1, true),
+    ${path.tiles(lines.map((l, i) => ({ id: l.id, name: String(i + 1), pic: picture(l, mineAt(l, 0) ? 0 : 1, []),
       tag: !known(l.id) ? "New" : known(l.id).d <= now ? "Due" : "✓" })))}
     ${isDone ? nextRow(ctx, "practise") : ""}`;
   if (isDone) ctx.done("practise");
