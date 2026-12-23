@@ -16,8 +16,8 @@
   --sq-light: #ead7b2;
   --sq-dark: #a97a52;
   --radius: 6px;
-  --display: "Libre Caslon Text", "Iowan Old Style", Palatino, Georgia, serif;
-  --body: Karla, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --display: Signs, "Libre Caslon Text", "Iowan Old Style", Palatino, Georgia, serif;
+  --body: Signs, Karla, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -50,6 +50,12 @@ html, body {
   .card.session-end { margin-bottom: 78px; }
   .card.session-end.two { margin-bottom: 142px; }
 }
+
+/* The arrow of something that folds out is one of our signs too: newer iPhones draw their own as an emoji. */
+summary { list-style-type: "▸ "; }
+:where(details[open]) > summary { list-style-type: "▾ "; }
+/* A link in a sentence. */
+:where(#view, dialog) p a:where(:not([class])) { color: var(--accent); }
 
 /* ------------------------------------------------------------- header */
 .top {
@@ -945,7 +951,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 
 /* Play the coach: crucial moments and visual aids */
 #aids { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
-#aids text { font-family: system-ui, sans-serif; font-weight: 700; }
+#aids text { font-family: Signs, system-ui, sans-serif; font-weight: 700; }
 .aid-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; }
 .aid-label { color: var(--muted, #a9a29a); font-size: 0.82rem; margin-right: 2px; }
 .aid-pill { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;

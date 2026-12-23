@@ -3107,8 +3107,8 @@ function renderDock() {
     const drop = state.run.drop;
     const upcoming = drop && drop.phases[state.run.pos + 1];
     const walk = state.run.walk;
-    const label = drop ? (upcoming ? `⏩ On to ${drop.focus ? "" : "the "}${upcoming.toLowerCase()}` : "See how you did")
-      : walk ? (last ? "⏩ Play out the game" : "⏩ Play on")
+    const label = drop ? (upcoming ? `▶ On to ${drop.focus ? "" : "the "}${upcoming.toLowerCase()}` : "See how you did")
+      : walk ? (last ? "▶ Play out the game" : "▶ Play on")
       : last ? "Finish session" : "Next puzzle";
     // In a drop-in run the next stage starts by itself: a few seconds after a
     // solve, or once the solution has played through after a miss.
@@ -3707,7 +3707,7 @@ document.addEventListener("keydown", (e) => {
 // A puzzle is { fen, uci, last }.
 const missedBoards = (list) => boardRow(list.map(({ fen, uci, last }) => ({ fen, side: fen.split(" ")[1], last: squaresOf(last), marks: [{ uci, color: MINE }], word: esc(core.sanOf(fen, uci)) })));
 // The button that plays them once more, and what it does.
-const againButton = (list) => (list.length ? `<button class="btn quiet" id="missed-again">${list.length === 1 ? "Try it again" : `Try these ${list.length} again`}</button>` : "");
+const againButton = (list) => (list.length ? `<button class="btn quiet" id="missed-again">Try ${list.length === 1 ? "it" : "these"} again</button>` : "");
 const onceMore = (go) => { const b = document.getElementById("missed-again"); if (b) b.onclick = () => { window.scrollTo(0, 0); go(); }; };
 // The puzzles of these mistakes in your games (or, in a drop-in run, from Lichess).
 const mistakesAt = (ids) => ids.map(findMistake).filter(Boolean).map(({ mistake: m }) => ({ id: m.id, fen: m.fen, uci: sanToUci(m.fen, m.best), last: m.last_move })).filter((m) => m.uci);
@@ -4828,7 +4828,7 @@ async function coachGameTurn(g) {
       const c = seen.crucial;
       if (g.stretch) {
         if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", c.kind === "chance"); }
-        setNote(`${c.kind === "chance" ? "⚔️ Attacking chance." : "Still a crucial moment."} ${c.headline}`);
+        setNote(`${c.kind === "chance" ? "⚔ Attacking chance." : "Still a crucial moment."} ${c.headline}`);
       } else {
         g.crucial = { kind: c.kind, headline: c.headline };
         await crucialAlarm(g);
@@ -4884,7 +4884,7 @@ async function coachGameTurn(g) {
       const wrap = document.getElementById("coach-wrap");
       if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
       redrawAids(g);
-      setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance." : "Still a crucial moment."} ${g.crucial.headline}`);
+      setNote(`${g.crucial.kind === "chance" ? "⚔ Attacking chance." : "Still a crucial moment."} ${g.crucial.headline}`);
     } else {
       await crucialAlarm(g);
       if (!coachGameLive(g)) return;
@@ -4994,7 +4994,7 @@ document.addEventListener("keydown", (e) => {
 function crucialAlarm(g) {
   const wrap = document.getElementById("coach-wrap");
   if (wrap) { wrap.classList.add("moment"); wrap.classList.toggle("attack", g.crucial.kind === "chance"); }
-  setNote(`${g.crucial.kind === "chance" ? "⚔️ Attacking chance!" : "Watch out!"} ${g.crucial.headline}`);
+  setNote(`${g.crucial.kind === "chance" ? "⚔ Attacking chance!" : "Watch out!"} ${g.crucial.headline}`);
   track(`coach-crucial-${g.crucial.kind}`);
   return Promise.resolve();
 }
@@ -5976,7 +5976,7 @@ async function routineLeadIn(run, t, frames, moves) {
     fen = next;
     all.push({ fen, last: squaresOf(uci) });
   }
-  await dropIn({ root, board, forward: !run.routine.first, frames: all, title: run.routine.first ? "⤓ Drop in" : "⏩",
+  await dropIn({ root, board, forward: !run.routine.first, frames: all, title: `${run.routine.first ? "⤓" : "▶"} The moves before it`,
     show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }) });
   if (!live()) return;
   const { puzzle } = t;
@@ -7308,7 +7308,7 @@ async function enterStage() {
     const note = document.getElementById("note"), dock = document.getElementById("dock");
     if (note && dock) {
       dock.innerHTML = "";
-      setNote(`⏩ Fast-forwarding to the ${drop.phases[run.pos].toLowerCase()}…`);
+      setNote(`▶ Fast-forwarding to the ${drop.phases[run.pos].toLowerCase()}…`);
     } else {
       setNav(null);
       view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run</p><h2>Finding the puzzles in your game…</h2>
@@ -7354,17 +7354,16 @@ function descent(drop, key, plies, to) {
   };
 }
 
-async function runDescent({ drop, key, plies, to, title, subtitle, finalFen, last }) {
+async function runDescent({ drop, key, plies, to, title, finalFen, last }) {
   const root = view.querySelector(".puzzle"), board = view.querySelector(".board-wrap");
   // Only the first stage drops in. Every later stage fast-forwards on the board,
   // through the rest of the game (or through the next game, if it comes from another).
-  const forward = Boolean(drop.stop && (drop.stop.key === key || drop.lichess));
+  const onward = Boolean(drop.stop && drop.stop.key === key), forward = onward || Boolean(drop.stop && drop.lichess);
   const path = descent(drop, key, plies, to);
   if (path.start) Board.show({ fen: path.start, legal: [], interactive: false, last: null });
   await dropIn({
     root, board, forward, frames: path.frames, whole: Boolean(drop.lichess),
-    title: forward && drop.lichess && drop.stop.key !== key ? `⏩ Next game, to move ${esc(finalFen.split(" ")[5])} · ${title.replace(/^Stage \d+ · /, "")}`
-      : forward ? `⏩ Fast-forward to move ${esc(finalFen.split(" ")[5])} · ${title.replace(/^Stage \d+ · /, "")}` : title,
+    title: forward ? `▶ ${onward ? "The game goes on" : "Next game"}, to move ${esc(finalFen.split(" ")[5])}` : title,
     show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
   });
   Board.show({ fen: finalFen, legal: core.legalMoves(finalFen), interactive: true, last });
@@ -7377,12 +7376,8 @@ async function dropIntoPuzzle(p) {
   // A Lichess puzzle starts after the last move of its game's moves: play them all.
   let to = plyOf(game, mistake.fen);
   if (to < 0 && plies.length && spot(plies[plies.length - 1].after) === spot(mistake.fen)) to = plies.length;
-  const same = drop.stop && drop.stop.key === game.key;
-  const subtitle = game.lichess ? `A Lichess game · move ${mistake.move_no}` : same
-    ? `The game goes on, to move ${mistake.move_no}`
-    : `Your game against ${esc(game.opponent)}${game.date ? `, ${esc(game.date)}` : ""} · move ${mistake.move_no}`;
   await runDescent({ drop, key: game.key, plies, to: Math.max(0, to),
-    title: `Stage ${run.pos + 1} · ${esc(mistake.phase)}`, subtitle,
+    title: `⤓ ${game.lichess ? "A Lichess game" : `Against ${esc(game.opponent)}`}, to move ${mistake.move_no}`,
     finalFen: mistake.fen, last: lastSquares() });
 }
 
@@ -7408,7 +7403,7 @@ async function replayGame(p, walk = null) {
     root, board, forward: !first, whole: true, frames,
     title: first ? `⤓ Your game against ${esc(game.opponent)}`
       : walk ? `▶ The game goes on, to move ${mistake.move_no}`
-      : `▶ The game against ${esc(game.opponent)}, up to move ${mistake.move_no}`,
+      : `▶ Against ${esc(game.opponent)}, to move ${mistake.move_no}`,
     show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
   });
   if (state.puzzle !== p || p.line.length || state.result) return;   // moved on meanwhile
@@ -7597,10 +7592,7 @@ async function showFinale() {
   Board.mount({ fen: f.fen, legal: [], flipped: f.me === "b", last: f.last, interactive: false, onMove: finaleMove });
   const plies = f.game ? gameMoves(f.game) : f.plies || [];
   await runDescent({ drop, key: f.key, plies, to: f.ply,
-    title: `Stage ${at + 1} · The finish`,
-    subtitle: f.source === "game" && drop.stop && drop.stop.key === f.key ? `The game goes on, to move ${esc(f.fen.split(" ")[5])}`
-      : f.source === "game" ? `Your game against ${esc(opponent)} · move ${esc(f.fen.split(" ")[5])}`
-      : f.source === "lichess" ? "A Lichess game" : "A classic finish",
+    title: `⤓ ${f.source === "game" ? `Against ${esc(opponent)}` : f.source === "lichess" ? "A Lichess game" : "A classic finish"}, to move ${esc(f.fen.split(" ")[5])}`,
     finalFen: f.fen, last: f.last });
   if (state.finale !== fin) return;
   Board.show({ fen: fin.fen, legal: [], interactive: false, last: f.last });
