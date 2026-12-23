@@ -273,8 +273,9 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
 .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--accent); margin: 0 0 4px !important; }
 .card.idea { border-color: var(--accent); border-left-width: 3px; }
-.dock .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.dock .pair .btn + .btn { margin-top: 0; }
+/* Two buttons beside each other (a page may set other columns). */
+:where(div).pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair > .btn + .btn { margin-top: 0; }
 .dock .btn + .pair { margin-top: 10px; }
 .replay { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
 .replay .moves { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
@@ -938,6 +939,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 #aids { transition: opacity 0.2s ease; }
 .walk h2 { margin: 2px 0 6px; }
 .walk-dots { display: flex; gap: 6px; margin: 10px 0; }
+.walk .pair { grid-template-columns: 2fr 3fr; }            /* "Back", and a longer word for the way on */
 .walk-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--accent); background: transparent; padding: 0; cursor: pointer; }
 .walk-dot.on { background: var(--accent); }
 .spaced { margin-top: 8px; }
@@ -1241,8 +1243,7 @@ button.plan-chip.done { opacity: 0.7; }
 .acct-sync.busy i { background: var(--accent); animation: acct-pulse 2s ease-in-out infinite; }
 @keyframes acct-pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .acct-sync.busy i { animation: none; } }
-.account .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.account .pair .btn + .btn { margin-top: 0; }
+.account .pair { margin-top: 14px; }
 .account .card + .card, .account .card + details { margin-top: 12px; }
 details.acct-more summary { cursor: pointer; font-weight: 600; }
 details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--card-edge); }
@@ -1809,10 +1810,10 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-pop-talk { min-width: 0; }
 .q-pop-say { margin: 0 0 10px; --tail: 0; }
 .q-pop-say::before { top: auto; bottom: 16px; left: -12px; width: 15px; height: 22px; clip-path: polygon(100% 0, 100% 100%, 0 70%); }
-.q-pop .pair { margin: 0; display: grid; gap: 10px; }
+.q-pop .pair { margin: 0; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .q-pop .btn { margin-top: 0; }
 .q-cut-say.q-after { margin: 16px 0 12px; }
-.q-cut .pair { margin-top: 6px; }
+.q-cut .pair { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .q-cut-frame img, .q-cut-caption, .q-cut-say { animation: none; } }
 /* The era menu: the heading itself picks the time. */
 .tmap-head { text-align: center; }
@@ -2020,7 +2021,6 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .q-ex-mv { background: none; border: 0; padding: 1px 3px; border-radius: 3px; font: inherit; color: var(--text); cursor: pointer; }
 .q-ex-mv.ahead { color: var(--muted); opacity: 0.7; }
 .q-ex-mv.on { background: var(--accent); color: var(--accent-ink); }
-.q-explore .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .q-explore .pair .btn { margin: 0; }
 .tmap-info.flat { position: static; }
 .an-pick { display: block; width: 100%; margin: 0 0 10px; font: inherit; font-size: 1rem; font-weight: 600; color: var(--text);
