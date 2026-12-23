@@ -128,6 +128,7 @@ export const NEW = [
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-24", "coach", "After a game: your key moments as small boards, and a tap opens the review at that move"],
+  ["2026-12-24", "quest", "Story: every line of an opening is a small board now, and a tap makes it big"],
   ["2026-12-24", "quest", "Story games on a phone: both clocks stay in view"],
   ["2026-12-24", "", "The small signs in the buttons are the site's own now, the same on every phone"],
   ["2026-12-24", "scout", "Small boards on a phone: the moves stand on one row that slides along"],

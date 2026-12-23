@@ -8291,50 +8291,67 @@ async function questOpening(n) {
   list = list.filter((c) => c.course);
   if (!list.length) return questLoadFailed(n, () => questOpening(n));
   const learned = new Set(quest.learnedLines(quest.loadQuest()).map((x) => x.l));
-  const san = (line) => line.moves.map((m, i) => {
-    const ply = i + (line.start.split(" ")[1] === "b" ? 1 : 0);
-    return ply % 2 === 0 ? `${ply / 2 + 1}.${m.san}` : i === 0 ? `${(ply + 1) / 2}...${m.san}` : m.san;
-  }).join(" ");
-  const part = ({ course, lines }) => {
-    const here = new Set(lines), done = course.lines.filter((l) => learned.has(l.id)).length;
-    // The chapters fold (Sebastian, 2026-12-16: "make the repetoire foldable"); the one you are learning now is open.
-    const next = course.lines.find((l) => here.has(l.id) && !learned.has(l.id)) || course.lines.find((l) => here.has(l.id));
-    const openAt = next ? next.chapter : 0;
-    return `<section class="q-op-course">
+  const { chapterRows, lineTile } = await coursesView();   // the same numbered chapters and boards as on the course page
+  if (document.getElementById("app").dataset.view !== "quest") return;
+  const part = ({ course }, i) => `<section class="q-op-course" data-at="${i}">
         <h2>${esc(course.title)}</h2>
-        <p class="muted">${done} of ${course.lines.length} lines learned</p>
-        ${course.chapters.map((ch, c) => { const ls = course.lines.filter((l) => l.chapter === c), got = ls.filter((l) => learned.has(l.id)).length;
-          return `<details class="q-op-ch"${c === openAt ? " open" : ""}><summary><span>${esc(ch.title)}</span><small>${got}/${ls.length}</small></summary>
-          <ul class="q-op-lines">${ls.map((l) => `<li>
-            <button class="q-op-line${learned.has(l.id) ? " done" : ""}${here.has(l.id) ? "" : " other"}" data-course="${esc(course.id)}" data-line="${esc(l.id)}" aria-expanded="false">
-              <span class="q-op-mark">${learned.has(l.id) ? "✓" : ""}</span>
-              <span><b>${esc(l.name)}</b><span class="q-op-san">${esc(san(l))}</span></span>
-            </button>
-            <div class="q-op-board" hidden></div></li>`).join("")}</ul></details>`; }).join("")}
+        <p class="muted">${course.lines.filter((l) => learned.has(l.id)).length} of ${course.lines.length} lines learned</p>
+        <div class="chapters">${chapterRows(course, (l) => learned.has(l.id))}</div>
         <button class="btn secondary" data-open-course="${esc(course.id)}">Open the course</button>
       </section>`;
-  };
   view.innerHTML = `<div class="card quest-card q-opening">${head}${list.map(part).join("")}
       <button class="btn" id="q-back">Back to the map</button></div>`;
   track("quest-opening");
   document.getElementById("q-back").onclick = () => { window.scrollTo(0, 0); showQuest(n); };
   for (const b of view.querySelectorAll("[data-open-course]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(courseDeps(), b.dataset.openCourse); };
-  for (const b of view.querySelectorAll(".q-op-line")) b.onclick = () => {
-    const box = b.nextElementSibling, show = box.hidden;
-    box.hidden = !show;
-    b.setAttribute("aria-expanded", String(show));
-    if (!show || box.dataset.ready) return;
-    const { course } = list.find((c) => c.course.id === b.dataset.course);
-    const line = course.lines.find((l) => l.id === b.dataset.line);
-    const board = new Chess(line.start), frames = [{ fen: board.fen(), label: "Start", caption: "" }];
-    line.moves.forEach((m, i) => {
-      const mv = board.move(m.san);
-      if (!mv) return;
-      frames.push({ fen: board.fen(), last: [mv.from, mv.to], label: san({ ...line, moves: line.moves.slice(0, i + 1) }).split(" ").pop(), caption: m.note || "" });
-    });
-    miniBoard(box, { orientation: line.me === "b" ? "b" : "w", frames });
-    box.dataset.ready = "1";
+  // A line's picture grows into a board you can play through, in the row where it stands. One at a time.
+  let open = null;
+  const toggle = (box, course) => {
+    const top = box.getBoundingClientRect().top, was = open;
+    const set = (el, on) => {
+      el.classList.toggle("open", on);
+      el.lastElementChild.hidden = !on;
+      el.firstElementChild.setAttribute("aria-expanded", String(on));
+      const tiles = el.parentElement, across = getComputedStyle(tiles).gridTemplateColumns.split(" ").length;
+      el.style.gridRow = on ? String(Math.floor([...tiles.children].indexOf(el) / across) + 1) : "";
+    };
+    if (was) set(was, false);
+    open = was === box ? null : box;
+    if (open) {
+      const line = course.lines.find((l) => l.id === box.firstElementChild.dataset.line);
+      if (!box.dataset.ready) miniBoard(box.lastElementChild, { orientation: line.me === "b" ? "b" : "w", frames: lineFrames(line) });
+      box.dataset.ready = "1";
+      set(box, true);
+    }
+    window.scrollBy(0, box.getBoundingClientRect().top - top);   // what you tapped stays under your finger
   };
+  for (const section of view.querySelectorAll(".q-op-course")) {
+    const { course, lines } = list[Number(section.dataset.at)], here = new Set(lines);
+    const fill = (el) => {
+      const tiles = el.querySelector(".line-tiles");
+      if (tiles.childElementCount) return;
+      tiles.innerHTML = course.chapters[Number(el.dataset.chapter)].lines.map((l) =>
+        `<div class="line-box${here.has(l.id) ? "" : " other"}">${lineTile(course, l, learned.has(l.id) ? `<span class="count done">✓</span>` : "")}<div class="q-op-board" hidden></div></div>`).join("");
+      for (const box of tiles.children) { box.firstElementChild.setAttribute("aria-expanded", "false"); box.firstElementChild.onclick = () => toggle(box, course); }
+    };
+    // The chapters fold (Sebastian, 2026-12-16: "make the repetoire foldable"); the one you are learning now is open.
+    const next = course.lines.find((l) => here.has(l.id) && !learned.has(l.id)) || course.lines.find((l) => here.has(l.id));
+    for (const el of section.querySelectorAll("details.chapter")) {
+      el.addEventListener("toggle", () => { if (el.open) fill(el); });
+      if (Number(el.dataset.chapter) === (next ? next.chapter : 0)) { fill(el); el.open = true; }
+    }
+  }
+}
+
+// A course line as the frames of a small board: a move at a time, with the coach's why.
+function lineFrames(line) {
+  const board = new Chess(line.start), black = line.start.split(" ")[1] === "b" ? 1 : 0, first = Number(line.start.split(" ")[5]) || 1;
+  const frames = [{ fen: board.fen(), label: "Start", caption: "" }];
+  line.moves.forEach((m, i) => {
+    const mv = board.move(m.san), ply = i + black, no = first + Math.floor(ply / 2);
+    if (mv) frames.push({ fen: board.fen(), last: [mv.from, mv.to], label: ply % 2 === 0 ? `${no}.${m.san}` : i === 0 ? `${no}...${m.san}` : m.san, caption: m.note || "" });
+  });
+  return frames;
 }
 
 // What each symbol on the map means (Sebastian, 2026-12-15: "add an information button at the quest part that explains what each symbol means").

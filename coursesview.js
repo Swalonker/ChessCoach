@@ -7,7 +7,7 @@
 import * as core from "./core.js?v=20261224n";
 import * as aiCoach from "./coachaccess.js?v=20261224n";
 import { BOOKS } from "./authors.js?v=20261224n";
-import { PIECES, boardRow, miniArrow } from "./pieces.js?v=20261224n";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224n";
 import { boardSay as onBoard } from "./boardsay.js?v=20261224n";
 import { logAttempt } from "./traininglog.js?v=20261224n";
 import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224n";
@@ -376,28 +376,12 @@ export async function showCourse(deps, id) {
       <button class="btn quiet spaced" id="all-courses">All courses</button>
     </div>
     ${tree ? fold(`replies-${course.id}`, `${sideName(them(course))}'s replies${newTag("reply-tree")}`, 0, `<div class="card tree-head" id="tree-box"></div>`, treeOpen === course.id).replace('class="fold"', 'class="fold wide"') : ""}
-    <div class="card wide chapters">${course.chapters.map((chapter, c) => {
-      const done = chapter.lines.filter((l) => known(l.id)).length, pic = chapterPicture(chapter);
-      return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
-        <summary><span class="chapter-no">${c + 1}</span>
-          <span class="chapter-pic">${picture(pic)}</span>
-          <span class="chapter-name"><b>${esc(chapter.title)}${chapter.punish ? newTag("punish-mistakes") : ""}</b>
-            <span class="chapter-count">${pic.moves ? `${esc(pic.moves)} · ` : ""}${done}/${chapter.lines.length}</span></span>
-          <span class="chapter-chev" aria-hidden="true">›</span></summary>
-        <div class="line-tiles"></div>
-      </details>`;
-    }).join("")}</div>`;
+    <div class="card wide chapters">${chapterRows(course, (l) => known(l.id), newTag("punish-mistakes"))}</div>`;
   // A chapter's lines are drawn when it opens: a board per line, with the move that makes it its own.
   const fill = (el) => {
     const box = el.querySelector(".line-tiles");
     if (box.childElementCount) return;
-    box.innerHTML = course.chapters[Number(el.dataset.chapter)].lines.map((line) => {
-      const pic = linePicture(course, line);
-      return `<button class="line-tile" data-line="${line.id}">
-        <span class="tree-board">${picture(pic)}</span>
-        ${pic.theirs ? `<span class="tree-move theirs">${esc(pic.theirs)}</span>` : ""}${pic.mine ? `<span class="tree-move mine">${esc(pic.mine)}</span>` : ""}
-        <span class="line-name">${esc(line.name)}</span>${state(line)}</button>`;
-    }).join("");
+    box.innerHTML = course.chapters[Number(el.dataset.chapter)].lines.map((line) => lineTile(course, line, state(line))).join("");
     for (const row of box.querySelectorAll("[data-line]")) row.onclick = () => openLine(course, course.lines.find((l) => l.id === row.dataset.line));
   };
   const first = course.chapters.findIndex((ch) => ch.lines.some((l) => !known(l.id)));
@@ -435,10 +419,36 @@ function openChapter(id, set) {
   } catch (err) { return null; }
 }
 
+// A course's chapters as numbered drop-downs, each with its picture. The lines (lineTile) are drawn
+// into .line-tiles when a chapter opens. The Story's list of an opening (app.js) has the same rows.
+const oneWord = (html) => html.replace(/[^\s<>]*O-O[^\s<>]*/g, '<span class="one-word">$&</span>');   // castling never breaks at its hyphen
+export function chapterRows(course, knows, punish = "") {
+  return course.chapters.map((chapter, c) => {
+    const done = chapter.lines.filter(knows).length, pic = chapterPicture(chapter);
+    return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
+        <summary><span class="chapter-no">${c + 1}</span>
+          <span class="chapter-pic">${picture(pic)}</span>
+          <span class="chapter-name"><b>${oneWord(esc(chapter.title))}${chapter.punish ? punish : ""}</b>
+            <span class="chapter-count">${pic.moves ? `${oneWord(esc(pic.moves))} · ` : ""}${done}/${chapter.lines.length}</span></span>
+          <span class="chapter-chev" aria-hidden="true">›</span></summary>
+        <div class="line-tiles"></div>
+      </details>`;
+  }).join("");
+}
+
+// One line: its board with the move that makes it its own, its name, and what you know of it (html).
+export function lineTile(course, line, state) {
+  const pic = linePicture(course, line);
+  return `<button class="line-tile" data-line="${line.id}">
+        <span class="tree-board">${picture(pic)}</span>
+        ${pic.theirs ? `<span class="tree-move theirs">${esc(pic.theirs)}</span>` : ""}${pic.mine ? `<span class="tree-move mine">${esc(pic.mine)}</span>` : ""}
+        <span class="line-name">${oneWord(esc(line.name))}</span>${state}</button>`;
+}
+
 // A small board with its arrows: { fen, side, last, arrows: [[uci, color]] }.
 function picture(pic) {
   const arrows = (pic.arrows || []).map(([uci, color]) => miniArrow(uci, color, pic.side === "b")).join("");
-  return app.stillBoard(pic.fen, pic.side, pic.last || []) + (arrows ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows}</svg>` : "");
+  return stillBoard(pic.fen, pic.side, pic.last || []) + (arrows ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows}</svg>` : "");
 }
 
 // A chapter's picture: the position all its lines share, with the last move that leads there.

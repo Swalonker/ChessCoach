@@ -289,7 +289,7 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
 .replay .chip { flex: none; }
 /* On a phone the line is one row that slides along with the move shown. The free margins put a short one in the middle. */
 @media (max-width: 599px) {
-  .replay .moves { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  .replay .moves { flex: 1 1 auto; width: 0; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }   /* width 0: a long line never makes its box wider */
   .replay .chip:first-child { margin-left: auto; }
   .replay .chip:last-child { margin-right: auto; }
 }
@@ -1866,25 +1866,15 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-book img { width: 30px; height: 30px; flex: none; }
 .q-opening h2 { margin-bottom: 2px; }
 .q-op-course + .q-op-course { margin-top: 26px; }
-.q-op-ch { border-top: 1px solid var(--card-edge); }
-.q-op-ch:last-of-type { border-bottom: 1px solid var(--card-edge); margin-bottom: 4px; }
-.q-op-ch summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 13px 2px; cursor: pointer;
-  font-family: var(--display); font-size: 1rem; font-weight: 700; }
-.q-op-ch summary::-webkit-details-marker { display: none; }
-.q-op-ch summary span { flex: 1; min-width: 0; }
-.q-op-ch summary small { font-family: var(--body); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-.q-op-ch summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
-  transform: translateY(-3px) rotate(45deg); transition: transform 0.2s ease; }
-.q-op-ch[open] summary::after { transform: translateY(1px) rotate(-135deg); }
-.q-op-ch .q-op-lines { padding-bottom: 12px; }
-.q-op-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.q-op-line { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; text-align: left;
-  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 9px 10px; cursor: pointer; }
-.q-op-line b { display: block; font-size: 0.95rem; }
-.q-op-san { display: block; margin-top: 3px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.q-op-mark { color: var(--good); font-weight: 700; line-height: 1.3; }
-.q-op-line.other:not(.done) b { color: var(--muted); }
-.q-op-line[aria-expanded="true"] { border-color: var(--accent); }
+/* A line's picture grows into a board you can play through (one at a time); the others close up around it. */
+.q-op-course .line-tiles { grid-auto-flow: dense; }
+.line-box, .line-box > .line-tile { min-width: 0; }
+.line-box { display: grid; }
+.line-box.other .line-name { color: var(--muted); }
+.line-box.open { grid-column: 1 / -1; background: var(--bg); border: 1px solid var(--accent); border-radius: var(--radius); padding: 0 10px 10px; }
+.line-box.open > .line-tile { position: relative; background: none; border: 0; padding: 10px 28px 2px 0; }
+.line-box.open > .line-tile > .tree-board { display: none; }
+.line-box.open > .line-tile::after { content: ""; position: absolute; right: 4px; top: 18px; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 0 0 2px; transform: rotate(45deg); }
 .q-op-board { margin: 8px 0 6px; }
 .q-op-course > .btn { margin-top: 14px; }
 .q-op-course > .muted { margin-bottom: 10px; }
@@ -2215,6 +2205,7 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .line-tile .tree-move { font-size: 0.95rem; }
 .line-tile .tree-move.mine { margin-top: 0; }
 .line-name { font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
+.one-word { white-space: nowrap; }
 .line-tile .count { color: var(--accent); font-size: 0.82rem; font-weight: 600; margin-top: auto; padding-top: 3px; }
 .line-tile .count.new { color: var(--muted); }
 .line-tile .count.done { color: #74b37d; }
@@ -2400,7 +2391,7 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 /* The sparring card folds to its title (Coach page). */
 details.fold.spar-fold { margin: 12px auto 0; }
 .spar-fold .fold-name .eyebrow { display: block; margin: 0 0 1px !important; }
-.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; padding: 14px 16px; }
+details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; padding: 14px 16px; }
 .spar-fold > summary .eyebrow { font-family: var(--body); }
 .spar-card .colour-picks.two { grid-template-columns: repeat(2, 1fr); }
 .spar-card .colour-pick { flex-direction: row; justify-content: center; gap: 10px; }
