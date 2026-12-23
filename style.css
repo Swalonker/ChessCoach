@@ -1926,6 +1926,51 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .line-tile .count.done { color: #74b37d; }
 @media (min-width: 700px) { .line-tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
 @media (hover: hover) { .line-tile:hover { border-color: var(--accent); } }
+
+/* ---- learning paths (learnpath.js): openings, middlegame tactics, endgames ---- */
+#view > .path, #view > .path-pick { grid-column: 1 / -1; }
+.path-pick { display: grid; gap: 16px; }
+.path-pick-board { min-width: 0; }
+.path-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.path-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--text); background: var(--card);
+  border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 8px; cursor: pointer; min-width: 0; }
+.path-tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.path-tile-pic { position: relative; display: block; margin-bottom: 5px; }
+.path-tile-pic .mini-board, .path-head-pic .mini-board, .path-step-pic .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+.path-tile b { font-size: 0.95rem; line-height: 1.2; }
+.path-tile small { color: var(--muted); font-size: 0.8rem; line-height: 1.25; }
+.path-tag { color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-top: auto; padding-top: 3px; }
+@media (hover: hover) { .path-tile:hover, .path-step:hover { border-color: var(--accent); } }
+.path-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 12px; }
+.path-head .path-back { width: 44px; height: 44px; padding: 0; margin: 0; font-size: 1.5rem; line-height: 1; }
+.path-head-pic { position: relative; display: block; width: 64px; }
+.path-name .eyebrow { margin: 0 0 2px; }
+.path-name h2 { margin: 0; font-family: var(--display); font-size: 1.35rem; line-height: 1.15; }
+.path-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(var(--path-n, 4), minmax(0, 1fr)); gap: 6px; }
+.path-step { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; height: 100%; font: inherit; color: var(--muted);
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 5px 5px 6px; cursor: pointer; text-align: center; }
+.path-step b { font-size: 0.72rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.path-step.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.path-step-pic { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px; }
+.path-step-pic > svg, .path-step-pic > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.path-num { position: absolute; top: -7px; left: -5px; z-index: 6; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card-edge); color: var(--text); font-size: 0.72rem; font-weight: 700; }
+.path-step.on .path-num { background: var(--accent); color: var(--accent-ink); }
+.path-step.done .path-num { background: var(--good); color: #0f1a11; }
+.path-body > .card:first-child { margin-top: 0; }
+.path-next { margin-top: 14px; }
+@media (min-width: 700px) {
+  .path-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .path-steps { gap: 12px; max-width: 760px; }
+  .path-step { padding: 8px; }
+  .path-step b { font-size: 0.9rem; }
+  .path-head-pic { width: 84px; }
+  .path-name h2 { font-size: 1.7rem; }
+}
+@media (min-width: 900px) {
+  .path-pick.with-board { grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); align-items: start; }
+  .path-pick.with-board .path-pick-board { position: sticky; top: 76px; }
+}
 .home-course[hidden] { display: none !important; }
 .home-course .progress { margin: 4px 0 14px; }
 
@@ -2319,6 +2364,25 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .st-hit:hover { fill: var(--info); fill-opacity: 0.5; }
 .st-key-raw { background: var(--info); opacity: 0.6; height: 3px !important; }
 .st-key-avg { background: var(--accent); height: 3px !important; }
+.st-start line { stroke: var(--good); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
+.st-start circle { fill: var(--good); }
+.st-start text { fill: #17130f; font-size: 8px; font-weight: 700; font-family: var(--body); }
+.st-ahead { stroke: var(--good); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.st-band { fill: var(--good); opacity: 0.18; }
+.st-ahead-t { fill: var(--good); font-weight: 700; }
+.st-key-start { background: var(--good); width: 3px !important; }
+.st-key-ahead { background: var(--good); height: 3px !important; }
+.st-starts, .st-fc { display: grid; gap: 6px; }
+.st-srow, .st-frow { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 0.88rem; }
+.st-frow { grid-template-columns: minmax(0, 1fr) auto auto; padding: 6px 0; }
+.st-frow + .st-frow { border-top: 1px solid var(--card-edge); }
+.st-num { width: 20px; height: 20px; border-radius: 50%; background: var(--good); color: #17130f; font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.st-sname { display: flex; flex-direction: column; min-width: 0; }
+.st-sname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-sname small, .st-fgain small { font-size: 0.74rem; color: var(--muted); }
+.st-sval { white-space: nowrap; font-size: 0.85rem; }
+.st-fgain { display: flex; flex-direction: column; align-items: flex-end; }
+.st-fgain b { font-family: var(--display); font-size: 1.2rem; color: var(--good); }
 .st-openings { display: grid; gap: 12px; margin-top: 10px; }
 .st-orow { display: grid; grid-template-columns: 106px 1fr; gap: 12px; align-items: start; }
 .st-ob .mini-board { width: 96px; height: 96px; }
@@ -2390,7 +2454,11 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 .book-switch[aria-pressed="true"] { background: rgba(201, 162, 74, 0.18); color: var(--text, #f1e6cf); border-color: var(--accent, #c9a24a); }
 .book-board .sq .book-danger { position: absolute; inset: 8%; border-radius: 50%; box-shadow: 0 0 0 2px rgba(209, 82, 75, 0.85); pointer-events: none; }
 .book-board .sq.book-check { box-shadow: inset 0 0 14px 3px rgba(209, 82, 75, 0.85); }
-.book-test { margin-top: 18px; }
+.book-q { font-family: var(--display); font-size: 1.12rem; line-height: 1.45; margin: 4px 0 12px !important; }
+.book-body:has(> .book-puzzle) { overflow-y: auto; }
+.book-body .book-play .pair[hidden] { display: none; }
+.book-body .book-play .pair .btn { margin: 0; }
+.book-body .book-play .book-note:empty, .book-body .book-puzzle .book-note:empty { display: none; }
 /* Phones: a smaller coach beside his words in lessons, so the why of each move
    is on screen with the board instead of below the Back/Next bar. */
 @media (max-width: 600px) { .course-coach { --coach-face: 72px; } }
@@ -2426,48 +2494,6 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 .book-board .sq .book-count b { font-size: 9px; line-height: 12px; min-width: 12px; text-align: center; border-radius: 6px; color: #fff; font-weight: 700; }
 .book-board .sq .book-count .a { background: rgba(209, 82, 75, 0.92); }
 .book-board .sq .book-count .d { background: rgba(66, 135, 210, 0.92); }
-
-/* ---- learning paths (learnpath.js): openings, middlegame tactics, endgames ---- */
-#view > .path, #view > .path-pick { grid-column: 1 / -1; }
-.path-pick { display: grid; gap: 16px; }
-.path-pick-board { min-width: 0; }
-.path-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.path-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--text); background: var(--card);
-  border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 8px; cursor: pointer; min-width: 0; }
-.path-tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.path-tile-pic { position: relative; display: block; margin-bottom: 5px; }
-.path-tile-pic .mini-board, .path-head-pic .mini-board, .path-step-pic .mini-board { box-shadow: 0 0 0 2px #4a3524; }
-.path-tile b { font-size: 0.95rem; line-height: 1.2; }
-.path-tile small { color: var(--muted); font-size: 0.8rem; line-height: 1.25; }
-.path-tag { color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-top: auto; padding-top: 3px; }
-@media (hover: hover) { .path-tile:hover, .path-step:hover { border-color: var(--accent); } }
-.path-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 12px; }
-.path-head .path-back { width: 44px; height: 44px; padding: 0; margin: 0; font-size: 1.5rem; line-height: 1; }
-.path-head-pic { position: relative; display: block; width: 64px; }
-.path-name .eyebrow { margin: 0 0 2px; }
-.path-name h2 { margin: 0; font-family: var(--display); font-size: 1.35rem; line-height: 1.15; }
-.path-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(var(--path-n, 4), minmax(0, 1fr)); gap: 6px; }
-.path-step { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; height: 100%; font: inherit; color: var(--muted);
-  background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 5px 5px 6px; cursor: pointer; text-align: center; }
-.path-step b { font-size: 0.72rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
-.path-step.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.path-step-pic { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px; }
-.path-step-pic > svg, .path-step-pic > img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.path-num { position: absolute; top: -7px; left: -5px; z-index: 6; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--card-edge); color: var(--text); font-size: 0.72rem; font-weight: 700; }
-.path-step.on .path-num { background: var(--accent); color: var(--accent-ink); }
-.path-step.done .path-num { background: var(--good); color: #0f1a11; }
-.path-body > .card:first-child { margin-top: 0; }
-.path-next { margin-top: 14px; }
-@media (min-width: 700px) {
-  .path-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .path-steps { gap: 12px; max-width: 760px; }
-  .path-step { padding: 8px; }
-  .path-step b { font-size: 0.9rem; }
-  .path-head-pic { width: 84px; }
-  .path-name h2 { font-size: 1.7rem; }
-}
-@media (min-width: 900px) {
-  .path-pick.with-board { grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); align-items: start; }
-  .path-pick.with-board .path-pick-board { position: sticky; top: 76px; }
-}
+/* Home on wide screens: Game history ends level with What's new, "All N games" at its foot. */
+.home-mid > .card.history { display: flex; flex-direction: column; }
+.home-mid > .card.history > details.more-games { margin-top: auto; padding-top: 6px; }

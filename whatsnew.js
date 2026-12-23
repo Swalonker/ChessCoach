@@ -97,6 +97,7 @@ export const NEW = [
   { id: "stats-page", date: "2026-12-22", view: "stats" , title: "Stats page" },
   { id: "stats-plan", date: "2026-12-22", view: "stats" },
   { id: "plan-home", date: "2026-12-22", view: "home" , title: "Your plan on the home page" },
+  { id: "stats-forecast", date: "2026-12-23", view: "stats", title: "Rating chart: when you started each course, and a forecast" },
   { id: "book-free-play", date: "2026-12-22", view: "books" , title: "Books: play the positions yourself" },
   { id: "book-aids", date: "2026-12-22", view: "books" , title: "Books: board aids you can switch on (attackers, king safety, pins and more)" },
   { id: "book-pace", date: "2026-12-23", view: "books" , title: "Books: the board plays along as you read, at your own reading speed" },
@@ -106,6 +107,7 @@ export const NEW = [
   { id: "course-tactics-lure", date: "2026-12-23", view: "middlegame", title: "New middlegame tactics: Lure and deflect, Surprise moves" },
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
+  { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles on the board after every chapter" },
 ];
 
 const DAYS = 21;
