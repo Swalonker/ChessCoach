@@ -105,7 +105,7 @@ visit("the analysis board", COMPUTER, async (page) => {
 visit("the menus and Back", PHONE, async (page) => {
   await open(page, "/");
   const go = async (tab, view, path) => { await page.locator(tab).click(); await page.locator(`#nav [data-view="${view}"]`).click(); await page.waitForURL(at + path); await page.waitForFunction((v) => document.getElementById("app").dataset.view === v && document.querySelector("#view > *"), view === "board" ? "puzzle" : view); };
-  await go("#learn-tab", "courses", "/courses");
+  await go("#learn-tab", "openings", "/openings");
   await go("#learn-tab", "books", "/books");
   await go("#train-tab", "puzzles", "/puzzles");
   await page.goBack();

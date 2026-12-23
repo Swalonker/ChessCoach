@@ -106,9 +106,10 @@ function loadData() {
 }
 
 // ------------------------------------------------------------ the moves
-function restore() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
+// The board as it was left, or (`given`) the moves another page hands in.
+function restore(given) {
+  let saved = given || {};
+  if (!given) try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
   const out = { moves: [], at: 0, flipped: Boolean(saved.flipped), opening: typeof saved.opening === "string" ? saved.opening : "" };
   const board = new Position();
   for (const uci of Array.isArray(saved.moves) ? saved.moves : []) {
@@ -119,6 +120,11 @@ function restore() {
   }
   out.at = Math.max(0, Math.min(out.moves.length, Number(saved.at) || out.moves.length));
   return out;
+}
+/** Puts these moves on the board before it is shown: a game another page wants looked at. */
+export function setMoves(ucis, flipped) {
+  b = restore({ moves: ucis, flipped, opening: "" });
+  save();
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped, opening: b.opening })); } catch (err) { /* a convenience */ }

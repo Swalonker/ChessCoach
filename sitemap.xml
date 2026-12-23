@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://e4c5.org/</loc></url>
+  <url><loc>https://e4c5.org/openings</loc></url>
   <url><loc>https://e4c5.org/courses</loc></url>
   <url><loc>https://e4c5.org/middlegame</loc></url>
   <url><loc>https://e4c5.org/endgames</loc></url>
@@ -12,6 +13,21 @@
   <url><loc>https://e4c5.org/coach</loc></url>
   <url><loc>https://e4c5.org/scout</loc></url>
   <url><loc>https://e4c5.org/media</loc></url>
+  <url><loc>https://e4c5.org/openings/italian</loc></url>
+  <url><loc>https://e4c5.org/openings/ruy</loc></url>
+  <url><loc>https://e4c5.org/openings/open-sicilian</loc></url>
+  <url><loc>https://e4c5.org/openings/alapin</loc></url>
+  <url><loc>https://e4c5.org/openings/london</loc></url>
+  <url><loc>https://e4c5.org/openings/queens-gambit</loc></url>
+  <url><loc>https://e4c5.org/openings/english</loc></url>
+  <url><loc>https://e4c5.org/openings/e5</loc></url>
+  <url><loc>https://e4c5.org/openings/accelerated-dragon</loc></url>
+  <url><loc>https://e4c5.org/openings/french</loc></url>
+  <url><loc>https://e4c5.org/openings/caro</loc></url>
+  <url><loc>https://e4c5.org/openings/scandi</loc></url>
+  <url><loc>https://e4c5.org/openings/kid</loc></url>
+  <url><loc>https://e4c5.org/openings/nimzo</loc></url>
+  <url><loc>https://e4c5.org/openings/qgd</loc></url>
   <url><loc>https://e4c5.org/middlegame/fork</loc></url>
   <url><loc>https://e4c5.org/middlegame/pin</loc></url>
   <url><loc>https://e4c5.org/middlegame/skewer</loc></url>
