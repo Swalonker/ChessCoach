@@ -5,10 +5,10 @@
 // games the engine has been through (core.analyseGame) and sorts the opponent's
 // mistakes into the weak-spot categories, each with examples to show on a board.
 
-import { Chess } from "./chess.js?v=20261223s";
-import { gameId } from "./core.js?v=20261223s";
-import { openingName, speedOf } from "./bots.js?v=20261223s";
-import { weakSpots, categoryOf } from "./weakspots.js?v=20261223s";
+import { Chess } from "./chess.js?v=20261223t";
+import { gameId } from "./core.js?v=20261223t";
+import { openingName, speedOf } from "./bots.js?v=20261223t";
+import { weakSpots, categoryOf } from "./weakspots.js?v=20261223t";
 
 export const SCOUT_GAMES = 200;      // games read for the openings
 const LINE_PLIES = 16;               // the common line is followed for 8 moves at most
