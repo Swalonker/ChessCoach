@@ -111,6 +111,7 @@ export const NEW = [
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
   { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles after every chapter" },
+  { id: "course-book-endgame", date: "2026-12-23", view: "books", title: "New book: The Endgame Handbook, with puzzles after every chapter" },
   { id: "history-scroll", date: "2026-12-23", view: "home", title: "Game history: scroll through all your games" },
   { id: "updates-by-day", date: "2026-12-23", view: "home", title: "What's new, day by day" },
   { id: "lichess-themes", date: "2026-12-23", view: "puzzles", title: "Puzzles: over 200,000 from Lichess, by theme and at your level" },
