@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: staunton
 unit: Section
+audio: bm_lewis
 level: All levels
 cover: 4k3/7R/r7/5K2/4P3/8/8/8 w - - 0 1
 blurb: The endings chapter of the old Staunton handbook: thirty-eight positions, from the simple mates to rook, queen and pawn endings, each one played out on a board.

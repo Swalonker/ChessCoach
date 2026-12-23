@@ -5,6 +5,7 @@ group: book
 kind: Interactive book
 teacher: mason
 unit: Part
+audio: bm_lewis
 level: Club
 cover: 8/2pk4/3p2r1/p1pP1p1p/5P2/1P3K1P/P1P3P1/4R3 w - - 0 1
 blurb: James Mason on having a plan, when to attack and how to defend, then nine combinations from master games where one sharp move turns the game into a won ending.
