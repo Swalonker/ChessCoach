@@ -1889,7 +1889,7 @@ function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
   const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
-  const sub = ["courses", "books"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
+  const sub = ["courses", "books", "tactics"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
 const pathOf = (r) => "/" + PATHS[r.view] + (r.sub ? "/" + encodeURIComponent(r.sub) : "");
@@ -1926,6 +1926,7 @@ function routeTo(current, opts) {
 function openRoute(r) {
   const tab = document.querySelector(`#nav [data-view="${r.view}"]`);
   if (r.view === "account") go(openAccount);
+  else if (r.view === "tactics" && r.sub) go(() => openTactics(r.sub));
   else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openCourses())));
   else if (tab && tab.onclick) tab.onclick();
   else go(showHome);
@@ -1970,6 +1971,7 @@ function markNew() {
 }
 
 function startDrill(ids, label) {
+  state.runBack = null;               // where the summary's button leads, when not to the overview: { name, go }
   state.run = { ids, pos: 0, results: [], label };
   saveRun();
   track("session-started");
@@ -3386,6 +3388,8 @@ function showSummary() {
   const rows = Object.entries(groups).map(([name, g]) => `
     <div class="result-row"><span>${esc(name)}</span><span>${g.passed} of ${g.total}</span></div>`).join("");
   const weak = state.run && state.run.weak;
+  const back = state.runBack || null;
+  state.runBack = null;
   state.run = null;
   saveRun();
   track("session-finished");
@@ -3395,8 +3399,8 @@ function showSummary() {
       <p class="muted">Puzzles you missed stay due and get priority in your next session.</p>
     </div>
     <div class="dock"><div>${weak ? `<button class="btn" id="weak-next">Next: ${WEAK_LICHESS} Lichess puzzles · ${esc(weak.themeName)}</button>` : ""}
-      <button class="btn ${weak ? "secondary" : ""}" id="again">Back to overview</button></div></div>`;
-  document.getElementById("again").onclick = showHome;
+      <button class="btn ${weak ? "secondary" : ""}" id="again">Back to ${back ? esc(back.name) : "overview"}</button></div></div>`;
+  document.getElementById("again").onclick = back ? back.go : showHome;
   if (weak) document.getElementById("weak-next").onclick = () => weakTactics(weak);
 }
 
@@ -8977,7 +8981,7 @@ document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(openMiddlegame);
-document.querySelector('#nav [data-view="tactics"]').onclick = () => go(openTactics);
+document.querySelector('#nav [data-view="tactics"]').onclick = () => go(() => openTactics());
 document.querySelector('#nav [data-view="books"]').onclick = () => go(openBooks);
 document.querySelector('#nav [data-view="endgames"]').onclick = () => go(showEndgames);
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
@@ -9062,20 +9066,20 @@ function openMiddlegame() {
 
 // Middlegame tactics as a learning path (tacticspath.js): pick a theme, the idea,
 // a famous game, practice, and the moments in your own games.
-function openTactics() {
+function openTactics(theme = null) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261223l"), ({ showTactics }) => showTactics({ view, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261223l"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     level: weakLevel,
     packPuzzles: (theme, level, count) => quest.lessonPuzzles(theme, level, count),
     seenPuzzles: () => quest.seenIds(),
     runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
-    drill: (ids, label) => { clear(); startDrill(ids, label); },
+    drill: (ids, label, back) => { clear(); startDrill(ids, label); state.runBack = back || null; },
     // Lichess puzzles of the theme in the tactics runner; `back` is where its last page leads.
     playPuzzles: (list, name, back, more) => {
       clear();

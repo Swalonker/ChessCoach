@@ -2334,9 +2334,16 @@ async function play(o) {
   // you when that option is on.
   const auto = (at) => !drilling && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
   // A famous game (the tactics path) is played for you up to its moment: `lead` plies.
+  // "Skip" goes straight to the position before that moment.
   const lead = (at) => !drilling && at < (line.lead || 0);
+  if (lead(o.at) && line.lead > 2) dock(`<div><button class="btn quiet" id="lead-skip">Skip to the moment</button></div>`, { "lead-skip": () => { o.skipLead = true; } });
   while (o.at < end && (!mineAt(line, o.at) || auto(o.at) || lead(o.at))) {
-    await wait(o.at === 0 ? 450 : lead(o.at) ? (line.lead - o.at > 6 ? 170 : 420) : auto(o.at) ? 260 : 550);
+    if (o.skipLead && lead(o.at) && o.at < line.lead - 1) {
+      o.at = line.lead - 1;
+      app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(line.moves[o.at - 1].uci), arrows: [] });
+      soFar(line, o.at);
+    }
+    await wait(o.at === 0 ? 450 : lead(o.at) ? (o.skipLead ? 420 : line.lead - o.at > 6 ? 220 : 420) : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);

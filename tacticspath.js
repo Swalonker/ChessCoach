@@ -320,18 +320,20 @@ const doneCount = (theme) => { const p = path.progress(AREA, theme.id); return s
 const finished = (theme) => doneCount(theme) >= stepsOf(theme).length;
 
 // ------------------------------------------------------------ the pick page
-export async function showTactics(deps) {
+/** The Tactics page; with `theme` (the address e4c5.org/tactics/fork) that theme's page. */
+export async function showTactics(theme, deps) {
   app = deps;
-  turn += 1;
+  if (theme && THEMES.some((t) => t.id === theme)) return openTheme(theme);
+  const me = (turn += 1);
   app.setNav("tactics");
   app.track("view-tactics");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   try { await load(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The tactics did not load</h2><button class="btn" id="retry">Try again</button></div>`;
-    document.getElementById("retry").onclick = () => showTactics(deps);
+    document.getElementById("retry").onclick = () => showTactics(null, deps);
     return;
   }
-  if (!document.querySelector('#nav [data-view="tactics"].current')) return;
+  if (me !== turn || !document.querySelector('#nav [data-view="tactics"].current')) return;
   const mine = missed();
   // What the board opens on: the theme you were in, else the one you miss most, else the first not done.
   const begun = path.started(AREA).map((p) => THEMES.find((t) => t.id === p.id)).find((t) => t && !finished(t));
@@ -372,11 +374,11 @@ export async function showTactics(deps) {
 // ------------------------------------------------------------ the page of a theme
 async function openTheme(id, at = null) {
   const theme = THEMES.find((t) => t.id === id);
-  if (!theme) return showTactics(app);
-  turn += 1;
-  try { await load(); } catch (err) { return showTactics(app); }
-  app.setNav("tactics", { deep: true });
-  document.getElementById("app").dataset.view = "tactics";
+  if (!theme) return showTactics(null, app);
+  const me = (turn += 1);
+  app.setNav("tactics", { sub: id });
+  try { await load(); } catch (err) { return showTactics(null, app); }
+  if (me !== turn || !document.querySelector('#nav [data-view="tactics"].current')) return;
   window.scrollTo(0, 0);
   const mine = missed()[id] || [];
   const list = stepsOf(theme), p = path.progress(AREA, id);
@@ -384,7 +386,7 @@ async function openTheme(id, at = null) {
   const draw = (step) => {
     path.stepAt(AREA, id, step);
     app.view.innerHTML = path.shell({ back: "Tactics", pic: themePic(theme), eyebrow: "Middlegame tactics", title: theme.name, steps: stepPics(theme, list, mine), at: step });
-    path.wireShell(app.view, (s) => { turn += 1; draw(s); }, () => showTactics(app));
+    path.wireShell(app.view, (s) => { turn += 1; draw(s); }, () => showTactics(null, app));
     const body = document.getElementById("path-body");
     const ctx = { theme, list, mine, body, go: (s) => { turn += 1; draw(s); },
       done: (s) => { path.stepDone(AREA, id, s); path.drawSteps(app.view, stepPics(theme, list, mine), step, (x) => { turn += 1; draw(x); }); },
@@ -395,13 +397,14 @@ async function openTheme(id, at = null) {
 }
 
 // The end of a step: on to the next one, or back to the themes.
-function nextRow(ctx, step) {
+function nextRow(ctx, step, quiet = false) {
   const next = ctx.after(step);
-  return next ? path.nextButton(next.name) : `<button class="btn path-next" id="path-next">All tactics &#8250;</button>`;
+  const html = next ? path.nextButton(next.name) : `<button class="btn path-next" id="path-next">All tactics &#8250;</button>`;
+  return quiet ? html.replace('class="btn ', 'class="btn quiet ') : html;
 }
 function wireNext(ctx, step) {
   const b = document.getElementById("path-next"), next = ctx.after(step);
-  if (b) b.onclick = () => (next ? ctx.go(next.id) : showTactics(app));
+  if (b) b.onclick = () => (next ? ctx.go(next.id) : showTactics(null, app));
 }
 
 // ---- 1. The idea: it plays itself on a small position, then you play it.
@@ -447,7 +450,7 @@ function hooks(theme, { n, of, label, loose, next }) {
   };
 }
 // The course a loose line (a famous game) is played in.
-const looseCourse = (theme, line) => ({ id: "tactics-path", title: "Tactics", group: "tactics", kind: "Middlegame tactics", side: line.me, chapters: [{ title: theme.name }], lines: [line] });
+const looseCourse = (theme, line, chapter) => ({ id: "tactics-path", title: "Tactics", group: "tactics", kind: "Middlegame tactics", side: line.me, chapters: [{ title: chapter || theme.name }], lines: [line] });
 
 // ---- 2. A famous game, played up to its moment: you find the moves.
 function stepClassic(ctx) {
@@ -470,20 +473,22 @@ function stepClassic(ctx) {
       const next = ctx.after("classic");
       openTheme(theme.id, next ? next.id : "classic");
     } });
-    app.runLine(looseCourse(theme, line), line, { ...h, title: `${c.name}${c.where ? `, ${c.where}` : ""}` });
+    app.runLine(looseCourse(theme, line, `${c.who}${c.where ? `, ${c.where}` : ""}`), line, { ...h, title: c.name });
   };
 }
 
 // ---- 3. Practise: the tactics course lines of the theme, then fresh puzzles.
 function stepPractise(ctx) {
   const { theme, body } = ctx, lines = linesOf(theme);
-  const fresh = lines.filter((l) => !known(l.id));
-  if (!fresh.length) path.stepDone(AREA, theme.id, "practise");
+  const now = Date.now();
+  const fresh = lines.filter((l) => !known(l.id)), due = lines.filter((l) => known(l.id) && known(l.id).d <= now);
   const isDone = !fresh.length;
+  const todo = fresh.length ? fresh : due.length ? due : lines;
   body.innerHTML = `<div class="pair tp-actions">
-      <button class="btn" id="tp-start">${isDone ? "All again" : fresh.length < lines.length ? "Carry on" : "Start"}</button>
+      <button class="btn" id="tp-start">${!isDone ? (fresh.length < lines.length ? "Carry on" : "Start") : due.length ? `Review ${due.length}` : "All again"}</button>
       <button class="btn quiet" id="tp-fresh">New puzzles</button></div>
-    ${path.tiles(lines.map((l, i) => ({ id: l.id, name: String(i + 1), pic: picture(l, mineAt(l, 0) ? 0 : 1, true), tag: known(l.id) ? "✓" : l.rating ? `${l.rating}` : "" })))}
+    ${path.tiles(lines.map((l, i) => ({ id: l.id, name: String(i + 1), pic: picture(l, mineAt(l, 0) ? 0 : 1, true),
+      tag: !known(l.id) ? "New" : known(l.id).d <= now ? "Due" : "✓" })))}
     ${isDone ? nextRow(ctx, "practise") : ""}`;
   if (isDone) ctx.done("practise");
   wireNext(ctx, "practise");
@@ -492,7 +497,7 @@ function stepPractise(ctx) {
     const line = todo[k];
     app.runLine(line.course, line, hooks(theme, { n: k + 1, of: todo.length, label: "Practise", loose: false, next: () => run(todo, k + 1) }));
   };
-  document.getElementById("tp-start").onclick = () => { app.track("tactics-practise"); run(isDone ? lines : fresh); };
+  document.getElementById("tp-start").onclick = () => { app.track("tactics-practise"); run(todo); };
   path.wirePick(body, (id) => run([lines.find((l) => l.id === id)]));
   document.getElementById("tp-fresh").onclick = () => freshPuzzles(theme);
 }
@@ -538,19 +543,21 @@ function stepGames(ctx) {
     document.getElementById("tp-import").onclick = app.importGames;
     return;
   }
-  ctx.done("games");
   if (!mine.length) {
+    ctx.done("games");
     body.innerHTML = `<div class="card"><h2>Not missed once in ${games.length} game${games.length === 1 ? "" : "s"}</h2>${nextRow(ctx, "games")}</div>`;
     wireNext(ctx, "games");
     return;
   }
   const shown = mine.slice(0, 8);
-  body.innerHTML = `<div class="pair tp-actions"><button class="btn" id="tp-mine">Practise ${mine.length === 1 ? "it" : `all ${Math.min(mine.length, 10)}`}</button>${nextRow(ctx, "games")}</div>
+  const back = { name: theme.name, go: () => openTheme(theme.id, "games") };
+  const drill = (ids) => { app.track("tactics-mine"); path.stepDone(AREA, theme.id, "games"); app.drill(ids, `Tactics · ${theme.name}`, back); };
+  body.innerHTML = `<div class="pair tp-actions"><button class="btn" id="tp-mine">Practise ${mine.length === 1 ? "it" : mine.length > 10 ? "10 of them" : `all ${mine.length}`}</button>${nextRow(ctx, "games", true)}</div>
     <h3 class="section">Missed ${mine.length}× in your games</h3>
     ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${x.g.date ? ` · ${String(x.g.date).slice(0, 10)}` : ""}`, pic: minePic(x) })))}`;
   wireNext(ctx, "games");
-  document.getElementById("tp-mine").onclick = () => { app.track("tactics-mine"); app.drill(mine.slice(0, 10).map((x) => x.m.id), `Tactics · ${theme.name}`); };
-  path.wirePick(body, (id) => app.drill([id], `Tactics · ${theme.name}`));
+  document.getElementById("tp-mine").onclick = () => drill(mine.slice(0, 10).map((x) => x.m.id));
+  path.wirePick(body, (id) => drill([id]));
 }
 
 export function leaveTactics() { turn += 1; }
