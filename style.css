@@ -23,6 +23,7 @@
 * { box-sizing: border-box; }
 
 body { display: block; }          /* until this file has come, index.html keeps the page hidden */
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html, body {
   margin: 0;
   background: var(--bg);
@@ -238,7 +239,7 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
 .nav button { border: 0; border-radius: 4px; padding: 9px 8px; font: inherit; font-weight: 600;
   background: transparent; color: var(--muted); }
 .nav button.current { background: var(--accent); color: var(--accent-ink); }
-h3.section { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+:is(h2, h3).section { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--muted); margin: 20px 4px 4px; }
 details.opening summary { cursor: pointer; list-style: none; display: grid;
   grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
@@ -290,8 +291,8 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
 
 .footnote a { color: inherit; }
 
-h3.section { font-family: var(--body); }
-#view > h3.section:first-child { margin-top: 12px; }     /* as far under the tabs as a card */
+:is(h2, h3).section { font-family: var(--body); }
+#view > :is(h2, h3).section:first-child { margin-top: 12px; }     /* as far under the tabs as a card */
 .verdict strong:first-child { font-family: var(--display); }
 
 /* ------------------------------------------------------- wide screens
@@ -320,8 +321,8 @@ h3.section { font-family: var(--body); }
   #app[data-view="home"] #view > *, #app[data-view="puzzles"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="practice"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
-  #app[data-view] #view > h3.section { margin: 12px 4px -4px; }
-  #app[data-view="strategy"] #view > h3.section:first-child { margin-top: 0; }
+  #app[data-view] #view > :is(h2, h3).section { margin: 12px 4px -4px; }
+  #app[data-view="strategy"] #view > :is(h2, h3).section:first-child { margin-top: 0; }
   #app[data-view] #view > .footnote { margin: 0 8px; }
   #app[data-view] #view > details { align-self: start; }
 
@@ -425,7 +426,6 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .demo-moves { text-align: center; font-family: var(--display); font-size: 0.9rem; color: var(--muted);
   margin: 12px 0 0; line-height: 1.8; }
 .demo-moves .pair { white-space: nowrap; margin: 0 3px; }
-.demo-moves .no { opacity: 0.6; }
 .demo-moves .mv { padding: 1px 4px; border-radius: 3px; transition: background-color 200ms ease, color 200ms ease; }
 .demo-moves .mv.done { color: var(--text); }
 .demo-moves .mv.on { background: var(--accent); color: var(--accent-ink); }
@@ -666,6 +666,21 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .options-foot a { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
 .options-foot a.linkedin svg { color: var(--accent); }
 
+/* e4c5 as an app (install.js) */
+.install-option { width: 100%; margin: 16px 0 0; }
+.install-option[hidden] { display: none; }
+.install-card { display: flex; align-items: center; gap: 12px; }
+.install-card img { flex: none; border-radius: 11px; }
+.install-card div { flex: 1; min-width: 0; line-height: 1.3; }
+.install-card small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.85rem; }
+.install-card .btn { flex: none; width: auto; margin: 0; }
+.install-close { flex: none; width: 40px; height: 44px; margin: 0 -10px 0 -6px; border: 0; background: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+.install-steps { width: min(400px, calc(100vw - 32px)); margin: auto; color: var(--text); }
+.install-steps::backdrop { background: rgba(0,0,0,0.65); }
+.install-steps h2 { margin-top: 0; }
+.install-steps ol { margin: 0 0 14px; padding-left: 1.3em; }
+.install-steps li { margin: 10px 0; line-height: 1.45; }
+
 /* ---------------------------------------------------------- drop-in run
    Each stage of a run starts high above the board: you fall through the clouds
    while the game's moves play out, and the board shakes as you land. */
@@ -762,20 +777,26 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .tile-badge { align-self: flex-start; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   color: #10260f; background: #74b37d; border-radius: 4px; padding: 2px 6px; }
 .tile .btn { margin-top: auto; }
-.mini-board.still .sq { position: relative; }
-.mini-board.still .coord { display: none; }
+/* A board that stands still is one drawing (stillBoard in pieces.js). */
+.mini-board.still { display: block; background: var(--sq-light); }
+.mini-board.still > svg { display: block; width: 100%; height: auto; }
+.mini-board.still .dark { fill: var(--sq-dark); stroke: none; shape-rendering: crispEdges; }
+.mini-board.still .last { fill: rgba(232, 196, 64, 0.6); stroke: none; shape-rendering: crispEdges; }
 .home-mid { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; margin-top: 14px; }
 .home-mid > .card { margin: 0; }
 .drop-preview { margin: 6px 0 10px; }
 .history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px 64px; gap: 8px; align-items: center; }
 .history-head { font-size: 0.78rem; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--card-edge); }
-.history-row { width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--card-edge);
-  padding: 10px; cursor: pointer; }
-.history-row:hover, .history-row:focus-visible { background: rgba(127, 127, 127, 0.1); }
+.history-row { position: relative; border-bottom: 1px solid var(--card-edge); padding: 10px; cursor: pointer; }
+.history-row:hover { background: rgba(127, 127, 127, 0.1); }
 .history-row .mark { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 0.82rem; background: var(--card-edge); }
 .history-row .mark.win { background: rgba(116, 179, 125, 0.35); }
 .history-row .mark.loss { background: rgba(217, 105, 92, 0.35); }
-.history-row .who { display: flex; flex-direction: column; font-size: 0.9rem; min-width: 0; }
+.history-row .who { display: flex; flex-direction: column; font: inherit; font-size: 0.9rem; text-align: left; color: inherit; background: none; border: 0; padding: 0; min-width: 0; cursor: pointer; }
+.history-row .who::after { content: ""; position: absolute; inset: 0; }        /* the whole row opens the game */
+.history-row .who:focus-visible { outline: none; }
+.history-row .who:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.history-row .review-btn { position: relative; z-index: 1; }
 .history-row .who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #777; }
 .dot.w { background: #f3ead7; } .dot.b { background: #222; }
@@ -907,7 +928,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .review-btn { font: inherit; font-size: 0.78rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer;
   background: transparent; color: var(--accent); border: 1px solid rgba(207, 168, 90, 0.5); }
 .review-btn:hover, .review-btn:focus-visible { background: var(--accent); color: var(--accent-ink); }
-.history-row { cursor: pointer; }
 .review-steps { display: flex; gap: 6px; }
 .review-steps .btn { width: auto; min-width: 52px; margin: 0; padding: 8px 12px; }
 @media (max-width: 600px) { .review-steps .btn { min-width: 44px; padding: 8px 6px; } }
@@ -1482,7 +1502,7 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-now-foot h2 { margin: 0; font-family: var(--display); }
 .tp-now-foot .eyebrow { margin: 0 0 2px; min-height: 1em; }
 .tp-now-foot .btn { width: auto; margin: 0; padding-inline: 24px; }
-.tp-pick h3.section { margin-top: 0; }
+.tp-pick :is(h2, h3).section { margin-top: 0; }
 .tp-old { margin: 14px 0 0; }
 .tp-stage { display: grid; gap: 12px; }
 .tp-stage .card { margin: 0; }
@@ -1555,7 +1575,7 @@ button.rep-row:last-child { border-bottom: 0; }
   .tp-stage { grid-template-columns: clamp(360px, calc(100dvh - 268px), 620px) minmax(0, 1fr); gap: 24px; align-items: start; }
   .tp-board .board-wrap, .tp-still { max-width: none; }
 }
-@media (min-width: 900px) and (max-width: 959px) { #app[data-view="middlegame"] { max-width: 1040px; } }
+@media (min-width: 900px) and (max-width: 959px) { #app:is([data-view="middlegame"], [data-view="openings"]) { max-width: 1040px; } }
 /* The column beside a board begins 12px above its first card's edge: the coach at the end of a line too. */
 @media (min-width: 960px) { .course-board #result > .routine-say:first-child { margin-top: 12px; } }
 .routine-say { margin: 0 0 12px; }
@@ -1607,8 +1627,8 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .streamer-tile > .live { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); z-index: 1; margin: 0; font-size: 0.62rem; font-weight: 700; }
 .streamer-tile.on-air .streamer-face { box-shadow: 0 0 0 2px var(--bad); }
 .streamer-tile .streamer-face { width: 64px; height: 64px; font-size: 1.1rem; margin-bottom: 10px; }
-.streamer-tile .stream-name { max-width: 100%; font-size: 0.95rem; }
-.streamer-tile .stream-status { max-width: 100%; font-size: 0.78rem; }
+.streamer-tile .stream-name { max-width: 100%; font-size: 0.95rem; line-height: 1.3; white-space: normal; text-wrap: balance; }
+.streamer-tile .stream-status { max-width: 100%; font-size: 0.78rem; line-height: 1.35; white-space: normal; text-wrap: balance; }
 .streamer-tile .tile-watch { width: auto; margin: 8px 0 0; padding: 6px 18px; font-size: 0.85rem; }
 .streamer-tile .stream-links { margin-top: auto; padding-top: 8px; gap: 12px; }
 .streamer-tile .stream-links a { font-size: 0.8rem; }
@@ -2140,6 +2160,133 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 @media (min-width: 900px) {
   .path-pick.with-board { grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 76px; }
+}
+/* A tile that is out of reach of what is on the pick board. */
+.path-tile.off { opacity: 0.4; }
+/* Class "seeing" on .path: on a phone and a tablet the steps are their numbers and names in one low row,
+   so that what a step shows is in view; on a computer they stand in the row of the title. */
+@media (max-width: 899px) {
+  .path.seeing .path-head { grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0 0 8px; }
+  .path.seeing :is(.path-head-pic, .path-step-pic, .path-name .eyebrow) { display: none; }
+  .path.seeing .path-back { width: 38px; height: 38px; font-size: 1.3rem; }
+  .path.seeing .path-name h2 { font-size: 1.2rem; }
+  .path.seeing .path-steps { display: flex; gap: 5px; margin: 0 0 12px; }
+  .path.seeing .path-steps li { flex: 1 1 auto; }
+  .path.seeing .path-step { align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; }
+  .path.seeing .path-num { position: static; flex: none; width: 18px; height: 18px; font-size: 0.68rem; }
+  .path.seeing .path-step b { font-size: 0.74rem; white-space: nowrap; }
+}
+@media (min-width: 900px) {
+  .path.seeing { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 28px; align-items: center; margin-top: 12px; }
+  .path.seeing > .path-body { grid-column: 1 / -1; min-width: 0; }
+  .path.seeing > .path-head { grid-template-columns: auto minmax(0, 1fr); margin: 0; }
+  .path.seeing .path-head-pic { display: none; }
+  .path.seeing > .path-steps { max-width: none; margin: 0; gap: 10px; }
+  .path.seeing .path-step { flex-direction: row; align-items: center; gap: 10px; padding: 6px; text-align: left; }
+  .path.seeing .path-step-pic { flex: none; width: 56px; }
+}
+
+/* ---- Openings (openpath.js): the pick board, and the five steps of an opening ---- */
+.open-pick-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 6px; }
+.open-pick-head h2 { margin: 0; font-family: var(--display); font-size: 1.5rem; }
+.open-pick-name { margin: 0; color: var(--accent); font-weight: 600; text-align: right; min-height: 1.3em; }
+.open-pick .board-wrap { max-width: 440px; }
+.open-trunk { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; margin: 12px 0 0; min-height: 34px; }
+.open-trunk .chip { border: 1px solid var(--card-edge); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 0.85rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--text); background: var(--card); cursor: pointer; }
+.open-trunk .chip.on { color: #6fa8e6; border-color: #4a8fd6; }
+.open-trunk .open-flip { margin-left: auto; color: var(--muted); }
+.open-go { display: grid; gap: 8px; margin-top: 10px; }
+.open-go:empty { display: none; }
+.open-go .btn { margin: 0; }
+.open-as { font-weight: 500; opacity: 0.8; }
+.open-lists > h3.section { margin: 4px 4px 8px; }
+.open-lists > .path-tiles + h3.section { margin-top: 18px; }
+/* Beside the board: its first cards start on the line of the board's frame. */
+@media (min-width: 900px) { .open-lists > h3.section:first-child { margin-top: 8.25px; } }
+.open-lists > .btn { margin-top: 18px; }
+.open-path .path-body { min-width: 0; }
+.open-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.open-ideas > .card { margin: 0; min-width: 0; }
+.open-card > h3.section { margin: 0 0 8px; }
+/* A board that plays a line: the coach's why in a speech bubble under it, the moves on one row. */
+.open-play { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+.open-play .mini { margin-top: 4px; }
+.open-play .replay { order: 2; }
+.open-play .replay-caption { order: 3; min-height: 0; text-align: left; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #f4ecdc; color: #241c13;
+  font-size: 0.95rem; line-height: 1.45; box-sizing: border-box; }
+.open-play .replay-caption:empty { visibility: hidden; }
+.open-play .replay .moves { position: relative; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+.open-play .replay .moves::-webkit-scrollbar { display: none; }
+.open-play .replay .chip { flex: none; }
+.open-big { position: relative; width: calc(100% - 8px); max-width: 420px; margin: 4px auto 0; }
+.open-big .mini-board { box-shadow: 0 0 0 4px #4a3524; }
+.open-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.open-chips .aid-pill { font-size: 0.85rem; padding: 6px 12px; }
+.open-sign { font-size: 1.05rem; line-height: 1; }
+.open-from { text-align: center; font-size: 0.82rem; margin: 8px 0 0; min-height: 1.3em; }
+.open-structs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+.open-structs figure { margin: 0; min-width: 0; }
+.open-pawns { position: relative; display: block; }
+.open-pawns .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+.open-structs figcaption { margin-top: 6px; font-size: 0.82rem; line-height: 1.3; color: var(--muted); }
+.open-plan-body { padding: 0 0 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.open-say { margin: 0; }
+.open-say::before { display: none; }
+.open-say[hidden] { display: none; }
+.open-plan-row { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: start; }
+.open-plan-row b, .open-plan-line > b { line-height: 1.25; }
+.open-plan-line > b { display: block; margin-bottom: 4px; }
+.open-lines { padding-bottom: 0; }
+.open-met { font-size: 0.8rem; }
+.open-games { display: grid; gap: 10px; }
+.open-game { background: var(--card); }
+.open-game .count { color: var(--accent); font-size: 0.82rem; font-weight: 600; margin-top: 2px; }
+.open-game .count.done { color: #74b37d; }
+.open-who { font-size: 0.82rem; }
+.open-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.open-play-card { text-align: center; }
+.open-play-card .open-big { max-width: 300px; margin-bottom: 14px; }
+.open-record { margin-top: 12px; font-size: 0.85rem; }
+.open-record .wdl { margin: 0 0 6px; }
+.open-tallies { display: grid; gap: 10px; margin-bottom: 12px; }
+.open-tally { display: grid; grid-template-columns: 2ch minmax(0, 1fr); column-gap: 10px; align-items: baseline; font-size: 0.92rem; }
+.open-tally b { text-align: right; font-variant-numeric: tabular-nums; }
+.open-tally .spar-share { grid-column: 2; }
+/* Where a game left the book, on the screen that ends a game from an opening's page. */
+.open-left { margin: 12px 0; }
+.open-left .mini-board { isolation: isolate; }      /* its pieces stay under the buttons at the bottom */
+.open-left-row { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: start; }
+.open-left .btn { margin-top: 12px; }
+/* A master game on the big board. */
+.open-master h2 { margin: 2px 0 10px; }
+.open-res { color: var(--accent); font-family: var(--body); font-size: 1rem; font-weight: 700; margin-left: 6px; }
+.open-master .stage > .open-say { margin: 8px 6px 0; }
+/* A short phone (the browser's bars are up): four lines of the coach's words fit between the board and the buttons. */
+@media (max-width: 699px) and (max-height: 740px) {
+  .open-master .cap-above { display: none; }
+  .open-master .board-wrap { max-width: max(270px, calc(100svh - 331px)); }
+}
+.dock .pair.open-dock { grid-template-columns: 1fr 1fr 1fr 1.5fr 1.5fr; gap: 8px; }
+.dock .pair.open-dock.guessing { grid-template-columns: 1fr 1fr 1.5fr 1.5fr; }
+.dock .open-dock .btn { margin-top: 0; padding-left: 6px; padding-right: 6px; }
+.dock .open-dock #om-back, .dock .open-dock #om-next { font-size: 1.5rem; line-height: 1; padding-top: 10px; padding-bottom: 12px; }
+.open-moves { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 2px; margin-top: 10px; max-height: 132px; overflow-y: auto; }
+.open-moves:empty { display: none; }
+.open-moves i { font-style: normal; color: var(--muted); font-size: 0.82rem; margin-left: 5px; font-variant-numeric: tabular-nums; }
+.open-moves .chip { font: inherit; font-size: 0.9rem; color: var(--text); background: none; border: 1px solid transparent; border-radius: 5px; padding: 3px 5px; cursor: pointer; }
+.open-moves .chip.book { box-shadow: inset 0 -2px 0 #4a8fd6; }
+.open-moves .chip.on { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
+@media (min-width: 700px) {
+  .open-structs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .open-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; align-items: start; }
+  .open-ideas > .open-plans { grid-column: 2; grid-row: 2 / span 2; }      /* the other cards stand left of it */
+  .open-ideas > .card:nth-child(-n+2) { align-self: stretch; }              /* the two boards on top end on one line */
+  .open-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .open-path .path-body > .open-play-card, .open-path .path-body > .open-tallies { max-width: calc(50% - 5px); }      /* as wide as a card in the left column */
+  .open-moves { max-height: 260px; }
 }
 .home-course[hidden] { display: none !important; }
 .home-course .progress { margin: 4px 0 14px; }
@@ -2722,7 +2869,7 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 /* Home: the import card with "What's new" under it, beside the game history. */
 .home-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .home-side > .card { margin: 0; }
-.home-updates h3.section { margin: 0 0 4px; }
+.home-updates :is(h2, h3).section { margin: 0 0 4px; }
 .upd-days { position: relative; }
 .upd-day + .upd-day { border-top: 1px solid var(--card-edge); }
 .upd-day > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; }
@@ -2819,3 +2966,26 @@ button.upd-row { cursor: pointer; }
 /* What the sentence being read names: a square in red, a piece with a circle round it. */
 .book-mark .book-red { fill: rgba(214, 48, 49, 0.38); stroke: rgba(180, 30, 30, 0.85); stroke-width: 0.05; }
 .book-mark .book-ring { fill: none; stroke: rgba(200, 30, 30, 0.9); stroke-width: 0.07; }
+
+/* The coach's words on the board, over the emptiest rows (coursesview.js boardSay). */
+.board-say { position: absolute; z-index: 5; display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px 9px 8px;
+  border-radius: 16px; background: rgba(244, 236, 220, 0.93); color: #241c13; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none; transition: top 220ms ease; }
+.board-say :is(a, button) { pointer-events: auto; }
+.board-say[hidden] { display: none; }
+.board-say .bs-face { flex: none; width: 44px; height: 44px; border-width: 2px; }
+.board-say .bs-words { min-width: 0; }
+.board-say .bs-move { display: block; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: #7a5a2e; }
+.board-say .bs-move:empty { display: none; }
+.board-say .bs-text { margin: 1px 0 0; font-size: 0.9rem; line-height: 1.36; white-space: pre-line; }
+@media (max-width: 600px) {
+  .board-say { gap: 8px; padding: 6px 10px 7px 6px; border-radius: 13px; }
+  .board-say .bs-face { width: 30px; height: 30px; }
+  .board-say .bs-text { font-size: 0.78rem; line-height: 1.28; }
+}
+@media (prefers-reduced-motion: reduce) { .board-say { transition: none; } }
+/* One coach on screen: while he talks on the board, the side box keeps only the AI's words and the extras. */
+.course-board.talk-on-board #prompt #say { display: none; }
+.course-board.talk-on-board #prompt .course-coach:has(#say-ai[hidden]):has(#plan-steps[hidden]):has(#coach-why[hidden]) { display: none; }
+.board-say.below { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); background: #f4ecdc; }
+.board-say.away { visibility: hidden; }

@@ -45,7 +45,7 @@ for (const { path, title } of [...pages(), { path: "/no-such-page", title: null 
         const copy = document.getElementById("view").cloneNode(true);
         for (const e of copy.querySelectorAll(differs)) e.remove();
         for (const e of [copy, ...copy.querySelectorAll("*")]) { e.removeAttribute("style"); if (!e.className || e.id === "view") e.removeAttribute("class"); }
-        return copy.innerHTML;
+        return copy.innerHTML.replace(/\bm[0-9a-z]{1,6}head/g, "head");      // arrowheads: numbered by chance (miniBoard)
       };
       document.addEventListener("readystatechange", () => { if (document.readyState === "interactive") window.came = document.querySelector("#view > *") ? window.plain() : ""; });
     }, DIFFERS);
@@ -105,11 +105,27 @@ visit("the analysis board", COMPUTER, async (page) => {
 visit("the menus and Back", PHONE, async (page) => {
   await open(page, "/");
   const go = async (tab, view, path) => { await page.locator(tab).click(); await page.locator(`#nav [data-view="${view}"]`).click(); await page.waitForURL(at + path); await page.waitForFunction((v) => document.getElementById("app").dataset.view === v && document.querySelector("#view > *"), view === "board" ? "puzzle" : view); };
-  await go("#learn-tab", "courses", "/courses");
+  await go("#learn-tab", "openings", "/openings");
   await go("#learn-tab", "books", "/books");
   await go("#train-tab", "puzzles", "/puzzles");
   await page.goBack();
   await page.waitForFunction(() => location.pathname === "/books" && document.getElementById("app").dataset.view === "books");
+});
+visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" }, async (page) => {
+  await open(page, "/");
+  await page.locator("#options-button").click();
+  await page.locator("#option-install").click();
+  await page.locator(".install-steps", { hasText: "Add to Home Screen" }).waitFor();
+  await page.locator(".install-steps .btn").click();
+  // The dialog's close event comes a moment after the tap, and only then is it removed.
+  await page.locator(".install-steps").waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
+  must(!(await page.locator(".install-steps").count()), "the steps do not close");
+  const app = await page.evaluate(async () => {
+    const manifest = await (await fetch(document.querySelector("link[rel=manifest]").href)).json();
+    const files = [...manifest.icons, ...manifest.screenshots].map((i) => i.src);
+    return Promise.all(files.map(async (src) => [src, (await fetch(src)).ok]));
+  });
+  for (const [src, there] of app) must(there, `the manifest names ${src}, which is not there`);
 });
 visit("a second visit, and one without a connection", PHONE, async (page, context) => {
   await open(page, "/courses/rep-london");

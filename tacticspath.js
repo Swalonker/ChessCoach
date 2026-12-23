@@ -9,13 +9,14 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Chess } from "./chess.js?v=20261224a";
-import * as path from "./learnpath.js?v=20261224a";
-import { loadCourse, known, START } from "./courses.js?v=20261224a";
-import { miniArrow } from "./pieces.js?v=20261224a";
-import { moveTheme } from "./advice.js?v=20261224a";
-import { newTag } from "./whatsnew.js?v=20261224a";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261224a";
+import { Position } from "./position.js?v=20261224g";
+import { legalMoves } from "./core.js?v=20261224g";
+import * as path from "./learnpath.js?v=20261224g";
+import { loadCourse, known, START } from "./courses.js?v=20261224g";
+import { miniArrow } from "./pieces.js?v=20261224g";
+import { moveTheme } from "./advice.js?v=20261224g";
+import { newTag } from "./whatsnew.js?v=20261224g";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261224g";
 
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
@@ -37,7 +38,7 @@ function uciOf(board, san) {
 }
 function fensOf(line) {
   if (!line.fens) {
-    const board = new Chess(line.start);
+    const board = new Position(line.start);
     line.fens = [line.start];
     for (const m of line.moves) { board.move({ from: m.uci.slice(0, 2), to: m.uci.slice(2, 4), promotion: m.uci[4] }); line.fens.push(board.fen()); }
   }
@@ -48,11 +49,11 @@ const mineAt = (line, k) => fensOf(line)[k].split(" ")[1] === line.me;
 function demoLine(theme) {
   if (!theme.demo) return linesOf(theme)[0];
   if (!theme.demoLine) {
-    const board = new Chess(theme.demo.fen);
+    const board = new Position(theme.demo.fen);
     theme.demoLine = { id: `tp-demo-${theme.id}`, name: theme.name, fen: theme.demo.fen, start: theme.demo.fen, me: theme.demo.me, as: theme.demo.me, chapter: 0,
       moves: theme.demo.moves.map(([san, note, draw, also]) => {
         const fen = board.fen();
-        return { san, uci: uciOf(board, san), note, draw, also: (also || []).map((x) => uciOf(new Chess(fen), x)) };
+        return { san, uci: uciOf(board, san), note, draw, also: (also || []).map((x) => uciOf(new Position(fen), x)) };
       }) };
   }
   return theme.demoLine;
@@ -61,7 +62,7 @@ function classicLine(theme) {
   const c = CLASSICS[theme.classic];
   if (!c) return null;
   if (!c.line) {
-    const start = c.fen || START, board = new Chess(start);
+    const start = c.fen || START, board = new Position(start);
     c.line = { id: `tp-classic-${theme.classic}`, name: c.name, start, me: c.me, as: c.me, chapter: 0, lead: c.from, ask: c.ask,
       moves: c.moves.split(" ").map((san, k) => ({ san, uci: uciOf(board, san), note: c.notes[k] ? c.notes[k][0] : undefined, draw: c.notes[k] ? c.notes[k][1] : undefined })) };
     if (c.fen) c.line.fen = c.fen;
@@ -167,7 +168,6 @@ function solve(line) {
   return new Promise((done) => {
     let at = 0, tries = 0, slips = 0;
     const live = () => me === turn && document.getElementById("tp-cap");
-    const legal = (fen) => new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
     async function next() {
       if (!live()) return done(null);
       if (at >= line.moves.length) return done(slips);
@@ -185,7 +185,7 @@ function solve(line) {
       const fen = fensOf(line)[at], m = line.moves[at];
       const their = at && !mineAt(line, at - 1) ? [{ uci: line.moves[at - 1].uci, color: THEIRS, opacity: 0.85 }] : [];
       const ring = tries >= 2 ? [{ square: m.uci.slice(0, 2), color: SPOT }] : [];
-      app.Board.show({ fen, legal: legal(fen), interactive: true, last: last(line, at), arrows: [...their, ...ring] });
+      app.Board.show({ fen, legal: legalMoves(fen), interactive: true, last: last(line, at), arrows: [...their, ...ring] });
       if (!tries && (!at || (at === 1 && !mineAt(line, 0)))) tell(`${line.me === "w" ? "White" : "Black"} to move.`, "Your turn");
     }
     function played(uci) {
@@ -193,7 +193,7 @@ function solve(line) {
       const m = line.moves[at];
       // A last move that is just as good ends the line too, on the position it makes.
       if (at === line.moves.length - 1 && (m.also || []).some((x) => x.slice(0, 4) === uci.slice(0, 4))) {
-        const other = m.also.find((x) => x.slice(0, 4) === uci.slice(0, 4)), board = new Chess(fensOf(line)[at]);
+        const other = m.also.find((x) => x.slice(0, 4) === uci.slice(0, 4)), board = new Position(fensOf(line)[at]);
         const made = board.move({ from: other.slice(0, 2), to: other.slice(2, 4), promotion: other[4] });
         app.Board.show({ fen: board.fen(), legal: [], interactive: false, last: [made.from, made.to], arrows: [] });
         tell(m.note || "", label(line, at).replace(m.san, made.san));
@@ -231,7 +231,7 @@ export function themesOf(m, me) {
   const them = me === "w" ? "b" : "w";
   let before, after, mv;
   try {
-    before = new Chess(m.fen); after = new Chess(m.fen);
+    before = new Position(m.fen); after = new Position(m.fen);
     mv = after.move(m.best);
   } catch (err) { return found; }
   if (!mv) return found;
@@ -240,7 +240,7 @@ export function themesOf(m, me) {
   if (m.tag === "Missed mate") {
     found.add("mates");
     try {
-      const end = new Chess(m.fen);
+      const end = new Position(m.fen);
       for (const u of pv) end.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
       if (end.isCheckmate()) {
         const king = end.board().flat().find((p) => p && p.type === "k" && p.color === them);
@@ -316,7 +316,7 @@ function stepPics(theme, list, mine) {
 function minePic({ m, me }) {
   let arrow = "";
   try {
-    const b = new Chess(m.fen), mv = b.move(m.played);
+    const b = new Position(m.fen), mv = b.move(m.played);
     arrow = `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(mv.from + mv.to, THREAT, me === "b")}</svg>`;
   } catch (err) { arrow = ""; }
   return app.stillBoard(m.fen, me) + arrow;
@@ -423,7 +423,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261224a" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261224g" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}

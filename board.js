@@ -7,12 +7,13 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261224a";
-import { Chess } from "./chess.js?v=20261224a";
-import { ideas } from "./advice.js?v=20261224a";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261224a";
+import * as core from "./core.js?v=20261224g";
+import { Chess } from "./chess.js?v=20261224g";
+import { Position } from "./position.js?v=20261224g";
+import { ideas } from "./advice.js?v=20261224g";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261224g";
 
-const V = "20261224a";
+const V = "20261224g";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -63,7 +64,7 @@ const lines = new Map();
 // The picked opening's main line as moves: [{uci, san}].
 function lineOf(o) {
   if (!lines.has(o.id)) {
-    const board = new Chess();
+    const board = new Position();
     lines.set(o.id, o.line.split(" ").map((san) => { const m = board.move(san); return { uci: m.from + m.to + (m.promotion || ""), san: m.san }; }));
   }
   return lines.get(o.id);
@@ -105,11 +106,12 @@ function loadData() {
 }
 
 // ------------------------------------------------------------ the moves
-function restore() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
+// The board as it was left, or (`given`) the moves another page hands in.
+function restore(given) {
+  let saved = given || {};
+  if (!given) try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
   const out = { moves: [], at: 0, flipped: Boolean(saved.flipped), opening: typeof saved.opening === "string" ? saved.opening : "" };
-  const board = new Chess();
+  const board = new Position();
   for (const uci of Array.isArray(saved.moves) ? saved.moves : []) {
     let m = null;
     try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { break; }
@@ -119,6 +121,11 @@ function restore() {
   out.at = Math.max(0, Math.min(out.moves.length, Number(saved.at) || out.moves.length));
   return out;
 }
+/** Puts these moves on the board before it is shown: a game another page wants looked at. */
+export function setMoves(ucis, flipped) {
+  b = restore({ moves: ucis, flipped, opening: "" });
+  save();
+}
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped, opening: b.opening })); } catch (err) { /* a convenience */ }
 }
@@ -126,7 +133,7 @@ function save() {
 function play(uci) {
   const fen = fenNow();
   if (b.moves[b.at] && b.moves[b.at].uci === uci) { b.at += 1; return true; }
-  const board = new Chess(fen);
+  const board = new Position(fen);
   let m = null;
   try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); } catch (err) { return false; }
   if (!m) return false;
@@ -338,13 +345,11 @@ const weightOf = (p) => (Array.isArray(p) ? p[0] : p || 0);
 
 // Book moves from here, most played first: [{uci, san, name}].
 function bookMoves(d, fen, current, max = BOOK) {
-  const out = [];
-  const board = new Chess(fen);
-  for (const m of board.moves({ verbose: true })) {
-    board.move(m);
-    const p = d.p[keyOf(board.fen())];
-    board.undo();
-    const inCourse = (d.m[keyOf(fen)] || []).some((x) => x[0] === m.from + m.to + (m.promotion || ""));
+  const out = [], notes = d.m[keyOf(fen)] || [];
+  for (const uci of core.legalMoves(fen)) {
+    const m = new Position(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    const p = d.p[keyOf(m.after)];
+    const inCourse = notes.some((x) => x[0] === uci);
     const w = weightOf(p) + (inCourse ? 1 : 0);
     if (!w) continue;
     let name = Array.isArray(p) ? p[2] : "";
@@ -352,7 +357,7 @@ function bookMoves(d, fen, current, max = BOOK) {
     if (name && current && name === current.name) name = "";
     else if (name && current && name.startsWith(current.name + ", ")) name = name.slice(current.name.length + 2);
     else if (name && current && name.split(":")[0] === current.name.split(":")[0]) name = name.split(":").slice(1).join(":").trim();
-    out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, name, full: Array.isArray(p) ? p[2] : "", w });
+    out.push({ uci, san: m.san, name, full: Array.isArray(p) ? p[2] : "", w });
   }
   return out.sort((x, y) => y.w - x.w).slice(0, max);
 }
@@ -369,7 +374,7 @@ function courseSays(d, fen) {
 
 // Opening advice when nothing sharper is on: what still needs doing.
 function principle(fen) {
-  const board = new Chess(fen);
+  const board = new Position(fen);
   const me = board.turn(), back = me === "w" ? "1" : "8";
   if (board.moveNumber() > 14) return "";
   const home = ["b", "g"].filter((f) => { const p = board.get(f + back); return p && p.type === "n" && p.color === me; }).length
@@ -408,13 +413,13 @@ function fromBook(fen, lines) {
 // What a quiet move does, when advice.js ideas() finds nothing sharper.
 const PIECE = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 function plainWhy(fen, uci) {
-  const board = new Chess(fen);
+  const board = new Position(fen);
   const me = board.turn();
   let m = null;
   try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { return ""; }
   if (!m) return "";
   if (m.san.startsWith("O-O")) return "Your king goes to safety and a rook comes towards the centre.";
-  const reach = (sq) => { const t = new Chess(board.fen().replace(/ [wb] /, ` ${me} `)); try { return t.moves({ square: sq }).length; } catch (err) { return 0; } };
+  const reach = (at, sq) => core.legalMoves(at).filter((x) => x.startsWith(sq)).length;
   const home = me === "w" ? "1" : "8";
   if ((m.piece === "n" || m.piece === "b") && m.from[1] === home) return `Your ${PIECE[m.piece]} comes into the game.`;
   if (m.piece === "p") {
@@ -423,7 +428,7 @@ function plainWhy(fen, uci) {
     return ahead >= 1 && ahead <= 8 ? `The pawn takes control of ${eyes.join(" and ")}.` : "";
   }
   // It was attacked where it stood.
-  const start = new Chess(fen);
+  const start = new Position(fen);
   const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
   const hitters = start.attackers(m.from, me === "w" ? "b" : "w").map((sq) => ({ sq, p: start.get(sq) }));
   const guarded = start.attackers(m.from, me).length > 0;
@@ -431,8 +436,7 @@ function plainWhy(fen, uci) {
   if (threat && (!guarded || VAL[threat.p.type] < VAL[m.piece])) {
     return `Your ${PIECE[m.piece]} on ${m.from} was attacked by the ${PIECE[threat.p.type]} on ${threat.sq}, so it moves to ${m.to}${m.captured ? ` and takes the ${PIECE[m.captured]}` : ""}.`;
   }
-  const before = (() => { try { return new Chess(fen).moves({ square: m.from }).length; } catch (err) { return 0; } })();
-  const after = reach(m.to);
+  const before = reach(fen, m.from), after = reach(board.fen().replace(/ [wb] /, ` ${me} `), m.to);
   return after > before ? `Your ${PIECE[m.piece]} gets more room: ${after} squares from ${m.to}.` : `Your ${PIECE[m.piece]} finds a better square on ${m.to}.`;
 }
 
@@ -530,7 +534,7 @@ function evalText(line) {
 }
 
 function sequence(fen, pv, max = 6) {
-  const board = new Chess(fen);
+  const board = new Position(fen);
   const out = [];
   for (const uci of pv.slice(0, max)) {
     let m = null;

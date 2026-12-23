@@ -4,14 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224a";
-import * as aiCoach from "./coachaccess.js?v=20261224a";
-import { BOOKS } from "./authors.js?v=20261224a";
-import { miniArrow } from "./pieces.js?v=20261224a";
-import { logAttempt } from "./traininglog.js?v=20261224a";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224a";
+import * as core from "./core.js?v=20261224g";
+import * as aiCoach from "./coachaccess.js?v=20261224g";
+import { BOOKS } from "./authors.js?v=20261224g";
+import { PIECES, miniArrow } from "./pieces.js?v=20261224g";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224g";
+import { logAttempt } from "./traininglog.js?v=20261224g";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224g";
 
-const V = "20261224a";
+const V = "20261224g";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -177,7 +178,7 @@ export async function showMiddlegame(deps) {
   }
   if (run) return;
   const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
-  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}
+  app.view.innerHTML = `<h2 class="section">Middlegame${newTag("tactics-courses")}</h2>${rows(tactics)}
     ${app.tactics ? `<button class="btn quiet spaced" id="mg-path">&#8249; Middlegame tactics</button>` : ""}`;
   wire(all);
   if (app.tactics) document.getElementById("mg-path").onclick = () => app.tactics();
@@ -611,7 +612,7 @@ export async function showBooks(deps) {
   }
   if (run) return;
   const books = all.filter((c) => c.group === "book");
-  app.view.innerHTML = `<h3 class="section">Books${newTag("books-menu")}</h3>${books.map(card).join("")}`;
+  app.view.innerHTML = `<h2 class="section">Books${newTag("books-menu")}</h2>${books.map(card).join("")}`;
   wire(all);
 }
 
@@ -1273,17 +1274,24 @@ function showBook(course, questions, to = null, at = null) {
   }, { passive: true });
 }
 
+// A board of squares for the book: the text lights them up, and they can be tapped.
+function bookSquares(fen, side, last) {
+  const lines = fen.split(" ")[0].split("/").map((line) => line.replace(/\d/g, (n) => " ".repeat(Number(n))));
+  const cells = Array.from({ length: 64 }, (_, i) => {
+    const row = i >> 3, col = i % 8, r = side === "b" ? 7 - row : row, c = side === "b" ? 7 - col : col;
+    const sq = "abcdefgh"[c] + (8 - r), piece = PIECES[lines[r][c]];
+    return `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${last.includes(sq) ? " last" : ""}" data-sq="${sq}">${piece ? `<div class="piece">${piece}</div>` : ""}</div>`;
+  });
+  return `<div class="mini-board">${cells.join("")}</div>`;
+}
+
 // A still board in `el` for `fen`, seen from `side`, with each square named in data-sq.
 function bookDraw(el, fen, side, last = []) {
-  el.innerHTML = app.stillBoard(fen, side, last);
+  el.innerHTML = bookSquares(fen, side, last);
   Object.assign(el.dataset, { fen, side, last: last.join("") });
   const grid = el.querySelector(".mini-board") || el;
   if (last.length === 2) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-last" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(last.join(""), BRANCH, side === "b")}</svg>`);
   setTimeout(() => bookVis(el), 0);
-  [...el.querySelectorAll(".sq")].forEach((sq, i) => {
-    const row = Math.floor(i / 8), col = i % 8;
-    sq.dataset.sq = side === "b" ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
-  });
 }
 // Which pictures a sentence asks for: "h" a heat map of control, "t" the pieces under attack.
 const HEAT_WORDS = /^(control\w*|command\w*|cover\w*|centre|center|central\w*|space|mobil\w*|squares?|influence|cramp\w*|freedom|free|outposts?|files?|diagonals?|ranks?|develop\w*|activ\w*|tension|mobilisation|mobilization|domina\w*|occup\w*|blockade\w*|grip|strong|weak\w*|holes?)$/i;
@@ -1877,6 +1885,26 @@ export function routineLine(deps, course, line, hooks) {
   showLine();
 }
 
+/**
+ * A lesson on some lines of a course, opened from another page (the Openings
+ * page): the new ones are taught, and when you know them all they are asked from
+ * memory. `home` = { label, go, nav }: the button that ends the lesson, where it
+ * leads, and the page it belongs to.
+ */
+export async function learnLines(deps, courseId, lineIds, home) {
+  app = deps;
+  stop();
+  let course = null;
+  try { course = await loadCourse(courseId); } catch (err) { course = null; }
+  const lines = course ? lineIds.map((id) => course.lines.find((l) => l.id === id)).filter(Boolean) : [];
+  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again."); return home.go(); }
+  const fresh = lines.filter((l) => !known(l.id));
+  window.scrollTo(0, 0);
+  if (fresh.length) startLearn(course, fresh);
+  else startReview(course, lines, lines.every((l) => known(l.id).d > Date.now()));
+  if (run) run.home = home;
+}
+
 // The routine's steps as dots over the board: done, now, still to come.
 function routineStrip(h) {
   return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
@@ -2018,10 +2046,22 @@ function coach(move, text, tag = "") {
   const steps = document.getElementById("plan-steps");
   if (steps) steps.hidden = true;
   hush();
+  boardSay(move, text, tag);
   // The page never scrolls by itself here (Sebastian, 2026-12-15: on a phone it
   // kept jumping away from the board whenever the coach spoke).
 }
 const say = (text) => coach("", text);
+
+// The coach's words on the board itself (boardsay.js); the side box then keeps only the extras.
+function boardSay(move, text, tag = "") {
+  const wrap = document.querySelector(".course-board .board-wrap"), page = document.querySelector(".course-board");
+  // On a computer the board fills the window's height, so with no free part of the
+  // board the words stay in the column beside it.
+  const el = onBoard(wrap, text || move ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
+  const on = () => Boolean(text || move) && el && !el.classList.contains("away");
+  if (page) page.classList.toggle("talk-on-board", on());
+  if (page && (text || move)) requestAnimationFrame(() => requestAnimationFrame(() => page.classList.toggle("talk-on-board", on())));
+}
 
 // What the AI coach says without being asked: under the course's own words, in the same box.
 function coachSays(text) {
@@ -2076,15 +2116,21 @@ function step(o) {
   // Pages: the chapter's ideas (o.prefix, the first time you learn in a chapter),
   // one per move (o.prefix + 1 .. N), and the plan after the line (N + 1).
   const intro = chapter.about && !o.parent && introDue(line) ? chapter.about : "";
-  const first = intro ? o.prefix : o.prefix + 1, lastPage = line.plan ? N + 1 : N;
+  const first = intro ? o.prefix : o.prefix + 1, testPage = line.test ? N + (line.plan ? 2 : 1) : 0, lastPage = testPage || (line.plan ? N + 1 : N);
   const show = (animate) => {
     if (!still(o)) return;
     o.aside = false;
-    if (o.page > N && line.plan.steps) return planShow(o, () => { o.walk = null; o.page -= 1; show(false); });
+    if (o.page === N + 1 && line.plan && line.plan.steps) return planShow(o, () => { o.walk = null; o.page -= 1; show(false); });
     o.walk = null;
+    o.think = 0;
+    if (testPage && o.page === testPage) return offMap(o, () => { o.page -= 1; show(false); });
     const page = o.page, k = Math.min(page, N);
     const last = k ? line.moves[k - 1] : null;
     const onMove = page > o.prefix && page <= N;
+    // Idea first (Sebastian, 2026-12-23: "you understand the theory behind it, so that
+    // ... you can make the equation even without knowing it"): before a move of yours
+    // that has a "think", the coach sets out the problem and you find the move.
+    if (onMove && mineAt(line, k - 1) && line.moves[k - 1].think && !(o.solved ||= new Set()).has(k)) return thinkShow(o, k, show);
     const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...theirArrow(line, k), ...drawn(line, k - 1), ...branchMarks(line, k)] : [];
     o.at = k;
     if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
@@ -2113,6 +2159,94 @@ function step(o) {
   if (intro) { run.intros.add(line.chapter); show(true); return; }
   // The first move comes straight away, so the coach has something to say.
   setTimeout(() => { if (!still(o)) return; show(true); }, o.at ? 300 : 450);
+}
+
+// The position before your move, the problem in the coach's words and its arrows;
+// your move turns the page, "Show me" too. Their pieces still answer "what if".
+function thinkShow(o, k, show) {
+  const { line } = o, m = line.moves[k - 1], fen = fenAt(line, k - 1);
+  const prev = k > 1 ? line.moves[k - 2] : null;
+  o.at = k - 1;
+  o.think = k;
+  o.thinkTries = 0;
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: prev ? squares(prev.uci) : null, arrows: marksOf(m.see, line.me) });
+  soFar(line, k - 1);
+  app.setNote("");
+  coach(`Your move · think first`, m.think);
+  whyChips(o, 0, show);
+  offChips(o, 0);
+  moved();
+  const solve = () => { o.solved.add(k); show(true); };
+  o.thinkSolve = solve;
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" ${o.page <= o.prefix + 1 && !o.parent ? "disabled" : ""}>Back</button>
+    <button class="btn quiet" id="think-show">Show me</button></div>`, {
+    "step-back": () => { o.page -= 1; if (o.page < o.prefix + 1 && o.parent) return backToLine(o); show(false); },
+    "think-show": solve,
+  });
+}
+
+function thinkMove(o, uci) {
+  const { line } = o, k = o.think, m = line.moves[k - 1], fen = fenAt(line, k - 1);
+  if (uci === m.uci || (m.also || []).includes(uci)) {
+    app.Board.react("good");
+    if (uci !== m.uci) app.setNote(`${core.sanOf(fen, uci)} works too. The course plays ${m.san}.`);
+    return o.thinkSolve();
+  }
+  o.thinkTries += 1;
+  app.Board.react("bad");
+  const bad = (m.bad || []).find((b) => b.uci === uci);
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: k > 1 ? squares(line.moves[k - 2].uci) : null, arrows: marksOf(m.see, line.me) });
+  coach(`Not ${core.sanOf(fen, uci)}`, bad ? bad.why : m.hint || m.think);
+}
+
+// The test at the end of a line (Sebastian, 2026-12-23: "when I play these openings and
+// something happens that I didn't prepare for, I don't know what to do"): positions where
+// the other side leaves the line with a move it never showed. Any sound move counts;
+// the coach names the idea it follows.
+function offMap(o, leave) {
+  if (!still(o)) return;
+  const { line } = o, list = line.test;
+  const t = (o.offMap ||= { i: 0 });
+  const p = list[t.i];
+  if (!p) { o.tested = true; return o.stepShow(true); }
+  const fen = p.fen, them = p.them;
+  o.think = -1;
+  o.offPos = p;
+  app.Board.mount({ fen, legal: core.legalMoves(fen), flipped: line.me === "b", last: squares(them.uci), interactive: true, onMove: played });
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(them.uci), arrows: marksOf(them.draw, line.me) });
+  setPhase(`New move · ${t.i + 1} of ${list.length}`);
+  document.getElementById("so-far").textContent = "";
+  app.setNote("");
+  coach(`They play ${them.label}`, them.say);
+  dock(`<div class="pair"><button class="btn quiet" id="step-back">Back</button>
+    <button class="btn quiet" id="think-show">Show me</button></div>`, {
+    "step-back": () => { if (t.i) { t.i -= 1; offMap(o, leave); } else { setPhase("Learn"); leave(); } },
+    "think-show": () => offAnswer(o, p, p.good[0].uci),
+  });
+}
+
+function offMove(o, uci) {
+  const p = o.offPos, fen = p.fen;
+  const good = p.good.find((g) => g.uci === uci);
+  if (good) return offAnswer(o, p, uci);
+  app.Board.react("bad");
+  const bad = (p.bad || []).find((b) => b.uci === uci);
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(p.them.uci), arrows: marksOf(p.them.draw, o.line.me) });
+  coach(`Not ${core.sanOf(fen, uci)}`, bad ? bad.why : p.hint);
+}
+
+function offAnswer(o, p, uci) {
+  const g = p.good.find((x) => x.uci === uci), fen = p.fen;
+  o.think = 0;
+  app.Board.react("good");
+  app.Board.show({ fen: core.fenAfter(fen, [uci]), legal: [], interactive: false, last: squares(uci), arrows: marksOf(g.draw, o.line.me) });
+  const others = p.good.filter((x) => x.uci !== uci).map((x) => x.san);
+  coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
+  const t = o.offMap;
+  dock(`<div class="pair"><button class="btn quiet" id="step-back">Again</button><button class="btn" id="step-next">${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
+    "step-back": () => offMap(o),
+    "step-next": () => { t.i += 1; if (t.i < o.line.test.length) return offMap(o); o.tested = true; setPhase("Learn"); drill(o); },
+  });
 }
 
 // The plan as a checklist the coach walks you through (Sebastian, 2026-12-17:
@@ -2158,6 +2292,7 @@ function planShow(o, leave) {
       planShow(o, leave);
     },
     "step-next": () => {
+      if (done && o.line.test && !o.tested) { o.walk = null; o.page += 1; return o.stepShow(true); }
       if (done) return drill(o);
       w.i += 1;
       planShow(o, leave);
@@ -2574,6 +2709,8 @@ function played(uci) {
   if (!o) return;
   const { line } = o, m = line.moves[o.at], fen = fenAt(line, o.at);
   if (o.phase === "step" && o.walk) return planMove(o, uci);
+  if (o.phase === "step" && o.think > 0 && mover(fen, uci) === turn(fen)) return thinkMove(o, uci);
+  if (o.phase === "step" && o.think === -1) return offMove(o, uci);
   // While stepping through, the line's own move turns the page; any other move is a "what if".
   if (o.phase === "step") {
     const next = document.getElementById("step-next");
@@ -2864,15 +3001,15 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 function summary() {
   const r = run;
   run = null;
-  app.setNav("courses", { deep: true });
+  app.setNav((r.home && r.home.nav) || "courses", { deep: true });
   const clean = r.results.filter((x) => x.clean).length;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
       <h2>${r.mode === "learn" ? `${plural(r.results.length, "new line")} learned` : `${clean} of ${r.results.length} from memory`}</h2>
       <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
-      <button class="btn" id="to-course">Back to the course</button>
+      <button class="btn" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
     </div>${streakCard()}`;
-  document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
+  document.getElementById("to-course").onclick = () => (r.home ? r.home.go() : showCourse(app, r.course.id));
 }
 
 // ------------------------------------------------------------ the quiz

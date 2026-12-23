@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: puzzles, routine, courses,
+//   view  the page it lives on (a data-view of a #nav button: puzzles, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
@@ -119,11 +119,18 @@ export const NEW = [
   { id: "hint-rings", date: "2026-12-23", view: "puzzles", title: "Hints you can see: rings on the pieces" },
   { id: "course-book-plan", date: "2026-12-23", view: "books", title: "New book: What Do I Do Now?" },
   { id: "tactics-path", date: "2026-12-23", view: "middlegame", title: "Middlegame: learn a tactic from its idea, a famous game and your games" },
+  { id: "home-screen-app", date: "2026-12-23", view: "home", title: "e4c5 on your home screen: install it from Options" },
+  { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
+  { id: "coach-on-board", date: "2026-12-24", view: "courses", title: "Courses: the coach talks on the board, and The slow Italian is taught idea first" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-23", "openings", "Openings: a mistake you repeat is one card, with how often you made it"],
+  ["2026-12-23", "openings", "Openings on a phone: the coach's words stay in view in master games"],
+  ["2026-12-23", "", "Quicker after a tap: courses, lessons and the analysis board"],
+  ["2026-12-23", "", "Easier with a screen reader: every page has its heading, every game its button"],
   ["2026-12-23", "", "Links open at once: a course, a book or a puzzle"],
   ["2026-12-23", "courses", "Courses you opened before work without internet"],
   ["2026-12-23", "", "Share a page: its link shows a board and a title"],
