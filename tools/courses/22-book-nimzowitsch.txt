@@ -6,6 +6,7 @@ kind: Interactive book
 teacher: nimzowitsch
 unit: Section
 audio: bm_lewis
+order: 5
 level: All levels
 cover: r1bqk2r/pppp1ppp/1bn2n2/8/2BPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7
 blurb: The 1925 classic on how chess really works, the whole book: all nine chapters of Part I, the five of Part II and the Postscript, with every diagram on the board and every game to play through.

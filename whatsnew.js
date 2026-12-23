@@ -110,6 +110,7 @@ export const NEW = [
   { id: "course-tactics-lure", date: "2026-12-23", view: "middlegame", title: "New tactics: Lure and deflect, Surprise moves" },
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
+  { id: "books-essential", date: "2026-12-23", view: "books", title: "Books: an essential collection in reading order" },
   { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles after every chapter" },
   { id: "course-book-endgame", date: "2026-12-23", view: "books", title: "New book: The Endgame Handbook, with puzzles after every chapter" },
   { id: "history-scroll", date: "2026-12-23", view: "home", title: "Game history: scroll through all your games" },

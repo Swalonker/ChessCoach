@@ -6,6 +6,7 @@ kind: Interactive book
 teacher: coach
 unit: Section
 audio: bm_lewis
+order: 6
 level: All levels
 cover: 6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1
 blurb: The endings that decide real games, from the first mates to rook endings and queen against rook. Every idea is on the board, and every chapter ends with puzzles you play.
