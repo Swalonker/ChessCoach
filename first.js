@@ -138,6 +138,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
+  import("./coursesview.js?v=20261223y").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 

@@ -13,10 +13,10 @@
 // .github/workflows/publish.yml runs this for every push to gh-pages. The files of the repository
 // also work as they are, on any server that shows a folder: that is how you try a change.
 import { createHash } from "node:crypto";
-import { existsSync, linkSync, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { transform } from "esbuild";
+import { transform, version } from "esbuild";
 import { openBrowser } from "./browser.mjs";
 import { pages } from "./pages.mjs";
 import { serve } from "./serve.mjs";
@@ -37,7 +37,7 @@ if (existsSync(out) && readdirSync(out).length) {
 }
 // Not part of the site.
 const LEFT_OUT = /^(\.git|\.github|\.gitignore|tools|supabase|node_modules|_site)$/;
-const others = [];                 // every file the app may ask for that is not code
+const others = [];                 // what the app asks for with the common label (the engines and the puzzle packs have their own)
 (function copy(dir) {
   mkdirSync(out + dir, { recursive: true });
   for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
@@ -46,7 +46,7 @@ const others = [];                 // every file the app may ask for that is not
     if (entry.isDirectory()) copy(`${file}/`);
     else {
       try { linkSync(root + file, out + file); } catch (err) { copyFileSync(root + file, out + file); }
-      if (dir && !/^(books|share)\//.test(file) && !/\.(html|css|mp3|mp4)$/.test(file)) others.push(file);
+      if (/^(art|champions|courses|engine|eras|puzzles)\//.test(file) && !/^puzzles\/.*-\d\d\.json$/.test(file)) others.push(file);
     }
   }
 })("");
@@ -67,30 +67,37 @@ write("files.json", JSON.stringify({ label, files }));
 const html = read("index.html");
 const LABEL = /app\.js\?v=([\w.]+)"/.exec(html)[1];
 const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)"\.\/([\w-]+)\.js(?:\?v=[\w.]*)?"/g;
-const modules = new Map();         // its name -> { file, needs: what it imports, later: what it loads when it is needed }
-async function add(name, above = []) {
-  if (above.includes(name)) throw new Error(`these modules import each other: ${[...above, name].join(", ")}`);
-  if (modules.has(name)) return modules.get(name);
-  const needs = new Set(), later = new Set();
-  let code = read(`${name}.js`);
-  for (const [, how, other] of code.matchAll(IMPORT)) (how.includes("(") ? later : needs).add(other);
-  for (const other of [...needs, ...later]) await add(other, [...above, name]);
-  code = code.replace(IMPORT, (all, how, other) => `${how}"./${modules.get(other).file.slice("build/".length)}"`)
-    .replaceAll(`= "${LABEL}"`, "= globalThis.e4c5Files").replaceAll(LABEL, label);
-  const small = await transform(code, { format: "esm", minify: true, target: "es2022", legalComments: "none",
-    define: { "import.meta.url": "document.baseURI" }, sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
-  const file = `build/${name}-${mark(small.code)}.js`;
+// Its name -> { code, needs: what it imports, later: what it loads when it is needed, file }.
+const modules = new Map();
+(function find(name) {
+  if (modules.has(name)) return;
+  const needs = new Set(), later = new Set(), code = read(`${name}.js`).replace(IMPORT, (all, how, other) => {
+    (how.includes("(") ? later : needs).add(other);
+    return `${how}"./${other}.js"`;
+  }).replaceAll(`= "${LABEL}"`, "= globalThis.e4c5Files").replaceAll(LABEL, label);
+  modules.set(name, { code, needs: [...needs], later: [...later] });
+  for (const other of [...needs, ...later]) find(other);
+  return find;
+})("first")("app");
+const reach = (names, how, seen = new Set()) => { for (const name of names) if (!seen.has(name)) { seen.add(name); reach(how(modules.get(name)), how, seen); } return seen; };
+// A file is named after its own code and all that it can lead to (their names are in it), and after this tool.
+const tool = version + readFileSync(fileURLToPath(import.meta.url), "utf8");
+for (const [name, m] of modules) {
+  const all = [...reach([name], (x) => [...x.needs, ...x.later])].sort();
+  m.file = `build/${name}-${mark(tool + all.map((other) => `\n// ${other}\n${modules.get(other).code}`).join(""))}.js`;
+}
+await Promise.all([...modules].map(async ([name, { code, file }]) => {
+  const small = await transform(code.replace(IMPORT, (all, how, other) => `${how}"./${modules.get(other).file.slice("build/".length)}"`),
+    { format: "esm", minify: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
+      sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
   write(file, `${small.code}//# sourceMappingURL=${file.slice("build/".length)}.map\n`);
   write(`${file}.map`, small.map);
-  modules.set(name, { file, needs: [...needs], later: [...later] });
-  return modules.get(name);
-}
-await add("first");
-await add("app");
-// A module and everything it imports, the deepest first.
+}));
+// Some modules and everything they import, the deepest first.
 const withNeeds = (names, seen = new Set()) => { for (const name of names) if (!seen.has(name)) { withNeeds(modules.get(name).needs, seen); seen.add(name); } return seen; };
 
-const css = await transform(read("fonts/fonts.css").replace(/url\((?!["']?(?:\/|data:))/g, "url(../fonts/") + read("style.css"),
+const FONT = /(?<=fonts\/)[\w-]+\.woff2/g, kept = (font) => `${font}?v=${mark(readFileSync(`${root}fonts/${font}`))}`;
+const css = await transform((read("fonts/fonts.css").replaceAll("url(", "url(../fonts/") + read("style.css")).replace(FONT, kept),
   { loader: "css", minify: true, legalComments: "none", target: ["chrome100", "firefox100", "safari15.4"] });
 const sheet = `build/style-${mark(css.code)}.css`;
 write(sheet, css.code);
@@ -110,6 +117,7 @@ function shell(asked = null) {
   text = swap(text, '<base href="/">', `<base href="/">\n  <script>globalThis.e4c5Files = "${label}";</script>`);
   text = swap(text, /<script type="module" src="first\.js[^>]*><\/script>/, [`<link rel="stylesheet" href="${sheet}">`, ...preload(early.filter((name) => name !== "first"), ' fetchpriority="high"'),
     `<script type="module" src="${modules.get("first").file}" fetchpriority="high"></script>`, ...files].join("\n  "));
+  text = text.replace(/(?<=href="fonts\/)[\w-]+\.woff2(?=")/g, kept);
   return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}"></script>`].join("\n  "));
 }
 const BLOCK = /<!--page-->[^]*?<!--\/page-->/, APP = /<div id="app">[^]*?<\/div>(?=\s*<div id="toast")/;

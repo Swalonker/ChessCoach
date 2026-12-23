@@ -23,7 +23,7 @@ export function serve(folder, port = 0) {
     let file = path.endsWith("/") ? join(full, "index.html") : [full, `${full}.html`].find((f) => is(f, "isFile")), status = 200;
     if (!file && is(full, "isDirectory")) { res.writeHead(301, { location: `${at.pathname}/${at.search}` }); return res.end(); }
     if (!file || !is(file, "isFile")) { file = join(root, "404.html"); status = 404; }
-    const key = `${file} ${statSync(file).mtimeMs}`;
+    const { ino, mtimeMs } = statSync(file), key = `${ino} ${mtimeMs}`;
     if (!kept.has(key)) {
       const body = readFileSync(file);
       kept.set(key, { body, small: TEXT.test(file) ? gzipSync(body) : null, etag: `"${createHash("sha256").update(body).digest("hex").slice(0, 16)}"` });

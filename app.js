@@ -13,11 +13,10 @@ const VERSION = "2026.12.23y";
 
 // First, so it sees the storage as the last visit left it.
 import { logAttempt } from "./traininglog.js?v=20261223y";
-import { showStats } from "./statsview.js?v=20261223y";
 import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261223y";
 import * as core from "./core.js?v=20261223y";
 import { openArchive } from "./store.js?v=20261223y";
-import { PIECES } from "./pieces.js?v=20261223y";
+import { PIECES, miniArrow } from "./pieces.js?v=20261223y";
 import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261223y";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261223y";
 import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261223y";
@@ -34,10 +33,9 @@ import { showAccount, mountAccountButton } from "./accountview.js?v=20261223y";
 import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261223y";
 import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261223y";
 import * as quest from "./quest.js?v=20261223y";
-import * as aiCoach from "./aicoach.js?v=20261223y";
+import * as aiCoach from "./coachaccess.js?v=20261223y";
 import * as own from "./mypuzzles.js?v=20261223y";
 import { BotEngine, chooseMove } from "./bots.js?v=20261223y";
-import { showCourses, showMiddlegame, mountEndgameCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261223y";
 import { createRoutine, doneToday, greeting } from "./routine.js?v=20261223y";
 import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261223y";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261223y";
@@ -2050,11 +2048,33 @@ function warmEngine() { state.engine.start().catch(() => {}); }
 // Pages whose code is fetched when they are first opened (Analysis board, Scout,
 // Bots). If you move on before it arrives, the page you went to stays.
 var navCount = 0;      // var: setNav may run before this line
-function later(load, run) {
+function later(load, run, path) {
   const at = navCount;
-  load().then((m) => { if (navCount === at) run(m); },
-    () => toast("That page could not load. Check your connection and try again."));
+  load().then((m) => { if (navCount === at) run(m); }, () => noCode(path));
 }
+
+// Its code did not come. This tab may be from before an update, whose files are no longer on the server:
+// then the page opens again in the version of today. Otherwise it is the connection.
+async function noCode(path = location.pathname) {
+  const app = document.querySelector('script[type="module"][src*="app"]');
+  const now = routes.on && app ? await fetch("/", { cache: "no-store" }).then((res) => (res.ok ? res.text() : "")).catch(() => "") : "";
+  if (now && !now.includes(app.getAttribute("src"))) return location.assign(path);
+  toast("That page could not load. Check your connection and try again.");
+}
+
+// The courses, the books and the lessons are coursesview.js. It is a fifth of the code, so it is
+// not there yet when the site opens: the first of these pages waits for it, and the app
+// asks for it when everything else is done. From then on these are plain calls.
+let coursesThere = null;
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261223y"));
+const inCourses = (name, pathOf = () => undefined) => (...args) => {
+  if (coursesThere) return coursesThere[name](...args);
+  const at = navCount;
+  return coursesView().then((m) => (navCount === at ? m[name](...args) : undefined), () => noCode(pathOf(...args)));
+};
+const showCourses = inCourses("showCourses", () => "/courses"), showMiddlegame = inCourses("showMiddlegame", () => "/middlegame"), showBooks = inCourses("showBooks", () => "/books"),
+  showCourse = inCourses("showCourse", (deps, id) => `/${id.startsWith("book-") ? "books" : "courses"}/${id}`),
+  showFirstLines = inCourses("showFirstLines"), routineLine = inCourses("routineLine"), mountEndgameCourses = inCourses("mountEndgameCourses");
 
 // While a page waits for its contents. A page that came with them keeps showing them (early in first.js).
 function loading(text = "Loading…") {
@@ -9283,7 +9303,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261223y"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -9294,7 +9314,7 @@ function openStats() {
       else if (target === "endgames") go(showEndgames);
       else if (target === "coach") go(showCoachSetup);
       else go(() => showCourse(courseDeps(), target).catch(() => openCourses()));
-    } });
+    } }), "/stats");
 }
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
@@ -9353,7 +9373,7 @@ function openBoard() {
   state.replay = null;
   state.openings = null;
   later(() => import("./board.js?v=20261223y"), ({ showBoard }) => showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
-    openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } }));
+    openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } }), "/analysis");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -9453,7 +9473,7 @@ function openScout() {
   later(() => import("./scoutview.js?v=20261223y"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
-  }));
+  }), "/scout");
 }
 
 (async function boot() {
@@ -9504,7 +9524,7 @@ function openScout() {
   window.chessCoachStarted = true;
   // Someone who arrives through a password-reset link chooses the new password first.
   // Someone who opens the address of a page gets that page.
-  if (early.page && routes.here.view === "endgames") await courseIndex().catch(() => {});       // its courses are drawn with it
+  if (early.page && routes.here.view === "endgames") await Promise.all([courseIndex(), coursesView()]).catch(() => {});       // its courses are drawn with it
   if (account.snapshot().recovery) openAccount();
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
   else if (!(await morning())) showHome();
@@ -9512,4 +9532,5 @@ function openScout() {
   firstLinesNow();
   // A tab that was pressed before the app was there.
   if (early.tap) { const tap = early.tap; early.tap = null; tap.click(); }
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => coursesView().catch(() => {})), 2000);
 })();

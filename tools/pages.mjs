@@ -12,7 +12,7 @@
 //   hidden    only yours (your profile, your stats): not for search
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { BOOKS } from "../principles.js";
+import { BOOKS } from "../authors.js";
 import { SCENARIOS } from "../endgames.js";
 
 const read = (file) => JSON.parse(readFileSync(new URL("../" + file, import.meta.url), "utf8"));
