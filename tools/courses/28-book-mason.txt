@@ -6,6 +6,7 @@ kind: Interactive book
 teacher: mason
 unit: Part
 audio: bm_lewis
+shelf: off
 level: Club
 cover: 1R1N4/3bk1p1/r2p4/2pP1p2/4pP1p/P3P3/6PP/6K1 b - - 0 1
 blurb: The middle game, where the contest is usually decided. James Mason shows positions from master games and plays out the combination that wins each one. The first ten of his examples.
