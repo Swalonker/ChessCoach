@@ -1,8 +1,8 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224f";
-import { Position, replay, headersOf } from "./position.js?v=20261224f";
+import { Chess } from "./chess.js?v=20261224g";
+import { Position, replay, headersOf } from "./position.js?v=20261224g";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
