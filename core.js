@@ -878,10 +878,12 @@ export async function chancesFor(engine, fen, colour, nodes) {
 
 /** Is the side to move in check? */
 export function inCheck(fen) {
-  try { return new Chess(fen).inCheck(); } catch (err) { return false; }
+  try { return new Position(fen).inCheck(); } catch (err) { return false; }
 }
 
+/** Every legal move, as "e2e4" or "e7e8q". */
 export function legalMoves(fen) {
+  try { return new Position(fen).moves(); } catch (err) { /* no plain position: chess.js knows, or says why not */ }
   return new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
 }
 

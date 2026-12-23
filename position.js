@@ -6,7 +6,7 @@
 // plain (a position it cannot read, a move that is written in an unusual way), replay()
 // hands the game to chess.js.
 //
-//   new Position(fen)    fen(), turn(), moveNumber(), get(), pieces(), board(), attackers(), inCheck(), isCheckmate(), move()
+//   new Position(fen)    fen(), turn(), moveNumber(), get(), pieces(), board(), attackers(), inCheck(), isCheckmate(), moves(), move()
 //   headersOf(pgn)       the tags of a game: {White, Black, Date, Result, ...}
 //   replay(pgn)          the tags, and every move of the game with the positions around it
 //   gameMoves(game)      the moves of a game of the archive, read once per visit
@@ -15,6 +15,8 @@ import { Chess } from "./chess.js?v=20261224a";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const FILES = "abcdefgh", TYPE = " pnbrqk", LETTERS = " PNBRQK  pnbrqk";      // LETTERS[piece], as in a FEN
+const PIECE = new Uint8Array(128);                                              // and back: PIECE[character code]
+for (let p = 1; p < LETTERS.length; p++) if (LETTERS[p] !== " ") PIECE[LETTERS.charCodeAt(p)] = p;
 const PAWN = 1, KNIGHT = 2, BISHOP = 3, ROOK = 4, QUEEN = 5, KING = 6;
 const BLACK = 8;                          // a black piece is its type plus 8; white is 0
 
@@ -24,6 +26,7 @@ const nameOf = (i) => FILES[i & 7] + (8 - (i >> 4));
 const indexOf = (square) => (56 - square.charCodeAt(1)) * 16 + square.charCodeAt(0) - 97;
 const JUMPS = [-33, -31, -18, -14, 14, 18, 31, 33];
 const RAYS = [-17, -15, 15, 17, -16, -1, 1, 16];           // four diagonals, then four straight lines
+const WAYS = { 2: [-18, -33, -31, -14, 18, 33, 31, 14], 3: [-17, -15, 17, 15], 4: [-16, 1, 16, -1], 5: [-17, -16, -15, 1, 17, 16, 15, -1], 6: [-17, -16, -15, 1, 17, 16, 15, -1] };
 
 // Which right to castle ends when something leaves or lands on a square: K 1, Q 2, k 4, q 8.
 const RIGHTS = new Uint8Array(128).fill(15);
@@ -36,10 +39,10 @@ export class Position {
     this.kings = [-1, -1];
     let i = 0;
     for (let at = 0; at < places.length; at++) {
-      const empty = places.charCodeAt(at) - 48;                         // "/" is -1, "1" to "8" are themselves
+      const code = places.charCodeAt(at), empty = code - 48;            // "/" is -1, "1" to "8" are themselves
       if (empty < 9) { i += empty < 0 ? 8 : empty; continue; }
-      const p = LETTERS.indexOf(places[at]);
-      if (p < 1 || i & 0x88) throw new Error("This position cannot be read: " + fen);
+      const p = PIECE[code];
+      if (!p || i & 0x88) throw new Error("This position cannot be read: " + fen);
       if ((p & 7) === KING) this.kings[p >> 3] = i;
       b[i++] = p;
     }
@@ -191,16 +194,41 @@ export class Position {
     return ok;
   }
 
-  hasMove() {
-    for (let from = 0; from < 120; from++) {
+  hasMove() { return this.moves(true).length > 0; }
+
+  /** Every move that can be played, as "e2e4" or "e7e8q", in the order of chess.js. With `any`, one is enough. */
+  moves(any = false) {
+    const b = this.b, us = this.side, up = us ? 16 : -16, list = [];
+    const add = (from, to) => {
+      if (!this.safe(from, to)) return;
+      const uci = nameOf(from) + nameOf(to);
+      if ((b[from] & 7) === PAWN && (to >> 4) % 7 === 0) for (const piece of "nbrq") list.push(uci + piece);
+      else list.push(uci);
+    };
+    for (let from = 0; from < 120 && !(any && list.length); from++) {
       if (from & 0x88) { from += 7; continue; }
-      if (!this.b[from] || (this.b[from] & BLACK) !== this.side) continue;
-      for (let to = 0; to < 120; to++) {
-        if (to & 0x88) { to += 7; continue; }
-        if (this.reaches(from, to) && this.safe(from, to)) return true;
+      const p = b[from], type = p & 7;
+      if (!p || (p & BLACK) !== us) continue;
+      if (type === PAWN) {
+        if (!((from + up) & 0x88) && !b[from + up]) {
+          add(from, from + up);
+          if (from >> 4 === (us ? 1 : 6) && !b[from + 2 * up]) add(from, from + 2 * up);
+        }
+        for (const to of [from + up + (us ? 1 : -1), from + up + (us ? -1 : 1)]) {
+          if (!(to & 0x88) && (b[to] ? (b[to] & BLACK) !== us : to === this.ep)) add(from, to);
+        }
+        continue;
+      }
+      for (const d of WAYS[type]) {
+        for (let to = from + d; !(to & 0x88); to += d) {
+          if (!b[to] || (b[to] & BLACK) !== us) add(from, to);
+          if (b[to] || type === KNIGHT || type === KING) break;
+        }
       }
     }
-    return false;
+    const king = this.kings[us >> 3];
+    for (const to of [king + 2, king - 2]) if (this.castles(king, to)) add(king, to);
+    return list;
   }
 
   // The move in question as [from, to, promotion]; it throws when there is no such move.

@@ -16,10 +16,10 @@ import { logAttempt } from "./traininglog.js?v=20261224a";
 import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224a";
 import * as core from "./core.js?v=20261224a";
 import { openArchive } from "./store.js?v=20261224a";
-import { PIECES, miniArrow } from "./pieces.js?v=20261224a";
+import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261224a";
 import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224a";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224a";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261224a";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261224a";
 import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224a";
 import { playerProfile } from "./profile.js?v=20261224a";
 import { Chess } from "./chess.js?v=20261224a";
@@ -312,36 +312,28 @@ const Board = (() => {
     return Boolean(symbol) && (white === (symbol === symbol.toUpperCase()));
   }
 
+  // The board as it has to look now. Only the squares that look different are made again: two or three
+  // after a move. Redrawing all 64 cost a slow phone a twentieth of a second for every move and every tap.
   function draw() {
-    boardEl.innerHTML = "";
-    const files = config.flipped ? "hgfedcba" : "abcdefgh";
-    const ranks = config.flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
-    ranks.forEach((rank, row) => {
-      [...files].forEach((file, col) => {
-        const name = file + rank;
-        const sq = document.createElement("div");
-        const dark = ("abcdefgh".indexOf(file) + rank) % 2 === 1;
-        sq.className = "sq " + (dark ? "dark" : "light");
-        sq.dataset.sq = name;
-        if (name === selected) sq.classList.add("selected");
-        if (config.last && config.last.includes(name)) sq.classList.add("last");
-        if (config.lane && config.lane.includes(name)) sq.classList.add("lane");
-        if (selected && (targets[selected] || []).includes(name)) {
-          sq.classList.add("target");
-          if (position[name]) sq.classList.add("occupied");
-        }
-        if (row === 7) sq.insertAdjacentHTML("beforeend", `<span class="coord file">${file}</span>`);
-        if (col === 0) sq.insertAdjacentHTML("beforeend", `<span class="coord rank">${rank}</span>`);
-        const symbol = position[name];
-        if (symbol) {
-          const piece = document.createElement("div");
-          piece.className = "piece" + (dragging && name === selected ? " ghost" : "");
-          piece.innerHTML = PIECES[symbol];
-          sq.appendChild(piece);
-        }
-        boardEl.appendChild(sq);
-      });
-    });
+    const files = config.flipped ? "hgfedcba" : "abcdefgh", goals = (selected && targets[selected]) || [];
+    if (boardEl.children.length !== 64) boardEl.innerHTML = "";         // new, or with something laid over it
+    for (let i = 0; i < 64; i++) {
+      const row = i >> 3, col = i % 8, rank = config.flipped ? row + 1 : 8 - row, name = files[col] + rank;
+      const symbol = position[name] || "", there = boardEl.children[i];
+      const piece = symbol && "piece" + (dragging && name === selected ? " ghost" : "");
+      const look = ["sq", (row + col) % 2 ? "dark" : "light", name === selected && "selected",
+        config.last && config.last.includes(name) && "last", config.lane && config.lane.includes(name) && "lane",
+        goals.includes(name) && (symbol ? "target occupied" : "target")].filter(Boolean).join(" ");
+      if (there && there.dataset.sq === name && there.className === look && there.symbol === symbol
+        && (!symbol || (there.lastChild.className === piece && !there.lastChild.hasAttribute("style")))) continue;
+      const sq = document.createElement("div");
+      sq.className = look;
+      sq.dataset.sq = name;
+      sq.symbol = symbol;
+      sq.innerHTML = (row === 7 ? `<span class="coord file">${files[col]}</span>` : "") + (col === 0 ? `<span class="coord rank">${rank}</span>` : "")
+        + (symbol && `<div class="${piece}">${PIECES[symbol]}</div>`);
+      if (there) there.replaceWith(sq); else boardEl.appendChild(sq);
+    }
   }
 
   // Slide the pieces that moved between two positions, so moves (yours, the
@@ -863,8 +855,7 @@ async function homeRecommend() {
   const byId = new Map(all.map((c) => [c.id, c]));
   const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
   const list = coursePicks({ rating, top, worst, finished, has: (id) => byId.has(id), planned: await plannedToday() });
-  const pic = top && example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess
-    && categoryOf(m, g.colour === "White" ? "w" : "b") === top.key)));
+  const pic = top && example(top.own);
 
   // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
   // explaining lines (his words: "this over explaining ... don't do that").
@@ -936,7 +927,7 @@ function updatesCard() {
 function wireUpdates() {
   const box = view.querySelector(".upd-days"), at = state.updatesAt;
   if (!box) return;
-  box.scrollTop = at.top;
+  if (at.top) box.scrollTop = at.top;                  // setting it makes the browser lay out the whole page
   box.onscroll = () => { at.top = box.scrollTop; };
   for (const d of box.querySelectorAll("details")) d.ontoggle = () => {
     const key = d.dataset.day;
@@ -1027,7 +1018,6 @@ function showHome() {
       if (game) { window.scrollTo(0, 0); startWalk(game); }
     };
     b.onclick = open;
-    if (b.tagName !== "BUTTON") b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } };
   }
   for (const b of view.querySelectorAll("[data-review]")) b.onclick = (e) => {
     e.stopPropagation();
@@ -1147,7 +1137,7 @@ function drawPuzzles(lichess) {
     nextBoard();
     // Your weak spots, each with a position of yours and the move you played in red.
     const tiles = cats.map((c, i) => {
-      const pic = example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess && categoryOf(m, g.colour === "White" ? "w" : "b") === c.key)));
+      const pic = example(c.own);
       return { id: `weak-${i}`, name: c.name, tag: String(c.count), pic: pic ? lichess.slipBoard(deps, pic.fen, pic.side, pic.uci) : stillBoard("8/8/8/8/8/8/8/8", "w") };
     });
     lichess.drawSets(document.getElementById("lichess-sets"), tiles, deps,
@@ -1190,7 +1180,9 @@ function openRun(id, back = null) {
 const BEST_KEY = "chess-coach.best-move";
 const bestSig = () => state.games.length + ":" + (state.games.slice().sort(byNewest)[0] || {}).key;
 
+let bestMoves = { sig: "", list: [] };          // they are asked for twice when the page opens
 function bestMoveCandidates() {
+  if (bestMoves.sig === bestSig()) return bestMoves.list;
   const found = [];
   for (const g of state.games.slice().sort(byNewest).slice(0, 40)) {
     let plies;
@@ -1211,7 +1203,8 @@ function bestMoveCandidates() {
       if (gain >= 2 || sacrifice) found.push({ key: g.key, ply: i, score, gain, sacrifice });
     });
   }
-  return found.sort((a, b) => b.score - a.score).slice(0, 8);
+  bestMoves = { sig: bestSig(), list: found.sort((a, b) => b.score - a.score).slice(0, 8) };
+  return bestMoves.list;
 }
 
 function bestMoveHtml() {
@@ -2182,10 +2175,12 @@ const goBackTo = (page) => { window.scrollTo(0, 0); page.go(); };
 // The address the site was opened on keeps the title of its small page, the one a search engine lists.
 const canonical = document.querySelector("link[rel=canonical]"), openedOn = document.querySelector('meta[property="og:url"]');
 const openedAs = openedOn ? { path: new URL(openedOn.content).pathname, title: document.title } : {};
+const pageName = document.getElementById("page-name");      // the page's heading for a screen reader
 function nameTab(name) {
   if (!routes.on) return;
   const path = pathOf(routes.here), page = name || (routes.here.view === "account" ? "Account" : PAGE_NAMES[routes.here.view]);
   document.title = path === openedAs.path ? openedAs.title : page ? `${page} · e4c5` : "e4c5";
+  pageName.textContent = page || "e4c5";
   if (canonical) canonical.href = new URL(path, canonical.href).href;
 }
 if (routes.on) {
@@ -3678,27 +3673,6 @@ function showSummary() {
 const RESULT_MARK = { Win: "W", Loss: "L", Draw: "½" };
 const byNewest = (a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date));
 
-// A small still board, for the tiles and the history.
-function stillBoard(fen, orientation, last = []) {
-  const flipped = orientation === "b";
-  const placement = {};
-  fen.split(" ")[0].split("/").forEach((row, r) => {
-    let file = 0;
-    for (const ch of row) {
-      if (/\d/.test(ch)) { file += Number(ch); continue; }
-      placement["abcdefgh"[file] + (8 - r)] = ch;
-      file += 1;
-    }
-  });
-  const marked = new Set(last || []);
-  let html = "";
-  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
-    const sq = flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
-    html += `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${marked.has(sq) ? " last" : ""}">${placement[sq] ? `<div class="piece">${PIECES[placement[sq]]}</div>` : ""}</div>`;
-  }
-  return `<div class="mini-board still">${html}</div>`;
-}
-
 /**
  * Your best move in a game, found from the game alone: the mate you gave, or
  * the move that won the most material (counted after the reply). Never one of
@@ -3749,9 +3723,9 @@ function gameHistory() {
   const row = (g) => {
     const n = g.mistakes.length;
     const you = g.colour === "White" ? "w" : "b";
-    return `<div class="history-row" role="button" tabindex="0" data-game="${esc(g.key)}">
+    return `<div class="history-row" data-game="${esc(g.key)}">
       <span class="mark ${esc(g.result.toLowerCase())}">${RESULT_MARK[g.result] || "?"}</span>
-      <span class="who"><span><i class="dot ${you}"></i>You</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></span>
+      <button class="who"><span><i class="dot ${you}"></i>You</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></button>
       <span class="num">${accuracy(g)}%</span>
       <span class="num">${n || "–"}</span>
       <span class="num hide-small">${g.moves || "–"}</span>
@@ -6916,14 +6890,11 @@ const PHASES = ["Opening", "Middlegame", "Endgame"];
 const DROPPED_KEY = "chess-coach.dropped";
 
 /** Material count of `me` minus the opponent's, in pawns. */
+const LEAD = { P: 1, N: 3, B: 3, R: 5, Q: 9, p: -1, n: -3, b: -3, r: -5, q: -9 };
 function materialLead(fen, me) {
   let lead = 0;
-  for (const ch of fen.split(" ")[0]) {
-    const v = VALUE[ch.toLowerCase()];
-    if (v === undefined) continue;
-    lead += (ch === ch.toUpperCase()) === (me === "w") ? v : -v;
-  }
-  return lead;
+  for (let i = 0; i < fen.length && fen[i] !== " "; i++) lead += LEAD[fen[i]] || 0;
+  return me === "w" ? lead : -lead;
 }
 
 const spot = (fen) => fen.split(" ").slice(0, 4).join(" ");
@@ -8675,7 +8646,7 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
           <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
         </div>
       </div>` : `<div class="tmap-page q-cut">
-        ${stage(`<button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
+        ${stage(`<button class="q-cut-frame" id="cut-next" aria-label="${st.caption ? `${esc(st.caption)}: ` : ""}${last ? "Continue" : "Next"}">
           ${img}
           ${st.caption ? `<span class="q-cut-caption">${esc(st.caption)}</span>` : ""}
         </button>`)}
@@ -9008,7 +8979,7 @@ function eraBook(era) {
 function eraBookMove(book, fen, who) {
   const entry = book[fen.split(" ").slice(0, 4).join(" ")];
   if (!entry) return null;
-  const legal = new Set(new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || "")));
+  const legal = new Set(core.legalMoves(fen));
   const taste = (text) => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
   const options = Object.entries(entry).filter(([uci]) => legal.has(uci))
     .map(([uci, n]) => [uci, Math.pow(n, 0.85) * (0.3 + 1.4 * taste(`${who}|${fen}|${uci}`))]);

@@ -15,7 +15,7 @@
 //      plays a natural-looking move without checking it.
 
 import { Chess } from "./chess.js?v=20261224a";
-import { Engine, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261224a";
+import { Engine, legalMoves, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261224a";
 
 export const BOT_VERSION = 1;
 const BOOK_PLIES = 30;            // the book covers the first 15 moves
@@ -183,7 +183,7 @@ export function styleNotes(bot) {
 function bookMove(bot, fen, rnd) {
   const entry = bot.book[spot(fen)];
   if (!entry) return null;
-  const legal = new Set(new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || "")));
+  const legal = new Set(legalMoves(fen));
   const options = Object.entries(entry).filter(([uci]) => legal.has(uci));
   const total = options.reduce((a, [, n]) => a + n, 0);
   if (!total) return null;

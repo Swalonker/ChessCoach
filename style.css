@@ -23,6 +23,7 @@
 * { box-sizing: border-box; }
 
 body { display: block; }          /* until this file has come, index.html keeps the page hidden */
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html, body {
   margin: 0;
   background: var(--bg);
@@ -238,7 +239,7 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
 .nav button { border: 0; border-radius: 4px; padding: 9px 8px; font: inherit; font-weight: 600;
   background: transparent; color: var(--muted); }
 .nav button.current { background: var(--accent); color: var(--accent-ink); }
-h3.section { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+:is(h2, h3).section { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--muted); margin: 20px 4px 4px; }
 details.opening summary { cursor: pointer; list-style: none; display: grid;
   grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
@@ -290,8 +291,8 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
 
 .footnote a { color: inherit; }
 
-h3.section { font-family: var(--body); }
-#view > h3.section:first-child { margin-top: 12px; }     /* as far under the tabs as a card */
+:is(h2, h3).section { font-family: var(--body); }
+#view > :is(h2, h3).section:first-child { margin-top: 12px; }     /* as far under the tabs as a card */
 .verdict strong:first-child { font-family: var(--display); }
 
 /* ------------------------------------------------------- wide screens
@@ -320,8 +321,8 @@ h3.section { font-family: var(--body); }
   #app[data-view="home"] #view > *, #app[data-view="puzzles"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="practice"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
-  #app[data-view] #view > h3.section { margin: 12px 4px -4px; }
-  #app[data-view="strategy"] #view > h3.section:first-child { margin-top: 0; }
+  #app[data-view] #view > :is(h2, h3).section { margin: 12px 4px -4px; }
+  #app[data-view="strategy"] #view > :is(h2, h3).section:first-child { margin-top: 0; }
   #app[data-view] #view > .footnote { margin: 0 8px; }
   #app[data-view] #view > details { align-self: start; }
 
@@ -425,7 +426,6 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .demo-moves { text-align: center; font-family: var(--display); font-size: 0.9rem; color: var(--muted);
   margin: 12px 0 0; line-height: 1.8; }
 .demo-moves .pair { white-space: nowrap; margin: 0 3px; }
-.demo-moves .no { opacity: 0.6; }
 .demo-moves .mv { padding: 1px 4px; border-radius: 3px; transition: background-color 200ms ease, color 200ms ease; }
 .demo-moves .mv.done { color: var(--text); }
 .demo-moves .mv.on { background: var(--accent); color: var(--accent-ink); }
@@ -762,20 +762,26 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .tile-badge { align-self: flex-start; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   color: #10260f; background: #74b37d; border-radius: 4px; padding: 2px 6px; }
 .tile .btn { margin-top: auto; }
-.mini-board.still .sq { position: relative; }
-.mini-board.still .coord { display: none; }
+/* A board that stands still is one drawing (stillBoard in pieces.js). */
+.mini-board.still { display: block; background: var(--sq-light); }
+.mini-board.still > svg { display: block; width: 100%; height: auto; }
+.mini-board.still .dark { fill: var(--sq-dark); stroke: none; shape-rendering: crispEdges; }
+.mini-board.still .last { fill: rgba(232, 196, 64, 0.6); stroke: none; shape-rendering: crispEdges; }
 .home-mid { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; margin-top: 14px; }
 .home-mid > .card { margin: 0; }
 .drop-preview { margin: 6px 0 10px; }
 .history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px 64px; gap: 8px; align-items: center; }
 .history-head { font-size: 0.78rem; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--card-edge); }
-.history-row { width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--card-edge);
-  padding: 10px; cursor: pointer; }
-.history-row:hover, .history-row:focus-visible { background: rgba(127, 127, 127, 0.1); }
+.history-row { position: relative; border-bottom: 1px solid var(--card-edge); padding: 10px; cursor: pointer; }
+.history-row:hover { background: rgba(127, 127, 127, 0.1); }
 .history-row .mark { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 0.82rem; background: var(--card-edge); }
 .history-row .mark.win { background: rgba(116, 179, 125, 0.35); }
 .history-row .mark.loss { background: rgba(217, 105, 92, 0.35); }
-.history-row .who { display: flex; flex-direction: column; font-size: 0.9rem; min-width: 0; }
+.history-row .who { display: flex; flex-direction: column; font: inherit; font-size: 0.9rem; text-align: left; color: inherit; background: none; border: 0; padding: 0; min-width: 0; cursor: pointer; }
+.history-row .who::after { content: ""; position: absolute; inset: 0; }        /* the whole row opens the game */
+.history-row .who:focus-visible { outline: none; }
+.history-row .who:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.history-row .review-btn { position: relative; z-index: 1; }
 .history-row .who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #777; }
 .dot.w { background: #f3ead7; } .dot.b { background: #222; }
@@ -907,7 +913,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .review-btn { font: inherit; font-size: 0.78rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer;
   background: transparent; color: var(--accent); border: 1px solid rgba(207, 168, 90, 0.5); }
 .review-btn:hover, .review-btn:focus-visible { background: var(--accent); color: var(--accent-ink); }
-.history-row { cursor: pointer; }
 .review-steps { display: flex; gap: 6px; }
 .review-steps .btn { width: auto; min-width: 52px; margin: 0; padding: 8px 12px; }
 @media (max-width: 600px) { .review-steps .btn { min-width: 44px; padding: 8px 6px; } }
@@ -1482,7 +1487,7 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-now-foot h2 { margin: 0; font-family: var(--display); }
 .tp-now-foot .eyebrow { margin: 0 0 2px; min-height: 1em; }
 .tp-now-foot .btn { width: auto; margin: 0; padding-inline: 24px; }
-.tp-pick h3.section { margin-top: 0; }
+.tp-pick :is(h2, h3).section { margin-top: 0; }
 .tp-old { margin: 14px 0 0; }
 .tp-stage { display: grid; gap: 12px; }
 .tp-stage .card { margin: 0; }
@@ -2722,7 +2727,7 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 /* Home: the import card with "What's new" under it, beside the game history. */
 .home-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .home-side > .card { margin: 0; }
-.home-updates h3.section { margin: 0 0 4px; }
+.home-updates :is(h2, h3).section { margin: 0 0 4px; }
 .upd-days { position: relative; }
 .upd-day + .upd-day { border-top: 1px solid var(--card-edge); }
 .upd-day > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; }

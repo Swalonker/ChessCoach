@@ -202,32 +202,38 @@ export function loadBook() {
   return book;
 }
 
+/** The lines of a course as a tree: at[uci] is the place after that move. */
+const trees = new WeakMap();
+function treeOf(lines) {
+  let tree = trees.get(lines);
+  if (tree) return tree;
+  tree = {};
+  for (const line of lines) {
+    let at = tree;
+    for (const uci of line.split(" ")) at = at[uci] || (at[uci] = {});
+  }
+  trees.set(lines, tree);
+  return tree;
+}
+
 /**
  * Your games against one course's lines. `games` = [{me: "w"|"b", result: "Win"|"Draw"|"Loss", moves: [uci...]}].
  * A game counts when at least two of your own moves follow a line. `depth` = plies in the line.
  */
 export function used(lines, side, games) {
-  const prefixes = new Set();
-  for (const line of lines) {
-    const m = line.split(" ");
-    for (let k = 1; k <= m.length; k++) prefixes.add(m.slice(0, k).join(" "));
-  }
+  const tree = treeOf(lines);
   let count = 0, points = 0, plies = 0, left = 0;
   for (const g of games) {
     if (g.me !== side) continue;
-    let depth = 0, key = "";
-    while (depth < g.moves.length) {
-      const next = key ? key + " " + g.moves[depth] : g.moves[depth];
-      if (!prefixes.has(next)) break;
-      key = next; depth += 1;
-    }
+    let depth = 0, at = tree;
+    while (at[g.moves[depth]]) at = at[g.moves[depth++]];
     if (depth < (side === "w" ? 3 : 4)) continue;
     count += 1;
     points += g.result === "Win" ? 1 : g.result === "Draw" ? 0.5 : 0;
     plies += depth;
     // You left the line on your own move while it still went on.
     const mine = (depth % 2 === 0) === (side === "w");
-    if (mine && depth < g.moves.length && lines.some((l) => l.startsWith(key + " "))) left += 1;
+    if (mine && depth < g.moves.length && Object.keys(at).length) left += 1;
   }
   return { games: count, score: count ? Math.round((100 * points) / count) : 0,
     move: count ? Math.ceil(plies / count / 2) : 0, left };
