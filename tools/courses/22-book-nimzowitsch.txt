@@ -8,7 +8,7 @@ unit: Section
 audio: bm_lewis
 level: All levels
 cover: r1bqk2r/pppp1ppp/1bn2n2/8/2BPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7
-blurb: The 1925 classic on how chess really works. Chapter one, the centre and development, page by page: every paragraph, every diagram and every game of his on a board.
+blurb: The 1925 classic on how chess really works, the whole book: all nine chapters of Part I, the five of Part II and the Postscript, with every diagram on the board and every game to play through.
 // Source: Aron Nimzowitsch, Mein System (Berlin 1925), part I, chapter 1 (the centre and
 // development). The author died in 1935. The seven sections of his chapter are the chapters here
 // (his section 6a has its own). Every example, every side variation, every diagram ("dia:" gives his
@@ -17,6 +17,7 @@ blurb: The 1925 classic on how chess really works. Chapter one, the centre and d
 // from any edition. The notes on the moves, the "=" summaries and the "!" puzzles are written for
 // this site. Where Stockfish finds something the book did not, the note says so.
 
+part: Part I | 1 | The centre and development
 # What development is
 > Development is the march of all your pieces to the middle of the board. It is a matter for the whole army: one move for each piece, and then that piece stays where it is.
 | Nimzowitsch builds his whole book on a short list of what he calls the elements of chess strategy. There are eight of them: the centre, play in the open files, play on the seventh and eighth ranks, the passed pawn, the pin, the discovered check, exchanging, and the pawn chain. Part one of the book takes them one at a time, a chapter for each, and the first one he takes is the centre, together with the thing that is fought over it in every opening, development.
@@ -353,6 +354,7 @@ dia: 38@6
 = When a centre pawn can be won with a small combination, win it: the pawn in the middle is worth the trouble.
 | This brings his first chapter to an end. He sends the reader on to the first two games in the games section, which follows chapter three.
 
+part: Part I | 2 | The open file
 # The open file: what it is
 > A file is open for you when your own pawn has left it. The open file is the road your rooks and queen take into the enemy camp, and the end of that road is the seventh and eighth rank.
 | Chapter two of the book is about the open file, and Nimzowitsch begins it with something close to pride. He calls the theory of open files one of the cornerstones of his whole system, and he says that he found it himself. About twelve years before the book, he tells us, he printed a rule in the Wiener Schachzeitung, a chess magazine in Vienna, about setting up outposts on open files. At that time he had not yet seen the bigger picture. The outpost, he later understood, is only a helper. It serves the true purpose of every operation on a file, which is to get a rook or the queen onto the seventh or the eighth rank.
@@ -561,6 +563,7 @@ dia: 65@0 66@12
 | On the right is the flank file, which is contested. There a heavy piece on the outpost, a rook, forces the other side either to give up the file to it or to let a passed pawn appear. If a passed pawn appears, the file behind it supports it. And at the end of this branch too stands the break into the seventh rank.
 |? w 3k2rr/ppp5/3b1pRp/4pP1P/3pP2N/3P3P/PPP5/2KR4 b - - 0 1 ; ; The flank file: a rook outpost on g6 takes the file, or leaves a strong passed pawn after the trade, and then comes the seventh rank. ; arrow g6g8 d1g1 lit g7
 |_ Central file: knight outpost, then a concentrated or a revolutionary attack, then the seventh and eighth rank. Or give up the file for another one. Flank file: rook outpost, then the file or a passed pawn, then the seventh rank.
+part: Part I | 3 | The seventh and eighth ranks
 # The seventh rank: aim before you enter
 > Breaking into the seventh and eighth rank is where play on a file leads. It happens most often near the endgame, and it only works if you pick a definite target there before you go in.
 | Chapter three of the book is about the seventh and eighth rank. Nimzowitsch starts by tying it to chapter two. There we saw that every operation on a file ends with a break into the enemy camp, and the enemy camp means the seventh and eighth rank. In chapter two he showed that break with a few very sharp examples, chosen because they ended in disaster for the defender.
@@ -1168,6 +1171,7 @@ dia: 136@21 137@32
 ! 21 1 | White's rooks are tied to the a3 pawn and your king is centralised. How do you increase the pressure? | Pawn to h5, opening a second front | Rook takes a3 ~ The rook on a2 and the bishop defend it. Stretch the defence on the other wing first. | King to c4 ~ The king is already well placed. Now open a second front with ...h5.
 ! 31 1 | Your rooks are on a4 and a5, White's on a1 and a2. How do you break through? | Pawn to b4 | Rook takes a3 ~ The rook on a2 takes back. ...b4 removes c3 first and wins. | King to c4 ~ The king cannot get past. The pawn break does it.
 
+part: Part I | 4 | The passed pawn
 # What a passed pawn is
 > A pawn is passed when no enemy pawn stands ahead of it, either on its own file or on the two files beside it. Enemy pieces in its way do not change that. They hold it up, but they pay for it with their own freedom.
 | Chapter four is about the passed pawn, and Nimzowitsch opens it with a definition. A pawn is passed when there is no enemy pawn in front of it on its own file, and none in front of it on either of the neighbouring files. No pawn can then block it or capture it on the way up the board, so in principle nothing made of pawns can stop it from becoming a queen.
@@ -1785,6 +1789,7 @@ dia: 194@7
 |? 7k/8/4n3/4P3/8/8/8/K7 w - - 0 1 ; ; A blockade in one picture: the knight on e6 stops the pawn, is safe from frontal attack, and keeps its threats and its elasticity. ; lit e6
 |_ Create the passed pawn from a sound majority, blockade the enemy's at once with a well supported minor piece, and push your own only when it gains ground, makes room for the king, or lures the enemy king far away.
 
+part: Part I | 5 | Exchanging
 # Why exchange at all
 > A trade is never an aim in itself. You exchange to win time on a line, to remove a piece that defends something, to avoid a retreat, or to get something for a piece that is lost anyway.
 | Chapter five is a short one, and Nimzowitsch opens it with a warning. Weak players love to trade pieces wildly, one after another, as if every exchange made the position easier. The master does not think about exchanging at all. He trades almost without noticing, at the moment when the trade simply falls into his hands, the way a ripe fruit drops from the tree. He reminds the reader of a note to move 35 in one of his illustrative games, where exactly that happened.
@@ -1901,6 +1906,7 @@ dia: 206@0
 = In an attack, trade off the pieces that could come back to defend the king.
 ! 8 1 | The king is on e7. Your knight on e5 can take the bishop on c6. Why do it? | The bishop could come back to d5 to defend the king | To win material ~ It is an even trade. The point is that the bishop was a defender of the king. | To open the b-file ~ The b-file does not matter here. The bishop was the king's defender.
 
+part: Part I | 6 | The elements of endgame strategy
 # The endgame and its elements
 > The endgame is not leftovers. Its strategy has four elements besides the passed pawn: centralisation, the active rook, welding your scattered pieces together with a general advance, and turning a file into one square you can take.
 | Chapter six begins with a complaint. Many amateurs play the middlegame quite well and then, the moment the queens come off, they are helpless. They think of the endgame as something stale, the leftovers of the real game. Nimzowitsch says the opposite. Turning an advantage into a win is the concern of the whole artist, and the endgame has its own strategy, with its own elements, just like the middlegame.
@@ -2156,6 +2162,7 @@ dia: 236@0
 50. Kd2 {White's king goes to the queenside.} 50... c4 {The pawn advances and makes the queen guard d3.} 51. Qf1 {The queen guards d3 and c4.} 51... Qe4 {Your queen comes back to the centre.} 52. Qe2 {White waits.} 52... Ke6 {The king goes back towards its shelter.} 53. Qf1 {Waiting.} 53... Ke7 {The king hides on e7.} 54. Qe2 {Waiting.} 54... b5 {Now the queenside pawns roll.} 55. Qf1 {White can only wait.} 55... a5 {Another pawn.} 56. Qg1 {The queen looks for checks.} 56... Qe5 {Your queen guards the centre.} 57. Kc2 {White's king comes in front of the pawns.} 57... b4 {Forward.} 58. Qf2 {The queen tries to get active.} 58... Qe4+ {A check gains time.} 59. Kc1 {The king steps back.} 59... a4 {The pawns go on.} 60. Qg3 {White looks for checks.} 60... b3 {The pawn breaks through.} 61. axb3 {White takes.} 61... cxb3 {You take back, and the b-pawn is dangerous.} 62. Qc7+ {White starts checking.} 62... Ke6 {The king comes out.} 63. Qc8+ {Check.} 63... Kd5 {Forward.} 64. Qd7+ {Check.} 64... Kc4 {The king goes towards its own pawns.} 65. Qf7+ {The last check.} 65... Kd3 {The checks are over, and White resigned.}
 = With the king safe from checks, let the passed pawns roll forward one by one.
 ! 1 1 | White's king has come to d2. How do you start the queenside advance? | Push c5-c4 | Push the b-pawn first ~ c4 first: it ties White's queen to guarding d3. | Check with the queen on g5 ~ A check that leads nowhere. c4 gains space and time.
+part: Part I | 7 | The pin
 # The pin as a strategic weapon
 > A pin is usually a tactical moment, but it can shape a whole game. Even a pin that has been broken, or one that is only threatened, can make the opponent weaken himself, and it can come back to life many moves later.
 | Chapter seven is about the pin, and Nimzowitsch begins by admitting that after the heavy positional material of chapter six this one will look easy. A reader might even ask whether the pin deserves a place among the elements at all. You can build a whole game around an open file or a passed pawn, but around a pin? Nimzowitsch says yes.
@@ -2552,6 +2559,7 @@ dia: 272@0 273@6 274@20
 |_ Playing against the pinned piece. The protection it gives is imaginary, so the squares it seems to guard can be occupied without fear. To win it, attack it first with several pieces and then strike with a pawn. A side manoeuvre is the exchange on the pinning square, either to replace a partially pinned piece with a completely pinned one, or to win a tempo.
 |_ Unpinning in the opening. a) Challenging: the bishop is banished to the wilderness, but beware of an opening of the centre. b) Letting your position be broken up. c) Bringing up the reserves. d) Manoeuvring, while keeping a, b and c in hand as options.
 |_ Unpinning when tactics rule. a) Putting a protected piece in the corridor. b) Making contact between the pieces under threat, so that they protect each other. c) Moving the piece behind out of the line.
+part: Part I | 8 | Discovered check
 # Discovered check: the pin turned inside out
 > A discovered check is a close relative of the pin. Again three pieces stand on one line, but now the piece in the middle belongs to the attacker, and it may go anywhere, take anything and stand on any square, because the opponent must first deal with the check.
 | Chapter eight is short, Nimzowitsch warns, but full of drama. He begins by showing how closely the discovered check is related to the pin.
@@ -2684,6 +2692,7 @@ dia: 286@19 287@23
 = Put your pieces so that the enemy king lands on an open line with a piece of yours in between.
 ! 18 1 | The pawn on e4 forks your bishop and knight. Black has guarded it with ...d5. What do you play? | Bishop to e2 | Bishop to f1 ~ It keeps both pieces, since the e4 pawn stays pinned, but Be2 sets a mating trap. | Knight to d4 ~ It saves the knight, but the trap on the e-file is much stronger.
 ! 22 1 | Black has taken back on b7. Find the mate. | Bishop to b5, double check | Bishop takes f3 ~ It wins a pawn, but Bb5 is mate at once. | Queen takes d5 ~ The pawn is guarded several times, and you lose the queen.
+part: Part I | 9 | The pawn chain
 # The pawn chain and its base
 > When pawns of both colours lock together on a diagonal, they form a pawn chain. The pawn at the bottom, which holds up all the others, is the base, and it is the key to the whole structure.
 | Chapter nine is the last chapter on the elements, and it deals with the pawn chain. Take the French Defence after 1.e4 e6 2.d4 d5 3.e5. Four pawns now stand in a locked diagonal: White's d4 and e5, Black's e6 and d5. Each of them is a link in one chain.
@@ -3217,6 +3226,7 @@ fen: 1rqn2k1/Rp3b1p/1Pp3p1/N1PpPpPP/5P2/2QBP3/3K4/8 w - - 3 36
 source: My System, game 22 (Maróczy v. Süchting, Barmen 1905)
 36. e6 {The passed pawn gives itself up to free the pieces behind it.} 36... Qxe6 37. h6 d4 38. Qxd4 Qa2+ 39. Ke1 Ne6 40. Qe5 Re8 41. Nxb7 {b7 falls at last.} 41... Qb3 42. Be2 Qb1+ 43. Kf2 Qh1 44. Nd6 Qh4+ 45. Kg2 Nxf4+ 46. Qxf4 Bd5+ 47. Bf3 Bxf3+ 48. Kxf3 {Black resigned.}
 ! 0 1 | Your e-pawn is passed but blocked by nothing. How do you bring your pieces to life? | Push e6, giving the pawn | Bishop takes f5 ~ It opens nothing. The e6 push frees the d4 square and the long diagonal. | Knight takes b7 ~ The knight is lost: ...Nxb7. First e6.
+part: Part II | 1 | Prophylaxis and the centre
 # Part II: Prophylaxis and the centre
 > Part II turns from the separate elements to positional play as a whole. Its first chapter gives Nimzowitsch's own view of what positional play really is, and then takes up the old question of the centre once more.
 | With chapter nine the elements were complete: open files, the seventh rank, passed pawns, exchanges, the pin, the pawn chain and the rest. Part II now asks how all of this fits together into what people call positional play. Chapter one of Part II has two jobs. It lays out Nimzowitsch's personal idea of positional play, and it carries on his discussion of the centre.
@@ -3735,6 +3745,7 @@ source: My System, part II, chapter 1, summary
 11. Nd5 {Neither threat nor pure defence: the knight takes a key central square.} 11... Nxd5 12. exd5 Nxd4 13. Bxd4 {Centralised pieces that cannot be driven away.}
 |_ Positional play is above all prophylaxis and consolidation: prevent the opponent's freeing moves, overprotect your key points, keep your pawn mass mobile, centralise, and judge the centre by its squares, not by its pawns.
 ! 0 1 | Black has started a flank attack with ...b5. Which move sums up the chapter? | Knight to d5 | Push g4 ~ A race of pawn storms. Answer the wing in the centre. | Push a3 ~ Pure defence. A central move does more.
+part: Part II | 2 | Doubled pawns and restraint
 # Doubled pawns and restraint
 > Chapter two of Part II ties together two ideas: doubled pawns and restraint. Doubled pawns invite the opponent to restrain them, and the most complete kind of restraint, the kind that grips whole areas of the board, is only possible against a player saddled with doubled pawns.
 | You can restrain an opponent who has no doubled pawns. But the really thorough kind of restraint, which stretches over large parts of the board and leaves the other side short of air, needs a target: an opponent who is carrying doubled pawns. That is why Nimzowitsch puts the two subjects in one chapter.
@@ -4297,6 +4308,7 @@ dia: 443@10 444@14 445@28
 |? @28 ; Ke1 Nf3+ Kd1 Qh1+ ; 41.Ke1 runs into a knight check and the queen comes in on h1. ; arrow h3h1
 ! 9 1 | White has just played Re2 to guard e4. Where does Black's knight go? | To h4 | To g3 ~ White takes it with the king or rook and the attack slows. From h4 the knight eyes f3 and g2. | Bishop to c8 ~ Not yet. First ...Nh4, so that the knight stands next to f3 and g2.
 ! 13 1 | White's queen has gone to c2. How does Black break the cornerstone of White's fortress? | Bishop takes h3 | Knight to f3 ~ White's rook takes it. ...Bxh3 is the breakthrough. | Push h4 ~ Not yet: gxh4 and the g-file is blocked. First ...Bxh3.
+part: Part II | 3 | The isolated queen's pawn and its descendants
 # The isolated queen's pawn
 > Chapter three of Part II deals with the isolated queen's pawn and the structures that grow out of it: the isolated pawn pair c3 and d4, and the hanging pawns c4 and d4 (or c5 and d5 for Black). At the end comes the bishop pair, which Nimzowitsch thinks is valued a little too highly.
 | Nimzowitsch counts the isolated queen's pawn among the central problems of positional chess. The pawn is weak in a static sense: no other pawn can ever protect it, and the square in front of it belongs to the opponent. Yet it is also full of dynamic energy. So the real question is a general one. Which matters more, a fixed weakness or the active force that comes with it? That question reaches well beyond this one pawn.
@@ -4619,6 +4631,7 @@ source: My System, part II, chapter 3, game 32 (Rubinstein v. Znosko-Borovsky, S
 |? @21 ; Rbxb2 Rf8+ ; If 24...Rbxb2, the check on f8 decides. ; lit f8
 ! 0 1 | The hanging pawns c5 and d5 have just appeared. How does White attack them at once? | Knight takes e4 | Bishop takes e4 ~ Black takes back with the f-pawn and keeps his centre. Nxe4 first, then Bxe4, is the right order. | Push e4 ~ Too slow. Strike before the pawns are protected.
 ! 4 1 | White has given up two pieces for the d-pawn and the f-pawn. How does he win them back? | Queen to b3 with check | Queen takes e4 ~ Black plays ...Nf6 and keeps the extra piece. The check on b3 picks up the bishop on b7. | Rook takes d7 ~ Black's queen recaptures.
+part: Part II | 4 | Overprotection and weak pawns
 # Overprotection
 > Chapter four of Part II is short. It shows the different forms overprotection can take: protecting your own strong points more than they need, so that both the point and its defenders gain from the link. At the end comes a word on getting rid of your own weak pawns.
 | The idea of overprotection was explained in Part II, chapter 1. In short, the link between a strong point and the pieces that overprotect it must benefit both sides. The point gains, because the defence built around it in advance makes it as safe as it can be against any attack. The pieces gain too, because the point becomes a source of strength for them, a place they keep drawing energy from.
@@ -4815,6 +4828,7 @@ as: b
 source: My System, part II, chapter 4, game 34 (Three Swedish Amateurs v. Nimzowitsch, 1921)
 38... Nxg3 {Plain but decisive.} 39. Rxg3 Rfxf4 40. Rhh3 Rxd4 41. Qf2 Rxg3+ 42. Rxg3 Qe4+ 43. Kh2 Qxe5 44. Kg2 Qd5+ {White resigned.}
 ! 0 1 | White's pawns on d4, e5 and f4 look secure. How does Black break through? | Knight takes g3 | Rook takes f4 ~ The bishop on g3 recaptures. First ...Nxg3 removes the defender. | Queen to h6 ~ White's rook on h1 holds.
+part: Part II | 5 | Manoeuvring
 # Manoeuvring against a weakness
 > The last chapter of Part II is about manoeuvring: attacking a weakness by switching between several lines of attack, around a fixed pivot square or line. Then the combined attack on both wings, and how the two ideas are related.
 | Nimzowitsch begins with a general picture of what a manoeuvring operation is. An enemy weakness can be attacked in at least two different ways, and each one on its own can be parried. So the attacker switches from one method to the other, using the greater freedom of movement that his better terrain gives him. The defender's pieces are forced into awkward positions, they become tied down, and in the end the weakness cannot be held.
@@ -5102,6 +5116,7 @@ dia: 533@0 534@11
 ! 0 1 | Black's rook on g3 is attacked. What does he play? | Push h4 | Rook takes h3 with check ~ After gxh3 Black has no follow-up. ...h4 supports the rook. | Rook back to g6 ~ Passive.
 ! 4 1 | Black's pawn is on g3. How does he stretch White's defence? | Push a5, on the other wing | Bishop takes h3 at once ~ Premature: White's pieces are still ready. First ...a5 creates a second front. | Queen to h7 ~ White defends with Qe1.
 
+part: Postscript | | The chess revolution of 1911 to 1914
 # Postscript: before the revolution
 > In a postscript Nimzowitsch tells the story of the chess revolution of 1911 to 1914. First the situation before 1911: his early attacks on the purely arithmetical view of the centre, which counted only pawns.
 | He explains that a manual has no room for a full history, so he only refers to the key articles and games of the period. He also says he does not want to stir up old quarrels, and has removed as much polemic as he could from the old texts without distorting history.

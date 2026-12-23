@@ -86,7 +86,7 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [], dia = null;
+  let chapter = null, part = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [], dia = null;
   const flush = () => {
     if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null; return; }
     if (!chapter) throw new Error("line before any chapter");
@@ -100,7 +100,9 @@ function parse(text) {
     let m;
     if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher|play|unit|audio):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
-    if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; course.chapters.push(chapter); continue; }
+    // A long book: "part: Part I | 3 | Title" before a "# " opens a chapter of the book; the sections up to the next "part:" belong to it.
+    if ((m = line.match(/^part:\s*(.*)$/))) { flush(); const [of, no, name] = m[1].split("|").map((x) => x.trim()); part = { of, no, title: name }; continue; }
+    if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; if (part) { chapter.part = part; part = null; } course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
     if (/^\|[_?]? /.test(line) && chapter) { (buf.length ? after : title ? read : (chapter.read ||= [])).push(line.slice(1)); continue; }
     if (line.startsWith("! ") && buf.length) { puzzles.push(line.slice(2).trim()); continue; }

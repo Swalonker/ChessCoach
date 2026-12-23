@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223d";
-import * as aiCoach from "./aicoach.js?v=20261223d";
-import { newTag } from "./whatsnew.js?v=20261223d";
-import { BOOKS } from "./principles.js?v=20261223d";
-import { logAttempt } from "./traininglog.js?v=20261223d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223d";
+import * as core from "./core.js?v=20261223e";
+import * as aiCoach from "./aicoach.js?v=20261223e";
+import { newTag } from "./whatsnew.js?v=20261223e";
+import { BOOKS } from "./principles.js?v=20261223e";
+import { logAttempt } from "./traininglog.js?v=20261223e";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223e";
 
-const V = "20261223d";
+const V = "20261223e";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -664,6 +664,19 @@ function showBook(course, questions, to = null, at = null) {
     try { const was = JSON.parse(localStorage.getItem(posKey) || "null"); if (was && was.c === c) at = was.i; } catch (e) { /* none */ }
   }
   const who = BOOKS[course.teacher], unit = course.unit || "Chapter";
+  // A long book has real chapters, each a run of sections; a short one lists its sections as they are.
+  const parts = [];
+  course.chapters.forEach((ch, i) => { if (ch.part) parts.push({ ...ch.part, from: i, to: i }); else if (parts.length) parts[parts.length - 1].to = i; });
+  const part = parts.find((x) => c >= x.from && c <= x.to);
+  const partName = part && (part.no ? `Chapter ${part.no}` : part.of);
+  const where = part ? `${partName} · ${c - part.from + 1} of ${part.to - part.from + 1}` : `${unit} ${c + 1} of ${course.chapters.length}`;
+  const row = (i, no) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"${i === c ? ` aria-current="true"` : ""}><b>${no}</b> ${esc(course.chapters[i].title)}</button>`;
+  const contents = parts.length ? parts.map((x, k) => `${k === 0 || parts[k - 1].of !== x.of ? `<p class="eyebrow book-part">${esc(x.of)}</p>` : ""}
+        <div class="book-unit${x === part ? " on" : ""}">
+          <button class="book-chapter" data-chapter="${x.from}">${x.no ? `<b>${esc(x.no)}</b> ` : ""}${esc(x.title)}</button>
+          <button class="book-unfold" data-unfold="${k}" aria-expanded="false" aria-label="Sections of ${esc(x.title)}"></button>
+        </div>
+        <div class="book-sections" data-sections="${k}" hidden></div>`).join("") : course.chapters.map((_, i) => row(i, i + 1)).join("");
   const text = chapter.read && chapter.read.length ? chapter.read : chapter.about ? [chapter.about] : [];
   // Puzzles come after the section's end, to show you learned it; they never interrupt the story.
   const puzzles = chapter.lines.flatMap((line) => (line.puzzles || []).map((z) => ({ line, z })));
@@ -683,12 +696,12 @@ function showBook(course, questions, to = null, at = null) {
     </div>`).join("");
   app.view.innerHTML = `<div class="book-bar wide">
       ${who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
-      <span class="book-bar-title"><b>${esc(course.title)}</b><small>${esc(unit)} ${c + 1} of ${course.chapters.length}</small></span>
+      <span class="book-bar-title"><b>${esc(course.title)}</b><small>${esc(where)}</small></span>
       ${course.audio ? `<button class="btn secondary book-read" id="book-read" aria-pressed="false">Listen</button>` : ""}
       <button class="btn secondary book-open" id="book-contents" aria-expanded="false">Contents</button>
     </div>
     <div class="card wide book-head" id="book-list" hidden>
-      <div class="book-chapters">${course.chapters.map((ch, i) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"><b>${i + 1}</b> ${esc(ch.title)}</button>`).join("")}</div>
+      <div class="book-chapters">${contents}</div>
       <button class="btn quiet spaced" id="all-courses">All books</button>
     </div>
     <div class="book-desk wide" id="book-desk">
@@ -704,13 +717,13 @@ function showBook(course, questions, to = null, at = null) {
     </div>
     <div class="book-src" id="book-src">
     <div class="book-text" data-text="chapter">
-      <p class="eyebrow" data-keep>${esc(unit)} ${c + 1}</p>
+      <p class="eyebrow" data-keep>${part ? esc(part.no ? `${part.of}, chapter ${part.no} · ${part.title}` : part.title) : `${esc(unit)} ${c + 1}`}</p>
       <h2 data-keep>${esc(chapter.title)}</h2>
       ${chapterText}
     </div>
     ${exHtml}
     <div class="book-foot">
-      <p class="book-end">End of ${esc(unit.toLowerCase())} ${c + 1}</p>
+      <p class="book-end">${part ? (c === part.to ? `End of ${esc(part.no ? partName.toLowerCase() : "the book")}` : `Next: ${esc(course.chapters[c + 1].title)}`) : `End of ${esc(unit.toLowerCase())} ${c + 1}`}</p>
     </div>
     ${puzzles.length ? `<p class="eyebrow book-test" data-keep>Show what you learned</p>` : ""}
     ${puzzles.map((x, i) => `<div class="book-ex book-puzzle" data-puzzle="${i}">
@@ -728,7 +741,15 @@ function showBook(course, questions, to = null, at = null) {
   open.onclick = () => { list.hidden = !list.hidden; open.setAttribute("aria-expanded", String(!list.hidden)); };
   document.getElementById("all-courses").onclick = () => showBooks(app);
   if (questions.length) document.getElementById("course-quiz").onclick = () => startQuiz(course, questions);
-  for (const b of app.view.querySelectorAll("[data-chapter]")) b.onclick = () => { showBook(course, questions, Number(b.dataset.chapter)); window.scrollTo(0, 0); };
+  const jumps = (root) => { for (const b of root.querySelectorAll("[data-chapter]")) b.onclick = () => { showBook(course, questions, Number(b.dataset.chapter)); window.scrollTo(0, 0); }; };
+  jumps(app.view);
+  // The arrow beside a chapter opens its sections.
+  for (const b of list.querySelectorAll("[data-unfold]")) b.onclick = () => {
+    const x = parts[Number(b.dataset.unfold)], box = list.querySelector(`[data-sections="${b.dataset.unfold}"]`);
+    if (!box.children.length) { box.innerHTML = course.chapters.slice(x.from, x.to + 1).map((_, i) => row(x.from + i, i + 1)).join(""); jumps(box); }
+    box.hidden = !box.hidden;
+    b.setAttribute("aria-expanded", String(!box.hidden));
+  };
 
   // One big board for the whole section. Whatever the text talks about plays on it: the example's
   // game, a side line, or a puzzle. The bar above it says which one it is.
