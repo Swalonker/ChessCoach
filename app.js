@@ -1533,7 +1533,7 @@ async function quickLoad() {
   const typed = core.nameFrom(user.value), username = typed.name;
   if (typed.site) siteBox.value = typed.site;
   user.value = username;
-  const site = siteBox.value, siteName = site === "lichess" ? "Lichess" : "Chess.com";
+  const site = siteBox.value;
   const first = !state.games.length, hero = first && button.closest(".hero");
   const say = (text, pct) => {
     if (status.isConnected) {
@@ -1551,7 +1551,7 @@ async function quickLoad() {
     if (hero) hero.classList.add("stuck");
   };
   if (!USERNAME.test(username)) {
-    say(username ? `A username on ${siteName} has 2 to 30 letters, numbers, - or _.` : "Type your username first.");
+    say(badName(site, username));
     user.focus();
     return;
   }
@@ -1567,11 +1567,11 @@ async function quickLoad() {
       fail("Without that permission the app cannot download for you. A PGN file works too.");
       return;
     }
-    say(`Looking for your games on ${siteName}…`, 5);
+    say(`Looking for your games on ${siteName(site)}…`, 5);
     const have = new Set(state.games.map((g) => g.id));
     const { name, games: fresh } = await newestGames(site, username, first ? 25 : 10, (t) => say(t));
     if (!name) {
-      fail(`No finished games by ${username} on ${siteName}.`);
+      fail(`No finished games by ${username} on ${siteName(site)}.`);
       return;
     }
     if (!fresh.length) {
@@ -1620,7 +1620,7 @@ async function quickLoad() {
     }
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    fail(message === "not found" ? `No player called "${username}" on ${siteName}.`
+    fail(message === "not found" ? `No player called "${username}" on ${siteName(site)}.`
       : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     if (busy) { state.importing = null; waitChip(null); }
@@ -2400,6 +2400,8 @@ function showProfile() {
 // So the page builds the download link for the player's games on Chess.com or
 // Lichess; the browser fetches the file, and the player then picks it here.
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
+const siteName = (site) => (site === "lichess" ? "Lichess" : "Chess.com");
+const badName = (site, name) => (name ? `A username on ${siteName(site)} has 2 to 30 letters, numbers, - or _.` : "Type your username first.");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
 
@@ -2537,12 +2539,16 @@ async function newestGames(site, username, max, report, player = username) {
 }
 
 async function importByUsername() {
-  const site = document.getElementById("site").value;
-  const username = document.getElementById("username").value.trim();
+  const siteBox = document.getElementById("site"), user = document.getElementById("username");
+  const typed = core.nameFrom(user.value), username = typed.name;
+  if (typed.site) siteBox.value = typed.site;
+  user.value = username;
+  user.dispatchEvent(new Event("input"));                      // remembers them, and the download links follow
+  const site = siteBox.value;
   const status = document.getElementById("fetch-status");
   const button = document.getElementById("fetch");
   const report = (text) => { status.textContent = text; };
-  if (!USERNAME.test(username)) return report("Type your username first.");
+  if (!USERNAME.test(username)) return report(badName(site, username));
   button.disabled = true;
   try {
     // Asked from this click: the app shows its own permission dialog once.
@@ -2560,7 +2566,7 @@ async function importByUsername() {
     if (!document.querySelector("#import-step .card, #import-step .verdict")) report("No games found.");
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    report(message === "not found" ? `No player called "${username}" was found.`
+    report(message === "not found" ? `No player called "${username}" on ${siteName(site)}.`
       : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     button.disabled = false;
@@ -2590,7 +2596,7 @@ function showImport() {
         </select></label>
       <label class="field">Username
         <input type="text" id="username" value="${esc(username)}" autocomplete="off"
-               autocapitalize="none" spellcheck="false" maxlength="30"></label>`;
+               autocapitalize="none" spellcheck="false" maxlength="120"></label>`;
   const manual = `
       <p class="muted">${direct ? "" : "Enter your username and tap a link. "}Your browser downloads
       the games as a PGN file. Then choose that file here.</p>
@@ -2664,7 +2670,7 @@ function offerGames(text) {
   const finished = parsed.filter(core.isFinished);
   if (!finished.length) {
     step.innerHTML = `<div class="verdict warning"><strong>No finished games found.</strong>
-      The text has to be in PGN format, and unfinished games are skipped.</div>`;
+      The text has to be in PGN format. Unfinished games and variants such as Chess960 are skipped.</div>`;
     return;
   }
   const have = new Set(state.games.map((g) => g.id));
@@ -2707,7 +2713,10 @@ function offerGames(text) {
     const count = Math.max(1, Math.min(fresh.length, Number(document.getElementById("count").value) || 1));
     const player = document.getElementById("player").value, nodes = SPEEDS[document.getElementById("speed").value];
     const games = await core.readMany(fresh.slice(0, count).map((g) => g.pgn));
-    if (step.isConnected) runImport(games, player, nodes);
+    if (!step.isConnected) return;
+    if (games.length) return runImport(games, player, nodes);
+    step.innerHTML = `<div class="verdict warning"><strong>${count === 1 ? "This game" : "These games"} could not be read.</strong>
+      One of the moves is not possible, or the file is not complete.</div>`;
   };
 }
 
