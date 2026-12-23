@@ -9,14 +9,14 @@ audio: bm_lewis
 order: 2
 level: All levels
 cover: rn1q1rk1/pbp1bppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R2QK2R w KQ - 1 10
-blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to three so far: development, the Ruy Lopez and 3...a6.
+blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to four so far: development, the Ruy Lopez, 3...a6 and the Evans Gambit.
 // Source: Emanuel Lasker, Common Sense in Chess (London 1896), an abstract of twelve lectures
 // given in London in the spring of 1895. The author died in 1941, so the book is in the public
 // domain. The "|" lines are the book's own words, with the moves rewritten in modern notation;
 // the "|?" side lines are the variations the text gives. The notes on the moves, the "="
 // summaries and the "!" puzzles are written for this site in our own words. Where Stockfish
 // finds something the book did not, the note says so.
-// Lectures 1 to 3 are complete. Lectures 4 to 12 are still to come.
+// Lectures 1 to 4 are complete. Lectures 5 to 12 are still to come.
 
 part: Lectures | 1 | The first lecture: mobilise
 # The first lecture: mobilise
@@ -276,4 +276,94 @@ source: Common Sense in Chess, lecture 3
 !? 18 1 | Black has taken the knight on d4 and expects you to take back with the knight. What does White play? | Qxd4, a more efficient move | Nxe7, winning a piece ~ Then Bxf2+ lets Black get out of danger. | Nxd4? There is no knight to do it ~ White's knight on d5 cannot reach d4 with a capture. The queen takes.
 !! 18 1 | Find the more efficient move.
 !! 26 1 | Mate in one.
+
+part: Lectures | 4 | The fourth lecture: the Evans Gambit
+# The fourth lecture: the Evans Gambit
+> White gives a pawn to build a strong centre and open lines. Lasker shows how the gambit can be declined, how the pawn can be taken and given back, and the evergreen game.
+| Gentlemen, the Evans gambit, which in accordance with your desire I have chosen to-night as subject of discussion, is constituted by these four moves: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4.
+| There is no necessity for Black to accept the offer of the Pawn. On the contrary, if he retires with his Bishop to b6 in reply, he will, as White's last move has in no way furthered his development, gain a small but distinct advantage in position. The play which would then ensue will be of the following character.
+## The gambit declined
+source: Common Sense in Chess, lecture 4
+1. e4 {The centre.} 1... e5 {Black's share.} 2. Nf3 {The knight attacks e5.} 2... Nc6 {Defended.} 3. Bc4 {The bishop looks at f7.} 3... Bc5 {Black does the same.} 4. b4 {The Evans gambit: a pawn for time.} 4... Bb6 {Black declines.} 5. a4 {White threatens to trap the bishop with a5.} 5... a6 {The bishop gets a retreat.} 6. c3 {White prepares d4.} 6... Nf6 {Black develops.} 7. d3 {White guards e4.} 7... d6 {Black opens the bishop's line.} 8. O-O {White castles.} 8... Ne7 {Soon to be followed by c6 and d5.}
+= Declined, the gambit leaves the b-pawn's advance a lost move, and Black's pieces stand well.
+| 8...Ne7, soon to be followed by c6 and d5. Black's pieces are all well placed, no matter whether White castles at his eighth turn to move, or defers that yet for some time. If White therefore sacrifices a Pawn by giving the gambit, Black sacrifices the sure prospect of positional advantage by taking it.
+!? 7 1 | White has pushed the b-pawn without bringing out a piece. How does Black answer? | Bb6, keeping the bishop and the better position | Bxb4, taking the pawn ~ Possible, but then White gets c3 and d4 with a strong centre and open lines. That is the idea of the gambit. | d6, guarding e5 ~ Then b5 drives the knight from c6 and e5 falls.
+
+## The gambit taken: 6.d4
+| The idea of the gambit is very obvious. We want to continue, if Bxb4 (or Nxb4), with 5.c3 and later on proceed with the advance of the d-pawn, so as to obtain a very strong centre and to open several lines for the attack of the pieces.
+| The Bishop can retire to either c5, a5, e7, to his own square, or to d6, where he is not as badly placed as at first sight appears. The best players favour Ba5 or Bc5, with a preference for the former. If we retire to c5 the Bishop may be attacked again by d4, while on the contrary Ba5 counteracts that advance. On the other hand, the Bishop at a5 will take away from the queen's knight an important point, from where he might attack the White king's bishop. But taken all around, 5...Ba5 seems to be the preferable move.
+source: Common Sense in Chess, lecture 4
+1. e4 1... e5 2. Nf3 2... Nc6 3. Bc4 3... Bc5 4. b4 {The gambit.} 4... Bxb4 {Taken.} 5. c3 {The bishop is attacked and d4 is prepared.} 5... Ba5 {The preferable move: it counteracts d4.} 6. d4 {It naturally suggests itself first.} 6... exd4 {Black takes.} 7. O-O {White gives a second pawn.} 7... dxc3 {Black takes again.} 8. Qb3 {The weakest point in Black's camp is f7.} 8... Qf6 {From e7 the queen would have hardly any move.} 9. e5 {To hold back d6 and f6.} 9... Qg6 {The queen keeps watch.} 10. Nxc3 {White takes back a pawn.} 10... Nge7 {Black develops.}
+= Two pawns down, White has open lines; but his attacking moves are pretty well exhausted.
+| 6.d4 is not of such lasting effect as another move which we shall consider later on.
+| 8.Qb3. Black can reply with either Qe7 or Qf6. From e7 the Queen has hardly any move that is not commanded by White's pieces, therefore 8...Qf6.
+| 9.e5, in the expectation of embarrassing Black's development, as neither the d-pawn nor the f-pawn can advance for the present without being taken, with the effect that all lines are opened up to our pieces.
+| In this position we already see that White's attacking moves are pretty well exhausted. He has only a very unsatisfactory continuation, 11.Ba3, which gives to the Bishop a long file merely in exchange for another one.
+!! 14 1 | f7 is the weakest point in Black's camp. Aim the queen at it.
+!! 16 1 | Stop Black's d-pawn and f-pawn from moving: they would open lines for your pieces.
+
+## The compromised defence
+| This position has been subject of analysis for many decades, and several variations have been found which seem to leave Black with a comparatively safe king's position and a Pawn ahead. None of the continuations given seem to be superior to the one that follows.
+fen: r1b1k2r/ppppnppp/2n3q1/b3P3/2B5/1QN2N2/P4PPP/R1B2RK1 w kq - 1 11
+source: Common Sense in Chess, lecture 4
+11. Ba3 {The bishop takes a long diagonal.} 11... Bxc3 {Suggested by Mr. Lord during the lecture.} 12. Qxc3 {White takes back.} 12... b6 {Black prepares Bb7.} 13. Bd3 {The bishop attacks the queen.} 13... Qh6 {Not Qh5.} 14. Rfd1 {White's rook takes the d-file.} 14... Bb7 {Black develops.}
+= Black keeps two extra pawns and a safe king: it is difficult to see how White will make good his minus.
+| 13...Qh6. Not Qh5, as 14.Bxe7, Kxe7; 15.e6 might follow.
+| And it is difficult to see in which way White will make good his minus of two Pawns.
+|? @5 ; Qh5 Bxe7 Kxe7 e6 ; Not 13...Qh5, as 14.Bxe7 Kxe7 15.e6 might follow.
+
+## A brilliant combination at move 11
+| This line of play, the so-called compromised defence of the Evans gambit, leads sometimes to very brilliant combinations. Let me give you an instance of this at move 11 of our principal variation.
+fen: r1b1k2r/ppppnppp/2n3q1/b3P3/2B5/1QN2N2/P4PPP/R1B2RK1 w kq - 1 11
+source: Common Sense in Chess, lecture 4
+11. Ba3 {The bishop takes the long diagonal.} 11... O-O {Black castles.} 12. Rad1 {The rook takes the d-file.} 12... Re8 {Black's rook comes to e8.} 13. Ne4 {The knight is offered.} 13... Qxe4 {Black takes it.} 14. Bxf7+ {The bishop breaks in.} 14... Kf8 {The king steps aside.} 15. Bg8 {A quiet move with a hidden point.} 15... d5 {Black blocks the d-file.} 16. exd6 {White takes en passant.} 16... Nxg8 {Black takes the bishop.} 17. Ng5 {The knight attacks the queen and h7.} 17... Qf5 {The queen guards f7.} 18. Qf7+ {The queen is given up.} 18... Qxf7 {Black takes.} 19. Nxh7# {Checkmate.}
+= A sacrifice of a knight, a bishop and the queen: the open lines decide.
+!! 4 1 | Give up the knight to open the e-file.
+!! 14 3 | Mate in two.
+
+## Tchigorin's 6.O-O and the normal position
+| Instead of 6.d4, the greatest connoisseur of the Evans, Mr. Tchigorin, favours 6.O-O, with the object of maintaining his centre. It cannot be doubted that this line of play is more in keeping with the original idea of the gambit.
+| Black, in accordance with the principles laid down in lecture 1, must either play his d-pawn or his king's knight. It is usually the best policy when you are subject to a violent attack to move the d-pawn, and when you are the aggressive party to develop your pieces first. In the position before us 6...d6 appears therefore to be the sounder play.
+source: Common Sense in Chess, lecture 4
+1. e4 1... e5 2. Nf3 2... Nc6 3. Bc4 3... Bc5 4. b4 4... Bxb4 5. c3 5... Ba5 6. O-O {Tchigorin's move: the centre first.} 6... d6 {Under attack, move the d-pawn.} 7. d4 {White builds the centre.} 7... exd4 {Black takes.} 8. cxd4 {White takes back.} 8... Bb6 {The normal position of the Evans.} 9. d5 {The old way of playing.} 9... Na5 {The knight attacks the bishop.} 10. Bb2 {The bishop takes the long diagonal.} 10... Ne7 {Black develops.} 11. Bd3 {The bishop keeps out of reach.} 11... f6 {Black closes the diagonal of the bishop on b2.} 12. Nc3 {White develops the last minor piece.} 12... O-O {Black castles.}
+= Five White pawns against four on the king's wing press on Black's pieces, and Black must leave his king on that dangerous side.
+| 8...Bb6 leads to the normal position of the Evans. The five Pawns that White has gathered on his king's wing against Black's four exert a considerable amount of pressure on Black's pieces, the more so as Black will be obliged to leave his King on the dangerous side. It is true that Black may establish three Pawns to one on the other wing; but then it will take him a great deal of time to force the fighting on that side, while White's pieces will soon be in direction and ready for assault.
+| Various continuations have recently been recommended as best for White; but it seems to me that the old way of playing is as good as any. The line of play usually followed by the old masters is 9.d5.
+| It is not my intention to analyse the position by the method usually followed, of simply enumerating all possible variations. Such analysis, unless it is very thorough, I contend, is quite useless. It usually puts into obscurity the points of view from which the essential characteristics of the position may be deduced.
+| Without going into details, this much is certain: either Black will advance his f-pawn to f5; or he will initiate an attack on the queen's side with c5, a6, Bc7, b5, etc.; or he will be content to break up White's strong centre by c6. There is indeed no other plan of campaign to follow.
+| As regards the first point, it is easily seen that such an advance would not increase the defensive strength of Black's position. It would open the file of the White queen's bishop, the point e4 to the White Knights (after the exchange of the Pawns) and probably facilitate the joint attack of the White f-pawn and g-pawn.
+!? 16 1 | This is the normal position. White has five pawns on the king's wing against four. What does White play? | d5, the old way: it drives the knight to the rim and keeps the centre closed in front of Black's king | dxe5? There is no e5 pawn to take ~ Black has already taken it. Look at the centre: d5 gains space with a tempo. | a4, attacking the bishop ~ Black keeps the bishop with a5 or a6, and White has not used the centre.
+
+## Black attacks on the queen's side
+| This was the plan of defence, or rather counter attack, in Anderssen's tierce. White will obtain the advantage in the following manner.
+fen: r1bq1rk1/ppp1n1pp/1b1p1p2/n2P4/4P3/2NB1N2/PB3PPP/R2Q1RK1 w - - 2 13
+source: Common Sense in Chess, lecture 4
+13. Kh1 {The king leaves the diagonal of the bishop on b6.} 13... Ng6 {Black's knight goes to g6.} 14. Nd2 {White makes way for the f-pawn.} 14... c5 {Black starts the queen's side pawns.} 15. f4 {White's f-pawn goes forward.} 15... a6 {Black goes on.} 16. Ne2 {The knight heads for the king's side.} 16... Bc7 {The bishop makes way for the b-pawn.} 17. Nf3 {The knight comes back.} 17... b5 {Black's pawns advance.} 18. f5 {White drives the knight on g6.} 18... Ne5 {It goes to e5.} 19. Nf4 {The other knight comes to f4.}
+= It takes Black at least seven moves to bring his pawns forward; in the meantime White prepares g4 and g5 against the king.
+| This will represent pretty accurately the state of affairs ten or twelve moves after the normal position has been arrived at. It takes at least seven moves to bring the Black Pawns to their destination. In the meantime, White is free to advance his g-pawn in two steps to g5, and to open up a pernicious attack against Black's king's side.
+| White's policy against c6 will be exactly the same, to advance his f-pawn. If Black exchanges the c-pawn against the d-pawn, the e-pawn will retake, and the Black queen's knight will be unfavourably situated. Black has in this variation practically no chance of winning, in spite of his extra Pawn, while the attack of White is very lasting and dangerous.
+| It seems then that the normal position will yield to White much better chances of winning than it will to Black.
+!! 4 1 | Black's pawns are moving on the queen's side. Start your own pawns on the king's side.
+
+## Giving the pawn back: 7...Bb6
+| If you want to simplify matters, I advise you to play 7...Bb6 at once, with the object of converting your extra material into positional advantage.
+fen: r1bqk1nr/ppp2ppp/2np4/b3p3/2BPP3/2P2N2/P4PPP/RNBQ1RK1 b kq - 0 7
+source: Common Sense in Chess, lecture 4
+7... Bb6 {Black gives the pawn back for a solid game.} 8. Qb3 {White aims at f7.} 8... Qf6 {The queen guards f7.} 9. dxe5 {White opens the d-file.} 9... dxe5 {Black takes back.} 10. Bd5 {The bishop takes a strong square.} 10... Nge7 {Black develops.} 11. Bg5 {The bishop attacks the queen.} 11... Qg6 {She steps away.} 12. Bxe7 {White exchanges.} 12... Kxe7 {The king takes back.} 13. Bxc6 {White exchanges again.} 13... Qxc6 {The queen takes back.} 14. Nxe5 {White wins the pawn back.} 14... Qe6 {Black offers the queens.} 15. Qa3+ {White checks.} 15... c5 {With two bishops, a healthy development and a solid position.}
+= Black has two bishops, sound pawns and a healthy development: the extra material has become a lasting positional plus.
+| Black's solid Pawns and good, sound development will make it hard for White to keep up the equilibrium, as his a-pawn, and more so the c-pawn, require constant care.
+| Or 15...Kf6, with two Bishops, a healthy development of forces and a solid position.
+|? @1 ; dxe5 dxe5 Qxd8+ Nxd8 Nxe5 Nf6 ; If 8.dxe5 dxe5 9.Qxd8+ Nxd8 10.Nxe5 Nf6, Black's solid pawns and good development make it hard for White.
+!? 0 1 | White's centre is strong and you have a pawn more. How do you simplify? | Bb6, giving the pawn back for a solid game | exd4, keeping the pawn ~ That leads to the normal position, where White's centre and attack give him the better chances. | Nf6, developing ~ Then dxe5 opens lines against your king while your bishop on a5 is far away.
+
+## The evergreen game
+| One of the finest games on record was played at a time when the analysis of the Evans gambit was not yet far advanced. It has been named "the evergreen partie." The leader of the White forces was Professor Anderssen.
+source: Common Sense in Chess, lecture 4
+1. e4 1... e5 2. Nf3 2... Nc6 3. Bc4 3... Bc5 4. b4 4... Bxb4 5. c3 5... Ba5 6. d4 6... exd4 7. O-O 7... d3 {A now obsolete defence.} 8. Qb3 {The queen aims at f7.} 8... Qf6 {Black guards it.} 9. e5 {White gains time.} 9... Qg6 {The queen steps back.} 10. Ba3 {The bishop takes the long diagonal.} 10... Nge7 {Black develops.} 11. Re1 {The rook comes behind the pawn.} 11... b5 {Black gives a pawn back.} 12. Bxb5 {White takes it.} 12... Rb8 {Black's rook attacks the queen.} 13. Qa4 {She steps aside.} 13... Bb6 {The bishop retreats.} 14. Nbd2 {White develops the last piece.} 14... Bb7 {Black develops too.} 15. Ne4 {The knight comes forward.} 15... Qf5 {Black attacks the bishop on a3.} 16. Bxd3 {White takes the d-pawn.} 16... Qh5 {Black hopes for an attack on the g-file.} 17. Nf6+ {The knight is given up.} 17... gxf6 {Black takes.} 18. exf6 {The g-file opens, but so do lines to Black's king.} 18... Rg8 {Black threatens on g2.} 19. Rad1 {One of the most subtle and profound moves on record.} 19... Qxf3 {Black takes the knight.} 20. Rxe7+ {The rook is given up.} 20... Nxe7 {Black takes.} 21. Qxd7+ {Grand!} 21... Kxd7 {The king must take.} 22. Bf5+ {Double check.} 22... Kc6 {The king steps up.} 23. Bd7# {Checkmate.}
+= Rook, queen and knight are given up so that two bishops can mate a king in the middle of the board.
+| If at move 20 Black continues with 20...Kd8, 21.Rxd7+, Kc8; 22.Rd8+, Nxd8; 23.Qd7+ and mates in two more moves.
+|? @39 ; Kd8 Rxd7+ Kc8 Rd8+ Nxd8 Qd7+ ; If 20...Kd8, 21.Rxd7+ Kc8 22.Rd8+ Nxd8 23.Qd7+ and mate in two more moves.
+!! 36 1 | Find one of the most subtle and profound moves on record.
+!! 38 1 | Give up the rook.
+!! 40 5 | Mate in three.
 
