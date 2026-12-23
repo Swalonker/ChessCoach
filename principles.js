@@ -18,6 +18,7 @@
 // No imports: the build tool and the tests load this file in Node.
 
 export const BOOKS = {
+  coach: { author: "e4c5", name: "The coach", face: "art/coach-s.webp", title: "The Endgame Handbook", year: 2026, source: "Written for e4c5.org" },
   capablanca: { author: "Capablanca", name: "José Capablanca", face: "art/champ-jose-capablanca-s.webp", title: "Chess Fundamentals", year: 1921, source: "Project Gutenberg ebook 33870 (public domain)" },
   nimzowitsch: { author: "Nimzowitsch", name: "Aron Nimzowitsch", face: "art/teacher-aron-nimzowitsch-s.webp", title: "My System", year: 1925, source: "Mein System (Berlin 1925), public domain: the author died in 1935" },
   lasker: { author: "Lasker", name: "Emanuel Lasker", face: "art/champ-emanuel-lasker-s.webp", title: "Common Sense in Chess", year: 1896, source: "Common Sense in Chess (London 1896), public domain: the author died in 1941" },
