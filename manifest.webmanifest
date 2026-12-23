@@ -10,16 +10,28 @@
   "theme_color": "#17130f",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-round-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-round-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "lang": "en",
@@ -33,7 +45,7 @@
       "url": "/puzzles",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -44,7 +56,7 @@
       "url": "/routine",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -55,7 +67,7 @@
       "url": "/coach",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -66,7 +78,7 @@
       "url": "/analysis",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
