@@ -1310,7 +1310,9 @@ class Move {
     lan;
     before;
     after;
-    constructor(chess, internal) {
+    // Changed for e4c5.org: `legal`, all legal moves of the position, can be handed in. Here they were
+    // worked out again for every single move of a list, which made a list of 30 moves 10 times slower.
+    constructor(chess, internal, legal = chess['_moves']({ legal: true })) {
         const { color, piece, from, to, flags, captured, promotion } = internal;
         const fromAlgebraic = algebraic(from);
         const toAlgebraic = algebraic(to);
@@ -1323,7 +1325,7 @@ class Move {
          * Chess class to generate SAN and FEN. It's a bit of a hack, but makes the
          * code cleaner elsewhere.
          */
-        this.san = chess['_moveToSan'](internal, chess['_moves']({ legal: true }));
+        this.san = chess['_moveToSan'](internal, legal);
         this.lan = fromAlgebraic + toAlgebraic;
         this.before = chess.fen();
         // Generate the FEN for the 'after' key
@@ -2345,7 +2347,8 @@ class Chess {
     moves({ verbose = false, square = undefined, piece = undefined, } = {}) {
         const moves = this._moves({ square, piece });
         if (verbose) {
-            return moves.map((move) => new Move(this, move));
+            const legal = square || piece ? this._moves() : moves;
+            return moves.map((move) => new Move(this, move, legal));
         }
         else {
             return moves.map((move) => this._moveToSan(move, moves));
