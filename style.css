@@ -1782,7 +1782,8 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .analysis-board.low .an-tree .an-node { margin-right: 9px; }
 .analysis-board.low .an-tree .an-node:last-child { margin-right: 0; }
 .analysis-board.low .an-tree .an-twigs { width: 16px; }
-.analysis-board.low .an-tree .an-opt { gap: 6px; padding: 0 8px; max-width: 166px; }
+.analysis-board.low .an-tree .an-fork { flex: 0 1 auto; min-width: 122px; max-width: 166px; }
+.analysis-board.low .an-tree .an-opt { gap: 6px; padding: 0 8px; min-width: 0; max-width: 100%; }
 .analysis-board.low .an-tree.folded { min-height: 0; }
 .analysis-board.low .an-pick { grid-area: 1 / 2; align-self: center; margin: 0; padding-right: 4px; text-overflow: ellipsis; }
 .an-trunk { display: flex; align-items: center; flex: none; }

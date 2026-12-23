@@ -120,6 +120,10 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-23", "", "Faster on a phone: the first page, and every page with many games"],
+  ["2026-12-23", "home", "Loading many games: up to ten times faster"],
+  ["2026-12-23", "board", "Analysis board: the whole board in view on a small phone"],
+  ["2026-12-23", "", "Small buttons are easier to hit on a phone"],
   ["2026-12-23", "books", "My System: every chapter, up to the Postscript"],
   ["2026-12-23", "home", "The e4c5 logo takes you home"],
   ["2026-12-23", "puzzles", "A pawn that promotes can become a knight, rook or bishop"],
