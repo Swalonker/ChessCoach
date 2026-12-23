@@ -4,9 +4,9 @@
 //
 // app.js hands in what this page needs (see showScout), as it does for Bots.
 
-import { readGames, isFinished, analyseGame } from "./core.js?v=20261223i";
+import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261223x";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261223i";
+  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261223x";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -44,7 +44,7 @@ export function showScout(deps, id = null) {
           <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
           <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
         </select>
-        <input id="scout-user" placeholder="Their username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" enterkeyhint="search">
+        <input id="scout-user" placeholder="Their username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="search">
         <button class="btn" id="scout-go">Scout</button>
       </div>
       <p class="muted" id="scout-status" role="status"></p>
@@ -52,10 +52,15 @@ export function showScout(deps, id = null) {
           <button data-open="${esc(r.id)}"><strong>${esc(r.name)}</strong>${r.rating ? ` ${r.rating}` : ""} <small>${esc(SITE_NAME[r.site] || "")}</small></button>
           <button class="x" data-forget="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">×</button></span>`).join("")}</div>` : ""}
     </div>`;
-  const go = document.getElementById("scout-go"), user = document.getElementById("scout-user");
-  go.onclick = () => scout(document.getElementById("scout-site").value, user.value.trim());
+  const go = document.getElementById("scout-go"), user = document.getElementById("scout-user"), at = document.getElementById("scout-site");
+  go.onclick = () => {
+    const who = nameFrom(user.value);
+    if (who.site) remember("scout.site", at.value = who.site);
+    user.value = who.name;
+    scout(at.value, who.name);
+  };
   user.onkeydown = (e) => { if (e.key === "Enter") go.click(); };
-  document.getElementById("scout-site").onchange = (e) => remember("scout.site", e.target.value);
+  at.onchange = () => remember("scout.site", at.value);
   for (const b of app.view.querySelectorAll("[data-open]")) b.onclick = () => showScout(app, b.dataset.open);
   for (const b of app.view.querySelectorAll("[data-forget]")) b.onclick = () => { scoutStore.remove(b.dataset.forget); showScout(app); };
 }
@@ -99,9 +104,7 @@ async function scout(site, username, thenAnalyse = false) {
   if (button) button.disabled = true;
   try {
     const text = await fetchFor(site, username, say);
-    say("Reading the games…");
-    await new Promise((r) => setTimeout(r, 30));
-    const games = readGames(newestChunks(text)).filter(isFinished);
+    const games = (await readMany(newestChunks(text), (n, all) => say(`Reading game ${n} of ${all}…`))).filter(isFinished);
     const [report, own] = openingsReport(games, username, site);
     if (!report) return say(`No finished games by ${username} on ${SITE_NAME[site]}.`);
     // A fresh look keeps the engine's work on games that are still in the new download.
