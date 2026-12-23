@@ -111,5 +111,6 @@ for (const dir of ["", "middlegame/", "courses/", "books/", "puzzles/"]) for (co
 const pictures = [...list, list.about].filter((p) => p.picture), drawn = existsSync(`${root}share/drawn.json`) ? JSON.parse(read("share/drawn.json")) : {};
 const redraw = pictures.filter((p, i) => pictures.findIndex((q) => q.picture === p.picture) === i && drawn[p.picture] !== drawing(p)).map((p) => p.picture);
 if (redraw.length) console.log(`pictures to draw (node tools/share_pictures.mjs, then this again): ${redraw.join(" ")}`);
-for (const name of readdirSync(`${root}share`)) if (name.endsWith(".jpg") && !pictures.some((p) => `${p.picture}.jpg` === name)) console.log(`no page uses share/${name}`);
+const used = new Set([...pictures.map((p) => `share/${p.picture}.jpg`), ...JSON.parse(read("manifest.webmanifest")).screenshots.map((s) => s.src)]);
+for (const name of readdirSync(`${root}share`)) if (name.endsWith(".jpg") && !used.has(`share/${name}`)) console.log(`no page uses share/${name}`);
 console.log(`${list.length} pages, ${shown.length} in the sitemap`);

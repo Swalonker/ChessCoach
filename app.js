@@ -1797,7 +1797,7 @@ function miniBoard(el, { orientation, frames, start = 0 }) {
 function lessonCards(list, limit = Infinity) {
   if (!list.length) return "";
   const more = list.length - Math.min(limit, list.length);
-  return `<h3 class="section">Lessons from your games</h3>` + list.slice(0, limit).map((lesson, i) => `
+  return `<h2 class="section">Lessons from your games</h2>` + list.slice(0, limit).map((lesson, i) => `
     <div class="card lesson ${esc(lesson.kind)}">
       <p class="eyebrow">${esc(lesson.eyebrow)}</p>
       <h2>${esc(lesson.title)}</h2>
@@ -2251,7 +2251,7 @@ function showStrategy() {
 
   const report = openingReport(state.games);
   const advice = lessons(state.games);
-  let html = lessonCards(advice) + `<h3 class="section">Your openings</h3>`;
+  let html = lessonCards(advice) + `<h2 class="section">Your openings</h2>`;
 
   report.forEach((group, i) => {
     const facts = [
