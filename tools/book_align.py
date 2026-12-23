@@ -33,43 +33,40 @@ def main():
         data = json.load(open(path))
         pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(out_dir, f"{n}.mp3"), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout
         audio = np.frombuffer(pcm, dtype=np.float32)
-        heard = []
-        segs, _ = model.transcribe(audio, beam_size=1, word_timestamps=True, condition_on_previous_text=False)
-        for s in segs:
-            for w in s.words:
-                if norm(w.word): heard.append((norm(w.word), w.start))
-        ours, owner = [], []                 # spoken tokens of the book's words, and which word each belongs to
+        # One paragraph at a time: over a whole section Whisper can drop a sentence where its 30-second windows meet.
+        edge = [int(max(0, para["s"] - 0.1) * 16000) for para in data["paras"]] + [len(audio)]
+        hit = total = 0
         for p, para in enumerate(data["paras"]):
-            for k, word in enumerate(para["t"].split(" ")):
+            words = para["t"].split(" ")
+            piece, begin = audio[edge[p]:edge[p + 1]], edge[p] / 16000
+            ours, owner = [], []             # the spoken tokens, and which word each belongs to
+            for k, word in enumerate(words):
                 for tok in say(word).split():
-                    if norm(tok): ours.append(norm(tok)); owner.append((p, k))
-        sm = difflib.SequenceMatcher(None, ours, [h[0] for h in heard], autojunk=False)
-        t = [None] * len(ours)
-        for a, b, size in sm.get_matching_blocks():
-            for i in range(size): t[a + i] = heard[b + i][1]
-        first = {}
-        for i, (pk) in enumerate(owner):
-            if t[i] is not None and pk not in first: first[pk] = t[i]
-        flat = [(p, k) for p, para in enumerate(data["paras"]) for k in range(len(para["w"]))]
-        old = [data["paras"][p]["w"][k] for p, k in flat]
-        new = [first.get(pk) for pk in flat]
-        # A word without a match keeps its old place between the matched words around it.
-        for i in range(len(new)):
-            if new[i] is None:
-                j = i - 1
-                while j >= 0 and new[j] is None: j -= 1
-                l = i + 1
-                while l < len(new) and new[l] is None: l += 1
-                if j >= 0 and l < len(new) and old[l] != old[j]:
-                    new[i] = new[j] + (new[l] - new[j]) * (old[i] - old[j]) / (old[l] - old[j])
-                else:
-                    new[i] = old[i]
-        for i in range(1, len(new)): new[i] = max(new[i], new[i - 1])
-        hit = sum(1 for pk in flat if pk in first)
-        for (p, k), v in zip(flat, new): data["paras"][p]["w"][k] = round(v, 2)
+                    if norm(tok): ours.append(norm(tok)); owner.append(k)
+            first = {}
+            for beam in (1, 5):              # a second, slower try when too much was missed
+                segs, _ = model.transcribe(piece, beam_size=beam, word_timestamps=True, condition_on_previous_text=False)
+                heard = [(norm(w.word), w.start + begin) for s in segs for w in s.words if norm(w.word)]
+                sm = difflib.SequenceMatcher(None, ours, [h[0] for h in heard], autojunk=False)
+                got = {}
+                for x, y, size in sm.get_matching_blocks():
+                    for i in range(size): got.setdefault(owner[x + i], heard[y + i][1])
+                if len(got) > len(first): first = got
+                if len(first) >= 0.95 * len(words): break
+            hit += len(first); total += len(words)
+            # Words that were missed share the time between their neighbours by their length.
+            loud = np.nonzero(np.abs(piece) > 0.01)[0]
+            first.setdefault(0, para["s"])
+            marks = sorted(first.items()) + [(len(words), begin + (loud[-1] / 16000 if len(loud) else 0))]
+            for (j, tj), (l, tl) in zip(marks, marks[1:]):
+                size = [len(say(w)) + 1 for w in words[j:l]]
+                for i in range(j, l): para["w"][i] = tj + max(0, tl - tj) * sum(size[:i - j]) / sum(size)
+        last = 0
+        for para in data["paras"]:
+            for k, v in enumerate(para["w"]): para["w"][k] = last = round(max(v, last), 2)
         for para in data["paras"]: para["s"] = min(para["s"], para["w"][0]) if para["w"] else para["s"]
         json.dump(data, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
-        print(f"section {n}: {hit} of {len(flat)} words heard", flush=True)
+        print(f"section {n}: {hit} of {total} words heard", flush=True)
 
 
 if __name__ == "__main__":

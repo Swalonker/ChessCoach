@@ -167,13 +167,15 @@ def main(out, only=None):
             if t in EXTRA:
                 keep(heaps[(t, n)], PER_PACK, key, text, gid)
     with_before = add_before(heaps, only)
-    index = {"v": 3, "source": "Lichess open puzzle database, CC0 (database.lichess.org)", "levels": LEVELS, "packs": {}}
-    if only:
-        try:
-            with open(os.path.join(out, "index.json")) as f:
-                index["packs"] = json.load(f).get("packs", {})
-        except (OSError, ValueError):
-            pass
+    try:
+        with open(os.path.join(out, "index.json")) as f:
+            was = json.load(f)
+    except (OSError, ValueError):
+        was = {}
+    # The packs of the Puzzles page (tools/build_lichess_packs.py) stay. Browsers keep a pack until "v" changes.
+    page = set(was.get("page", []))
+    index = {**was, "v": was.get("v", 0) + 1, "source": "Lichess open puzzle database, CC0 (database.lichess.org)", "levels": LEVELS,
+             "packs": {k: n for k, n in was.get("packs", {}).items() if only or k.rsplit("-", 1)[0] in page}}
     for (theme, n), heap in sorted(heaps.items()):
         if only and theme not in only:
             continue
@@ -183,7 +185,7 @@ def main(out, only=None):
         index["packs"][f"{theme}-{n:02d}"] = len(pack)
     index["before"] = with_before
     with open(os.path.join(out, "index.json"), "w") as f:
-        json.dump(index, f, indent=1)
+        json.dump(index, f, separators=(",", ":"))
     print(f"read {rows} puzzles, kept {sum(index['packs'].values())}, {with_before} with the moves before", file=sys.stderr)
 
 if __name__ == "__main__":

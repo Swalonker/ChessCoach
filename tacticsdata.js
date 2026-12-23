@@ -1,9 +1,9 @@
 // The middlegame tactics path (tacticspath.js): what you can learn, in order.
 //
 // A theme: { id, name, say (one line), from: [[course id, chapter title]] (the
-// tactics course lines you practise), pack (a puzzle pack of its own) or mixed
-// (a Lichess theme picked out of the mixed packs), demo (a small position that
-// shows the idea: { fen, me, moves: [[san, note, draw, also]] }, where `also`
+// tactics course lines you practise), set (its Lichess puzzles: a key of
+// puzzles/themes.json), demo (a small position that shows the idea:
+// { fen, me, moves: [[san, note, draw, also]] }, where `also`
 // lists other moves that are just as good as the last one; without a demo the
 // easiest course line is shown), classic (an id in CLASSICS) }.
 //
@@ -14,13 +14,13 @@
 
 export const THEMES = [
   { id: "fork", name: "Fork", say: "One piece attacks two things at once.",
-    from: [["tactics-double", "Forks"]], pack: "fork", classic: "fork-trick",
+    from: [["tactics-double", "Forks"]], set: "fork", classic: "fork-trick",
     demo: { fen: "r3k3/8/8/P2N4/8/8/8/4K3 w - - 0 1", me: "w", moves: [
       ["Nc7+", "Check, and the rook on a8 is attacked too. One knight, two targets.", ["w:c7e8", "w:c7a8"]],
       ["Kd7"],
       ["Nxa8", "The king had to move, so the rook could not. A whole rook won.", ["s:a8"]]] } },
   { id: "pin", name: "Pin", say: "A piece cannot move: something bigger stands behind it.",
-    from: [["tactics-double", "Pins"]], pack: "pin", classic: "opera",
+    from: [["tactics-double", "Pins"]], set: "pin", classic: "opera",
     demo: { fen: "4k3/5ppp/2n5/8/3P4/8/5PPP/5BK1 w - - 0 1", me: "w", moves: [
       ["Bb5", "The knight may not move: its king is behind it.", ["w:b5e8", "s:c6"]],
       ["Kd7"],
@@ -28,31 +28,31 @@ export const THEMES = [
       ["Kd6"],
       ["dxc6", "A knight won for nothing.", ["s:c6"], ["Bxc6"]]] } },
   { id: "skewer", name: "Skewer", say: "The big piece stands in front. It steps away and the one behind falls.",
-    from: [["tactics-double", "Skewers"]], pack: "skewer", classic: "a-pawn",
+    from: [["tactics-double", "Skewers"]], set: "skewer", classic: "a-pawn",
     demo: { fen: "r7/5p1p/8/3k4/8/8/5P1P/5BK1 w - - 0 1", me: "w", moves: [
       ["Bg2+", "King and rook stand on one diagonal. Check: the king must leave the line.", ["w:g2d5", "xw:d5a8"]],
       ["Kd6"],
       ["Bxa8", "The rook behind it is won.", ["s:a8"]]] } },
   { id: "discovered", name: "Discovered attack", say: "One piece steps aside and the piece behind it attacks.",
-    from: [["tactics-double", "Discovered attacks"]], pack: "discoveredAttack", classic: "century",
+    from: [["tactics-double", "Discovered attacks"]], set: "discoveredAttack", classic: "century",
     demo: { fen: "3q2k1/5ppp/8/8/8/3B4/5PPP/3R2K1 w - - 0 1", me: "w", moves: [
       ["Bxh7+", "The bishop leaves the d-file with check. Behind it the rook now looks at the queen.", ["w:d1d8", "s:d8"]],
       ["Kxh7"],
       ["Rxd8", "The king had to answer the check first. The queen is won.", ["s:d8"]]] } },
   { id: "doublecheck", name: "Double check", say: "Two pieces give check at once. Only the king can move.",
-    from: [["tactics-surprise", "Double check"]], mixed: "doubleCheck", classic: "evergreen",
+    from: [["tactics-surprise", "Double check"]], set: "doubleCheck", classic: "evergreen",
     demo: { fen: "4k3/5q1p/8/6P1/4N3/8/5PP1/4R1K1 w - - 0 1", me: "w", moves: [
       ["Nd6+", "Check from the rook and from the knight. Taking one or blocking one is not enough, so the king must move.", ["w:e1e8", "w:d6e8", "w:d6f7"]],
       ["Kd7"],
       ["Nxf7", "And the knight takes the queen.", ["s:f7"]]] } },
   { id: "deflect", name: "Deflection", say: "Pull a defender away from its job.",
-    from: [["tactics-lure", "Deflection"]], mixed: "deflection", classic: "adams-torre",
+    from: [["tactics-lure", "Deflection"]], set: "deflection", classic: "adams-torre",
     demo: { fen: "r7/pp4k1/5qp1/8/8/8/PP5R/5Q1K w - - 0 1", me: "w", moves: [
       ["Rh7+", "The king is the only guard of the queen. The rook check drags it away.", ["b:g7f6", "w:f1f6", "s:f6"]],
       ["Kxh7"],
       ["Qxf6", "The guard is gone. The queen is won for a rook.", ["s:f6"]]] } },
   { id: "lure", name: "Lure", say: "Force a piece onto the square where the tactic works.",
-    from: [["tactics-lure", "Lure"], ["tactics-king", "Lure the king out"]], mixed: "attraction", classic: "reti",
+    from: [["tactics-lure", "Lure"], ["tactics-king", "Lure the king out"]], set: "attraction", classic: "reti",
     demo: { fen: "3q2k1/pp3pp1/8/4N3/8/8/PP3PP1/6KR w - - 0 1", me: "w", moves: [
       ["Rh8+", "The rook gives itself up to pull the king onto h8.", ["b:g8h8", "xw:e5f7"]],
       ["Kxh8"],
@@ -60,45 +60,45 @@ export const THEMES = [
       ["Kg8"],
       ["Nxd8", "A queen and a pawn for the rook.", ["s:d8"]]] } },
   { id: "defender", name: "Take the defender", say: "Take the piece that guards the target.",
-    from: [["tactics-lure", "Take the defender"], ["tactics-king", "Remove the defender"]], mixed: "capturingDefender",
+    from: [["tactics-lure", "Take the defender"], ["tactics-king", "Remove the defender"]], set: "capturingDefender",
     demo: { fen: "2b2rk1/pp2qppp/5n2/6N1/8/3Q4/PB3PPP/5RK1 w - - 0 1", me: "w", moves: [
       ["Bxf6", "The knight on f6 is the only guard of h7. Take it.", ["b:f6h7", "w:d3h7", "s:h7"]],
       ["Qxf6"],
       ["Qxh7#", "Nothing guards h7 any more, and the knight on g5 backs the queen: mate.", ["w:g5h7"]]] } },
   { id: "between", name: "In-between move", say: "Before you take back, play a stronger move first.",
-    from: [["tactics-surprise", "In-between moves"]], mixed: "intermezzo", classic: "lichtenhein",
+    from: [["tactics-surprise", "In-between moves"]], set: "intermezzo", classic: "lichtenhein",
     demo: { fen: "3qr1k1/p4pp1/7p/8/8/7P/Pr3PPK/R2QR3 b - - 0 1", me: "w", moves: [
       ["Qxd1"],
       ["Rxe8+", "Black took the queen and expects you to take back. First take the rook with check: the queen left d8, so nothing guards e8.", ["w:e1e8", "xw:a1d1"]],
       ["Kh7"],
       ["Rxd1", "Now take the queen back. The move in between won a whole rook.", ["s:d1"]]] } },
   { id: "clear", name: "Clear the way", say: "Move your own piece out of the way, with a threat.",
-    from: [["tactics-surprise", "Clear the way"]], mixed: "clearance",
+    from: [["tactics-surprise", "Clear the way"]], set: "clearance",
     demo: { fen: "5rk1/pp2qppp/8/8/4N3/3Q4/PPB2PPP/6K1 w - - 0 1", me: "w", moves: [
       ["Nf6+", "The knight stands in the queen's way to h7. It leaves with check, so Black has no time to guard h7.", ["w:d3h7", "s:h7"]],
       ["gxf6"],
       ["Qxh7#", "The diagonal is clear, and the bishop on c2 backs the queen: mate.", ["w:c2h7"]]] } },
   { id: "cut", name: "Cut the line", say: "Put a piece between a defender and what it guards.",
-    from: [["tactics-surprise", "Cut the line"]], mixed: "interference",
+    from: [["tactics-surprise", "Cut the line"]], set: "interference",
     demo: { fen: "7r/P6p/4k1p1/8/5B2/6P1/6KP/8 w - - 0 1", me: "w", moves: [
       ["Bb8", "The rook guards a8 along the last rank. The bishop steps onto that line, and the pawn guards the bishop.", ["b:h8a8", "w:a7b8", "s:a8"]],
       ["Rxb8"],
       ["axb8=Q", "The rook took, so the pawn takes back and queens.", ["s:b8"]]] } },
   { id: "xray", name: "X-ray", say: "A piece attacks or defends through another piece.",
-    from: [["tactics-surprise", "X-ray"]], mixed: "xRayAttack",
+    from: [["tactics-surprise", "X-ray"]], set: "xRayAttack",
     demo: { fen: "6k1/p4ppp/4p3/Q2r4/8/8/2q2PPP/3R2K1 w - - 0 1", me: "w", moves: [
       ["Qd8+", "The rook on d1 looks through the black rook at d8. So the queen is guarded there, with a rook in between.", ["w:d1d8", "s:d8"]],
       ["Rxd8"],
       ["Rxd8#", "The rook takes back on the file it was already watching: mate.", ["w:d8g8"]]] } },
   { id: "backrank", name: "Back rank", say: "A king shut in by its own pawns, and a rook or queen lands on the last rank.",
-    from: [["tactics-king", "The back rank"]], pack: "backRankMate", classic: "bernstein",
+    from: [["tactics-king", "The back rank"]], set: "backRankMate", classic: "bernstein",
     demo: { fen: "r3r1k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1", me: "w", moves: [
       ["Rxe8+", "The king's own pawns take away every escape square, so the last rank is all that matters. Two rooks attack e8, and only one black rook can take back.", ["s:f7", "s:g7", "s:h7", "w:e1e8"]],
       ["Rxe8"],
       ["Rxe8#", "Nothing can block, and the king cannot step up.", ["w:e8g8"]]] } },
   { id: "mates", name: "Mating patterns", say: "Pictures that end the game. Know the picture and you find it faster.",
     from: [["tactics-king", "Mating patterns"], ["tactics-mates", "Knight mates"], ["tactics-mates", "Bishop mates"], ["tactics-mates", "Rooks, queens and king hunts"]],
-    pack: "mateIn2", classic: "legal",
+    set: "mateIn2", classic: "legal",
     demo: { fen: "3q1r1k/pp4pp/7N/8/2Q5/8/PP3PPP/6K1 w - - 0 1", me: "w", moves: [
       ["Qg8+", "The queen gives itself up on g8. Only the rook can take, and then the king's own pieces fill every square around it.", ["w:h6g8", "s:g8"]],
       ["Rxg8"],

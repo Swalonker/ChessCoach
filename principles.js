@@ -18,6 +18,7 @@
 // No imports: the build tool and the tests load this file in Node.
 
 export const BOOKS = {
+  coach: { author: "e4c5", name: "The coach", face: "art/coach-s.webp", title: "The Endgame Handbook", year: 2026, source: "Written for e4c5.org" },
   capablanca: { author: "Capablanca", name: "José Capablanca", face: "art/champ-jose-capablanca-s.webp", title: "Chess Fundamentals", year: 1921, source: "Project Gutenberg ebook 33870 (public domain)" },
   nimzowitsch: { author: "Nimzowitsch", name: "Aron Nimzowitsch", face: "art/teacher-aron-nimzowitsch-s.webp", title: "My System", year: 1925, source: "Mein System (Berlin 1925), public domain: the author died in 1935" },
   lasker: { author: "Lasker", name: "Emanuel Lasker", face: "art/champ-emanuel-lasker-s.webp", title: "Common Sense in Chess", year: 1896, source: "Common Sense in Chess (London 1896), public domain: the author died in 1941" },
@@ -27,6 +28,7 @@ export const BOOKS = {
   steinitz: { author: "Steinitz", name: "Wilhelm Steinitz", face: "art/champ-wilhelm-steinitz-s.webp", title: "The Modern Chess Instructor", year: 1889, source: "The Modern Chess Instructor, Part I (New York 1889), public domain: the author died in 1900" },
   mason: { author: "Mason", name: "James Mason", face: "art/teacher-james-mason-s.webp", title: "The Art of Chess", year: 1895, source: "The Art of Chess (London 1895), public domain: the author died in 1905" },
   morphy: { author: "Morphy", name: "Paul Morphy", face: "art/teacher-paul-morphy-s.webp", title: "Morphy's Games of Chess", year: 1860, source: "Morphy's Games of Chess, notes by J. Löwenthal (London 1860), public domain: Morphy died in 1884, Löwenthal in 1876" },
+  e4c5: { author: "e4c5.org", name: "e4c5.org", face: "art/coach-s.webp", title: "What Do I Do Now?", year: 2026, source: "written for e4c5.org; the games are facts from the public record" },
 };
 
 // id      never reused; the browser sends ids to the coach function

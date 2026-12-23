@@ -17,7 +17,6 @@ import { moveTheme } from "./advice.js?v=20261223v";
 import { newTag } from "./whatsnew.js?v=20261223v";
 import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223v";
 
-const V = "20261223v";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
@@ -504,39 +503,7 @@ function stepPractise(ctx) {
   };
   document.getElementById("tp-start").onclick = () => { app.track("tactics-practise"); run(todo); };
   path.wirePick(body, (id) => run([lines.find((l) => l.id === id)]));
-  document.getElementById("tp-fresh").onclick = () => freshPuzzles(theme);
-}
-
-const packs = new Map();
-async function mixedPuzzles(tag, level, count) {
-  const found = [];
-  for (const n of [level, level - 1, level + 1, level - 2, level + 2]) {
-    if (n < 1 || n > 12 || found.length >= count * 3) continue;
-    const name = `mixed-${String(n).padStart(2, "0")}`;
-    try {
-      if (!packs.has(name)) packs.set(name, await (await fetch(new URL(`./puzzles/${name}.json?v=${V}`, import.meta.url))).json());
-      for (const row of packs.get(name)) {
-        const [id, fen, moves, rating, themes, before] = row.split("|");
-        if (themes && themes.split(" ").includes(tag)) found.push({ id, fen, moves: moves.split(" "), rating: Number(rating), themes: themes.split(" "), before: before ? before.split(" ") : [] });
-      }
-    } catch (err) { /* that pack is missing: the others will do */ }
-  }
-  const seen = new Set(app.seenPuzzles());
-  let pool = found.filter((p) => !seen.has(p.id));
-  if (pool.length < count) pool = found;
-  const picked = [];
-  while (picked.length < count && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  return picked.sort((a, b) => a.rating - b.rating);
-}
-async function freshPuzzles(theme) {
-  turn += 1;
-  app.track("tactics-fresh");
-  app.view.innerHTML = `<div class="card"><p class="eyebrow">Tactics</p><h2>${esc(theme.name)}</h2><p class="muted">Getting your puzzles…</p></div>`;
-  let list = [];
-  try { list = theme.pack ? await app.packPuzzles(theme.pack, app.level(), 5) : await mixedPuzzles(theme.mixed, app.level(), 5); } catch (err) { list = []; }
-  const back = () => openTheme(theme.id, "practise");
-  if (!list.length) return back();
-  app.playPuzzles(list, theme.name, back, () => freshPuzzles(theme));
+  document.getElementById("tp-fresh").onclick = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
 }
 
 // ---- 4. Your games: where you missed this tactic, as puzzles from your own games.
@@ -555,8 +522,7 @@ function stepGames(ctx) {
     return;
   }
   const shown = mine.slice(0, 8);
-  const back = { name: theme.name, go: () => openTheme(theme.id, "games") };
-  const drill = (ids) => { app.track("tactics-mine"); path.stepDone(AREA, theme.id, "games"); app.drill(ids, `Tactics · ${theme.name}`, back); };
+  const drill = (ids) => { app.track("tactics-mine"); path.stepDone(AREA, theme.id, "games"); app.drill(ids, `Tactics · ${theme.name}`); };
   body.innerHTML = `<div class="pair tp-actions"><button class="btn" id="tp-mine">Practise ${mine.length === 1 ? "it" : mine.length > 10 ? "10 of them" : `all ${mine.length}`}</button>${nextRow(ctx, "games", true)}</div>
     <h3 class="section">Missed ${mine.length}× in your games</h3>
     ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${x.g.date ? ` · ${String(x.g.date).slice(0, 10)}` : ""}`, pic: minePic(x) })))}`;
