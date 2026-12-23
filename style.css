@@ -721,10 +721,13 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
    Each stage of a run starts high above the board: you fall through the clouds
    while the game's moves play out, and the board shakes as you land. */
 .puzzle.dropping { transform-origin: 50% 0; will-change: transform, opacity; }
-.drop-label { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40;
-  text-align: center; cursor: pointer; color: var(--text); }
-.drop-label span { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-edge); font-family: var(--display); font-size: 1.25rem; color: var(--accent); }
-.drop-label small { color: var(--muted); }
+/* While the moves play, one button says what plays, exactly where the page's own buttons will stand. */
+.dock.playing { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; }
+.dock.playing > div { grid-area: 1 / 1; width: 100%; }
+.dock.playing > :not(.drop-label) { visibility: hidden; }
+.drop-label .btn { display: flex; align-items: baseline; justify-content: center; gap: 12px; border: 0; box-shadow: inset 0 0 0 1px var(--card-edge); background: var(--card); color: var(--accent); }
+.drop-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drop-label small { flex: none; color: var(--muted); font-size: 0.85rem; }
 
 /* The three stages of a run, above the board. */
 .stages { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 2px 0 6px; font-size: 0.85rem; }
@@ -733,6 +736,12 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .stages span.won { color: var(--good); border-color: var(--good); }
 .stages span.lost { color: var(--bad); border-color: var(--bad); }
 .stages b { color: var(--card-edge); font-weight: 400; }
+.stages i { font-style: normal; }
+@media (max-width: 480px) {
+  .stages { gap: 4px; font-size: clamp(0.72rem, 3.4vw, 0.85rem); }
+  .stages span { padding: 3px 9px; }
+  .stages :is(.won, .lost) i { display: none; }
+}
 
 /* The end of a run: checkmate, or your opponent resigns. */
 .finale-banner { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center;
@@ -761,8 +770,6 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
   .wait-chip { margin: 0 8px; padding: 4px 9px; font-size: 0.72rem; }
   .category .box-note { display: none; }
 }
-.drop-label.forward span { font-family: var(--body); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
-@media (max-width: 600px) { .drop-label { padding: 0 16px; } .drop-label span { text-wrap: balance; } .drop-label.forward span { font-size: 0.95rem; } }
 /* Later stages of a drop-in run carry on in place: no entrance animation. */
 #view > .puzzle.continued, .puzzle.continued .side .card { animation: none; }
 .drop-phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
@@ -1035,6 +1042,21 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 /* Weak spots: mistakes by category and a practice plan. */
 .weak-row.first .line span:first-child { font-weight: 700; }
 .weak-row.first .bar > i { background: var(--bad); }
+.weak-row .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+.weak-row .weak-count { grid-area: 2 / 1 / auto / -1; font-size: 0.82rem; }
+/* A wide ranking has the number of mistakes on the name's line. */
+@media (min-width: 600px) {
+  .weak-ranking .weak-row .line { display: flex; }
+  .weak-ranking .weak-count { margin-left: auto; font-size: inherit; }
+  .weak-ranking .weak-count + .count { min-width: 2.4em; text-align: right; }
+}
+/* The three weakest: beside each other on a computer, their buttons on one line. */
+@media (min-width: 960px) {
+  .weak-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .weak-top > .card { display: flex; flex-direction: column; margin: 0; }
+  .weak-top .weak-habit { margin-bottom: auto; }
+  .weak-top .weak-habit + .btn { margin-top: 14px; }
+}
 .trend { font-style: normal; }
 .trend.better { color: var(--good); }
 .trend.worse { color: var(--bad); }

@@ -130,6 +130,8 @@ const ALSO = [
   ["2026-12-24", "coach", "After a game: your key moments as small boards, and a tap opens the review at that move"],
   ["2026-12-24", "quest", "Story games on a phone: both clocks stay in view"],
   ["2026-12-24", "scout", "Small boards on a phone: the moves stand on one row that slides along"],
+  ["2026-12-24", "puzzles", "While your game plays up to a puzzle, one button says so and skips it"],
+  ["2026-12-24", "puzzles", "Weak spots: tidier on a phone, the three weakest side by side on a computer"],
   ["2026-12-24", "puzzles", "The puzzles you missed stand at the end as small boards, with a button to try them again"],
   ["2026-12-24", "courses", "A lesson and a quiz end with boards: the lines you learned, the questions you missed"],
   ["2026-12-24", "", "An open tab, and the app on your phone, get the newest version by themselves"],

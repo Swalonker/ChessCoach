@@ -38,11 +38,13 @@ export function dropIn({ root, board, title, frames: all, show, forward = false,
   const { step } = pace(frames.length, forward);
   return new Promise((resolve) => {
     let index = 0, timer = null, done = false, fall = null;
-    const label = document.createElement("div");
-    label.className = `drop-label${calm ? " calm" : ""}${forward ? " forward" : ""}`;
+    // What plays stands on one button in the place of the page's own buttons, which wait until the moves are done.
+    const dock = root.querySelector(".dock"), label = document.createElement("div");
+    label.className = "drop-label";
     label.setAttribute("role", "status");
-    label.innerHTML = `<span>${title}</span>`;
-    document.body.append(label);
+    label.innerHTML = `<button class="btn secondary"><span>${title}</span><small>Skip</small></button>`;
+    dock.classList.add("playing");
+    dock.append(label);
     if (!calm) {
       root.classList.add("dropping");
       // The whole page eases in from just under its full size: one continuous
@@ -74,6 +76,7 @@ export function dropIn({ root, board, title, frames: all, show, forward = false,
       root.removeEventListener("click", skip, true);
       if (frames.length && index < frames.length) show(frames[frames.length - 1]);
       if (fall && fall.playState === "running") { fall.cancel(); root.classList.remove("dropping"); }
+      dock.classList.remove("playing");
       label.remove();
       resolve();
     }
@@ -83,7 +86,6 @@ export function dropIn({ root, board, title, frames: all, show, forward = false,
       event.stopPropagation();
       finish();
     }
-    label.addEventListener("click", skip);
     root.addEventListener("click", skip, true);
     addEventListener("keydown", skip, true);
     next();

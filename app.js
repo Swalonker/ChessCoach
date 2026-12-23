@@ -1260,12 +1260,13 @@ async function findBestMove() {
 
 // ------------------------------------------------------- weak spots
 // Your mistakes by category: where you make the most, and how to practise each.
-const TREND = { better: "↓ fewer lately", worse: "↑ more lately", same: "→ about the same" };
+const TREND = { better: "↓ fewer lately", worse: "↑ more lately" };
 
 function weakRow(c, i) {
   return `<div class="plan-row weak-row${i === 0 ? " first" : ""}">
     <div class="line"><span>${c.icon} ${esc(c.name)}</span>
-      <span class="count">${c.count} mistake${c.count === 1 ? "" : "s"} · ${c.share}%${c.trend ? ` · <em class="trend ${c.trend}">${TREND[c.trend]}</em>` : ""}</span></div>
+      <span class="count weak-count">${c.count} mistake${c.count === 1 ? "" : "s"}${TREND[c.trend] ? ` · <em class="trend ${c.trend}">${TREND[c.trend]}</em>` : ""}</span>
+      <span class="count">${c.share}%</span></div>
     <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
   </div>`;
 }
@@ -1280,7 +1281,7 @@ function weakCard() {
     ${spots.cats.slice(0, 3).map(weakRow).join("")}
     ${plan ? `<p class="weak-today">Today, day ${plan.today} of your plan: <strong>${esc(plan.focus.name)}</strong></p>` : ""}
     ${plan ? `<button class="btn" id="weak-today">Practise ${esc(plan.focus.name.toLowerCase())}</button>` : ""}
-    <button class="btn quiet" id="weak-open">See all categories and your practice plan</button></div>`;
+    <button class="btn quiet" id="weak-open">All weak spots and your plan</button></div>`;
 }
 
 // Practice for one category: up to five of your own puzzles, then five Lichess
@@ -1361,7 +1362,7 @@ function showWeakSpots() {
     </div>`;
 
   if (plan) {
-    html += `<div class="card wide weak-plan"><p class="eyebrow">How to get better · 7 days, about 15 minutes a day</p>
+    html += `<div class="card wide weak-plan"><p class="eyebrow">7 days · about 15 minutes a day</p>
       <h2>Your practice plan</h2>
       <ol class="weak-days">${plan.days.map((d) => {
         const now = plan.today >= d.from && plan.today <= d.to;
@@ -1372,14 +1373,14 @@ function showWeakSpots() {
       <button class="btn" id="weak-go">Start today: ${esc(plan.focus.name.toLowerCase())}</button></div>`;
   }
 
-  html += top.map((c, i) => `<div class="card weak-cat">
+  html += `<div class="weak-top">${top.map((c, i) => `<div class="card weak-cat">
       <p class="eyebrow">#${i + 1} weak spot · ${c.share}% of lost chances</p>
       <h2>${c.icon} ${esc(c.name)}</h2>
       <p class="muted">${esc(c.what)}</p>
       <p class="weak-habit"><strong>In your games:</strong> ${esc(c.habit)}</p>
-      <button class="btn ${i ? "quiet" : ""}" data-weak="${i}">Practise: ${c.ids.length ? `${Math.min(WEAK_OWN, c.ids.length)} of your own + ` : ""}${WEAK_LICHESS} from Lichess</button>
+      <button class="btn ${i ? "quiet" : ""}" data-weak="${i}">${c.ids.length ? `${Math.min(WEAK_OWN, c.ids.length)} of yours + ` : ""}${WEAK_LICHESS} from Lichess</button>
       ${c.ids.length ? `<button class="btn secondary" data-weak-lichess="${i}">Lichess puzzles only</button>` : ""}
-    </div>`).join("");
+    </div>`).join("")}</div>`;
   html += `<button class="btn secondary" id="weak-back">${page.label}</button>`;
   view.innerHTML = html;
   const go = document.getElementById("weak-go");
@@ -3876,7 +3877,7 @@ async function walkEnding() {
     await dropIn({
       root: view.querySelector(".puzzle"), board: view.querySelector(".board-wrap"),
       forward: walk.stop >= 0, whole: true, frames,
-      title: `${walk.stop >= 0 ? "▶ The game goes on, to the end" : `⤓ Your game against ${esc(game.opponent)}`} · tap to skip`,
+      title: walk.stop >= 0 ? "▶ The game goes on, to the end" : `⤓ Your game against ${esc(game.opponent)}`,
       show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
     });
   }
@@ -7327,10 +7328,13 @@ async function enterStage() {
 
 /** The row of stages above the board: done, now, still to come. */
 function stagesHtml(drop, at) {
+  // Three stages of one kind: the others go by their number ("Endgame 2 › 3"). A phone keeps only the mark of a stage that is done.
+  const kind = /^.* (?=\d$)/.exec(drop.phases[at]);
   return `<div class="stages" aria-label="Stage ${at + 1} of ${drop.phases.length}">${drop.phases.map((phase, i) => {
     const out = drop.outcome[i];
     const cls = i === at ? "now" : out === true ? "won" : out === false ? "lost" : "";
-    return `<span class="${cls}">${i < at ? (out ? "✓ " : "✗ ") : ""}${phase}</span>`;
+    const name = kind && i !== at ? phase.replace(kind[0], "") : phase;
+    return `<span class="${cls}">${i < at ? `${out ? "✓" : "✗"}<i> ${name}</i>` : name}</span>`;
   }).join("<b>›</b>")}</div>`;
 }
 
@@ -7402,9 +7406,9 @@ async function replayGame(p, walk = null) {
   Board.show({ fen: plies[from].before, legal: [], interactive: false, last: null });
   await dropIn({
     root, board, forward: !first, whole: true, frames,
-    title: first ? `⤓ Your game against ${esc(game.opponent)} · tap to skip`
-      : walk ? `▶ The game goes on, to move ${mistake.move_no} · tap to skip`
-      : `▶ The game against ${esc(game.opponent)}, up to move ${mistake.move_no} · tap to skip`,
+    title: first ? `⤓ Your game against ${esc(game.opponent)}`
+      : walk ? `▶ The game goes on, to move ${mistake.move_no}`
+      : `▶ The game against ${esc(game.opponent)}, up to move ${mistake.move_no}`,
     show: (f) => Board.show({ fen: f.fen, legal: [], interactive: false, last: f.last }),
   });
   if (state.puzzle !== p || p.line.length || state.result) return;   // moved on meanwhile
