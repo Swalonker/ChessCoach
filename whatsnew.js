@@ -106,6 +106,7 @@ export const NEW = [
   { id: "course-tactics-lure", date: "2026-12-23", view: "middlegame", title: "New middlegame tactics: Lure and deflect, Surprise moves" },
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
+  { id: "endgame-path", date: "2026-12-23", view: "endgames", title: "Endgames: pick one on a board, see the idea, play it out, find it in your games" },
 ];
 
 const DAYS = 21;

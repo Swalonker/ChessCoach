@@ -1,0 +1,402 @@
+// The endgame path (Learn > Endgames): pick an ending on a board, then three
+// steps for it. 1 The idea: the ending played through on a board, the coach
+// saying why. 2 Play it out against the engine (the board of app.js showEndgame).
+// 3 Your games: where endings of this kind came up in your own games.
+// The positions and their ideas are endgames.js, the lines endlines.js (built
+// and engine-checked by tools/build_endlines.mjs), the look learnpath.js.
+// Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
+// same for the mid game tactics. And the end game tactics."
+
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261223g";
+import { ENDLINES } from "./endlines.js?v=20261223g";
+import { Chess } from "./chess.js?v=20261223g";
+import { PIECES } from "./pieces.js?v=20261223g";
+import { newTag } from "./whatsnew.js?v=20261223g";
+import * as LP from "./learnpath.js?v=20261223g";
+
+const AREA = "endgames";
+const KIND_KEY = "chess-coach.endpath-kind";
+const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
+  "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
+const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
+const STEPS = [["idea", "The idea"], ["play", "Play it out"], ["games", "Your games"]];
+const END_WORDS = { mate: "Checkmate.", draw: "A draw.", queen: "The pawn queens.", bare: "Only a basic mate is left.",
+  ahead: "Material is won.", held: "They get nowhere: a draw.", more: "From here it is the same work to the end." };
+
+const THEIR_MOVE = "#e8913a";   // the other side's move, orange as in the courses
+let app = null;        // what app.js hands over (see endDeps there)
+let see = null;        // the line being shown: { sc, at (moves played), frames, timer }
+
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const typeOf = (id) => ENDGAME_TYPES.find((t) => t.id === id) || ENDGAME_TYPES[0];
+const scenario = (id) => SCENARIOS.find((s) => s.id === id);
+const sideOf = (sc) => sc.fen.split(" ")[1];
+
+// ---- drawings ---------------------------------------------------------------
+// A scenario's marks ("Ye4" a ring, "Ga1a5" an arrow) as things to draw.
+function marksOf(sc) {
+  const ink = { G: app.MINE, Y: app.THEIRS, R: app.WRONG };
+  return (sc.marks || []).map((m) => ({ from: m.slice(1, 3), to: m.slice(3, 5) || m.slice(1, 3), color: ink[m[0]] || app.THEIRS }));
+}
+/** A still board with drawings over it. */
+function picture(fen, me, marks = [], last = [], prefix = "ep") {
+  const flipped = me === "b";
+  const centre = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
+  return `<span class="tree-board">${app.stillBoard(fen, me, last)}${marks.length
+    ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${app.overlay(marks, centre, prefix + "-")}</svg>` : ""}</span>`;
+}
+const startPicture = (sc, prefix) => picture(sc.fen, sideOf(sc), marksOf(sc), [], prefix);
+
+// ---- which ending a position is ---------------------------------------------
+/** The type id of a position by what is left on the board, or null while it is no ending yet. */
+export function kindOf(fen) {
+  const board = fen.split(" ")[0];
+  const w = (board.match(/[QRBN]/g) || []).sort().join(""), b = (board.match(/[qrbn]/g) || []).sort().join("").toUpperCase();
+  const pawns = /[pP]/.test(board);
+  const [more, less] = w.length >= b.length ? [w, b] : [b, w];
+  if (!more) return pawns ? "pawns" : null;
+  if (!pawns && !less && ["Q", "R", "RR", "BB", "BN"].includes(more)) return "mates";
+  if (!pawns && !["QR", "RB", "RN"].includes(more + less) && !(more === "Q" && !less)) return null;
+  const pair = more + less;
+  if (pair === "R" || pair === "RR") return "rooks";
+  if (pair === "B" || pair === "BB") return "bishops";
+  if (pair === "N" || pair === "NN") return "knights";
+  if ((w === "B" && b === "N") || (w === "N" && b === "B")) return "bishop-knight";
+  if (pair === "RB" || pair === "RN") return "rook-minor";
+  if (pair === "Q" || pair === "QQ" || pair === "QR") return "queens";
+  return null;
+}
+
+// The endings in your games: for each game the first position of each kind that
+// stayed on the board for three moves. [{ game, kind, ply, fen, last, slip }]
+let foundFor = "", found = [];
+function yourEndings() {
+  const games = app.games();
+  const sig = games.length + ":" + (games[0] ? games[0].key : "") + ":" + (games[games.length - 1] ? games[games.length - 1].key : "");
+  if (sig === foundFor) return found;
+  const spot = (fen) => fen.split(" ").slice(0, 4).join(" ");
+  const out = [];
+  const newest = games.filter((g) => g.pgn).sort((a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date))).slice(0, 200);
+  for (const game of newest) {
+    const plies = app.plies(game);
+    const seen = new Set();
+    let run = null;
+    const close = (to) => {
+      if (!run || seen.has(run.kind) || to - run.ply < Math.min(6, plies.length - run.ply)) return;
+      seen.add(run.kind);
+      const slip = (game.mistakes || []).map((m) => plies.findIndex((p) => spot(p.before) === spot(m.fen)))
+        .filter((k) => k >= run.ply && k < to).sort((a, b) => a - b)[0];
+      const prev = plies[run.ply - 1];
+      out.push({ game, kind: run.kind, ply: run.ply, fen: plies[run.ply].before, last: prev ? [prev.uci.slice(0, 2), prev.uci.slice(2, 4)] : [],
+        slip: slip == null ? null : { ply: slip, move: Number(plies[slip].before.split(" ")[5]) } });
+    };
+    plies.forEach((p, k) => {
+      const kind = kindOf(p.before);
+      if (run && run.kind === kind) return;
+      close(k);
+      run = kind ? { kind, ply: k } : null;
+    });
+    close(plies.length);
+  }
+  foundFor = sig;
+  found = out;
+  return out;
+}
+
+// ---- the pick page ----------------------------------------------------------
+function stop() {
+  if (see && see.timer) clearTimeout(see.timer);
+  see = null;
+}
+
+function tally(type, done) {
+  return type.items.filter((sc) => done[sc.id] && LP.progress(AREA, sc.id).done.includes("idea")).length;
+}
+
+/** Learn > Endgames. `kind` opens one type; otherwise the one you were in. */
+export function showEndpath(deps, kind) {
+  app = deps;
+  stop();
+  app.setNav("endgames");
+  app.track("view-endgames");
+  let at = kind;
+  if (!at) { try { at = sessionStorage.getItem(KIND_KEY); } catch (err) { /* the first type */ } }
+  const done = endgameProgress();
+  if (!ENDGAME_TYPES.some((t) => t.id === at)) {
+    const last = LP.started(AREA)[0], sc = last && scenario(last.id);
+    at = sc ? sc.type.id : (ENDGAME_TYPES.find((t) => tally(t, done) < t.items.length) || ENDGAME_TYPES[0]).id;
+  }
+  const draw = () => {
+    const type = typeOf(at), mine = yourEndings();
+    const next = type.items.find((sc) => !done[sc.id]) || type.items[0];
+    const games = mine.filter((e) => e.kind === type.id);
+    app.view.innerHTML = `<div class="path-pick with-board end-pick">
+      <div class="path-pick-board">
+        <div class="end-kinds" role="tablist">${ENDGAME_TYPES.map((t) => `<button class="end-kind${t.id === at ? " on" : ""}" data-kind="${t.id}" role="tab" aria-selected="${t.id === at}">
+          <span class="end-kind-icon">${[...ICON[t.id]].map((p) => PIECES[p]).join("")}</span>
+          <b>${esc(SHORT[t.id])}</b><small>${tally(t, done)}/${t.items.length}</small></button>`).join("")}</div>
+        <button class="end-stage" data-path-pick="${esc(next.id)}">
+          ${startPicture(next, "stage")}
+          <span class="end-stage-name"><span><small>${next.goal === "win" ? "Win" : "Draw"}</small><b>${esc(next.name)}</b></span>
+            <span class="btn">${LP.progress(AREA, next.id).done.length ? "Go on" : "Learn it"}</span></span>
+        </button>
+      </div>
+      <div class="end-list">
+        <h3 class="section">${esc(type.name)}${newTag("endgame-path")}</h3>
+        ${LP.tiles(type.items.map((sc) => {
+          const p = LP.progress(AREA, sc.id), n = (p.done.includes("idea") ? 1 : 0) + (done[sc.id] ? 1 : 0) + (p.done.includes("games") ? 1 : 0);
+          return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === next.id,
+            tag: n === STEPS.length ? "✓ Done" : n ? `${n} of ${STEPS.length}` : sc.goal === "win" ? "Win" : "Draw" };
+        }))}
+        ${games.length ? `<h3 class="section">In your games</h3>${gamesBar(games)}${gameTiles(games.slice(0, 4))}` : ""}
+        <div class="end-more">
+          ${type.puzzles && app.canFetch() ? `<button class="btn secondary" id="end-puzzles">Puzzles from real games</button>` : ""}
+          <button class="btn quiet" id="end-old">All endgames and courses</button>
+        </div>
+      </div>
+    </div>`;
+    for (const b of app.view.querySelectorAll("[data-kind]")) b.onclick = () => {
+      at = b.dataset.kind;
+      try { sessionStorage.setItem(KIND_KEY, at); } catch (err) { /* a convenience only */ }
+      draw();
+    };
+    LP.wirePick(app.view, (id) => { window.scrollTo(0, 0); showPath(app, id); });
+    wireGames(app.view, games, () => showEndpath(app, at));
+    const puzzles = document.getElementById("end-puzzles");
+    if (puzzles) puzzles.onclick = () => { window.scrollTo(0, 0); app.track("endgame-puzzles"); app.puzzles(type, () => showEndpath(app, at)); };
+    document.getElementById("end-old").onclick = () => { window.scrollTo(0, 0); app.oldPage(); };
+    const on = app.view.querySelector(".end-kind.on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+  };
+  draw();
+}
+
+// ---- your games --------------------------------------------------------------
+const RESULT = { Win: "won", Draw: "drawn", Loss: "lost" };
+function gamesBar(games) {
+  const n = { Win: 0, Draw: 0, Loss: 0 };
+  for (const e of games) if (n[e.game.result] != null) n[e.game.result] += 1;
+  return `<div class="end-bar" aria-label="${games.length} games">${["Win", "Draw", "Loss"].filter((k) => n[k]).map((k) =>
+    `<span class="${RESULT[k]}" style="flex:${n[k]}"><b>${n[k]}</b> ${RESULT[k]}</span>`).join("")}</div>`;
+}
+function gameTiles(games) {
+  return `<div class="line-tiles end-games">${games.map((e) => `<button class="line-tile" data-end-game="${esc(e.game.key)}:${e.ply}">
+      ${picture(e.fen, e.game.colour === "Black" ? "b" : "w", [], e.last)}
+      <span class="line-name">${esc(e.game.opponent)}</span>
+      <span class="count ${RESULT[e.game.result] || ""}">${esc(e.game.result)}${e.slip ? ` · slip on move ${e.slip.move}` : ""}</span>
+    </button>`).join("")}</div>`;
+}
+function wireGames(root, games, back) {
+  for (const b of root.querySelectorAll("[data-end-game]")) b.onclick = () => {
+    const e = games.find((x) => `${x.game.key}:${x.ply}` === b.dataset.endGame);
+    if (!e) return;
+    window.scrollTo(0, 0);
+    app.track("endgame-own-game");
+    app.review(e.game, (e.slip ? e.slip.ply : e.ply) + 1, back);
+  };
+}
+
+// ---- the page of one ending --------------------------------------------------
+function stepList(sc) {
+  const p = LP.progress(AREA, sc.id), played = endgameProgress()[sc.id], line = frames(sc);
+  const mine = yourEndings().find((e) => e.kind === sc.type.id);
+  const end = line[line.length - 1];
+  return [
+    { id: "idea", name: STEPS[0][1], pic: startPicture(sc, "s1"), done: p.done.includes("idea") },
+    { id: "play", name: STEPS[1][1], pic: picture(end.fen, sideOf(sc), [], end.last), done: Boolean(played) },
+    { id: "games", name: STEPS[2][1], pic: mine ? picture(mine.fen, mine.game.colour === "Black" ? "b" : "w", [], mine.last) : picture(sc.fen, sideOf(sc)), done: p.done.includes("games") },
+  ];
+}
+
+/** One ending: its steps, the open one below them. `step` opens that step. */
+export function showPath(deps, id, step) {
+  app = deps;
+  stop();
+  const sc = scenario(id);
+  if (!sc) return showEndpath(deps);
+  app.setNav("endgames", { sub: sc.id });
+  const p = LP.progress(AREA, sc.id);
+  let at = STEPS.some((s) => s[0] === step) ? step : STEPS.some((s) => s[0] === p.at) ? p.at : "idea";
+  app.view.innerHTML = LP.shell({ back: "Endgames", pic: startPicture(sc, "head"), eyebrow: `${sc.type.name} · ${sc.goal === "win" ? "win" : "draw"}`,
+    title: sc.name, steps: stepList(sc), at });
+  const open = (to) => {
+    stop();
+    app.view.querySelector(".path").classList.remove("end-seeing");
+    at = to;
+    LP.stepAt(AREA, sc.id, to);
+    LP.drawSteps(app.view, stepList(sc), at, open);
+    const body = document.getElementById("path-body");
+    if (to === "idea") ideaStep(sc, body, open);
+    else if (to === "play") playStep(sc, body);
+    else gamesStep(sc, body, open);
+  };
+  LP.wireShell(app.view, open, () => { window.scrollTo(0, 0); showEndpath(app, sc.type.id); });
+  open(at);
+}
+
+// ---- step 1: the idea --------------------------------------------------------
+// Every position of the line: { fen, last, san, mine, no } after `k` moves.
+const framesOf = new Map();
+function frames(sc) {
+  if (framesOf.has(sc.id)) return framesOf.get(sc.id);
+  const out = [{ fen: sc.fen, last: [], san: "", mine: false, no: 0 }];
+  const line = ENDLINES[sc.id];
+  try {
+    const board = new Chess(sc.fen), me = sideOf(sc);
+    for (const uci of (line ? line.moves.split(" ") : [])) {
+      const no = Number(board.fen().split(" ")[5]), white = board.turn() === "w";
+      const m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+      out.push({ fen: board.fen(), last: [m.from, m.to], san: `${no}.${white ? "" : ".."} ${m.san}`, mine: (white ? "w" : "b") === me, no, piece: m.piece, uci });
+    }
+  } catch (err) { /* the line stops where it stopped */ }
+  framesOf.set(sc.id, out);
+  return out;
+}
+
+// Which idea the coach says after `k` moves: as written for the line, else the ideas in turn.
+function ideaAt(sc, k, total) {
+  const say = (ENDLINES[sc.id] || {}).say;
+  if (say) {
+    let n = 1;
+    for (const [from, idea] of Object.entries(say).sort((a, b) => Number(a[0]) - Number(b[0]))) if (Number(from) <= k) n = idea;
+    return n - 1;
+  }
+  return Math.min(sc.ideas.length - 1, Math.floor((k * sc.ideas.length) / (total + 1)));
+}
+
+// What is drawn after `k` moves: the idea's marks on the first position; later the
+// move as an arrow, the squares the idea is about, the road of a pawn that runs,
+// and the square between two kings that face each other.
+function drawingsAt(sc, list, k) {
+  if (!k) return marksOf(sc);
+  const f = list[k], out = marksOf(sc).filter((m) => m.from === m.to).map((m) => ({ ...m, opacity: 0.55 }));
+  out.push({ from: f.last[0], to: f.last[1], color: f.mine ? app.MINE : THEIR_MOVE });
+  const board = f.fen.split(" ")[0], me = sideOf(sc);
+  if (f.mine && f.piece === "p") {
+    const file = f.last[1][0], rank = Number(f.last[1][1]), goal = me === "w" ? 8 : 1;
+    if (rank !== goal && !blocked(f.fen, file, rank, goal)) out.push({ from: f.last[1], to: file + goal, color: app.MINE, thin: true });
+  }
+  if (sc.type.id === "pawns" || sc.id === "rook-mate") {
+    const where = (ch) => { const rows = board.split("/"); for (let r = 0; r < 8; r++) { let c = 0; for (const x of rows[r]) { if (/\d/.test(x)) c += Number(x); else { if (x === ch) return [c, 8 - r]; c += 1; } } } return null; };
+    const a = where("K"), b = where("k");
+    if (a && b && ((a[0] === b[0] && Math.abs(a[1] - b[1]) === 2) || (a[1] === b[1] && Math.abs(a[0] - b[0]) === 2))) {
+      const sq = "abcdefgh"[(a[0] + b[0]) / 2] + (a[1] + b[1]) / 2;
+      out.push({ from: sq, to: sq, color: f.mine ? app.MINE : app.WRONG });
+    }
+  }
+  return out;
+}
+function blocked(fen, file, rank, goal) {
+  const rows = fen.split(" ")[0].split("/"), col = "abcdefgh".indexOf(file), step = goal > rank ? 1 : -1;
+  for (let r = rank + step; r !== goal + step; r += step) {
+    let c = 0;
+    for (const x of rows[8 - r]) { if (/\d/.test(x)) c += Number(x); else { if (c === col) return true; c += 1; } }
+  }
+  return false;
+}
+
+function ideaStep(sc, body, open) {
+  const list = frames(sc), total = list.length - 1, me = sideOf(sc);
+  see = { sc, at: 0, timer: null };
+  const mine = see;
+  body.innerHTML = `<div class="end-see">
+      <div class="end-see-board"><div id="end-board"></div>
+        <p class="end-move"><span id="end-move"></span><span class="end-dots" id="end-dots"></span></p></div>
+      <div class="end-see-side">
+        <div class="end-coach"><span class="q-face"><img src="art/ai-coach.webp?v=${app.V}" alt="Coach"></span>
+          <p class="end-say" id="end-say"></p></div>
+        <div class="end-ctl" id="end-ctl"></div>
+      </div></div>`;
+  app.view.querySelector(".path").classList.add("end-seeing");
+  const draw = () => {
+    const k = mine.at, f = list[k], idea = ideaAt(sc, k, total), over = k >= total;
+    document.getElementById("end-board").innerHTML = picture(f.fen, me, drawingsAt(sc, list, k), f.last, "see");
+    document.getElementById("end-move").innerHTML = k
+      ? `<span class="${f.mine ? "mine" : "theirs"}">${f.mine ? "You" : "They"}</span> ${esc(f.san)}${over ? ` · ${esc(END_WORDS[(ENDLINES[sc.id] || {}).end] || "")}` : ""}`
+      : `You are ${me === "w" ? "White" : "Black"}${sc.goal === "win" ? " and win" : " and hold the draw"}`;
+    document.getElementById("end-say").textContent = sc.ideas[idea];
+    document.getElementById("end-dots").innerHTML = sc.ideas.map((_, i) => `<i class="${i === idea ? "on" : ""}">${i + 1}</i>`).join("");
+    const ctl = document.getElementById("end-ctl");
+    ctl.innerHTML = `<button class="btn quiet" id="end-back"${k ? "" : " disabled"} aria-label="Back">&#8249;</button>
+      ${over ? LP.nextButton(STEPS[1][1]) : `<button class="btn" id="end-next">${k ? "Next move" : "Show me"} &#8250;</button>`}
+      <span class="end-count">${Math.ceil(k / 2)}/${Math.ceil(total / 2)}</span>`;
+    document.getElementById("end-back").onclick = () => { clearTimeout(mine.timer); mine.at = Math.max(0, k % 2 ? k - 1 : k - 2); draw(); };
+    const next = document.getElementById("end-next");
+    if (next) next.onclick = () => {
+      clearTimeout(mine.timer);
+      mine.at = Math.min(total, k + 1);
+      draw();
+      // Their reply follows by itself.
+      if (mine.at < total && mine.at % 2) mine.timer = setTimeout(() => { if (see === mine && mine.at % 2) { mine.at += 1; draw(); } }, 900);
+    };
+    const on = document.getElementById("path-next");
+    if (on) on.onclick = () => { window.scrollTo(0, 0); open("play"); };
+    if (over && !LP.progress(AREA, sc.id).done.includes("idea")) {
+      LP.stepDone(AREA, sc.id, "idea");
+      app.track("endgame-idea-seen");
+      LP.drawSteps(app.view, stepList(sc), "idea", open);
+    }
+  };
+  draw();
+}
+
+// ---- step 2: play it out -----------------------------------------------------
+function playStep(sc, body) {
+  const played = endgameProgress()[sc.id];
+  body.innerHTML = `<div class="end-see">
+      <div class="end-see-board">${startPicture(sc, "play")}</div>
+      <div class="end-see-side">
+        <ol class="end-ideas">${sc.ideas.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>
+        ${played ? `<p class="end-state">${played.clean ? "✓ Done without a slip" : "✓ Done with help"}</p>` : ""}
+        <button class="btn" id="end-play">${played ? "Play it again" : "Play against the engine"}</button>
+        ${played ? LP.nextButton(STEPS[2][1]) : ""}
+      </div></div>`;
+  document.getElementById("end-play").onclick = () => {
+    window.scrollTo(0, 0);
+    app.track("endgame-path-play");
+    app.play(SCENARIOS.findIndex((x) => x.id === sc.id), (to) => showPath(app, sc.id, to || "play"));
+  };
+  const next = document.getElementById("path-next");
+  if (next) next.onclick = () => { window.scrollTo(0, 0); showPath(app, sc.id, "games"); };
+}
+
+// ---- step 3: your games ------------------------------------------------------
+function gamesStep(sc, body, open) {
+  const type = sc.type, games = yourEndings().filter((e) => e.kind === type.id);
+  const k = type.items.findIndex((x) => x.id === sc.id), next = type.items[k + 1];
+  const word = type.name.toLowerCase();
+  body.innerHTML = `${games.length
+    ? `<h3 class="section">${esc(type.name)} in your games</h3>${gamesBar(games)}${gameTiles(games.slice(0, 8))}`
+    : `<div class="card end-none"><h2>No ${esc(word)} in your games yet</h2>
+        ${app.games().length ? "" : `<button class="btn" id="end-import">Import your games</button>`}</div>`}
+    <div class="end-more">
+      ${type.puzzles && app.canFetch() ? `<button class="btn secondary" id="end-puzzles">Puzzles from real games</button>` : ""}
+      <div class="endgame-learn" id="end-learn" hidden></div>
+      ${next ? `<button class="btn path-next" id="path-next">Next: ${esc(next.name)} &#8250;</button>` : `<button class="btn path-next" id="path-next">All endgames &#8250;</button>`}
+    </div>`;
+  const back = () => showPath(app, sc.id, "games");
+  wireGames(body, games, back);
+  const imp = document.getElementById("end-import");
+  if (imp) imp.onclick = () => { window.scrollTo(0, 0); app.home(); };
+  const puzzles = document.getElementById("end-puzzles");
+  if (puzzles) puzzles.onclick = () => { window.scrollTo(0, 0); app.track("endgame-puzzles"); app.puzzles(type, back); };
+  document.getElementById("path-next").onclick = () => { window.scrollTo(0, 0); if (next) showPath(app, next.id, "idea"); else showEndpath(app, type.id); };
+  // Where the type is explained: its courses and books, each with its cover.
+  if (type.learn.length) app.courseIndex().then((all) => {
+    const learn = document.getElementById("end-learn");
+    const list = type.learn.map((id) => all.find((c) => c.id === id)).filter(Boolean);
+    if (!learn || !list.length) return;
+    learn.innerHTML = `<p class="eyebrow">Explained in</p>${list.map((c) => `<button class="endgame-book" data-open-course="${esc(c.id)}">
+      ${c.cover ? `<span class="course-cover">${app.stillBoard(c.cover, c.side)}</span>` : ""}
+      <span><b>${esc(c.title)}</b><small>${c.group === "book" ? "Book" : "Course"}</small></span>
+      <span class="course-go" aria-hidden="true">›</span></button>`).join("")}`;
+    learn.hidden = false;
+    for (const b of learn.querySelectorAll("[data-open-course]")) b.onclick = () => { window.scrollTo(0, 0); app.openCourse(b.dataset.openCourse); };
+  }).catch(() => {});
+  if (!LP.progress(AREA, sc.id).done.includes("games")) {
+    LP.stepDone(AREA, sc.id, "games");
+    LP.drawSteps(app.view, stepList(sc), "games", open);
+  }
+}
+
+export function leaveEndpath() { stop(); }
