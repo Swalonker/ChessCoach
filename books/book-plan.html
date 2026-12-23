@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>What Do I Do Now?, an interactive chess book · e4c5</title>
+  <meta name="description" content="For the moment when the opening is over, nothing is hanging and you have no idea what to play.">
+  <link rel="canonical" href="https://e4c5.org/books/book-plan">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/books/book-plan">
+  <meta property="og:title" content="What Do I Do Now?">
+  <meta property="og:description" content="For the moment when the opening is over, nothing is hanging and you have no idea what to play.">
+  <meta property="og:image" content="https://e4c5.org/share/book-plan.jpg?v=528a674d">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="What Do I Do Now?. Every position on the board.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png?v=2">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>What Do I Do Now?</h1>
+    <p>For the moment when the opening is over, nothing is hanging and you have no idea what to play.</p>
+    <ol><li>The moment you do not know what to do</li><li>First, look for the loud moves</li><li>Take the pieces off the board</li><li>Eight pictures</li><li>A road with no pawns on it</li><li>Alekhine gets the file</li><li>Three heavy pieces on one file</li><li>One pawn, two stories</li><li>Your lonely pawn: Botvinnik attacks</li><li>Their lonely pawn: stop it, trade, collect</li><li>The second front</li><li>A weak pawn, and a hole in front of it</li><li>Smyslov wants one square</li><li>The knight moves in</li><li>The pawns point the way</li><li>White plays on the right</li><li>Black plays on the right</li><li>Attack with fewer pawns</li><li>Capablanca makes it look easy</li><li>The pawn goes to b5</li><li>A race</li><li>Spassky gives a pawn for a file</li><li>Three against two makes a new queen</li><li>Capablanca runs with three</li><li>The pawns start to walk</li><li>A piece ahead without taking anything</li><li>Alekhine locks the door</li><li>The other side of the house</li><li>Nobody can move</li><li>Two questions for a quiet board</li><li>Steinitz walks a knight round</li><li>The queen steps back</li><li>What does your opponent want?</li><li>One page to keep in your head</li><li>A whole game, thinking aloud</li><li>The pawns start to run</li><li>The laziest piece of all</li><li>Now it is your turn</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/openings">Openings</a></li><li><a href="/courses">Opening courses</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>

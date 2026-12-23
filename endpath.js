@@ -7,12 +7,12 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261223j";
-import { ENDLINES } from "./endlines.js?v=20261223j";
-import { Chess } from "./chess.js?v=20261223j";
-import { PIECES } from "./pieces.js?v=20261223j";
-import { newTag } from "./whatsnew.js?v=20261223j";
-import * as LP from "./learnpath.js?v=20261223j";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261224g";
+import { ENDLINES } from "./endlines.js?v=20261224g";
+import { Chess } from "./chess.js?v=20261224g";
+import { PIECES } from "./pieces.js?v=20261224g";
+import { newTag } from "./whatsnew.js?v=20261224g";
+import * as LP from "./learnpath.js?v=20261224g";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
@@ -214,14 +214,15 @@ export function showPath(deps, id, step) {
   stop();
   const sc = scenario(id);
   if (!sc) return showEndpath(deps);
-  app.setNav("endgames", { sub: sc.id });
+  app.setNav("endgames", { sub: sc.id, name: sc.name });
   const p = LP.progress(AREA, sc.id);
   let at = STEPS.some((s) => s[0] === step) ? step : STEPS.some((s) => s[0] === p.at) ? p.at : "idea";
   app.view.innerHTML = LP.shell({ back: "Endgames", pic: startPicture(sc, "head"), eyebrow: `${sc.type.name} · ${sc.goal === "win" ? "win" : "draw"}`,
     title: sc.name, steps: stepList(sc), at });
+  app.view.querySelector(".path").classList.add("seeing");
+  document.getElementById("app").dataset.layout = "theme";      // on a phone this head takes the place of the tabs
   const open = (to) => {
     stop();
-    app.view.querySelector(".path").classList.remove("end-seeing");
     at = to;
     LP.stepAt(AREA, sc.id, to);
     LP.drawSteps(app.view, stepList(sc), at, open);
@@ -307,7 +308,6 @@ function ideaStep(sc, body, open) {
           <p class="end-say" id="end-say"></p></div>
         <div class="end-ctl" id="end-ctl"></div>
       </div></div>`;
-  app.view.querySelector(".path").classList.add("end-seeing");
   const draw = () => {
     const k = mine.at, f = list[k], idea = ideaAt(sc, k, total), over = k >= total;
     document.getElementById("end-board").innerHTML = picture(f.fen, me, drawingsAt(sc, list, k), f.last, "see");
@@ -398,5 +398,3 @@ function gamesStep(sc, body, open) {
     LP.drawSteps(app.view, stepList(sc), "games", open);
   }
 }
-
-export function leaveEndpath() { stop(); }

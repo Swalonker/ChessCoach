@@ -12,11 +12,11 @@
 // A type has the courses and books that explain it (`learn`, course ids) and,
 // where Lichess has one, a puzzle theme for more positions of the kind.
 
-import { logAttempt } from "./traininglog.js?v=20261223j";
+import { logAttempt } from "./traininglog.js?v=20261224g";
 export const ENDGAME_TYPES = [
 { id: "mates", name: "Checkmates",
   about: "The mates with nothing else on the board. Every won ending comes down to one of them, so they have to be automatic.",
-  learn: ["book-capablanca", "endgame-essentials"], puzzles: null,
+  learn: ["book-endgame", "book-capablanca", "endgame-essentials"], puzzles: null,
   items: [
   { id: "queen-mate", name: "Mate with the queen", goal: "win", cap: 25,
     fen: "8/8/8/4k3/8/8/Q7/4K3 w - - 0 1",
@@ -62,7 +62,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "pawns", name: "Pawn endings",
   about: "Only kings and pawns. The king is the strongest piece here: it goes first and the pawns follow. One step can be the difference between a win and a draw.",
-  learn: ["book-capablanca", "endgame-essentials", "endgame-five-pawns", "endgame-pawns"], puzzles: "pawnEndgame",
+  learn: ["book-endgame", "book-capablanca", "endgame-essentials", "endgame-five-pawns", "endgame-pawns"], puzzles: "pawnEndgame",
   items: [
   { id: "pawn-win", name: "King and pawn: escort it home", goal: "win", until: "promote", cap: 20,
     fen: "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
@@ -168,7 +168,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "rooks", name: "Rook endings",
   about: "The endings you will play most. An active rook is worth more than a pawn: it belongs behind passed pawns, on the 7th rank, or far away giving checks.",
-  learn: ["endgame-rooks", "endgame-essentials"], puzzles: "rookEndgame",
+  learn: ["book-endgame", "endgame-rooks", "endgame-essentials"], puzzles: "rookEndgame",
   items: [
   { id: "lucena", name: "Rook ending: build the bridge (Lucena)", goal: "win", until: "promote", cap: 22,
     fen: "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
@@ -249,7 +249,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "bishops", name: "Bishop endings",
   about: "A bishop sees only half the board. With bishops on the same colour an extra pawn usually wins; with bishops on opposite colours even two extra pawns may not.",
-  learn: ["endgame-five-pawns"], puzzles: "bishopEndgame",
+  learn: ["book-endgame", "endgame-five-pawns"], puzzles: "bishopEndgame",
   items: [
   { id: "bishop-pawn", name: "Bishop and pawn: take the diagonal", goal: "win", until: "promote", cap: 30,
     fen: "8/KP6/8/3k4/8/8/7b/4B3 w - - 0 1",
@@ -298,7 +298,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "knights", name: "Knight endings",
   about: "Knight endings are played like pawn endings: the king has to be active, and a passed pawn far away usually decides. A knight is slow, and worst against a pawn on the edge.",
-  learn: [], puzzles: "knightEndgame",
+  learn: ["book-endgame"], puzzles: "knightEndgame",
   items: [
   { id: "knight-pawn", name: "Knight and pawn: guard from behind", goal: "win", until: "promote", cap: 30,
     fen: "8/8/8/1Pk5/8/8/4N3/7K w - - 0 1",
@@ -329,7 +329,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "bishop-knight", name: "Bishop against knight",
   about: "With pawns on both sides and open lines the bishop is better: it reaches both sides in one move. In blocked positions, or against a bishop shut in by its own pawns, the knight is better.",
-  learn: ["endgame-five-pawns"], puzzles: null,
+  learn: ["book-endgame", "endgame-five-pawns"], puzzles: null,
   items: [
   { id: "five-bn", name: "Bishop against knight, a pawn up", goal: "win", until: "ahead", cap: 80,
     fen: "4n1k1/p4ppp/8/8/8/3B4/PP3PPP/6K1 w - - 0 1",
@@ -368,7 +368,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "rook-minor", name: "Rook against bishop or knight",
   about: "Without pawns, a rook against a bishop or a knight is a draw if the defender knows where to stand. With pawns on both sides the rook usually wins.",
-  learn: [], puzzles: null,
+  learn: ["book-endgame"], puzzles: null,
   items: [
   { id: "rook-v-bishop-hold", name: "Bishop against rook: the safe corner", goal: "draw", hold: 10,
     fen: "8/8/8/8/3B4/5k2/r7/6K1 w - - 0 1",
@@ -407,7 +407,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "queens", name: "Queen endings",
   about: "The queen wins against almost anything, but a pawn one step from queening or a rook next to its king can still make it hard.",
-  learn: ["endgame-essentials"], puzzles: "queenEndgame",
+  learn: ["book-endgame", "endgame-essentials"], puzzles: "queenEndgame",
   items: [
   { id: "queen-v-pawn", name: "Queen against a pawn on the 7th", goal: "win", until: "promote", cap: 25,
     fen: "8/8/8/1K6/8/8/3pk3/6Q1 w - - 0 1",

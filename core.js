@@ -1,7 +1,8 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261223j";
+import { Chess } from "./chess.js?v=20261224g";
+import { Position, replay, headersOf } from "./position.js?v=20261224g";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -58,16 +59,33 @@ function engineWorker(source) {
   return { worker: new Worker(blobUrl), tidy: () => URL.revokeObjectURL(blobUrl) };
 }
 
+// A running engine holds some 85 MB. The site has several (the coach's own, one per
+// spare core for an import, the analysis board's, a bot's), and a phone reloads a page
+// that holds too much. So an engine that nobody asks anything for `restAfter` ms gives
+// its memory back, and on a phone every idle one does when the page goes to the
+// background. The next question starts it again, which takes a fraction of a second.
+const engines = new Set();
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && matchMedia("(pointer: coarse)").matches) for (const engine of engines) engine.rest();
+  });
+}
+
 export class Engine {
-  constructor() {
+  constructor(restAfter = 60000) {
     this.worker = null;
     this.listener = null;
     this.queue = Promise.resolve();
     this.starting = null;
     this.name = "";             // what the engine calls itself, once it has started
+    this.multi = 0;             // the MultiPV it was last told to use (subclasses), 0 = not told yet
+    this.restAfter = restAfter;
+    this.restTimer = null;
   }
 
+  /** Every question begins with this: the engine is running, or starts now. */
   start() {
+    this.restLater();
     if (!this.starting) {
       this.starting = ENGINE_SOURCES.reduce(
         (attempt, source) => attempt.catch(() => this.spawn(source, 25000)),
@@ -100,6 +118,8 @@ export class Engine {
         worker.onmessage = (ev) => { if (this.listener) this.listener(String(ev.data)); };
         this.worker = worker;
         this.name = name;
+        engines.add(this);
+        this.restLater();
         resolve();
       };
       worker.postMessage("uci");
@@ -212,9 +232,24 @@ export class Engine {
   }
 
   stop() {
+    clearTimeout(this.restTimer);
+    engines.delete(this);
     if (this.worker) this.worker.terminate();
     this.worker = null;
     this.starting = null;
+    this.multi = 0;
+  }
+
+  restLater() {
+    clearTimeout(this.restTimer);
+    this.restTimer = setTimeout(() => this.rest(), this.restAfter);
+  }
+
+  /** Give the memory back; in the middle of a search: a while after it. */
+  rest() {
+    if (!this.worker) return;
+    if (this.listener) this.restLater();
+    else this.stop();
   }
 }
 
@@ -229,35 +264,49 @@ async function evaluatePosition(engine, fen, nodes) {
 // ------------------------------------------------------------------ PGN
 const FINISHED = new Set(["1-0", "0-1", "1/2-1/2"]);
 
+const splitGames = (text) => text.replace(/\r/g, "").split(/\n\s*\n(?=\[)/).filter((chunk) => chunk.trim());
+
 /** Parse a PGN file with any number of games. Unreadable games are skipped. */
 export function readGames(text) {
   const games = [];
-  const chunks = text.replace(/\r/g, "").split(/\n\s*\n(?=\[)/);
-  for (const chunk of chunks) {
-    if (!chunk.trim()) continue;
-    const board = new Chess();
+  for (const chunk of splitGames(text)) {
     try {
-      board.loadPgn(chunk);
-    } catch (err) {
-      continue;
-    }
-    const history = board.history({ verbose: true });
-    if (!history.length) continue;
-    const clocks = {};
-    for (const note of board.getComments()) {
-      const clock = /\[%clk (\d+):(\d+):(\d+(?:\.\d+)?)\]/.exec(note.comment || "");
-      if (clock) clocks[note.fen] = Math.floor(Number(clock[1]) * 3600 + Number(clock[2]) * 60 + Number(clock[3]));
-    }
-    games.push({
-      headers: board.getHeaders(),
-      pgn: chunk.trim(),
-      moves: history.map((m) => ({
-        san: m.san, uci: m.from + m.to + (m.promotion || ""), color: m.color,
-        before: m.before, after: m.after, clock: clocks[m.after] ?? null,
-      })),
-    });
+      const { headers, moves } = replay(chunk);
+      if (moves.length) games.push({ headers, pgn: chunk.trim(), moves });
+    } catch (err) { /* the next one */ }
   }
   return games;
+}
+
+/**
+ * The games of a PGN file with only their headers read, enough to count, date and choose them.
+ * Going through every move of a month of games takes a phone a while, so choose from this list
+ * and read only the games you need (readMany).
+ */
+export function listGames(text) {
+  // Moves without headers: the result stands behind the last one.
+  return splitGames(text).flatMap((chunk) => (/^\s*\[Result\s+"[^"]/m.test(chunk) ? [{ headers: headersOf(chunk), pgn: chunk.trim() }] : readGames(chunk)));
+}
+
+/**
+ * readGames for many games, a few at a time, so that the page can still be used meanwhile.
+ * `source` is a PGN text or a list of games' PGNs (the chosen ones of listGames).
+ */
+export async function readMany(source, onProgress = () => {}) {
+  const chunks = Array.isArray(source) ? source : splitGames(source), games = [];
+  for (let i = 0; i < chunks.length;) {
+    for (const until = performance.now() + 40; i < chunks.length && performance.now() < until; i++) games.push(...readGames(chunks[i]));
+    onProgress(i, chunks.length);
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  return games;
+}
+
+/** A username as it was typed, or out of a pasted profile link, which also names the site. */
+export function nameFrom(typed) {
+  const link = /chess\.com\/member\/([\w-]{2,30})|lichess\.org\/@\/([\w-]{2,30})/i.exec(typed);
+  if (link) return { name: link[1] || link[2], site: link[1] ? "chesscom" : "lichess" };
+  return { name: typed.trim().replace(/^@/, ""), site: null };
 }
 
 /** Fair play: only finished games of standard chess are analysed. */
@@ -754,12 +803,12 @@ function verdict(puzzle, answer, loss, label) {
     return ["info", `**Playable.** ${answer} gives up ${lost} points, which is below the level of a mistake, so it passes. ${best} is stronger.`];
   }
   if (label === "Same as the game") {
-    return ["error", "**That is the move you played in the game.** It comes back in a few days, or press Retry to try it again now."];
+    return ["error", "**That is the move you played in the game.**"];
   }
   const improved = Math.round(puzzle.drop - loss);
   const note = improved >= 5 ? ` It does improve on your game move by ${improved} points.` : "";
   return [label === "Mistake" ? "warning" : "error",
-    `**${label}.** ${answer} gives up ${lost} points.${note} It comes back in a few days, or press Retry to try it again now.`];
+    `**${label}.** ${answer} gives up ${lost} points.${note}`];
 }
 
 /** Reschedule a puzzle after an attempt. Returns the new {box, due}. */
@@ -848,6 +897,19 @@ export function fenAfter(fen, ucis) {
     try { board.move(uciParts(uci)); } catch (err) { break; }
   }
   return board.fen();
+}
+
+/** Every position on the way: [fen, after one move, after two, ...]. After an illegal move it stays where it was. */
+export function fensAlong(fen, ucis) {
+  let board;
+  try { board = new Position(fen); } catch (err) { return [...ucis, ""].map((_, i) => fenAfter(fen, ucis.slice(0, i))); }
+  const list = [board.fen()];
+  for (const uci of ucis) {
+    try { board.move(uciParts(uci)); } catch (err) { break; }
+    list.push(board.fen());
+  }
+  while (list.length <= ucis.length) list.push(list[list.length - 1]);
+  return list;
 }
 
 export function sanOf(fen, uci) {

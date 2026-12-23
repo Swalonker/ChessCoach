@@ -5,7 +5,7 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Chess } from "./chess.js?v=20261223j";
+import { Position } from "./position.js?v=20261224g";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first.
 export const BANDS = [
@@ -77,7 +77,7 @@ export function example(mistakes, colourOf) {
   const sorted = mistakes.slice().sort((a, b) => b.drop - a.drop);
   for (const m of sorted) {
     try {
-      const board = new Chess(m.fen);
+      const board = new Position(m.fen);
       const side = board.turn();
       const mv = m.played && board.move(m.played);
       if (mv) return { fen: m.fen, side: colourOf ? colourOf(m) || side : side, uci: mv.from + mv.to, san: m.played, id: m.id };

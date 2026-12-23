@@ -4,21 +4,22 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223j";
-import * as aiCoach from "./aicoach.js?v=20261223j";
-import { newTag } from "./whatsnew.js?v=20261223j";
-import { BOOKS } from "./principles.js?v=20261223j";
-import { logAttempt } from "./traininglog.js?v=20261223j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223j";
+import * as core from "./core.js?v=20261224g";
+import * as aiCoach from "./coachaccess.js?v=20261224g";
+import { BOOKS } from "./authors.js?v=20261224g";
+import { miniArrow } from "./pieces.js?v=20261224g";
+import { logAttempt } from "./traininglog.js?v=20261224g";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224g";
 
-const V = "20261223j";
+const V = "20261224g";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
 const QUIZ_SIZE = 8;              // questions in one Quiz session
 const CHECK_NEW = 2;              // questions after a line you just learned (one after a review)
 
-let app = null;                   // { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard }
+let app = null;                   // { view, loading, setNav, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard }
+const newTag = (id) => app.newTag(id);
 let run = null;                   // the session on the board
 
 // Whose portrait speaks in the coach's place: a book course is taught by its author.
@@ -26,15 +27,24 @@ function teacherImg() {
   const t = run && run.course && BOOKS[run.course.teacher];
   return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 }
-let quizzes = null;               // courses/quiz.json once loaded: {course id: [question...]}
-const quizReady = () => loadQuiz().then((all) => { quizzes = all; return all; }).catch(() => (quizzes || {}));
+const quizzes = {};               // the questions of the courses that were opened: {course id: [question...]}
+const quizReady = (id) => loadQuiz(id).then((list) => { quizzes[id] = list; return list; }).catch(() => []);
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const squares = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 const sideName = (c) => (c === "w" ? "White" : "Black");
-const fenAt = (line, at) => core.fenAfter(line.start, line.moves.slice(0, at).map((m) => m.uci));
+// The positions of a line are worked out once: a page asks for the same ones again and again.
+const walked = new WeakMap();
+function fenAt(line, at) {
+  let w = walked.get(line);
+  if (!w || w.start !== line.start || w.moves !== line.moves || w.fens.length !== line.moves.length + 1) {
+    w = { start: line.start, moves: line.moves, fens: core.fensAlong(line.start, line.moves.map((m) => m.uci)) };
+    walked.set(line, w);
+  }
+  return w.fens[Math.max(0, Math.min(at, line.moves.length))];
+}
 const keyAt = (line, at) => line.start + "|" + line.moves.slice(0, at).map((m) => m.uci).join(" ");
 const mineAt = (line, at) => fenAt(line, at).split(" ")[1] === line.me;
 
@@ -122,7 +132,7 @@ export async function showCourses(deps) {
   stop();
   app.setNav("courses");
   app.track("view-courses");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
@@ -156,9 +166,9 @@ export async function showCourses(deps) {
 export async function showMiddlegame(deps) {
   app = deps;
   stop();
-  app.setNav("middlegame");
+  app.setNav("middlegame", { sub: "courses", name: "Middlegame courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
   app.track("view-middlegame");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
@@ -167,8 +177,10 @@ export async function showMiddlegame(deps) {
   }
   if (run) return;
   const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
-  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}`;
+  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}
+    ${app.tactics ? `<button class="btn quiet spaced" id="mg-path">&#8249; Middlegame tactics</button>` : ""}`;
   wire(all);
+  if (app.tactics) document.getElementById("mg-path").onclick = () => app.tactics();
 }
 
 // ---- The endgame courses, as rows at the top of the Endgames page.
@@ -346,12 +358,12 @@ export async function showCourse(deps, id) {
   app = deps;
   stop();
   app.setNav(id.startsWith("book-") ? "books" : "courses", { sub: id });   // a book: showBook below
-  const [course, quizAll] = await Promise.all([loadCourse(id), quizReady()]);
+  const [course, questions] = await Promise.all([loadCourse(id), quizReady(id), id.startsWith("book-") && typeface()]);
   if (run) return;
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
   const s = status(course), now = Date.now();
-  const questions = quizAll[course.id] || [];
   if (course.group === "book") return showBook(course, questions);
+  app.nameTab(course.title);
   const pct = Math.round((100 * s.learned) / s.total);
   const state = (line) => lineState(line, now);
   const tree = replyTree(course);
@@ -485,17 +497,6 @@ function openLine(course, line) {
 // more forks below opens the next one; an option that is one line opens that line.
 const them = (course) => (course.side === "w" ? "b" : "w");
 
-// An arrow on a small board (an 8 by 8 drawing laid over it).
-export function miniArrow(uci, color, flipped) {
-  const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
-  const [x1, y1] = at(uci.slice(0, 2)), [x2, y2] = at(uci.slice(2, 4));
-  const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-  const bx = x2 - ux * 0.42, by = y2 - uy * 0.42, w = 0.26;       // where the head starts
-  const p = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-  return `<g fill="${color}" stroke="none" opacity="0.92"><path d="M${p(x1 + ux * 0.3, y1 + uy * 0.3)} L${p(bx, by)}" stroke="${color}" stroke-width="0.17" stroke-linecap="round"/>
-    <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
-}
-
 // The moves from the first one to `node`, written out: "1. e4 e5 2. Nf3".
 function treeMoves(node) {
   const line = node.lines[0];
@@ -601,7 +602,7 @@ export async function showBooks(deps) {
   stop();
   app.setNav("books");
   app.track("view-books");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The books did not load</h2><button class="btn" id="retry">Try again</button></div>`;
@@ -652,13 +653,17 @@ function bookMoves(text, line) {
   });
 }
 
+// Where a page of a book ends depends on its typefaces, so those are there before the pages are laid
+// out. When that takes long they are not, and the pages are laid out again when they have arrived (showBook).
+const FACES = ['16px "Libre Caslon Text"', 'bold 16px "Libre Caslon Text"', "16px Karla", "600 16px Karla", "bold 16px Karla"];
+const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => document.fonts.load(face)))]).catch(() => {});
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 
 function showBook(course, questions, to = null, at = null) {
   const posKey = `${bookKey(course)}.at`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
-  app.setNav("books", { sub: course.id });
+  app.setNav("books", { sub: course.id, name: course.title });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
     try { const was = JSON.parse(localStorage.getItem(posKey) || "null"); if (was && was.c === c) at = was.i; } catch (e) { /* none */ }
@@ -810,6 +815,9 @@ function showBook(course, questions, to = null, at = null) {
     });
     el.dataset.para = paras++;
     el.innerHTML = el._words.join(" ");
+    // A diagram without moves shows what the paragraph just before it says: the board puts it up with that paragraph.
+    const next = blocks[i + 1], k = next && next.matches(".book-line") && !el.dataset.of ? Number(next.dataset.side) : -1;
+    if (k >= 0 && !sides[k].item.moves.length) el.dataset.pic = k;
   });
   src.remove();
   let pages = [], cur = 0, per = 1, rest = [];
@@ -842,6 +850,26 @@ function showBook(course, questions, to = null, at = null) {
     stage.classList.add("paging");
     let body = newPage();
     const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    // How many of `items` (the words of a paragraph, the moves of a score) this page has room for, when all
+    // of them are on it and are too many. Where they stand says it almost always; put(k) leaves the first k
+    // of them, to be sure. Every try lays the page out again, so a chapter opens much faster with few of them.
+    const most = (items, put) => {
+      const bottom = (i) => items[i].getBoundingClientRect().bottom;
+      const end = bottom(items.length - 1) - (body.scrollHeight - body.clientHeight - 1) + 0.5;
+      let k = 0;
+      for (let n = items.length; k < n;) { const mid = (k + n) >> 1; if (bottom(mid) <= end) k = mid + 1; else n = mid; }
+      let lo = 0, hi = items.length - 1, step = 1, last = null;
+      while (lo < hi) {
+        k = Math.min(hi, Math.max(lo + 1, k));
+        put(k);
+        const ok = fits();
+        if (ok) lo = k; else hi = k - 1;
+        if (step && (last === null || last === ok)) { k += ok ? step : -step; step *= 2; }
+        else { step = 0; k = Math.ceil((lo + hi) / 2); }
+        last = ok;
+      }
+      return lo;
+    };
     const queue = [...blocks];
     // A box of moves (the game's score, a side line) that is too long for a page goes on over the next one.
     const splitBox = (el) => {
@@ -849,8 +877,7 @@ function showBook(course, questions, to = null, at = null) {
       if (spans.length < 6) return false;
       if (!el._html) el._html = el.innerHTML;
       const keep = (k) => spans.forEach((x, i) => { x.hidden = i >= k; });
-      let lo = 0, hi = spans.length - 1;
-      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); keep(mid); if (fits()) lo = mid; else hi = mid - 1; }
+      const lo = most(spans, keep);
       keep(spans.length);
       if (lo < 4 || spans.length - lo < 2) return false;
       for (const x of spans.slice(lo)) x.remove();
@@ -871,10 +898,10 @@ function showBook(course, questions, to = null, at = null) {
       if (el.matches(".book-play") && body.children.length) body = newPage();      // every puzzle has a page, so the board shows the one you see
       body.append(el);
       if (fits()) continue;
+      if (el.matches(".book-foot") && !el.querySelector("button") && body.children.length > 1) { el.remove(); continue; }      // "End of chapter 2" gets no page of its own
       if (el._words) {                                 // a paragraph runs on to the next page
         const words = el._words;
-        let lo = 0, hi = words.length - 1;
-        while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); el.innerHTML = words.slice(0, mid).join(" "); if (fits()) lo = mid; else hi = mid - 1; }
+        let lo = most([...el.children], (k) => { el.innerHTML = words.slice(0, k).join(" "); });
         if (words.length - lo < 4) lo = words.length - 4;      // at least a few words go on to the next page
         if (lo >= 6) {
           el.innerHTML = words.slice(0, lo).join(" ");
@@ -885,6 +912,7 @@ function showBook(course, questions, to = null, at = null) {
           more.innerHTML = more._words.join(" ");
           more.dataset.rest = "1"; more.dataset.block = el.dataset.block; more.dataset.para = el.dataset.para;
           if (el.dataset.of) more.dataset.of = el.dataset.of;
+          if (el.dataset.pic) more.dataset.pic = el.dataset.pic;
           rest.push(more); queue.unshift(more);
           body = newPage();
           continue;
@@ -927,10 +955,10 @@ function showBook(course, questions, to = null, at = null) {
   const pick = () => {
     const page = pages[cur];
     if (!page) return;
-    const el = page.querySelector(".book-game, .book-line, .book-puzzle");
+    const el = page.querySelector(".book-game, .book-line, .book-puzzle, [data-pic]");
     let owner = null;
     if (el && el.matches(".book-game")) owner = examples.get(el.dataset.game);
-    else if (el && el.matches(".book-line")) owner = sideLine(Number(el.dataset.side));
+    else if (el && el.matches(".book-line, [data-pic]")) owner = sideLine(Number(el.dataset.side ?? el.dataset.pic));
     else if (el) owner = puzzleOwners[Number(el.dataset.puzzle)];
     else { const of = page.querySelector("[data-of]"); if (of) owner = examples.get(of.dataset.of); }
     if (!owner) { if (!panel.owner) { const g = examples.values().next().value; if (g) panel.use(g); else if (sides.length) panel.use(sideLine(0)); } return; }
@@ -955,6 +983,7 @@ function showBook(course, questions, to = null, at = null) {
     stopPace();
     if (bookReading || !owner || !owner.go || owner.kind === "puzzle") return;
     try { if (reader.on) return; } catch (e) { return; }
+    if (owner.kind === "side" && !owner.ucis.length) { pictures(page); return; }
     let to = 0;
     if (owner.kind === "game") {
       const plies = [...page.querySelectorAll(`.book-mv[data-ex="${owner.id}"]`)].map((x) => Number(x.dataset.ply));
@@ -994,6 +1023,32 @@ function showBook(course, questions, to = null, at = null) {
     };
     paceTimer = setTimeout(tick, next());
   };
+  // The still diagram of a paragraph goes on the board.
+  const picture = (k) => {
+    const o = panel.owner;
+    if (!(o && o.kind === "side" && o.k === k)) panel.use(sideLine(k));
+  };
+  // A page with several of them: each one goes on when the reader gets to its paragraph.
+  const pictures = (page) => {
+    const list = [];
+    let words = 0;
+    for (const el of page.querySelector(".book-body").children) {
+      if (el.dataset.pic) list.push([Number(el.dataset.pic), words]);
+      words += el.textContent.split(/\s+/).filter(Boolean).length;
+    }
+    const began = Date.now(), word = 60000 / readSpeed();
+    let was = panel.owner;
+    const turn = (i) => {
+      if (i >= list.length) { paceTimer = 0; return; }
+      paceTimer = setTimeout(() => {
+        if (panel.owner !== was || !stage.isConnected || pages[cur] !== page) { paceTimer = 0; return; }      // the reader chose another board, or left
+        picture(list[i][0]);
+        was = panel.owner;
+        turn(i + 1);
+      }, Math.max(list[i][1] * word - (Date.now() - began), 1800));
+    };
+    turn(list.length && list[0][0] === panel.owner.k ? 1 : 0);
+  };
   // How fast this reader reads, learned from the time spent on each page (words a minute).
   // A page flipped much faster than usual is skimmed, not read, and does not count.
   const SPEED = "chess-coach.book-wpm";
@@ -1030,9 +1085,11 @@ function showBook(course, questions, to = null, at = null) {
     b.querySelector(".book-arrow")?.remove();
     if (!name) return;
     // If the game on the board has that piece going there, show the board right after that move.
+    // When it stands there already ("the knight on c6"), the text is about this position: the board stays.
     const o = panel.owner;
     if (pc && o && o.ucis && o.go) {
-      const hits = o.ucis.map((u, i) => (u.slice(2, 4) === name && (o.fen(i).split(" ")[0].replace(/\d/g, (d) => ".".repeat(d)).replace(/\//g, "")["abcdefgh".indexOf(u[0]) + 8 * (8 - Number(u[1]))] || "").toLowerCase() === pc ? i + 1 : -1)).filter((i) => i > 0);
+      const on = (i, sq) => (o.fen(i).split(" ")[0].replace(/\d/g, (d) => ".".repeat(d)).replace(/\//g, "")["abcdefgh".indexOf(sq[0]) + 8 * (8 - Number(sq[1]))] || "").toLowerCase();
+      const hits = on(o.at, name) === pc ? [] : o.ucis.map((u, i) => (u.slice(2, 4) === name && on(i, u) === pc ? i + 1 : -1)).filter((i) => i > 0);
       const to = hits.find((i) => i >= o.at) || hits[hits.length - 1];
       if (to && to !== o.at) { if (o.take) o.take(0); o.go(to); }
     }
@@ -1081,6 +1138,7 @@ function showBook(course, questions, to = null, at = null) {
     let w = 0;
     while (w + 1 < times.length && times[w + 1] <= t) w++;
     if (p === reader.p && w === reader.w) return;
+    const began = p !== reader.p;
     reader.p = p; reader.w = w;
     for (const x of stage.querySelectorAll(".w.reading")) x.classList.remove("reading");
     const span = stage.querySelector(`[data-para="${reader.dom[p]}"] .w[data-w="${w}"]`);
@@ -1089,6 +1147,8 @@ function showBook(course, questions, to = null, at = null) {
     showVis(span.dataset.v);
     const n = pages.indexOf(span.closest(".book-page"));
     if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
+    const pic = span.closest("[data-para]").dataset.pic;
+    if (began && pic) picture(Number(pic));
     const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
     if (mv) point(mv);
     if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc); reader.lit = { p, w }; }
@@ -1171,7 +1231,7 @@ function showBook(course, questions, to = null, at = null) {
     const bar = document.querySelector(".book-bar");
     if (bar) window.scrollTo(0, Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 6));
   }
-  if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (stage.isConnected) { at = first(pages[cur]); open0(); } });
+  if (Array.from(document.fonts).some((face) => face.status === "loading")) document.fonts.ready.then(() => { if (stage.isConnected) { at = first(pages[cur]); open0(); } });
 
   if (bookEvents) bookEvents();
   let wide = window.innerWidth, tall = window.innerHeight, timer = 0;
@@ -1744,7 +1804,7 @@ function startLearn(course, lines) {
   if (!lines.length) return;
   app.track("course-learn");
   run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
-  quizReady();
+  quizReady(course.id);
   showLine();
 }
 
@@ -1753,7 +1813,7 @@ function startReview(course, lines, practice = false) {
   if (!lines.length) return;
   app.track("course-review");
   run = { course, lines, pos: 0, mode: "review", practice, results: [], seen: new Set(), intros: new Set() };
-  quizReady();
+  quizReady(course.id);
   showLine();
 }
 
@@ -1764,6 +1824,7 @@ function startReview(course, lines, practice = false) {
  * With `teach` (the routine's opening) every line goes the way a course teaches
  * it: shown move by move, then random parts, then the whole line from memory.
  * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next(), teach }.
+ * The tactics path adds `eyebrow` and `title` (what stands over the line) and `loose` (a line outside every course).
  * The Quest adds `top` (its own line over the board instead of the steps),
  * `memory` (from memory even when new) and `strict` (one try: the first wrong
  * move ends the line, and there is no "Show me"). `hintButton`: a Hint button beside "Show me".
@@ -1776,8 +1837,28 @@ export function routineLine(deps, course, line, hooks) {
   const mode = teach ? "learn" : k || tactics || hooks.memory ? "review" : "learn";
   run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, teach, results: [], seen: new Set(), intros: new Set(), routine: hooks };
   window.scrollTo(0, 0);
-  quizReady();
+  quizReady(course.id);
   showLine();
+}
+
+/**
+ * A lesson on some lines of a course, opened from another page (the Openings
+ * page): the new ones are taught, and when you know them all they are asked from
+ * memory. `home` = { label, go, nav }: the button that ends the lesson, where it
+ * leads, and the page it belongs to.
+ */
+export async function learnLines(deps, courseId, lineIds, home) {
+  app = deps;
+  stop();
+  let course = null;
+  try { course = await loadCourse(courseId); } catch (err) { course = null; }
+  const lines = course ? lineIds.map((id) => course.lines.find((l) => l.id === id)).filter(Boolean) : [];
+  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again."); return home.go(); }
+  const fresh = lines.filter((l) => !known(l.id));
+  window.scrollTo(0, 0);
+  if (fresh.length) startLearn(course, fresh);
+  else startReview(course, lines, lines.every((l) => known(l.id).d > Date.now()));
+  if (run) run.home = home;
 }
 
 // The routine's steps as dots over the board: done, now, still to come.
@@ -1808,12 +1889,14 @@ function showLine() {
   run.current = o;
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
-  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}${run.routine && run.routine.top ? " tp-run" : ""}"><div class="stage">
     ${run.routine ? run.routine.top || routineStrip(run.routine) : `<div class="progress">
+      <span class="eyebrow phase-top"></span>
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `Daily routine · ${esc(run.routine.label)}` : `${esc(course.title)} · ${esc(chapter.title)}`}</p>
+    <p class="category">${run.routine && run.tactics ? `${esc(run.routine.eyebrow || "Daily routine")} · ${esc(run.routine.label)}`
+      : `${esc(course.title)} · <span class="cat-chapter">${esc(chapter.title)}</span><b class="cat-line">${esc(line.name)}</b>`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -1822,12 +1905,12 @@ function showLine() {
     </div><div class="side"><div class="scroll">
     <div class="card prompt" id="prompt">
       <p class="eyebrow" id="phase"></p>
-      <h2>${run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
+      <h2>${run.routine && run.routine.title ? esc(run.routine.title) : run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face course-face">${teacherImg()}</span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
-        <ol class="plan-steps" id="plan-steps" hidden></ol>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
+        <ol class="plan-steps" id="plan-steps" hidden></ol>
         <div class="course-why" id="coach-why" hidden></div>
       </div>
       <p class="muted" id="so-far"></p>
@@ -1952,9 +2035,9 @@ function dock(html, handlers = {}) {
   for (const [id, fn] of Object.entries(handlers)) { const b = document.getElementById(id); if (b) b.onclick = fn; }
 }
 
+// Above the line's name, and on a phone at the top of the page.
 function setPhase(text) {
-  const el = document.getElementById("phase");
-  if (el) el.textContent = text;
+  for (const el of document.querySelectorAll(".course-board :is(#phase, .phase-top)")) { el.textContent = text; el.dataset.phase = text; }
 }
 
 // "Your move · 2...c6", "Their move · 3.Nf3"
@@ -2232,6 +2315,15 @@ function drillLabel(o) {
 
 const drillDone = (o) => o.ticked.size >= o.mine.length && o.parts >= o.minParts;
 
+// The board goes to another position. The reason of the move you just played may stay to be read,
+// under that move's name; anything else the coach said was about the old position.
+function leaveSpot(o) {
+  o.told = null;
+  const move = document.getElementById("coach-move");
+  if (move && move.textContent.startsWith("Your move ·")) move.textContent = move.textContent.replace("Your move", "Just played");
+  else coach("", "");
+}
+
 async function nextPart(o) {
   const { line, mine } = o;
   if (!mine.length) return o.review ? reviewDone(o) : finish(o);
@@ -2254,6 +2346,7 @@ async function nextPart(o) {
   o.partMissed = new Set();
   o.hintAt = null;
   drillLabel(o);
+  leaveSpot(o);
   dock("");
   app.setNote("");
   app.Board.mount({ fen: fenAt(line, from), legal: [], flipped: line.me === "b",
@@ -2313,6 +2406,7 @@ function wholeLine(o) {
   o.missed = new Set();
   o.hints = 0;
   o.times = [];
+  leaveSpot(o);
   dock("");
   app.setNote("");
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
@@ -2333,8 +2427,17 @@ async function play(o) {
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
   const auto = (at) => !drilling && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
-  while (o.at < end && (!mineAt(line, o.at) || auto(o.at))) {
-    await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
+  // A famous game (the tactics path) is played for you up to its moment: `lead` plies.
+  // "Skip" goes straight to the position before that moment.
+  const lead = (at) => !drilling && at < (line.lead || 0);
+  if (lead(o.at) && line.lead > 2) dock(`<div><button class="btn quiet" id="lead-skip">Skip to the moment</button></div>`, { "lead-skip": () => { o.skipLead = true; } });
+  while (o.at < end && (!mineAt(line, o.at) || auto(o.at) || lead(o.at))) {
+    if (o.skipLead && lead(o.at) && o.at < line.lead - 1) {
+      o.at = line.lead - 1;
+      app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(line.moves[o.at - 1].uci), arrows: [] });
+      soFar(line, o.at);
+    }
+    await wait(o.at === 0 ? 450 : lead(o.at) ? (o.skipLead ? 420 : line.lead - o.at > 6 ? 220 : 420) : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
@@ -2354,6 +2457,7 @@ async function play(o) {
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
+  if (line.ask && o.at === line.lead) coach("Your move", line.ask[0]);      // the moment of a famous game
   ask(o);
   o.askedAt = Date.now();
   if (run.routine) nudge(o, o.at);
@@ -2387,7 +2491,8 @@ function ask(o) {
 
 // The board's drawings while you look for a move, with the hint's ring once asked.
 function hintMarks(o) {
-  const marks = [...theirArrow(o.line, o.at), ...branchMarks(o.line, o.at)];
+  const moment = o.line.ask && o.at === o.line.lead ? marksOf(o.line.ask[1], o.line.me) : [];
+  const marks = [...theirArrow(o.line, o.at), ...moment, ...branchMarks(o.line, o.at)];
   return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
 }
 
@@ -2480,7 +2585,7 @@ function played(uci) {
     soFar(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
-    if (why) { o.told = { label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
+    if (why) { o.told = { at: o.at - 1, label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
     else if (o.why) coach("", "");
     o.why = false;
     dock("");
@@ -2680,12 +2785,16 @@ function routineFinish(o) {
   const clean = o.slips === 0 && !o.practiceSlips;
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
-  // The line goes into the course's schedule like any other.
-  if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
+  // The line goes into the course's schedule like any other (`loose`: it belongs to no course).
+  if (h.loose) { /* nothing to schedule */ }
+  else if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
   else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
+  // The why of a tactic's last move: the line ends on it, before you could read it. The tactics path
+  // has it in the coach's words (`told`), elsewhere it stands with the line's moves.
+  const told = run.tactics && o.told && o.told.at >= line.moves.length - 2 ? o.told : null;
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
-    slow: o.times.some((t) => t > h.slowAfter) };
+    slow: o.times.some((t) => t > h.slowAfter), told };
   const words = h.done(result);
   document.getElementById("prompt").remove();
   app.setNote("");
@@ -2696,6 +2805,7 @@ function routineFinish(o) {
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
+      ${told && !h.eyebrow ? `<p class="course-plan"><b>Why ${esc(told.label)}</b> ${esc(told.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.bad ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> ${esc(o.riftMiss.bad.why)}</p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
@@ -2738,15 +2848,15 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 function summary() {
   const r = run;
   run = null;
-  app.setNav("courses", { deep: true });
+  app.setNav((r.home && r.home.nav) || "courses", { deep: true });
   const clean = r.results.filter((x) => x.clean).length;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
       <h2>${r.mode === "learn" ? `${plural(r.results.length, "new line")} learned` : `${clean} of ${r.results.length} from memory`}</h2>
       <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
-      <button class="btn" id="to-course">Back to the course</button>
+      <button class="btn" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
     </div>${streakCard()}`;
-  document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
+  document.getElementById("to-course").onclick = () => (r.home ? r.home.go() : showCourse(app, r.course.id));
 }
 
 // ------------------------------------------------------------ the quiz
@@ -2814,7 +2924,7 @@ function question(q, { eyebrow, side, done }) {
 
 // ---- After a line: its questions. Two after a line you just learned, one after a review.
 function checkFor(o) {
-  if (o.checked || !quizzes || !run || run.again || run.tactics) return [];
+  if (o.checked || !run || run.again || run.tactics) return [];
   if (run.routine && run.routine.strict) return [];
   const mine = (quizzes[run.course.id] || []).filter((q) => q.line === o.line.id);
   if (!mine.length) return [];
@@ -2932,7 +3042,7 @@ export async function showFirstLines(deps, skip) {
   stop();
   app.setNav("courses", { deep: true });
   app.track("first-lines");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) { skip(); return; }
   if (run) return;

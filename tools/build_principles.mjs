@@ -3,7 +3,8 @@
 //   node tools/build_principles.mjs          write
 //   node tools/build_principles.mjs --check  fail when the function is out of date
 import { readFileSync, writeFileSync } from "node:fs";
-import { PRINCIPLES, BOOKS } from "../principles.js";
+import { PRINCIPLES } from "../principles.js";
+import { BOOKS } from "../authors.js";
 
 const file = new URL("../supabase/functions/coach/index.ts", import.meta.url);
 const ids = new Set();

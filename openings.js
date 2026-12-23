@@ -11,8 +11,8 @@
 // How well you know each line is kept in this browser, and decides when it
 // comes back: a clean run waits longer each time, a slip brings it back tomorrow.
 
-import { Chess } from "./chess.js?v=20261223j";
-import { openingOf } from "./strategy.js?v=20261223j";
+import { Position, gameMoves } from "./position.js?v=20261224g";
+import { openingOf } from "./strategy.js?v=20261224g";
 
 const EARLY = 15;          // a mistake up to this move counts as an opening mistake
 const DEPTH = 20;          // main lines are followed for at most this many half-moves
@@ -23,22 +23,9 @@ const KEY = "chess-coach.openings";
 const colourOf = (game) => (game.colour === "White" ? "w" : "b");
 const place = (fen) => fen.split(" ").slice(0, 4).join(" ");     // a position, whatever the move counters say
 
-function movesOf(game) {
-  if (game._opening) return game._opening;
-  const board = new Chess();
-  let moves = [];
-  try {
-    board.loadPgn(game.pgn || "");
-    moves = board.history({ verbose: true }).slice(0, 2 * EARLY + 2).map((m) => ({
-      uci: m.from + m.to + (m.promotion || ""), san: m.san, color: m.color, before: m.before, after: m.after }));
-  } catch (err) { moves = []; }
-  Object.defineProperty(game, "_opening", { value: moves, enumerable: false });
-  return moves;
-}
-
 function sanAt(fen, uci) {
   try {
-    const board = new Chess(fen);
+    const board = new Position(fen);
     const made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     return { san: made.san, after: board.fen() };
   } catch (err) { return null; }
@@ -52,12 +39,12 @@ export function repertoire(games) {
   const trouble = new Map();            // position -> the line that fixes it
 
   for (const game of games) {
-    const me = colourOf(game), moves = movesOf(game);
+    const me = colourOf(game), moves = gameMoves(game);
     for (const mistake of game.mistakes || []) {
       if (Number(mistake.move_no) > EARLY || !(mistake.best_pv || []).length) continue;
-      const at = moves.findIndex((m) => m.color === me && place(m.before) === place(mistake.fen));
-      if (at < 2) continue;                                   // nothing to rehearse before it
       const spot = place(mistake.fen);
+      const at = moves.findIndex((m) => m.color === me && m.before.startsWith(spot + " "));
+      if (at < 2) continue;                                   // nothing to rehearse before it
       if (trouble.has(spot)) {
         const known = trouble.get(spot);
         known.slips += 1;
@@ -87,18 +74,18 @@ export function repertoire(games) {
 
   // Main lines: walk the moves that at least two games share.
   for (const me of ["w", "b"]) {
-    const mine = games.filter((g) => colourOf(g) === me && movesOf(g).length >= 6);
+    const mine = games.filter((g) => colourOf(g) === me && gameMoves(g).length >= 6);
     const walk = (group, depth, path) => {
       const next = new Map();
       for (const game of group) {
-        const m = movesOf(game)[depth];
+        const m = gameMoves(game)[depth];
         if (!m) continue;
         if (!next.has(m.uci)) next.set(m.uci, { move: m, games: [] });
         next.get(m.uci).games.push(game);
       }
       const shared = [...next.values()].filter((n) => n.games.length >= 2).sort((a, b) => b.games.length - a.games.length);
       const myTurn = (depth % 2 === 0) === (me === "w");
-      const position = group.length && movesOf(group[0])[depth] ? place(movesOf(group[0])[depth].before) : "";
+      const position = group.length && gameMoves(group[0])[depth] ? place(gameMoves(group[0])[depth].before) : "";
       // Stop where the usual move is a known mistake: the trouble line covers it.
       if (!shared.length || depth >= DEPTH || (myTurn && trouble.has(position))) {
         const own = path.filter((m) => m.mine).length;
