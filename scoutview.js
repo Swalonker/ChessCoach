@@ -25,7 +25,7 @@ const remember = (key, value) => { try { localStorage.setItem("chess-coach." + k
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const other = (c) => (c === "w" ? "b" : "w");
 
-/** deps: { view, setNav, download, canFetch, toast, miniBoard, engines, INK, track } */
+/** deps: { view, setNav, download, canFetch, toast, miniBoard, withEngines, INK, track } */
 export function showScout(deps, id = null) {
   app = deps;
   stop();
@@ -317,7 +317,6 @@ async function analyseMore() {
   session.progress = progress();
   paintMistakes(session.progress);
   try {
-    const engines = await app.engines(games.length);
     let next = 0;
     const work = async (engine) => {
       while (next < games.length) {
@@ -345,7 +344,7 @@ async function analyseMore() {
         if (here()) paintMistakes(session.progress);
       }
     };
-    const outcomes = await Promise.allSettled(engines.map(work));
+    const outcomes = await app.withEngines(games.length, work);
     const failure = outcomes.find((o) => o.status === "rejected");
     if (failure && !(failure.reason && failure.reason.name === "AbortError")) throw failure.reason;
   } catch (err) {

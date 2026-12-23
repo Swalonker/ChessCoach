@@ -130,8 +130,8 @@ const state = {
   store: null,
   games: [],            // archive records, each with its mistakes
   stats: { attempts: 0, correct: 0, player: "" },
-  engine: new core.Engine(),
-  pool: [],             // extra engines, started for an import
+  engine: new core.Engine(300000),      // stays ready between two moves you think about
+  pool: [],             // extra engines, see withEngines()
   engineState: "idle",      // idle (not asked for yet) | loading | ready | failed
   run: null,            // {ids, pos, results: [{category, correct}]}
   puzzle: null,
@@ -2716,6 +2716,19 @@ function offerGames(text) {
 }
 
 /**
+ * Let the coach's own engine and one more per spare core do `work`, as many as
+ * there are `jobs` for. Each begins as soon as it runs; an extra one that does not
+ * start is left out, and a while after the work the extra ones stop by themselves.
+ */
+async function withEngines(jobs, work) {
+  await state.engine.start();
+  const extra = Math.max(0, Math.min(WORKERS, jobs) - 1);
+  while (state.pool.length < extra) state.pool.push(new core.Engine(15000));
+  return Promise.allSettled([work(state.engine),
+    ...state.pool.slice(0, extra).map((engine) => engine.start().then(() => work(engine), () => {}))]);
+}
+
+/**
  * Analyse games side by side, one engine per spare core, saving each finished
  * game. `onProgress(i, fraction)` reports per game. Returns the counts and the
  * new records; throws AbortError when stopped (finished games stay saved).
@@ -2723,13 +2736,6 @@ function offerGames(text) {
 async function analyseGames(games, player, nodes, signal, onProgress, onRecord) {
   let archived = 0, found = 0, unsaved = 0;
   const records = [];
-  await state.engine.start();
-  // One engine per spare core; a second engine that fails to start is simply left out.
-  while (state.pool.length < Math.min(WORKERS, games.length) - 1) state.pool.push(new core.Engine());
-  const engines = [state.engine];
-  for (const extra of state.pool.slice(0, Math.min(WORKERS, games.length) - 1)) {
-    if (await extra.start().then(() => true, () => false)) engines.push(extra);
-  }
   let next = 0, saving = Promise.resolve();
   const work = async (engine) => {
     while (next < games.length) {
@@ -2751,7 +2757,7 @@ async function analyseGames(games, player, nodes, signal, onProgress, onRecord) 
       });
     }
   };
-  const outcomes = await Promise.allSettled(engines.map(work));
+  const outcomes = await withEngines(games.length, work);
   await saving;
   const failure = outcomes.find((o) => o.status === "rejected");
   if (failure) throw failure.reason;
@@ -9427,15 +9433,7 @@ function openScout() {
   track("view-scout");
   later(() => import("./scoutview.js?v=20261223w"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
-    // The engines an import uses: the coach's own and one per spare core.
-    async engines(count) {
-      await state.engine.start();
-      const extra = Math.min(WORKERS, count) - 1;
-      while (state.pool.length < extra) state.pool.push(new core.Engine());
-      const list = [state.engine];
-      for (const e of state.pool.slice(0, extra)) if (await e.start().then(() => true, () => false)) list.push(e);
-      return list;
-    },
+    withEngines,
   }));
 }
 

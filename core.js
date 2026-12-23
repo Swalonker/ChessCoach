@@ -59,16 +59,33 @@ function engineWorker(source) {
   return { worker: new Worker(blobUrl), tidy: () => URL.revokeObjectURL(blobUrl) };
 }
 
+// A running engine holds some 85 MB. The site has several (the coach's own, one per
+// spare core for an import, the analysis board's, a bot's), and a phone reloads a page
+// that holds too much. So an engine that nobody asks anything for `restAfter` ms gives
+// its memory back, and on a phone every idle one does when the page goes to the
+// background. The next question starts it again, which takes a fraction of a second.
+const engines = new Set();
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && matchMedia("(pointer: coarse)").matches) for (const engine of engines) engine.rest();
+  });
+}
+
 export class Engine {
-  constructor() {
+  constructor(restAfter = 60000) {
     this.worker = null;
     this.listener = null;
     this.queue = Promise.resolve();
     this.starting = null;
     this.name = "";             // what the engine calls itself, once it has started
+    this.multi = 0;             // the MultiPV it was last told to use (subclasses), 0 = not told yet
+    this.restAfter = restAfter;
+    this.restTimer = null;
   }
 
+  /** Every question begins with this: the engine is running, or starts now. */
   start() {
+    this.restLater();
     if (!this.starting) {
       this.starting = ENGINE_SOURCES.reduce(
         (attempt, source) => attempt.catch(() => this.spawn(source, 25000)),
@@ -101,6 +118,8 @@ export class Engine {
         worker.onmessage = (ev) => { if (this.listener) this.listener(String(ev.data)); };
         this.worker = worker;
         this.name = name;
+        engines.add(this);
+        this.restLater();
         resolve();
       };
       worker.postMessage("uci");
@@ -213,9 +232,24 @@ export class Engine {
   }
 
   stop() {
+    clearTimeout(this.restTimer);
+    engines.delete(this);
     if (this.worker) this.worker.terminate();
     this.worker = null;
     this.starting = null;
+    this.multi = 0;
+  }
+
+  restLater() {
+    clearTimeout(this.restTimer);
+    this.restTimer = setTimeout(() => this.rest(), this.restAfter);
+  }
+
+  /** Give the memory back; in the middle of a search: a while after it. */
+  rest() {
+    if (!this.worker) return;
+    if (this.listener) this.restLater();
+    else this.stop();
   }
 }
 
