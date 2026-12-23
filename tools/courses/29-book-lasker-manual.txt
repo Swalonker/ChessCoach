@@ -9,16 +9,16 @@ audio: bm_lewis
 shelf: off
 level: Club
 cover: 4r1k1/p1pb1ppp/Qbp1r3/8/1P6/2Pq1B2/3P1PPP/R1B2RK1 b - - 0 1
-blurb: The world champion's great textbook. From its Third Book, The Combination: what a combination is, why it must have an idea, and how Morphy found his queen sacrifice. The first seven examples.
+blurb: The world champion's textbook on the combination, in his own words: what a combination is, its motifs, the desperado, threats, the typical sacrifices, the critic's eye, Zugzwang and the passed pawn, with about eighty positions on the board.
 // Source: Emanuel Lasker, Lasker's Manual of Chess (English edition written by the author,
 // 1927). Lasker died in 1941, so the book is in the public domain in the EU, and (published
 // 1927) in the US. Text and diagrams from the scan at archive.org (lasker-s-manual-of-chess);
-// the positions were read from the diagrams and replayed. This file starts with the Third Book,
-// "The Combination": its opening pages and examples 1 to 7 (book pages 109 to 114). The "|"
-// lines are the book's own words, with the moves rewritten in modern notation; the notes on the
-// moves, the "=" summaries and the "!" puzzles are written for this site in our own words.
-// Still to come: the rest of the Third Book (the motifs), the Fourth Book on position play, and
-// the other books of the Manual.
+// the positions were read from the diagrams and replayed. This file holds the whole Third Book,
+// "The Combination" (book pages 109 to 165), in 8 chapters. The "|" lines are the book's own
+// words, with the moves rewritten in modern notation (a few long variations are shortened); the
+// notes on the moves, the "=" summaries and the puzzles are written for this site in our own words.
+// Where the engine disagrees with the book, a note says so. Still to come: the Fourth Book on
+// position play and the other books of the Manual.
 
 part: Third Book | 1 | What a combination is
 # What a combination is
@@ -110,7 +110,7 @@ source: Lasker's Manual of Chess, Third Book, example 7 (Paulsen v Morphy, New Y
 !? 0 1 | White offers to trade queens. His king has only pawns in front of it, the bishop on f3 holds them together, and his queen's side pieces are shut in. What is the idea? | Take the bishop on f3 with the queen: the g-file opens for a rook check, and the bishop comes to h3 with a threat of mate | Trade queens on a6 ~ Then the attack is gone and White frees his pieces with the bishop to g4. | Take on f2 with the bishop, check ~ The king takes, and there is no queen check on a diagonal to follow.
 !! 0 5 | Take the bishop that holds his king's side together.
 
-part: The Combination | 2 | The motifs
+part: Third Book | 2 | The motifs
 # The motifs
 > An idea needs a motif: an immobile piece, a geometric line, an obstruction, a piece with too many tasks. Lasker names them one by one, with fourteen positions.
 | The combination is born in the brain of a Chess-player. Many thoughts see the light there: true and false, strong and weak, sound and unsound. They are born, jostle one another, and one of them, transformed into a move on the board, bears away the victory over its rivals.
@@ -792,4 +792,43 @@ fen: 8/5N1p/8/k7/8/K3Pp2/8/8 w - - 0 1
 source: Lasker's Manual of Chess, Third Book, promotion example 16 (Leonid Kubbel)
 1. Nd6 {The right line of play.} 1... f2 2. Nc4+ 2... Kb5 3. Nd2 {The knight stops the pawn, and Kb3 is threatened.}
 = The knight stops the pawn with a check that gains the time it needs.
+
+
+part: Third Book | 8 | Breaking through, and made-up combinations
+# Breaking through, and made-up combinations
+> The passed pawn as a weapon: a rook on the eighth rank, Reti's king that chases two goals at once, and pawns that break through a wall of pawns. Then Lasker's warning about composed combinations.
+## Thomas v Marshall
+| 18. Black, Marshall, to play and win, against Thomas. The motif here is the formidable effect of the Black Rook on the eighth rank involving simultaneous attack on King, Bishop, Knight, the weakness of White's b2 and the force of the Passed Pawn.
+| If now 3.Nc2, Rc8 or 3.Nd3, Ra1. Now the b-pawn Queens, followed by Rb1, is the threat, and White resigns.
+fen: r7/4bkpp/5p2/p7/bP1R4/4P3/1P3PPP/2B1NK2 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, promotion example 18 (Thomas v Marshall)
+1... Bb5+ 2. Kg1 {A note for this site: the engine finds that 2.Nd3 holds.} 2... axb4 3. Bd2 3... Ra1 4. f3 4... Rb1 5. Kf2 5... Rxb2 6. Kg3 6... b3 7. f4 7... Rxd2 8. Rxd2 8... Bb4 9. Rd1 9... Bxe1+ 10. Rxe1 10... Bd3 {And wins: the pawn runs.}
+= A rook on the first rank of the enemy hits king, bishop, knight and pawns at once, and the passed pawn does the rest.
+!! 8 1 | The king went to f2. Win the b-pawn with the rook.
+!? 2 1 | After 1...Bb5+ 2.Kg1 axb4, what is Black's plan? | The rook goes to the first rank, wins the b2 pawn, and the b-pawn runs | Trade the rooks on d4 ~ Black wants his rook active, not traded. | Attack the king with ...g5 ~ The king is safe enough; the queen's side is where Black wins.
+## Reti's king
+| 19. By R. Reti. White to play and draw. Most remarkably White can here utilize the nearly helpless c-pawn to aid his King in winning two important moves.
+| Now 3.Ke6 threatens to give life to the White Pawn. After 2...Kb6 3.Ke5 the King threatens again by Kd6 to give life to the White Pawn.
+fen: 7K/8/k1P5/7p/8/8/8/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 19 (R. Reti)
+1. Kg7 {The king walks towards the h-pawn and towards its own pawn at once.} 1... h4 2. Kf6 2... Kb6 {If 2...h3 3.Ke7, and the pawn queens with Black's.} 3. Ke5 {Again two threats.} 3... Kxc6 4. Kf4 {And the king catches the h-pawn.}
+= A king can chase two goals at once: on the diagonal it comes closer to both the h-pawn and its own pawn.
+!! 0 1 | The h-pawn is out of reach in a straight line. Walk the diagonal.
+!! 2 1 | Black pushed h4. Keep walking the diagonal.
+!! 4 1 | Black's king came back to b6. Threaten to support your pawn again.
+!? 0 1 | How can the white king, far away on h8, draw? | By walking the diagonal: each step approaches both the h-pawn and the c-pawn | By pushing the c-pawn at once ~ Kb6 wins it, and the h-pawn queens. | It cannot; Black wins ~ Reti's study shows that the king draws.
+## Breaking through
+| 20. An old method of breaking through. White to play and win. The White array of Pawns is able to obtain by force a Passed Pawn in breaking through the opposing array.
+| Of course, if 1...axb6 2.c6, bxc6 3.a6.
+fen: 8/ppp5/8/PPP5/5kpP/8/8/5K2 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 20
+1. b6 {The middle pawn breaks first.} 1... cxb6 2. a6 2... bxa6 3. c6 {And the c-pawn queens.}
+= Three pawns against three: push the middle one, then the side one, and the third pawn breaks through.
+|? @1 ; axb6 c6 bxc6 a6 ; If 1...axb6, 2.c6 bxc6 3.a6.
+!! 0 3 | Three pawns against three. Break through.
+| The task in a game between masters is evidently to obtain a passed pawn and to bring it home; and the fight round it uses every motif that we have seen: obstruction, the function of a piece, the desperado, the Zugzwang.
+| These instances will suffice as a beginning. It would be easy enough to increase their number. But it is not the multitude of examples that is instructive, for the multitude is confusing; it is the method which carries value as instruction, and the method has been sufficiently illustrated above to be thoroughly intelligible. The reader must now work by himself so that he may acquire the ability to apply the method however the circumstances may vary in detail.
+| To construct positions according to the motifs discussed above and thus to invent surprising combinations is as easy as telling a fairy tale. The reader may do so for practice, but is earnestly advised to do only a little of it. A method commonly followed with this end in view is to construct the final position which has some very surprising feature and then to lead up to it by a forced move and again to lead up to that position and so, always going backward a move to arrive at a position where the fundamental idea is fairly hidden.
+|_ But for all that, it is only the hard-fought game which produces the profoundest and most precious ideas, ideas which arise in the course of a struggle between two equal minds.
 
