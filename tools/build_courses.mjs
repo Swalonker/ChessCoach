@@ -86,12 +86,12 @@ for (const f of ["a", "b", "c", "d", "e"]) {
 
 function parse(text) {
   const course = { chapters: [] };
-  let chapter = null, part = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [], dia = null;
+  let chapter = null, part = null, title = null, fen = null, as = null, buf = [], plan = null, steps = [], rating = null, source = null, read = [], after = [], puzzles = [], dia = null, test = false;
   const flush = () => {
-    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null; return; }
+    if (!buf.length) { title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null; test = false; return; }
     if (!chapter) throw new Error("line before any chapter");
-    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read, after, puzzles, dia });
-    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null;
+    chapter.lines.push({ title, fen, as, text: buf.join(" "), plan, steps, rating, source, read, after, puzzles, dia, test });
+    buf = []; title = null; fen = null; as = null; plan = null; steps = []; rating = null; source = null; read = []; after = []; puzzles = []; dia = null; test = false;
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
@@ -105,7 +105,8 @@ function parse(text) {
     if (line.startsWith("# ")) { flush(); chapter = { title: line.slice(2).trim(), lines: [] }; if (part) { chapter.part = part; part = null; } course.chapters.push(chapter); continue; }
     if (line.startsWith(">") && chapter && !buf.length && !title) { chapter.about = ((chapter.about || "") + " " + line.slice(1).trim()).trim(); continue; }
     if (/^\|[_?]? /.test(line) && chapter) { (buf.length ? after : title ? read : (chapter.read ||= [])).push(line.slice(1)); continue; }
-    if (line.startsWith("! ") && buf.length) { puzzles.push(line.slice(2).trim()); continue; }
+    if (/^!([!?])? /.test(line) && buf.length) { puzzles.push(line.slice(1)); continue; }
+    if (/^test:\s*yes$/.test(line)) { test = true; continue; }      // this line is only there for its puzzles: the reading does not show it
     if (line.startsWith("- ") && buf.length) { steps.push(line.slice(2).trim()); continue; }
     if (line.startsWith("=") && buf.length) { plan = ((plan || "") + " " + line.slice(1).trim()).trim(); continue; }
     if ((m = line.match(/^fen:\s*(.*)$/))) { fen = m[1]; continue; }
@@ -150,14 +151,17 @@ function bookItem(raw, where, start, moves, me) {
   return mark ? { fen, moves: list, me: side, cap, mark } : { fen, moves: list, me: side, cap };
 }
 
-// "! <at> <n> | question | right answer | wrong answer ~ why not | ..." : a puzzle at the end of
-// the chapter, from this example after <at> half-moves, <n> half-moves long.
-function bookPuzzle(raw, where, moves) {
-  const [head, q, ...opts] = raw.split("|").map((x) => x.trim());
+// The puzzles of a book, from this example after <at> half-moves, <n> half-moves long:
+// "!! <at> <n> | question" : played on the board at the end of the chapter (answers may follow, they are kept but not shown)
+// "!? <at> <n> | question | right answer | wrong answer ~ why not | ..." : multiple choice, in the reading at the end of its section
+// "! <at> <n> | question | right answer | wrong answer ~ why not | ..." : kept in the file; shown only in a chapter without "!!" and "!?"
+function bookPuzzle(raw, where, moves, start, me) {
+  const kind = { "!": "play", "?": "ask" }[raw[0]], [head, q, ...opts] = raw.replace(/^[!?]/, "").split("|").map((x) => x.trim());
   const [at, n] = head.split(/\s+/).map(Number);
   if (!(at >= 0) || !(n > 0) || at + n > moves.length) throw new Error(`${where}: puzzle "${head}" does not fit the line`);
-  if (!q || opts.length < 2) throw new Error(`${where}: puzzle "${head}" needs a question and answers`);
-  return { at, n, q, o: opts.map((t) => { const [text, s] = t.split("~").map((x) => x.trim()); return s ? { t: text, s } : { t: text }; }) };
+  if (!q || (kind !== "play" && opts.length < 2)) throw new Error(`${where}: puzzle "${head}" needs a question and answers`);
+  if (kind === "play" && (start.split(" ")[1] === me) !== (at % 2 === 0)) throw new Error(`${where}: puzzle "${head}" does not start with your move`);
+  return { at, n, q, ...(kind ? { k: kind } : {}), o: opts.map((t) => { const [text, s] = t.split("~").map((x) => x.trim()); return s ? { t: text, s } : { t: text }; }) };
 }
 
 function build(course) {
@@ -229,7 +233,8 @@ function build(course) {
       const where = `${course.id}: "${name}"`, me = src.as || course.side;
       if (src.read && src.read.length) line.read = src.read.map((t) => bookItem(t, where, start, moves, me));
       if (src.after && src.after.length) line.after = src.after.map((t) => bookItem(t, where, start, moves, me));
-      if (src.puzzles && src.puzzles.length) line.puzzles = src.puzzles.map((t) => bookPuzzle(t, where, moves));
+      if (src.puzzles && src.puzzles.length) line.puzzles = src.puzzles.map((t) => bookPuzzle(t, where, moves, start, me));
+      if (src.test) line.test = true;
       return line;
     });
   }
