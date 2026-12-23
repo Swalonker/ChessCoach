@@ -9,14 +9,14 @@ audio: bm_lewis
 order: 2
 level: All levels
 cover: rn1q1rk1/pbp1bppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R2QK2R w KQ - 1 10
-blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to five so far: development, the Ruy Lopez, the Evans and the King's Bishop's Gambit.
+blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. The six opening lectures so far: development, the Ruy Lopez, the Evans and the King's Bishop's Gambit, the French Defence.
 // Source: Emanuel Lasker, Common Sense in Chess (London 1896), an abstract of twelve lectures
 // given in London in the spring of 1895. The author died in 1941, so the book is in the public
 // domain. The "|" lines are the book's own words, with the moves rewritten in modern notation;
 // the "|?" side lines are the variations the text gives. The notes on the moves, the "="
 // summaries and the "!" puzzles are written for this site in our own words. Where Stockfish
 // finds something the book did not, the note says so.
-// Lectures 1 to 5 are complete. Lectures 6 to 12 are still to come.
+// Lectures 1 to 6 are complete. Lectures 7 to 12 are still to come.
 
 part: Lectures | 1 | The first lecture: mobilise
 # The first lecture: mobilise
@@ -430,4 +430,94 @@ source: Common Sense in Chess, lecture 5
 | 17.Nd5. I have not dwelt on the constant violation of principle by Black. The consequence of his imaginative schemes is that none of his pieces are developed; and here White could have smashed Black up by advancing first d4.
 | 18.Bd6. A fine coup. 19.e5, obstructing the line from a8 to g7. A glorious finish.
 !! 40 5 | Mate in three.
+
+part: Lectures | 6 | The sixth lecture: the French Defence
+# The sixth lecture: the French Defence
+> Black blocks his own queen's bishop but also White's bishop on c4. Lasker weighs White's four answers to the attack on e4 and shows why 4.e5 with f4 gives White a fine king's side attack.
+| Gentlemen, as you have expressed the desire to have one of the close openings discussed, I have chosen to-night as subject of discussion the popular and important French defence, which arises when Black replies to White's 1.e4 with 1...e6.
+| This defence had for a long time the reputation of leading to a dull kind of game. In later years it has been found that it gives opportunities for a great many violent attacks of a character which it is difficult to obtain in any other opening.
+| The difference between Black's first move e6 and the other, e5, commonly chosen, is twofold. The Pawn at e6 blocks the long diagonal of the Black queen's bishop reaching up to h3, which is, I might say, almost naturally open to him. On the other hand, in the ordinary games which open with e4 on each side, the White king's bishop can take up a very strong diagonal from c4 pointing towards the initially weakest point in Black's camp, the square f7. This line also is obstructed. These two peculiarities give to the French defence a character of its own, which, with good play on the part of White, it should never lose.
+| The move which gives to the White pieces as much freedom as can be obtained in one single move is 2.d4, and just so on the part of Black, 2...d5. As early as this, opinions greatly differ as to the best continuation to be chosen by White. The attack has namely the choice: to sacrifice the e-pawn, to exchange it, to advance it, or to guard it.
+| The sacrifice may be at once dismissed. If we play 3.Nf3, dxe4; 4.Ng5, this may lead to a tricky game, but with sound and energetic play on the part of Black, a great advantage ought to accrue to the second player.
+## The early advance: 3.e5
+| The advance is equally inadvisable, as the early advance of Pawns unbacked by pieces always is. This may be the line of play to follow.
+source: Common Sense in Chess, lecture 6
+as: b
+1. e4 {The centre.} 1... e6 {The French defence.} 2. d4 {As much freedom as one move can give.} 2... d5 {And just so for Black.} 3. e5 {The pawn goes forward without pieces behind it.} 3... c5 {Black strikes at the base of the chain.} 4. c3 {White holds d4.} 4... Nc6 {More pressure on d4.} 5. Nf3 {Another guard.} 5... Qb6 {And more.} 6. Be2 {White develops.} 6... Nge7 {The knight heads for f5.} 7. O-O {White castles.} 7... Nf5 {Four black pieces bear on d4.}
+= Black's pieces all bear on d4: the pawns went forward before the pieces could support them.
+|? @8 ; f4 Qb6 Nf3 Bd7 b3 Nh6 Be3 Nf5 Bf2 cxd4 cxd4 Bb4+ ; Or 5.f4 Qb6 6.Nf3 Bd7 7.b3 Nh6 8.Be3 Nf5 9.Bf2 cxd4 10.cxd4 Bb4+: White comes, without compensation, into great difficulties.
+!! 5 1 | White has pushed the e-pawn without pieces to back it. Strike at the chain.
+
+## The exchange: 3.exd5
+| The exchange of the Pawns in the third move, 3.exd5 exd5, leads to a very even game, in which the advantage of the first move counts for very little. The game might go on as follows.
+source: Common Sense in Chess, lecture 6
+1. e4 1... e6 2. d4 2... d5 3. exd5 {The exchange.} 3... exd5 {Black takes back.} 4. Nf3 {Develops.} 4... Nf6 {So does Black.} 5. Bd3 5... Bd6 6. O-O 6... O-O 7. Bg5 {The pin.} 7... Be6 {Black guards d5.} 8. Nbd2 8... Nbd7 9. Re1 9... Re8 10. c3 {White supports d4.} 10... Nf8 {Black brings the knight round.} 11. Qc2 {White develops.} 11... c6 {Black secures d5.} 12. Re2 {White doubles on the e-file.} 12... Qc7 {Black develops.} 13. Bxf6 {A somewhat questionable exchange.} 13... gxf6 {Black takes back.} 14. Rae1 {The rooks are doubled.} 14... Ng6 {The knight guards.} 15. g3 {Black has the two bishops.}
+= The doubled rooks on the open file are balanced by Black's two bishops; the exchange on f6 even gives Black the better game.
+| 10.c3 (or 10.Ne5, Nf8). After 15.g3 the advantage of the doubled Rooks on the open file is counterbalanced by the strong position of the two Black Bishops, and Black may even have, on account of the somewhat questionable exchange at move 13, the superior game.
+| The want of finesse in this variation is accounted for by the Pawn position. The Pawn at d4 takes away a good square from the king's knight; it blocks the file of the Bishop from e3 to h7, or from c3 to g7; it further obstructs the d-file. If the two Pawns on the d-file could by some means be exchanged, the position would assume a very different character. As it is they are never to be got rid of, unless with the friendly assistance of your opponent.
+
+## Schwarz against Blackburne, Berlin 1881
+| A game well worth knowing is the one played by Blackburne against Schwarz in Berlin, 1881.
+source: Common Sense in Chess, lecture 6
+as: b
+1. e4 1... e6 2. d4 2... d5 3. exd5 3... exd5 4. Nf3 4... Bd6 5. Bd3 5... Nf6 6. O-O 6... O-O 7. Bg5 {White pins.} 7... Bg4 {Black pins too.} 8. Nc3 {White develops.} 8... Nc6 {Black too.} 9. Bxf6 {White is greedy.} 9... Qxf6 {Black takes back.} 10. Nxd5 {White wins a pawn.} 10... Qh6 {The queen eyes h2 and the pinned knight.} 11. h3 {White breaks the pin.} 11... Nxd4 {And Black won easily.}
+= White exchanged his bishop for a pinned knight to win a pawn; his king's position was exposed, and Black won easily.
+| 9.Bxf6. White is greedy to win a Pawn, and voluntarily exchanges Bishop for pinned Knight, always a great mistake.
+| 11...Nxd4, and Black (Blackburne) won easily, as White's King's position is exposed.
+!! 19 1 | White has taken the d-pawn. Find the queen's best square.
+!! 21 1 | Take a pawn: White's king is exposed.
+
+## The guard 3.Nc3 and 4.Bg5
+| The strongest move that comes under the heading of guarding the pawn is 3.Nc3. A custom has lately sprung up of posting this Knight at d2, where it obstructs the queen's bishop and the Queen. A good reply against such sickly policy is always to open up all lines quickly; for instance, in the given case to advance c5.
+| To the move actually chosen Black's answer is, as a rule, 3...Nf6. Now most players choose as continuation 4.Bg5, a move unquestionably against the rules of development, to which Black ought to reply as follows.
+source: Common Sense in Chess, lecture 6
+as: b
+1. e4 1... e6 2. d4 2... d5 3. Nc3 {The strongest guard.} 3... Nf6 {Black attacks e4 again.} 4. Bg5 {Against the rules of development.} 4... dxe4 {Black takes.} 5. Nxe4 {White takes back.} 5... Be7 {The bishop breaks the pin.} 6. Bxf6 {White exchanges.} 6... gxf6 {Black takes back.} 7. Nf3 {White develops.} 7... f5 {The knight is driven.} 8. Ng3 {It steps back.} 8... c5 {And Black will have a very good game.}
+= Black opens lines at once with c5; the bishop pair and open files give him a very good game.
+!! 15 1 | Open the lines quickly.
+
+## The audacious 4.e5 and 5.f4
+| The better play is the more audacious one, 4.e5 Nfd7 5.f4, according to one of Mr. Steinitz's principles, which is, whenever you advance your Pawn to e5, back it up by f4 as soon as possible.
+source: Common Sense in Chess, lecture 6
+1. e4 1... e6 2. d4 2... d5 3. Nc3 3... Nf6 4. e5 {The more audacious play.} 4... Nfd7 {The knight retreats.} 5. f4 {Back up the e-pawn with f4.} 5... c5 {Black strikes at d4.} 6. dxc5 {This exchange of pawns is imperative.} 6... Bxc5 {Black takes back.} 7. Qg4 {The queen comes to the king's side.} 7... O-O {Black castles.} 8. Bd3 {The bishop aims at h7.} 8... Nc6 {Black develops.} 9. Nf3 {White now threatens the sacrifice of the bishop on h7.} 9... f5 {Black stops it.} 10. Qh3 {The queen keeps the h-file.} 10... Nb4 {The knight hunts the bishop.} 11. g4 {White has only one aim.}
+= White plays only on the king's side; Black's queen's bishop is still at home, and White has a fine attacking game.
+| 6.dxc5. This exchange of Pawns is imperative. In former years White invariably tried, in close games, to keep his Pawn at d4 by backing it up by c3. This policy has the two great disadvantages that it leaves a weak Pawn at d4 open to attack, and that it opens a file (the c-file) for the intervention of the Black Rooks.
+| 9.Nf3. White now threatens the sacrifice, which is so common in close games, that of Bishop against the h-pawn.
+| 11.g4. White has only one aim, to make play on the king's side, while the development of the Black queen's bishop is yet unaccomplished. He therefore does not lose any time by advancing the a-pawn, and has now a fine attacking game.
+!? 10 1 | White's e5 pawn is attacked and d4 is under fire. What does White play? | dxc5, the exchange is imperative | c3, holding d4 ~ The old way: d4 stays a weak pawn and the c-file opens for Black's rooks. | Nf3, developing ~ Then cxd4 and Black's pieces hit e5 and d4.
+
+## Three tries for Black at move 11
+fen: r1bq1rk1/pp1n2pp/2n1p3/2bpPp2/5P2/2NB1N1Q/PPP3PP/R1B1K2R b KQ - 1 10
+source: Common Sense in Chess, lecture 6
+10... Nb4 11. g4 11... Nxd3+ {Black takes the bishop.} 12. cxd3 {White takes back.} 12... Nb6 {The other knight joins.} 13. d4 {The bishop is driven.} 13... Bb4 {It pins the knight.} 14. Rg1 {The rook takes the g-file.} 14... Qc7 {Black develops.} 15. Bd2 {White develops.} 15... Nc4 {The knight jumps in.} 16. a3 {The bishop is asked.} 16... Nxd2 {Black exchanges.} 17. Kxd2 {And the White game is altogether preferable.}
+= The g-file is open for White's rook and his king is safe in the centre: White's game is altogether preferable.
+|? @2 ; Nb6 a3 Nxd3+ cxd3 Bd7 b4 Be7 Nd4 ; Or 11...Nb6 12.a3 Nxd3+ 13.cxd3 Bd7 14.b4 Be7 15.Nd4.
+|? @2 ; Qb6 gxf5 Nxd3+ cxd3 Rxf5 Nxd5 ; Or 11...Qb6 12.gxf5 Nxd3+ 13.cxd3 Rxf5 14.Nxd5, and White should win.
+
+## Black's stronger 6...Nc6
+| Black may strengthen his defence at move 6.
+fen: rnbqkb1r/pp1n1ppp/4p3/2PpP3/5P2/2N5/PPP3PP/R1BQKBNR b KQkq - 0 6
+source: Common Sense in Chess, lecture 6
+6... Nc6 {Black develops first.} 7. a3 {White wants b4 to hold c5.} 7... Bxc5 {The pawn must be taken now.} 8. Qg4 {The queen comes to the king's side.} 8... O-O {Black castles.} 9. Bd3 {The bishop aims at h7.} 9... a6 {Black starts the queen's side.} 10. Nf3 {Threatening Bxh7+.} 10... f5 {Black stops it.} 11. Qh3 {The queen keeps the h-file.} 11... b5 {Black presses on the queen's side.} 12. g4 {White opens the king's side.} 12... g6 {Black closes it.} 13. Qg3 {A very important manoeuvre.} 13... Kh8 {Black guards against gxf5.} 14. h4 {With a first-rate attack.}
+= Black's pawns press on the queen's side, but White's attack on the king's side comes first: a first-rate attack.
+| 7...Bxc5. The Pawn must be taken now, as otherwise b4 will save it. To capture it with the Knight does not appear to be superior, as the Knight is not very happily placed at c5, and obstructs the king's bishop somewhat.
+| 8...O-O. Here Black may defend himself by g6, when a very difficult game will ensue, in which, however, the Black king's side Pawns will furnish White with good objects of attack.
+| 9...a6. It is difficult to suggest a different line of play. Black must do something to bring the White queen's side under a certain pressure, as otherwise White would gratuitously obtain a good king's side attack. The advance of the a-pawn and the b-pawn seem to be the only means of accomplishing that purpose.
+| 13.Qg3. A very important manoeuvre, but it is difficult to say whether this move, or Qg2, will, in the end prove superior. 13...Kh8. Again it is hard to find out better play, as White threatens to obtain a passed e-pawn by gxf5. 14.h4, with a first rate attack.
+| I think you will agree with the proposition that I have to lay down, viz., that 3.Nc3 subjects the defence to a difficult game.
+!! 1 1 | Keep the pawn on c5 with the b-pawn coming.
+!! 11 1 | Black is busy on the queen's side. Open the king's side.
+
+## The answer 3...dxe4
+| As a good reply to 3.Nc3 I advise you to choose the following continuation.
+source: Common Sense in Chess, lecture 6
+as: b
+1. e4 1... e6 2. d4 2... d5 3. Nc3 3... dxe4 {Black gives up the centre.} 4. Nxe4 {White takes back.} 4... Nf6 {Black develops.} 5. Ng3 {The knight steps back.} 5... c5 {Black strikes at d4.} 6. Nf3 {White develops.} 6... Nc6 {More pressure on d4.} 7. Be3 {White guards d4.} 7... Qb6 {The queen joins.}
+= Black opens the centre at once with c5 and his pieces press on d4.
+|? @8 ; Bd3 c5 dxc5 Bxc5 Nxc5 Qa5+ c3 Qxc5 Be3 Qc7 Nf3 Nc6 O-O b6 ; Or 5.Bd3 c5 6.dxc5 Bxc5 7.Nxc5 Qa5+ 8.c3 Qxc5 9.Be3 Qc7 10.Nf3 Nc6 11.O-O b6: it is dangerous to castle into the two open bishop files.
+| Or 5.Bd3, c5; 6.dxc5, Bxc5; 7.Nxc5, Qa5+; 8.c3, Qxc5; 9.Be3, Qc7; 10.Nf3, Nc6; 11.O-O, b6. It is dangerous to castle into the two open files; so Black first brings out his Bishop to b7, Rook to d8, and waits with moving his King until White has spent some of his accumulated "potential force" gathered in the centre. You may vary your tactics at move 5 by playing 5...Nc6; 6.c3, e5 with a good game.
+| One word about close games in general. The rules of quick development, as laid down in lecture 1, require one amendment, viz., do not obstruct your c-pawn by your queen's knight (unless you wish to open the game at once by e5), and advance that Pawn as early as you can to c4.
+|_ In close games do not block the c-pawn with the queen's knight, and advance it to c4 (or c5) as early as you can.
+!? 9 1 | White's knight has come back to g3. How does Black open the game? | c5, striking at d4 at once | Nc6, developing ~ It blocks the c-pawn: in close games advance the c-pawn first. | Be7, preparing to castle ~ Too slow. Open lines with c5 before White's pieces gather in the centre.
+!! 9 1 | Open the game before White's pieces gather.
 
