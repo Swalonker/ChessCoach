@@ -1291,9 +1291,6 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .side-pick { font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--card-edge);
   border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .side-pick.on { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); color: var(--accent); }
-.menu-due { display: inline-block; min-width: 1.4em; padding: 0 6px; margin-left: 6px; border-radius: 999px;
-  background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; font-weight: 700; text-align: center; line-height: 1.5; }
-.menu-due[hidden] { display: none; }
 button.course-top { display: flex; align-items: center; gap: 14px; width: 100%; padding: 0; margin: 0 0 12px;
   background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .course-cover { flex: 0 0 84px; }
@@ -1306,7 +1303,6 @@ button.course-top { display: flex; align-items: center; gap: 14px; width: 100%; 
 .course-card .progress, .course-head .progress { margin: 4px 0 14px; }
 button.scenario .count.new { color: var(--muted); }
 button.scenario .count.done { color: #74b37d; }
-.train-menu button.current .menu-due { background: var(--accent-ink); color: var(--accent); }
 .course-coach { margin: 10px 0 8px; }
 .course-coach[hidden] { display: none; }
 .course-who { display: flex; gap: 14px; align-items: center; margin-bottom: 2px; }
@@ -2001,7 +1997,11 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .home-course .progress { margin: 4px 0 14px; }
 
 /* Opening sparring: what your opponents play, on the Coach page. */
-.spar-card { margin-top: 12px; }
+/* The sparring card folds to its title (Coach page). */
+details.fold.spar-fold { max-width: 560px; margin: 12px auto 0; }
+.spar-fold .fold-name .eyebrow { display: block; margin: 0 0 1px !important; }
+.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; padding: 14px 16px; }
+.spar-fold > summary .eyebrow { font-family: var(--body); }
 .spar-card .colour-picks.two { grid-template-columns: repeat(2, 1fr); }
 .spar-card .colour-pick { flex-direction: row; justify-content: center; gap: 10px; }
 .spar-card .colour-swatch { width: 22px; height: 22px; }
