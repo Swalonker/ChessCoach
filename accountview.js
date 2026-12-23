@@ -4,7 +4,7 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261223v";
+import * as account from "./account.js?v=20261223w";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
@@ -250,14 +250,14 @@ function signedIn(page, snap, toast, gameCount, redraw) {
 // ------------------------------------------------------------ the button in the header
 /** Put the account button beside Options and keep its label up to date. */
 export function mountAccountButton(open) {
-  if (!account.enabled) return;
-  const options = document.getElementById("options-button");
-  if (!options || document.getElementById("account-button")) return;
-  const button = document.createElement("button");
+  const options = document.getElementById("options-button"), there = document.getElementById("account-button");
+  if (!account.enabled) return there && there.remove();
+  if (!options || (there && there.onclick)) return;
+  const button = there || document.createElement("button");     // first.js puts it there on a first visit
   button.id = "account-button";
   button.className = "options-button account-button";
   button.onclick = open;
-  options.parentNode.insertBefore(button, options);
+  if (!there) options.parentNode.insertBefore(button, options);
   const label = (snap) => {
     const name = snap.signedIn ? (snap.username || "Account") : "Log in";
     button.innerHTML = `<span class="acct-dot${snap.signedIn ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;

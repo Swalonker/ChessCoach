@@ -5,9 +5,8 @@
 // you left hanging, then the kind of tactic the better move was (a fork, a pin,
 // a free piece), and quiet mistakes by phase of the game.
 
-import { Chess } from "./chess.js?v=20261223v";
-import { moveTheme } from "./advice.js?v=20261223v";
-import { drillIds } from "./strategy.js?v=20261223v";
+import { moveTheme } from "./advice.js?v=20261223w";
+import { drillIds } from "./strategy.js?v=20261223w";
 
 // theme: the Lichess puzzle theme to practise; habit: one line to use in your own games.
 export const CATEGORIES = {
@@ -45,14 +44,6 @@ export const CATEGORIES = {
 
 const PHASES = ["Opening", "Middlegame", "Endgame"];
 
-function bestUci(fen, san) {
-  try {
-    const board = new Chess(fen);
-    const m = board.move(san);
-    return m ? m.from + m.to + (m.promotion || "") : null;
-  } catch (err) { return null; }
-}
-
 const cache = new Map();
 /** The category key of one mistake. */
 export function categoryOf(m, me) {
@@ -63,9 +54,8 @@ export function categoryOf(m, me) {
   else if (m.tag === "Allowed mate") cat = "allowedMate";
   else if (m.tag === "Lost material") cat = "hanging";
   else if (m.tag === "Missed tactic") {
-    const uci = bestUci(m.fen, m.best);
     let t = null;
-    try { t = uci && moveTheme(m.fen, uci, me, m.phase, m.last_move || ""); } catch (err) { t = null; }
+    try { t = moveTheme(m.fen, m.best, me, m.phase, m.last_move || ""); } catch (err) { t = null; }
     cat = t && t.theme === "fork" ? "fork" : t && t.theme === "pin" ? "pin"
       : t && t.theme === "free" ? "free" : t && t.theme === "defend" ? "hanging" : "tactic";
   } else cat = m.phase === "Opening" ? "opening" : m.phase === "Endgame" ? "endgame" : "middlegame";

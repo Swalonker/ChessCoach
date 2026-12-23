@@ -7,18 +7,18 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261223v";
-import { Chess } from "./chess.js?v=20261223v";
-import { ideas } from "./advice.js?v=20261223v";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261223v";
+import * as core from "./core.js?v=20261223w";
+import { Chess } from "./chess.js?v=20261223w";
+import { ideas } from "./advice.js?v=20261223w";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261223w";
 
-const V = "20261223v";
+const V = "20261223w";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
 const BOOK = 4;                              // book moves the picked opening looks through
-const FORK = 5;                              // rows of the move tree's fork; more sit behind "+N more"
+const FORK = 5, LOW = 3;                     // rows of the move tree's fork (LOW: on a low phone); more sit behind "+N more"
 const ROW = 26, GAP = 4;                     // a fork row and the space between two, in px (as in style.css)
 const WIDE = 9;                              // book moves in the fork once "+N more" is open
 const GUIDE = "#84a9c8";                     // arrows of the opening picked in the list
@@ -144,8 +144,10 @@ export function showBoard(deps) {
   app.setNav("board");
   document.getElementById("app").dataset.view = "puzzle";
   app.track("view-board");
+  // A phone whose window is too low for five rows, the board and the buttons: three rows, beside the list of openings.
+  low = window.innerWidth < 700 && window.innerHeight < window.innerWidth + 382;
   const option = (o) => `<option value="${o.id}"${o.id === b.opening ? " selected" : ""}>${esc(o.label)}</option>`;
-  app.view.innerHTML = `<div class="puzzle analysis-board" id="an-board"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle analysis-board${low ? " low" : ""}" id="an-board"><div class="stage">
     <select class="an-pick" id="an-opening" aria-label="Opening">
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
@@ -277,6 +279,7 @@ function draw() {
 // fork holds Stockfish's moves, so the tree never ends.
 let treeOpen = "";    // the position whose "+N more" was opened
 let treeAt = "";      // the position the tree last scrolled to
+let low = false;      // a low phone, measured when the page opens
 // The tree folds away to its trunk and back, and "+N more" closes again
 // (Sebastian, 2026-12-21: "it can pop back, it can collapse as well").
 const FOLD_KEY = "chess-coach.board-tree-folded";
@@ -300,19 +303,19 @@ function tree(open, over) {
     opts = result.lines.map((l) => ({ uci: l.pv[0], san: core.sanOf(fen, l.pv[0]), name: evalText(l), engine: true }));
   }
   if (treeFolded) opts = [];
-  const guided = guide(d, fen) || [];
-  const wide = treeOpen === fen && opts.length > FORK;
-  const extra = treeOpen === fen || opts.length <= FORK ? 0 : opts.length - (FORK - 1);
+  const guided = guide(d, fen) || [], most = low ? LOW : FORK;
+  const wide = treeOpen === fen && opts.length > most;
+  const extra = treeOpen === fen || opts.length <= most ? 0 : opts.length - (most - 1);
   if (extra) {
     // The picked opening's move and the move you played before stay in sight.
     const keep = (m) => guided.includes(m.uci) || (ahead && ahead.uci === m.uci);
-    opts = [...opts.filter(keep), ...opts.filter((m) => !keep(m))].slice(0, FORK - 1);
+    opts = [...opts.filter(keep), ...opts.filter((m) => !keep(m))].slice(0, most - 1);
   }
   const rows = opts.length + (extra ? 1 : 0);
   const height = rows * ROW + Math.max(0, rows - 1) * GAP;
   const y = (i) => i * (ROW + GAP) + ROW / 2;
   const twigs = Array.from({ length: rows }, (_, i) => `<path d="M0 ${height / 2}C11 ${height / 2} 11 ${y(i)} 22 ${y(i)}"/>`).join("");
-  const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" aria-hidden="true">${twigs}</svg>
+  const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" preserveAspectRatio="none" aria-hidden="true">${twigs}</svg>
     <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
   const less = wide ? `<button class="an-opt more an-less" data-less="1"><span>Show less</span></button>` : "";
   el.classList.toggle("folded", treeFolded);

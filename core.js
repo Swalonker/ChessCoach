@@ -1,7 +1,8 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261223v";
+import { Chess } from "./chess.js?v=20261223w";
+import { replay, headersOf } from "./position.js?v=20261223w";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -229,35 +230,49 @@ async function evaluatePosition(engine, fen, nodes) {
 // ------------------------------------------------------------------ PGN
 const FINISHED = new Set(["1-0", "0-1", "1/2-1/2"]);
 
+const splitGames = (text) => text.replace(/\r/g, "").split(/\n\s*\n(?=\[)/).filter((chunk) => chunk.trim());
+
 /** Parse a PGN file with any number of games. Unreadable games are skipped. */
 export function readGames(text) {
   const games = [];
-  const chunks = text.replace(/\r/g, "").split(/\n\s*\n(?=\[)/);
-  for (const chunk of chunks) {
-    if (!chunk.trim()) continue;
-    const board = new Chess();
+  for (const chunk of splitGames(text)) {
     try {
-      board.loadPgn(chunk);
-    } catch (err) {
-      continue;
-    }
-    const history = board.history({ verbose: true });
-    if (!history.length) continue;
-    const clocks = {};
-    for (const note of board.getComments()) {
-      const clock = /\[%clk (\d+):(\d+):(\d+(?:\.\d+)?)\]/.exec(note.comment || "");
-      if (clock) clocks[note.fen] = Math.floor(Number(clock[1]) * 3600 + Number(clock[2]) * 60 + Number(clock[3]));
-    }
-    games.push({
-      headers: board.getHeaders(),
-      pgn: chunk.trim(),
-      moves: history.map((m) => ({
-        san: m.san, uci: m.from + m.to + (m.promotion || ""), color: m.color,
-        before: m.before, after: m.after, clock: clocks[m.after] ?? null,
-      })),
-    });
+      const { headers, moves } = replay(chunk);
+      if (moves.length) games.push({ headers, pgn: chunk.trim(), moves });
+    } catch (err) { /* the next one */ }
   }
   return games;
+}
+
+/**
+ * The games of a PGN file with only their headers read, enough to count, date and choose them.
+ * Going through every move of a month of games takes a phone a while, so choose from this list
+ * and read only the games you need (readMany).
+ */
+export function listGames(text) {
+  // Moves without headers: the result stands behind the last one.
+  return splitGames(text).flatMap((chunk) => (/^\s*\[Result\s+"[^"]/m.test(chunk) ? [{ headers: headersOf(chunk), pgn: chunk.trim() }] : readGames(chunk)));
+}
+
+/**
+ * readGames for many games, a few at a time, so that the page can still be used meanwhile.
+ * `source` is a PGN text or a list of games' PGNs (the chosen ones of listGames).
+ */
+export async function readMany(source, onProgress = () => {}) {
+  const chunks = Array.isArray(source) ? source : splitGames(source), games = [];
+  for (let i = 0; i < chunks.length;) {
+    for (const until = performance.now() + 40; i < chunks.length && performance.now() < until; i++) games.push(...readGames(chunks[i]));
+    onProgress(i, chunks.length);
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  return games;
+}
+
+/** A username as it was typed, or out of a pasted profile link, which also names the site. */
+export function nameFrom(typed) {
+  const link = /chess\.com\/member\/([\w-]{2,30})|lichess\.org\/@\/([\w-]{2,30})/i.exec(typed);
+  if (link) return { name: link[1] || link[2], site: link[1] ? "chesscom" : "lichess" };
+  return { name: typed.trim().replace(/^@/, ""), site: null };
 }
 
 /** Fair play: only finished games of standard chess are analysed. */
