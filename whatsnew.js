@@ -113,6 +113,7 @@ export const NEW = [
   { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles after every chapter" },
   { id: "history-scroll", date: "2026-12-23", view: "home", title: "Game history: scroll through all your games" },
   { id: "updates-by-day", date: "2026-12-23", view: "home", title: "What's new, day by day" },
+  { id: "lichess-themes", date: "2026-12-23", view: "puzzles", title: "Puzzles: over 200,000 from Lichess, by theme and at your level" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
@@ -120,6 +121,7 @@ export const NEW = [
 const ALSO = [
   ["2026-12-23", "books", "My System: every chapter, up to the Postscript"],
   ["2026-12-23", "home", "The e4c5 logo takes you home"],
+  ["2026-12-23", "puzzles", "A pawn that promotes can become a knight, rook or bishop"],
   ["2026-12-22", "home", "What's new on the home page"],
   ["2026-12-22", "courses", "Lessons on a phone: the coach's words stay in view"],
   ["2026-12-22", "books", "My System: chapters 2 and 3"],

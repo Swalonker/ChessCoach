@@ -13,8 +13,8 @@
 export const QUEST_KEY = "chess-coach.quest-story";
 const OLD_QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261223k";
-import { loadCourse } from "./courses.js?v=20261223k";
+const V = "20261223n";
+import { loadCourse } from "./courses.js?v=20261223n";
 
 export const LEVELS = 19;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
@@ -362,33 +362,55 @@ export function recordBoss(level, kind, won) {
 let index = null;
 const packs = new Map();
 
-async function json(path) {
-  const res = await fetch(new URL(`./puzzles/${path}?v=${V}`, import.meta.url));
+async function json(path, v = V) {
+  const res = await fetch(new URL(`./puzzles/${path}?v=${v}`, import.meta.url));
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.json();
 }
+/** The groups of the Puzzles page with a board for every tile (tools/build_lichess_packs.py). */
+export const puzzleThemes = () => json("themes.json");
+/** What the packs hold: { packs: { "fork-01": how many }, puzzles: different ones in all }. */
+export async function packIndex() {
+  if (!index) index = await json("index.json");
+  return index;
+}
 
-function seenIds() {
+/** The puzzles you have had, the latest last. */
+export function seenIds() {
   try { const v = JSON.parse(localStorage.getItem(SEEN_KEY)); return Array.isArray(v) ? v : []; } catch (err) { return []; }
 }
 
 /**
- * `count` puzzles of a tactic for a pack level (1 to PACKS, see packLevel), ones you have not had lately. Where a
- * level has too few of a tactic (back-rank mates at master level are rare), the
- * nearest easier level fills in. Each puzzle: { id, fen, moves, rating } with the
- * position before the opponent's last move, that move, then the solution.
+ * Every puzzle of a theme's pack at one level (1 to PACKS), [] where there is none:
+ * { id, fen, moves, rating, themes, before } with the position before the opponent's
+ * last move, that move, then the solution. The packs carry the number of their build
+ * (index.v), so a browser keeps them until they are built again.
  */
-export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
-  if (!index) index = await json("index.json");
-  let n = clamp(level, 1, PACKS);
-  while (n > 1 && (index.packs[`${theme}-${String(n).padStart(2, "0")}`] || 0) < count * 5) n -= 1;
-  const name = `${theme}-${String(n).padStart(2, "0")}`;
-  if (!packs.has(name)) packs.set(name, await json(`${name}.json`));
-  const all = packs.get(name).map((line) => {
+export async function packPuzzles(theme, level) {
+  const name = `${theme}-${String(level).padStart(2, "0")}`, all = await packIndex();
+  if (!all.packs[name]) return [];
+  if (!packs.has(name)) packs.set(name, await json(`${name}.json`, `p${all.v}`));
+  return packs.get(name).map((line) => {
     const [id, fen, moves, rating, themes, before] = line.split("|");
     return { id, fen, moves: moves.split(" "), rating: Number(rating), themes: themes ? themes.split(" ") : [theme],
       before: before ? before.split(" ") : [] };
   });
+}
+
+/** The pack levels, the nearest to `level` first (the easier one of two equally near). */
+export const levelsAround = (level) => Array.from({ length: PACKS }, (_, i) => i + 1)
+  .sort((a, b) => Math.abs(a - level) - Math.abs(b - level) || a - b);
+
+/**
+ * `count` puzzles of a tactic for a pack level (1 to PACKS, see packLevel), ones you have not had lately. Where a
+ * level has too few of a tactic (back-rank mates at master level are rare), the
+ * nearest one with enough fills in. Each puzzle: { id, fen, moves, rating } with the
+ * position before the opponent's last move, that move, then the solution.
+ */
+export async function lessonPuzzles(theme, level, count = LESSON_PUZZLES) {
+  const held = (await packIndex()).packs, near = levelsAround(clamp(level, 1, PACKS));
+  const holds = (n) => held[`${theme}-${String(n).padStart(2, "0")}`] || 0;
+  const all = await packPuzzles(theme, near.find((n) => holds(n) >= count * 5) || near.find(holds) || near[0]);
   const seen = new Set(seenIds());
   let pool = all.filter((p) => !seen.has(p.id));
   if (pool.length < count) pool = all;              // you have been through the whole pack: start over
@@ -525,8 +547,7 @@ export async function stagePuzzles(level, id, count = LESSON_PUZZLES) {
       if (own.length >= count) return own;
     } catch (err) { /* the mixed pack stands in */ }
   }
-  if (!index) index = await json("index.json");
-  if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", pack, count);
+  if (((await packIndex()).packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return lessonPuzzles("mixed", pack, count);
   const sets = await Promise.all(TACTICS.map((t) => lessonPuzzles(t.theme, pack, Math.ceil(count / TACTICS.length))));
   return sets.flat().sort(() => Math.random() - 0.5).slice(0, count).sort((a, b) => a.rating - b.rating);
 }
@@ -991,8 +1012,7 @@ export async function tilePuzzles(level, t, count, rating = null) {
       if (own.length >= count) return { title: champGames(level), puzzles: own };
     } catch (err) { /* the mixed pack stands in */ }
   }
-  if (!index) index = await json("index.json");
-  if ((index.packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return { title: "Puzzles", puzzles: await lessonPuzzles("mixed", pack, count) };
+  if (((await packIndex()).packs[`mixed-${String(pack).padStart(2, "0")}`] || 0) >= count * 5) return { title: "Puzzles", puzzles: await lessonPuzzles("mixed", pack, count) };
   const sets = await Promise.all(TACTICS.map((x) => lessonPuzzles(x.theme, pack, Math.ceil(count / TACTICS.length))));
   return { title: "Puzzles", puzzles: sets.flat().sort(() => Math.random() - 0.5).slice(0, count) };
 }

@@ -148,6 +148,12 @@ button { touch-action: manipulation; }
 .coord { position: absolute; font-size: 10px; font-weight: 700; z-index: 2; line-height: 1; pointer-events: none; }
 .coord.file { right: 2px; bottom: 1px; }
 .coord.rank { left: 2px; top: 1px; }
+/* A pawn on the last rank: the pieces it can become, on its file */
+.promo { position: absolute; inset: 0; z-index: 6; background: rgba(23, 19, 15, 0.5); outline: none; }
+.promo button { position: absolute; width: 12.5%; height: 12.5%; margin: 0; padding: 0; border: 0; background: #f6ecd6; box-shadow: 0 0 0 1px rgba(40, 24, 10, 0.4); cursor: pointer; }
+.promo button svg { display: block; width: 100%; height: 100%; }
+.promo button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) { .promo button:hover { background: #e2c27c; } }
 .sq.light .coord { color: #8a6140; }
 .sq.dark .coord { color: var(--sq-light); }
 #drag { position: fixed; pointer-events: none; z-index: 20; display: none; }
@@ -332,6 +338,8 @@ h3.section { font-family: var(--body); }
 
   .puzzle { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
   .puzzle .board-wrap, .puzzle .captured { max-width: min(760px, calc(100dvh - 215px)); }
+  /* The lines above the board start and end with its frame. */
+  .puzzle .stage > :is(.progress, .run-strip, .category, .category-line, .routine-strip) { max-width: min(772px, calc(100dvh - 203px)); margin-left: auto; margin-right: auto; }
   .puzzle .side {
     position: sticky; top: 16px; height: calc(100dvh - 130px); min-height: 420px;
     display: flex; flex-direction: column; gap: 12px;
@@ -2177,11 +2185,62 @@ details.fold > .card { margin: 0; border-top: 0; border-top-left-radius: 0; bord
 .rep-cover.course-author img { display: block; width: 100%; border-radius: 6px; }
 #app[data-view="courses"] #view > :is(details.fold, #my-rep, #for-style) { grid-column: 1 / -1; }
 #my-rep:empty, #for-style:empty { display: none; }
-/* Puzzles page */
-.puzzles-go { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
-.puzzles-go .btn { margin: 0; }
-.puzzles-card .plan-chips { margin-top: 14px; }
-.puzzles-card + .combo-card { margin-top: 14px; }
+/* Puzzles page: your games beside Lichess, then a board for every theme (puzzlesview.js) */
+.card.pz-top { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 25px; }
+.pz-top.one { grid-template-columns: minmax(0, 1fr); }
+.pz-half { display: grid; grid-template: "board what" auto "board more" 1fr "board go" auto / 180px minmax(0, 1fr); gap: 0 20px; min-width: 0; }
+.pz-half + .pz-half { border-left: 1px solid var(--card-edge); padding-left: 24px; }
+.pz-next { grid-area: board; align-self: start; position: relative; display: block; width: 100%; margin: 0; padding: 3px; border: 0; background: none; font: inherit; }
+button.pz-next { cursor: pointer; }
+.pz-next .mini-board { box-shadow: 0 0 0 3px #4a3524; }
+.pz-next .mini-arrows { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+.pz-what { grid-area: what; min-width: 0; }
+.pz-what .new-tag { margin-top: -6px; margin-bottom: -6px; }
+.pz-half > .btn { grid-area: go; }
+.pz-more { grid-area: more; display: flex; flex-wrap: wrap; align-items: center; align-content: end; gap: 6px; padding-bottom: 12px; }
+.card .pz-level { margin: 0; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.pz-level b { color: var(--text); }
+button.plan-chip.on { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); color: var(--accent); }
+.pz-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.pz-tabs .side-pick { flex: 1 1 0; padding: 8px 6px; white-space: nowrap; }
+.pz-sets .path-tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 12px; }
+.pz-sets .path-tile { padding: 0; border: 0; background: none; text-align: center; }
+.pz-sets .path-tile-pic { margin: 2px 2px 6px; }
+.pz-sets .path-tile b { font-size: 0.86rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
+.pz-sets .path-tag { margin: 0; padding: 0; font-size: 0.78rem; }
+@media (hover: hover) {
+  .pz-sets .path-tile:hover b { color: var(--accent); }
+  .pz-sets .path-tile:hover .mini-board, button.pz-next:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+}
+@media (max-width: 1000px) {
+  .card.pz-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pz-half + .pz-half { border-left: 0; padding-left: 0; border-top: 1px solid var(--card-edge); padding-top: 18px; }
+  .pz-sets .path-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .pz-half { grid-template: "board what" 1fr "board go" auto "more more" auto / 128px minmax(0, 1fr); gap: 0 14px; }
+  .pz-half > .btn { padding: 13px 8px; }
+  .pz-more { padding: 12px 0 0; }
+  .pz-tabs .side-pick { flex-basis: 30%; font-size: 0.86rem; padding: 7px 4px; }
+  .pz-sets .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .pz-sets .path-tile b { font-size: 0.81rem; }
+}
+@media (max-width: 380px) {
+  .pz-half { grid-template-columns: 116px minmax(0, 1fr); }
+}
+/* A run of Lichess puzzles: back, your last results and your level above the board */
+.run-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; height: 20px; margin: 2px 0 10px; }
+.run-back { justify-self: start; margin: -10px 0; padding: 10px 12px 10px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 20px; cursor: pointer; }
+.run-back:hover { color: var(--text); }
+.run-marks { display: flex; gap: 4px; }
+.run-marks i { width: 14px; height: 14px; border-radius: 3px; background: var(--card-edge); }
+.run-marks i.ok { background: var(--good); }
+.run-marks i.no { background: var(--bad); }
+.run-marks i.now { background: none; border: 2px solid var(--accent); }
+.run-level { justify-self: end; font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.run-level em { font-style: normal; font-weight: 700; font-size: 0.85rem; }
+.run-level em.up { color: var(--good); }
+.run-level em.down { color: var(--bad); }
 
 /* Home: the small import card beside the game history. */
 .home-mid { grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); align-items: start; margin-top: 0; }

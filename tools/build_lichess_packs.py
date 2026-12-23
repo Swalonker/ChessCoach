@@ -50,7 +50,8 @@ GROUPS = [
         ("killBoxMate", "Kill box mate"), ("vukovicMate", "Vukovic mate"), ("balestraMate", "Balestra mate")]),
     ("endgames", "Endgames", [
         ("pawnEndgame", "Pawn endgame"), ("rookEndgame", "Rook endgame"), ("bishopEndgame", "Bishop endgame"),
-        ("knightEndgame", "Knight endgame"), ("queenEndgame", "Queen endgame"), ("queenRookEndgame", "Queen and rook")]),
+        ("knightEndgame", "Knight endgame"), ("queenEndgame", "Queen endgame"), ("queenRookEndgame", "Queen and rook"),
+        ("promotion", "Promotion"), ("underPromotion", "Underpromotion")]),
     ("openings", "Openings", [
         ("Sicilian_Defense", "Sicilian"), ("Ruy_Lopez", "Ruy Lopez"), ("Italian_Game", "Italian Game"),
         ("Queens_Gambit", "Queen's Gambit"), ("London_System", "London System"), ("English_Opening", "English"),
@@ -60,19 +61,16 @@ GROUPS = [
         ("Kings_Gambit", "King's Gambit"), ("Four_Knights_Game", "Four Knights"), ("Petrovs_Defense", "Petrov"),
         ("Philidor_Defense", "Philidor"), ("Pirc_Defense", "Pirc"), ("Modern_Defense", "Modern"),
         ("Alekhine_Defense", "Alekhine"), ("Dutch_Defense", "Dutch"), ("Grunfeld_Defense", "Grünfeld")]),
-    ("special", "Special moves", [
-        ("promotion", "Promotion"), ("underPromotion", "Underpromotion"), ("enPassant", "En passant"),
-        ("castling", "Castling"), ("collinearMove", "Collinear move"), ("veryLong", "Four moves or more")]),
-    ("games", "From the game", [
-        ("opening", "Opening"), ("middlegame", "Middlegame"), ("endgame", "Endgame"),
-        ("master", "Master games"), ("masterVsMaster", "Master against master"), ("superGM", "The world's best")]),
+    ("more", "More", [
+        ("opening", "Opening"), ("middlegame", "Middlegame"), ("endgame", "Endgame"), ("veryLong", "Four moves or more"),
+        ("enPassant", "En passant"), ("castling", "Castling"), ("master", "Master games"), ("superGM", "The world's best")]),
 ]
-# Openings Lichess files under more than one name.
+# Openings Lichess files under more than one name, the biggest first.
 TAGS = {
-    "Queens_Gambit": ["Queens_Gambit_Declined", "Queens_Gambit_Accepted"],
-    "London_System": ["London_System", "Queens_Pawn_Game_London_System", "Queens_Pawn_Game_Accelerated_London_System"],
-    "Kings_Gambit": ["Kings_Gambit", "Kings_Gambit_Accepted", "Kings_Gambit_Declined"],
-    "Petrovs_Defense": ["Petrovs_Defense", "Russian_Game"],
+    "Queens_Gambit": ["Queens_Gambit_Declined", "Queens_Gambit_Accepted", "Queens_Gambit"],
+    "London_System": ["Queens_Pawn_Game_Accelerated_London_System", "Queens_Pawn_Game_London_System", "London_System"],
+    "Kings_Gambit": ["Kings_Gambit_Accepted", "Kings_Gambit_Declined", "Kings_Gambit"],
+    "Petrovs_Defense": ["Russian_Game", "Petrovs_Defense"],
 }
 # The board on an opening's tile: the moves that make the opening.
 OPENING_MOVES = {
@@ -103,8 +101,8 @@ SAMPLES = {
     "blindSwineMate": "sbAIO", "killBoxMate": "3ACS6", "vukovicMate": "w5rBz", "balestraMate": "6z8uG",
     "pawnEndgame": "brodI", "rookEndgame": "YbUY0", "bishopEndgame": "Su6CU", "knightEndgame": "r6qJD",
     "queenEndgame": "2Nufu", "queenRookEndgame": "npFkR", "promotion": "MRBP3", "underPromotion": "ydwbz",
-    "enPassant": "05KCZ", "castling": "YYFFU", "collinearMove": "ZwHO0", "veryLong": "BaTAZ", "opening": "rkYcj",
-    "middlegame": "xoEE5", "endgame": "7TGIn", "master": "gzNm3", "masterVsMaster": "5382G", "superGM": "d6Zyn",
+    "enPassant": "05KCZ", "castling": "YYFFU", "veryLong": "BaTAZ", "opening": "rkYcj",
+    "middlegame": "xoEE5", "endgame": "7TGIn", "master": "gzNm3", "superGM": "d6Zyn",
 }
 
 
@@ -118,8 +116,9 @@ def main(source, out):
     db.execute(f"CREATE TABLE good AS SELECT * FROM p WHERE {GOOD} AND lvl BETWEEN 1 AND {LEVELS}")
     with open(os.path.join(out, "index.json")) as f:
         index = json.load(f)
-    packs = index["packs"]
-    theirs = {k.rsplit("-", 1)[0] for k in packs if k.rsplit("-", 1)[0] not in set(index.get("page", []))}
+    index["v"] = index.get("v", 0) + 1       # browsers keep a pack until this number changes
+    packs, before = index["packs"], set(index.get("page", []))
+    theirs = {k.rsplit("-", 1)[0] for k in packs} - before
 
     def write(name, rows, with_themes=False):
         lines = ["|".join([i, fen, moves, str(r)] + ([" ".join(t for t in th if t not in PLAIN)] if with_themes else []))
@@ -153,7 +152,11 @@ def main(source, out):
             ORDER BY liked DESC, plays DESC, id LIMIT {2 * PER_MIXED}""", {"n": n, "have": have}).fetchall()
         write(f"mixed-b-{n:02d}", rows[:PER_MIXED], True)
         write(f"mixed-c-{n:02d}", rows[PER_MIXED:], True)
-    index["page"] = page + ["mixed-b", "mixed-c"]
+    page += ["mixed-b", "mixed-c"]
+    for name in [n for n in packs if n.rsplit("-", 1)[0] in before - set(page)]:      # sets that left the page
+        os.remove(os.path.join(out, f"{name}.json"))
+        del packs[name]
+    index["page"] = page
     index["packs"] = dict(sorted(packs.items()))
 
     groups = []
@@ -161,6 +164,8 @@ def main(source, out):
         tiles = []
         for key, name in sets:
             tile = {"key": key, "name": name}
+            if TAGS.get(key, [key])[0] != key:
+                tile["angle"] = TAGS[key][0]        # what Lichess calls it
             if group == "openings":
                 board = chess.Board()
                 for san in OPENING_MOVES[key].split():
