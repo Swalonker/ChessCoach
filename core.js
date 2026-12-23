@@ -1,8 +1,8 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224d";
-import { Position, replay, headersOf } from "./position.js?v=20261224d";
+import { Chess } from "./chess.js?v=20261224f";
+import { Position, replay, headersOf } from "./position.js?v=20261224f";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -18,12 +18,15 @@ export function winPct(cp) {
 const other = (colour) => (colour === "w" ? "b" : "w");
 const toMove = (fen) => fen.split(" ")[1];
 const uciParts = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+const moveParts = (move) => (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? uciParts(move) : move);
+/** A board to play moves on, many times faster than chess.js. chess.js itself for a position it cannot read. */
+export const quickBoard = (fen) => { try { return new Position(fen); } catch (err) { return new Chess(fen); } };
 
 /** Play a move (UCI or SAN) on a copy of the position; null if it is not legal. */
 function play(fen, move) {
   const board = new Chess(fen);
   try {
-    const made = board.move(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? uciParts(move) : move);
+    const made = board.move(moveParts(move));
     return { board, move: made, uci: made.from + made.to + (made.promotion || "") };
   } catch (err) {
     return null;
@@ -466,7 +469,7 @@ export async function scoreAttempt(engine, fen, san, bestSan, nodes) {
 
 /** "3...Nf6 4. Qxf7#" for a list of UCI moves from a position. */
 function variationSan(fen, ucis) {
-  const board = new Chess(fen);
+  const board = quickBoard(fen);
   const parts = [];
   for (let i = 0; i < ucis.length; i++) {
     const number = board.moveNumber();
@@ -878,10 +881,12 @@ export async function chancesFor(engine, fen, colour, nodes) {
 
 /** Is the side to move in check? */
 export function inCheck(fen) {
-  try { return new Chess(fen).inCheck(); } catch (err) { return false; }
+  try { return new Position(fen).inCheck(); } catch (err) { return false; }
 }
 
+/** Every legal move, as "e2e4" or "e7e8q". */
 export function legalMoves(fen) {
+  try { return new Position(fen).moves(); } catch (err) { /* no plain position: chess.js knows, or says why not */ }
   return new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
 }
 
@@ -892,7 +897,7 @@ export function legalMoves(fen) {
 
 /** The position after a list of UCI moves; stops at the first illegal one. */
 export function fenAfter(fen, ucis) {
-  const board = new Chess(fen);
+  const board = quickBoard(fen);
   for (const uci of ucis) {
     try { board.move(uciParts(uci)); } catch (err) { break; }
   }
@@ -913,8 +918,8 @@ export function fensAlong(fen, ucis) {
 }
 
 export function sanOf(fen, uci) {
-  const made = play(fen, uci);
-  return made ? made.move.san : "";
+  const board = quickBoard(fen);
+  try { return board.move(moveParts(uci)).san; } catch (err) { return ""; }
 }
 
 const isForcing = (move) => Boolean(move.captured || move.promotion || /[+#]/.test(move.san));
@@ -980,7 +985,7 @@ export async function solutionLine(engine, puzzle, nodes, maxMoves = 3) {
 
 /** The line as labelled moves: [{label: "12. Nf3", ply: 1}, {label: "Nc6", ply: 2}]. */
 export function lineMoves(fen, ucis) {
-  const board = new Chess(fen);
+  const board = quickBoard(fen);
   const out = [];
   for (let i = 0; i < ucis.length; i++) {
     const number = board.moveNumber();

@@ -5,8 +5,8 @@
 // you left hanging, then the kind of tactic the better move was (a fork, a pin,
 // a free piece), and quiet mistakes by phase of the game.
 
-import { moveTheme } from "./advice.js?v=20261224d";
-import { drillIds } from "./strategy.js?v=20261224d";
+import { moveTheme } from "./advice.js?v=20261224f";
+import { drillIds } from "./strategy.js?v=20261224f";
 
 // theme: the Lichess puzzle theme to practise; habit: one line to use in your own games.
 export const CATEGORIES = {
@@ -47,25 +47,24 @@ const PHASES = ["Opening", "Middlegame", "Endgame"];
 const cache = new Map();
 /** The category key of one mistake. */
 export function categoryOf(m, me) {
+  if (m.tag === "Missed mate") return "missedMate";
+  if (m.tag === "Allowed mate") return "allowedMate";
+  if (m.tag === "Lost material") return "hanging";
+  if (m.tag !== "Missed tactic") return m.phase === "Opening" ? "opening" : m.phase === "Endgame" ? "endgame" : "middlegame";
   const key = m.id + me;
   if (cache.has(key)) return cache.get(key);
-  let cat;
-  if (m.tag === "Missed mate") cat = "missedMate";
-  else if (m.tag === "Allowed mate") cat = "allowedMate";
-  else if (m.tag === "Lost material") cat = "hanging";
-  else if (m.tag === "Missed tactic") {
-    let t = null;
-    try { t = moveTheme(m.fen, m.best, me, m.phase, m.last_move || ""); } catch (err) { t = null; }
-    cat = t && t.theme === "fork" ? "fork" : t && t.theme === "pin" ? "pin"
-      : t && t.theme === "free" ? "free" : t && t.theme === "defend" ? "hanging" : "tactic";
-  } else cat = m.phase === "Opening" ? "opening" : m.phase === "Endgame" ? "endgame" : "middlegame";
+  let t = null;
+  try { t = moveTheme(m.fen, m.best, me, m.phase, m.last_move || ""); } catch (err) { t = null; }
+  const cat = t && t.theme === "fork" ? "fork" : t && t.theme === "pin" ? "pin"
+    : t && t.theme === "free" ? "free" : t && t.theme === "defend" ? "hanging" : "tactic";
   cache.set(key, cat);
   return cat;
 }
 
 /**
  * Your weak spots, worst first, or null without mistakes.
- * {cats: [{key, ...CATEGORIES[key], count, lost, share, perGame, ids, trend}], phases, games, mistakes}
+ * {cats: [{key, ...CATEGORIES[key], own, count, lost, share, perGame, ids, trend}], phases, games, mistakes}
+ * own: the mistakes of this category.
  * trend: "better" | "worse" | "same" | null (needs 8 dated games).
  */
 export function weakSpots(games) {
@@ -90,7 +89,7 @@ export function weakSpots(games) {
       const a = inOld / older, b = inNew / newer;
       trend = b < a * 0.75 ? "better" : b > a * 1.25 ? "worse" : "same";
     }
-    return { key, ...CATEGORIES[key], count: own.length, lost,
+    return { key, ...CATEGORIES[key], own: own.map((r) => r.m), count: own.length, lost,
       share: Math.round((100 * lost) / total), perGame: own.length / Math.max(1, games.length),
       ids: drillIds(own.map((r) => r.m), 10), trend,
       phases: PHASES.map((p) => own.filter((r) => r.m.phase === p).length) };

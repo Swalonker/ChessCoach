@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.24d";
+const VERSION = "2026.12.24f";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,35 @@ const VERSION = "2026.12.24d";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261224d";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224d";
-import * as asApp from "./install.js?v=20261224d";
-import * as core from "./core.js?v=20261224d";
-import { openArchive } from "./store.js?v=20261224d";
-import { PIECES, miniArrow } from "./pieces.js?v=20261224d";
-import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224d";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224d";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261224d";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224d";
-import { playerProfile } from "./profile.js?v=20261224d";
-import { Chess } from "./chess.js?v=20261224d";
-import { gameMoves } from "./position.js?v=20261224d";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224d";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224d";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224d";
-import { buildBot } from "./bots.js?v=20261224d";
-import * as account from "./account.js?v=20261224d";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261224d";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224d";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224d";
-import * as quest from "./quest.js?v=20261224d";
-import * as aiCoach from "./coachaccess.js?v=20261224d";
-import * as own from "./mypuzzles.js?v=20261224d";
-import { BotEngine, chooseMove } from "./bots.js?v=20261224d";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224d";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224d";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224d";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224d";
+import { logAttempt } from "./traininglog.js?v=20261224f";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224f";
+import * as asApp from "./install.js?v=20261224f";
+import * as core from "./core.js?v=20261224f";
+import { openArchive } from "./store.js?v=20261224f";
+import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261224f";
+import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224f";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224f";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261224f";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224f";
+import { playerProfile } from "./profile.js?v=20261224f";
+import { Chess } from "./chess.js?v=20261224f";
+import { gameMoves } from "./position.js?v=20261224f";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224f";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224f";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224f";
+import { buildBot } from "./bots.js?v=20261224f";
+import * as account from "./account.js?v=20261224f";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261224f";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224f";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224f";
+import * as quest from "./quest.js?v=20261224f";
+import * as aiCoach from "./coachaccess.js?v=20261224f";
+import * as own from "./mypuzzles.js?v=20261224f";
+import { BotEngine, chooseMove } from "./bots.js?v=20261224f";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224f";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224f";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224f";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -313,36 +313,29 @@ const Board = (() => {
     return Boolean(symbol) && (white === (symbol === symbol.toUpperCase()));
   }
 
+  // The board as it has to look now. Only the squares that look different are made again: two or three
+  // after a move. Redrawing all 64 cost a slow phone a twentieth of a second for every move and every tap.
   function draw() {
-    boardEl.innerHTML = "";
-    const files = config.flipped ? "hgfedcba" : "abcdefgh";
-    const ranks = config.flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
-    ranks.forEach((rank, row) => {
-      [...files].forEach((file, col) => {
-        const name = file + rank;
-        const sq = document.createElement("div");
-        const dark = ("abcdefgh".indexOf(file) + rank) % 2 === 1;
-        sq.className = "sq " + (dark ? "dark" : "light");
-        sq.dataset.sq = name;
-        if (name === selected) sq.classList.add("selected");
-        if (config.last && config.last.includes(name)) sq.classList.add("last");
-        if (config.lane && config.lane.includes(name)) sq.classList.add("lane");
-        if (selected && (targets[selected] || []).includes(name)) {
-          sq.classList.add("target");
-          if (position[name]) sq.classList.add("occupied");
-        }
-        if (row === 7) sq.insertAdjacentHTML("beforeend", `<span class="coord file">${file}</span>`);
-        if (col === 0) sq.insertAdjacentHTML("beforeend", `<span class="coord rank">${rank}</span>`);
-        const symbol = position[name];
-        if (symbol) {
-          const piece = document.createElement("div");
-          piece.className = "piece" + (dragging && name === selected ? " ghost" : "");
-          piece.innerHTML = PIECES[symbol];
-          sq.appendChild(piece);
-        }
-        boardEl.appendChild(sq);
-      });
-    });
+    const files = config.flipped ? "hgfedcba" : "abcdefgh", goals = (selected && targets[selected]) || [];
+    if (boardEl.children.length !== 64) boardEl.innerHTML = "";         // new, or with something laid over it
+    for (let i = 0; i < 64; i++) {
+      const row = i >> 3, col = i % 8, rank = config.flipped ? row + 1 : 8 - row, name = files[col] + rank;
+      const symbol = position[name] || "", there = boardEl.children[i];
+      const piece = symbol && "piece" + (dragging && name === selected ? " ghost" : "");
+      const look = ["sq", (row + col) % 2 ? "dark" : "light", name === selected && "selected",
+        config.last && config.last.includes(name) && "last", config.lane && config.lane.includes(name) && "lane",
+        goals.includes(name) && (symbol ? "target occupied" : "target")].filter(Boolean).join(" ");
+      if (there && there.dataset.sq === name && there.className === look && there.symbol === symbol
+        && there.childElementCount === (row === 7) + (col === 0) + (symbol !== "")
+        && (!symbol || (there.lastChild.className === piece && !there.lastChild.hasAttribute("style")))) continue;
+      const sq = document.createElement("div");
+      sq.className = look;
+      sq.dataset.sq = name;
+      sq.symbol = symbol;
+      sq.innerHTML = (row === 7 ? `<span class="coord file">${files[col]}</span>` : "") + (col === 0 ? `<span class="coord rank">${rank}</span>` : "")
+        + (symbol && `<div class="${piece}">${PIECES[symbol]}</div>`);
+      if (there) there.replaceWith(sq); else boardEl.appendChild(sq);
+    }
   }
 
   // Slide the pieces that moved between two positions, so moves (yours, the
@@ -864,8 +857,7 @@ async function homeRecommend() {
   const byId = new Map(all.map((c) => [c.id, c]));
   const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
   const list = coursePicks({ rating, top, worst, finished, has: (id) => byId.has(id), planned: await plannedToday() });
-  const pic = top && example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess
-    && categoryOf(m, g.colour === "White" ? "w" : "b") === top.key)));
+  const pic = top && example(top.own);
 
   // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
   // explaining lines (his words: "this over explaining ... don't do that").
@@ -920,7 +912,7 @@ function updatesCard() {
   const days = updateDays(aiCoach.available());
   if (!days.length) return "";
   const at = state.updatesAt || (state.updatesAt = { open: new Set(), top: 0 });      // what you opened stays open
-  const name = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const names = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }), name = (d) => names.format(new Date(`${d}T00:00:00Z`));
   const line = (u) => (u.view === "home" ? `<div class="upd-row"><span>${esc(u.title)}</span></div>`
     : `<button class="upd-row" data-upd="${u.view}"><span>${esc(u.title)}</span><span class="course-go" aria-hidden="true">›</span></button>`);
   const fold = (key, label, count, body) => `<details class="upd-day" data-day="${key}"${at.open.has(key) ? " open" : ""}>
@@ -937,7 +929,7 @@ function updatesCard() {
 function wireUpdates() {
   const box = view.querySelector(".upd-days"), at = state.updatesAt;
   if (!box) return;
-  box.scrollTop = at.top;
+  if (at.top) box.scrollTop = at.top;                  // setting it makes the browser lay out the whole page
   box.onscroll = () => { at.top = box.scrollTop; };
   for (const d of box.querySelectorAll("details")) d.ontoggle = () => {
     const key = d.dataset.day;
@@ -1034,7 +1026,6 @@ function showHome() {
       if (game) { window.scrollTo(0, 0); startWalk(game); }
     };
     b.onclick = open;
-    if (b.tagName !== "BUTTON") b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } };
   }
   for (const b of view.querySelectorAll("[data-review]")) b.onclick = (e) => {
     e.stopPropagation();
@@ -1057,7 +1048,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261224d");
+const puzzlesView = () => import("./puzzlesview.js?v=20261224f");
 const lichessDeps = () => ({ stillBoard, start: quest.loadQuest().pr || questRating(), live: liveTactics });
 
 function showPuzzles() {
@@ -1154,7 +1145,7 @@ function drawPuzzles(lichess) {
     nextBoard();
     // Your weak spots, each with a position of yours and the move you played in red.
     const tiles = cats.map((c, i) => {
-      const pic = example(state.games.flatMap((g) => g.mistakes.filter((m) => !m.lichess && categoryOf(m, g.colour === "White" ? "w" : "b") === c.key)));
+      const pic = example(c.own);
       return { id: `weak-${i}`, name: c.name, tag: String(c.count), pic: pic ? lichess.slipBoard(deps, pic.fen, pic.side, pic.uci) : stillBoard("8/8/8/8/8/8/8/8", "w") };
     });
     lichess.drawSets(document.getElementById("lichess-sets"), tiles, deps,
@@ -1197,7 +1188,9 @@ function openRun(id, back = null) {
 const BEST_KEY = "chess-coach.best-move";
 const bestSig = () => state.games.length + ":" + (state.games.slice().sort(byNewest)[0] || {}).key;
 
+let bestMoves = { sig: "", list: [] };          // they are asked for twice when the page opens
 function bestMoveCandidates() {
+  if (bestMoves.sig === bestSig()) return bestMoves.list;
   const found = [];
   for (const g of state.games.slice().sort(byNewest).slice(0, 40)) {
     let plies;
@@ -1218,7 +1211,8 @@ function bestMoveCandidates() {
       if (gain >= 2 || sacrifice) found.push({ key: g.key, ply: i, score, gain, sacrifice });
     });
   }
-  return found.sort((a, b) => b.score - a.score).slice(0, 8);
+  bestMoves = { sig: bestSig(), list: found.sort((a, b) => b.score - a.score).slice(0, 8) };
+  return bestMoves.list;
 }
 
 function bestMoveHtml() {
@@ -1804,7 +1798,7 @@ function miniBoard(el, { orientation, frames, start = 0, ink = INK }) {
 function lessonCards(list, limit = Infinity) {
   if (!list.length) return "";
   const more = list.length - Math.min(limit, list.length);
-  return `<h3 class="section">Lessons from your games</h3>` + list.slice(0, limit).map((lesson, i) => `
+  return `<h2 class="section">Lessons from your games</h2>` + list.slice(0, limit).map((lesson, i) => `
     <div class="card lesson ${esc(lesson.kind)}">
       <p class="eyebrow">${esc(lesson.eyebrow)}</p>
       <h2>${esc(lesson.title)}</h2>
@@ -2076,7 +2070,7 @@ async function noCode(path = location.pathname) {
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224d"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224f"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -2192,10 +2186,12 @@ const goBackTo = (page) => { window.scrollTo(0, 0); page.go(); };
 // The address the site was opened on keeps the title of its small page, the one a search engine lists.
 const canonical = document.querySelector("link[rel=canonical]"), openedOn = document.querySelector('meta[property="og:url"]');
 const openedAs = openedOn ? { path: new URL(openedOn.content).pathname, title: document.title } : {};
+const pageName = document.getElementById("page-name");      // the page's heading for a screen reader
 function nameTab(name) {
   if (!routes.on) return;
   const path = pathOf(routes.here), page = name || (routes.here.view === "account" ? "Account" : PAGE_NAMES[routes.here.view]);
   document.title = path === openedAs.path ? openedAs.title : page ? `${page} · e4c5` : "e4c5";
+  pageName.textContent = page || "e4c5";
   if (canonical) canonical.href = new URL(path, canonical.href).href;
 }
 if (routes.on) {
@@ -2260,7 +2256,7 @@ function showStrategy() {
 
   const report = openingReport(state.games);
   const advice = lessons(state.games);
-  let html = lessonCards(advice) + `<h3 class="section">Your openings</h3>`;
+  let html = lessonCards(advice) + `<h2 class="section">Your openings</h2>`;
 
   report.forEach((group, i) => {
     const facts = [
@@ -3690,27 +3686,6 @@ function showSummary() {
 const RESULT_MARK = { Win: "W", Loss: "L", Draw: "½" };
 const byNewest = (a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date));
 
-// A small still board, for the tiles and the history.
-function stillBoard(fen, orientation, last = []) {
-  const flipped = orientation === "b";
-  const placement = {};
-  fen.split(" ")[0].split("/").forEach((row, r) => {
-    let file = 0;
-    for (const ch of row) {
-      if (/\d/.test(ch)) { file += Number(ch); continue; }
-      placement["abcdefgh"[file] + (8 - r)] = ch;
-      file += 1;
-    }
-  });
-  const marked = new Set(last || []);
-  let html = "";
-  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
-    const sq = flipped ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
-    html += `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${marked.has(sq) ? " last" : ""}">${placement[sq] ? `<div class="piece">${PIECES[placement[sq]]}</div>` : ""}</div>`;
-  }
-  return `<div class="mini-board still">${html}</div>`;
-}
-
 /**
  * Your best move in a game, found from the game alone: the mate you gave, or
  * the move that won the most material (counted after the reply). Never one of
@@ -3761,9 +3736,9 @@ function gameHistory() {
   const row = (g) => {
     const n = g.mistakes.length;
     const you = g.colour === "White" ? "w" : "b";
-    return `<div class="history-row" role="button" tabindex="0" data-game="${esc(g.key)}">
+    return `<div class="history-row" data-game="${esc(g.key)}">
       <span class="mark ${esc(g.result.toLowerCase())}">${RESULT_MARK[g.result] || "?"}</span>
-      <span class="who"><span><i class="dot ${you}"></i>You</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></span>
+      <button class="who"><span><i class="dot ${you}"></i>You</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></button>
       <span class="num">${accuracy(g)}%</span>
       <span class="num">${n || "–"}</span>
       <span class="num hide-small">${g.moves || "–"}</span>
@@ -5230,7 +5205,7 @@ async function coachGameEnd(g, score, how) {
   if (review) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
-      <p>${esc(review.summary.replace(/^Accuracy [\d.]+%\.\s*/, ""))}</p>
+      ${slipLine(review)}
       ${key.length ? `<p><strong>Your key moments</strong></p><ol class="review-moments">${key.map((m) => `
         <li><b>${esc(m.number)} ${esc(m.san)}</b> ${esc(m.explanation)}${m.best_line.length > 1
           ? ` <span class="muted">Line: ${esc(m.best_line.slice(0, 4).join(" "))}</span>` : ""}</li>`).join("")}</ol>`
@@ -5263,6 +5238,14 @@ const CLASS_INFO = {
 const REVIEW_DEPTH = 8;
 const CLASS_TIP = { best: "Best move", good: "Good move", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 const SLIPS = ["inaccuracy", "mistake", "blunder"];
+// "2 blunders, 1 inaccuracy. The theme that cost you most: Fork (2x).", without what there was none of.
+function slipLine(review) {
+  const counts = review.counts || {};
+  const said = [["blunder", "blunders"], ["mistake", "mistakes"], ["inaccuracy", "inaccuracies"]]
+    .filter(([one]) => counts[one]).map(([one, many]) => `${counts[one]} ${counts[one] === 1 ? one : many}`).join(", ");
+  const theme = (/The theme that cost you most: .*$/.exec(review.summary || "") || [""])[0];
+  return said || theme ? `<p>${esc([said && `${said}.`, theme].filter(Boolean).join(" "))}</p>` : "";
+}
 
 // Where the opening, the middlegame and the endgame of a game begin (the way Lichess
 // divides a game): the middlegame once pieces have come off or a back rank has emptied,
@@ -6887,7 +6870,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261224d"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261224f"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -6936,14 +6919,11 @@ const PHASES = ["Opening", "Middlegame", "Endgame"];
 const DROPPED_KEY = "chess-coach.dropped";
 
 /** Material count of `me` minus the opponent's, in pawns. */
+const LEAD = { P: 1, N: 3, B: 3, R: 5, Q: 9, p: -1, n: -3, b: -3, r: -5, q: -9 };
 function materialLead(fen, me) {
   let lead = 0;
-  for (const ch of fen.split(" ")[0]) {
-    const v = VALUE[ch.toLowerCase()];
-    if (v === undefined) continue;
-    lead += (ch === ch.toUpperCase()) === (me === "w") ? v : -v;
-  }
-  return lead;
+  for (let i = 0; i < fen.length && fen[i] !== " "; i++) lead += LEAD[fen[i]] || 0;
+  return me === "w" ? lead : -lead;
 }
 
 const spot = (fen) => fen.split(" ").slice(0, 4).join(" ");
@@ -7678,7 +7658,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261224d";
+const ART_V = "20261224f";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -8695,7 +8675,7 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
           <button class="btn" id="cut-go">${last ? lastLabel : "Next"}</button>
         </div>
       </div>` : `<div class="tmap-page q-cut">
-        ${stage(`<button class="q-cut-frame" id="cut-next" aria-label="${last ? "Continue" : "Next"}">
+        ${stage(`<button class="q-cut-frame" id="cut-next" aria-label="${st.caption ? `${esc(st.caption)}: ` : ""}${last ? "Continue" : "Next"}">
           ${img}
           ${st.caption ? `<span class="q-cut-caption">${esc(st.caption)}</span>` : ""}
         </button>`)}
@@ -9028,7 +9008,7 @@ function eraBook(era) {
 function eraBookMove(book, fen, who) {
   const entry = book[fen.split(" ").slice(0, 4).join(" ")];
   if (!entry) return null;
-  const legal = new Set(new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || "")));
+  const legal = new Set(core.legalMoves(fen));
   const taste = (text) => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
   const options = Object.entries(entry).filter(([uci]) => legal.has(uci))
     .map(([uci, n]) => [uci, Math.pow(n, 0.85) * (0.3 + 1.4 * taste(`${who}|${fen}|${uci}`))]);
@@ -9340,7 +9320,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  later(() => import("./statsview.js?v=20261224d"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261224f"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -9356,7 +9336,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261224d"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261224f"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -9408,7 +9388,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261224d"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261224f"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -9432,7 +9412,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261224d"), ({ showBoard, setMoves }) => {
+  later(() => import("./board.js?v=20261224f"), ({ showBoard, setMoves }) => {
     if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
     showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -9461,7 +9441,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261224d"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261224f"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -9558,7 +9538,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261224d"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261224f"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");

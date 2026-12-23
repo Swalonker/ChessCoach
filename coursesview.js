@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224d";
-import * as aiCoach from "./coachaccess.js?v=20261224d";
-import { BOOKS } from "./authors.js?v=20261224d";
-import { miniArrow } from "./pieces.js?v=20261224d";
-import { logAttempt } from "./traininglog.js?v=20261224d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224d";
+import * as core from "./core.js?v=20261224f";
+import * as aiCoach from "./coachaccess.js?v=20261224f";
+import { BOOKS } from "./authors.js?v=20261224f";
+import { PIECES, miniArrow } from "./pieces.js?v=20261224f";
+import { logAttempt } from "./traininglog.js?v=20261224f";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224f";
 
-const V = "20261224d";
+const V = "20261224f";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -177,7 +177,7 @@ export async function showMiddlegame(deps) {
   }
   if (run) return;
   const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
-  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}
+  app.view.innerHTML = `<h2 class="section">Middlegame${newTag("tactics-courses")}</h2>${rows(tactics)}
     ${app.tactics ? `<button class="btn quiet spaced" id="mg-path">&#8249; Middlegame tactics</button>` : ""}`;
   wire(all);
   if (app.tactics) document.getElementById("mg-path").onclick = () => app.tactics();
@@ -611,7 +611,7 @@ export async function showBooks(deps) {
   }
   if (run) return;
   const books = all.filter((c) => c.group === "book");
-  app.view.innerHTML = `<h3 class="section">Books${newTag("books-menu")}</h3>${books.map(card).join("")}`;
+  app.view.innerHTML = `<h2 class="section">Books${newTag("books-menu")}</h2>${books.map(card).join("")}`;
   wire(all);
 }
 
@@ -1262,17 +1262,24 @@ function showBook(course, questions, to = null, at = null) {
   }, { passive: true });
 }
 
+// A board of squares for the book: the text lights them up, and they can be tapped.
+function bookSquares(fen, side, last) {
+  const lines = fen.split(" ")[0].split("/").map((line) => line.replace(/\d/g, (n) => " ".repeat(Number(n))));
+  const cells = Array.from({ length: 64 }, (_, i) => {
+    const row = i >> 3, col = i % 8, r = side === "b" ? 7 - row : row, c = side === "b" ? 7 - col : col;
+    const sq = "abcdefgh"[c] + (8 - r), piece = PIECES[lines[r][c]];
+    return `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${last.includes(sq) ? " last" : ""}" data-sq="${sq}">${piece ? `<div class="piece">${piece}</div>` : ""}</div>`;
+  });
+  return `<div class="mini-board">${cells.join("")}</div>`;
+}
+
 // A still board in `el` for `fen`, seen from `side`, with each square named in data-sq.
 function bookDraw(el, fen, side, last = []) {
-  el.innerHTML = app.stillBoard(fen, side, last);
+  el.innerHTML = bookSquares(fen, side, last);
   Object.assign(el.dataset, { fen, side, last: last.join("") });
   const grid = el.querySelector(".mini-board") || el;
   if (last.length === 2) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-last" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(last.join(""), BRANCH, side === "b")}</svg>`);
   setTimeout(() => bookVis(el), 0);
-  [...el.querySelectorAll(".sq")].forEach((sq, i) => {
-    const row = Math.floor(i / 8), col = i % 8;
-    sq.dataset.sq = side === "b" ? "abcdefgh"[7 - col] + (row + 1) : "abcdefgh"[col] + (8 - row);
-  });
 }
 // Which pictures a sentence asks for: "h" a heat map of control, "t" the pieces under attack.
 const HEAT_WORDS = /^(control\w*|command\w*|cover\w*|centre|center|central\w*|space|mobil\w*|squares?|influence|cramp\w*|freedom|free|outposts?|files?|diagonals?|ranks?|develop\w*|activ\w*|tension|mobilisation|mobilization|domina\w*|occup\w*|blockade\w*|grip|strong|weak\w*|holes?)$/i;
