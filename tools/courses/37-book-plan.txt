@@ -137,7 +137,7 @@ source: Alekhine against Nimzowitsch, San Remo 1930
 | And now the loveliest part. After 29.Ba4 Kd8 White could push b5 at once and stand very well. He does something stronger: nothing. With 30.h4, 31.Kh2 and 32.g3 he waits, because every black piece is needed exactly where it is. As long as Black has pawn moves he can wait too. After 32.g3 he has none left, and any move with a piece lets something fall.
 |? @25 ; Qe8 b5 ; If the queen steps back, the pawn arrives, and the knight on c6 is lost.
 |? @25 ; Nxd4 Nxd4 Rxc3 Bxd7 ; If the knight jumps out with a trade of rooks, White simply takes the queen.
-!? 14 1 | Three white pieces look at the knight on c6, and Black guards it with everything he has. What is still missing? | A cheap attacker: the bishop steps back to a4, and the b-pawn can come to b5 | Nothing is missing, so White takes on c6 now ~ Black takes back, the rooks come off, and he can breathe again. Why trade what cannot run away? | An attack on the other side with the h-pawn ~ Black's whole army is tied to one square. Finish the job there.
+!? 14 1 | Three white pieces look at the knight on c6, and all of Black guards it. What is still missing? | A cheap attacker: the bishop goes to a4, and the b-pawn comes to b5 | Nothing is missing, so White takes on c6 now ~ Black takes back, the rooks come off, and he can breathe again. Why trade what cannot run away? | An attack on the other side with the h-pawn ~ Black's whole army is tied to one square. Finish the job there.
 | So that is the first plan you can use tomorrow. A pawn trade opens a file. You put one rook on it, then the second one, and if there is time the queen. Then you look at what is standing in the way, and you attack that.
 
 ## Puzzle: Schweber
@@ -812,7 +812,7 @@ source: Botvinnik against Capablanca, AVRO tournament 1938
 = Every white move helps the same pawns. Black's knight on b3 cannot help.
 | Count what happened. Black spent his moves on the left and won a pawn there. White spent his moves in the middle, and his pawns pushed the black pieces away from the king, 19.e4, 20.e5, 22.f4 and 24.f5. Both plans worked. But one of them was aimed at a pawn, and the other one was aimed at a king.
 | You have seen each of these ideas before. The bigger half runs. When Black wants to lock the door with 22...f5, White does not let him, 23.exf6. And the black knight on b3 is a piece that is shut out. It is not locked in by pawns. It is just much too far away.
-!? 0 3 | You are White, and Black's knight is coming to b3 to win your pawn on a4. What do the pawns tell you to do? | Push in the middle: first f3, and then e4 | Push at once with f4 ~ That goes past e4, and the square belongs to Black's knight for the rest of the game. The e-pawn has to go first. | Wait with h3 ~ Black's plan is already running. If you wait, he wins the pawn and you have nothing for it.
+!? 0 3 | You are White. Black's knight is coming to b3 to win your pawn on a4. What do the pawns tell you? | Push in the middle: first f3, then e4 | Push at once with f4 ~ That goes past e4, and the square belongs to Black's knight for the rest of the game. The e-pawn has to go first. | Wait with h3 ~ Black's plan is already running. If you wait, he wins the pawn and you have nothing for it.
 
 # The laziest piece of all
 > Something big has changed. A white pawn stands on e6, two steps from the last rank. So it is time to ask again.
@@ -824,7 +824,7 @@ source: Botvinnik against Capablanca, AVRO tournament 1938
 = The lazy bishop and the knight gave themselves up, and the pawn from the bigger half won the game.
 | Of course 30.Ba3 is a loud move, and it needs calculation. But look at where it comes from. White could only play it because his pawn stood on e6 and because Black's knight was on b3. The plan built the position, and the position gave him the combination.
 | If Black does not take the bishop and moves his queen to e8, then White's queen comes in on c7 with check, and Black cannot hold his position for long. If he takes it, the queen is gone from e7, and 31.Nh5+ opens the king's house. After 34.e7 the black knight still stands on b3, where it helped to win a pawn sixteen moves ago.
-!? 0 5 | You are White. The black queen on e7 stops your pawn and guards the knight on f6. What do you do about her? | Ba3: send her away, even if it costs the bishop | Nh5 with check at once ~ The idea is right, but the order is wrong. As long as the queen stands on e7, the knight on f6 is guarded and nothing happens. | Qc7, to trade the queens ~ Look again. No white piece guards the queen on c7, so Black simply takes her.
+!? 0 5 | You are White. The black queen stops your pawn and guards the knight on f6. What do you do about her? | Ba3: send her away, even if it costs the bishop | Nh5 with check at once ~ Right idea, wrong order. While the queen stands on e7, the knight on f6 is guarded and nothing happens. | Qc7, to trade the queens ~ Look again. No white piece guards the queen on c7, so Black simply takes her.
 
 # Now it is your turn
 > The puzzles on the next pages do not tell you which chapter they belong to. A real game does not tell you either.

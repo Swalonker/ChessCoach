@@ -116,6 +116,7 @@ export const NEW = [
   { id: "updates-by-day", date: "2026-12-23", view: "home", title: "What's new, day by day" },
   { id: "lichess-themes", date: "2026-12-23", view: "puzzles", title: "Puzzles: over 200,000 from Lichess, by theme and at your level" },
   { id: "hint-rings", date: "2026-12-23", view: "puzzles", title: "Hints you can see: rings on the pieces" },
+  { id: "course-book-plan", date: "2026-12-23", view: "books", title: "New book: What Do I Do Now?" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
@@ -181,7 +182,6 @@ const ALSO = [
   ["2026-12-08", "endgames", "Endings to practise against the engine"],
   ["2026-12-08", "news", "Media: the top games on a live board"],
   ["2026-12-06", "home", "e4c5.org goes online"],
-  { id: "course-book-plan", date: "2026-12-23", view: "books", title: "New book: What Do I Do Now?" },
 ];
 
 const DAYS = 21;
