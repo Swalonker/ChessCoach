@@ -20,7 +20,7 @@ const toMove = (fen) => fen.split(" ")[1];
 const uciParts = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 const moveParts = (move) => (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? uciParts(move) : move);
 /** A board to play moves on, many times faster than chess.js. chess.js itself for a position it cannot read. */
-const quickBoard = (fen) => { try { return new Position(fen); } catch (err) { return new Chess(fen); } };
+export const quickBoard = (fen) => { try { return new Position(fen); } catch (err) { return new Chess(fen); } };
 
 /** Play a move (UCI or SAN) on a copy of the position; null if it is not legal. */
 function play(fen, move) {

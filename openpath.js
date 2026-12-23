@@ -55,6 +55,13 @@ const moveNo = (ply, san) => `${Math.floor(ply / 2) + 1}${ply % 2 ? "..." : "."}
 const sideName = (s) => (s === "w" ? "White" : "Black");
 const the = (o) => (/^\d/.test(o.name) ? o.name : `the ${o.name}`);
 const step = (board, uci) => board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+// A move as a game writes it; chess.js reads the unusual ways to write one.
+const say = (board, san) => {
+  try { return board.move(san); } catch (err) {
+    const m = new Chess(board.fen()).move(san);
+    return board.move({ from: m.from, to: m.to, promotion: m.promotion });
+  }
+};
 const top = () => window.scrollTo(0, 0);
 
 // A small still board with arrows ([[uci, color]]) and ringed squares ([[square, color]]) on it.
@@ -77,9 +84,9 @@ function loadMasters() {
 
 // The moves of `sans` from the first position: [{uci, san, fen}].
 function played(sans) {
-  const board = new Chess(), out = [];
+  const board = core.quickBoard(), out = [];
   for (const san of sans.split(" ").filter(Boolean)) {
-    const m = board.move(san);
+    const m = say(board, san);
     out.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, fen: board.fen() });
   }
   return out;
@@ -99,7 +106,7 @@ const FENS = new WeakMap();
 // The positions of a course line: fens[i] is the one before its move i.
 function fensOf(line) {
   if (!FENS.has(line)) {
-    const board = new Chess(), fens = [board.fen()];
+    const board = core.quickBoard(), fens = [board.fen()];
     for (const m of line.moves) { step(board, m.uci); fens.push(board.fen()); }
     FENS.set(line, fens);
   }
@@ -168,11 +175,11 @@ function leftAt(bk, g, enter = bk.o.enter) {
   if (g.me !== bk.o.side) return null;
   const moves = g.ucis || firstSans(g);
   if (!moves.length || (enter > 0 && !(g.ucis ? bk.firstUci : bk.firstSan).has(moves[0]))) return null;
-  const board = new Chess(), fens = [board.fen()], ucis = [], sans = [];
+  const board = core.quickBoard(), fens = [board.fen()], ucis = [], sans = [];
   let last = 0;
   for (let k = 0; k < moves.length && k < PLIES; k++) {
     let m = null;
-    try { m = g.ucis ? step(board, moves[k]) : board.move(moves[k]); } catch (err) { m = null; }
+    try { m = g.ucis ? step(board, moves[k]) : say(board, moves[k]); } catch (err) { m = null; }
     if (!m) break;
     ucis.push(m.from + m.to + (m.promotion || ""));
     sans.push(m.san);
@@ -273,7 +280,7 @@ export function showOpenings(deps, id, at) {
 }
 
 function pickMoved(uci) {
-  const board = new Chess(pickFen());
+  const board = core.quickBoard(pickFen());
   let m = null;
   try { m = step(board, uci); } catch (err) { m = null; }
   if (m) pick.moves.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, fen: board.fen() });
@@ -443,14 +450,14 @@ function structures(bk) {
 // for each knight, bishop and the queen, a ring where the king and a rook end up
 // (their ways cross on the back rank). { arrows: [[uci, color]], rings: [[square, color]] }
 function setupMarks(line, plies, side) {
-  const board = new Chess(), from = {};
+  const board = core.quickBoard(), from = {};
   for (const f of "abcdefgh") { from[f + "1"] = f + "1"; from[f + "8"] = f + "8"; }
   for (const m of line.moves.slice(0, plies)) {
     const mv = step(board, m.uci);
     delete from[mv.to];
     if (from[mv.from]) { from[mv.to] = from[mv.from]; delete from[mv.from]; }
-    if (mv.flags.includes("k") || mv.flags.includes("q")) {
-      const r = mv.to[1], [a, b] = mv.flags.includes("k") ? ["h" + r, "f" + r] : ["a" + r, "d" + r];
+    if (mv.san.startsWith("O-O")) {
+      const r = mv.to[1], [a, b] = mv.to[0] === "g" ? ["h" + r, "f" + r] : ["a" + r, "d" + r];
       if (from[a]) { from[b] = from[a]; delete from[a]; }
     }
   }
@@ -535,11 +542,14 @@ function playBoard(el, side, frames) {
   app.miniBoard(el, { orientation: side, frames, ink: { best: BOOK, reply: THEIR } });
   const controls = el.querySelector(".replay"), cap = el.querySelector(".mini-caption");
   if (cap) {
-    const now = cap.innerHTML, was = cap.offsetHeight;
-    let h = 0;
-    for (const f of frames) { cap.innerHTML = rich(f.caption || ""); h = Math.max(h, cap.offsetHeight); }
-    cap.innerHTML = now;
-    if (h) el.style.minHeight = `${el.offsetHeight - was + h}px`;
+    // All of them at once, out of sight and as wide as the real one: measured in one go.
+    const all = document.createElement("div");
+    all.style.cssText = "height: 0; overflow: hidden; visibility: hidden";
+    all.innerHTML = frames.map((f) => `<p class="${cap.className}">${rich(f.caption || "")}</p>`).join("");
+    el.append(all);
+    const h = Math.max(0, ...[...all.children].map((p) => p.offsetHeight)), tall = el.offsetHeight - cap.offsetHeight + h;
+    all.remove();
+    if (h) el.style.minHeight = `${tall}px`;
   }
   if (!controls) return;
   const follow = () => {
@@ -677,7 +687,7 @@ function showMaster(n) {
   const mine = ++seq;
   const { o, bk, data } = cur, g = data.games[n], list = movesOf(g), hero = o.side === "w" ? g.w : g.b;
   const frames = [{ fen: START }];
-  { const board = new Chess();
+  { const board = core.quickBoard();
     for (const uci of list) { const m = step(board, uci); frames.push({ fen: board.fen(), uci, san: m.san }); } }
   // The book's note on a move, where the game is in the book; and how far it follows the book.
   const noteAt = (k) => { const e = k > 0 ? (bk.pos.get(spot(frames[k - 1].fen)) || new Map()).get(list[k - 1]) : null; return e || null; };
