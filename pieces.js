@@ -73,8 +73,9 @@ export function miniArrow(uci, color, flipped, dashed = false) {
 }
 
 /**
- * Small boards side by side with a word under each: what the end of a session, a lesson or a quiz leaves to look at.
- * A picture is { fen, side, last, marks: [{ uci or square, color, dashed }], word } (word: html). `talk`: the words are sentences.
+ * Small boards side by side with a word under each: what the end of a session, a lesson, a quiz or a game leaves to look at.
+ * A picture is { fen, side, last, marks: [{ uci or square, color, dashed }], word } (word: html); with `act` (attributes)
+ * it is a button. `talk`: the words are sentences.
  */
 export function boardRow(pics, talk = false) {
   const mark = (m, flipped) => {
@@ -84,7 +85,7 @@ export function boardRow(pics, talk = false) {
   };
   // Four stand two by two on a phone and in one row on a computer; otherwise three in a row at most.
   const n = pics.length, few = Math.min(3, n), narrow = talk || n === 4 ? Math.min(2, n) : few;
-  return n ? `<div class="board-row${talk ? " talk" : ""}" style="--n:${narrow};--wide:${n === 4 ? 4 : few}">${pics.map(({ fen, side, last, marks = [], word }) => `<figure>
+  return n ? `<div class="board-row${talk ? " talk" : ""}${talk && n === 1 ? " one" : ""}" style="--n:${narrow};--wide:${n === 4 ? 4 : few}">${pics.map(({ fen, side, last, marks = [], word, act }) => `<${act ? `button ${act}` : "figure"}>
       <span class="tree-board">${stillBoard(fen, side, last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${marks.map((m) => mark(m, side === "b")).join("")}</svg></span>
-      <figcaption>${word}</figcaption></figure>`).join("")}</div>` : "";
+      ${act ? `<span class="board-word">${word}</span></button>` : `<figcaption>${word}</figcaption></figure>`}`).join("")}</div>` : "";
 }

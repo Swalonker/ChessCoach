@@ -5254,17 +5254,24 @@ async function coachGameEnd(g, score, how) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
       ${slipLine(review)}
-      ${key.length ? `<p><strong>Your key moments</strong></p><ol class="review-moments">${key.map((m) => `
-        <li><b>${esc(m.number)} ${esc(m.san)}</b> ${esc(m.explanation)}${m.best_line.length > 1
-          ? ` <span class="muted">Line: ${esc(m.best_line.slice(0, 4).join(" "))}</span>` : ""}</li>`).join("")}</ol>`
+      ${key.length ? boardRow(key.map((m) => ({ fen: m.fen_before, side: g.me, marks: [[m.uci, WRONG], [sanToUci(m.fen_before, m.best_san || ""), MINE]].filter(([uci]) => uci).map(([uci, color]) => ({ uci, color })),
+        word: `<b>${esc(m.number)} ${esc(m.san)}</b>${esc(m.explanation)}`, act: `data-moment="${m.ply}"` })), true)
         : "<p>No real mistakes in this game. Well played.</p>"}
-      <button class="btn" id="coach-full-review">Full game review ▶</button>
+      ${g.routine ? `<button class="btn" id="coach-full-review">Full game review ▶</button>` : ""}
       <button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button></div>`;
   } else if (g.moves.length >= 2) html += `<button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button>`;
   result.insertAdjacentHTML("beforeend", html);
-  const open = (pick) => { window.scrollTo(0, 0);
+  const open = (pick, at = null) => { window.scrollTo(0, 0);
     showGameReview({ moves: g.moves, me: g.me, title: g.spar ? `${g.spar.title || "Sparring"} · level ${g.elo}` : g.from ? `From your game · bot ${g.elo}` : `You vs the coach · level ${g.elo}`, review, back: again, backLabel: g.from ? "Try again" : "Play again",
-      pick, source: `${g.spar ? g.spar.title || "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null, oppElo: g.elo }); };
+      pick, source: `${g.spar ? g.spar.title || "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null, oppElo: g.elo, at }); };
+  for (const b of result.querySelectorAll("[data-moment]")) b.onclick = () => open(false, Number(b.dataset.moment) + 1);
+  // The way into the review stands with the other buttons, in view on every screen (a routine has only "Done" there).
+  const pair = review && !g.routine && document.querySelector("#dock .pair");
+  if (pair) {
+    pair.className = "trio";
+    pair.querySelector("#coach-again").classList.add("quiet");
+    pair.insertAdjacentHTML("beforeend", `<button class="btn" id="coach-full-review">Review ▶</button>`);
+  }
   const full = document.getElementById("coach-full-review");
   if (full) full.onclick = () => open(false);
   const make = document.getElementById("coach-make-puzzle");
