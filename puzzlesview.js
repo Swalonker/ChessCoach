@@ -140,7 +140,7 @@ export async function run(id, deps) {
       const shown = now.results.slice(-MARKS), open = now.results.length <= now.pos;
       const solved = now.results.filter((r) => r.clean).length;
       return `<div class="run-strip">
-        <button class="run-back" id="run-back">&#8249; Puzzles</button>
+        <button class="run-back" id="run-back">&#8249; ${esc(now.back ? now.back.name : "Puzzles")}</button>
         <span class="run-marks" role="img" aria-label="${solved} of ${now.results.length} solved first time">${shown.map((r) => `<i class="${r.clean ? "ok" : "no"}"></i>`).join("")}${open ? `<i class="now"></i>` : ""}</span>
         <span class="run-level" aria-label="Your level"><b>${level(deps)}</b>${open || !step ? "" : ` <em class="${step > 0 ? "up" : "down"}">${step > 0 ? "+" : "&minus;"}${Math.abs(step)}</em>`}</span>
       </div>`;

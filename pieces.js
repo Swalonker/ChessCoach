@@ -15,12 +15,12 @@ export const PIECES = {
 };
 
 // An arrow on a small board (an 8 by 8 drawing laid over it).
-export function miniArrow(uci, color, flipped) {
+export function miniArrow(uci, color, flipped, dashed = false) {
   const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
   const [x1, y1] = at(uci.slice(0, 2)), [x2, y2] = at(uci.slice(2, 4));
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
   const bx = x2 - ux * 0.42, by = y2 - uy * 0.42, w = 0.26;       // where the head starts
   const p = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-  return `<g fill="${color}" stroke="none" opacity="0.92"><path d="M${p(x1 + ux * 0.3, y1 + uy * 0.3)} L${p(bx, by)}" stroke="${color}" stroke-width="0.17" stroke-linecap="round"/>
+  return `<g fill="${color}" stroke="none" opacity="0.92"><path d="M${p(x1 + ux * 0.3, y1 + uy * 0.3)} L${p(bx, by)}" stroke="${color}" stroke-width="0.17" ${dashed ? 'stroke-dasharray="0.3 0.2"' : 'stroke-linecap="round"'}/>
     <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
 }

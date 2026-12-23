@@ -166,7 +166,7 @@ export async function showCourses(deps) {
 export async function showMiddlegame(deps) {
   app = deps;
   stop();
-  app.setNav("middlegame");
+  app.setNav("middlegame", { sub: "courses", name: "Middlegame courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
   app.track("view-middlegame");
   app.loading();
   let all;
@@ -177,8 +177,10 @@ export async function showMiddlegame(deps) {
   }
   if (run) return;
   const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
-  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}`;
+  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}
+    ${app.tactics ? `<button class="btn quiet spaced" id="mg-path">&#8249; Middlegame tactics</button>` : ""}`;
   wire(all);
+  if (app.tactics) document.getElementById("mg-path").onclick = () => app.tactics();
 }
 
 // ---- The endgame courses, as rows at the top of the Endgames page.
@@ -1822,6 +1824,7 @@ function startReview(course, lines, practice = false) {
  * With `teach` (the routine's opening) every line goes the way a course teaches
  * it: shown move by move, then random parts, then the whole line from memory.
  * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next(), teach }.
+ * The tactics path adds `eyebrow` and `title` (what stands over the line) and `loose` (a line outside every course).
  * The Quest adds `top` (its own line over the board instead of the steps),
  * `memory` (from memory even when new) and `strict` (one try: the first wrong
  * move ends the line, and there is no "Show me"). `hintButton`: a Hint button beside "Show me".
@@ -1866,13 +1869,13 @@ function showLine() {
   run.current = o;
   app.setNav(null);
   document.getElementById("app").dataset.view = "puzzle";
-  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}${run.routine && run.routine.top ? " tp-run" : ""}"><div class="stage">
     ${run.routine ? run.routine.top || routineStrip(run.routine) : `<div class="progress">
       <span class="eyebrow phase-top"></span>
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `Daily routine · ${esc(run.routine.label)}`
+    <p class="category">${run.routine && run.tactics ? `${esc(run.routine.eyebrow || "Daily routine")} · ${esc(run.routine.label)}`
       : `${esc(course.title)} · <span class="cat-chapter">${esc(chapter.title)}</span><b class="cat-line">${esc(line.name)}</b>`}</p>
     <div class="board-wrap">
       <div id="board"></div>
@@ -1882,7 +1885,7 @@ function showLine() {
     </div><div class="side"><div class="scroll">
     <div class="card prompt" id="prompt">
       <p class="eyebrow" id="phase"></p>
-      <h2>${run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
+      <h2>${run.routine && run.routine.title ? esc(run.routine.title) : run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face course-face">${teacherImg()}</span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
@@ -2404,8 +2407,17 @@ async function play(o) {
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
   const auto = (at) => !drilling && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
-  while (o.at < end && (!mineAt(line, o.at) || auto(o.at))) {
-    await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
+  // A famous game (the tactics path) is played for you up to its moment: `lead` plies.
+  // "Skip" goes straight to the position before that moment.
+  const lead = (at) => !drilling && at < (line.lead || 0);
+  if (lead(o.at) && line.lead > 2) dock(`<div><button class="btn quiet" id="lead-skip">Skip to the moment</button></div>`, { "lead-skip": () => { o.skipLead = true; } });
+  while (o.at < end && (!mineAt(line, o.at) || auto(o.at) || lead(o.at))) {
+    if (o.skipLead && lead(o.at) && o.at < line.lead - 1) {
+      o.at = line.lead - 1;
+      app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(line.moves[o.at - 1].uci), arrows: [] });
+      soFar(line, o.at);
+    }
+    await wait(o.at === 0 ? 450 : lead(o.at) ? (o.skipLead ? 420 : line.lead - o.at > 6 ? 220 : 420) : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
@@ -2425,6 +2437,7 @@ async function play(o) {
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
+  if (line.ask && o.at === line.lead) coach("Your move", line.ask[0]);      // the moment of a famous game
   ask(o);
   o.askedAt = Date.now();
   if (run.routine) nudge(o, o.at);
@@ -2458,7 +2471,8 @@ function ask(o) {
 
 // The board's drawings while you look for a move, with the hint's ring once asked.
 function hintMarks(o) {
-  const marks = [...theirArrow(o.line, o.at), ...branchMarks(o.line, o.at)];
+  const moment = o.line.ask && o.at === o.line.lead ? marksOf(o.line.ask[1], o.line.me) : [];
+  const marks = [...theirArrow(o.line, o.at), ...moment, ...branchMarks(o.line, o.at)];
   return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
 }
 
@@ -2551,7 +2565,7 @@ function played(uci) {
     soFar(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
-    if (why) { o.told = { label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
+    if (why) { o.told = { at: o.at - 1, label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
     else if (o.why) coach("", "");
     o.why = false;
     dock("");
@@ -2751,12 +2765,16 @@ function routineFinish(o) {
   const clean = o.slips === 0 && !o.practiceSlips;
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
-  // The line goes into the course's schedule like any other.
-  if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
+  // The line goes into the course's schedule like any other (`loose`: it belongs to no course).
+  if (h.loose) { /* nothing to schedule */ }
+  else if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
   else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
+  // The why of a tactic's last move: the line ends on it, before you could read it. The tactics path
+  // has it in the coach's words (`told`), elsewhere it stands with the line's moves.
+  const told = run.tactics && o.told && o.told.at >= line.moves.length - 2 ? o.told : null;
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
-    slow: o.times.some((t) => t > h.slowAfter) };
+    slow: o.times.some((t) => t > h.slowAfter), told };
   const words = h.done(result);
   document.getElementById("prompt").remove();
   app.setNote("");
@@ -2767,6 +2785,7 @@ function routineFinish(o) {
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
+      ${told && !h.eyebrow ? `<p class="course-plan"><b>Why ${esc(told.label)}</b> ${esc(told.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.bad ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> ${esc(o.riftMiss.bad.why)}</p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}

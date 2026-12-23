@@ -1168,7 +1168,7 @@ function drawPuzzles(lichess) {
 
 // Lichess puzzles that keep coming: one set of the Puzzles page, by its key ("fork") or
 // its address (e4c5.org/puzzles/fork), or "mixed". Played by showTactic.
-function openRun(id) {
+function openRun(id, back = null) {
   if (document.getElementById("app").dataset.view === "puzzles") state.puzzlesAt = window.scrollY;
   later(() => puzzlesView().then((m) => m.load().then(() => m.run(id, lichessDeps()))).catch(() => null), (run) => {
     if (!run) { toast("Those puzzles could not be loaded just now."); return showPuzzles(); }
@@ -1176,6 +1176,7 @@ function openRun(id) {
     state.replay = null;
     state.tactics = run;
     if (early.page) run.ledIn = run.pos;          // its board is there already: the moves before it are not played first
+    run.back = back;               // { name, go } when another page than Puzzles opened it
     track("lichess-run");
     window.scrollTo(0, 0);
     showTactic();
@@ -2098,7 +2099,11 @@ function setNav(current, opts) {
   markNew();
   document.getElementById("nav").hidden = current === null;
   // The wide-screen layout depends on which page is showing.
-  document.getElementById("app").dataset.view = current || "";
+  const frame = document.getElementById("app");
+  frame.dataset.view = current || "";
+  // Set by a page whose own head takes the place of the tabs on a phone (tacticspath.js). A page that came with
+  // its address has it already, and keeps it until the app has drawn it.
+  if (!early.page || navCount > 1) delete frame.dataset.layout;
 }
 
 // ------------------------------------------------------------ addresses
@@ -2119,7 +2124,7 @@ function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
   const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
-  const sub = ["courses", "books", "puzzles"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
+  const sub = ["courses", "books", "puzzles", "middlegame"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
 const pathOf = (r) => "/" + PATHS[r.view] + (r.sub ? "/" + encodeURIComponent(r.sub) : "");
@@ -2157,6 +2162,7 @@ function openRoute(r) {
   const tab = document.querySelector(`#nav [data-view="${r.view}"]`);
   if (r.view === "account") go(openAccount);
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
+  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : openTactics(r.sub)));
   else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openCourses())));
   else if (tab && tab.onclick) tab.onclick();
   else go(showHome);
@@ -5277,7 +5283,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   state.replay = null;
   state.coachGame = null;
   setNav("");
-  document.getElementById("app").dataset.view = "puzzle";
+  Object.assign(document.getElementById("app").dataset, { view: "puzzle", layout: "review" });
   const flipped = me === "b";
   view.innerHTML = `<div class="puzzle game-review"><div class="stage">
     <p class="category">${esc(title)}</p>
@@ -5845,7 +5851,7 @@ function showTactic() {
 // ---- Puzzles that keep coming (openRun): the line above the board and the way on.
 function wireRunStrip() {
   const back = document.getElementById("run-back");
-  if (back) back.onclick = () => showPuzzles();
+  if (back) back.onclick = () => { const { back: page } = state.tactics || {}; return page ? page.go() : showPuzzles(); };
 }
 async function nextOfRun(run) {
   const button = document.getElementById("next-tactic"), at = navCount;
@@ -9277,7 +9283,7 @@ function showAiOption(on = true) {
 }
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
-document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(openMiddlegame);
+document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
 document.querySelector('#nav [data-view="books"]').onclick = () => go(openBooks);
 document.querySelector('#nav [data-view="endgames"]').onclick = () => go(showEndgames);
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
@@ -9335,6 +9341,7 @@ function courseDeps() {
   return { view, loading, setNav, nameTab, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
     endgames: () => { window.scrollTo(0, 0); go(showEndgames); },
+    tactics: () => { window.scrollTo(0, 0); go(() => openTactics()); },   // from the list of middlegame courses back to the path
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
     engine: () => state.engine,
     // Your playing style (Profile), for "For your style": {key, name, at, gm} or null.
@@ -9353,11 +9360,32 @@ function openBooks() {
   showBooks(courseDeps());
 }
 
+// The list of middlegame courses (e4c5.org/middlegame/courses): the page before the
+// learning path, kept behind its "All middlegame courses" button.
 function openMiddlegame() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
   showMiddlegame(courseDeps());
+}
+
+// Learn > Middlegame: tactics as a learning path (tacticspath.js). Pick a theme, the
+// idea, a famous game, practice, and the moments in your own games.
+function openTactics(theme = null) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
+  later(() => import("./tacticspath.js?v=20261224a"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+    games: () => state.games,
+    importGames: showImport,
+    courses: () => go(openMiddlegame),
+    runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
+    drill: (ids, label) => { clear(); startDrill(ids, label); },
+    // The theme's Lichess puzzles, at your level and without an end; the way back is the page they were opened on.
+    puzzles: (set, name) => openRun(set, { name, go: () => (routes.on ? history.back() : openTactics(theme)) }) }),
+  typeof theme === "string" ? `/middlegame/${theme}` : "/middlegame");
 }
 
 function openCourses() {
