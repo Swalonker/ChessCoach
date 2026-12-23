@@ -425,9 +425,35 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .demo-moves .mv.done { color: var(--text); }
 .demo-moves .mv.on { background: var(--accent); color: var(--accent-ink); }
 @media (min-width: 960px) {
-  #app[data-view="home"] .card.hero { grid-template-columns: 300px 1fr; align-items: center; gap: 32px; padding: 24px; }
-  #app[data-view="home"] .card.hero .demo { max-width: 300px; }
+  .card.hero { grid-template-columns: 300px 1fr; align-items: center; gap: 32px; padding: 24px; }
+  .card.hero > #demo { grid-area: 1 / 1; max-width: 300px; }
+  .card.hero > .hero-text { grid-area: 1 / 2; }
 }
+/* On a phone the words, the name field and the button fill the first screen together with
+   the whole board: its moves stand beside it like on a score sheet, ten rows as high as the board. */
+@media (max-width: 699px) {
+  .hero .flow { display: none; }
+  .hero h2 { margin-bottom: 0; }
+}
+@media (max-width: 959px) {
+  .hero > .demo { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
+  .hero .demo-game { grid-column: 1 / -1; text-align: left; margin-bottom: 8px; }
+  .hero .demo-moves { margin: 0; display: grid; grid-template-columns: auto auto auto; grid-template-rows: repeat(10, 1fr);
+    column-gap: 3px; align-items: center; justify-items: start; font-size: 0.82rem; line-height: 1.2; }
+  .hero .demo-moves .pair { display: contents; }
+  .hero > .own .btn { grid-column: 1 / -1; margin-top: 18px; }
+}
+/* While your games are analysed the form makes room: how far it is, Stop, and your first puzzle. */
+.hero.busy .hero-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.hero.busy .hero-text > * { grid-column: 1 / -1; }
+.hero.busy .hero-text > .main-load { display: none; }
+.hero.busy .hero-text > #main-progress { margin-top: 14px; }
+.hero.busy .hero-text > #main-status { grid-column: 1; margin: 0; }
+.hero.busy .hero-text > #main-busy { grid-column: 2; }
+.hero.busy #main-busy .btn { flex: none; padding: 8px 16px; min-height: 40px; }
+.hero > .own { animation: fade 300ms ease; }
+.own .rec-board .mini-board { box-shadow: 0 0 0 4px #4a3524, 0 0 0 5px var(--accent); }
+.demo-moves .mv.slip { background: var(--bad); color: #2b0f0b; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -665,11 +691,18 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 @keyframes finale-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes king-topple { from { transform: rotate(0); } to { transform: rotate(78deg); } }
 
-/* While a drop-in run is played during an analysis: how far the analysis is. */
-.wait-chip { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 30; max-width: calc(100% - 24px);
-  padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-edge);
-  color: var(--muted); font-size: 0.8rem; pointer-events: none; }
-@media (max-width: 700px) { .wait-chip { bottom: 84px; } }
+/* While you play on during an analysis: how far the analysis is, in the page's header. */
+.wait-chip { flex: 0 1 auto; min-width: 0; margin: 0 12px 0 auto; padding: 6px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: 999px; background: var(--card); border: 1px solid var(--card-edge); color: var(--muted); font-size: 0.8rem; }
+.wait-chip .short { display: none; }
+@media (max-width: 959px) {
+  .wait-chip .short { display: inline; }
+  .wait-chip .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 700px) {
+  .wait-chip { margin: 0 8px; padding: 4px 9px; font-size: 0.72rem; }
+  .category .box-note { display: none; }
+}
 .drop-label.forward span { font-family: var(--body); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
 @media (max-width: 600px) { .drop-label { padding: 0 16px; } .drop-label span { text-wrap: balance; } .drop-label.forward span { font-size: 0.95rem; } }
 /* Later stages of a drop-in run carry on in place: no entrance animation. */

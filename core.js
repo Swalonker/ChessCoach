@@ -1,7 +1,7 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261223q";
+import { Chess } from "./chess.js?v=20261223r";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -754,12 +754,12 @@ function verdict(puzzle, answer, loss, label) {
     return ["info", `**Playable.** ${answer} gives up ${lost} points, which is below the level of a mistake, so it passes. ${best} is stronger.`];
   }
   if (label === "Same as the game") {
-    return ["error", "**That is the move you played in the game.** It comes back in a few days, or press Retry to try it again now."];
+    return ["error", "**That is the move you played in the game.**"];
   }
   const improved = Math.round(puzzle.drop - loss);
   const note = improved >= 5 ? ` It does improve on your game move by ${improved} points.` : "";
   return [label === "Mistake" ? "warning" : "error",
-    `**${label}.** ${answer} gives up ${lost} points.${note} It comes back in a few days, or press Retry to try it again now.`];
+    `**${label}.** ${answer} gives up ${lost} points.${note}`];
 }
 
 /** Reschedule a puzzle after an attempt. Returns the new {box, due}. */
