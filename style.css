@@ -1406,6 +1406,7 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-now-foot .eyebrow { margin: 0 0 2px; min-height: 1em; }
 .tp-now-foot .btn { width: auto; margin: 0; padding-inline: 24px; }
 .tp-pick h3.section { margin-top: 0; }
+.tp-old { margin: 14px 0 0; }
 .tp-stage { display: grid; gap: 12px; }
 .tp-stage .card { margin: 0; }
 .tp-still { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
@@ -1415,7 +1416,7 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-side .path-next { margin-top: 0; }
 .tp-side .btn + .path-next { margin-top: 8px; }
 @media (min-width: 900px) {
-  #app[data-view="tactics"] { max-width: 1040px; }
+  #app[data-view="middlegame"]:has(.tp-pick), #app[data-view="middlegame"]:has(.path) { max-width: 1040px; }
   .tp-stage { grid-template-columns: minmax(360px, 500px) minmax(0, 1fr); align-items: start; }
   .tp-board .board-wrap, .tp-still { max-width: 500px; }
 }

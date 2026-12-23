@@ -1,7 +1,9 @@
-// Middlegame tactics as a learning path (Learn menu, /tactics). You pick a
-// theme from its picture; then the idea on a small position, a famous game
-// where it decided things, the tactics course lines of that theme and fresh
-// puzzles, and last the moments in your own games where you missed it.
+// Middlegame tactics as a learning path (Learn > Middlegame, /middlegame, a theme
+// at /middlegame/fork). You pick a theme from its picture; then the idea on a
+// small position, a famous game where it decided things, the tactics course
+// lines of that theme and fresh puzzles, and last the moments in your own games
+// where you missed it. The list of courses this page took the place of is one
+// button away ("All middlegame courses", /middlegame/courses).
 //
 // The page shell (pick tiles, numbered steps, what is done) is learnpath.js,
 // shared with the openings and endgames paths. The themes and the famous games
@@ -16,7 +18,8 @@ import { newTag } from "./whatsnew.js?v=20261223m";
 import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223m";
 
 const V = "20261223m";
-const AREA = "tactics";
+const VIEW = "middlegame";    // the page in the menu and in the address
+const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -325,7 +328,7 @@ export async function showTactics(theme, deps) {
   app = deps;
   if (theme && THEMES.some((t) => t.id === theme)) return openTheme(theme);
   const me = (turn += 1);
-  app.setNav("tactics");
+  app.setNav(VIEW);
   app.track("view-tactics");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   try { await load(); } catch (err) {
@@ -333,7 +336,7 @@ export async function showTactics(theme, deps) {
     document.getElementById("retry").onclick = () => showTactics(null, deps);
     return;
   }
-  if (me !== turn || !document.querySelector('#nav [data-view="tactics"].current')) return;
+  if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
   const mine = missed();
   // What the board opens on: the theme you were in, else the one you miss most, else the first not done.
   const begun = path.started(AREA).map((p) => THEMES.find((t) => t.id === p.id)).find((t) => t && !finished(t));
@@ -353,10 +356,12 @@ export async function showTactics(theme, deps) {
       <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(why)}</p><h2 id="tp-name">${esc(first.name)}</h2></div>
         <button class="btn" id="tp-go">${doneCount(first) ? "Continue" : "Start"}</button></div>
     </div></div>
-    <div><h3 class="section">Middlegame tactics${newTag("tactics-path")}</h3>${path.tiles(list)}</div>
+    <div><h3 class="section">Middlegame tactics${newTag("tactics-path")}</h3>${path.tiles(list)}
+      <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
   opening = first.say;
   document.getElementById("tp-go").onclick = () => openTheme(picked);
+  document.getElementById("tp-old").onclick = () => { turn += 1; app.courses(); };
   path.wirePick(app.view, (id) => {
     if (!wide() || id === picked) return openTheme(id);
     picked = id;
@@ -376,9 +381,9 @@ async function openTheme(id, at = null) {
   const theme = THEMES.find((t) => t.id === id);
   if (!theme) return showTactics(null, app);
   const me = (turn += 1);
-  app.setNav("tactics", { sub: id });
+  app.setNav(VIEW, { sub: id });
   try { await load(); } catch (err) { return showTactics(null, app); }
-  if (me !== turn || !document.querySelector('#nav [data-view="tactics"].current')) return;
+  if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
   window.scrollTo(0, 0);
   const mine = missed()[id] || [];
   const list = stepsOf(theme), p = path.progress(AREA, id);

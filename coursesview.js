@@ -156,7 +156,7 @@ export async function showCourses(deps) {
 export async function showMiddlegame(deps) {
   app = deps;
   stop();
-  app.setNav("middlegame");
+  app.setNav("middlegame", { sub: "courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
   app.track("view-middlegame");
   app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
   let all;
@@ -167,8 +167,10 @@ export async function showMiddlegame(deps) {
   }
   if (run) return;
   const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
-  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}`;
+  app.view.innerHTML = `<h3 class="section">Middlegame${newTag("tactics-courses")}</h3>${rows(tactics)}
+    ${app.tactics ? `<button class="btn quiet spaced" id="mg-path">&#8249; Middlegame tactics</button>` : ""}`;
   wire(all);
+  if (app.tactics) document.getElementById("mg-path").onclick = () => app.tactics();
 }
 
 // ---- The endgame courses, as rows at the top of the Endgames page.

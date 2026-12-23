@@ -1833,7 +1833,7 @@ function rememberSeenGames() {
 
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
-const LEARN = ["courses", "middlegame", "tactics", "endgames", "books", "quest"];
+const LEARN = ["courses", "middlegame", "endgames", "books", "quest"];
 // The home page belongs to no tab (Sebastian, 2026-12-22: Train is not lit on the home page).
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
 const TRAIN = ["puzzles", "routine", "practice", "board", "coach"];
@@ -1881,14 +1881,14 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", puzzles: "puzzles", routine: "routine", courses: "courses", middlegame: "middlegame", tactics: "tactics", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", puzzles: "puzzles", routine: "routine", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
   const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
-  const sub = ["courses", "books", "tactics"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
+  const sub = ["courses", "books", "middlegame"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
 const pathOf = (r) => "/" + PATHS[r.view] + (r.sub ? "/" + encodeURIComponent(r.sub) : "");
@@ -1925,7 +1925,7 @@ function routeTo(current, opts) {
 function openRoute(r) {
   const tab = document.querySelector(`#nav [data-view="${r.view}"]`);
   if (r.view === "account") go(openAccount);
-  else if (r.view === "tactics" && r.sub) go(() => openTactics(r.sub));
+  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : openTactics(r.sub)));
   else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openCourses())));
   else if (tab && tab.onclick) tab.onclick();
   else go(showHome);
@@ -8985,8 +8985,7 @@ function showAiOption(on = true) {
 document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
-document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(openMiddlegame);
-document.querySelector('#nav [data-view="tactics"]').onclick = () => go(() => openTactics());
+document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
 document.querySelector('#nav [data-view="books"]').onclick = () => go(openBooks);
 document.querySelector('#nav [data-view="endgames"]').onclick = () => go(showEndgames);
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
@@ -9044,6 +9043,7 @@ function courseDeps() {
   return { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
     endgames: () => { window.scrollTo(0, 0); go(showEndgames); },
+    tactics: () => { window.scrollTo(0, 0); go(() => openTactics()); },   // from the list of middlegame courses back to the path
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
     engine: () => state.engine,
     // Your playing style (Profile), for "For your style": {key, name, at, gm} or null.
@@ -9062,6 +9062,8 @@ function openBooks() {
   showBooks(courseDeps());
 }
 
+// The list of middlegame courses (e4c5.org/middlegame/courses): the page before the
+// learning path, kept behind its "All middlegame courses" button.
 function openMiddlegame() {
   state.puzzle = null;
   state.replay = null;
@@ -9069,8 +9071,8 @@ function openMiddlegame() {
   showMiddlegame(courseDeps());
 }
 
-// Middlegame tactics as a learning path (tacticspath.js): pick a theme, the idea,
-// a famous game, practice, and the moments in your own games.
+// Learn > Middlegame: tactics as a learning path (tacticspath.js). Pick a theme, the
+// idea, a famous game, practice, and the moments in your own games.
 function openTactics(theme = null) {
   state.puzzle = null;
   state.replay = null;
@@ -9080,6 +9082,7 @@ function openTactics(theme = null) {
   later(() => import("./tacticspath.js?v=20261223m"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
+    courses: () => go(openMiddlegame),
     level: weakLevel,
     packPuzzles: (theme, level, count) => quest.lessonPuzzles(theme, level, count),
     seenPuzzles: () => quest.seenIds(),
