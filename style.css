@@ -22,6 +22,7 @@
 
 * { box-sizing: border-box; }
 
+body { display: block; }          /* until this file has come, index.html keeps the page hidden */
 html, body {
   margin: 0;
   background: var(--bg);
@@ -98,6 +99,9 @@ button { touch-action: manipulation; }
   background: var(--accent); color: var(--accent-ink);
 }
 .btn:active { filter: brightness(0.92); }
+.pressed { opacity: 0.6; }          /* pressed before the app was there (first.js) */
+/* A board that came with its page has the size it has on a phone; on a wide screen the app measures it first. */
+@media (min-width: 700px) { .phone-first { visibility: hidden; } }
 .btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--card-edge); }
 .btn.quiet { background: var(--card-edge); color: var(--text); font-weight: 600; }
 .btn:disabled { opacity: 0.45; }
@@ -381,9 +385,10 @@ h3.section { font-family: var(--body); }
 }
 
 /* Pages and their cards: one short fade, all together */
-#view > * { animation: fade 160ms ease backwards; }
+#view:not(.ready) > * { animation: fade 160ms ease backwards; }          /* ready: the page came with its address (tools/build_site.mjs) */
 #coach > *, #result > * { animation: fade 160ms ease backwards; }
 details[open] > :not(summary) { animation: fade 150ms ease backwards; }
+.ready details > * { animation: none !important; }
 .toast:not([hidden]) { animation: fade 150ms ease backwards; }
 
 /* Buttons, links and the navigation change colour, they do not move */
@@ -926,7 +931,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .review-steps { justify-content: flex-end; margin-top: -39px; position: relative; }
 .game-review .aid-bar { margin: 12px 0; }
 /* A phone: the tabs make room for the words about the move (the way back is at the bottom). */
-@media (max-width: 959px) { #app:has(.game-review) .nav { display: none; } }
+@media (max-width: 959px) { #app[data-layout="review"] .nav { display: none; } }
 .rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
 .rv-who { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .rv-acc { font-size: 1.05rem; color: var(--accent); margin-right: 4px; }

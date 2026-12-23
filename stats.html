@@ -28,11 +28,8 @@
     (function () {
       var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
       fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
-        // A page written this way would show without its style sheet first: it stays dark until that is there.
-        var dark = '<style id="dark">html { background: #17130f; } body { visibility: hidden; }</style>', seen = "document.getElementById('dark')?.remove()";
         document.open();
-        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; })
-          .replace(/(<link rel="stylesheet") (href="style)/, function (all, link, href) { return dark + "\n  " + link + ' onload="' + seen + '" onerror="' + seen + '" ' + href; }));
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
         document.close();
       }).catch(function () {
         try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }

@@ -4,21 +4,22 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223z";
-import * as aiCoach from "./aicoach.js?v=20261223z";
-import { newTag } from "./whatsnew.js?v=20261223z";
-import { BOOKS } from "./principles.js?v=20261223z";
-import { logAttempt } from "./traininglog.js?v=20261223z";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223z";
+import * as core from "./core.js?v=20261224a";
+import * as aiCoach from "./coachaccess.js?v=20261224a";
+import { BOOKS } from "./authors.js?v=20261224a";
+import { miniArrow } from "./pieces.js?v=20261224a";
+import { logAttempt } from "./traininglog.js?v=20261224a";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224a";
 
-const V = "20261223z";
+const V = "20261224a";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
 const QUIZ_SIZE = 8;              // questions in one Quiz session
 const CHECK_NEW = 2;              // questions after a line you just learned (one after a review)
 
-let app = null;                   // { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard }
+let app = null;                   // { view, loading, setNav, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard }
+const newTag = (id) => app.newTag(id);
 let run = null;                   // the session on the board
 
 // Whose portrait speaks in the coach's place: a book course is taught by its author.
@@ -26,8 +27,8 @@ function teacherImg() {
   const t = run && run.course && BOOKS[run.course.teacher];
   return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 }
-let quizzes = null;               // courses/quiz.json once loaded: {course id: [question...]}
-const quizReady = () => loadQuiz().then((all) => { quizzes = all; return all; }).catch(() => (quizzes || {}));
+const quizzes = {};               // the questions of the courses that were opened: {course id: [question...]}
+const quizReady = (id) => loadQuiz(id).then((list) => { quizzes[id] = list; return list; }).catch(() => []);
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -131,7 +132,7 @@ export async function showCourses(deps) {
   stop();
   app.setNav("courses");
   app.track("view-courses");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
@@ -167,7 +168,7 @@ export async function showMiddlegame(deps) {
   stop();
   app.setNav("middlegame", { sub: "courses", name: "Middlegame courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
   app.track("view-middlegame");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
@@ -357,11 +358,10 @@ export async function showCourse(deps, id) {
   app = deps;
   stop();
   app.setNav(id.startsWith("book-") ? "books" : "courses", { sub: id });   // a book: showBook below
-  const [course, quizAll] = await Promise.all([loadCourse(id), quizReady(), id.startsWith("book-") && typeface()]);
+  const [course, questions] = await Promise.all([loadCourse(id), quizReady(id), id.startsWith("book-") && typeface()]);
   if (run) return;
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
   const s = status(course), now = Date.now();
-  const questions = quizAll[course.id] || [];
   if (course.group === "book") return showBook(course, questions);
   app.nameTab(course.title);
   const pct = Math.round((100 * s.learned) / s.total);
@@ -497,17 +497,6 @@ function openLine(course, line) {
 // more forks below opens the next one; an option that is one line opens that line.
 const them = (course) => (course.side === "w" ? "b" : "w");
 
-// An arrow on a small board (an 8 by 8 drawing laid over it).
-export function miniArrow(uci, color, flipped, dashed = false) {
-  const at = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
-  const [x1, y1] = at(uci.slice(0, 2)), [x2, y2] = at(uci.slice(2, 4));
-  const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-  const bx = x2 - ux * 0.42, by = y2 - uy * 0.42, w = 0.26;       // where the head starts
-  const p = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-  return `<g fill="${color}" stroke="none" opacity="0.92"><path d="M${p(x1 + ux * 0.3, y1 + uy * 0.3)} L${p(bx, by)}" stroke="${color}" stroke-width="0.17" ${dashed ? 'stroke-dasharray="0.3 0.2"' : 'stroke-linecap="round"'}/>
-    <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
-}
-
 // The moves from the first one to `node`, written out: "1. e4 e5 2. Nf3".
 function treeMoves(node) {
   const line = node.lines[0];
@@ -613,7 +602,7 @@ export async function showBooks(deps) {
   stop();
   app.setNav("books");
   app.track("view-books");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The books did not load</h2><button class="btn" id="retry">Try again</button></div>`;
@@ -1815,7 +1804,7 @@ function startLearn(course, lines) {
   if (!lines.length) return;
   app.track("course-learn");
   run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
-  quizReady();
+  quizReady(course.id);
   showLine();
 }
 
@@ -1824,7 +1813,7 @@ function startReview(course, lines, practice = false) {
   if (!lines.length) return;
   app.track("course-review");
   run = { course, lines, pos: 0, mode: "review", practice, results: [], seen: new Set(), intros: new Set() };
-  quizReady();
+  quizReady(course.id);
   showLine();
 }
 
@@ -1848,7 +1837,7 @@ export function routineLine(deps, course, line, hooks) {
   const mode = teach ? "learn" : k || tactics || hooks.memory ? "review" : "learn";
   run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, teach, results: [], seen: new Set(), intros: new Set(), routine: hooks };
   window.scrollTo(0, 0);
-  quizReady();
+  quizReady(course.id);
   showLine();
 }
 
@@ -2915,7 +2904,7 @@ function question(q, { eyebrow, side, done }) {
 
 // ---- After a line: its questions. Two after a line you just learned, one after a review.
 function checkFor(o) {
-  if (o.checked || !quizzes || !run || run.again || run.tactics) return [];
+  if (o.checked || !run || run.again || run.tactics) return [];
   if (run.routine && run.routine.strict) return [];
   const mine = (quizzes[run.course.id] || []).filter((q) => q.line === o.line.id);
   if (!mine.length) return [];
@@ -3033,7 +3022,7 @@ export async function showFirstLines(deps, skip) {
   stop();
   app.setNav("courses", { deep: true });
   app.track("first-lines");
-  app.view.innerHTML = `<div class="card"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let all;
   try { all = await loadIndex(); } catch (err) { skip(); return; }
   if (run) return;

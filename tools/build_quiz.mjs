@@ -1,4 +1,4 @@
-// Builds courses/quiz.json from the hand-written questions in tools/quiz/.
+// Builds courses/quiz/<course id>.json from the hand-written questions in tools/quiz/.
 //
 //   node tools/build_quiz.mjs            build every quiz
 //   node tools/build_quiz.mjs --check    also check the move questions with Stockfish
@@ -24,14 +24,15 @@
 // Every position must come up in a line of the course, so a question belongs
 // to a line and a chapter: it is asked after you learn that line, and the quiz
 // asks the questions of lines you know first. "free" on its own row lifts that.
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { Chess } from "../chess.js";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SRC = ROOT + "tools/quiz/";
-const OUT = ROOT + "courses/";
+const COURSES = ROOT + "courses/";
+const OUT = COURSES + "quiz/";
 const CHECK = process.argv.includes("--check");
 const DEPTH = Number(process.argv.find((a) => a.startsWith("--depth="))?.slice(8) || 16);
 const MARK = /^(x?[wb]:[a-h][1-8][a-h][1-8]|s:[a-h][1-8])$/;
@@ -76,7 +77,7 @@ function parse(file) {
 
 function build(file) {
   const { course: id, blocks } = parse(file);
-  const course = JSON.parse(readFileSync(`${OUT}${id}.json`, "utf8"));
+  const course = JSON.parse(readFileSync(`${COURSES}${id}.json`, "utf8"));
   const lines = course.chapters.flatMap((c, ch) => c.lines.filter((l) => !l.fen).map((l) => ({ id: l.id, ch, ucis: l.moves.map((m) => m.uci) })));
   const seen = new Set();
   const out = [];
@@ -171,5 +172,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   }
 }
 if (sf) sf.quit();
-writeFileSync(OUT + "quiz.json", JSON.stringify(all));
+mkdirSync(OUT, { recursive: true });
+for (const file of readdirSync(OUT)) if (!all[file.replace(".json", "")]) rmSync(OUT + file);
+for (const [id, questions] of Object.entries(all)) writeFileSync(`${OUT}${id}.json`, JSON.stringify(questions));
 console.log(`${count} questions`);

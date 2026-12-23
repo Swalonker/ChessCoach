@@ -1,0 +1,69 @@
+# Publishes e4c5.org. Makes the site from the files of this branch (tools/build_site.mjs), tries every page
+# of it on a phone and on a computer (tools/check_site.mjs), and puts it live when nothing is wrong.
+#
+# A pull request gets everything but the last step: a red cross there means that it would break a page.
+name: Publish
+on:
+  push:
+    branches: ["gh-pages"]
+  pull_request:
+    branches: ["gh-pages"]
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      app: ${{ steps.made.outputs.app }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: What the tools need
+        run: npm ci --prefix tools --no-audit --no-fund
+      - name: Make the site
+        id: made
+        run: |
+          node tools/build_site.mjs _site https://e4c5.org
+          echo "app=$(grep -o 'build/app-[0-9a-f]*\.js' _site/index.html | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Try every page
+        run: node tools/check_site.mjs _site
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.live.outputs.page_url }}
+    steps:
+      # As long as Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the files of the
+      # branch as they are. That has to be over first, or it would put them on top of the site made here.
+      - name: Wait for GitHub's own copy of the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in $(seq 60); do
+            busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=dynamic" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+            [ "$busy" = 0 ] && exit 0
+            sleep 10
+          done
+      - id: live
+        uses: actions/deploy-pages@v5
+      - name: See that it is live
+        run: |
+          for try in $(seq 30); do
+            if curl -fsS "https://e4c5.org/?$GITHUB_RUN_ID-$try" | grep -q "${{ needs.build.outputs.app }}"; then echo "e4c5.org has ${{ needs.build.outputs.app }}"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::e4c5.org does not show ${{ needs.build.outputs.app }} yet"

@@ -5,8 +5,8 @@
 // you left hanging, then the kind of tactic the better move was (a fork, a pin,
 // a free piece), and quiet mistakes by phase of the game.
 
-import { moveTheme } from "./advice.js?v=20261223z";
-import { drillIds } from "./strategy.js?v=20261223z";
+import { moveTheme } from "./advice.js?v=20261224a";
+import { drillIds } from "./strategy.js?v=20261224a";
 
 // theme: the Lichess puzzle theme to practise; habit: one line to use in your own games.
 export const CATEGORIES = {

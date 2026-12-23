@@ -12,10 +12,10 @@
 //   start                        your rating for the first puzzle, or null
 //   live(angle, rating)          puzzles straight from Lichess, ready to play
 
-import { Chess } from "./chess.js?v=20261223z";
-import * as quest from "./quest.js?v=20261223z";
-import { tiles } from "./learnpath.js?v=20261223z";
-import { logAttempt } from "./traininglog.js?v=20261223z";
+import { Chess } from "./chess.js?v=20261224a";
+import * as quest from "./quest.js?v=20261224a";
+import { tiles } from "./learnpath.js?v=20261224a";
+import { logAttempt } from "./traininglog.js?v=20261224a";
 
 // { r: your puzzle rating, n: puzzles it is based on, by: -1 easier | 0 | 1 harder,
 //   tab: the group that is open, sets: { fork: [solved first time, played] } }
@@ -85,7 +85,8 @@ async function pick(set, want, deps) {
   const seen = new Set(quest.seenIds());
   const nearest = (list) => {
     const fresh = list.filter((p) => !seen.has(p.id)).sort((a, b) => Math.abs(a.rating - want) - Math.abs(b.rating - want));
-    return fresh[Math.floor(Math.random() * Math.min(NEAR, fresh.length))] || null;
+    // The very first one is the same for everybody: its page comes with that board (tools/build_site.mjs).
+    return fresh[seen.size ? Math.floor(Math.random() * Math.min(NEAR, fresh.length)) : 0] || null;
   };
   const fromPacks = async (levels) => {
     for (const n of levels) for (const pack of set.key === MIXED ? MIXED_PACKS : [set.key]) {

@@ -10,8 +10,8 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-import { logAttempt } from "./traininglog.js?v=20261223z";
-const V = "20261223z";
+import { logAttempt } from "./traininglog.js?v=20261224a";
+const V = "20261224a";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -234,7 +234,7 @@ export function used(lines, side, games) {
 }
 
 // ------------------------------------------------------------ the quiz
-// courses/quiz.json: multiple choice questions per course ({id: [question...]}),
+// courses/quiz/<course id>.json: the multiple choice questions of an opening course,
 // built from tools/quiz/*.txt by tools/build_quiz.mjs. A question has a position
 // (`fen`, `last`), the question `q`, the answers `o` (the first one is right;
 // `u` = the answer is this move, `f` = the answer is this board, `s` = what the
@@ -245,12 +245,14 @@ export function used(lines, side, games) {
 // What you answered is kept in localStorage chess-coach.course-quiz as
 // { [question id]: { r: times right in a row, t: when } }: a flat object, like the lines.
 const QUIZ_KEY = "chess-coach.course-quiz";
-let quiz = null;
-export function loadQuiz() {
-  if (!quiz) quiz = fetch(new URL(`./courses/quiz.json?v=${V}`, import.meta.url))
-    .then((res) => { if (!res.ok) throw new Error(`quiz: ${res.status}`); return res.json(); })
-    .catch((err) => { quiz = null; throw err; });
-  return quiz;
+const quizzes = new Map();
+/** The questions of a course; none for a book, a tactics or an endgame course. */
+export function loadQuiz(id) {
+  if (/^(book|tactics|endgame)-/.test(id)) return Promise.resolve([]);
+  if (!quizzes.has(id)) quizzes.set(id, fetch(new URL(`./courses/quiz/${id}.json?v=${V}`, import.meta.url))
+    .then((res) => { if (!res.ok) throw new Error(`quiz ${id}: ${res.status}`); return res.json(); })
+    .catch((err) => { quizzes.delete(id); throw err; }));
+  return quizzes.get(id);
 }
 function readQuiz() {
   try { const v = JSON.parse(localStorage.getItem(QUIZ_KEY)); return v && typeof v === "object" ? v : {}; } catch (err) { return {}; }

@@ -11,20 +11,17 @@
 // The AI key is not in the browser. Questions go to the "coach" function of
 // the site's Supabase project (supabase/functions/coach), which checks the
 // login, who may use the coach, and a daily limit. So the coach exists for
-// signed-in accounts only, and only those the function lets in.
+// signed-in accounts only, and only those the function lets in. coachaccess.js
+// knows who that is and loads this module for them; nobody else downloads it.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261223z";
-import * as account from "./account.js?v=20261223z";
-import { Engine } from "./core.js?v=20261223z";
-import { Chess } from "./chess.js?v=20261223z";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261223z";
-import { ask as engineAsk } from "./coachgame.js?v=20261223z";
+import { AI_COACH_PUBLIC } from "./config.js?v=20261224a";
+import * as account from "./account.js?v=20261224a";
+import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261224a";
+import { Engine } from "./core.js?v=20261224a";
+import { Chess } from "./chess.js?v=20261224a";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261224a";
+import { ask as engineAsk } from "./coachgame.js?v=20261224a";
 
-const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
-export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
-const ACCESS_KEY = "chess-coach.ai-access";            // this device's memory of who may use the coach
-const ACCESS_MS = 12 * 60 * 60 * 1000;                // a yes is remembered this long
-const NO_ACCESS_MS = 5 * 60 * 1000;                    // a no only briefly, so a changed allow list shows soon
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
 // How sparse the coach's own tips are: at most `max` per game, `gap` half-moves apart.
@@ -70,12 +67,6 @@ function showMarks(ai, m) {
   return ai.hooks.mark(m.marks, m.fen);
 }
 
-export function tipLevel() {
-  let v = "few";
-  try { v = JSON.parse(localStorage.getItem(TIPS_KEY)) || "few"; } catch (err) { /* default */ }
-  return v === "off" || v === "more" ? v : "few";
-}
-
 // ------------------------------------------------------------ the function
 const MESSAGES = {
   login: "Log in to ask the coach.",
@@ -91,71 +82,6 @@ const MESSAGES = {
 // closed to the public: the one account using it is the one that can fix it.
 const friendly = (err) => MESSAGES[err.message]
   || `The coach could not answer just now. Try again.${AI_COACH_PUBLIC ? "" : ` (${err.code || err.message})`}`;
-
-async function call(body) {
-  const token = await account.accessToken();
-  if (!token) throw new Error("login");
-  let res;
-  try {
-    res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
-    });
-  } catch (err) { throw new Error("offline"); }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.error || `http_${res.status}`);
-    err.code = `${data.error || "http"} ${data.status || res.status}`;      // e.g. "ai_error 400": what Anthropic answered
-    throw err;
-  }
-  return data;
-}
-
-// ------------------------------------------------------------ who may use it
-let known = null;        // { email, allowed, left } for the account signed in now
-let asking = null;
-
-function remembered(email) {
-  try {
-    const v = JSON.parse(localStorage.getItem(ACCESS_KEY));
-    if (v && v.email === email && Date.now() - v.t < (v.allowed ? ACCESS_MS : NO_ACCESS_MS)) return v;
-  } catch (err) { /* ask again */ }
-  return null;
-}
-
-/** May the signed-in account use the AI coach? Asks the function at most twice a day. */
-export function access() {
-  const snap = account.snapshot();
-  if (!snap.enabled || !snap.signedIn) { known = null; return Promise.resolve({ allowed: false, signedIn: false }); }
-  if (known && known.email === snap.email && (known.allowed || Date.now() - known.t < NO_ACCESS_MS)) return Promise.resolve({ ...known, signedIn: true });
-  const saved = remembered(snap.email);
-  if (saved) { known = { email: snap.email, allowed: saved.allowed, left: null, t: saved.t }; return Promise.resolve({ ...known, signedIn: true }); }
-  if (!asking) {
-    asking = call({ op: "status" }).then((r) => {
-      known = { email: snap.email, allowed: Boolean(r.allowed), left: r.left ?? null, t: Date.now() };
-      try { localStorage.setItem(ACCESS_KEY, JSON.stringify({ email: snap.email, allowed: known.allowed, t: Date.now() })); } catch (err) { /* a convenience only */ }
-      return { ...known, signedIn: true };
-    }).catch(() => ({ allowed: false, signedIn: true })).finally(() => { asking = null; });
-  }
-  return asking;
-}
-
-// Story games (Quest challengers and champions): 3 questions a game for every
-// signed-in account (Sebastian, 2026-12-14), within the function's daily story cap.
-let storyKnown = null;
-export function storyAccess() {
-  const snap = account.snapshot();
-  if (!snap.enabled || !snap.signedIn) return Promise.resolve({ allowed: false, signedIn: false });
-  if (storyKnown && storyKnown.email === snap.email && (storyKnown.allowed || Date.now() - storyKnown.t < NO_ACCESS_MS)) return Promise.resolve({ ...storyKnown, signedIn: true });
-  return call({ op: "status", story: true }).then((r) => {
-    storyKnown = { email: snap.email, allowed: Boolean(r.allowed), left: r.left ?? null, t: Date.now() };
-    return { ...storyKnown, signedIn: true };
-  }).catch(() => ({ allowed: false, signedIn: true }));
-}
-
-/** True once access() has found that this account may use the coach. */
-export const available = () => Boolean(known && known.allowed && account.snapshot().signedIn);
 
 // ------------------------------------------------------------ Stockfish, several lines at once
 class LineEngine extends Engine {
@@ -375,7 +301,8 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=20261223z" alt="Coach"></span>`;
+const V = "20261224a";
+const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
 
 function render(g) {
   const ai = g.ai;
@@ -453,7 +380,7 @@ const history = (log) => log.filter((m) => !m.error && !m.own).slice(-6).map((m)
 
 function failed(ai, err) {
   if (err.message === "limit") ai.left = 0;
-  if (err.message === "not_allowed" || err.message === "login") { known = null; try { localStorage.removeItem(ACCESS_KEY); } catch (e) { /* nothing to forget */ } }
+  if (err.message === "not_allowed" || err.message === "login") forget();
   return { role: "coach", text: friendly(err), error: true };
 }
 
@@ -493,7 +420,7 @@ export function mount(g, hooks) {
   const host = document.getElementById("ai-coach");
   if (!host) return;
   g.ai = { host, hooks, intro: hooks.intro || "", log: [], busy: null, left: null, input: null, cache: {}, tips: 0, lastTip: -99, planned: false, endgame: false, ready: false,
-    story: hooks.story || null };
+    story: hooks.story || null, walking: Boolean(host.closest(".walk-coach")) };
   (hooks.story ? storyAccess() : access()).then((a) => {
     if (!live(g)) return;
     if (hooks.story && !a.signedIn && account.enabled) {
