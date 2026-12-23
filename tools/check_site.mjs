@@ -45,7 +45,7 @@ for (const { path, title } of [...pages(), { path: "/no-such-page", title: null 
         const copy = document.getElementById("view").cloneNode(true);
         for (const e of copy.querySelectorAll(differs)) e.remove();
         for (const e of [copy, ...copy.querySelectorAll("*")]) { e.removeAttribute("style"); if (!e.className || e.id === "view") e.removeAttribute("class"); }
-        return copy.innerHTML;
+        return copy.innerHTML.replace(/\bm[0-9a-z]{1,6}head/g, "head");      // arrowheads: numbered by chance (miniBoard)
       };
       document.addEventListener("readystatechange", () => { if (document.readyState === "interactive") window.came = document.querySelector("#view > *") ? window.plain() : ""; });
     }, DIFFERS);

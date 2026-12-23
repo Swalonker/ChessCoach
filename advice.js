@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Position, replay, gameMoves } from "./position.js?v=20261224d";
-import { isAttack, openingOf } from "./strategy.js?v=20261224d";
+import { Position, replay, gameMoves } from "./position.js?v=20261224g";
+import { isAttack, openingOf } from "./strategy.js?v=20261224g";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -456,15 +456,11 @@ function queenLesson(games) {
   for (const game of games) {
     for (const m of game.mistakes) {
       const pv = (m.best_pv || []).slice(0, 4);
-      const start = load(m.fen);
-      if (!start || !bothQueens(start) || pv.length < 2) continue;
-      let board = start, ok = true;
-      for (const uci of pv) {
-        const made = play(board.fen(), uci);
-        if (!made) { ok = false; break; }
-        board = made.board;
-      }
-      if (!ok || !noQueens(board)) continue;
+      const start = pv.length < 2 ? null : load(m.fen);
+      if (!start || !bothQueens(start)) continue;
+      const board = load(m.fen);
+      try { for (const uci of pv) board.move(uciParts(uci)); } catch (err) { continue; }
+      if (!noQueens(board)) continue;
       const played = play(m.fen, m.played);
       if (!played) continue;
       found.push({ game, m, pv, played, ahead: balance(start, colourOf(game)) });
@@ -860,7 +856,8 @@ function moreLessons(games, used) {
 
   // Back rank: a mate on the back rank, allowed or missed.
   add(patternLesson(all.filter(({ m, me, played }) => {
-    const mate = played && mateIn(played.board.fen(), m.refutation || []);
+    if (!played || !(m.refutation || []).some((uci) => rankOf(uci.slice(2, 4)) === backRank(me))) return false;
+    const mate = mateIn(played.board.fen(), m.refutation);
     return mate && rankOf(mate.to) === backRank(me) && "rq".includes(mate.piece);
   }), used, {
     kind: "backrank", eyebrow: "Back rank · from your games", title: "Give your king an escape square",

@@ -5,8 +5,8 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { gameMoves } from "./position.js?v=20261224d";
-import { drillIds } from "./strategy.js?v=20261224d";
+import { gameMoves } from "./position.js?v=20261224g";
+import { drillIds } from "./strategy.js?v=20261224g";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
 const cache = new Map();
@@ -20,12 +20,14 @@ function features(game) {
   const me = game.colour === "White" ? "w" : "b";
   const f = { me: tally(), opp: tally(), castle: {}, queensOff: null, endgameAt: null,
     moves: Math.ceil(history.length / 2), ok: history.length > 0 };
-  let prev = null, queens = 0;
+  // Pieces on the board without kings and pawns: an endgame begins at six.
+  let prev = null, queens = 0, pieces = history.length ? (history[0].before.split(" ")[0].match(/[nbrq]/gi) || []).length : 0;
   history.forEach((m, i) => {
     const no = Math.floor(i / 2) + 1;
     if (m.san.startsWith("O-O")) f.castle[m.color] = m.san.startsWith("O-O-O") ? "long" : "short";
     if (m.captured === "q" && ++queens === 2 && f.queensOff === null) f.queensOff = no;
-    if (f.endgameAt === null && (m.after.split(" ")[0].match(/[nbrq]/gi) || []).length <= 6) f.endgameAt = no;
+    pieces += (m.promotion ? 1 : 0) - (m.captured && m.captured !== "p" ? 1 : 0);
+    if (f.endgameAt === null && pieces <= 6) f.endgameAt = no;
     if (no >= FROM_MOVE) {
       const side = m.color === me ? f.me : f.opp;
       side.moves += 1;

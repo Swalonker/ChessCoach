@@ -40,6 +40,7 @@ if (existsSync(out) && readdirSync(out).length) {
 // Not part of the site.
 const LEFT_OUT = /^(\.git|\.github|\.gitignore|tools|supabase|node_modules|_site)$/;
 const others = [];                 // what the app asks for with the common label (the engines and the puzzle packs have their own)
+const spoken = [];                 // when each word of a book is said; made anew with every recording
 (function copy(dir) {
   mkdirSync(out + dir, { recursive: true });
   for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
@@ -49,6 +50,7 @@ const others = [];                 // what the app asks for with the common labe
     else {
       try { linkSync(root + file, out + file); } catch (err) { copyFileSync(root + file, out + file); }
       if (/^(art|champions|courses|engine|eras|puzzles)\//.test(file) && !/\.html$|^puzzles\/.*-\d\d\.json$/.test(file)) others.push(file);
+      if (/^books\/audio\/.*\.json$/.test(file)) spoken.push(file);
     }
   }
 })("");
@@ -60,9 +62,9 @@ function write(file, text) {
 }
 
 // The files that are not code keep their names. One label stands for all of them, and the service
-// worker looks up in files.json which ones really changed.
+// worker looks up in files.json which ones really changed. A new recording of a book changes the label too.
 const files = Object.fromEntries(others.sort().map((file) => [file, mark(readFileSync(root + file))]));
-const label = mark(JSON.stringify(files));
+const label = mark(JSON.stringify(files) + spoken.sort().map((file) => mark(readFileSync(root + file))));
 write("files.json", JSON.stringify({ label, files }));
 
 // ------------------------------------------------------------ the code
