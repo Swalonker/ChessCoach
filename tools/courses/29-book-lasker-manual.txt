@@ -20,6 +20,7 @@ blurb: The world champion's great textbook. From its Third Book, The Combination
 // Still to come: the rest of the Third Book (the motifs), the Fourth Book on position play, and
 // the other books of the Manual.
 
+part: Third Book | 1 | What a combination is
 # What a combination is
 > Lasker's definition. Every position has violent moves: checks, captures, threats. Usually they lead to nothing. In the rare case that a chain of them forces a good result, that chain is a combination, and it always has an idea.
 | After these researches which have been enriched by the work of many generations and varied minds and which, therefore, cannot be, as yet, homogeneous, we now turn to systematic investigation. This must not be a mosaic, heterogeneously composed though in every detail beautiful; it has to be a unit, made so by reason, the business of which is not beauty but truth. To this end we begin by illuminating a concept which has to throw light upon the modern period of Chess evolution.
@@ -36,7 +37,8 @@ source: Lasker's Manual of Chess, Third Book, example 1
 1. f6 {The pawn threatens mate on g7.} 1... g6 {The only parry.} 2. Qh6 {A new threat of mate on g7, and this one cannot be guarded: neither his queen nor his rook can cover g7.} 2... Qxh3+ {Lasker: Black has only this useless check to delay the mate.} 3. Kxh3 3... Re8 {Any move.} 4. Qg7# {Mate.}
 = Threat, forced answer, new threat: when each link is forced, there is only one line to calculate.
 | It starts with f6 threatening Mate. Only one parry is possible, g6. Hereupon Qh6, a new threat of Mate which cannot be guarded, because neither Queen nor Rook can cover the point g7. Black has only the useless Qxh3+ to delay the Mate and is lost.
-! 0 3 | Your queen stands on g5 in front of his king, and your f-pawn is next to her. His g7 is guarded only by the king. What is the idea? | Push the pawn to f6 to threaten mate on g7; after the pawn blocks on g6, the queen goes round to h6 | Check on d8 with the queen ~ There is no such check: the rook guards the back rank. | Push the h-pawn to open his king ~ Far too slow. The f-pawn does it in one move.
+!? 0 1 | Your queen stands on g5 in front of his king, and your f-pawn is next to her. His g7 is guarded only by the king. What is the idea? | Push the pawn to f6 to threaten mate on g7; after the pawn blocks on g6, the queen goes round to h6 | Check on d8 with the queen ~ There is no such check: the rook guards the back rank. | Push the h-pawn to open his king ~ Far too slow. The f-pawn does it in one move.
+!! 0 3 | Threaten mate on g7 with the pawn.
 
 ## Two variants and an idea
 | 2. White to play. White, though the exchange behind, can force a win by a combination which has two variants.
@@ -46,7 +48,8 @@ source: Lasker's Manual of Chess, Third Book, example 2
 = The knight on e7 and a rook on the h-file mate a king on h7. To get there, the queen may be given away.
 | It begins with 1.Ne7+. If the Knight is captured the Queen recaptures and White wins by superiority. And if 1...Kh8 2.Qxh7+ Kxh7 3.Rh3 Mate. This second variant embodies the "idea" of the combination, the sacrifice of the Queen.
 |? @1 ; Qxe7 Qxe7 ; The first variant: if the queen takes the knight, your queen takes the queen.
-! 2 3 | Your knight on e7 holds g8 and g6. His king is in the corner behind the h-pawn, and your rook can reach the h-file. What is the idea? | Give the queen on h7: the king must take, and the rook mates on h3 | Bring the rook to h3 first ~ Then he has time for the pawn to h6 or g6, and the mate is gone. | Take the pawn on b7 with the queen ~ A pawn, when there is mate in two.
+!? 2 1 | Your knight on e7 holds g8 and g6. His king is in the corner behind the h-pawn, and your rook can reach the h-file. What is the idea? | Give the queen on h7: the king must take, and the rook mates on h3 | Bring the rook to h3 first ~ Then he has time for the pawn to h6 or g6, and the mate is gone. | Take the pawn on b7 with the queen ~ A pawn, when there is mate in two.
+!! 2 3 | The knight is on e7, the king in the corner. Give the queen on h7.
 
 ## Is it worth making?
 | 3. White to play. White would here calculate the sequence of moves beginning with 1.Qxf7.
@@ -64,7 +67,7 @@ source: Lasker's Manual of Chess, Third Book, example 4 (Capablanca v Yates, New
 1. Nc3 {The knight attacks the rook, which must keep guarding the a-pawn.} 1... Rc5 {The only square from which it still guards a5.} 2. Ne4 {Attacked again.} 2... Rb5 {Back again.} 3. Ned6 {And again. The knights gain time with every move.} 3... Rc5 4. Nb7 {Now the knight attacks the rook and the pawn together.} 4... Rb5 5. Nbxa5 {The pawn falls. Nothing was sacrificed: the combination is only a chain of threats.}
 = A piece tied to one duty can be chased until it has to give the duty up.
 | 1.Nc3 Rc5 2.Ne4 Rb5 3.Ned6 Rc5 4.Nb7 Rb5 5.Nbxa5.
-! 0 9 | His rook on b5 guards the a-pawn and has only two squares to do it from. You have two knights nearby. What is the idea? | Attack the rook again and again with the knights, each time coming nearer, until a knight attacks rook and pawn at once | Take the a-pawn at once ~ The rook takes the knight. | Attack the pawn with the rook from a1 ~ The rook guards it, and you have only tied your own rook down.
+!! 0 9 | Chase the rook with the knight, and keep chasing.
 
 ## The idea that saves
 | 5. Black to play. Black saves this apparently hopeless position by a combination.
@@ -82,7 +85,7 @@ source: Lasker's Manual of Chess, Third Book, example 6
 1. Nf7+ {The rook must not take the knight, because of the back rank. So the king is driven onto the queen's diagonal.} 1... Kg8 2. Nh6+ {Double check, from knight and queen. Only a double check works here, because your queen is attacked by his.} 2... Kh8 3. Qg8+ {The idea. The queen is offered on the one square where the king could have escaped.} 3... Rxg8 {Forced.} 4. Nf7# {Mate. The king is shut in by its own rook and pawns.}
 = Block the king's last square with one of his own pieces, and a knight can mate alone.
 | White sees easily that after 1.Nf7+ the Rook must not capture the Knight and therefore the King is driven into the diagonal of the Queen. By moving the Knight Check by discovery of the Queen is given, but since the Queen is attacked by the hostile Queen no Check by discovery would avail except a Double Check. 2.Nh6+, whereupon again Kh8. So far so good, but how can White win? Certainly, after 3.Nf7+, King must again move to g8; this, however, leads only to a Draw by Perpetual Check, or no? Suddenly White grasps an idea and, delivered from the pain of laborious search, he jubilantly announces a Checkmate in four moves. The idea is to block the only square where the Black King could escape, by offering a surprising sacrifice. 1.Nf7+ Kg8 2.Nh6+ Kh8 3.Qg8+ Rxg8 (forced) 4.Nf7 Mates.
-! 4 3 | Knight on h6, queen on the diagonal to g8, his king in the corner. The knight checks only repeat the position. What is the idea? | Put the queen on g8 with check: the rook must take, and then the knight mates on f7 | Go on checking with the knight ~ That is a draw by perpetual check. | Take his queen ~ Your own queen is attacked too, and after the trade you have nothing left.
+!! 4 3 | Queen on the diagonal to g8: give her up with check.
 
 # Morphy thinks
 > One famous position, and Lasker's guess at what went through Morphy's head before he gave up his queen.
@@ -104,4 +107,152 @@ source: Lasker's Manual of Chess, Third Book, example 7 (Paulsen v Morphy, New Y
 |? @10 ; Rg2 ; Lasker's stronger move: the rook to g2, with a mating net.
 | The consideration of forcible moves is necessary because in this way a short road to victory, provided it is on the board, can be discerned. The method is also practical because it eliminates all consideration of the immense multitude of non-violent moves and concentrates the attention upon a few possibilities which the human mind can easily digest. If a combination forcing a win has been found, nothing avails the opponent, for the demonstration of the win can be grasped.
 | In Life it is different. There the struggles are not so indubitably terminated as in a game. The game gives us a satisfaction that Life denies us. And for the Chess-player the success which crowns his work, the great dispeller of sorrows, is named "combination."
-! 0 5 | White offers to trade queens. His king has only pawns in front of it, the bishop on f3 holds them together, and his queen's side pieces are shut in. What is the idea? | Take the bishop on f3 with the queen: the g-file opens for a rook check, and the bishop comes to h3 with a threat of mate | Trade queens on a6 ~ Then the attack is gone and White frees his pieces with the bishop to g4. | Take on f2 with the bishop, check ~ The king takes, and there is no queen check on a diagonal to follow.
+!? 0 1 | White offers to trade queens. His king has only pawns in front of it, the bishop on f3 holds them together, and his queen's side pieces are shut in. What is the idea? | Take the bishop on f3 with the queen: the g-file opens for a rook check, and the bishop comes to h3 with a threat of mate | Trade queens on a6 ~ Then the attack is gone and White frees his pieces with the bishop to g4. | Take on f2 with the bishop, check ~ The king takes, and there is no queen check on a diagonal to follow.
+!! 0 5 | Take the bishop that holds his king's side together.
+
+part: The Combination | 2 | The motifs
+# The motifs
+> An idea needs a motif: an immobile piece, a geometric line, an obstruction, a piece with too many tasks. Lasker names them one by one, with fourteen positions.
+| The combination is born in the brain of a Chess-player. Many thoughts see the light there: true and false, strong and weak, sound and unsound. They are born, jostle one another, and one of them, transformed into a move on the board, bears away the victory over its rivals.
+| Does a Chess-master really cogitate as just outlined? Presumably so, but with detours and repetitions. However, it matters not by what process he conceives an idea; the important point to understand is that an idea takes hold of the master and obsesses him. The master, in the grasp of an idea, sees that idea suggested and almost embodied on the board. An idea does not arise accidentally in the mind of the master, who dominates the material, but has its raison d'etre on the board.
+| It is not enough to know that a combination is a sequence of forcible moves; one must be able to give a reason for the existence of that combination. If in the position, examined by the master, a combination is hidden, there is a reason for its existence; and again, if there is no such combination to be found, a reason for this non-existence can be detected. For instance, you will try in vain to Checkmate a mobile King safeguarded behind Pawns and defended by a few well-posted officers, without employing many moves. If in such position you insist upon searching for a combination which will Mate in a hurry, you will only lose time and brain-power.
+| Again, simultaneous attacks are possible only under certain restricted conditions, namely such as are geometrical, as, for instance, when King and Queen stand in the same rank or file or diagonal or on points controlled by the same Knight. To execute such simultaneous attacks, not only must these geometrical conditions be satisfied, but also some very mobile and very threatening pieces are required. Even from these two instances it is sufficiently manifest that the conditions for the existence of a combination are circumscribed. And it is these conditions which give rise to the ideas in the mind of the master. Only when the hostile King has little mobility and little protection does the master make the attempt to find a combination which aims at a forced mate, because he knows that only then can the position contain the idea of a mate. And so it is with other ideas.
+|_ An idea must therefore have a motif or a net, a web of motifs, which is clearly discernible from the position.
+| Let us now consider the various motifs, one by one.
+| The most usual of all motifs is the weakness of a piece of little or no mobility. Such a piece invites attack. The imagination of the player is immediately stirred by the sight of an immobile piece. He is forced to seek for a combination which will finally break down the defence and secure the prey.
+## A bishop without mobility
+| Often a Bishop is assailed by a chain of Pawns and deprived of all mobility as in the following faulty Opening.
+source: Lasker's Manual of Chess, Third Book
+1. e4 1... e5 2. Nf3 2... Nc6 3. Bb5 3... a6 4. Ba4 4... d6 5. d4 5... b5 6. Bb3 6... Nxd4 7. Nxd4 7... exd4 8. Qxd4 {Lasker: better Bd5.} 8... c5 9. Qd5 9... Be6 10. Qc6+ 10... Bd7 11. Qd5 11... c4 {The bishop on b3 is shut in by the pawns, and will be lost.}
+= A bishop hemmed in by a chain of pawns has no square to go to, and the pawns close in on it.
+|? @14 ; Bd5 ; Lasker's better move: the bishop goes to d5 before the pawns can shut it in.
+!? 21 1 | Black plays c4 next. What happens to White's bishop on b3? | It is shut in for good: the pawns on c4 and b5 take its squares, and it will be lost | It can still escape to a4 ~ The pawn on b5 covers a4. | It is safe, as the queen on d5 protects it ~ Protection does not help a piece that cannot move: the pawns will take it.
+| Often a piece that has strayed too far into the hostile camp is cut off and falls helplessly. Often many hostile pieces concentrate their attack upon a blocked Pawn and win it by force of numbers. Often a pinned piece, often the King itself, after having been surrounded and made immobile, becomes the target for the united effort of the enemy's pieces.
+|_ To name this motif, let us emphasize the two ideas underlying it: the idea of superior force at a given point, and that of immobility. What is immobile must suffer violence.
+| The light-winged bird will easily escape the huge dragon, but the firmly rooted big tree must remain where it is and may have to give up its leaves, fruit, perhaps even its life. Let us name it the motif of encircling, since in this term the two ideas of violence and of immobility are blended.
+| A second motif, also very common, may be deduced from the rules of the game, since it originates in the geometry of the Chess-board and of the moves of the pieces. We name it briefly the "geometrical" motif. This motif inspires the player to seek for simultaneous attacks and defences.
+## King and queen on one diagonal
+| 8. White to play. Here the Black King and Queen are on the same diagonal and the Black Queen is unprotected. Can White take advantage of this situation? That is possible only by giving Check upon that diagonal. But how can this be done? Because the King could capture the White Queen if it checked on the diagonal, namely, on a3. But is it impossible? Thus do one's thoughts work and the winning combination is discovered. Two motifs co-operate to suggest it: firstly, the geometrical one; secondly, the motif of encircling the Black King.
+fen: 5q2/8/8/8/bk6/1n6/1Q6/1K2N3 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 8
+1. Qa3+ {The check on the diagonal of king and queen.} 1... Kxa3 {If the king steps off the diagonal, the queen takes the queen on f8.} 2. Nc2# {The king is walled in by his own bishop and knight.}
+= The king and queen stood on one diagonal; a check on it wins the queen, and if the king takes, his own pieces wall him in.
+|? @1 ; Kc4 Qxf8 ; If the king steps off the diagonal, the queen on f8 falls.
+!! 0 1 | His king and queen share the diagonal from a3 to f8. Check on it.
+| Another instance of the geometrical motif is the obstruction of a Rook by a Bishop or vice versa. That is quite artistic if this obstruction is forced upon the opponent by the occupation of the point where the two lines of mobility, the diagonal one and the straight one, intersect. A fine instance of this which we may call the Intersection motif follows.
+## Troitzki's intersection
+| 9. By Troitzki. White to play and win. The Bishop from a3 can hold the White f-pawn and the White b-pawn from c5; the Rook can hold the f-pawn from f4 and the b-pawn from b4. Black can thus stop both Pawns, one with the Bishop, the other with the Rook. In order to make the Black pieces obstruct each other and thus frustrate their plans, White utilises his apparently useless pieces, the Knight and the Pawn on b3.
+fen: 8/3p4/1P3P2/3r2p1/8/1P6/k4N2/2b4K w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 9
+1. Nd3 {The knight offers itself, to bring the rook to d3.} 1... Rxd3 {If 1...Ba3 2.b4, and the bishop is eliminated, and White queens a pawn.} 2. f7 {Now White threatens strongly.} 2... Rf3 3. b7 {And 3...Bf4 is ineffective because it obstructs the rook.}
+= Pieces that stop two pawns from two lines can be made to stand in each other's way.
+|? @1 ; Ba3 b4 ; If 1...Ba3 2.b4, and the bishop is cut off from f8.
+|? @3 ; Ba3 b4 Bxb4 b7 ; Again, if 2...Ba3 3.b4 Bxb4 4.b7, and again the bishop obstructs the rook.
+| A note for this site: the study does not hold as printed. After 1.Nd3 Rxd3 2.f7 the rook checks first, 2...Rh3+ 3.Kg2 Rh8, and gets behind the pawn; the engine finds no win for White. Lasker's idea, the intersection, is still the point of the example.
+|? @3 ; Rh3+ Kg2 Rh8 ; The hole in the study: the rook checks and goes back to the eighth rank.
+## Troitzki's second intersection
+| 10. By Troitzki. Another instance, illustrating the Intersection motif. White to play and win.
+| The solution begins with brutally forceful moves. Now the a-pawn threatens to advance; hence, the Rook, unable to stop the a-pawn, must stop the c-pawn so as to relieve the Bishop which then will be able to stop the a-pawn. But 2...Rc2 is prevented by the King.
+fen: 1N3k2/8/p1P5/pP6/8/8/5r2/3K1b2 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 10
+1. c7 1... Bh3 2. bxa6 {Now the a-pawn threatens to advance.} 2... Bg4+ {Rc2 is prevented by the king, so the bishop checks first.} 3. Kc1 3... Bf5 4. a7 4... Rc2+ 5. Kd1 5... Be4 {Black has attained his end: the bishop stops the one pawn, the rook the other; he seems saved.} 6. Nc6 {The knight places itself on the intersection of the file and the diagonal.}
+= The knight stands where the rook's file and the bishop's diagonal cross: whichever takes, the other is blocked.
+| If the Rook captures, the Bishop is obstructed and a8=Q wins; if the Bishop captures, the Rook is obstructed and c8=Q wins. Black is lost.
+|? @11 ; Rxc6 a8=Q+ ; If the rook takes, the bishop's diagonal is closed and the a-pawn queens.
+|? @11 ; Bxc6 c8=Q+ ; If the bishop takes, the rook's file is closed and the c-pawn queens.
+!! 10 1 | Bishop on e4 stops a8, rook on c2 stops c8. Put the knight where the two lines cross.
+| The motif of obstruction, the geometrical effect of which we have just considered, is founded upon a principle applying to all contests. In every contest the forces opposing each other naturally strive for untrammelled activity. This aim is defeated by obstruction or by pinning. Often a friend obstructs the fighter. In a dispute you remind your opponent of his own assertion; will he now deny it? He is obstructed by his own former arguments. In Chess one of your men is often obstructed by your other men. You would like to remove them, so as to free your game, but the opponent now obstructs or pins the obstruction and does not allow it to move.
+## Post v Kagan
+| 11. White, Post, to play. White, who has the material advantage, desires to win in a few moves and makes a combination by which he obstructs the Black pieces. The Bishop obstructs the queen's rook, the d-pawn obstructs the Bishop; hence, if the d-pawn is forcibly kept back Black's queen's rook will for a long time be out of play. The d-pawn can be blocked by a move which also keeps the King in the centre and exposed. Hence, the first move of the combination is strongly suggested by the position.
+fen: r1b1k2r/pp1p1ppp/2p1q3/1B6/5B2/2P5/PPP2NPP/R2Q2K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 11 (Post v Kagan)
+1. Bd6 {The bishop blocks the d-pawn and keeps the king in the centre.} 1... cxb5 {Black seeks compensation for his loss in mobility by laying his hand upon material force.} 2. Qd2 {Threatening queen and king by 3.Re1.} 2... Qh6 3. Re1+ 3... Kd8 4. Bf4 {Black is given no time to bring his king's rook into action. The bishop makes room for the queen on d6.} 4... Qc6 5. Bd6 5... f6 6. Qf4 {Threatening 7.Be7+, followed by 8.Bxf6+.} 6... Re8 7. Bc7+ 7... Qxc7 8. Rxe8+ 8... Kxe8 9. Qxc7 {White wins.}
+= Block the pawn that frees his pieces, keep his king in the centre, and his rooks never come into play.
+| The Bishop makes room for the Queen on d6, so that the Black Queen must guard that spot. If now 4...Qg6 5.Ng4! threatening 6.Ne5. Black cannot capture the Knight, as the Black Queen has to prevent Qd6. Black is lost, for instance 5...Re8 6.Ne5 Qe6 7.Qd6 Qxd6 8.Nxf7+ Kc7 9.Bxd6+ and wins the Rook.
+|? @7 ; Qg6 Ng4 Re8 Ne5 Qe6 Qd6 Qxd6 Nxf7+ Kc7 Bxd6+ ; If 4...Qg6 5.Ng4! and the knight cannot be taken, as the queen must guard d6.
+!! 0 1 | His d-pawn holds back the bishop on c8, which holds back the rook on a8. Block that pawn.
+| The motifs of a combination, in themselves simple, are often interwoven with each other. What is it that unites the multiplicity of motifs? We call it the "idea." Motifs, as, for instance, a simultaneous attack against several pieces or the encircling of the hostile King, are tricks of the trade, technicalities. The idea which links the motifs is artistic, it creates something that had never before been there.
+|_ Motifs can be taught, ideas must be discovered by original effort. Ideas come from nowhere, they are sudden inspirations; the place of motifs is definite: the memory.
+| Even the few simple motifs above discussed breathe art when they are used in a manner to conquer points apparently in the firm grasp of the opponent. As an instance, let us consider the following study by L. Kubbel (from "150 Endspiele" by that artistic composer).
+## Kubbel's knight
+| 12. White to play and win. The Knight can Discover Check; but where shall it move? It has no permanently safe retreat. The Queen which has to attack the King cannot spare the time to guard the Knight, and no other White piece is available for the purpose. The only help is the motif that King and Queen in the same line are weak. Therefore, the Knight dares to take a post in the line of the Black Queen but far away from that Queen so that, should the King capture the Knight, the Black Queen would be lost. And on this idea the first part of the combination is based. It is composed of a web of motifs which reveals the idea of the author.
+fen: 8/4q3/2p5/2n2Q2/p5N1/7k/8/1K6 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 12 (L. Kubbel)
+1. Ne3+ {Discovered check, and the knight stands on the queen's file.} 1... Kg3 {Best.} 2. Qg4+ 2... Kf2 {Best.} 3. Qf4+ 3... Ke2 {Best.} 4. Qf1+ {The knight is guarded, as it were, because the king must not capture it, or the queen is lost by 5.Qe1+.} 4... Kd2 5. Qd1+ 5... Kc3 6. Qc2+ {If 6...Kd4 7.Nf5+ wins the queen.} 6... Kb4 7. Qb2+ 7... Nb3 {Best.} 8. Qa3+ {Winning the queen, or the knight mates on c2.}
+= The knight stood on the queen's line, far from her, so the king could never take it; then the queen drove the king to b4.
+|? @7 ; Kxe3 Qe1+ ; If the king takes the knight, the check on e1 wins the queen.
+|? @11 ; Kd4 Nf5+ ; If 6...Kd4 7.Nf5+ forks king and queen.
+|? @15 ; Kxa3 Nc2# ; And if the king takes the queen, the knight mates.
+!! 0 1 | Discover check from the queen, and put the knight on the black queen's file.
+!? 6 1 | The king on e2 attacks your knight on e3. Which check keeps the knight safe? | Qf1+: if the king takes the knight, Qe1+ wins his queen on the e-file | Qf2+, guarding the knight ~ Then Kd1 or Kd3, and the knight is lost after the next check. | Qe4+, from the front ~ The pawn and the king are not the point: the queen drops her hold on the e-file.
+| 13. Another instance, a simple one, which might easily occur in actual play, not, like Kubbel's study, the result of artistic invention. White to play.
+## The knight on a8
+fen: 3k4/2N5/p1q5/P7/1Q6/8/7K/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 13
+1. Na8 {Safe here, as its support is indirect.}
+|? @1 ; Qxa8 Qb8+ Kd7 Qxa8 ; If the queen takes, Qb8+ checks and wins her back.
+= A piece can be safe on a square where no one guards it, if taking it lets in a check that wins back more.
+| Apparently the Knight cannot be saved except by premature exchange of Queens; actually, the Knight is safe at a8, where its support is indirect, thereafter, by Nb6, it has a firm foothold and can dispense with the aid of the Queen.
+## Pawn and knight protect each other
+| 14. This motif is of frequent occurrence in end games where a passed pawn is used to protect distant pieces or pawns. White to play.
+| The Knight cannot protect the Pawn by 1.Nc3 or 1.Nc7 for long, but the Pawn can protect the Knight by 1.b6. For, if 1...Kxd5 2.b7, and Queens next move. Therefore Pawn and Knight do protect each other allowing the White King to approach the Black Pawn to capture it and then to decide the battle.
+fen: 8/8/8/1PkN4/1p6/8/8/1K6 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 14
+1. b6 {Now the pawn protects the knight.} 1... Kxd5 {The king takes, and the pawn runs.} 2. b7 {It queens next move.}
+= A passed pawn and a knight can guard each other, so the king is free to go and win the other pawns.
+| This illustrates a motif of great importance: the motif of "function." The power, the domain of force of a piece is decreased as soon as that piece has a certain task to do, as, for instance, in above position the power of the Knight is decreased by its having to watch the passed Pawn.
+|_ A task or a multitude of tasks, such as, for instance, to obstruct a Rook or to parry the threat of a mate, if to be done by a certain piece, may be called the "function" of that piece, an expression borrowed from Biology. By studying the various functions of the hostile pieces and the effects these functions have of impeding those pieces we discern new motifs for combinations.
+## Two tasks for one pawn
+| 15. White to play. Black's Pawn on g7 has the task of guarding the h-pawn as well as the forking check of the White Knight threatened on f6. Therefore, White wins an important Pawn by 1.Qxh6. The Black g-pawn cannot successfully perform both his tasks.
+fen: 4rrk1/pp1q1pp1/3p2np/3N4/2P5/1P6/P2Q1PPP/R4RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 15
+1. Qxh6 {The queen takes the h-pawn.} 1... gxh6 {If the g-pawn takes, it leaves f6.} 2. Nf6+ {The knight forks king and queen.} 2... Kg7 3. Nxd7
+= One pawn guarded h6 and f6 at once. Take on h6, and the guard of f6 is gone.
+## Steinitz v Hirschfeld
+| 16. White, Steinitz, to play and win. The function of the Black Knight on f6 is to guard the Queen. If attacked, it cannot budge. Steinitz foresaw this situation and prepared an attack which is overwhelming because the Knight is twice assailed and is threatened with capture with Check.
+fen: r5k1/pppb3p/2np1n2/8/3PqNpP/3Q2P1/PPP5/R4RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 16 (Steinitz v Hirschfeld)
+1. Nh5 {The knight on f6 is attacked twice, and must keep guarding the queen.}
+= A piece that guards the queen cannot move; attack it twice and it falls.
+| 1.Nh5, and Black resigned. Black should have thought twice before he confided to a Knight so insecurely placed, a task so important as guarding the Queen.
+!! 0 1 | His knight on f6 must guard the queen on e4. Attack it a second time.
+## Lowenthal v Mayet
+| 17. Black, Mayet, to play. The point d5 seems a certain conquest for the White Bishop. White seems about to triumph, but the White Queen has the function of protecting the king's rook and tries to pin the black knight on e4 also. This is attempting too much. To get the White Queen to relinquish its task is worth a whole Rook, so 1...Nf6, and now Black wins easily.
+fen: r1b3k1/p3r3/3n4/1p1p1q1R/3PnP2/1BP3p1/PP2Q1K1/R1B5 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, example 17 (Lowenthal v Mayet)
+1... Nf6 {The knight attacks the rook on h5 and opens the e-file onto the queen.}
+= The queen had to guard the rook and to hold the knight pinned; one move asks her to do both.
+|? @1 ; Qxe7 Nxh5 ; If the queen takes on e7, the rook on h5 falls.
+## Steinitz v Tschigorin
+| 18. White, Steinitz, to play. It is the function of the Black King to guard the f-pawn, the black rook has to protect the pawn on b4. These two pieces having functions to fulfil are sensitive to disturbance. Black obviously desires to get his inactive Knight into play by Ne6; this, therefore, is the moment to disturb the Black pieces. Besides, c4 is threatened. Is 1.f4+ possible? Certainly, because after 1...Kxf4 2.Rh4+ profits by the geometrical motif. White thus wins.
+fen: 3n4/8/3N3R/1pp1kp2/1r6/1P3P2/P5PP/6K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 18 (Steinitz v Tschigorin)
+1. f4+ {The pawn checks: the king must give up guarding something.} 1... Kxf4 2. Rh4+ {King and rook on one rank.} 2... Kg5 3. Rxb4
+= A king that guards a pawn, a rook that guards a pawn: disturb one of them with a check and the geometry does the rest.
+!! 0 1 | His king guards the f-pawn and his rook the b-pawn. Disturb the king with a pawn check.
+## Alekhin v Kubmann
+| 19. White, Alekhin, to play. The Black King has only one flight-square and little protection. The motif of encircling tells us that such a piece is a target. Nf6 would be Mate except for the Black Queen. In other words its function of guarding against the Mate deprives the Black Queen of any mobility outside the third rank.
+fen: 3rkb1r/pp3p1p/1q4p1/4nN2/4N3/8/PP2QPPP/R4RK1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 19 (Alekhin v L. Kubmann)
+1. Qb5+ {The White Queen is attacked only in appearance, but not in fact. The check attacks the knight simultaneously.} 1... Nd7 {Now 2...Qxb5 is threatened, since the knight, as soon as it is unpinned, guards the mate.} 2. Rfe1 {White sees to it that this protection becomes illusory by throwing another formidable piece into the combat.} 2... Be7 {The obstruction is of no avail since White, having a superior force in action, terminates the struggle by mere force.} 3. Ned6+ 3... Kf8 4. Rxe7 4... Qxb5 5. Rxf7+ 5... Kg8 6. Ne7# {Mate.}
+= The queen on b6 must guard f6 against the mate; every check that asks her to leave the third rank is safe.
+|? @1 ; Qxb5 Nf6# ; The queen cannot take: then the knight mates on f6.
+!! 0 1 | His queen must keep f6 guarded against Nf6 mate. Check from b5, attacking the knight too.
+!? 0 1 | Why can White put the queen on b5, where Black's queen attacks her? | Black's queen cannot take: she must guard f6, and Qxb5 allows Nf6 mate | Because the queen on b5 is protected by the knight ~ No White piece protects b5. | Because the queen is pinned ~ The queen on b6 is not pinned; she is tied to f6.
+## Steinitz v Meitner
+| 20. White, Steinitz, to play. The Black f-pawn has the function of covering the King against the Check on h5; the d-pawn has to obstruct the Queen's line and thus hamper the White Rook on d1. On the other hand, the White Pawn on e5 obstructs both the Rook on e1 and the queen's bishop. Hence the move 1.e6 suggests itself as an attack on two Pawns weighted down by functions and as the removal of an obstruction.
+fen: r1b1k1r1/ppppnpq1/8/n3P2p/2B4N/5QB1/P4PP1/3RR1K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 20 (Steinitz v Meitner)
+1. e6 {The pawn attacks two pawns that each have a task, and opens the lines behind it.} 1... dxe6 {If 1...fxe6 2.Qxh5+ wins the knight on a5.} 2. Bxc7 {The bishop on g3 takes c7, and the rook on d1 comes into immediate action.} 2... Nac6 {A feeble resistance.} 3. Bb5 3... Kf8 4. Bd6 {Threatening 5.Bxc6 bxc6 6.Nf5. Black is helpless.}
+= A pawn push that attacks two overloaded pawns and opens two lines at once.
+|? @1 ; fxe6 Qxh5+ ; If the f-pawn takes, the queen checks on h5 and takes the knight on a5.
+|? @1 ; Nxc4 exf7+ Qxf7 Nf5 ; If 1...Nxc4 2.exf7+ Qxf7 3.Nf5, and the open e-file is decisive.
+!! 0 1 | The pawn on e5 blocks your rook and bishop, and his f- and d-pawns each have a task. Push.
+## Berger v Schmid
+| 21. White, Prof. Berger, to play. The Black Knight on e4 obstructs the king's rook, the f-pawn guards that Knight, the Bishop on h5 pins the White knight on f3. In consequence of this web of functions, the Black f-pawn and the Black queen's bishop are targets. Hence, the move 1.g4 is indicated.
+fen: r3kb1r/1pp3pp/p1n5/3qpp1b/3Pn3/3B1N1P/PP3PP1/RNBQR1K1 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, example 21 (Prof. Berger v Dr. Schmid)
+1. g4 {The pawn attacks the bishop that pins, and the f-pawn that guards.} 1... Bg6 2. gxf5 2... Bxf5 3. Bxe4 3... Bxe4 4. Nc3 4... Bxf3 5. Nxd5 5... Bxd1 6. Nxc7+ 6... Kf7 7. Nxa8 7... Bf3 8. dxe5 {And White won.}
+= A web of tasks: the f-pawn guards the knight, the bishop pins; attack the f-pawn and the web tears.
+
