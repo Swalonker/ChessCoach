@@ -2964,7 +2964,11 @@ button.upd-row { cursor: pointer; }
 .end-move .theirs { color: #e8913a; font-weight: 700; }
 .end-coach { display: flex; gap: 10px; align-items: flex-start; }
 .end-say { flex: 1; margin: 0; padding: 10px 14px; border-radius: 16px; border-top-left-radius: 4px; background: #f4ecdc; color: #241c13;
-  font-size: 0.95rem; line-height: 1.4; min-height: 6.6em; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+  font-size: 0.95rem; line-height: 1.4; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+/* Every idea of the ending stands in the bubble, one of them to be seen: it keeps its height, and the board its place. */
+.end-say { display: grid; }
+.end-say span { grid-area: 1 / 1; visibility: hidden; }
+.end-say span.on { visibility: visible; }
 .end-dots { display: flex; gap: 5px; flex: none; }
 .end-dots i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.74rem; font-weight: 700;
   background: var(--card-edge); color: var(--muted); }
@@ -2973,8 +2977,15 @@ button.upd-row { cursor: pointer; }
 @media (max-width: 899px) {
   .end-see-side { display: contents; }
   .end-coach { order: -1; }
+  .end-see { gap: 7px; }
+  .end-say { padding: 8px 12px; font-size: 0.88rem; line-height: 1.32; }
+  .end-move { margin-top: 5px; min-height: 24px; }
+  /* The board leaves room for what stands above and below it, so all of it is in view on a low phone too. */
+  .end-see.line > .end-see-board { max-width: clamp(240px, calc(100svh - 381px), 480px); }
+  .path.end-path .path-steps { margin-bottom: 8px; }
+  .path.end-path .path-step { flex-direction: row; gap: 5px; padding: 6px 5px; }
 }
-.end-ctl { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+.end-ctl { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px;
   padding: 10px 0 12px; background: var(--bg); }
 .end-ctl .btn { margin: 0; }
 .end-ctl #end-back { padding: 0; height: 100%; font-size: 1.4rem; }
@@ -2988,7 +2999,6 @@ button.upd-row { cursor: pointer; }
   .end-see-side { display: grid; gap: 14px; }
   .end-see-board { margin: 0; }
   .end-ctl { position: static; background: none; }
-  .end-say { min-height: 0; }
 }
 @media (min-width: 900px) {
   .end-pick.with-board { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; }

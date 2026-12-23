@@ -219,7 +219,7 @@ export function showPath(deps, id, step) {
   let at = STEPS.some((s) => s[0] === step) ? step : STEPS.some((s) => s[0] === p.at) ? p.at : "idea";
   app.view.innerHTML = LP.shell({ back: "Endgames", pic: startPicture(sc, "head"), eyebrow: `${sc.type.name} · ${sc.goal === "win" ? "win" : "draw"}`,
     title: sc.name, steps: stepList(sc), at });
-  app.view.querySelector(".path").classList.add("seeing");
+  app.view.querySelector(".path").classList.add("end-path", "seeing");
   document.getElementById("app").dataset.layout = "theme";      // on a phone this head takes the place of the tabs
   const open = (to) => {
     stop();
@@ -300,7 +300,7 @@ function ideaStep(sc, body, open) {
   const list = frames(sc), total = list.length - 1, me = sideOf(sc);
   see = { sc, at: 0, timer: null };
   const mine = see;
-  body.innerHTML = `<div class="end-see">
+  body.innerHTML = `<div class="end-see line">
       <div class="end-see-board"><div id="end-board"></div>
         <p class="end-move"><span id="end-move"></span><span class="end-dots" id="end-dots"></span></p></div>
       <div class="end-see-side">
@@ -314,7 +314,7 @@ function ideaStep(sc, body, open) {
     document.getElementById("end-move").innerHTML = k
       ? `<span class="${f.mine ? "mine" : "theirs"}">${f.mine ? "You" : "They"}</span> ${esc(f.san)}${over ? ` · ${esc(END_WORDS[(ENDLINES[sc.id] || {}).end] || "")}` : ""}`
       : `You are ${me === "w" ? "White" : "Black"}${sc.goal === "win" ? " and win" : " and hold the draw"}`;
-    document.getElementById("end-say").textContent = sc.ideas[idea];
+    document.getElementById("end-say").innerHTML = sc.ideas.map((text, i) => `<span class="${i === idea ? "on" : ""}">${esc(text)}</span>`).join("");
     document.getElementById("end-dots").innerHTML = sc.ideas.map((_, i) => `<i class="${i === idea ? "on" : ""}">${i + 1}</i>`).join("");
     const ctl = document.getElementById("end-ctl");
     ctl.innerHTML = `<button class="btn quiet" id="end-back"${k ? "" : " disabled"} aria-label="Back">&#8249;</button>
