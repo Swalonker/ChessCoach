@@ -137,6 +137,17 @@ select test.eq('a game dated in the future is reported',
   (select failing from warehouse.data_quality() where check_name = 'games dated in the future'), 1::bigint);
 rollback;
 
+-- What learning did to the rating, and the forecast.
+select test.eq('learning: start of the Ruy course',
+  test.as_user(:A, $q$select (stats_learning(30)->'starts'->0->>'topic') || ' ' || (stats_learning(30)->'starts'->0->>'change')$q$), 'rep-ruy 11');
+select test.eq('learning: forecast skips courses already trained',
+  test.as_user(:A, $q$select count(*) from json_array_elements(stats_learning(30)->'forecast') f where f->>'course_id' = 'rep-ruy'$q$), '0');
+select test.eq('learning: forecast has a course',
+  test.as_user(:A, $q$select (json_array_length(stats_learning(30)->'forecast') > 0)::text$q$), 'true');
+select test.eq('learning: typical numbers with few games', test.as_user(:A, $q$select stats_learning(30)->>'basis'$q$), 'typical');
+select test.eq('learning: another account sees none of it',
+  test.as_user(:B, $q$select json_array_length(stats_learning(30)->'starts')::text$q$), '0');
+
 -- Book chapter puzzles and questions logged from the reader feed the plan.
 begin;
 insert into public.user_data (user_id, key, value, t) values (:A, 'ls:chess-coach.log-2026-10',

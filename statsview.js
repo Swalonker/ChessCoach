@@ -4,6 +4,8 @@
 // each section is one stats_* function, called here through account.rpc().
 // Nothing is worked out in the browser except the drawing.
 
+import { loadIndex } from "./courses.js?v=20261223h";
+
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
 const num = (n, digits = 1) => (n === null || n === undefined ? "–" : Number(n).toFixed(digits).replace(/\.0+$/, ""));
@@ -19,6 +21,7 @@ const FUNCTIONS = [
   ["clock", "stats_clock", () => ({})],
   ["training", "stats_training", () => ({ tz: tz() })],
   ["plan", "stats_plan", () => ({ days: 7 })],
+  ["learning", "stats_learning", () => ({ horizon_days: 30 }), "optional"],
 ];
 
 let unsubscribe = null;
@@ -61,12 +64,14 @@ async function load(deps, head) {
   const { view, account } = deps;
   view.innerHTML = `${head}<div class="card wide"><p class="muted">Counting your games…</p></div>`;
   const results = await Promise.allSettled(FUNCTIONS.map(([, fn, args]) => account.rpc(fn, args())));
+  const titles = await loadIndex().then((list) => new Map(list.map((c) => [c.id, c.title]))).catch(() => new Map());
   if (!view.querySelector(".st-head")) return;
   const data = {};
   let missing = false, failed = null;
-  FUNCTIONS.forEach(([key], i) => {
+  FUNCTIONS.forEach(([key, , , optional], i) => {
     const r = results[i];
     if (r.status === "fulfilled") data[key] = r.value;
+    else if (optional) { /* its migration may not be run yet */ }
     else {
       const code = r.reason && (r.reason.code || "");
       if (code === "PGRST202" || code === "42883") missing = true;
@@ -93,7 +98,7 @@ async function load(deps, head) {
   view.innerHTML = head + [
     summaryCard(s),
     data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
-    data.trend ? trendCard(data.trend) : "",
+    data.trend ? trendCard(data.trend, data.learning, (id) => COURSE_NAME[id] || titles.get(id) || id, deps.newTag("stats-forecast")) : "",
     data.openings ? openingsCard(data.openings, deps) : "",
     data.phases ? phasesCard(data.phases, s) : "",
     data.day ? dayCard(data.day) : "",
@@ -147,32 +152,60 @@ function summaryCard(s) {
   </div>`;
 }
 
-function trendCard(t) {
+function trendCard(t, learning, nameOf, tag = "") {
   const pts = (t.points || []).filter((p) => p.my_rating).slice(-150);
   if (pts.length < 3) return "";
-  const W = 340, H = 150, padL = 34, padR = 8, padT = 10, padB = 20;
-  const vals = pts.flatMap((p) => [p.my_rating, p.avg10]);
+  const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
+  const day = (p) => String(p.played_at || "").slice(0, 10);
+  // When you started each course: the first game on or after that day.
+  const starts = (L ? L.starts : []).map((s) => ({ ...s, i: pts.findIndex((p) => p.played_at >= s.first_at) }))
+    .filter((s) => s.i > 0).slice(-6);
+  const best = L && L.forecast && L.forecast[0];
+  const W = 340, H = 160, padL = 34, padR = best ? 46 : 8, padT = 16, padB = 20;
+  const lastP = pts[pts.length - 1], first = pts[0];
+  const vals = pts.flatMap((p) => [p.my_rating, p.avg10]).concat(best ? [lastP.avg10 + best.high] : []);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const span = Math.max(40, hi - lo); lo = Math.floor((lo - span * 0.08) / 10) * 10; hi = Math.ceil((hi + span * 0.08) / 10) * 10;
   const x = (i) => padL + ((W - padL - padR) * i) / (pts.length - 1);
   const y = (v) => padT + ((H - padT - padB) * (hi - v)) / (hi - lo || 1);
   const path = (key) => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join("");
-  const day = (p) => String(p.played_at || "").slice(0, 10);
-  const first = pts[0], lastP = pts[pts.length - 1];
   const change = lastP.avg10 - first.avg10;
   const ticks = [lo, Math.round((lo + hi) / 20) * 10, hi];
-  return `<div class="card wide st-card"><h3>Rating</h3>
+  const sign = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
+  const short = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const marks = starts.map((s, k) => `<g class="st-start"><line x1="${x(s.i).toFixed(1)}" x2="${x(s.i).toFixed(1)}" y1="${padT}" y2="${H - padB}"/>
+      <circle cx="${x(s.i).toFixed(1)}" cy="${padT - 7}" r="6.5"/><text x="${x(s.i).toFixed(1)}" y="${padT - 4.5}" text-anchor="middle">${k + 1}</text>
+      <title>${esc(nameOf(s.topic))}, ${esc(short(s.first_at))}</title></g>`).join("");
+  let ahead = "";
+  if (best) {
+    const x0 = x(pts.length - 1), x1 = W - 6, y0 = y(lastP.avg10);
+    ahead = `<path class="st-band" d="M${x0},${y0} L${x1},${y(lastP.avg10 + best.high)} L${x1},${y(lastP.avg10 + best.low)} Z"/>
+      <line class="st-ahead" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y(lastP.avg10 + best.gain)}"/>
+      <text class="st-axis st-ahead-t" x="${x1}" y="${y(lastP.avg10 + best.gain) - 5}" text-anchor="end">${sign(best.gain)}</text>`;
+  }
+  const startList = starts.length ? `<h4>When you started</h4><div class="st-starts">${starts.map((s, k) => `
+      <div class="st-srow"><span class="st-num">${k + 1}</span><span class="st-sname"><b>${esc(nameOf(s.topic))}</b><small>${esc(short(s.first_at))}</small></span>
+        <span class="st-sval">${s.before && s.after ? `${s.before} → ${s.after} <b class="${s.change > 0 ? "st-up" : s.change < 0 ? "st-down" : ""}">${sign(s.change)}</b>` : "–"}</span></div>`).join("")}</div>` : "";
+  const forecast = L && L.forecast && L.forecast.length ? `<h4>Forecast · ${L.horizon_days} days</h4><div class="st-fc">${L.forecast.map((f, k) => `
+      <div class="st-frow${k ? "" : " st-ftop"}"><span class="st-sname"><b>${esc(nameOf(f.course_id))}</b><small>${num(f.mistakes_per_game)} mistakes a game it trains</small></span>
+        <span class="st-fgain"><b>${sign(f.gain)}</b><small>${f.low}–${f.high}</small></span>
+        <button class="btn small" data-go="${esc(f.course_id)}">Start</button></div>`).join("")}</div>
+      <div class="st-legend"><span>${L.elo_per_mistake} rating a mistake</span><span>−${L.cut}% mistakes after a course</span>${L.corr !== null && L.corr !== undefined ? `<span>Training ↔ rating r = ${num(L.corr, 2)}</span>` : ""}</div>` : "";
+  return `<div class="card wide st-card"><h3>Rating${L ? tag : ""}</h3>
     <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
       <small>${esc(t.speed)} · ${esc(t.site)}</small></p>
     <svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${first.my_rating} to ${lastP.my_rating}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="st-grid"/><text x="${padL - 4}" y="${y(v) + 3}" class="st-axis" text-anchor="end">${v}</text>`).join("")}
+      ${marks}
       <path d="${path("my_rating")}" class="st-raw"/>
       <path d="${path("avg10")}" class="st-avg"/>
+      ${ahead}
       ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.my_rating).toFixed(1)}" r="6" class="st-hit"><title>${esc(day(p))}: ${p.my_rating} (${esc(p.result)})</title></circle>`).join("")}
       <text x="${padL}" y="${H - 4}" class="st-axis">${esc(day(first))}</text>
       <text x="${W - padR}" y="${H - 4}" class="st-axis" text-anchor="end">${esc(day(lastP))}</text>
     </svg>
-    <div class="st-legend"><span><i class="st-key-raw"></i>Each game</span><span><i class="st-key-avg"></i>Last 10 games</span></div>
+    <div class="st-legend"><span><i class="st-key-raw"></i>Each game</span><span><i class="st-key-avg"></i>Last 10 games</span>${starts.length ? `<span><i class="st-key-start"></i>Started a course</span>` : ""}${best ? `<span><i class="st-key-ahead"></i>With ${esc(nameOf(best.course_id))}</span>` : ""}</div>
+    ${startList}${forecast}
   </div>`;
 }
 
