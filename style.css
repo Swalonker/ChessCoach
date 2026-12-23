@@ -1809,7 +1809,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .q-pop-talk { min-width: 0; }
 .q-pop-say { margin: 0 0 10px; --tail: 0; }
 .q-pop-say::before { top: auto; bottom: 16px; left: -12px; width: 15px; height: 22px; clip-path: polygon(100% 0, 100% 100%, 0 70%); }
-.q-pop .pair { margin: 0; }
+.q-pop .pair { margin: 0; display: grid; gap: 10px; }
 .q-pop .btn { margin-top: 0; }
 .q-cut-say.q-after { margin: 16px 0 12px; }
 .q-cut .pair { margin-top: 6px; }
@@ -1898,6 +1898,18 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   background: var(--card); border: 1px solid var(--card-edge); color: var(--text); }
 .g-clock.running b { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .g-clock.running.low b { background: var(--bad); border-color: var(--bad); color: #fff; }
+/* On a phone the pieces taken stand in the row of the clock, between the name and the time, and the name is said once:
+   your own clock is in view above the button. */
+@media (max-width: 699px) {
+  .clocked .category { display: none; }
+  .clocked .g-clock { margin: 0 6px; }
+  .clocked .g-clock span { max-width: 126px; }
+  .clocked .captured { justify-content: flex-end; padding: 0 86px 0 134px; pointer-events: none; }
+  .clocked .cap-pc { flex: 0 1 auto; min-width: 8px; overflow: visible !important; }
+  .clocked .cap-pc svg { width: 16px; }
+  .clocked .cap-above { margin: -26px auto 20px; }
+  .clocked .cap-below { margin: 20px auto -26px; }
+}
 
 /* ------------------------------------------------------------ analysis board (board.js) */
 /* The move tree above the analysis board: a trunk of played moves, then a fork of

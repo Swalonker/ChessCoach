@@ -4574,7 +4574,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   state.coachGame = g;
   setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true });          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
-  view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}"><div class="stage">
+  view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}${g.clock && g.noHelp ? " clocked" : ""}"><div class="stage">
     ${routine ? routineStrip(routine) : ""}
     <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "Daily routine" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from ? `From your game · bot ${elo}` : `Coach · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
     ${g.clock ? `<div class="g-clock them" id="clock-them"><span>${esc(rival.who.name)}</span><b></b></div>` : ""}
@@ -5187,6 +5187,15 @@ async function coachGameMove(uci) {
   coachGameTurn(g);
 }
 
+// Your key moments of a reviewed game as small boards: your move in red, the better one in green.
+// A tap opens the review at that move (`open`).
+const keyMoments = (review, me) => boardRow(review.key_moments.map((i) => review.moves[i]).map((m) => ({ fen: m.fen_before, side: me,
+  marks: [[m.uci, WRONG], [sanToUci(m.fen_before, m.best_san || ""), MINE]].filter(([uci]) => uci).map(([uci, color]) => ({ uci, color })),
+  word: `<b>${esc(m.number)} ${esc(m.san)}</b>${esc(m.explanation)}`, act: `data-moment="${m.ply}"` })), true);
+function wireMoments(box, open) {
+  for (const b of box.querySelectorAll("[data-moment]")) b.onclick = () => open(Number(b.dataset.moment) + 1);
+}
+
 async function coachGameEnd(g, score, how) {
   if (g.over) return;
   g.over = true;
@@ -5251,12 +5260,9 @@ async function coachGameEnd(g, score, how) {
   const next = fixedLevel ? null : loadCoach().next;
   let html = g.from ? "" : fixedLevel ? `<p class="muted">Next game: level ${fixedLevel}.</p>` : next ? `<p class="muted">Next game: level ${next}${next > g.elo ? ", a little stronger" : next < g.elo ? ", a little easier" : ""}.</p>` : "";
   if (review) {
-    const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
       ${slipLine(review)}
-      ${key.length ? boardRow(key.map((m) => ({ fen: m.fen_before, side: g.me, marks: [[m.uci, WRONG], [sanToUci(m.fen_before, m.best_san || ""), MINE]].filter(([uci]) => uci).map(([uci, color]) => ({ uci, color })),
-        word: `<b>${esc(m.number)} ${esc(m.san)}</b>${esc(m.explanation)}`, act: `data-moment="${m.ply}"` })), true)
-        : "<p>No real mistakes in this game. Well played.</p>"}
+      ${keyMoments(review, g.me) || "<p>No real mistakes in this game. Well played.</p>"}
       ${g.routine ? `<button class="btn" id="coach-full-review">Full game review ▶</button>` : ""}
       <button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button></div>`;
   } else if (g.moves.length >= 2) html += `<button class="btn secondary" id="coach-make-puzzle">✂ Make a puzzle</button>`;
@@ -5264,7 +5270,7 @@ async function coachGameEnd(g, score, how) {
   const open = (pick, at = null) => { window.scrollTo(0, 0);
     showGameReview({ moves: g.moves, me: g.me, title: g.spar ? `${g.spar.title || "Sparring"} · level ${g.elo}` : g.from ? `From your game · bot ${g.elo}` : `You vs the coach · level ${g.elo}`, review, back: again, backLabel: g.from ? "Try again" : "Play again",
       pick, source: `${g.spar ? g.spar.title || "Sparring" : g.from ? "From your game" : "Coach"} · level ${g.elo}`, gameId: kept ? kept.id : null, oppElo: g.elo, at }); };
-  for (const b of result.querySelectorAll("[data-moment]")) b.onclick = () => open(false, Number(b.dataset.moment) + 1);
+  wireMoments(result, (at) => open(false, at));
   // The way into the review stands with the other buttons, in view on every screen (a routine has only "Done" there).
   const pair = review && !g.routine && document.querySelector("#dock .pair");
   if (pair) {
@@ -9205,9 +9211,11 @@ async function questGameEnd(g, score, how) {
   } catch (err) { review = null; }
   const slot = document.getElementById("q-review");
   if (!review || state.coachGame !== g || !slot) return;
-  slot.innerHTML = `<button class="btn secondary" id="q-full-review">Review the game · accuracy ${review.accuracy}%</button>`;
-  document.getElementById("q-full-review").onclick = () => { window.scrollTo(0, 0);
-    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: "The map", oppElo: who.elo }); };
+  slot.innerHTML = `${keyMoments(review, g.me)}<button class="btn secondary" id="q-full-review">Review the game · accuracy ${review.accuracy}%</button>`;
+  const open = (at = null) => { window.scrollTo(0, 0);
+    showGameReview({ moves: g.moves, me: g.me, title: `You vs ${who.name} · ${who.elo}`, review, back: () => showQuest(level), backLabel: "The map", oppElo: who.elo, at }); };
+  document.getElementById("q-full-review").onclick = () => open();
+  wireMoments(slot, open);
 }
 
 /** The achievement you equipped, at the top of the Profile ("" for none). */
