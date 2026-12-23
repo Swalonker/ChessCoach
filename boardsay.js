@@ -22,7 +22,7 @@
 export function boardSay(wrap, words) {
   if (!wrap) return null;
   let el = wrap.querySelector(":scope > .board-say");
-  if (!words || !(words.text || words.html)) { if (el) { el.hidden = true; wrap.style.marginBottom = ""; } return el; }
+  if (!words || !(words.text || words.html || words.label)) { if (el) { el.hidden = true; wrap.style.marginBottom = ""; } return el; }
   if (!el) {
     el = document.createElement("div");
     el.className = "board-say";
@@ -35,17 +35,20 @@ export function boardSay(wrap, words) {
   face.hidden = !face.innerHTML;
   el.querySelector(".bs-move").textContent = words.label || "";
   const p = el.querySelector(".bs-text");
-  if (words.html) p.innerHTML = words.html; else p.textContent = words.text;
+  if (words.html) p.innerHTML = words.html; else p.textContent = words.text || "";
+  p.hidden = !p.textContent;
   el._below = words.below !== false;
   el._avoid = (words.avoid || []).map((sq) => {
     const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]);
     return words.flipped ? [r - 1, 7 - f] : [8 - r, f];
   });
   el.dataset.fits = placeSay(wrap) === false ? "no" : "yes";
+  // Once more after the arrows are drawn (they come a frame later on some pages).
   requestAnimationFrame(() => placeSay(wrap));
-  setTimeout(() => placeSay(wrap), 120);
   return el;
 }
+
+const heights = new Map();
 
 export function placeSay(wrap) {
   const el = wrap && wrap.querySelector(":scope > .board-say"), board = wrap && wrap.querySelector(".sq") && wrap.querySelector(".sq").parentElement;
@@ -76,8 +79,10 @@ export function placeSay(wrap) {
   const shapes = [[0, 8], [0, 6], [2, 6], [0, 5], [3, 5]].concat(size >= 56 ? [0, 1, 2, 3, 4].map((f) => [f, 4]) : []);
   for (const [from, cols] of shapes) {
     const left = (from + 0.12) * size, width = (cols - 0.24) * size;
-    el.style.width = `${width}px`;
-    const h = el.offsetHeight;
+    // Heights are kept per words and width, so a move costs one layout read, not ten.
+    const key = `${Math.round(width)}|${el.textContent}`;
+    let h = heights.get(key);
+    if (h === undefined) { el.style.width = `${width}px`; h = el.offsetHeight; heights.set(key, h); if (heights.size > 400) heights.clear(); }
     if (h >= span) continue;
     for (let top = 0; top + h <= span + 0.5; top += size / 4) {
       let n = 0, pieces = 0, marks = 0;
@@ -98,7 +103,7 @@ export function placeSay(wrap) {
   }
   const fits = Boolean(best);
   el.dataset.fits = fits ? "yes" : "no";
-  if (!fits) { el.style.width = `${(8 - 0.24) * size}px`; best = { top: 0, left: 0.12 * size, h: el.offsetHeight }; }
+  if (!fits) { el.style.width = `${(8 - 0.24) * size}px`; best = { top: 0, left: 0.12 * size, h: heights.get(`${Math.round((8 - 0.24) * size)}|${el.textContent}`) ?? el.offsetHeight }; }
   else el.style.width = `${best.width}px`;
   el.style.left = `${board.offsetLeft + best.left}px`;
   const h = best.h;

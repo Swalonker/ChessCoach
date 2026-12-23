@@ -1994,10 +1994,10 @@ function boardSay(move, text, tag = "") {
   const wrap = document.querySelector(".course-board .board-wrap"), page = document.querySelector(".course-board");
   // On a computer the board fills the window's height, so with no free part of the
   // board the words stay in the column beside it.
-  const el = onBoard(wrap, text ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
-  const on = () => Boolean(text) && el && !el.classList.contains("away");
+  const el = onBoard(wrap, text || move ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
+  const on = () => Boolean(text || move) && el && !el.classList.contains("away");
   if (page) page.classList.toggle("talk-on-board", on());
-  if (page && text) setTimeout(() => page.classList.toggle("talk-on-board", on()), 130);
+  if (page && (text || move)) requestAnimationFrame(() => requestAnimationFrame(() => page.classList.toggle("talk-on-board", on())));
 }
 
 // What the AI coach says without being asked: under the course's own words, in the same box.
