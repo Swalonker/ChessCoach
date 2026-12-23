@@ -9,14 +9,14 @@ audio: bm_lewis
 order: 2
 level: All levels
 cover: rn1q1rk1/pbp1bppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R2QK2R w KQ - 1 10
-blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to four so far: development, the Ruy Lopez, 3...a6 and the Evans Gambit.
+blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to five so far: development, the Ruy Lopez, the Evans and the King's Bishop's Gambit.
 // Source: Emanuel Lasker, Common Sense in Chess (London 1896), an abstract of twelve lectures
 // given in London in the spring of 1895. The author died in 1941, so the book is in the public
 // domain. The "|" lines are the book's own words, with the moves rewritten in modern notation;
 // the "|?" side lines are the variations the text gives. The notes on the moves, the "="
 // summaries and the "!" puzzles are written for this site in our own words. Where Stockfish
 // finds something the book did not, the note says so.
-// Lectures 1 to 4 are complete. Lectures 5 to 12 are still to come.
+// Lectures 1 to 5 are complete. Lectures 6 to 12 are still to come.
 
 part: Lectures | 1 | The first lecture: mobilise
 # The first lecture: mobilise
@@ -365,5 +365,69 @@ source: Common Sense in Chess, lecture 4
 |? @39 ; Kd8 Rxd7+ Kc8 Rd8+ Nxd8 Qd7+ ; If 20...Kd8, 21.Rxd7+ Kc8 22.Rd8+ Nxd8 23.Qd7+ and mate in two more moves.
 !! 36 1 | Find one of the most subtle and profound moves on record.
 !! 38 1 | Give up the rook.
+!! 40 5 | Mate in three.
+
+part: Lectures | 5 | The fifth lecture: the King's Bishop's Gambit
+# The fifth lecture: the King's Bishop's Gambit
+> White gives the f-pawn and lets the queen check his king. Lasker answers with the most aggressive defence, the sacrifice of the d-pawn, and judges the gambit unsound. Then the immortal game.
+| Gentlemen, according to the request you made to me last Monday, we shall consider to-day the King's Bishop's gambit, which as you all know, is constituted by these moves: 1.e4 e5 2.f4 exf4 3.Bc4.
+| If I remind you of Rule III you will admit that the development of the Bishop is not in accordance with our fundamental principles. Actually the move of the king's knight to f3 would be far stronger, as it leads to a fairly even game, while the King's Bishop's gambit should be lost to the first player.
+## The gambit and the d-pawn sacrifice
+source: Common Sense in Chess, lecture 5
+as: b
+1. e4 {The centre.} 1... e5 {Black's share.} 2. f4 {The gambit pawn.} 2... exf4 {Taken.} 3. Bc4 {The bishop before the knights.} 3... Qh4+ {The queen disturbs White's quiet development.} 4. Kf1 {White is bound to answer so.} 4... d5 {The most aggressive policy: the d-pawn is given.} 5. Bxd5 {White takes it.} 5... g5 {Before anything else is undertaken.} 6. Nf3 {The knight attacks the queen.} 6... Qh5 {She steps back.} 7. h4 {White attacks the g-pawn.} 7... Bg7 {An excellent reply.} 8. d4 {White takes the centre.} 8... h6 {The g-pawn is guarded.} 9. Kg1 {The king goes to g1.} 9... Qg6 {The queen stands safely.} 10. Nc3 {White develops.} 10... Ne7 {So far, everything went all right.}
+= Black is quite safe: his only weak point is f7, and the d-pawn sacrifice has kept White's pieces out of the centre.
+| The defence will, before all, disturb the quiet course of White's development, by 3...Qh4+, to which White is bound to answer with 4.Kf1.
+| According to the principles of development, either the d-pawn or one of the Knights should move. White is threatening to bring forth an enormous force in no more than three moves, to bear upon the centre of the board, namely Nf3, Nc3, d4. Black dare not quietly submit to that, as for the moment his Queen is exposed to danger. To keep the White King in his unsound position, to spoil the plan of White, and to aid the quick development of Black's forces, the best policy is the most aggressive one, that is the one initiated by the sacrifice of the d-pawn.
+| 5...g5! Our Bishops have two long lines; our Knights have only one move to make to occupy points of importance, and to add to the firmness of our position. We can, therefore, spare the time for this advance of the g-pawn, destined to protect our f-pawn against all possible attack, and to render the king's side unsafe for White's pieces.
+| 7...Bg7. An excellent reply. The Bishop not only protects the Rook, but guards the two centre points, d4 and e5.
+| So far, everything went all right, because White consistently played for the development of his minor pieces. Now it becomes apparent that the White queen's rook is awkwardly placed, and the queen's bishop no less. The King's position need not give any anxiety, but the Queen has somehow no good prospects of serving her cause. At the same time, Black is quite safe; there is only one weak point in his camp, the f-pawn, and any possible attacks of the White minor pieces in the centre are obviated by the clever sacrifice of the fourth move.
+!? 7 1 | White's king has lost the right to castle and White threatens Nf3, Nc3 and d4. What do you play? | d5, giving a pawn to keep White's pieces out of the centre | Nc6, developing ~ Then Nf3 with tempo, Nc3 and d4 give White the centre he wants. | g5, guarding the f-pawn ~ Good later, but first spoil White's plan with d5.
+!! 7 1 | Spoil White's plan with a sacrifice.
+!! 9 1 | Protect the f-pawn before anything else.
+
+## If White plays 11.Qd3
+fen: rnb1k2r/ppp1npb1/6qp/3B2p1/3PPp1P/2N2N2/PPP3P1/R1BQ2KR w kq - 4 11
+source: Common Sense in Chess, lecture 5
+as: b
+11. Qd3 {Preparing Bd2.} 11... c6 {Black drives the bishop.} 12. Bb3 {It retreats.} 12... Bg4 {The bishop has a splendid post.} 13. Bd2 {White develops.} 13... Nd7 {Black develops.} 14. Kf2 {The king steps up.} 14... O-O-O {Black castles on the queen's side.}
+= The king and the d-pawn stand open to the rook, the knights and the bishop on g7: the day is gone for White.
+| 12...Bg4! Here the queen's bishop has a splendid position safe of all possible attack by inferior pieces and with h5 as a safe retreat.
+| All the weakness of the White game becomes now at once apparent. His King and d-pawn are exposed to the most direct attack of the hostile Rook and Knights, and king's bishop. Try what he may the day is gone. Black threatens Bxf3 and Ne5.
+| If 15.Ne2, Nc5 wins directly. If 15.hxg5, hxg5; 16.Rxh8, Bxh8 the danger is not obviated.
+| If finally 15.Qc4, Bxf3; 16.gxf3, Ne5; 17.dxe5, Rxd2+; 18.Ke1, Rhd8; 19.Qxf7, Qxf7; 20.Bxf7, Bxe5; 21.Bb3, Bxc3; 22.bxc3, Ng6, followed by Ne5, is at least one way of obtaining a great advantage.
+!! 3 1 | Find a splendid post for the queen's bishop.
+!! 7 1 | Bring the king to safety and the rook to the d-file.
+
+## Black's counter if 15.Qc4
+fen: rnb1k2r/ppp1npb1/6qp/3B2p1/3PPp1P/2N2N2/PPP3P1/R1BQ2KR w kq - 4 11
+source: Common Sense in Chess, lecture 5
+as: b
+11. Qd3 11... c6 12. Bb3 12... Bg4 13. Bd2 13... Nd7 14. Kf2 14... O-O-O 15. Qc4 {White's queen goes to c4.} 15... Bxf3 {Black takes the knight.} 16. gxf3 {White takes back.} 16... Ne5 {The knight is offered.} 17. dxe5 {White takes.} 17... Rxd2+ {The rook breaks in.} 18. Ke1 {The king runs.} 18... Rhd8 {The other rook joins.} 19. Qxf7 {White grabs a pawn.} 19... Qxf7 {Black exchanges.} 20. Bxf7 {White takes back.} 20... Bxe5 {The bishop takes e5.} 21. Bb3 {White retreats.} 21... Bxc3 {Black takes the knight.} 22. bxc3 {White takes back.} 22... Ng6 {Followed by Ne5.}
+= Two rooks in the open and a knight coming to e5: at least one way of obtaining a great advantage.
+
+## If White plays 11.e5
+| Let us return to move 11, and vary White's play.
+fen: rnb1k2r/ppp1npb1/6qp/3B2p1/3PPp1P/2N2N2/PPP3P1/R1BQ2KR w kq - 4 11
+source: Common Sense in Chess, lecture 5
+as: b
+11. e5 {White gains space.} 11... c6 {Black drives the bishop.} 12. Be4 {It offers an exchange.} 12... Bf5 {Black accepts the fight.} 13. Qe2 {White guards the bishop.} 13... Nd7 {Black develops.} 14. Bxf5 {White exchanges.} 14... Nxf5 {Black takes back.} 15. Ne4 {White must undertake some kind of attack.} 15... g4 {Now at last this advance is justified.} 16. Nd6+ {Check.} 16... Kf8 {The king steps aside.} 17. Nxf5 {White takes the knight.} 17... gxf3 {Black takes the other knight and wins a piece.}
+= Without its queen to guard it, the d-pawn falls, and with it White's centre.
+| White is obliged to undertake some kind of attack, or Black will castle on the queen's side, and the breakdown of White's centre will be practically certain.
+| 15...g4. Now at last, this advance is justified, because the d-pawn has lost its protection by the Queen.
+| 17...gxf3 and wins a piece, or 17.h5, gxf3.
+| We must therefore come to the conclusion that the King's Bishop's gambit is unsound. I will not pretend that there is any right and wrong in Chess from an ethical standpoint, but by what right should White, in an absolutely even position, such as after move 1, when both sides have advanced e4, sacrifice a Pawn, whose recapture is quite uncertain, and open up his king's side to attack? And then follow up this policy by leaving the check of the Black Queen open? None whatever!
+| The idea of the gambit, if it has any justification, can only be to allure Black into the too violent and hasty pursuit of his attack. If, therefore, we can obtain by sound and consistent play, the superiority of position, common sense triumphs over trickery, and rightly so.
+|? @12 ; h5 gxf3 ; Or 17.h5 gxf3.
+!? 9 1 | White's queen has left d1 for e2 and the knight comes to e4. What do you play? | g4, attacking the knight now that the d-pawn has lost the queen's protection | O-O-O, castling ~ Too slow: Nd6+ or Nc5 comes first. | Nxd4, taking the pawn at once ~ Then Nd6+ or Qf2 gives White play. First g4 drives the guard away.
+!! 9 1 | The d-pawn has lost its protection by the queen. Advance the right pawn.
+
+## The immortal game
+| When the analytical and theoretical knowledge of Chess was not so far advanced as at the present time, famous players frequently chose the lively forms of development which are the outcome of gambits. One of these games, though unsound in the highest degree, has been of such exceptionally brilliant character that it was honoured by the players of the time with a special name. We know it as "The Immortal Partie." White Anderssen, Black Kieseritzky.
+source: Common Sense in Chess, lecture 5
+1. e4 1... e5 2. f4 2... exf4 3. Bc4 3... Qh4+ 4. Kf1 4... b5 {Black gives a pawn too.} 5. Bxb5 {White takes it.} 5... Nf6 {Black develops.} 6. Nf3 {The knight attacks the queen.} 6... Qh6 {She steps aside.} 7. d3 {White guards e4.} 7... Nh5 {Black threatens Ng3+.} 8. Nh4 {White hits back.} 8... c6 {Black drives the bishop.} 9. Nf5 {The knight comes to f5.} 9... Qg5 {The queen attacks g2.} 10. g4 {White gains time.} 10... Nf6 {The knight retreats.} 11. Rg1 {White gives up the bishop.} 11... cxb5 {Black takes it.} 12. h4 {White hunts the queen.} 12... Qg6 {She steps back.} 13. h5 {Again.} 13... Qg5 {And again.} 14. Qf3 {The queen threatens Bxf4.} 14... Ng8 {Black has to guard.} 15. Bxf4 {White takes back the pawn.} 15... Qf6 {Black threatens on b2.} 16. Nc3 {White develops.} 16... Bc5 {Black attacks the rook.} 17. Nd5 {White could have smashed Black up with d4.} 17... Qxb2 {Black takes the pawn.} 18. Bd6 {A fine coup.} 18... Bxg1 {Black takes a rook.} 19. e5 {Obstructing the line from a8 to g7.} 19... Qxa1+ {Black takes the other rook with check.} 20. Ke2 {The king steps up.} 20... Na6 {Black tries to defend.} 21. Nxg7+ {Check.} 21... Kd8 {The king steps aside.} 22. Qf6+ {The queen is given up.} 22... Nxf6 {Black takes it.} 23. Be7# {Checkmate.}
+= Black's queen ate two rooks while his pieces stayed at home; White's minor pieces mated.
+| 17.Nd5. I have not dwelt on the constant violation of principle by Black. The consequence of his imaginative schemes is that none of his pieces are developed; and here White could have smashed Black up by advancing first d4.
+| 18.Bd6. A fine coup. 19.e5, obstructing the line from a8 to g7. A glorious finish.
 !! 40 5 | Mate in three.
 
