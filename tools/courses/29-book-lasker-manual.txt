@@ -671,3 +671,125 @@ source: Lasker's Manual of Chess, Third Book, example 65 (Rubinstein v Spielmann
 = Two defenders guard two things; take one of the things, and the other guard is overloaded.
 !! 0 1 | The rook on d3 and the bishop guard both f1 and e4. Take on e4.
 
+
+part: Third Book | 7 | Zugzwang, stalemate and the pawn
+# Zugzwang, stalemate and the pawn
+> Combinations of reasoning rather than force: the obligation to move, the refuge of stalemate, and the long road of a passed pawn to its queening square. Sixteen endings.
+| There are combinations not subject to the foregoing motifs which play an equally prominent part in all contests of Life. They none the less are combinations, in that they are brought about by the faculty of the mind to combine various concepts and of thinking logically and towards a logical purpose. But they differ from the combinations studied above inasmuch as they are not emanations of the power of the pieces but rather of the subtleties of reasoning. They have something mathematical, something of scholastic finesse.
+| Of this nature are combinations based on the motifs of Zugzwang and stalemate. According to the rules of play, one cannot waive the right of moving. You may waive rights in Life, but not in play. The right to move may become very irksome: you have attained an excellent, an unimprovable position; you want to stay there, but the wording of the rule forces you to make some change. Your position is such that any change is undesirable, yet you must consent to it. Thereby your position becomes inferior, you lose ground, you lose the game.
+|_ The obligation to move, which is the same as the right to move, has no name in English. It is usually called by the German name of Zugzwang.
+| It is very much the same with the Stalemate. Possibly the idea of sanctuary, where a criminal would find protection as long as he clung to it, has a remote likeness to the idea of Stalemate. All in all, combinations based upon these motifs, though subtle and sharp, require no boldness, no will-power, but merely ingenuity.
+## Both motifs at their simplest
+| 1. This Elementary Ending illustrates both motifs in their simplest form. If Black is to move, White wins by Zugzwang: 1...Kd8 2.d7. Black cannot be driven off by force, but he must move: 2...Kc7 3.Ke7, and now force wins. If White to move, the Zugzwang is obviated by the Stalemate: 1.d7+ Kd8 2.Kd6, Stalemate.
+fen: 4k3/8/3PK3/8/8/8/8/8 b - - 0 1
+source: Lasker's Manual of Chess, Third Book, zugzwang example 1
+1... Kd8 {Black must move.} 2. d7 2... Kc7 3. Ke7 {And the pawn queens.}
+= With Black to move he must give way; with White to move, the pawn push only stalemates him.
+|? @0 ; Kf8 d7 Kg7 d8=Q ; Any other king move lets the pawn through.
+## Troitzki's stalemate
+| 2. Black to play and draw. This is the final stage of a study by Troitzki. With 1...Kf1 Black keeps the d-pawn mobile, and if 2.Qxd2 Black is Stalemated. With this joke Black snaps his fingers at the White Queen made powerless by the wording of a rule.
+fen: 8/8/8/8/8/4Q3/3p3p/4k2K b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, zugzwang example 2 (A. Troitzki)
+1... Kf1 {The king steps next to the white king.} 2. Qxd2 {Stalemate.}
+= A king next to the enemy king, with only one pawn that can move: take that pawn, and it is stalemate.
+!! 0 1 | Keep the d-pawn mobile, and leave the queen nothing but stalemate.
+| The Zugzwang occurs almost exclusively in endings where few forces are left on the board, mostly in endings of King and Pawns against King and Pawns. The Pawns, not being able to repeat moves, are usually blocked and then it is the King which has to bear the burden of the Zugzwang. In the struggle of the Kings under the Zugzwang, geometrical conditions play an important part, such as the Opposition and the "triangle." Sometimes also the mathematical idea of correspondence or function is implied. These endings are therefore no trial of combative energy, but of mathematical reasoning, of the faculty for calculation.
+## The triangle
+| 3. White to play and win. Here both Zugzwang and Stalemate are the leading motifs. The Black King must play neither to e8 nor e7 because of c6. Its field is restricted to c6, d8 and c8. White can defend his c-pawn from d5, d4, b4. The mobility of White is greater than that of Black and in the play for Zugzwang he has therefore the advantage. He utilizes the "triangle" d4, d5, e5 for the purpose of losing a move.
+| Now not 8.Kc7 on account of Stalemate, but 8.c6, bxc6 9.Kc7 and Queens his Pawn.
+fen: 8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, zugzwang example 3
+1. Ke5 1... Kc6 2. Kd4 2... Kd7 {If 2...Kb5 3.Kd5, and White soon attacks the b-pawn or pushes c6.} 3. Kd5 {Now White has lost a move, and Black under the pressure of Zugzwang must give way.} 3... Kc8 4. Ke6 4... Kd8 5. Kd6 5... Kc8 6. Ke7 6... Kb8 7. Kd7 7... Ka8 8. c6 {Not 8.Kc7, stalemate.} 8... bxc6 9. Kc7 {And the pawn queens.}
+= Three squares let one king lose a move; the other king has only two, and must give way.
+|_ The King, dominating a "triangle," can make three moves to return to his original post; the King, not so favoured, uses for the same purpose two or four or six, in short, an even, never an odd, number of moves. Thus the King in the "triangle" can always lose a move and place the opponent under Zugzwang.
+!! 14 1 | The black king is in the corner. Not Kc7, stalemate: break with the pawn.
+!? 0 1 | Why does White walk a triangle with the king? | To give Black the move in the same position, so that his king must give way | To win the b-pawn at once ~ The b-pawn is guarded until Black runs out of moves. | To stop the black king from reaching the queen's side ~ It is already there; the point is the move.
+## Weenink's lost move
+| 4. By Weenink. White to play and win. The White g-pawn is exposed, yet the White King desires to march to b5 in order to win the Pawn there. Hence, White must force the exchange of his weak Pawn for the strong f-pawn.
+| But after 1.Ke4 Kg4 Black has the Opposition. If 2.Ke5, Kg5, White can make no headway. Consequently, White must somehow contrive to lose a move. Now 3...Kg4 would hold but that is useless because of 4.Kxb5, whereupon the White King would have time enough to return for the capture of the f-pawn.
+fen: 8/8/8/1p4k1/1P3p2/5K2/6P1/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, zugzwang example 4 (Weenink)
+1. Ke4 1... Kg4 2. Kd5 2... Kh5 3. Kc6 {Lasker: 3.Kc6!} 3... Kg5 4. Kc5 4... Kh4 5. Kd4 5... Kg4 6. Ke4 6... Kg5 7. Ke5 7... Kg4 8. Kf6 8... Kg3 9. Kf5 {The exchange of pawns now being forced, White wins without trouble.}
+= When the king cannot gain the opposition directly, it makes a detour that costs a move, and comes back with the opposition.
+!! 2 1 | Black has the opposition. Lose a move by heading for the b-pawn.
+## Corresponding squares
+| 5. White to play and win; Black to play and draw. Here the central squares correspond to each other as follows. Whenever the White King stands on c4 the Black King must be on c6 so as to avert both Kb5 and Kd5. Whenever the White King comes to e4, the Black King must counter by Ke6 in order to defend both his Pawns. To the point d4 corresponds d6.
+| After having established the correspondence thus far, we may easily continue it further. If the White King enters upon d3 ready to go to either c4, d4, or e4, the Black King must be ready to go to c6, d6 or e6 and therefore occupy d7. Analogously in correspondence are the points c3 and c7, e3 and e7, c2 and c8, d2 and d8, e2 and e8.
+| Consequently, White, having the move, wins by 1.Kd2, and Black having the move Draws by 1...Ke8. If, however, Black to move, he plays 1...Ke8 and wherever White may move, Black enters the corresponding square; and since this rule can be followed forever, White is forever unable to enter the fifth row.
+fen: 3k4/8/8/p5p1/P5P1/P5P1/4K3/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, zugzwang example 5
+1. Kd2 {The king takes the square that corresponds to Black's.} 1... Ke7 2. Ke3 {e7 is now inaccessible to the corresponding square.} 2... Kd7 3. Kd3 3... Kd6 4. Kd4 {White has the opposition and thus forces the fifth row and wins.}
+= Squares correspond to squares: the side that steps onto its square first leaves the other in Zugzwang.
+!! 0 1 | Find the square that corresponds to the black king's d8.
+!? 0 1 | Black to move here. How does he draw? | 1...Ke8, and answer every king move with the corresponding square | 1...Kd7, towards the centre ~ Then 2.Kd3, and White takes the opposition first. | 1...Kc7, to guard the queen's side ~ The c-file squares do not correspond; White gets in.
+## Gottschall's pin
+| 7. By Em. Lasker after an idea of v. Gottschall. White to play and draw. The Black Queen is pinned. Can White force Stalemate or keep the Queen pinned indefinitely? That is the idea of a study by von Gottschall. In my modified form 1.Ka1 would not work because of 1...a6 and White in Zugzwang must abandon the pin. The solution is 1.Ka3 a6 2.Qb1 and White maintains the pin.
+fen: 8/p5pk/6q1/p6p/P6P/8/1KQ5/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, zugzwang example 7 (Em. Lasker, after v. Gottschall)
+1. Ka3 {Keeping a spare move.} 1... a6 2. Qb1 {And White maintains the pin.}
+= Count the spare moves before you need them: the pin holds only as long as you have a waiting move.
+|? @0 ; Ka1 a6 ; 1.Ka1 a6, and White in Zugzwang must abandon the pin.
+## Troitzki's knight
+| 8. By Troitzki. White to play and win. The motif of Zugzwang is here finely executed. First the Black King is impeded in its mobility, then the Bishop, and finally a catastrophe is brought about.
+| If now 2...Bg8 3.Ng6 Mates. The Black Bishop is thus forced to remain on its exposed post. Now the Knight can improve its position without losing its hold upon the precious square g6.
+fen: 6k1/7b/8/5pK1/5P2/8/6N1/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, zugzwang example 8 (A. Troitzki)
+1. Kh6 1... Kh8 2. Nh4 {If 2...Bg8 3.Ng6 mates.} 2... Kg8 3. Nf3 3... Kh8 4. Ne5 4... Kg8 5. Nc6 5... Kh8 6. Ne7 {The catastrophe.}
+= King and bishop shut in the corner; the knight walks round while always holding g6, and Zugzwang does the rest.
+!! 0 1 | Shut the black king in the corner.
+| Far more natural than the motif of Zugzwang or Stalemate, is that of the promotion of a Passed Pawn on reaching the 8th rank. The Pawn has succeeded to the extreme of its possibilities until at its death it is rewarded with a new life (thus a Buddhist might put it) or, as we Westerners say, it is promoted to higher rank on account of the efficiency it has shown.
+|_ The promotion of the Pawn is the final stage of a slow process which runs through three phases: obtaining a passed pawn, advancing it in spite of the resistance of the enemy, and conquering the square of promotion.
+## The pawn on the seventh
+| 9. Black to play, White wins. White threatens 1.Rh8 guarding the Pawn by geometrical motif. Black is helpless, since the King, for fear of Check, cannot approach.
+fen: R7/P3k3/r7/8/8/8/8/5K2 b - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 9
+1... Ke6 {A note for this site: the engine's line.} 2. Re8+ 2... Kd5 3. a8=Q+ {The rook check on the e-file frees the pawn.} 3... Rxa8 4. Rxa8
+= Rook in front of its pawn on the seventh: the threat Rh8 holds the pawn, and a check lets it through.
+## Dufresne v Harrwitz
+| 11. White, Dufresne, to play, against Harrwitz. White wins by means of his Passed Pawn, which is able to advance to the seventh rank with discovered check and therefore virtually is already on the seventh rank.
+fen: 6rk/pp3Q2/2p2P2/8/6q1/8/PB3bPP/6RK w - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 11 (Dufresne v Harrwitz)
+1. Qe8 {The queen attacks the rook.} 1... Kh7 2. f7 {And wins.}
+= A pawn that moves with discovered check is already a rank further than it looks.
+## Maroczy v Tarrasch
+| 12. White, Maroczy, to play, against Dr. Tarrasch. The game proceeded 1.Kc6, Rc1+ 2.Kb6, Rc4! threatening Ra4; 3.Rxh2, Rxb4+ 4.Kc5, Ra4 Draws. White could have won as follows.
+fen: 7R/8/8/PK6/1P6/6k1/7p/r7 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 12 (Maroczy v Tarrasch)
+1. Rxh2 {The rook is given for the h-pawn.} 1... Kxh2 2. Ka6 2... Kg3 3. b5 3... Kf4 4. b6 4... Ke5 5. b7 5... Rb1 6. Ka7 6... Kd6 7. b8=Q+ 7... Rxb8 8. Kxb8 8... Kc6 9. a6 {Wins.}
+= Two connected passed pawns against a rook: give the rook for the dangerous pawn, and the pawns run.
+!! 0 1 | Two connected pawns against a rook. Eliminate the h-pawn first.
+!? 0 1 | White's pawns are far advanced, but Black's h-pawn threatens. What wins? | Give the rook for the h-pawn and run with the two pawns | Rh3+, chasing the king ~ The king hides and the h-pawn queens. | Kc6, as Maroczy played ~ That only drew after Rc1+ and Rc4.
+## Hallgarten v Dimer
+| 13. Black, Dimer, to play and win, against Hallgarten. The White King or Rook has the function of guarding the f-pawn. The White Rook must stay on the b-file to stop Black's b-pawn. The combination consists of overburdening the King as well as Rook and so getting the f-pawn out of the way.
+| The Pawn unless captured, would become dangerous. If the King returns, 3...Rd5+, and 4...Rb4 obstructs the White Rook and Queens the Pawn. After 4...Re2 White is in Zugzwang. The Rook cannot move without losing the f-pawn, the King cannot go to h6 because of the Checkmate by Rh2, it cannot return on account of Rook Checking on fifth row.
+fen: 8/p6p/5k2/1R3P2/6K1/8/Pp1r4/8 b - - 0 1
+as: b
+source: Lasker's Manual of Chess, Third Book, promotion example 13 (Hallgarten v Dimer)
+1... h5+ {The h-pawn lures the king away.} 2. Kxh5 2... a5 3. a3 3... Re2 {White is in Zugzwang.} 4. Kg4 4... Re4+ 5. Kh3 5... Rb4 {And queens the pawn.}
+= Overburden the pieces that have tasks: lure the king, and the rook can no longer guard both.
+## From the Chess Player's Chronicle
+| 14. Black to play, White wins. In spite of the simplicity of the position a variety of motifs comes here into play. Firstly, the Passed Pawn. Black being unable to stop it on his first rank (1...Ra8 2.Rh8 wins at once) must stop it from the g-file. Unfortunately, the King is on that file, so that only one square is open to the Black Rook on that line, g6.
+| Now White cannot win by 2.Ke7, Rg6, because the White King cannot escape the Checks of the Rook. But where does White move? Remember that after Black will have played Rg6 neither the White Rook nor the Pawn can move and that Black is in a similar predicament. Therefore White utilizes Zugzwang.
+fen: 8/r5PR/3K4/6k1/8/8/8/8 b - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 14 (Chess Player's Chronicle)
+1... Ra6+ 2. Kd5 2... Rg6 3. Ke5 3... Kg4 {Forced by Zugzwang. Now the Black King and Pawn are sufficiently distant from each other to enable White to make use of the geometrical motif.} 4. Rh1 4... Kf3 5. Rf1+ 5... Ke2 6. Rf7 {Soon to be followed by Kf5 and Kf6, and White wins easily.}
+= Zugzwang forces the black king away; then a rook check and Rf7 guard the pawn.
+!! 3 1 | The rook went to g6. Step in with the king and leave Black to move.
+## Kubbel's knight against the bishop
+| 15. By Leonid Kubbel. White to play and win. The Black Pawn cannot gain its square of promotion, but White can keep the Bishop from bothering the White Pawn. To that end the Bishop must be kept from the diagonal dominating h8 within the two moves that the Pawn needs for Queening. Naturally, Ne2 is not so strong as Ne6, where the Knight threatens two Checks.
+| If 1...Be1 or Bh4 2.Nc5+, King moves; 3.Ne4 successfully shuts the Bishop out. And if 1...Bg3, 2.Nd4+, King moves; 3.Nf3 is similarly effective.
+fen: 8/8/7P/8/5N2/1k6/1p3b2/1K6 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 15 (Leonid Kubbel)
+1. Ne6 {The knight threatens two checks.} 1... Be1 2. Nc5+ 2... Kc4 3. Ne4 {The bishop is shut out of the long diagonal.}
+= A knight that can give check with tempo shuts a bishop off the queening square.
+|? @1 ; Bg3 Nd4+ Kc4 Nf3 ; If 1...Bg3, 2.Nd4+ and 3.Nf3.
+!! 0 1 | Bring the knight where it threatens two checks.
+## Kubbel's race
+| 16. By Leonid Kubbel. White to play and win. Here the Passed Pawns play the capital part. The f-pawn is menacing, the Knight can stop it but only by the aid of a Check which speeds the Knight on. Then the Black King will hurry to support and the White King is far from action. This is the setting of the drama. How very balanced the situation is becomes evident from the analysis of the tempting 1.Ne5: the reply is 1...Kb4 2.Nxf3, and the race of the pawns ends in a draw.
+| Since now 4.Kb3 is threatened, which would keep off the Black King, Black must get his King into action at once.
+fen: 8/5N1p/8/k7/8/K3Pp2/8/8 w - - 0 1
+source: Lasker's Manual of Chess, Third Book, promotion example 16 (Leonid Kubbel)
+1. Nd6 {The right line of play.} 1... f2 2. Nc4+ 2... Kb5 3. Nd2 {The knight stops the pawn, and Kb3 is threatened.}
+= The knight stops the pawn with a check that gains the time it needs.
+
