@@ -7,15 +7,15 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Chess } from "./chess.js?v=20261223l";
-import * as path from "./learnpath.js?v=20261223l";
-import { loadCourse, known, START } from "./courses.js?v=20261223l";
-import { miniArrow } from "./coursesview.js?v=20261223l";
-import { moveTheme } from "./advice.js?v=20261223l";
-import { newTag } from "./whatsnew.js?v=20261223l";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223l";
+import { Chess } from "./chess.js?v=20261223m";
+import * as path from "./learnpath.js?v=20261223m";
+import { loadCourse, known, START } from "./courses.js?v=20261223m";
+import { miniArrow } from "./coursesview.js?v=20261223m";
+import { moveTheme } from "./advice.js?v=20261223m";
+import { newTag } from "./whatsnew.js?v=20261223m";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223m";
 
-const V = "20261223l";
+const V = "20261223m";
 const AREA = "tactics";
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
