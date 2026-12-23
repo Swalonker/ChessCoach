@@ -293,10 +293,17 @@ h3.section { font-family: var(--body); }
    From 960px the overview pages use two columns, and a puzzle puts the
    board on the left with the coach in a panel beside it. */
 @media (min-width: 960px) {
-  #app { max-width: 640px; }
-  #app[data-view="home"], #app[data-view="puzzles"], #app[data-view="strategy"], #app[data-view="practice"], #app[data-view="profile"], #app[data-view="weak"] { max-width: 1080px; }
-  #app[data-view="puzzle"] { max-width: 1240px; padding-bottom: 16px; }
-  .nav { max-width: 560px; }
+  /* The header and the tabs stand in the same place on every page: --page is the width of all of
+     them, never set another on #app. A page that reads as one column is centred under the header;
+     the views below fill the width. A tall window makes every page wider, as wide as its largest
+     board and the column beside it. */
+  :root { --page: min(100vw, clamp(1080px, calc(100dvh + 270px), 1240px)); }
+  html { scrollbar-gutter: stable; }
+  #app { max-width: var(--page); }
+  #view { max-width: 608px; margin-left: auto; margin-right: auto; }
+  #app:is([data-view="home"], [data-view="puzzles"], [data-view="strategy"], [data-view="practice"], [data-view="profile"], [data-view="weak"], [data-view="scout"], [data-view="news"], [data-view="puzzle"]) #view,
+  #view:has(> .book-desk, > .tmap-page, > .path, > .path-pick) { max-width: none; }
+  #app[data-view="puzzle"] { padding-bottom: 10px; }
 
   /* A grid, not newspaper columns: cards pair up row by row, so tops and
      bottoms line up and both columns end together. */
@@ -308,6 +315,7 @@ h3.section { font-family: var(--body); }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
   #app[data-view] #view > h3.section { margin: 12px 4px -4px; }
+  #app[data-view="strategy"] #view > h3.section:first-child { margin-top: 0; }
   #app[data-view] #view > .footnote { margin: 0 8px; }
   #app[data-view] #view > details { align-self: start; }
 
@@ -336,15 +344,22 @@ h3.section { font-family: var(--body); }
   #app[data-view="home"] .lessons-teaser .teaser-buttons { display: grid; gap: 8px; }
   #app[data-view="home"] .lessons-teaser .teaser-buttons .btn { margin: 0; }
 
-  .puzzle { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
-  .puzzle .board-wrap, .puzzle .captured { max-width: min(760px, calc(100dvh - 215px)); }
-  /* The lines above the board start and end with its frame. */
-  .puzzle .stage > :is(.progress, .run-strip, .category, .category-line, .routine-strip) { max-width: min(772px, calc(100dvh - 203px)); margin-left: auto; margin-right: auto; }
+  /* The board and the column beside it: level at the top and the bottom, together as wide
+     as the header. app.js (seatBoard) measures the two sizes. */
+  .puzzle { display: grid; grid-template-columns: var(--frame, 756px) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  .puzzle .board-wrap, .puzzle .captured { max-width: none; }
   .puzzle .side {
-    position: sticky; top: 16px; height: calc(100dvh - 130px); min-height: 420px;
-    display: flex; flex-direction: column; gap: 12px;
+    position: sticky; top: 16px; height: var(--column, calc(100dvh - 130px));
+    display: flex; flex-direction: column; gap: 12px; container-type: inline-size;
   }
-  .puzzle .scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  /* The first card's margin is above the column and the scrollbar beside it, so what is in
+     the column is as wide as its buttons. */
+  .puzzle .scroll { flex: 1; min-height: 0; overflow: hidden auto; margin: -12px -12px 0 0; clip-path: inset(12px 0 0 0); scroll-padding-top: 12px; }
+  .puzzle .scroll > * { width: 100cqw; }
+  .analysis-board .stage { display: contents; }
+  .analysis-board .stage > * { grid-column: 1; }
+  .analysis-board .stage > :is(.an-pick, .an-tree) { grid-column: 1 / -1; }
+  .analysis-board .side { grid-column: 2; grid-row: 3 / span 6; }
   .puzzle .dock { position: static; padding: 0; background: none; }
   .puzzle .dock > div { max-width: none; }
 }
@@ -851,7 +866,18 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .review-btn:hover, .review-btn:focus-visible { background: var(--accent); color: var(--accent-ink); }
 .history-row { cursor: pointer; }
 .review-steps { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
-.review-steps .btn { width: auto; min-width: 52px; padding: 8px 12px; }
+.review-steps .btn { width: auto; min-width: 52px; margin: 0; padding: 8px 12px; }
+/* Wide screens: the steps, and the switch for the visual aids, stand in the row of the captured
+   pieces, which leaves the board more room. The switch keeps its place when its list opens below it. */
+@media (min-width: 960px) {
+  .review-steps { justify-content: flex-end; margin-top: -20px; }
+  .aid-bar.puzzle-aids { justify-content: flex-end; }
+  .puzzle:not(.endgame-play) .cap-below + .aid-bar.puzzle-aids { margin-top: -20px; }
+  .puzzle-aids .aids-toggle { padding: 4px 12px; font-size: 0.82rem; }
+  .puzzle-aids:has([data-aid])::before { content: ""; order: 1; flex-basis: 100%; }
+  .puzzle-aids [data-aid] { order: 2; }
+  .puzzle .board-note:empty { display: none; }
+}
 .rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
 .rv-who { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .rv-acc { font-size: 1.05rem; color: var(--accent); margin-right: 4px; }
@@ -878,7 +904,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .battle.embedded .eyebrow { display: none; }
 .battle.embedded .battle-end { background: transparent; }
 .you-vs { border-top: 2px solid var(--accent); }
-.coach-setup { max-width: 560px; margin: 0 auto; }
+.coach-setup { margin: 12px auto 0; }
 .setup-label { font-weight: 600; margin: 14px 0 6px; }
 .colour-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .colour-pick { font: inherit; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px;
@@ -988,7 +1014,6 @@ button.plan-chip.done { opacity: 0.7; }
 /* ------------------------------------------------------------------ quest */
 .nav { grid-template-columns: repeat(6, 1fr); }
 @media (max-width: 480px) { .nav { gap: 2px; padding: 3px; } .nav button { padding: 9px 0; font-size: 0.8rem; letter-spacing: -0.01em; } }
-@media (min-width: 900px) { .nav { max-width: 660px; } }
 .quest-card { max-width: 560px; margin-left: auto; margin-right: auto; }
 .q-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 6px; text-align: center; }
 .q-head h2 { margin: 2px 0; }
@@ -1223,8 +1248,8 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
   .nav[hidden] { display: none; } }
 @media (max-width: 480px) { .nav > button { padding-left: 1px; padding-right: 1px; } }
 @media (max-width: 370px) { .nav > button { font-size: 0.74rem; } }
-@media (min-width: 900px) { .nav { max-width: 760px; } }
 .scout-find .bot-form input { font-size: 16px; }
+#scout-status:empty { display: none; }
 .scout-recent { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .scout-chip { display: inline-flex; border: 1px solid var(--card-edge); border-radius: var(--radius); overflow: hidden; }
 .scout-chip button { font: inherit; font-size: 0.9rem; color: var(--text); background: rgba(0, 0, 0, 0.12); border: 0; padding: 9px 10px; }
@@ -1268,10 +1293,9 @@ details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 
 .scout-progress { margin: 4px 0 8px; }
 .scout-wrong .btn { margin-top: 14px; }
 @media (min-width: 960px) {
-  #app[data-view="scout"] { max-width: 1080px; }
   #app[data-view="scout"] #view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 12px; }
   #app[data-view="scout"] #view > * { margin: 0; }
-  #app[data-view="scout"] #view > .scout-find { max-width: 640px; width: 100%; justify-self: center; }
+  #app[data-view="scout"] #view > .scout-find { max-width: 608px; width: 100%; justify-self: center; }
   #app[data-view="scout"] #view > .scout-wrong .scout-cat-body { max-width: 560px; margin: 0 auto; }
 }
 
@@ -1309,6 +1333,7 @@ button.course-top { display: flex; align-items: center; gap: 14px; width: 100%; 
 .course-name h2 { margin: 0; }
 .course-go { color: var(--accent); font-size: 1.5rem; line-height: 1; }
 .course-card .progress, .course-head .progress { margin: 4px 0 14px; }
+.course-head .progress:last-child { margin-bottom: 0; }
 button.scenario .count.new { color: var(--muted); }
 button.scenario .count.done { color: #74b37d; }
 .course-coach { margin: 10px 0 8px; }
@@ -1430,9 +1455,8 @@ button.rep-row:last-child { border-bottom: 0; }
 .player-bar .btn { width: auto; margin: 0; padding: 9px 16px; }
 .player-bar .muted.small { margin: 0; }
 .player-open { margin-left: auto; color: var(--accent); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-@media (min-width: 1100px) {
-  #app[data-view="news"] { max-width: 1140px; }
-  #app[data-view="news"] #view { display: grid; grid-template-columns: minmax(0, 1fr) 460px; column-gap: 20px; align-items: start; }
+@media (min-width: 960px) {
+  #app[data-view="news"] #view { display: grid; grid-template-columns: minmax(0, 1fr) 44%; column-gap: 16px; align-items: start; margin-top: 12px; }
   #app[data-view="news"] #view > :not(#stream-player) { grid-column: 1; }
   #app[data-view="news"] #view > .card { margin: 0 0 12px; }
   #app[data-view="news"] #view > .card.lesson { display: block; grid-row: auto; }
@@ -1462,7 +1486,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 
 
 /* ---- Quest: the time traveler's map (one era, 100 tiles) */
-.tmap-page { max-width: 560px; margin: 0 auto; }
+.tmap-page { max-width: 560px; margin: 12px auto 0; }
 .tmap-side { margin-bottom: 10px; padding-top: 12px; padding-bottom: 12px; }
 .tmap-side .q-ex-toggle { margin-top: 0; }
 /* The era's banner above the map (Sebastian, 2026-12-17: "put the banner on there and have the board with the opening at the left of the banner"). */
@@ -1471,15 +1495,15 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
    opening board (Sebastian, 2026-12-17: "i want everything in there including the dropdown with the timeline.
    so only the banner and the quests remain"). The coach and the symbols guide open beside the panel. */
 @media (min-width: 1100px) {
-  .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; --bw: min(1200px, calc(100vw - 48px)); width: var(--bw); margin-left: calc(50% - min(600px, 50vw - 24px)); }
+  .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; --bw: calc(var(--page) - 32px); }
   .tmap-page > * { width: 100%; max-width: 560px; }
   .tmap-page > .tmap-banner { grid-row: 1; grid-column: 1; max-width: none; aspect-ratio: 3 / 1; align-self: stretch; min-height: 400px; margin: 0 0 16px; }
   /* The panel spans the banner: the board card on its left, the era menu and opening button at its top middle
      (Sebastian, 2026-12-17: "make the chess board a bit bigger and move the drop down and the everyline"; "thboard left dropdown midle what it is right"). */
   .tmap-page > .tmap-panel { grid-row: 1; grid-column: 1; align-self: stretch; max-width: none; margin: 0 0 16px; position: relative; z-index: 12; pointer-events: none; }
   .tmap-page .tmap-panel > .card { position: absolute; margin: 0; pointer-events: auto; border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
-  .tmap-page .tmap-panel > .tmap-side { left: 48px; top: 50%; transform: translateY(-50%); width: 312px; padding: 12px; }
-  .tmap-page .tmap-panel > .tmap-head { top: 12px; left: 50%; transform: translateX(-50%); width: 402px; padding: 10px; }
+  .tmap-page .tmap-panel > .tmap-side { left: 16px; top: 50%; transform: translateY(-50%); width: 312px; padding: 12px; }
+  .tmap-page .tmap-panel > .tmap-head { top: 16px; left: 50%; transform: translateX(-50%); width: 360px; padding: 10px; }
   .tmap-panel .tmap-bar { gap: 6px; }
   .tmap-panel .q-era { flex: 1 1 auto; }
   .tmap-panel .q-era select { width: 100%; margin: 0; font-size: 0.86rem; padding: 6px 28px 6px 10px; text-overflow: ellipsis; }
@@ -1496,7 +1520,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
     border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.94); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
   /* The reason for a move is the champion's speech bubble: it sits left of him on the banner, tail towards him
      (Sebastian, 2026-12-17: "make it so that it looks like the champ is giving you the advice"). */
-  .tmap-panel .q-ex-coach { position: absolute; left: calc(var(--bw) * 0.64 - 340px); top: 150px; width: 300px; margin: 0; padding: 0; background: none; border: 0; }
+  .tmap-panel .q-ex-coach { position: absolute; left: calc(var(--bw) * 0.64 - 308px); top: 150px; width: 300px; margin: 0; padding: 0; background: none; border: 0; }
   .tmap-panel .q-ex-coach .course-who { display: none; }
   .tmap-panel .q-ex-coach .walk-say { margin: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
   .tmap-panel .q-ex-coach .walk-say::before { top: 26px; left: auto; right: -13px; width: 14px; height: 18px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -1980,7 +2004,7 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 
 /* Opening sparring: what your opponents play, on the Coach page. */
 /* The sparring card folds to its title (Coach page). */
-details.fold.spar-fold { max-width: 560px; margin: 12px auto 0; }
+details.fold.spar-fold { margin: 12px auto 0; }
 .spar-fold .fold-name .eyebrow { display: block; margin: 0 0 1px !important; }
 .spar-fold > summary { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; padding: 14px 16px; }
 .spar-fold > summary .eyebrow { font-family: var(--body); }
@@ -2083,7 +2107,6 @@ details.fold.spar-fold { max-width: 560px; margin: 12px auto 0; }
 @keyframes book-slide-on { from { transform: translateX(18px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes book-slide-back { from { transform: translateX(-18px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .book-page.turn-on, .book-page.turn-back { animation: none; } }
-@media (min-width: 900px) { .book-stage { width: min(1040px, calc(100vw - 40px)); margin-left: calc((100% - min(1040px, calc(100vw - 40px))) / 2); } }
 .book-body .book-puzzle .quiz-opts { gap: 6px; margin-top: 6px; }
 .book-body .book-puzzle .quiz-opt { padding: 8px 12px; font-size: 0.9rem; line-height: 1.3; }
 .book-body .book-puzzle .book-note { margin-bottom: 6px; line-height: 1.4; }
@@ -2321,9 +2344,10 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-desk { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 .book-desk .book-stage { width: auto; margin: 0; }
 .book-desk.two { display: grid; grid-template-columns: minmax(320px, 46%) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (min-width: 900px) { .book-desk { width: min(1120px, calc(100vw - 40px)); margin-left: calc((100% - min(1120px, calc(100vw - 40px))) / 2); } }
+@media (min-width: 900px) and (max-width: 959px) { .book-desk { width: calc(100vw - 40px); margin-left: calc((100% - 100vw + 40px) / 2); } }
 .book-panel { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: 10px; }
-.book-desk.two .book-panel { position: sticky; top: 8px; }
+.book-desk.two .book-panel { position: sticky; top: 8px; align-self: stretch; }
+@media (min-width: 960px) { .book-desk .book-stage { margin-right: 4px; } }     /* the edges of the pages underneath */
 .book-desk.bare .book-panel { display: none; }
 .book-where { display: flex; align-items: center; gap: 8px; min-height: 30px; margin-bottom: 8px; }
 .book-tag { flex: none; display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
@@ -2405,6 +2429,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 /* ------------------------------------------------------------ Stats page (statsview.js) */
 .st-card h3 { margin: 0 0 10px; font-family: var(--display); font-size: 1.1rem; }
 .st-card h4 { margin: 16px 0 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.st-login h3 { margin-top: 0; }
 .st-login .btn { margin-top: 8px; }
 .st-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .st-tile { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--card-edge); border-radius: var(--radius); }
@@ -2555,7 +2580,8 @@ button.upd-row { cursor: pointer; }
    the second button a top margin). */
 #view > .book-bar.wide > .btn ~ .btn { margin-top: 0; }
 /* Book header spans the same width as the reader below it, so Listen and Contents line up with the page's right edge. */
-@media (min-width: 900px) { #view:has(> .book-desk) > .book-bar { width: min(1120px, calc(100vw - 40px)); margin-left: calc((100% - min(1120px, calc(100vw - 40px))) / 2); margin-right: 0; } }
+@media (min-width: 900px) { #view:has(> .book-desk) > .book-bar { margin-left: 0; margin-right: 0; } }
+@media (min-width: 900px) and (max-width: 959px) { #view:has(> .book-desk) > .book-bar { width: calc(100vw - 40px); margin-left: calc((100% - 100vw + 40px) / 2); } }
 /* Board aids */
 .book-aids { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; width: 100%; flex-basis: 100%; }
 .book-aids[hidden] { display: none; }
@@ -2582,10 +2608,6 @@ button.upd-row { cursor: pointer; }
   .history-list { scroll-padding: 36px 0 24px; }
   .upd-days { max-height: 420px; }
   .history-list > *, .upd-days > * { width: 100cqw; }
-  :is(.history-list, .upd-days)::-webkit-scrollbar { width: 8px; }
-  :is(.history-list, .upd-days)::-webkit-scrollbar-track { background: transparent; }
-  :is(.history-list, .upd-days)::-webkit-scrollbar-thumb { background: #5d4c39; border-radius: 4px; }
-  :is(.history-list, .upd-days):hover::-webkit-scrollbar-thumb { background: #7b664d; }
   .history-list > .history-head { position: sticky; top: 0; z-index: 1; background: var(--card); }
   .upd-day > summary { min-height: 40px; }
   .upd-day[open]:not([data-day="earlier"]) > summary { position: sticky; top: 0; z-index: 1; background: var(--card); }
@@ -2593,7 +2615,14 @@ button.upd-row { cursor: pointer; }
     background: linear-gradient(rgba(33, 27, 21, 0), var(--card)); border-radius: 0 0 0 var(--radius); }
   .history-all { display: none; }
 }
-@supports not selector(::-webkit-scrollbar) { .history-list, .upd-days { scrollbar-width: thin; scrollbar-color: #5d4c39 transparent; } }
+/* The scrollbar of those lists and of the column beside a board. */
+@media (min-width: 960px) {
+  :is(.history-list, .upd-days, .puzzle .scroll)::-webkit-scrollbar { width: 8px; }
+  :is(.history-list, .upd-days, .puzzle .scroll)::-webkit-scrollbar-track { background: transparent; }
+  :is(.history-list, .upd-days, .puzzle .scroll)::-webkit-scrollbar-thumb { background: #5d4c39; border-radius: 4px; }
+  :is(.history-list, .upd-days, .puzzle .scroll):hover::-webkit-scrollbar-thumb { background: #7b664d; }
+}
+@supports not selector(::-webkit-scrollbar) { .history-list, .upd-days, .puzzle .scroll { scrollbar-width: thin; scrollbar-color: #5d4c39 transparent; } }
 /* One column: the first eight games, then the button. */
 @media (max-width: 1000px) {
   .history-count { display: none; }

@@ -122,6 +122,7 @@ const ALSO = [
   ["2026-12-23", "books", "My System: every chapter, up to the Postscript"],
   ["2026-12-23", "home", "The e4c5 logo takes you home"],
   ["2026-12-23", "puzzles", "A pawn that promotes can become a knight, rook or bishop"],
+  ["2026-12-23", "", "On a computer: the tabs stay put, boards and text line up"],
   ["2026-12-22", "home", "What's new on the home page"],
   ["2026-12-22", "courses", "Lessons on a phone: the coach's words stay in view"],
   ["2026-12-22", "books", "My System: chapters 2 and 3"],
