@@ -117,8 +117,9 @@ visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhon
   await page.locator("#option-install").click();
   await page.locator(".install-steps", { hasText: "Add to Home Screen" }).waitFor();
   await page.locator(".install-steps .btn").click();
-  // A dialog says that it is closed a moment after it is.
-  await page.locator(".install-steps").waitFor({ state: "detached", timeout: 5000 }).catch(() => must(false, "the steps do not close"));
+  // The dialog's close event comes a moment after the tap, and only then is it removed.
+  await page.locator(".install-steps").waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
+  must(!(await page.locator(".install-steps").count()), "the steps do not close");
   const app = await page.evaluate(async () => {
     const manifest = await (await fetch(document.querySelector("link[rel=manifest]").href)).json();
     const files = [...manifest.icons, ...manifest.screenshots].map((i) => i.src);

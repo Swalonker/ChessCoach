@@ -3043,3 +3043,26 @@ button.upd-row { cursor: pointer; }
   details.paste summary { padding: 10px 0; margin: -10px 0; }
   .level-pick input[type=range] { display: block; height: 40px; margin: -6px 0; }
 }
+
+/* The coach's words on the board, over the emptiest rows (coursesview.js boardSay). */
+.board-say { position: absolute; z-index: 5; display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px 9px 8px;
+  border-radius: 16px; background: rgba(244, 236, 220, 0.93); color: #241c13; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none; transition: top 220ms ease; }
+.board-say :is(a, button) { pointer-events: auto; }
+.board-say[hidden] { display: none; }
+.board-say .bs-face { flex: none; width: 44px; height: 44px; border-width: 2px; }
+.board-say .bs-words { min-width: 0; }
+.board-say .bs-move { display: block; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: #7a5a2e; }
+.board-say .bs-move:empty { display: none; }
+.board-say .bs-text { margin: 1px 0 0; font-size: 0.9rem; line-height: 1.36; white-space: pre-line; }
+@media (max-width: 600px) {
+  .board-say { gap: 8px; padding: 6px 10px 7px 6px; border-radius: 13px; }
+  .board-say .bs-face { width: 30px; height: 30px; }
+  .board-say .bs-text { font-size: 0.78rem; line-height: 1.28; }
+}
+@media (prefers-reduced-motion: reduce) { .board-say { transition: none; } }
+/* One coach on screen: while he talks on the board, the side box keeps only the AI's words and the extras. */
+.course-board.talk-on-board #prompt #say { display: none; }
+.course-board.talk-on-board #prompt .course-coach:has(#say-ai[hidden]):has(#plan-steps[hidden]):has(#coach-why[hidden]) { display: none; }
+.board-say.below { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); background: #f4ecdc; }
+.board-say.away { visibility: hidden; }

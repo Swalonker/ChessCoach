@@ -122,6 +122,7 @@ export const NEW = [
   { id: "home-screen-app", date: "2026-12-23", view: "home", title: "e4c5 on your home screen: install it from Options" },
   { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
   { id: "endgame-path", date: "2026-12-24", view: "endgames", title: "Endgames: see the idea, play it out, find it in your games" },
+  { id: "coach-on-board", date: "2026-12-24", view: "courses", title: "Courses: the coach talks on the board, and The slow Italian is taught idea first" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
