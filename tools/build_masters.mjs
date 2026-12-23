@@ -3,7 +3,7 @@
 //   node tools/build_masters.mjs
 //
 // - tools/masters/games.pgn: the master games shown per opening (the [Opening]
-//   tag is the opening's id in openpath.js). To add a game, paste its PGN there
+//   tag is the opening's id in openingsdata.js). To add a game, paste its PGN there
 //   with that tag and run this again. Game scores are facts; nothing else is
 //   taken from the source.
 // - tools/masters/heat.json: per opening, on which squares the learner's pieces

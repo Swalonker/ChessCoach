@@ -6,6 +6,7 @@ kind: Interactive book
 teacher: morphy
 unit: Game
 audio: bm_lewis
+shelf: off
 level: Club
 cover: 1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17
 blurb: Paul Morphy's most famous attacks, with the notes of Johann Löwenthal from 1860: the Opera game, the queen sacrifice against Paulsen and the rook sacrifice against Bird. Open lines, fast development, and then the blow.

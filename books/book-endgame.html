@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>The Endgame Handbook, an interactive chess book · e4c5</title>
+  <meta name="description" content="The endings that decide real games, from the first mates to rook endings and queen against rook. Every idea is on the board, and every chapter ends with puzzles you play.">
+  <link rel="canonical" href="https://e4c5.org/books/book-endgame">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/books/book-endgame">
+  <meta property="og:title" content="The Endgame Handbook">
+  <meta property="og:description" content="The endings that decide real games, from the first mates to rook endings and queen against rook. Every idea is on the board, and every chapter ends with puzzles you play.">
+  <meta property="og:image" content="https://e4c5.org/share/book-endgame.jpg?v=fe3f91fe">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Endgame Handbook. Every position on the board.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png?v=2">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>The Endgame Handbook</h1>
+    <p>The endings that decide real games, from the first mates to rook endings and queen against rook. Every idea is on the board, and every chapter ends with puzzles you play.</p>
+    <ol><li>The queen builds a cage</li><li>The rook draws a line</li><li>Two bishops side by side</li><li>Bishop and knight</li><li>The square of the pawn</li><li>The kings face each other</li><li>Three squares to aim for</li><li>Losing a move on purpose</li><li>The pawn that calls the king away</li><li>A pawn with a bodyguard</li><li>The breakthrough</li><li>Two pawns against a rook</li><li>One walk with two targets</li><li>The pawn on the edge</li><li>A king in front of its own pawn</li><li>The wrong bishop</li><li>Building a bridge</li><li>Holding the third rank</li><li>The short side</li><li>The rook beside the pawn</li><li>Cut the king off</li><li>The far corner check</li><li>Bishops that never meet</li><li>Bishops on the same colour</li><li>A bishop behind its own pawns</li><li>The bishop catches the knight</li><li>Knights and a far pawn</li><li>The safe corner</li><li>The wrong corner</li><li>The knight stays at home</li><li>Far from home</li><li>A rook more, with pawns</li><li>Queen against a pawn on its last step</li><li>The two pawns that escape</li><li>Queen against rook</li><li>Checks that never end</li><li>Trade into what you know</li><li>The rook belongs behind the pawn</li><li>The march of the king</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/openings">Openings</a></li><li><a href="/courses">Opening courses</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>

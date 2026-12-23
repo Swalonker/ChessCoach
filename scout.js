@@ -5,10 +5,10 @@
 // games the engine has been through (core.analyseGame) and sorts the opponent's
 // mistakes into the weak-spot categories, each with examples to show on a board.
 
-import { Chess } from "./chess.js?v=20261223j";
-import { gameId } from "./core.js?v=20261223j";
-import { openingName, speedOf } from "./bots.js?v=20261223j";
-import { weakSpots, categoryOf } from "./weakspots.js?v=20261223j";
+import { Position } from "./position.js?v=20261224d";
+import { gameId } from "./core.js?v=20261224d";
+import { openingName, speedOf } from "./bots.js?v=20261224d";
+import { weakSpots, categoryOf } from "./weakspots.js?v=20261224d";
 
 export const SCOUT_GAMES = 200;      // games read for the openings
 const LINE_PLIES = 16;               // the common line is followed for 8 moves at most
@@ -217,11 +217,11 @@ const squares = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 
 function step(fen, move) {
   try {
-    const board = new Chess(fen);
+    const board = new Position(fen);
     const m = typeof move === "string" && /^[a-h][1-8][a-h][1-8]/.test(move)
       ? board.move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] })
       : board.move(move);
-    return m ? { fen: board.fen(), san: m.san, last: [m.from, m.to], mate: board.isCheckmate() } : null;
+    return { fen: board.fen(), san: m.san, last: [m.from, m.to], mate: board.isCheckmate() };
   } catch (err) { return null; }
 }
 
@@ -262,8 +262,7 @@ export function exampleFrames(m, ink) {
 
 /** An opening's common line as frames, with how many games followed each move. */
 export function lineFrames(line) {
-  const board = new Chess();
-  const frames = [{ fen: board.fen(), last: null, label: "Start", caption: "" }];
+  const frames = [{ fen: new Position().fen(), last: null, label: "Start", caption: "" }];
   line.forEach((mv, i) => {
     const next = step(frames[frames.length - 1].fen, mv.uci);
     if (!next) return;

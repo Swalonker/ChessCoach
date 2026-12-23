@@ -3,31 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>e4c5</title>
-  <meta name="description" content="Chess Coach turns the mistakes in your own finished games into puzzles, and tells you what kind of player you are.">
+  <!--page-->
+  <title>e4c5: your chess games become puzzles</title>
+  <meta name="description" content="Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.">
+  <link rel="canonical" href="https://e4c5.org/">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/">
+  <meta property="og:title" content="Your games become puzzles">
+  <meta property="og:description" content="Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.">
+  <meta property="og:image" content="https://e4c5.org/share/home.jpg?v=776de797">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Your games become puzzles. Practise your own mistakes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
   <meta name="theme-color" content="#17130f">
   <base href="/">
   <script>
-    // Every page has its own address (e4c5.org/courses). 404.html sends such an address here; put it back.
+    // Every page has its own address (e4c5.org/courses), with a small page of its own that goes on as
+    // this one (tools/build_pages.mjs). Where that failed it sends the address here: put it back.
     window.e4c5Routes = true;
     try {
       var path = sessionStorage.getItem("e4c5.path");
       if (path) { sessionStorage.removeItem("e4c5.path"); history.replaceState(null, "", path); }
     } catch (err) { /* the home page opens */ }
+    // sw.js gives this page at every address: a phone's share button and the visitor count read it here.
+    var own = document.querySelector("link[rel=canonical]");
+    if (own) own.href = new URL(location.pathname, own.href).href;
+  </script>
+  <script>
+    // The browser offers to install e4c5 when it likes, also before the app is there: install.js uses it.
+    addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); window.e4c5Install = event; dispatchEvent(new Event("e4c5-install")); });
+    addEventListener("appinstalled", () => { window.e4c5Install = null; window.e4c5Installed = true; dispatchEvent(new Event("e4c5-install")); });
   </script>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="e4c5">
+  <!-- Dark from the first moment: the page itself shows when its style sheet has come (at the end of
+       the body), and the browser need not hold everything back until then. -->
+  <style>html { background: #17130f; color-scheme: dark; } body { display: none; }</style>
+  <link rel="preload" href="fonts/fonts.css?v=20261224d" as="style">
+  <link rel="preload" href="style.css?v=20261224d" as="style">
+  <!-- The card of a first visit stands there before the app has loaded. -->
+  <link rel="modulepreload" href="pieces.js?v=20261224d" fetchpriority="high">
+  <script type="module" src="first.js?v=20261224d" fetchpriority="high"></script>
   <link rel="preload" href="fonts/karla-0.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261223j">
-  <link rel="stylesheet" href="style.css?v=20261223j">
 </head>
 <body>
   <div id="app">
     <header class="top">
-      <button id="home-button" class="brand" aria-label="e4c5: overview">
+      <button id="home-button" class="brand" aria-label="e4c5: home" title="Home">
         <span class="brand-logo" aria-hidden="true"></span>
       </button>
       <span class="top-right">
@@ -82,6 +110,7 @@
             <option value="more">More: up to 8 a game</option>
           </select>
         </label>
+        <button class="btn secondary install-option" id="option-install" hidden>Install e4c5 as an app</button>
         <p class="options-foot">
           <span>Made by Sebastian Walonker</span>
           <a href="about.html">About</a>
@@ -105,7 +134,6 @@
         <button data-view="quest">Story</button>
       </div>
       <div id="train-menu" class="train-menu" hidden>
-        <button data-view="home">Home</button>
         <button data-view="puzzles">Puzzles</button>
         <button data-view="routine">Daily routine</button>
         <button data-view="board">Analysis board</button>
@@ -120,42 +148,47 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261224d">
+  <link rel="stylesheet" href="style.css?v=20261224d" onerror="document.body.style.display = 'block'">
   <!-- Every module app.js needs, asked for at once instead of one import after another. -->
-  <link rel="modulepreload" href="advice.js?v=20261223j">
-  <link rel="modulepreload" href="strategy.js?v=20261223j">
-  <link rel="modulepreload" href="core.js?v=20261223j">
-  <link rel="modulepreload" href="chess.js?v=20261223j">
-  <link rel="modulepreload" href="insight.js?v=20261223j">
-  <link rel="modulepreload" href="courses.js?v=20261223j">
-  <link rel="modulepreload" href="routine.js?v=20261223j">
-  <link rel="modulepreload" href="coursesview.js?v=20261223j">
-  <link rel="modulepreload" href="principles.js?v=20261223j">
-  <link rel="modulepreload" href="whatsnew.js?v=20261223j">
-  <link rel="modulepreload" href="aicoach.js?v=20261223j">
-  <link rel="modulepreload" href="coachgame.js?v=20261223j">
-  <link rel="modulepreload" href="account.js?v=20261223j">
-  <link rel="modulepreload" href="config.js?v=20261223j">
-  <link rel="modulepreload" href="bots.js?v=20261223j">
-  <link rel="modulepreload" href="mypuzzles.js?v=20261223j">
-  <link rel="modulepreload" href="quest.js?v=20261223j">
-  <link rel="modulepreload" href="spar.js?v=20261223j">
-  <link rel="modulepreload" href="accountview.js?v=20261223j">
-  <link rel="modulepreload" href="dropin.js?v=20261223j">
-  <link rel="modulepreload" href="openings.js?v=20261223j">
-  <link rel="modulepreload" href="endgames.js?v=20261223j">
-  <link rel="modulepreload" href="profile.js?v=20261223j">
-  <link rel="modulepreload" href="recommend.js?v=20261223j">
-  <link rel="modulepreload" href="weakspots.js?v=20261223j">
-  <link rel="modulepreload" href="pieces.js?v=20261223j">
-  <link rel="modulepreload" href="store.js?v=20261223j">
-  <link rel="modulepreload" href="traininglog.js?v=20261223j">
-  <link rel="modulepreload" href="statsview.js?v=20261223j">
-  <script type="module" src="app.js?v=20261223j"></script>
+  <link rel="modulepreload" href="advice.js?v=20261224d">
+  <link rel="modulepreload" href="strategy.js?v=20261224d">
+  <link rel="modulepreload" href="core.js?v=20261224d">
+  <link rel="modulepreload" href="chess.js?v=20261224d">
+  <link rel="modulepreload" href="position.js?v=20261224d">
+  <link rel="modulepreload" href="insight.js?v=20261224d">
+  <link rel="modulepreload" href="courses.js?v=20261224d">
+  <link rel="modulepreload" href="coachaccess.js?v=20261224d">
+  <link rel="modulepreload" href="routine.js?v=20261224d">
+  <link rel="modulepreload" href="whatsnew.js?v=20261224d">
+  <link rel="modulepreload" href="install.js?v=20261224d">
+  <link rel="modulepreload" href="coachgame.js?v=20261224d">
+  <link rel="modulepreload" href="account.js?v=20261224d">
+  <link rel="modulepreload" href="config.js?v=20261224d">
+  <link rel="modulepreload" href="bots.js?v=20261224d">
+  <link rel="modulepreload" href="mypuzzles.js?v=20261224d">
+  <link rel="modulepreload" href="quest.js?v=20261224d">
+  <link rel="modulepreload" href="spar.js?v=20261224d">
+  <link rel="modulepreload" href="accountview.js?v=20261224d">
+  <link rel="modulepreload" href="dropin.js?v=20261224d">
+  <link rel="modulepreload" href="openings.js?v=20261224d">
+  <link rel="modulepreload" href="endgames.js?v=20261224d">
+  <link rel="modulepreload" href="profile.js?v=20261224d">
+  <link rel="modulepreload" href="recommend.js?v=20261224d">
+  <link rel="modulepreload" href="weakspots.js?v=20261224d">
+  <link rel="modulepreload" href="store.js?v=20261224d">
+  <link rel="modulepreload" href="traininglog.js?v=20261224d">
+  <script type="module" src="app.js?v=20261224d"></script>
   <script>
     // A second visit opens from this browser's own copy of the site (sw.js).
     if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   </script>
   <!-- Visitor counts: GoatCounter, cookieless and anonymous. Dashboard at e4c5.goatcounter.com. -->
   <script data-goatcounter="https://e4c5.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <!--words--><noscript>
+    <h1>Your games become puzzles</h1>
+    <p>Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.</p>
+    <ul><li><a href="/openings">Openings</a></li><li><a href="/courses">Opening courses</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript><!--/words-->
 </body>
 </html>

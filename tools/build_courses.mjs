@@ -18,6 +18,8 @@
 //                                 the engine from the line's first position until it is won)
 //   audio: bm_lewis              (optional, books: sections are read aloud from books/audio/<id>/<n>.mp3
 //                                 and <n>.json, made by tools/book_audio.py with this voice)
+//   order: 3                     (optional, books: place in the reading order of the Books page)
+//   shelf: off                   (optional, books: off the Books page; the files stay so it can come back)
 //   # Chapter title
 //   ## Line title                (optional for lines from move 1: the opening name is used)
 //   kind: Middlegame tactics     (optional: what the course card calls it; tactics courses
@@ -98,7 +100,7 @@ function parse(text) {
     if (!line) { flush(); continue; }
     if (line.startsWith("//")) continue;
     let m;
-    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher|play|unit|audio):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
+    if ((m = line.match(/^(id|title|side|level|blurb|cover|group|kind|style|against|feel|teacher|play|unit|audio|shelf|order):\s*(.*)$/)) && !chapter) { course[m[1]] = m[2]; continue; }
     if (line.startsWith("## ")) { flush(); title = line.slice(3).trim(); continue; }
     // A long book: "part: Part I | 3 | Title" before a "# " opens a chapter of the book; the sections up to the next "part:" belong to it.
     if ((m = line.match(/^part:\s*(.*)$/))) { flush(); const [of, no, name] = m[1].split("|").map((x) => x.trim()); part = { of, no, title: name }; continue; }
@@ -555,8 +557,9 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   // The Courses page reads only this index: what it needs to show a card and count due lines.
   const all = course.chapters.flatMap((c) => c.lines);
   const tactics = Boolean(course.kind && /tactics/i.test(course.kind));
-  index.push({ id: course.id, title: course.title, side: course.side, group: tactics ? "tactics" : course.group || "course", level: course.level,
-    cover: course.cover, kind: course.kind, style: styleOf(course.style), against: course.against, feel: course.feel, teacher: course.teacher, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
+  // "shelf: off" keeps a book's files but takes it off the Books page (it can come back by removing the line)
+  if (course.shelf !== "off") index.push({ id: course.id, title: course.title, side: course.side, group: tactics ? "tactics" : course.group || "course", level: course.level,
+    cover: course.cover, kind: course.kind, style: styleOf(course.style), against: course.against, feel: course.feel, teacher: course.teacher, order: course.order ? Number(course.order) : undefined, endgames: all.every((l) => l.fen) || undefined, lines: all.map((l) => l.id) });
   // The moves of each opening line, so your own games can be matched to the courses.
   const moves = all.filter((l) => !l.fen && !(l.as && l.as !== course.side)).map((l) => l.moves.map((m) => m.uci).join(" "));
   if (moves.length && course.group !== "book") book[course.id] = moves;   // a book's openings are examples, not a repertoire
@@ -568,7 +571,10 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
 }
 if (sf) sf.quit();
 // Repertoires first (White, then Black), then the other courses, each in file order.
-const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : c.group === "tactics" ? 2 : 3);
-index.sort((x, y) => rank(x) - rank(y));
+const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : c.group === "tactics" ? 2 : c.group === "book" ? 4 : 3);
+// Books in reading order ("order: N"), books without one after them.
+index.sort((x, y) => rank(x) - rank(y) || (x.group === "book" && y.group === "book" ? (x.order || 99) - (y.order || 99) : 0));
 writeFileSync(OUT + "index.json", JSON.stringify(index));
 writeFileSync(OUT + "book.json", JSON.stringify(book));
+// Every course has a small page of its own for shared links and search engines.
+await import("./build_pages.mjs");

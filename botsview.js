@@ -4,9 +4,9 @@
 // app.js hands in what this page needs (see showBots), so this file has no other
 // ties to the rest of the app.
 
-import { Chess } from "./chess.js?v=20261223j";
-import { readGames, winPct } from "./core.js?v=20261223j";
-import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261223j";
+import { Chess } from "./chess.js?v=20261224d";
+import { readMany, nameFrom, winPct } from "./core.js?v=20261224d";
+import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261224d";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -47,7 +47,7 @@ export function showBots(deps) {
           <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
           <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
         </select>
-        <input id="bot-user" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30">
+        <input id="bot-user" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
         <button class="btn" id="bot-make">Make bot</button>
       </div>
       ${own && !hasMine ? `<button class="btn quiet" id="bot-mine">Make my own bot from my ${own.count} games</button>` : ""}
@@ -62,9 +62,15 @@ export function showBots(deps) {
 
   const make = document.getElementById("bot-make");
   const user = document.getElementById("bot-user");
-  make.onclick = () => makeBot(document.getElementById("bot-site").value, user.value.trim());
+  const at = document.getElementById("bot-site");
+  make.onclick = () => {
+    const who = nameFrom(user.value);
+    if (who.site) remember("bots.site", at.value = who.site);
+    user.value = who.name;
+    makeBot(at.value, who.name);
+  };
   user.onkeydown = (e) => { if (e.key === "Enter") make.click(); };
-  document.getElementById("bot-site").onchange = (e) => remember("bots.site", e.target.value);
+  at.onchange = () => remember("bots.site", at.value);
   const mine = document.getElementById("bot-mine");
   if (mine) mine.onclick = () => makeMine();
   for (const b of app.view.querySelectorAll("[data-remove]")) {
@@ -171,9 +177,7 @@ async function makeBot(site, username) {
   button.disabled = true;
   try {
     const text = await fetchFor(site, username, report);
-    report("Reading the games…");
-    await new Promise((r) => setTimeout(r, 30));
-    const games = readGames(text);
+    const games = await readMany(text, (n, all) => report(`Reading game ${n} of ${all}…`));
     const bot = buildBot(games, username, site);
     if (!bot) return report(`No standard games by ${username} were found.`);
     if (bot.games < 10) report(`Only ${bot.games} games found, so the bot knows little. Made it anyway.`);
@@ -189,10 +193,10 @@ async function makeBot(site, username) {
   }
 }
 
-function makeMine() {
+async function makeMine() {
   const own = app.myGames();
   if (!own) return;
-  const bot = buildBot(readGames(own.pgn), own.name, "mine");
+  const bot = buildBot(await readMany(own.pgn), own.name, "mine");
   if (!bot) return app.toast("Your games could not be read for a bot.");
   bot.id = "mine:" + own.name.toLowerCase();
   botStore.save(bot);

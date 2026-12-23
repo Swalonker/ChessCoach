@@ -67,7 +67,7 @@ def say(word):
     if re.match(r"^[a-h][1-8]$", core): return f"{pre}{sq(core)}{post}"
     core = re.sub(r"^([a-h])-pawn", lambda x: x.group(1).upper() + " pawn", core)
     core = re.sub(r"^([a-h])-file", lambda x: x.group(1).upper() + " file", core)
-    core = re.sub(r"\b(\d{4})\b", lambda x: x.group(1)[:2] + " " + x.group(1)[2:] if x.group(1).startswith("19") else x.group(1), core)
+    core = re.sub(r"\b(\d{4})\b", lambda x: x.group(1)[:2] + " " + x.group(1)[2:] if re.match(r"1[5-9](?!00)", x.group(1)) else x.group(1), core)
     return pre + core + post
 
 

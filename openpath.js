@@ -18,13 +18,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261223j";
-import { Chess } from "./chess.js?v=20261223j";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261223j";
-import { miniArrow } from "./coursesview.js?v=20261223j";
-import * as path from "./learnpath.js?v=20261223j";
+import * as core from "./core.js?v=20261224d";
+import { Chess } from "./chess.js?v=20261224d";
+import { loadCourse, known, shortWait, START } from "./courses.js?v=20261224d";
+import { miniArrow } from "./pieces.js?v=20261224d";
+import * as path from "./learnpath.js?v=20261224d";
+import { OPENINGS } from "./openingsdata.js?v=20261224d";
 
-const V = new URL(import.meta.url).searchParams.get("v") || "";
+const V = "20261224d";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -32,30 +33,6 @@ const BOOK = "#4a8fd6", THEIR = "#e8913a", SLIP = "#d1524b", SPOT = "#e0b93a", S
 const PIECE_NAMES = { N: "Knights", B: "Bishops", R: "Rooks", Q: "Queen", K: "King" };
 const PIECE_SIGNS = { N: "♞", B: "♝", R: "♜", Q: "♛", K: "♚" };
 
-// What you can learn. `course` = the course its moves come from, `key` = the moves
-// (UCI) its lines start with ("" = the whole course), `line` = the moves that make
-// it this opening (several ways in = several lines; the first is its picture),
-// `enter` = how many moves of a game must be in the book before the game counts as
-// this opening, `main` = the start of the line shown as its main line (else the
-// course's first line).
-export const OPENINGS = [
-  { id: "italian", name: "Italian Game", side: "w", course: "rep-e4", key: "e2e4 e7e5", line: ["e4 e5 Nf3 Nc6 Bc4"], enter: 5 },
-  { id: "ruy", name: "Ruy Lopez", side: "w", course: "rep-ruy", key: "", line: ["e4 e5 Nf3 Nc6 Bb5"], enter: 5,
-    main: "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3" },
-  { id: "open-sicilian", name: "Open Sicilian", side: "w", course: "rep-open-sicilian", key: "", line: ["e4 c5 Nf3"], enter: 3 },
-  { id: "alapin", name: "Alapin Sicilian", side: "w", course: "rep-e4", key: "e2e4 c7c5", line: ["e4 c5 c3"], enter: 3 },
-  { id: "london", name: "London System", side: "w", course: "rep-london", key: "", line: ["d4 d5 Bf4", "d4 Nf6 Bf4"], enter: 3 },
-  { id: "queens-gambit", name: "Queen's Gambit", side: "w", course: "rep-d4", key: "d2d4 d7d5", line: ["d4 d5 c4"], enter: 3 },
-  { id: "english", name: "English Opening", side: "w", course: "rep-english", key: "", line: ["c4"], enter: 1 },
-  { id: "e5", name: "1...e5", side: "b", course: "rep-e5", key: "", line: ["e4 e5"], enter: 2 },
-  { id: "accelerated-dragon", name: "Accelerated Dragon", side: "b", course: "sicilian-dragon", key: "", line: ["e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6", "e4 c5"], enter: 2 },
-  { id: "french", name: "French Defence", side: "b", course: "rep-french", key: "", line: ["e4 e6 d4 d5", "e4 e6"], enter: 2 },
-  { id: "caro", name: "Caro-Kann", side: "b", course: "rep-caro", key: "", line: ["e4 c6 d4 d5", "e4 c6"], enter: 2 },
-  { id: "scandi", name: "Scandinavian", side: "b", course: "rep-scandi", key: "", line: ["e4 d5 exd5 Qxd5", "e4 d5"], enter: 2 },
-  { id: "kid", name: "King's Indian", side: "b", course: "rep-kid", key: "", line: ["d4 Nf6 c4 g6 Nc3 Bg7", "d4 Nf6 c4 g6"], enter: 4 },
-  { id: "nimzo", name: "Nimzo-Indian", side: "b", course: "rep-qgd", key: "d2d4 g8f6 c2c4 e7e6 b1c3", line: ["d4 Nf6 c4 e6 Nc3 Bb4"], enter: 6 },
-  { id: "qgd", name: "Queen's Gambit Declined", side: "b", course: "rep-qgd", key: "d2d4 g8f6 c2c4 e7e6 g1f3", line: ["d4 Nf6 c4 e6 Nf3 d5", "d4 d5 c4 e6"], enter: 6 },
-];
 const STEPS = [["ideas", "Ideas"], ["masters", "Master games"], ["play", "Play"], ["games", "Your games"], ["lines", "Your lines"]];
 // What the first moves are called, where no opening of the page has started yet.
 const FIRST_NAMES = { "e4": "King's Pawn", "d4": "Queen's Pawn", "c4": "English Opening", "Nf3": "Réti Opening", "e4 e5": "Open Game", "e4 e5 Nf3": "King's Knight Opening",
@@ -335,19 +312,20 @@ function drawPick() {
 }
 
 // ------------------------------------------------------------ one opening
+const here = () => document.querySelector('#nav [data-view="openings"].current');
 async function showOpening(o, at) {
   const mine = ++seq;
-  app.setNav("openings", { sub: o.id });
+  app.setNav("openings", { sub: o.id, name: o.name });
   app.track("opening-path");
   const p = path.progress(AREA, o.id);
   const open = STEPS.some(([s]) => s === at) ? at : STEPS.some(([s]) => s === p.at) ? p.at : "ideas";
-  app.view.innerHTML = `<div class="path open-path"><p class="muted">Loading…</p></div>`;
+  app.loading();
   let bk, all;
   try { [bk, all] = await Promise.all([book(o), loadMasters()]); } catch (err) {
-    if (mine === seq && app.view.querySelector(".open-path")) { app.toast("That opening could not load. Check your connection and try again."); showOpenings(app); }
+    if (mine === seq && here()) { app.toast("That opening could not load. Check your connection and try again."); showOpenings(app); }
     return;
   }
-  if (mine !== seq || !app.view.querySelector(".open-path")) return;     // you went elsewhere meanwhile
+  if (mine !== seq || !here()) return;     // you went elsewhere meanwhile
   cur = { o, bk, at: open, data: all[o.id] || { games: [], heat: null, n: 0 }, games: myGames(bk) };
   drawOpening();
 }
@@ -371,7 +349,8 @@ function stepList() {
 function drawOpening() {
   const { o } = cur;
   app.view.innerHTML = path.shell({ back: "Openings", pic: cover(o), eyebrow: `You are ${sideName(o.side)}`, title: o.name, steps: stepList(), at: cur.at });
-  app.view.querySelector(".path").classList.add("open-path");
+  app.view.querySelector(".path").classList.add("open-path", "seeing");
+  document.getElementById("app").dataset.layout = "theme";      // on a phone this head takes the place of the tabs
   path.wireShell(app.view, openStep, () => { top(); showOpenings(app); });
   drawStep();
 }
@@ -523,8 +502,8 @@ function frameMarks(frame, draw, side, moved) {
 }
 
 // A line as frames for a board that plays itself: every move with the coach's why.
-function lineFrames(line, side) {
-  const fens = fensOf(line), frames = [{ fen: fens[0], label: "Start", caption: "" }];
+function lineFrames(line, side, idea = "") {
+  const fens = fensOf(line), frames = [{ fen: fens[0], label: "Start", caption: idea }];
   line.moves.forEach((m, i) => {
     const mine = (i % 2 === 0) === (side === "w");
     frames.push(frameMarks({ fen: fens[i + 1], last: squares(m.uci), label: i % 2 ? m.san : `${i / 2 + 1}.${m.san}`,
@@ -608,7 +587,7 @@ function stepIdeas(body) {
       <h3 class="section">Pawn structures</h3>
       <div class="open-structs">${structs.map((s) => `<figure><span class="open-pawns">${app.stillBoard(s.fen, o.side)}</span><figcaption>${esc(s.title)}</figcaption></figure>`).join("")}</div>
     </div>` : ""}
-    <div class="card open-card chapters">
+    <div class="card open-card chapters open-plans">
       <h3 class="section">Plans</h3>
       ${plans.map((c, i) => {
         const ch = bk.course.chapters[c], lines = bk.lines.filter((l) => l.chapter === c), first = lines[0];
@@ -626,7 +605,8 @@ function stepIdeas(body) {
         <span class="tree-board">${ownPic(bk, l)}</span><b class="line-name">${esc(l.name)}</b>${lineState(l)}</button>`).join("")}</div>
     </div>` : ""}
   </div>${nextRow("ideas")}`;
-  playBoard(document.getElementById("op-main"), o.side, lineFrames(main, o.side));
+  playBoard(document.getElementById("op-main"), o.side, lineFrames(main, o.side,
+    (bk.course.chapters[main.chapter].about || "").split(/(?<=[a-z0-9]\.) (?=[A-Z])/).slice(0, 2).join(" ")));
   const setup = document.getElementById("op-setup"), from = document.getElementById("op-from");
   const drawSetup = (piece) => {
     const m = piece ? null : setupMarks(main, plies, o.side);
@@ -809,6 +789,8 @@ function showMaster(n) {
   document.getElementById("om-out").onclick = () => { stop(); top(); showOpening(o, "masters"); };
   document.getElementById("om-moves").onclick = (e) => { const b = e.target.closest("[data-at]"); if (b) { stop(); go(Number(b.dataset.at)); reply(); } };
   // Guess: the opening is played for you, then you find the moves of the side you are learning. Watch: back to the start.
+  // On a computer the coach speaks beside the board, over the moves.
+  if (window.matchMedia("(min-width: 960px)").matches) document.getElementById("om-moves").before(document.getElementById("om-say"));
   document.getElementById("om-mode").onclick = (e) => {
     stop();
     s.guess = !s.guess;
