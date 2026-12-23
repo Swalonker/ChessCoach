@@ -9,13 +9,13 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Chess } from "./chess.js?v=20261223w";
-import * as path from "./learnpath.js?v=20261223w";
-import { loadCourse, known, START } from "./courses.js?v=20261223w";
-import { miniArrow } from "./coursesview.js?v=20261223w";
-import { moveTheme } from "./advice.js?v=20261223w";
-import { newTag } from "./whatsnew.js?v=20261223w";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223w";
+import { Chess } from "./chess.js?v=20261223x";
+import * as path from "./learnpath.js?v=20261223x";
+import { loadCourse, known, START } from "./courses.js?v=20261223x";
+import { miniArrow } from "./coursesview.js?v=20261223x";
+import { moveTheme } from "./advice.js?v=20261223x";
+import { newTag } from "./whatsnew.js?v=20261223x";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261223x";
 
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
@@ -62,7 +62,7 @@ function classicLine(theme) {
   if (!c) return null;
   if (!c.line) {
     const start = c.fen || START, board = new Chess(start);
-    c.line = { id: `tp-classic-${theme.classic}`, name: c.name, start, me: c.me, as: c.me, chapter: 0, lead: c.from,
+    c.line = { id: `tp-classic-${theme.classic}`, name: c.name, start, me: c.me, as: c.me, chapter: 0, lead: c.from, ask: c.ask,
       moves: c.moves.split(" ").map((san, k) => ({ san, uci: uciOf(board, san), note: c.notes[k] ? c.notes[k][0] : undefined, draw: c.notes[k] ? c.notes[k][1] : undefined })) };
     if (c.fen) c.line.fen = c.fen;
   }
@@ -127,11 +127,19 @@ function label(line, k) {
   const fen = fensOf(line)[k], no = Number(fen.split(" ")[5]) || 1;
   return `${no}${fen.split(" ")[1] === "w" ? "." : "..."}${line.moves[k].san}`;
 }
-function caption(line, k) {
-  const el = document.getElementById("tp-cap");
+// The words that go with the board. On a theme's page the coach says them, with the move they are
+// about over his bubble; on the pick page they stand under the board.
+function tell(words, move = "") {
+  const el = document.getElementById("tp-cap"), over = document.getElementById("tp-move");
   if (!el) return;
+  if (over) over.textContent = move;
+  el.innerHTML = `${move && !over ? `<b>${esc(move)}</b> ` : ""}${esc(words)}`;
+}
+// The why of a move. A move without one (a forced reply) leaves the words before it to be read.
+function caption(line, k) {
   const m = k ? line.moves[k - 1] : null;
-  el.innerHTML = m ? `<b>${esc(label(line, k - 1))}</b>${m.note ? ` ${esc(m.note)}` : ""}` : esc(opening);
+  if (!m) tell(opening);
+  else if (m.note) tell(m.note, label(line, k - 1));
 }
 function showAt(line, k, more = {}) {
   const m = k ? line.moves[k - 1] : null;
@@ -148,8 +156,8 @@ async function watch(line, from = 0) {
   app.Board.mount({ fen: fensOf(line)[from], legal: [], flipped: line.me === "b", last: last(line, from), interactive: false, onMove: () => {} });
   caption(line, 0);
   for (let k = from + 1; k <= line.moves.length; k += 1) {
-    const prev = k > 1 ? line.moves[k - 2] : null;
-    await wait(k === from + 1 ? 900 : prev && prev.note ? 1500 + 38 * prev.note.length : 900);
+    const prev = k > from + 1 ? line.moves[k - 2] : null;
+    await wait(!prev ? 900 + 24 * opening.length : prev.note ? 1500 + 38 * prev.note.length : 900);
     if (!live()) return false;
     showAt(line, k);
   }
@@ -162,7 +170,6 @@ function solve(line) {
   return new Promise((done) => {
     let at = 0, tries = 0, slips = 0;
     const live = () => me === turn && document.getElementById("tp-cap");
-    const say = (text) => { const el = document.getElementById("tp-cap"); if (el) el.innerHTML = text; };
     const legal = (fen) => new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
     async function next() {
       if (!live()) return done(null);
@@ -172,7 +179,6 @@ function solve(line) {
         if (!live()) return done(null);
         at += 1;
         showAt(line, at);
-        if (line.moves[at - 1].note === undefined) caption(line, 0);
         return next();
       }
       tries = 0;
@@ -183,7 +189,7 @@ function solve(line) {
       const their = at && !mineAt(line, at - 1) ? [{ uci: line.moves[at - 1].uci, color: THEIRS, opacity: 0.85 }] : [];
       const ring = tries >= 2 ? [{ square: m.uci.slice(0, 2), color: SPOT }] : [];
       app.Board.show({ fen, legal: legal(fen), interactive: true, last: last(line, at), arrows: [...their, ...ring] });
-      if (!tries && (!at || (at === 1 && !mineAt(line, 0)))) say(`<b>${line.me === "w" ? "White" : "Black"} to move</b>`);
+      if (!tries && (!at || (at === 1 && !mineAt(line, 0)))) tell(`${line.me === "w" ? "White" : "Black"} to move.`, "Your turn");
     }
     function played(uci) {
       if (!live()) return;
@@ -193,13 +199,13 @@ function solve(line) {
         const other = m.also.find((x) => x.slice(0, 4) === uci.slice(0, 4)), board = new Chess(fensOf(line)[at]);
         const made = board.move({ from: other.slice(0, 2), to: other.slice(2, 4), promotion: other[4] });
         app.Board.show({ fen: board.fen(), legal: [], interactive: false, last: [made.from, made.to], arrows: [] });
-        say(`<b>${esc(label(line, at).replace(m.san, made.san))}</b>${m.note ? ` ${esc(m.note)}` : ""}`);
+        tell(m.note || "", label(line, at).replace(m.san, made.san));
         return done(slips);
       }
       if (uci.slice(0, 4) !== m.uci.slice(0, 4)) {
         tries += 1; slips += 1;
         app.Board.react("bad");
-        say(tries >= 2 ? "<b>Not that one.</b> Look at the ringed piece." : "<b>Not that one.</b>");
+        tell(tries >= 2 ? "Not that one. Look at the ringed piece." : `Not that one. ${opening}`, "Your turn");
         return setTimeout(() => { if (live()) ask(); }, 500);
       }
       at += 1;
@@ -390,6 +396,7 @@ async function openTheme(id, at = null) {
   const draw = (step) => {
     path.stepAt(AREA, id, step);
     app.view.innerHTML = path.shell({ back: "Tactics", pic: themePic(theme), eyebrow: "Middlegame tactics", title: theme.name, steps: stepPics(theme, list, mine), at: step });
+    app.view.querySelector(".path").classList.add("tp-page");      // the steps in one row, so that the board is in view
     path.wireShell(app.view, (s) => { turn += 1; draw(s); }, () => showTactics(null, app));
     const body = document.getElementById("path-body");
     const ctx = { theme, list, mine, body, go: (s) => { turn += 1; draw(s); },
@@ -418,8 +425,9 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <p class="tp-cap" id="tp-cap"></p>
-      <div id="tp-dock"></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261223x" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+        <p class="walk-say" id="tp-cap"></p></div>
+      <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}
     </div></div>`;
   const dock = (html) => { const el = document.getElementById("tp-dock"); if (el) el.innerHTML = html; return el; };
@@ -444,12 +452,14 @@ async function stepIdea(ctx) {
 }
 
 // What the full-screen board needs to know about a line of this path.
-function hooks(theme, { n, of, label, loose, next }) {
+function hooks(theme, { n, of, label, me, loose, next }) {
   return {
-    top: `<div class="progress"><div class="track"><i style="width:${(100 * (n - 1)) / of}%"></i></div><span class="label">${esc(label)}${of > 1 ? ` ${n} of ${of}` : ""}</span></div>`,
+    // One row over the board on a phone; the wide screen has the names in the card beside it.
+    top: `<div class="progress tp-top"><b class="cat-line">${esc(label)} · you play ${me === "w" ? "White" : "Black"}</b>${of > 1
+      ? `<div class="track"><i style="width:${(100 * (n - 1)) / of}%"></i></div><span class="label">${n} of ${of}</span>` : ""}</div>`,
     eyebrow: "Tactics", label: theme.name, loose, hintButton: true,
     quiet: () => true, hint: () => "", ring: "", patient: 60000, ringAfter: 100000, slowAfter: 60000,
-    done: (r) => (r.slips || r.revealed ? `Look at it once more: ${theme.say.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.` : "Clean."),
+    done: (r) => [r.slips || r.revealed ? theme.say : "Clean.", r.told ? `${r.told.label}: ${r.told.note}` : ""].filter(Boolean).join(" "),
     next,
   };
 }
@@ -472,7 +482,7 @@ function stepClassic(ctx) {
   wireNext(ctx, "classic");
   document.getElementById("tp-play").onclick = () => {
     app.track("tactics-classic");
-    const h = hooks(theme, { n: 1, of: 1, label: c.name, loose: true, next: () => {
+    const h = hooks(theme, { n: 1, of: 1, label: c.name, me: line.me, loose: true, next: () => {
       path.stepDone(AREA, theme.id, "classic");
       const next = ctx.after("classic");
       openTheme(theme.id, next ? next.id : "classic");
@@ -499,7 +509,7 @@ function stepPractise(ctx) {
   const run = (todo, k = 0) => {
     if (k >= todo.length) return openTheme(theme.id, "practise");
     const line = todo[k];
-    app.runLine(line.course, line, hooks(theme, { n: k + 1, of: todo.length, label: "Practise", loose: false, next: () => run(todo, k + 1) }));
+    app.runLine(line.course, line, hooks(theme, { n: k + 1, of: todo.length, label: theme.name, me: line.me, loose: false, next: () => run(todo, k + 1) }));
   };
   document.getElementById("tp-start").onclick = () => { app.track("tactics-practise"); run(todo); };
   path.wirePick(body, (id) => run([lines.find((l) => l.id === id)]));

@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223w";
-import * as aiCoach from "./aicoach.js?v=20261223w";
-import { newTag } from "./whatsnew.js?v=20261223w";
-import { BOOKS } from "./principles.js?v=20261223w";
-import { logAttempt } from "./traininglog.js?v=20261223w";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223w";
+import * as core from "./core.js?v=20261223x";
+import * as aiCoach from "./aicoach.js?v=20261223x";
+import { newTag } from "./whatsnew.js?v=20261223x";
+import { BOOKS } from "./principles.js?v=20261223x";
+import { logAttempt } from "./traininglog.js?v=20261223x";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223x";
 
-const V = "20261223w";
+const V = "20261223x";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1803,6 +1803,7 @@ function startReview(course, lines, practice = false) {
  * With `teach` (the routine's opening) every line goes the way a course teaches
  * it: shown move by move, then random parts, then the whole line from memory.
  * `hooks`: { stage, stages, label, hint(), ring, patient, ringAfter, slowAfter, quiet(), done(result) -> words, next(), teach }.
+ * The tactics path adds `eyebrow` and `title` (what stands over the line) and `loose` (a line outside every course).
  * The Quest adds `top` (its own line over the board instead of the steps),
  * `memory` (from memory even when new) and `strict` (one try: the first wrong
  * move ends the line, and there is no "Show me"). `hintButton`: a Hint button beside "Show me".
@@ -2415,6 +2416,7 @@ async function play(o) {
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
+  if (line.ask && o.at === line.lead) coach("Your move", line.ask);      // the moment of a famous game
   ask(o);
   o.askedAt = Date.now();
   if (run.routine) nudge(o, o.at);
@@ -2541,7 +2543,7 @@ function played(uci) {
     soFar(line, o.at);
     app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
-    if (why) { o.told = { label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
+    if (why) { o.told = { at: o.at - 1, label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
     else if (o.why) coach("", "");
     o.why = false;
     dock("");
@@ -2746,8 +2748,11 @@ function routineFinish(o) {
   else if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
   else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
+  // The why of a tactic's last move: the line ends on it, before you could read it. The tactics path
+  // has it in the coach's words (`told`), elsewhere it stands with the line's moves.
+  const told = run.tactics && o.told && o.told.at >= line.moves.length - 2 ? o.told : null;
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
-    slow: o.times.some((t) => t > h.slowAfter) };
+    slow: o.times.some((t) => t > h.slowAfter), told };
   const words = h.done(result);
   document.getElementById("prompt").remove();
   app.setNote("");
@@ -2758,6 +2763,7 @@ function routineFinish(o) {
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
+      ${told && !h.eyebrow ? `<p class="course-plan"><b>Why ${esc(told.label)}</b> ${esc(told.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.bad ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> ${esc(o.riftMiss.bad.why)}</p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
