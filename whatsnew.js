@@ -127,11 +127,13 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "puzzles", "The puzzles you missed stand at the end as small boards, with a button to try them again"],
+  ["2026-12-24", "courses", "A lesson and a quiz end with boards: the lines you learned, the questions you missed"],
   ["2026-12-24", "", "An open tab, and the app on your phone, get the newest version by themselves"],
-  ["2026-12-23", "board", "Analysis board on a computer: board, coach and engine in one view"],
-  ["2026-12-23", "news", "Media on a computer: who else is live stands under the stream"],
-  ["2026-12-23", "profile", "Profile on a computer: cards in pairs, nothing behind a button"],
-  ["2026-12-23", "stats", "Stats: an example to look at before you log in"],
+  ["2026-12-24", "board", "Analysis board on a computer: board, coach and engine in one view"],
+  ["2026-12-24", "news", "Media on a computer: who else is live stands under the stream"],
+  ["2026-12-24", "profile", "Profile on a computer: cards in pairs, nothing behind a button"],
+  ["2026-12-24", "stats", "Stats: an example to look at before you log in"],
   ["2026-12-23", "openings", "Openings: a mistake you repeat is one card, with how often you made it"],
   ["2026-12-23", "openings", "Openings on a phone: the coach's words stay in view in master games"],
   ["2026-12-23", "", "Quicker after a tap: courses, lessons and the analysis board"],

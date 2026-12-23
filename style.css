@@ -41,7 +41,14 @@ html, body {
   margin: 0 auto;
   min-height: 100dvh;
   padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
-           calc(env(safe-area-inset-bottom) + 96px) max(16px, env(safe-area-inset-left));
+           calc(env(safe-area-inset-bottom) + 16px) max(16px, env(safe-area-inset-left));
+}
+/* Room for the buttons that are docked at the bottom of a phone. Other pages end where their last card does,
+   so that a page that is in view as a whole does not scroll. */
+@media (max-width: 959px) {
+  #app[data-view="puzzle"] { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  .session-end { margin-bottom: 82px; }
+  .session-end.two { margin-bottom: 146px; }
 }
 
 /* ------------------------------------------------------------- header */
@@ -386,8 +393,8 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   .analysis-board #an-say { margin-top: 6px; }
   .analysis-board #an-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
   .analysis-board.laptop { --coach-face: 120px; }
-  .puzzle .dock { position: static; padding: 0; background: none; }
-  .puzzle .dock > div { max-width: none; }
+  .puzzle .dock, .session-end + .dock { position: static; padding: 0; background: none; }
+  .puzzle .dock > div, .session-end + .dock > div { max-width: none; }
 }
 
 /* ------------------------------------------------------------- motion
@@ -1558,6 +1565,7 @@ button.rep-row:last-child { border-bottom: 0; }
 @media (max-width: 699px) {
   #app[data-layout="theme"] .nav { display: none; }
   #app[data-layout="theme"] .top { margin-bottom: 6px; }
+  #app[data-layout="theme"]:not([data-view="puzzle"]) { padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
 }
 @media (max-width: 600px) { .tp-side .course-coach { --coach-face: 72px; } }
 @media (max-width: 899px) {
@@ -2101,6 +2109,13 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .tree-opts { display: grid; gap: 10px; margin-top: 4px; }
 .tree-opt { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; text-align: left; font: inherit; color: var(--text);
   background: transparent; border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px; cursor: pointer; }
+/* The end of a session, a lesson or a quiz: small boards, each with its move or its name. */
+.board-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 184px)); gap: 14px 12px; margin: 14px 0 16px; }
+@media (min-width: 700px) { .board-row { grid-template-columns: repeat(var(--wide), minmax(0, 184px)); } }
+.board-row figure { margin: 0; min-width: 0; }
+.board-row figcaption { margin-top: 7px; font-size: 0.82rem; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.board-row figcaption b { display: block; color: var(--accent); font-weight: 600; }
+.board-row.talk figcaption { text-align: left; }
 .tree-board { position: relative; display: block; }
 .tree-board .mini-board { box-shadow: 0 0 0 2px #4a3524; }
 .tree-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }

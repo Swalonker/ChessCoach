@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224h";
-import * as aiCoach from "./coachaccess.js?v=20261224h";
-import { BOOKS } from "./authors.js?v=20261224h";
-import { PIECES, miniArrow } from "./pieces.js?v=20261224h";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224h";
-import { logAttempt } from "./traininglog.js?v=20261224h";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224h";
+import * as core from "./core.js?v=20261224k";
+import * as aiCoach from "./coachaccess.js?v=20261224k";
+import { BOOKS } from "./authors.js?v=20261224k";
+import { PIECES, boardRow, miniArrow } from "./pieces.js?v=20261224k";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224k";
+import { logAttempt } from "./traininglog.js?v=20261224k";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224k";
 
-const V = "20261224h";
+const V = "20261224k";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -2863,7 +2863,7 @@ function finish(o) {
     const r = reviewed(line.id, clean, undefined, run.course.id);
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
-  run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
+  run.results.push({ line, clean, slips: learning ? 0 : o.slips });
   const day = practised(run.course.id);
   if (day.grew) after += ` <span class="streak-chip">${FLAME}${day.count} ${day.count === 1 ? "day" : "days"}</span>`;
   const last = run.pos + 1 >= run.lines.length;
@@ -2970,8 +2970,9 @@ function summary() {
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
       <h2>${r.mode === "learn" ? `${plural(r.results.length, "new line")} learned` : `${clean} of ${r.results.length} from memory`}</h2>
-      <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
-      <button class="btn" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
+      ${boardRow(r.results.map(({ line, slips }) => ({ fen: fenAt(line, line.moves.length), side: line.me, last: squares(line.moves[line.moves.length - 1].uci),
+        word: `${esc(line.name)}${slips ? `<b>${plural(slips, "slip")}</b>` : ""}` })))}
+      <button class="btn spaced" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
     </div>${streakCard()}`;
   document.getElementById("to-course").onclick = () => (r.home ? r.home.go() : showCourse(app, r.course.id));
 }
@@ -3134,6 +3135,11 @@ function quizNext(r) {
   } });
 }
 
+// A question you missed, as it looks with the answer on the board.
+function missedPicture(q, course) {
+  const me = course.side || "w", right = q.o[0];
+  return { fen: right.f || (right.u ? core.fenAfter(q.fen, [right.u]) : q.fen) || "8/8/8/8/8/8/8/8", side: me, last: squares(right.u || q.last), marks: marksOf(q.after || q.draw, me), word: esc(q.q) };
+}
 function quizSummary(r) {
   const z = r.quiz;
   run = null;
@@ -3143,8 +3149,8 @@ function quizSummary(r) {
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
       <h2>${z.right} of ${z.total} right</h2>
-      ${z.missed.length ? `<ul>${z.missed.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>` : ""}
-      <button class="btn" id="quiz-more">${more ? "More questions" : "Again"}</button>
+      ${boardRow(z.missed.map((q) => missedPicture(q, r.course)), true)}
+      <button class="btn spaced" id="quiz-more">${more ? "More questions" : "Again"}</button>
       <button class="btn quiet" id="to-course">${z.kind === "replies" ? "Back to the replies" : "Back to the course"}</button>
     </div>${streakCard()}`;
   document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all, z.kind);
