@@ -5,7 +5,7 @@
 // - every address (tools/pages.mjs) on a phone and on a computer: it opens, under its own title, without an
 //   error, nothing stands out at the side, and the app draws the page that came with the address;
 // - a lesson, a puzzle, a book, a game against the coach, the analysis board with its engine, the menus and
-//   Back, a second visit and one without a connection.
+//   Back, a tab that is open while an update goes live, a second visit and one without a connection.
 //
 // `words` checks only what has them in its name: node tools/check_site.mjs _site /books
 // Something that fails is tried once more, on its own; only what fails twice counts.
@@ -110,6 +110,27 @@ visit("the menus and Back", PHONE, async (page) => {
   await go("#train-tab", "puzzles", "/puzzles");
   await page.goBack();
   await page.waitForFunction(() => location.pathname === "/books" && document.getElementById("app").dataset.view === "books");
+});
+visit("an open tab when an update goes live", { ...PHONE, serviceWorkers: "block" }, async (page) => {
+  await page.addInitScript(() => { const now = Date.now; let later = 0; Date.now = () => now() + later; window.passed = (ms) => { later += ms; }; });
+  // The update: the home page asks for another app file from now on.
+  let live = false;
+  await page.route((url) => url.pathname === "/", async (route) => {
+    if (!live) return route.fallback();
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replaceAll("build/app-", "build/app-new-") });
+  });
+  await open(page, "/courses/rep-london");
+  await page.locator("#view .btn:visible").first().click();
+  await page.locator(".course-board #board [data-sq]").first().waitFor();
+  live = true;
+  await page.evaluate(() => { window.before = true; window.passed(10 * 60000); });
+  await Promise.all([page.waitForResponse(`${at}/`), page.locator("#home-button").click()]);
+  await page.waitForFunction(() => document.getElementById("app").dataset.view === "home");
+  must(await page.evaluate(() => window.before), "the update came in the middle of a lesson");
+  await page.locator("#learn-tab").click();
+  await page.locator('#nav [data-view="openings"]').click();
+  await page.waitForFunction(() => !window.before && window.chessCoachStarted && document.getElementById("app").dataset.view === "openings");
 });
 visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" }, async (page) => {
   await open(page, "/");

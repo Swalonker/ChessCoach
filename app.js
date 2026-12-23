@@ -2061,11 +2061,14 @@ function later(load, run, path) {
 // Its code did not come. This tab may be from before an update, whose files are no longer on the server:
 // then the page opens again in the version of today. Otherwise it is the connection.
 async function noCode(path = location.pathname) {
-  const app = document.querySelector('script[type="module"][src*="app"]');
-  const now = routes.on && app ? await fetch("/", { cache: "no-store" }).then((res) => (res.ok ? res.text() : "")).catch(() => "") : "";
-  if (now && !now.includes(app.getAttribute("src"))) return location.assign(path);
+  if (outdated(routes.on ? await liveHome().catch(() => "") : "")) return location.assign(path);
   toast("That page could not load. Check your connection and try again.");
 }
+
+// The home page as it is on the server now, and whether it asks for other files than this tab was opened with.
+const liveHome = () => fetch("/", { cache: "no-cache" }).then((res) => (res.ok ? res.text() : ""));
+const ownFiles = () => [...document.querySelectorAll('script[type="module"][src*="app"], link[rel="stylesheet"][href*="style"]')].map((el) => el.getAttribute("src") || el.getAttribute("href"));
+const outdated = (home) => home.includes('type="module"') && ownFiles().some((file) => !home.includes(file));
 
 // The courses, the books and the lessons are coursesview.js. It is a fifth of the code, so it is
 // not there yet when the site opens: the first of these pages waits for it, and the app
@@ -2215,6 +2218,32 @@ if (routes.on) {
     window.scrollTo(0, 0);
     openRoute(r);
   });
+}
+
+// An open tab, and the app on a phone's home screen, stay on the version they were opened with. So the menu, and
+// coming back to the tab, ask now and then which version is live. Once there is a newer one, the page you pick in
+// the menu opens in it. Never out of a game, a lesson, a puzzle or a review, nor while games are being analysed.
+const ASK_EVERY = 5 * 60000;
+if (routes.on) {
+  let newer = false, asked = Date.now();
+  const ask = async () => {
+    if (newer || Date.now() - asked < ASK_EVERY) return;
+    asked = Date.now();
+    const home = await liveHome().catch(() => "");
+    // For a few minutes after an update the plain files are live, until the finished site is there (publish.yml).
+    newer = outdated(home) && (home.includes("build/app-") || !ownFiles()[0].startsWith("build/"));
+    // Its files come in while you look around, so that the page opens at once.
+    if (newer && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((worker) => worker && worker.update()).catch(() => {});
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) ask(); });
+  document.addEventListener("pointerdown", (event) => { if (event.target.closest && event.target.closest("#nav, #home-button")) ask(); });
+  document.addEventListener("click", (event) => {
+    if (!newer || routes.here.deep || state.importing || state.coachGame || state.review || navigator.onLine === false) return;
+    const item = event.target.closest && event.target.closest("#nav button[data-view], #home-button"), path = item && PATHS[item.dataset.view || "home"];
+    if (typeof path !== "string") return;
+    event.stopImmediatePropagation();
+    location.assign(`/${path}`);
+  }, true);
 }
 
 // "New" on the tabs and menu items whose page has something from a recent update.
