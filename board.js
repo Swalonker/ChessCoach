@@ -7,12 +7,12 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261224c";
-import { Chess } from "./chess.js?v=20261224c";
-import { ideas } from "./advice.js?v=20261224c";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261224c";
+import * as core from "./core.js?v=20261224d";
+import { Chess } from "./chess.js?v=20261224d";
+import { ideas } from "./advice.js?v=20261224d";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261224d";
 
-const V = "20261224c";
+const V = "20261224d";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -105,9 +105,10 @@ function loadData() {
 }
 
 // ------------------------------------------------------------ the moves
-function restore() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
+// The board as it was left, or (`given`) the moves another page hands in.
+function restore(given) {
+  let saved = given || {};
+  if (!given) try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
   const out = { moves: [], at: 0, flipped: Boolean(saved.flipped), opening: typeof saved.opening === "string" ? saved.opening : "" };
   const board = new Chess();
   for (const uci of Array.isArray(saved.moves) ? saved.moves : []) {
@@ -118,6 +119,11 @@ function restore() {
   }
   out.at = Math.max(0, Math.min(out.moves.length, Number(saved.at) || out.moves.length));
   return out;
+}
+/** Puts these moves on the board before it is shown: a game another page wants looked at. */
+export function setMoves(ucis, flipped) {
+  b = restore({ moves: ucis, flipped, opening: "" });
+  save();
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped, opening: b.opening })); } catch (err) { /* a convenience */ }

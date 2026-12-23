@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BOOKS } from "../authors.js";
 import { SCENARIOS } from "../endgames.js";
+import { OPENINGS } from "../openingsdata.js";
 import { THEMES } from "../tacticsdata.js";
 import { Chess } from "../chess.js";
 
@@ -50,7 +51,10 @@ export function pages() {
     { path: "/", name: "Your games become puzzles", title: "e4c5: your chess games become puzzles", picture: "home", kicker: "Chess training",
       about: "Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.",
       facts: "Practise your own mistakes", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
-    { path: "/courses", name: "Openings", title: "Learn chess openings on a board · e4c5", picture: "openings", kicker: "Learn",
+    { path: "/openings", name: "Openings", title: "Learn chess openings on a board · e4c5", picture: "openings", kicker: "Learn",
+      about: `Pick one of ${OPENINGS.length} openings on a board. Learn its ideas, play through master games, try it against a bot and see where your own games left the book.`,
+      facts: `${OPENINGS.length} openings for White and Black`, board: cover("rep-open-sicilian") },
+    { path: "/courses", name: "Opening courses", title: "Chess opening courses on a board · e4c5", picture: "opening-courses", kicker: "Learn",
       about: `${of("repertoire").length} opening repertoires for White and Black. Every line is on the board, with the reason behind each move, and you drill it from memory.`,
       facts: `${of("repertoire").length} repertoires for White and Black`, board: cover("rep-open-sicilian") },
     { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
@@ -129,7 +133,16 @@ export function pages() {
     throw new Error(`${t.id}: no move with a note`);
   };
 
-  const all = [...main, ...THEMES.map(tactic),
+  // An opening of the openings page: its position after the moves that make it this opening.
+  const opening = (o) => {
+    const chess = new Chess(), moves = o.line[0].split(" ").map((san) => chess.move(san)), last = moves.at(-1), mine = last.color === o.side;
+    const said = moves.map((m, i) => (i % 2 ? m.san : `${i / 2 + 1}.${m.san}`)).join(" "), arrow = [last.from + last.to];
+    return { path: `/openings/${o.id}`, name: o.name, title: `${o.name} (${said}): learn the opening · e4c5`, picture: `opening-${o.id}`, kicker: `Opening for ${sideName(o.side)}`, facts: said,
+      about: `Learn ${/^\d/.test(o.name) ? "" : "the "}${o.name} as ${sideName(o.side)}: the ideas behind the moves, three master games, a bot that plays the book, and where your own games left it.`,
+      board: { fen: chess.fen(), side: o.side, last: [last.from, last.to], arrows: mine ? arrow : [], theirs: mine ? [] : arrow } };
+  };
+
+  const all = [...main, ...OPENINGS.map(opening), ...THEMES.map(tactic),
     { path: "/middlegame/courses", name: "Middlegame courses", title: "Chess middlegame courses · e4c5", picture: "middlegame",
       about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself." },
     ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
