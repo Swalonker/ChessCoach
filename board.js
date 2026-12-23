@@ -19,7 +19,7 @@ const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
 const BOOK = 4;                              // book moves the picked opening looks through
-const FORK = 5, LOW = 3;                     // rows of the move tree's fork (LOW: on a low phone); more sit behind "+N more"
+const FORK = 5, LOW = 3;                     // rows of the move tree's fork (LOW: in a low window); more sit behind "+N more"
 const ROW = 26, GAP = 4;                     // a fork row and the space between two, in px (as in style.css)
 const WIDE = 9;                              // book moves in the fork once "+N more" is open
 const GUIDE = "#84a9c8";                     // arrows of the opening picked in the list
@@ -151,10 +151,11 @@ export function showBoard(deps) {
   app.setNav("board");
   document.getElementById("app").dataset.view = "puzzle";
   app.track("view-board");
-  // A phone whose window is too low for five rows, the board and the buttons: three rows, beside the list of openings.
-  low = window.innerWidth < 700 && window.innerHeight < window.innerWidth + 382;
+  // A window too low for five rows and the whole board: three rows. (On a phone beside the list of openings, on a computer it always is.)
+  const wide = window.innerWidth >= 960;
+  low = wide ? window.innerHeight < 860 : window.innerWidth < 700 && window.innerHeight < window.innerWidth + 382;
   const option = (o) => `<option value="${o.id}"${o.id === b.opening ? " selected" : ""}>${esc(o.label)}</option>`;
-  app.view.innerHTML = `<div class="puzzle analysis-board${low ? " low" : ""}" id="an-board"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle analysis-board${low ? (wide ? " laptop" : " low") : ""}" id="an-board"><div class="stage">
     <select class="an-pick" id="an-opening" aria-label="Opening">
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
@@ -286,7 +287,7 @@ function draw() {
 // fork holds Stockfish's moves, so the tree never ends.
 let treeOpen = "";    // the position whose "+N more" was opened
 let treeAt = "";      // the position the tree last scrolled to
-let low = false;      // a low phone, measured when the page opens
+let low = false;      // a low window, measured when the page opens
 // The tree folds away to its trunk and back, and "+N more" closes again
 // (Sebastian, 2026-12-21: "it can pop back, it can collapse as well").
 const FOLD_KEY = "chess-coach.board-tree-folded";

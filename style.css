@@ -365,8 +365,19 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   .puzzle .scroll > * { width: 100cqw; }
   .analysis-board .stage { display: contents; }
   .analysis-board .stage > * { grid-column: 1; }
-  .analysis-board .stage > :is(.an-pick, .an-tree) { grid-column: 1 / -1; }
-  .analysis-board .side { grid-column: 2; grid-row: 3 / span 6; }
+  /* The move tree and the list of openings in one row above both columns: the whole board stays in view. */
+  .analysis-board .stage > .an-tree { grid-area: 1 / 1 / 2 / -1; margin-right: 276px; }
+  .analysis-board .stage > .an-pick { grid-area: 1 / 2; justify-self: end; align-self: center; width: 260px; }
+  .analysis-board.laptop .an-tree:not(.folded) { min-height: 86px; }
+  .analysis-board .side { grid-column: 2; grid-row: 2 / span 6; }
+  /* The coach's words beside his portrait: the engine's lines under them are in view too. */
+  .analysis-board #an-coach:not([hidden]) { display: grid; grid-template: auto auto auto 1fr / auto minmax(0, 1fr); column-gap: 18px; margin-bottom: 0; }
+  .analysis-board #an-coach > .course-who { display: contents; }
+  .analysis-board #an-coach > .course-who > .course-face { grid-row: 1 / -1; align-self: start; }
+  .analysis-board #an-coach > :not(.course-who), .analysis-board #an-to-move { grid-column: 2; }
+  .analysis-board #an-say { margin-top: 6px; }
+  .analysis-board #an-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
+  .analysis-board.laptop { --coach-face: 120px; }
   .puzzle .dock { position: static; padding: 0; background: none; }
   .puzzle .dock > div { max-width: none; }
 }

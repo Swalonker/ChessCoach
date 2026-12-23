@@ -754,9 +754,10 @@ function seatBoard() {
   // The line under the board ("Try again: 2 tries left") keeps its place while it is empty, so that it is in view when it comes.
   const note = puzzle.querySelector(".stage > #note:empty");
   if (note && !puzzle.classList.contains("course-board")) under.push(Math.max(0, ...under) + 24);
-  // The analysis board: its move tree is above both columns. It grows with the moves, and the board does not shrink with it.
+  // The analysis board: its move tree is above both columns. When it shows more rows than it has room for, the board does not shrink with it.
   const tree = puzzle.querySelector(".an-tree"), first = (tree && document.getElementById("cap-top")) || puzzle;
-  const tall = window.innerHeight - (top + window.scrollY) + (tree ? tree.offsetHeight : 0) - Math.max(20, ...under) - 10;
+  const grown = tree && !tree.classList.contains("folded") ? Math.max(0, tree.offsetHeight - parseFloat(getComputedStyle(tree).minHeight)) : 0;
+  const tall = window.innerHeight - (top + window.scrollY) + grown - Math.max(20, ...under) - 10;
   const broad = at(puzzle).width - SIDE;
   const frame = 8 * Math.floor((Math.max(320, Math.min(tall, broad)) - 12) / 8) + 12;     // squares of whole pixels
   const root = document.getElementById("app").style;
