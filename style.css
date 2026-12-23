@@ -2202,6 +2202,8 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .open-as { font-weight: 500; opacity: 0.8; }
 .open-lists > h3.section { margin: 4px 4px 8px; }
 .open-lists > .path-tiles + h3.section { margin-top: 18px; }
+/* Beside the board: its first cards start on the line of the board's frame. */
+@media (min-width: 900px) { .open-lists > h3.section:first-child { margin-top: 8.25px; } }
 .open-lists > .btn { margin-top: 18px; }
 .open-path .path-body { min-width: 0; }
 .open-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
