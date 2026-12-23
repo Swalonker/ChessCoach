@@ -294,15 +294,15 @@ h3.section { font-family: var(--body); }
    board on the left with the coach in a panel beside it. */
 @media (min-width: 960px) {
   /* The header and the tabs stand in the same place on every page: --page is the width of all of
-     them, never set another on #app. A page that reads as one column is centred under the header;
-     the views below fill the width. A tall window makes every page wider, as wide as its largest
-     board and the column beside it. */
+     them (#app twice, so that no view sets another). A page that reads as one column is centred
+     under the header; the views below fill the width. A tall window makes every page wider, as
+     wide as its largest board and the column beside it. */
   :root { --page: min(100vw, clamp(1080px, calc(100dvh + 270px), 1240px)); }
   html { scrollbar-gutter: stable; }
-  #app { max-width: var(--page); }
+  #app#app { max-width: var(--page); }
   #view { max-width: 608px; margin-left: auto; margin-right: auto; }
   #app:is([data-view="home"], [data-view="puzzles"], [data-view="strategy"], [data-view="practice"], [data-view="profile"], [data-view="weak"], [data-view="scout"], [data-view="news"], [data-view="puzzle"]) #view,
-  #view:has(> .book-desk, > .tmap-page, > .path, > .path-pick) { max-width: none; }
+  #view:has(> .book-desk, > .tmap-page, > .path, > .path-pick, > .end-pick) { max-width: none; }
   #app[data-view="puzzle"] { padding-bottom: 10px; }
 
   /* A grid, not newspaper columns: cards pair up row by row, so tops and
