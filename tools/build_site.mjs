@@ -48,7 +48,7 @@ const others = [];                 // what the app asks for with the common labe
     if (entry.isDirectory()) copy(`${file}/`);
     else {
       try { linkSync(root + file, out + file); } catch (err) { copyFileSync(root + file, out + file); }
-      if (/^(art|champions|courses|engine|eras|puzzles)\//.test(file) && !/^puzzles\/.*-\d\d\.json$/.test(file)) others.push(file);
+      if (/^(art|champions|courses|engine|eras|puzzles)\//.test(file) && !/\.html$|^puzzles\/.*-\d\d\.json$/.test(file)) others.push(file);
     }
   }
 })("");
@@ -124,9 +124,9 @@ const early = [...withNeeds(["first"])];
 function shell(asked = null) {
   const rest = [...withNeeds(["app", ...(asked ? asked.modules : [])])].filter((name) => !early.includes(name) && name !== "app");
   const files = asked ? asked.files.map((file) => (file.endsWith(".woff2") ? `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>` : `<link rel="preload" href="${file}" as="fetch" crossorigin fetchpriority="low">`)) : [];
-  let text = html.replace(/ *<link rel="modulepreload"[^>]*>\n/g, "").replace(/ *<link rel="stylesheet"[^>]*>\n/g, "");
+  let text = html.replace(/ *<link rel="modulepreload"[^>]*>\n/g, "").replace(/ *<link [^>]*href="fonts\/fonts\.css[^>]*>\n/g, "").replace(/style\.css\?v=\w+/g, sheet);
   text = swap(text, '<base href="/">', `<base href="/">\n  <script>globalThis.e4c5Files = "${label}";</script>`);
-  text = swap(text, /<script type="module" src="first\.js[^>]*><\/script>/, [`<link rel="stylesheet" href="${sheet}">`, ...preload(early.filter((name) => name !== "first"), ' fetchpriority="high"'),
+  text = swap(text, /<script type="module" src="first\.js[^>]*><\/script>/, [...preload(early.filter((name) => name !== "first"), ' fetchpriority="high"'),
     `<script type="module" src="${modules.get("first").file}" fetchpriority="high"></script>`, ...files].join("\n  "));
   text = text.replace(/(?<=href="fonts\/)[\w-]+\.woff2(?=")/g, kept);
   return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}"></script>`].join("\n  "));
@@ -180,7 +180,7 @@ async function firstView(path) {
         if (!now) return failed(new Error("nothing was drawn"));
         document.getElementById("engine").outerHTML = `<span id="engine" class="engine" hidden></span>`;
         app.removeAttribute("style");
-        if (measured) view.classList.add("phone-first");
+        view.className = measured ? "ready phone-first" : "ready";
         for (const today of view.querySelectorAll(".routine-say .walk-say, .streak-week")) today.style.visibility = "hidden";     // the hour, the day of the week
         done(app.outerHTML);
       };

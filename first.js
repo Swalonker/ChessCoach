@@ -196,7 +196,7 @@ if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the
   new MutationObserver((changes, watcher) => {
     watcher.disconnect();
     window.removeEventListener("scroll", scrolled);
-    page.classList.remove("phone-first");
+    page.className = "";
     early.page = false;
     const before = changes.flatMap((change) => [...change.removedNodes]), folds = all("details", before), now = all("details");
     if (folds.length === now.length) folds.forEach((fold, i) => { if (now[i].open !== fold.open) now[i].open = fold.open; });

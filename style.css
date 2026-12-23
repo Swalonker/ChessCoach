@@ -22,6 +22,7 @@
 
 * { box-sizing: border-box; }
 
+body { display: block; }          /* until this file has come, index.html keeps the page hidden */
 html, body {
   margin: 0;
   background: var(--bg);
@@ -384,9 +385,10 @@ h3.section { font-family: var(--body); }
 }
 
 /* Pages and their cards: one short fade, all together */
-#view > * { animation: fade 160ms ease backwards; }
+#view:not(.ready) > * { animation: fade 160ms ease backwards; }          /* ready: the page came with its address (tools/build_site.mjs) */
 #coach > *, #result > * { animation: fade 160ms ease backwards; }
 details[open] > :not(summary) { animation: fade 150ms ease backwards; }
+.ready details > * { animation: none !important; }
 .toast:not([hidden]) { animation: fade 150ms ease backwards; }
 
 /* Buttons, links and the navigation change colour, they do not move */

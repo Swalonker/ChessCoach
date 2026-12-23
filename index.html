@@ -37,12 +37,15 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="e4c5">
+  <!-- Dark from the first moment: the page itself shows when its style sheet has come (at the end of
+       the body), and the browser need not hold everything back until then. -->
+  <style>html { background: #17130f; color-scheme: dark; } body { display: none; }</style>
+  <link rel="preload" href="fonts/fonts.css?v=20261224a" as="style">
+  <link rel="preload" href="style.css?v=20261224a" as="style">
   <!-- The card of a first visit stands there before the app has loaded. -->
   <link rel="modulepreload" href="pieces.js?v=20261224a" fetchpriority="high">
   <script type="module" src="first.js?v=20261224a" fetchpriority="high"></script>
   <link rel="preload" href="fonts/karla-0.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261224a">
-  <link rel="stylesheet" href="style.css?v=20261224a">
 </head>
 <body>
   <div id="app">
@@ -138,6 +141,8 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261224a">
+  <link rel="stylesheet" href="style.css?v=20261224a" onerror="document.body.style.display = 'block'">
   <!-- Every module app.js needs, asked for at once instead of one import after another. -->
   <link rel="modulepreload" href="advice.js?v=20261224a">
   <link rel="modulepreload" href="strategy.js?v=20261224a">

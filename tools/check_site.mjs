@@ -44,7 +44,7 @@ for (const { path, title } of [...pages(), { path: "/no-such-page", title: null 
       window.plain = () => {
         const copy = document.getElementById("view").cloneNode(true);
         for (const e of copy.querySelectorAll(differs)) e.remove();
-        for (const e of [copy, ...copy.querySelectorAll("*")]) { e.removeAttribute("style"); if (!e.className || e.className === "phone-first") e.removeAttribute("class"); }
+        for (const e of [copy, ...copy.querySelectorAll("*")]) { e.removeAttribute("style"); if (!e.className || e.id === "view") e.removeAttribute("class"); }
         return copy.innerHTML;
       };
       document.addEventListener("readystatechange", () => { if (document.readyState === "interactive") window.came = document.querySelector("#view > *") ? window.plain() : ""; });
