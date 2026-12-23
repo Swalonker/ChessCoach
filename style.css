@@ -1512,25 +1512,29 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-side .course-move { min-height: 1.4em; }
 /* Phones and tablets: the coach beside his words, as in the lessons; also at the end of a line. */
 @media (max-width: 959px) {
-  .tp-side .course-coach, .course-board:has(.cat-line) .routine-say { display: grid; grid-template: auto 1fr / auto minmax(0, 1fr); column-gap: 16px; }
-  .course-board:has(.cat-line) .routine-say { margin-top: 8px; }
+  .tp-side .course-coach, .course-board #result .routine-say { display: grid; grid-template: auto 1fr / auto minmax(0, 1fr); column-gap: 16px; }
+  .course-board #result .routine-say { margin-top: 8px; }
+  .tp-side .course-coach { --coach-face: 96px; }
   .tp-side .course-who { display: contents; }
   .tp-side .course-face { grid-row: 1 / -1; align-self: start; }
   .tp-side .course-move { margin: 0 0 4px; }
-  .course-board:has(.cat-line) .routine-say .course-who { grid-row: 1 / -1; align-items: start; }
-  :is(.tp-side, .course-board:has(.cat-line) .routine-say) .walk-say { margin: 0; padding: 10px 14px; font-size: 0.94rem; line-height: 1.42; align-self: start; }
-  :is(.tp-side, .course-board:has(.cat-line) .routine-say) .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
+  .course-board #result .routine-say .course-who { grid-row: 1 / -1; align-items: start; }
+  :is(.tp-side, #result .routine-say) .walk-say { margin: 0; padding: 10px 14px; font-size: 0.94rem; line-height: 1.42; align-self: start; }
+  :is(.tp-side, #result .routine-say) .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
   /* One row over the board: the theme or the game, your side, and how far you are. */
   .course-board:has(.tp-top) .category { display: none; }
   .course-board:has(.tp-top) #coach:not([hidden]) ~ #so-far { display: none; }      /* the moves so far give way to the coach */
   .tp-top { min-height: 20px; }
   .tp-top .cat-line { flex: 0 1 auto; min-width: 0; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-/* A theme on a phone: the steps by name in one row and the board where the tabs were, so that the
-   board, the coach's words and the buttons are in one view. */
+/* A theme on a phone or a tablet: the steps by name in one row, on a phone where the tabs were, so that
+   the board, the coach's words and the buttons are in one view. */
 @media (max-width: 699px) {
   #app:has(.tp-page) .nav { display: none; }
   #app:has(.tp-page) .top { margin-bottom: 6px; }
+}
+@media (max-width: 600px) { .tp-side .course-coach { --coach-face: 72px; } }
+@media (max-width: 899px) {
   .tp-page .path-head { grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0 0 6px; }
   .tp-page :is(.path-head-pic, .path-step-pic, .path-name .eyebrow) { display: none; }
   .tp-page .path-head .path-back { width: 38px; height: 38px; font-size: 1.3rem; }
