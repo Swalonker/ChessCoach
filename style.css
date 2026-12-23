@@ -2426,3 +2426,6 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 .book-board .sq .book-count b { font-size: 9px; line-height: 12px; min-width: 12px; text-align: center; border-radius: 6px; color: #fff; font-weight: 700; }
 .book-board .sq .book-count .a { background: rgba(209, 82, 75, 0.92); }
 .book-board .sq .book-count .d { background: rgba(66, 135, 210, 0.92); }
+/* Home on wide screens: Game history ends level with What's new, "All N games" at its foot. */
+.home-mid > .card.history { display: flex; flex-direction: column; }
+.home-mid > .card.history > details.more-games { margin-top: auto; padding-top: 6px; }
