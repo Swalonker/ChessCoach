@@ -1,15 +1,32 @@
 <!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
   <title>e4c5</title>
+  <meta name="robots" content="noindex">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
   <script>
-    // The site is one page (index.html) that shows every address itself: e4c5.org/courses,
-    // e4c5.org/story and so on. This page is served for those addresses; it hands the
-    // address to index.html, which puts it back and opens that page.
-    try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
-    location.replace("/");
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        // A page written this way would show without its style sheet first: it stays dark until that is there.
+        var dark = '<style id="dark">html { background: #17130f; } body { visibility: hidden; }</style>', seen = "document.getElementById('dark')?.remove()";
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; })
+          .replace(/(<link rel="stylesheet") (href="style)/, function (all, link, href) { return dark + "\n  " + link + ' onload="' + seen + '" onerror="' + seen + '" ' + href; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
   </script>
 </head>
 <body></body>

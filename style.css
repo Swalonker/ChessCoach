@@ -748,12 +748,7 @@ details.plan summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; 
 details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; margin: 6px 0; }
 
 /* Training home, laid out like a chess site's home page */
-.home-top { display: grid; gap: 14px; grid-template-columns: minmax(260px, 1fr) minmax(0, 3fr); align-items: stretch; }
-.home-top .card { margin: 0; }
 .tiles { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.home-top .panel h2 { font-size: 1.15rem; }
-.home-top .panel .main-load { flex-direction: column; align-items: stretch; }
-.home-top .panel .main-load select, .home-top .panel .main-load input[type="text"], .home-top .panel .main-load .btn { width: 100%; flex: none; }
 .tile { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .tile .mini-board { box-shadow: 0 0 0 3px #4a3524; }
 .tile-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
@@ -783,10 +778,6 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .history .date { font-size: 0.82rem; color: var(--muted); }
 .history-row .go { color: var(--accent); }
 @media (max-width: 1000px) {
-  .home-top { grid-template-columns: 1fr; }
-  .home-top .panel .main-load { flex-direction: row; flex-wrap: wrap; }
-  .home-top .panel .main-load input[type="text"] { flex: 1 1 140px; width: auto; }
-  .home-top .panel .main-load select, .home-top .panel .main-load .btn { width: auto; }
   .home-mid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
@@ -1031,11 +1022,6 @@ button.plan-chip.done { opacity: 0.7; }
   .combo-col + .combo-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--card-edge); padding-top: 16px; }
 }
 /* Training: the games panel on top; game history with the good-move cards on its right */
-.home-top.solo { grid-template-columns: 1fr; }
-.home-top.solo .panel .main-load { flex-direction: row; flex-wrap: wrap; }
-.home-top.solo .panel .main-load input[type="text"] { flex: 1 1 160px; width: auto; }
-.home-top.solo .panel .main-load select, .home-top.solo .panel .main-load .btn { width: auto; flex: 0 0 auto; }
-.home-top + .combo-card { margin-top: 14px; }
 .home-mid { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); }
 .tiles.side { grid-template-columns: 1fr; gap: 12px; align-content: start; }
 .tiles.side .tile { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; padding: 10px; margin: 0; }
@@ -1046,9 +1032,6 @@ button.plan-chip.done { opacity: 0.7; }
 @media (max-width: 1000px) { .home-mid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .tiles.side { grid-template-columns: 1fr; overflow: visible; } }
 /* Alignment: equal heights, buttons on one baseline */
-.home-top.solo .panel:has(#resume):has(#start) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-.home-top.solo .panel:has(#resume):has(#start) > * { grid-column: 1 / -1; }
-.home-top.solo .panel:has(#resume):has(#start) > #resume, .home-top.solo .panel:has(#resume):has(#start) > #start { grid-column: auto; }
 .combo-card { align-items: stretch; }
 .combo-col { display: flex; flex-direction: column; }
 .combo-col > .btn, .combo-col .drop-phases { flex: none; }
@@ -1065,9 +1048,7 @@ button.plan-chip.done { opacity: 0.7; }
 .tiles.side .tile { align-content: center; }
 @media (max-width: 1000px) {
   .tiles.side { grid-template-rows: none; }
-  .home-top.solo .panel:has(#resume):has(#start) { display: block; }
 }
-@media (max-width: 600px) { .home-top .panel .main-load .btn { flex: 1 1 100%; width: 100%; } }
 
 /* ------------------------------------------------------------------ quest */
 .nav { grid-template-columns: repeat(6, 1fr); }

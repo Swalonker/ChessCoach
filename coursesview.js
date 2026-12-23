@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223x";
-import * as aiCoach from "./aicoach.js?v=20261223x";
-import { newTag } from "./whatsnew.js?v=20261223x";
-import { BOOKS } from "./principles.js?v=20261223x";
-import { logAttempt } from "./traininglog.js?v=20261223x";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223x";
+import * as core from "./core.js?v=20261223y";
+import * as aiCoach from "./aicoach.js?v=20261223y";
+import { newTag } from "./whatsnew.js?v=20261223y";
+import { BOOKS } from "./principles.js?v=20261223y";
+import { logAttempt } from "./traininglog.js?v=20261223y";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223y";
 
-const V = "20261223x";
+const V = "20261223y";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -34,7 +34,16 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const squares = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
 const sideName = (c) => (c === "w" ? "White" : "Black");
-const fenAt = (line, at) => core.fenAfter(line.start, line.moves.slice(0, at).map((m) => m.uci));
+// The positions of a line are worked out once: a page asks for the same ones again and again.
+const walked = new WeakMap();
+function fenAt(line, at) {
+  let w = walked.get(line);
+  if (!w || w.start !== line.start || w.moves !== line.moves || w.fens.length !== line.moves.length + 1) {
+    w = { start: line.start, moves: line.moves, fens: core.fensAlong(line.start, line.moves.map((m) => m.uci)) };
+    walked.set(line, w);
+  }
+  return w.fens[Math.max(0, Math.min(at, line.moves.length))];
+}
 const keyAt = (line, at) => line.start + "|" + line.moves.slice(0, at).map((m) => m.uci).join(" ");
 const mineAt = (line, at) => fenAt(line, at).split(" ")[1] === line.me;
 
@@ -348,12 +357,13 @@ export async function showCourse(deps, id) {
   app = deps;
   stop();
   app.setNav(id.startsWith("book-") ? "books" : "courses", { sub: id });   // a book: showBook below
-  const [course, quizAll] = await Promise.all([loadCourse(id), quizReady()]);
+  const [course, quizAll] = await Promise.all([loadCourse(id), quizReady(), id.startsWith("book-") && typeface()]);
   if (run) return;
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
   const s = status(course), now = Date.now();
   const questions = quizAll[course.id] || [];
   if (course.group === "book") return showBook(course, questions);
+  app.nameTab(course.title);
   const pct = Math.round((100 * s.learned) / s.total);
   const state = (line) => lineState(line, now);
   const tree = replyTree(course);
@@ -654,13 +664,17 @@ function bookMoves(text, line) {
   });
 }
 
+// Where a page of a book ends depends on its typefaces, so those are there before the pages are laid
+// out. When that takes long they are not, and the pages are laid out again when they have arrived (showBook).
+const FACES = ['16px "Libre Caslon Text"', 'bold 16px "Libre Caslon Text"', "16px Karla", "600 16px Karla", "bold 16px Karla"];
+const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => document.fonts.load(face)))]).catch(() => {});
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 
 function showBook(course, questions, to = null, at = null) {
   const posKey = `${bookKey(course)}.at`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
-  app.setNav("books", { sub: course.id });
+  app.setNav("books", { sub: course.id, name: course.title });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
     try { const was = JSON.parse(localStorage.getItem(posKey) || "null"); if (was && was.c === c) at = was.i; } catch (e) { /* none */ }
@@ -847,6 +861,26 @@ function showBook(course, questions, to = null, at = null) {
     stage.classList.add("paging");
     let body = newPage();
     const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    // How many of `items` (the words of a paragraph, the moves of a score) this page has room for, when all
+    // of them are on it and are too many. Where they stand says it almost always; put(k) leaves the first k
+    // of them, to be sure. Every try lays the page out again, so a chapter opens much faster with few of them.
+    const most = (items, put) => {
+      const bottom = (i) => items[i].getBoundingClientRect().bottom;
+      const end = bottom(items.length - 1) - (body.scrollHeight - body.clientHeight - 1) + 0.5;
+      let k = 0;
+      for (let n = items.length; k < n;) { const mid = (k + n) >> 1; if (bottom(mid) <= end) k = mid + 1; else n = mid; }
+      let lo = 0, hi = items.length - 1, step = 1, last = null;
+      while (lo < hi) {
+        k = Math.min(hi, Math.max(lo + 1, k));
+        put(k);
+        const ok = fits();
+        if (ok) lo = k; else hi = k - 1;
+        if (step && (last === null || last === ok)) { k += ok ? step : -step; step *= 2; }
+        else { step = 0; k = Math.ceil((lo + hi) / 2); }
+        last = ok;
+      }
+      return lo;
+    };
     const queue = [...blocks];
     // A box of moves (the game's score, a side line) that is too long for a page goes on over the next one.
     const splitBox = (el) => {
@@ -854,8 +888,7 @@ function showBook(course, questions, to = null, at = null) {
       if (spans.length < 6) return false;
       if (!el._html) el._html = el.innerHTML;
       const keep = (k) => spans.forEach((x, i) => { x.hidden = i >= k; });
-      let lo = 0, hi = spans.length - 1;
-      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); keep(mid); if (fits()) lo = mid; else hi = mid - 1; }
+      const lo = most(spans, keep);
       keep(spans.length);
       if (lo < 4 || spans.length - lo < 2) return false;
       for (const x of spans.slice(lo)) x.remove();
@@ -879,8 +912,7 @@ function showBook(course, questions, to = null, at = null) {
       if (el.matches(".book-foot") && !el.querySelector("button") && body.children.length > 1) { el.remove(); continue; }      // "End of chapter 2" gets no page of its own
       if (el._words) {                                 // a paragraph runs on to the next page
         const words = el._words;
-        let lo = 0, hi = words.length - 1;
-        while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); el.innerHTML = words.slice(0, mid).join(" "); if (fits()) lo = mid; else hi = mid - 1; }
+        let lo = most([...el.children], (k) => { el.innerHTML = words.slice(0, k).join(" "); });
         if (words.length - lo < 4) lo = words.length - 4;      // at least a few words go on to the next page
         if (lo >= 6) {
           el.innerHTML = words.slice(0, lo).join(" ");
@@ -1210,7 +1242,7 @@ function showBook(course, questions, to = null, at = null) {
     const bar = document.querySelector(".book-bar");
     if (bar) window.scrollTo(0, Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 6));
   }
-  if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (stage.isConnected) { at = first(pages[cur]); open0(); } });
+  if (Array.from(document.fonts).some((face) => face.status === "loading")) document.fonts.ready.then(() => { if (stage.isConnected) { at = first(pages[cur]); open0(); } });
 
   if (bookEvents) bookEvents();
   let wide = window.innerWidth, tall = window.innerHeight, timer = 0;
