@@ -271,7 +271,7 @@ source: Lasker's Manual of Chess, Third Book, example 22
 | Sometimes a piece, without intending to, performs a task favourable to the opponent. For instance, it obstructs a passed pawn that would otherwise Queen; or it renders a too feeble resistance and threatens to fall an easy prey. Such pieces are possessed of a veritable fury of aggression. They run "amok." They are desperadoes.
 |_ The "desperado" motif is very frequent.
 ## The desperado rook
-| 23. Black to play. In diagram 23 the Rook is desperado. As long as it stays on a1 merely protecting a2 everything is in danger. Therefore it seeks a target, the most valuable to the opponent, the King.
+| 23. Black to play. Here the Rook is desperado. As long as it stays on a1 merely protecting a2 everything is in danger. Therefore it seeks a target, the most valuable to the opponent, the King.
 fen: 7k/8/6P1/7P/8/1B6/p1K5/r7 b - - 0 1
 as: b
 source: Lasker's Manual of Chess, Third Book, example 23
