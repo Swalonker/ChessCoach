@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.23f";
+const VERSION = "2026.12.23l";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,34 +12,34 @@ const VERSION = "2026.12.23f";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261223f";
-import { showStats } from "./statsview.js?v=20261223f";
-import { viewIsNew, newTag, opened as openedView, updates as whatsNew } from "./whatsnew.js?v=20261223f";
-import * as core from "./core.js?v=20261223f";
-import { openArchive } from "./store.js?v=20261223f";
-import { PIECES } from "./pieces.js?v=20261223f";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261223f";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261223f";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261223f";
-import { playerProfile } from "./profile.js?v=20261223f";
-import { Chess } from "./chess.js?v=20261223f";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261223f";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261223f";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261223f";
-import { buildBot } from "./bots.js?v=20261223f";
-import * as account from "./account.js?v=20261223f";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261223f";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261223f";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261223f";
-import * as quest from "./quest.js?v=20261223f";
-import * as aiCoach from "./aicoach.js?v=20261223f";
-import * as own from "./mypuzzles.js?v=20261223f";
-import { BotEngine, chooseMove } from "./bots.js?v=20261223f";
-import { showCourses, showMiddlegame, mountEndgameCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261223f";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261223f";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261223f";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261223f";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261223f";
+import { logAttempt } from "./traininglog.js?v=20261223l";
+import { showStats } from "./statsview.js?v=20261223l";
+import { viewIsNew, newTag, opened as openedView, updates as whatsNew } from "./whatsnew.js?v=20261223l";
+import * as core from "./core.js?v=20261223l";
+import { openArchive } from "./store.js?v=20261223l";
+import { PIECES } from "./pieces.js?v=20261223l";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261223l";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261223l";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261223l";
+import { playerProfile } from "./profile.js?v=20261223l";
+import { Chess } from "./chess.js?v=20261223l";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261223l";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261223l";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261223l";
+import { buildBot } from "./bots.js?v=20261223l";
+import * as account from "./account.js?v=20261223l";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261223l";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261223l";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261223l";
+import * as quest from "./quest.js?v=20261223l";
+import * as aiCoach from "./aicoach.js?v=20261223l";
+import * as own from "./mypuzzles.js?v=20261223l";
+import { BotEngine, chooseMove } from "./bots.js?v=20261223l";
+import { showCourses, showMiddlegame, mountEndgameCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261223l";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261223l";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261223l";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261223l";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261223l";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -918,6 +918,8 @@ function showHome() {
     if (button) button.onclick = showImport;
   }
   wireMain();
+  fitHistory();
+  if (document.fonts) document.fonts.ready.then(() => { if (document.getElementById("app").dataset.view === "home") fitHistory(); });
   for (const b of view.querySelectorAll("[data-upd]")) b.onclick = () => {
     const to = document.querySelector(`#nav button[data-view="${b.dataset.upd}"]`);
     window.scrollTo(0, 0);
@@ -3467,6 +3469,33 @@ function dropPreview() {
 // Accuracy from the winning chances lost per move (the usual curve).
 const accuracy = (g) => Math.max(0, Math.min(100, Math.round(103.17 * Math.exp(-0.0435 * (g.avg_loss || 0)) - 3.17)));
 
+// Wide screens: Game history shows as many games as fit beside the Your games and
+// What's new cards, and its card ends level with What's new. Rows already in the
+// page move out of "All N games", so their click handlers stay attached.
+function fitHistory() {
+  const mid = view.querySelector(".home-mid"), card = mid && mid.querySelector(".card.history"), side = mid && mid.querySelector(".home-side");
+  if (!card || !side) return;
+  card.style.minHeight = "";
+  if (side.offsetTop !== card.offsetTop || side.offsetLeft <= card.offsetLeft) return;   // one column: leave it
+  const more = card.querySelector("details.more-games");
+  while (more) {
+    const next = more.querySelector(".history-row");
+    if (!next) { more.remove(); break; }
+    const last = card.querySelectorAll(":scope > .history-row");
+    const h = last.length ? last[last.length - 1].offsetHeight : 62;
+    if (card.offsetHeight + h > side.offsetHeight) break;
+    more.before(next);
+  }
+  if (more && more.isConnected) {
+    const left = more.querySelectorAll(".history-row").length;
+    const summary = more.querySelector("summary");
+    if (summary) summary.textContent = `All ${state.games.length} games`;
+    if (!left) more.remove();
+  }
+  card.style.minHeight = side.offsetHeight + "px";
+}
+addEventListener("resize", () => { if (document.getElementById("app").dataset.view === "home") fitHistory(); });
+
 function gameHistory() {
   const games = state.games.slice().sort(byNewest);
   const row = (g) => {
@@ -4658,7 +4687,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223f" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223l" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4704,7 +4733,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223f" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223l" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -6518,7 +6547,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261223f"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261223l"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8990,7 +9019,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261223f"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261223l"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -9039,7 +9068,7 @@ function openTactics() {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261223f"), ({ showTactics }) => showTactics({ view, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261223l"), ({ showTactics }) => showTactics({ view, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     level: weakLevel,
@@ -9074,7 +9103,7 @@ function openBoard() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261223f"), ({ showBoard }) => showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
+  later(() => import("./board.js?v=20261223l"), ({ showBoard }) => showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
     openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } }));
 }
 
@@ -9172,7 +9201,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261223f"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261223l"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     // The engines an import uses: the coach's own and one per spare core.
     async engines(count) {
