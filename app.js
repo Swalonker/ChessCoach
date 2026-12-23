@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.23h";
+const VERSION = "2026.12.23k";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,34 +12,34 @@ const VERSION = "2026.12.23h";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261223h";
-import { showStats } from "./statsview.js?v=20261223h";
-import { viewIsNew, newTag, opened as openedView, updates as whatsNew } from "./whatsnew.js?v=20261223h";
-import * as core from "./core.js?v=20261223h";
-import { openArchive } from "./store.js?v=20261223h";
-import { PIECES } from "./pieces.js?v=20261223h";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261223h";
-import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261223h";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261223h";
-import { playerProfile } from "./profile.js?v=20261223h";
-import { Chess } from "./chess.js?v=20261223h";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261223h";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261223h";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261223h";
-import { buildBot } from "./bots.js?v=20261223h";
-import * as account from "./account.js?v=20261223h";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261223h";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261223h";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261223h";
-import * as quest from "./quest.js?v=20261223h";
-import * as aiCoach from "./aicoach.js?v=20261223h";
-import * as own from "./mypuzzles.js?v=20261223h";
-import { BotEngine, chooseMove } from "./bots.js?v=20261223h";
-import { showCourses, showMiddlegame, mountEndgameCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261223h";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261223h";
-import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261223h";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261223h";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261223h";
+import { logAttempt } from "./traininglog.js?v=20261223k";
+import { showStats } from "./statsview.js?v=20261223k";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261223k";
+import * as core from "./core.js?v=20261223k";
+import { openArchive } from "./store.js?v=20261223k";
+import { PIECES } from "./pieces.js?v=20261223k";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261223k";
+import { weakSpots, weekPlan, categoryOf } from "./weakspots.js?v=20261223k";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261223k";
+import { playerProfile } from "./profile.js?v=20261223k";
+import { Chess } from "./chess.js?v=20261223k";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261223k";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261223k";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261223k";
+import { buildBot } from "./bots.js?v=20261223k";
+import * as account from "./account.js?v=20261223k";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261223k";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261223k";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261223k";
+import * as quest from "./quest.js?v=20261223k";
+import * as aiCoach from "./aicoach.js?v=20261223k";
+import * as own from "./mypuzzles.js?v=20261223k";
+import { BotEngine, chooseMove } from "./bots.js?v=20261223k";
+import { showCourses, showMiddlegame, mountEndgameCourses, showBooks, showCourse, showFirstLines, routineLine, miniArrow } from "./coursesview.js?v=20261223k";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261223k";
+import { dueCount, started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261223k";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261223k";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261223k";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -810,8 +810,8 @@ async function homeRecommend() {
       const c = byId.get(p.id), s = courseStatus(c);
       return `<button class="rec-tile" data-rec="${c.id}">
         <span class="rec-cover">${stillBoard(c.cover, c.side)}</span>
-        <span class="tile-badge ${p.tag}">${esc(p.why)}</span>${p.tag === "plan" ? newTag("plan-home") : ""}
-        <strong>${esc(c.title)}</strong>
+        <span class="tile-badge ${p.tag}">${esc(p.why)}</span>
+        <strong>${esc(c.title)}${p.tag === "plan" ? newTag("plan-home") : ""}</strong>
         ${s.learned ? `<small>${s.learned} of ${s.total}</small>` : ""}</button>`;
     }).join("")}</div>`;
   box.hidden = false;
@@ -838,18 +838,43 @@ async function homeRecommend() {
   };
 }
 
-// "What's new": the latest updates (whatsnew.js entries with a title), each opening its page.
-const UPDATES_SHOWN = 5;
+// "What's new", day by day (Sebastian, 2026-12-23: "make it per day ... if you click on one
+// day, it'll show you everything that we did in a day"): the last week of work as days to
+// open, the older days under Earlier. The lines come from whatsnew.js; one about another page opens it.
+const UPDATE_DAYS = 7;
 function updatesCard() {
-  const list = whatsNew();
-  if (!list.length) return "";
-  const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  const row = (u) => `<button class="upd-row" data-upd="${u.view}"><span class="upd-date">${day(u.date)}</span>
-    <span class="upd-what">${esc(u.title)}${u.fresh ? `<span class="new-tag">New</span>` : ""}</span><span class="course-go" aria-hidden="true">›</span></button>`;
-  const more = list.slice(UPDATES_SHOWN, 16);
+  const days = updateDays(aiCoach.available());
+  if (!days.length) return "";
+  const at = state.updatesAt || (state.updatesAt = { open: new Set(), top: 0 });      // what you opened stays open
+  const name = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const line = (u) => (u.view === "home" ? `<div class="upd-row"><span>${esc(u.title)}</span></div>`
+    : `<button class="upd-row" data-upd="${u.view}"><span>${esc(u.title)}</span><span class="course-go" aria-hidden="true">›</span></button>`);
+  const fold = (key, label, count, body) => `<details class="upd-day" data-day="${key}"${at.open.has(key) ? " open" : ""}>
+    <summary><span class="upd-date">${label}</span><span class="upd-count">${count}</span></summary>
+    <div class="upd-list">${body}</div></details>`;
+  const day = (d) => fold(d.date, name(d.date) + (d === days[0] && d.fresh ? `<span class="new-tag">New</span>` : ""),
+    `${d.items.length} update${d.items.length === 1 ? "" : "s"}`, d.items.map(line).join(""));
+  const older = days.slice(UPDATE_DAYS);
   return `<div class="card home-updates"><h3 class="section">What's new</h3>
-    <div class="upd-list">${list.slice(0, UPDATES_SHOWN).map(row).join("")}</div>
-    ${more.length ? `<details class="upd-more"><summary>More</summary><div class="upd-list">${more.map(row).join("")}</div></details>` : ""}</div>`;
+    <div class="upd-days">${days.slice(0, UPDATE_DAYS).map(day).join("")}
+      ${older.length ? fold("earlier", "Earlier", `${older.length} day${older.length === 1 ? "" : "s"}`, older.map(day).join("")) : ""}</div></div>`;
+}
+
+function wireUpdates() {
+  const box = view.querySelector(".upd-days"), at = state.updatesAt;
+  if (!box) return;
+  box.scrollTop = at.top;
+  box.onscroll = () => { at.top = box.scrollTop; };
+  for (const d of box.querySelectorAll("details")) d.ontoggle = () => {
+    const key = d.dataset.day;
+    if (d.open === at.open.has(key)) return;            // it was drawn this way
+    if (!d.open) { at.open.delete(key); return; }
+    at.open.add(key);
+    // On wide screens the list scrolls inside the card: bring what just opened into view.
+    const hidden = d.offsetTop + d.offsetHeight - box.scrollTop - box.clientHeight;
+    if (hidden > 0 && box.scrollHeight > box.clientHeight) box.scrollTo({ top: Math.min(d.offsetTop, box.scrollTop + hidden), behavior: "smooth" });
+  };
+  for (const b of box.querySelectorAll("[data-upd]")) b.onclick = () => { window.scrollTo(0, 0); openRoute({ view: b.dataset.upd }); };
 }
 
 function showHome() {
@@ -918,13 +943,8 @@ function showHome() {
     if (button) button.onclick = showImport;
   }
   wireMain();
-  fitHistory();
-  if (document.fonts) document.fonts.ready.then(() => { if (document.getElementById("app").dataset.view === "home") fitHistory(); });
-  for (const b of view.querySelectorAll("[data-upd]")) b.onclick = () => {
-    const to = document.querySelector(`#nav button[data-view="${b.dataset.upd}"]`);
-    window.scrollTo(0, 0);
-    if (to && b.dataset.upd !== "home") to.click();
-  };
+  wireHistory();
+  wireUpdates();
   for (const b of view.querySelectorAll("[data-game]")) {
     const open = (e) => {
       if (e.target.closest("[data-review]")) return;
@@ -1834,7 +1854,7 @@ function rememberSeenGames() {
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
 const LEARN = ["courses", "middlegame", "endgames", "books", "quest"];
-// The home page belongs to no tab (Sebastian, 2026-12-22: Train is not lit on the home page).
+// The home page belongs to no tab and no menu: the logo opens it.
 const TRAIN = ["puzzles", "routine", "practice", "board", "coach", "strategy"];
 const ME = ["profile", "stats"];          // Stats sits under Profile (Sebastian, 2026-12-22)
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["profile-tab", "profile-menu", ME]];
@@ -3469,33 +3489,10 @@ function dropPreview() {
 // Accuracy from the winning chances lost per move (the usual curve).
 const accuracy = (g) => Math.max(0, Math.min(100, Math.round(103.17 * Math.exp(-0.0435 * (g.avg_loss || 0)) - 3.17)));
 
-// Wide screens: Game history shows as many games as fit beside the Your games and
-// What's new cards, and its card ends level with What's new. Rows already in the
-// page move out of "All N games", so their click handlers stay attached.
-function fitHistory() {
-  const mid = view.querySelector(".home-mid"), card = mid && mid.querySelector(".card.history"), side = mid && mid.querySelector(".home-side");
-  if (!card || !side) return;
-  card.style.minHeight = "";
-  if (side.offsetTop !== card.offsetTop || side.offsetLeft <= card.offsetLeft) return;   // one column: leave it
-  const more = card.querySelector("details.more-games");
-  while (more) {
-    const next = more.querySelector(".history-row");
-    if (!next) { more.remove(); break; }
-    const last = card.querySelectorAll(":scope > .history-row");
-    const h = last.length ? last[last.length - 1].offsetHeight : 62;
-    if (card.offsetHeight + h > side.offsetHeight) break;
-    more.before(next);
-  }
-  if (more && more.isConnected) {
-    const left = more.querySelectorAll(".history-row").length;
-    const summary = more.querySelector("summary");
-    if (summary) summary.textContent = `All ${state.games.length} games`;
-    if (!left) more.remove();
-  }
-  card.style.minHeight = side.offsetHeight + "px";
-}
-addEventListener("resize", () => { if (document.getElementById("app").dataset.view === "home") fitHistory(); });
-
+// Every game is in this card. Beside the Your games and What's new cards it is exactly as
+// tall as they are and the list scrolls inside it (Sebastian, 2026-12-23). In one column
+// (phones) the first eight show, with a button for the rest. See .history-list in style.css.
+const HISTORY_SHOWN = 8;
 function gameHistory() {
   const games = state.games.slice().sort(byNewest);
   const row = (g) => {
@@ -3510,12 +3507,32 @@ function gameHistory() {
       <span class="date">${esc(g.date || "")}</span>
       <button class="review-btn" data-review="${esc(g.key)}" title="Full analysis: every move labelled, evaluation graph, visual aids">Review</button></div>`;
   };
-  return `<div class="card history"><h2>Game history</h2>
-    <div class="history-head"><span></span><span>Players</span><span class="num">Accuracy</span><span class="num">Puzzles</span>
-      <span class="num hide-small">Moves</span><span class="date">Date</span><span></span></div>
-    ${games.slice(0, 8).map(row).join("")}
-    ${games.length > 8 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(8).map(row).join("")}</details>` : ""}
+  const all = games.length > HISTORY_SHOWN;
+  return `<div class="card history">
+    <div class="history-top"><h2>Game history</h2>${all ? `<span class="history-count">${games.length} games</span>` : ""}</div>
+    <div class="history-list">
+      <div class="history-head"><span></span><span>Players</span><span class="num">Accuracy</span><span class="num">Puzzles</span>
+        <span class="num hide-small">Moves</span><span class="date">Date</span><span></span></div>
+      ${games.map(row).join("")}
+    </div>
+    ${all ? `<button class="history-all" id="history-all" aria-expanded="false">All ${games.length} games</button>` : ""}
   </div>`;
+}
+
+function wireHistory() {
+  const list = view.querySelector(".history-list");
+  if (!list) return;
+  // Back from a game, the list is where you left it. After an import it starts at the top.
+  const n = state.games.length;
+  if (state.historyAt && state.historyAt.games === n) list.scrollTop = state.historyAt.top;
+  list.onscroll = () => { state.historyAt = { games: n, top: list.scrollTop }; };
+  const all = document.getElementById("history-all");
+  if (all) all.onclick = () => {
+    const open = list.classList.toggle("open");
+    all.setAttribute("aria-expanded", String(open));
+    all.textContent = open ? "Show fewer" : `All ${n} games`;
+    if (!open) list.closest(".card").scrollIntoView({ block: "start" });
+  };
 }
 
 function startWalk(game) {
@@ -4687,7 +4704,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223h" alt="Coach"></span>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223k" alt="Coach"></span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -4733,7 +4750,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223h" alt="Coach"></span></div>
+      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=20261223k" alt="Coach"></span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -6547,7 +6564,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261223h"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261223k"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8902,6 +8919,7 @@ function go(show) {
   state.review = null;
   show();
 }
+// The logo is the only way home: no menu lists it (Sebastian, 2026-12-23).
 document.getElementById("home-button").onclick = () => go(showHome);
 
 // The options menu, opened from the header.
@@ -8973,7 +8991,6 @@ function showAiOption(on = true) {
     if (now) aiCoach.access().then((a) => { if (a.allowed && who === now) showAiOption(); });
   });
 }
-document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(openMiddlegame);
@@ -9018,7 +9035,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261223h"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261223k"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -9071,7 +9088,7 @@ function openBoard() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261223h"), ({ showBoard }) => showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
+  later(() => import("./board.js?v=20261223k"), ({ showBoard }) => showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
     openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } }));
 }
 
@@ -9169,7 +9186,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261223h"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261223k"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     // The engines an import uses: the coach's own and one per spare core.
     async engines(count) {
