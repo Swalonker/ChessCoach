@@ -9,14 +9,14 @@ audio: bm_lewis
 order: 2
 level: All levels
 cover: rn1q1rk1/pbp1bppp/1p2p3/3pP3/3P3P/2NB1N2/PPP2PP1/R2QK2R w KQ - 1 10
-blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board. Lectures one to nine so far: development, the openings, the attack and the defence.
+blurb: The world champion's twelve London lectures of 1895, in his own words, with every game he shows on a board: development, the openings, attack, defence and the end game.
 // Source: Emanuel Lasker, Common Sense in Chess (London 1896), an abstract of twelve lectures
 // given in London in the spring of 1895. The author died in 1941, so the book is in the public
 // domain. The "|" lines are the book's own words, with the moves rewritten in modern notation;
 // the "|?" side lines are the variations the text gives. The notes on the moves, the "="
 // summaries and the "!" puzzles are written for this site in our own words. Where Stockfish
 // finds something the book did not, the note says so.
-// Lectures 1 to 9 are complete. Lectures 10 to 12 are still to come.
+// All twelve lectures are complete.
 
 part: Lectures | 1 | The first lecture: mobilise
 # The first lecture: mobilise
@@ -932,4 +932,62 @@ source: Common Sense in Chess, lecture 11
 | 7.Kc4. The Black forces being all engaged by the combined action of the White Rook, passed Pawn and Bishop, the co-operation of the King is all that is necessary to decide the day.
 | Examples concerning the power of the King could be readily multiplied. But we leave this for a future occasion, the King as an assailant, or as strong protective power being an essential element, yea, almost an organic part of each approximately even end game.
 !? 12 1 | Rook, bishop and the d7 pawn tie up every Black piece. What decides the day? | The king marches across to the queen's side and c8 | Push the f-pawn ~ It gives Black's pieces air and changes nothing on the queen's side. | Take on g6 with the bishop ~ The bishop must keep watching e8 and the pawn on d7.
+
+part: Lectures | 12 | The twelfth lecture: rook, bishop and knight in the ending
+# The twelfth lecture: rook, bishop and knight in the ending
+> The rook belongs behind passed pawns, the bishop and knight change their value with the obstructions on the board. Three endings from correspondence and master play close the lectures.
+| Another piece whose power increases the more the end game stage is approaching is the Rook. His fighting capacity against the adverse King is enormous, and exactly what makes him a valuable instrument for attack as well as defence. In conjunction with his own King he can checkmate the hostile King driven to the edge of the board.
+| Without any kind of support he can give untold checks to the adverse King, until the same is obliged to approach the Rook, perhaps against the best interests of his game, or forced to protect himself behind some kind of obstruction. On account of his attacking qualities, he is always a valuable ally when you want to force any obstructions out of the way, for instance, of passed Pawns; but he is less fit for fighting against them, and really too valuable a piece to be given away for such a purpose, if other alternatives are open.
+|_ The best way to stop an adverse passed Pawn with a Rook is to place the Rook behind it, as his reach will increase the more the Pawn advances.
+| He can stop, and even win (if they are unsupported) two passed Pawns, of which one is on the sixth, the other on the fifth row; but two passed Pawns on the sixth row will Queen against him, if united. He can attack, if unobstructed, any square of the board in one move, and will command fourteen at a time. This enables him to restrict the opposite King to a portion of the board.
+| The Bishop is very much less fit for assault against the King, or for restricting his approach, than the Rook. His great value consists in two things: that he can stop adverse Pawns from a long distance and from a number of squares, and that a Pawn and a Bishop may protect each other, so as to make both of them comparatively safe against the King or superior pieces. His chessboard, however, contains only thirty-two squares, so that his importance may be exaggerated when you have the superiority of position, or almost annihilated when the opposite is the case.
+| The Knight is, unless circumstances are very favourable, the weakest piece of all. His great power is that he cannot be obstructed. When obstructions abound, and when he can occupy a strong point near the enemy's line, he can be an invaluable ally. His reach never exceeds eight points, and he may be obliged to take five moves to cross the board from one point to another. On an extended field of battle he must therefore choose the wing to which he will give his support, or very much lose in value.
+|_ The more obstructions disappear, the stronger the bishop is against the knight; where pawns form blocks, the knight finds his best chance. Two bishops are as a rule appreciably stronger than two knights or a bishop and a knight.
+## Knight against bishop: a correspondence game
+| From a correspondence game.
+fen: 4b1k1/6pp/1pp5/8/2pP4/2N5/PP3PPP/6K1 w - - 0 1
+source: Common Sense in Chess, lecture 12
+1. Ne4 {The knight heads for d6 and c5.} 1... b5 {Black guards c5.} 2. a3 {Now all the Black squares on the queen's side belong to White.} 2... Bg6 3. f3 3... Kf7 4. Kf2 4... Ke6 5. Ke3 5... h6 6. g4 6... Kd5 7. Nc3+ 7... Kd6 8. f4 8... Be8 {Better to keep the bishop behind the pawns.} 9. f5 9... Bd7 10. Ne4+ 10... Ke7 11. Kf4 11... Be8 12. Ke5 12... Bf7 13. h4 13... Bd5 14. g5 14... hxg5 15. hxg5 15... Bg8 16. g6 {And Black resigns, as f6 will soon decide.}
+= With a3 the knight owns the dark squares on the queen's side, while the king and the king's side pawns march forward.
+| 2.a3. Now all the Black squares on the queen's side are in possession of White; nor can this be changed, as the Black King is necessary on the king's side to fight against the White Pawns.
+| 8...Be8. It would have been more advisable to keep the Bishop in the rear of the advancing Pawns. 10...Ke7. If 10...Kd5; 11.f6 will force the exchange of Knight against Bishop, and the extra Pawn will easily win.
+!? 2 1 | Black has played b5 to guard c5. How does White take hold of the queen's side? | a3, so that every dark square there belongs to White | b3, attacking c4 ~ Then cxb3 axb3 and Black's pawns are free. | Nd6, attacking b5 ~ It goes nowhere yet: first fix the pawns with a3.
+!! 2 1 | Fix Black's pawns on the light squares.
+!! 30 1 | Finish it: f6 will soon decide.
+
+## Rook and knight: another correspondence game
+| From another game by correspondence. Black to move.
+fen: 8/p1p3p1/1p1k1pn1/3p4/3P2P1/PP1KPP2/3N2r1/7R b - - 0 1
+source: Common Sense in Chess, lecture 12
+as: b
+1... c5 {Strong, and embarrassing to White.} 2. Rh7 {Unsatisfactory enough.} 2... cxd4 {Black takes.} 3. exd4 {White takes back.} 3... Nf4+ {The knight jumps in with check.} 4. Kc3 {The king steps back.} 4... Ne6 {Now White can do nothing effectual.} 5. Kd3 5... a5 6. Ke3 6... Rg1 {This manoeuvre with the rook is splendid.} 7. Rh8 7... Rc1 8. Rb8 8... Rc3+ 9. Kf2 9... Nxd4 10. Rxb6+ 10... Ke5 11. Rb7 11... Kf4 12. g5 12... Re3 {And White resigns.}
+= The c5 break took the only guard from e5; the knight and the rook then won the d-pawn and the king walked in.
+| 1...c5. Strong, and embarrassing to White. The Pawn engages the d-pawn, which is the only White piece that commands the point e5. It can therefore not take the hostile Pawn, as after 2.dxc5+, bxc5, White has no means to stop the check at e5, which would soon prove fatal to him.
+| 2.Rh7, unsatisfactory enough; but the Knight cannot move to any square improving his position, and without exposing the White Pawns to the attack of the Rook.
+| 4...Ne6. Now White can do nothing effectual. If the Rook moves, Black will win the d-pawn.
+| 6...Rg1. This manoeuvre with the Rook is splendid. He threatens now Rc1 and Rc3+, winning the d-pawn. White cannot frustrate that plan, e.g. 7.Kd3, Rc1; 8.a4, Nf4+; 9.Ke3, g5; 10.Kf2, Rd1, etc.
+| 11...Kf4. If now 12.Rxg7, Rc2; 13.Ke1, Ke3; 14.Re7+, Kd3; 15.Nf1, Nxd4+; 16.Kd1, d4, and White has no satisfactory move left. After 12.g5 Re3 White resigns, for after 13.gxf6, gxf6; 14.Rf7, f5, his position becomes altogether untenable.
+!? 0 1 | White's d-pawn is the only piece guarding e5. What does Black play? | c5, engaging the d-pawn | Nf4+, checking at once ~ The knight is exchanged off. First make the d-pawn busy. | Rg1, swapping rooks ~ Black's rook is the strongest piece here: keep it.
+!! 0 1 | Engage the only pawn that guards e5.
+!! 4 1 | Jump in with the knight.
+!! 10 1 | Find the splendid rook manoeuvre.
+
+## Schlechter against Tchigorin, Hastings 1895
+| The following position occurred in a match game at Hastings, 1895, between Messrs. Schlechter and Tchigorin. It was White's turn to move, and the game went on as follows.
+fen: 3r3r/1ppnk3/p3np2/4p1pp/4P3/1PPNBPP1/1P2K2P/R2R4 w - - 0 1
+source: Common Sense in Chess, lecture 12
+as: b
+1. b4 {A pawn move without a clearly defined purpose.} 1... Rdg8 {Black's rook goes to g8.} 2. Rg1 {White leaves the d-file.} 2... g4 {Black pushes.} 3. f4 3... Nd8 4. f5 4... Nf7 5. Nf2 5... Nd6 6. Bc5 6... Nb6 {Not Nxc5.} 7. Nd1 7... Nc8 8. Ne3 8... Kf7 {Now the e-pawn has become indefensible.} 9. Nd5 9... c6 10. Nc7 10... Nxe4 11. Rad1 11... Nxc5 12. bxc5 12... Rd8 13. Ne6 13... Rxd1 14. Rxd1 14... Ke7 15. h4 {In opening files for the Black rook he plays Black's game.} 15... gxh3 16. Rh1 16... Kf7 17. Rxh3 17... Ne7 18. g4 18... h4 19. c4 19... Ng6 20. fxg6+ 20... Kxe6 21. g7 21... Rg8 22. Rxh4 22... Rxg7 23. Ke3 23... Kf7 24. b4 24... Kg6 25. Rh8 25... f5 26. gxf5+ 26... Kxf5 27. Rh5+ 27... Ke6 28. Rh6+ 28... Kd7 29. b5 29... axb5 30. cxb5 30... cxb5 31. Ke4 31... Re7 32. Rb6 32... Kc7 33. Rxb5 33... Kc6 34. Ra5 34... Re8 {This rook manoeuvre wins a move.} 35. Ra7 35... Re6 36. Ra5 36... Re7 37. Ra1 37... Kxc5 38. Rc1+ 38... Kd6 39. Rd1+ 39... Kc6 40. Rc1+ 40... Kd7 41. Rc5 41... Kd6 42. Rc2 42... b5 43. Rb2 43... Kc5 {And White resigned the struggle which Black had masterfully conducted.}
+= White's purposeless pawn moves and his rook leaving the d-file gave Black strong points; the rook manoeuvre that wins a move decided the ending.
+| 1.b4. A Pawn move without a clearly defined purpose is to be blamed. The Pawn at b4 takes away a good square from the Knight, which that piece ought to have occupied at once in order to threaten Nd5, and to force the advance c6, which would greatly increase the strength of the Bishop. Moreover, it leaves a strong point at c5 to the Black Knights, which White can only guard by another advance of a Pawn.
+| 2.Rg1. He ought not to leave the important d-file with his Rook. All defensive purposes could be served just as well by 2.h3, which would enable him to reply to 2...g4 with 3.fxg4, hxg4; 4.h4 and to 2...h4 with g4.
+| 6...Nb6. Not 6...Nxc5, as 7.bxc5, Nf8 moves; 8.f6 would follow. 7.Nd1. Now decidedly Rd1 was at the right place, when, for instance, 7...Rd8; 8.Rxd7, Rxd7; 9.Rd1 would lead to a probable draw.
+| 8...Kf7. Now the e-pawn has become indefensible.
+| 15.h4. In thus opening up files for the Black Rook he plays Black's game. 15.f4 is by far preferable.
+| 23...Kf7. It remains to force the exchange of the last Pawn on the king's side, in order to have there all lines free, and a clear superiority.
+| 34...Re8. This manoeuvre with the Rook, which wins a move, decides the game. The White King dare not move, as otherwise the Black e-pawn advances still further: so all White's moves are forced.
+| And White resigned the struggle which Black had masterfully conducted.
+|_ The End.
+!! 15 1 | Black's knights stand well. Make the e-pawn White's weakness: bring the king.
+!! 67 1 | Win a move with the rook.
 
