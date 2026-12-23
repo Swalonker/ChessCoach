@@ -4,9 +4,9 @@
 //
 // app.js hands in what this page needs (see showScout), as it does for Bots.
 
-import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261224f";
+import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261224g";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261224f";
+  newestChunks, scoutStore, SCOUT_GAMES } from "./scout.js?v=20261224g";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
