@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: puzzles, routine, courses,
+//   view  the page it lives on (a data-view of a #nav button: puzzles, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries

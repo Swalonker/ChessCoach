@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224c";
-import * as aiCoach from "./coachaccess.js?v=20261224c";
-import { BOOKS } from "./authors.js?v=20261224c";
-import { miniArrow } from "./pieces.js?v=20261224c";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224c";
-import { logAttempt } from "./traininglog.js?v=20261224c";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224c";
+import * as core from "./core.js?v=20261224d";
+import * as aiCoach from "./coachaccess.js?v=20261224d";
+import { BOOKS } from "./authors.js?v=20261224d";
+import { miniArrow } from "./pieces.js?v=20261224d";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224d";
+import { logAttempt } from "./traininglog.js?v=20261224d";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224d";
 
-const V = "20261224c";
+const V = "20261224d";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1842,6 +1842,26 @@ export function routineLine(deps, course, line, hooks) {
   showLine();
 }
 
+/**
+ * A lesson on some lines of a course, opened from another page (the Openings
+ * page): the new ones are taught, and when you know them all they are asked from
+ * memory. `home` = { label, go, nav }: the button that ends the lesson, where it
+ * leads, and the page it belongs to.
+ */
+export async function learnLines(deps, courseId, lineIds, home) {
+  app = deps;
+  stop();
+  let course = null;
+  try { course = await loadCourse(courseId); } catch (err) { course = null; }
+  const lines = course ? lineIds.map((id) => course.lines.find((l) => l.id === id)).filter(Boolean) : [];
+  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again."); return home.go(); }
+  const fresh = lines.filter((l) => !known(l.id));
+  window.scrollTo(0, 0);
+  if (fresh.length) startLearn(course, fresh);
+  else startReview(course, lines, lines.every((l) => known(l.id).d > Date.now()));
+  if (run) run.home = home;
+}
+
 // The routine's steps as dots over the board: done, now, still to come.
 function routineStrip(h) {
   return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
@@ -2938,15 +2958,15 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 function summary() {
   const r = run;
   run = null;
-  app.setNav("courses", { deep: true });
+  app.setNav((r.home && r.home.nav) || "courses", { deep: true });
   const clean = r.results.filter((x) => x.clean).length;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
       <h2>${r.mode === "learn" ? `${plural(r.results.length, "new line")} learned` : `${clean} of ${r.results.length} from memory`}</h2>
       <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
-      <button class="btn" id="to-course">Back to the course</button>
+      <button class="btn" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
     </div>${streakCard()}`;
-  document.getElementById("to-course").onclick = () => showCourse(app, r.course.id);
+  document.getElementById("to-course").onclick = () => (r.home ? r.home.go() : showCourse(app, r.course.id));
 }
 
 // ------------------------------------------------------------ the quiz
