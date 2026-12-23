@@ -1831,7 +1831,7 @@ function rememberSeenGames() {
 
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
-const LEARN = ["courses", "middlegame", "endgames", "books", "quest"];
+const LEARN = ["courses", "middlegame", "tactics", "endgames", "books", "quest"];
 // The home page belongs to no tab (Sebastian, 2026-12-22: Train is not lit on the home page).
 const TRAIN = ["puzzles", "routine", "practice", "board", "coach", "strategy"];
 const ME = ["profile", "stats"];          // Stats sits under Profile (Sebastian, 2026-12-22)
@@ -1880,7 +1880,7 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", puzzles: "puzzles", routine: "routine", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", puzzles: "puzzles", routine: "routine", courses: "courses", middlegame: "middlegame", tactics: "tactics", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
@@ -5864,9 +5864,9 @@ function tacticSummary() {
       <h2>${clean} of ${results.length} solved first time</h2>
       <p class="muted">${clean === results.length ? "A clean sweep." : "The ones with a wrong try are worth another look: the theme is still the same."}</p>
       ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
-      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? (run.back === "strategy" ? "Your openings" : "Practice") : run && run.home ? "Endgames" : "Training"}</button></div>`;
+      <button class="btn secondary" id="tactics-home">Back to ${run && run.plan ? (run.back === "strategy" ? "Your openings" : "Practice") : run && run.home ? run.homeName || "Endgames" : "Training"}</button></div>`;
   const more = document.getElementById("more-tactics");
-  if (more) more.onclick = () => (run.weak ? weakTactics(run.weak) : startTactics(run.angle, run.name, run.home));
+  if (more) more.onclick = () => (run.more ? run.more() : run.weak ? weakTactics(run.weak) : startTactics(run.angle, run.name, run.home));
   document.getElementById("tactics-home").onclick = () => { window.scrollTo(0, 0); (run && run.plan ? (run.back === "strategy" ? showStrategy : showPractice) : (run && run.home) || showHome)(); };
 }
 
@@ -8948,6 +8948,7 @@ document.querySelector('#nav [data-view="home"]').onclick = () => go(showHome);
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(openMiddlegame);
+document.querySelector('#nav [data-view="tactics"]').onclick = () => go(openTactics);
 document.querySelector('#nav [data-view="books"]').onclick = () => go(openBooks);
 document.querySelector('#nav [data-view="endgames"]').onclick = () => go(showEndgames);
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
@@ -9028,6 +9029,37 @@ function openMiddlegame() {
   state.replay = null;
   state.openings = null;
   showMiddlegame(courseDeps());
+}
+
+// Middlegame tactics as a learning path (tacticspath.js): pick a theme, the idea,
+// a famous game, practice, and the moments in your own games.
+function openTactics() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
+  later(() => import("./tacticspath.js?v=20261223f"), ({ showTactics }) => showTactics({ view, setNav, Board, stillBoard, track,
+    games: () => state.games,
+    importGames: showImport,
+    level: weakLevel,
+    packPuzzles: (theme, level, count) => quest.lessonPuzzles(theme, level, count),
+    seenPuzzles: () => quest.seenIds(),
+    runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
+    drill: (ids, label) => { clear(); startDrill(ids, label); },
+    // Lichess puzzles of the theme in the tactics runner; `back` is where its last page leads.
+    playPuzzles: (list, name, back, more) => {
+      clear();
+      const puzzles = list.map((p) => {
+        const board = new Chess(p.fen), first = p.moves[0];
+        const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+        return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating,
+          lead: { fen: p.fen, moves: [first] } };
+      });
+      quest.markSeen(puzzles.map((p) => p.id));
+      state.tactics = { angle: null, name, puzzles, pos: 0, results: [], home: back, homeName: name, more };
+      showTactic();
+    } }));
 }
 
 function openCourses() {

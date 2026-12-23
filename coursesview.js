@@ -1745,7 +1745,7 @@ function showLine() {
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `Daily routine · ${esc(run.routine.label)}` : `${esc(course.title)} · ${esc(chapter.title)}`}</p>
+    <p class="category">${run.routine && run.tactics ? `${esc(run.routine.eyebrow || "Daily routine")} · ${esc(run.routine.label)}` : `${esc(course.title)} · ${esc(chapter.title)}`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -1754,7 +1754,7 @@ function showLine() {
     </div><div class="side"><div class="scroll">
     <div class="card prompt" id="prompt">
       <p class="eyebrow" id="phase"></p>
-      <h2>${run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
+      <h2>${run.routine && run.routine.title ? esc(run.routine.title) : run.routine && run.tactics ? `${line.me === "w" ? "White" : "Black"} to move` : esc(line.name)}</h2>
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face course-face">${teacherImg()}</span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
@@ -2265,8 +2265,10 @@ async function play(o) {
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
   const auto = (at) => !drilling && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
-  while (o.at < end && (!mineAt(line, o.at) || auto(o.at))) {
-    await wait(o.at === 0 ? 450 : auto(o.at) ? 260 : 550);
+  // A famous game (the tactics path) is played for you up to its moment: `lead` plies.
+  const lead = (at) => !drilling && at < (line.lead || 0);
+  while (o.at < end && (!mineAt(line, o.at) || auto(o.at) || lead(o.at))) {
+    await wait(o.at === 0 ? 450 : lead(o.at) ? (line.lead - o.at > 6 ? 170 : 420) : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
@@ -2612,8 +2614,9 @@ function routineFinish(o) {
   const clean = o.slips === 0 && !o.practiceSlips;
   // Played again after it was done: practice only, the routine already has its result.
   if (run.again) return routineAgainDone(o, clean);
-  // The line goes into the course's schedule like any other.
-  if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
+  // The line goes into the course's schedule like any other (`loose`: it belongs to no course).
+  if (h.loose) { /* nothing to schedule */ }
+  else if (run.mode === "learn" && !known(line.id)) learned(line.id, undefined, run.course.id);
   else if (run.tactics || !run.practice) { if (known(line.id)) reviewed(line.id, clean, undefined, run.course.id); else learned(line.id, undefined, run.course.id); }
   practised(run.course.id);
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,

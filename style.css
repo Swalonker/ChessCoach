@@ -2471,3 +2471,29 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
   .path-pick.with-board { grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 76px; }
 }
+
+/* ---- middlegame tactics path (tacticspath.js) ---- */
+.tp-now { padding: 10px; margin: 0; }
+.tp-now .board-wrap, .tp-board .board-wrap { width: 100%; max-width: 440px; margin: 0 auto 8px; }
+.tp-cap { min-height: 4.1em; margin: 6px 2px 8px; line-height: 1.35; }
+.tp-cap b { color: var(--accent); margin-right: 4px; }
+.tp-now-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tp-now-foot h2 { margin: 0; font-family: var(--display); }
+.tp-now-foot .eyebrow { margin: 0 0 2px; min-height: 1em; }
+.tp-now-foot .btn { width: auto; margin: 0; padding-inline: 24px; }
+.tp-pick h3.section { margin-top: 0; }
+.tp-stage { display: grid; gap: 12px; }
+.tp-stage .card { margin: 0; }
+.tp-still { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
+.tp-still .mini-board { box-shadow: 0 0 0 3px #4a3524; }
+.tp-about { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.4; }
+.tp-actions { margin-bottom: 12px; }
+.tp-side .path-next { margin-top: 0; }
+.tp-side .btn + .path-next { margin-top: 8px; }
+@media (min-width: 900px) {
+  #app[data-view="tactics"] { max-width: 1040px; }
+  .tp-stage { grid-template-columns: minmax(360px, 500px) minmax(0, 1fr); align-items: start; }
+  .tp-board .board-wrap, .tp-still { max-width: 500px; }
+}
+.tp-actions, #tp-dock .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.tp-actions .btn, #tp-dock .pair .btn { margin: 0; }

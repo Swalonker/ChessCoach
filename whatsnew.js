@@ -105,6 +105,7 @@ export const NEW = [
   { id: "stats-in-profile", date: "2026-12-22", view: "stats", title: "Stats now sits under Profile" },
   { id: "course-tactics-lure", date: "2026-12-23", view: "middlegame", title: "New middlegame tactics: Lure and deflect, Surprise moves" },
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
+  { id: "tactics-path", date: "2026-12-23", view: "tactics", title: "Tactics: learn a theme from its idea, a famous game, practice and your own games" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
 ];
 

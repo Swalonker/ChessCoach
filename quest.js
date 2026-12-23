@@ -368,7 +368,7 @@ async function json(path) {
   return res.json();
 }
 
-function seenIds() {
+export function seenIds() {
   try { const v = JSON.parse(localStorage.getItem(SEEN_KEY)); return Array.isArray(v) ? v : []; } catch (err) { return []; }
 }
 
