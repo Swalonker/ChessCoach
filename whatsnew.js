@@ -5,7 +5,7 @@
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   title (optional) one short line for the Updates list on the home page
 //   view  the page it lives on (a data-view of a #nav button: home, routine,
-//         courses, books, endgames, board, coach, quest, scout, strategy, profile, news). That menu item and,
+//         openings, courses, books, endgames, board, coach, quest, scout, strategy, profile, news). That menu item and,
 //         for Train pages, the Train tab show "New" until the user opens the page.
 // On the page itself, put newTag("<id>") after a heading to label the new part for
 // that first visit. Nothing else is needed. A new course: id "course-<course id>" labels its card.
@@ -108,6 +108,7 @@ export const NEW = [
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
   { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles on the board after every chapter" },
+  { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
 ];
 
 const DAYS = 21;
