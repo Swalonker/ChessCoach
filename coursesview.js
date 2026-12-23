@@ -4,14 +4,14 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261223s";
-import * as aiCoach from "./aicoach.js?v=20261223s";
-import { newTag } from "./whatsnew.js?v=20261223s";
-import { BOOKS } from "./principles.js?v=20261223s";
-import { logAttempt } from "./traininglog.js?v=20261223s";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223s";
+import * as core from "./core.js?v=20261223u";
+import * as aiCoach from "./aicoach.js?v=20261223u";
+import { newTag } from "./whatsnew.js?v=20261223u";
+import { BOOKS } from "./principles.js?v=20261223u";
+import { logAttempt } from "./traininglog.js?v=20261223u";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261223u";
 
-const V = "20261223s";
+const V = "20261223u";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1810,10 +1810,12 @@ function showLine() {
   document.getElementById("app").dataset.view = "puzzle";
   app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}"><div class="stage">
     ${run.routine ? run.routine.top || routineStrip(run.routine) : `<div class="progress">
+      <span class="eyebrow phase-top"></span>
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `Daily routine · ${esc(run.routine.label)}` : `${esc(course.title)} · ${esc(chapter.title)}`}</p>
+    <p class="category">${run.routine && run.tactics ? `Daily routine · ${esc(run.routine.label)}`
+      : `${esc(course.title)} · <span class="cat-chapter">${esc(chapter.title)}</span><b class="cat-line">${esc(line.name)}</b>`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -1826,8 +1828,8 @@ function showLine() {
       <div class="course-coach" id="coach" hidden>
         <div class="course-who"><span class="q-face course-face">${teacherImg()}</span><p class="course-move" id="coach-move"></p></div>
         <p class="walk-say" id="say"></p>
-        <ol class="plan-steps" id="plan-steps" hidden></ol>
         <p class="walk-say ai-said" id="say-ai" hidden></p>
+        <ol class="plan-steps" id="plan-steps" hidden></ol>
         <div class="course-why" id="coach-why" hidden></div>
       </div>
       <p class="muted" id="so-far"></p>
@@ -1952,9 +1954,9 @@ function dock(html, handlers = {}) {
   for (const [id, fn] of Object.entries(handlers)) { const b = document.getElementById(id); if (b) b.onclick = fn; }
 }
 
+// Above the line's name, and on a phone at the top of the page.
 function setPhase(text) {
-  const el = document.getElementById("phase");
-  if (el) el.textContent = text;
+  for (const el of document.querySelectorAll(".course-board :is(#phase, .phase-top)")) { el.textContent = text; el.dataset.phase = text; }
 }
 
 // "Your move · 2...c6", "Their move · 3.Nf3"
@@ -2232,6 +2234,15 @@ function drillLabel(o) {
 
 const drillDone = (o) => o.ticked.size >= o.mine.length && o.parts >= o.minParts;
 
+// The board goes to another position. The reason of the move you just played may stay to be read,
+// under that move's name; anything else the coach said was about the old position.
+function leaveSpot(o) {
+  o.told = null;
+  const move = document.getElementById("coach-move");
+  if (move && move.textContent.startsWith("Your move ·")) move.textContent = move.textContent.replace("Your move", "Just played");
+  else coach("", "");
+}
+
 async function nextPart(o) {
   const { line, mine } = o;
   if (!mine.length) return o.review ? reviewDone(o) : finish(o);
@@ -2254,6 +2265,7 @@ async function nextPart(o) {
   o.partMissed = new Set();
   o.hintAt = null;
   drillLabel(o);
+  leaveSpot(o);
   dock("");
   app.setNote("");
   app.Board.mount({ fen: fenAt(line, from), legal: [], flipped: line.me === "b",
@@ -2313,6 +2325,7 @@ function wholeLine(o) {
   o.missed = new Set();
   o.hints = 0;
   o.times = [];
+  leaveSpot(o);
   dock("");
   app.setNote("");
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
