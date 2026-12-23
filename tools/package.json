@@ -1,0 +1,10 @@
+{
+  "name": "e4c5-tools",
+  "private": true,
+  "description": "What tools/build_site.mjs and tools/check_site.mjs need. The site itself needs nothing.",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

@@ -2,7 +2,9 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES } from "./pieces.js?v=20261223x";
+import { PIECES } from "./pieces.js?v=20261224a";
+
+const V = "20261224a";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -107,13 +109,15 @@ export function demoBoard(el, which = 0) {
 
 // ------------------------------------------------------- before the app is there
 // card: the card standing on the page. go: its button was pressed. tap: a tab or a button of
-// the header was pressed. The app does both as soon as it is there (app.js).
-export const early = { card: null, go: false, tap: null, over() {} };
+// the header was pressed. The app does both as soon as it is there (app.js). page: the whole page
+// came with its address (tools/build_site.mjs) and stays until the app draws it.
+// free: nobody is in the middle of something there.
+export const early = { card: null, go: false, tap: null, page: false, over() {}, free() {} };
 
 // The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
 (function logo() {
   const el = document.querySelector(".brand-logo");
-  if (!el) return;
+  if (!el || el.firstElementChild) return;
   const start = "rnbqkbnrpppppppp" + " ".repeat(32) + "PPPPPPPPRNBQKBNR";
   let html = "";
   for (let i = 0; i < 64; i++) {
@@ -125,6 +129,94 @@ export const early = { card: null, go: false, tap: null, over() {} };
   }
   el.innerHTML = `<div class="logo-grid">${html}</div>`;
 })();
+
+// Opened on a course or a book: its moves and words are on the way while the app itself still loads,
+// and so is the typeface that a book's pages are laid out with.
+const opened = window.e4c5Routes && /^\/(courses|books|endgames)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+if (opened && !document.querySelector("#view > *")) {
+  for (const file of !opened[2] ? ["index"] : /^(book|tactics|endgame)-/.test(opened[2]) ? [opened[2]] : [opened[2], `quiz/${opened[2]}`]) {
+    const link = document.createElement("link");
+    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
+    document.head.append(link);
+  }
+  import("./coursesview.js?v=20261224a").catch(() => {});
+  if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
+}
+
+function rememberTaps() {
+  const tapped = (event) => { early.tap = event.target.closest("#nav button, .top button") || early.tap; };
+  document.addEventListener("click", tapped);
+  early.over = () => document.removeEventListener("click", tapped);
+}
+
+// A page that came with its address: the app draws the same page again, now with everything connected.
+// What was unfolded or filled in stays so, the page stays where it was scrolled to, and a button that
+// was pressed in the meantime is pressed then. Nobody is interrupted: with a finger on the page or the
+// keyboard open, the app waits until they are done.
+const page = document.getElementById("view");
+if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the tool that makes these pages is looking
+  early.page = true;
+  rememberTaps();
+  const all = (what, nodes = [page]) => nodes.flatMap((node) => (node.querySelectorAll ? [...(node.matches(what) ? [node] : []), ...node.querySelectorAll(what)] : []));
+  // The same button on the other page: the one with its id, or with its words in the same place.
+  const twins = (button, nodes) => all("button, input, select", nodes).filter((other) => (other.id || other.textContent) === (button.id || button.textContent));
+  const again = (button, nth, act, tries = 25) => {          // some pages draw a part of themselves a moment later
+    const twin = twins(button)[nth];
+    if (twin) act(twin);
+    else if (tries) setTimeout(again, 40, button, nth, act, tries - 1);
+  };
+  const on = (kind, run) => page.addEventListener(kind, (event) => { if (early.page) run(event); });
+  const field = () => all("input, select").find((one) => one === document.activeElement);
+
+  let y = window.scrollY, pressed = null, place = 0, entered = false, held = false, goOn = null;
+  const done = () => { if (goOn) goOn(); };
+  const press = (button) => {
+    for (const other of all(".pressed")) other.classList.remove("pressed");
+    button.classList.add("pressed");
+    pressed = button;
+    place = twins(button).indexOf(button);
+    done();
+  };
+  early.free = () => new Promise((resolve) => { if (early.page && !pressed && (held || field())) goOn = resolve; else resolve(); });
+  on("click", (event) => { const button = event.target.closest("button"); if (button) press(button); });
+  on("submit", (event) => event.preventDefault());
+  on("change", done);
+  on("keydown", (event) => {
+    if (event.key !== "Enter" || !event.target.matches("input")) return;
+    event.preventDefault();
+    entered = true;
+    press(event.target);
+  });
+  on("pointerdown", () => { held = true; });
+  for (const kind of ["pointerup", "pointercancel"]) window.addEventListener(kind, (event) => { held = false; if (event.target !== field()) setTimeout(done, 80); });
+  on("focusout", () => setTimeout(() => { if (!held && !field()) done(); }, 80));
+
+  const scrolled = () => { y = window.scrollY; };
+  window.addEventListener("scroll", scrolled, { passive: true });
+  new MutationObserver((changes, watcher) => {
+    watcher.disconnect();
+    window.removeEventListener("scroll", scrolled);
+    page.className = "";
+    early.page = false;
+    const before = changes.flatMap((change) => [...change.removedNodes]), folds = all("details", before), now = all("details");
+    if (folds.length === now.length) folds.forEach((fold, i) => { if (now[i].open !== fold.open) now[i].open = fold.open; });
+    window.scrollTo(0, y);
+    // The same page a second time: it does not fade in again.
+    if (page.getAnimations) for (const move of page.getAnimations({ subtree: true })) if (move.effect.getComputedTiming().endTime !== Infinity) move.finish();
+    for (const old of all("input, select", before)) {
+      if (old.value === (old.options ? ([...old.options].find((option) => option.defaultSelected) || old.options[0]).value : old.defaultValue)) continue;
+      again(old, 0, (twin) => {
+        twin.value = old.value;
+        for (const kind of ["input", "change"]) twin.dispatchEvent(new Event(kind, { bubbles: true }));
+      });
+    }
+    if (pressed) setTimeout(again, 0, pressed, place, (button) => {
+      if (!entered) button.click();
+      else if (button.form) button.form.querySelector("[type=submit]").click();
+      else button.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+  }).observe(page, { childList: true });
+}
 
 // The home page, in a browser that has never been here (nothing is saved under our name).
 function newcomer() {
@@ -146,9 +238,7 @@ if (newcomer()) {
   login.className = "options-button account-button";
   login.innerHTML = '<span class="acct-dot" aria-hidden="true"></span><span class="acct-name">Log in</span>';
   document.getElementById("options-button").before(login);
-  const tapped = (event) => { early.tap = event.target.closest("#nav button, .top button") || early.tap; };
-  document.addEventListener("click", tapped);
-  early.over = () => document.removeEventListener("click", tapped);
+  rememberTaps();
 
   const button = document.getElementById("main-load"), user = document.getElementById("main-user");
   button.onclick = () => {

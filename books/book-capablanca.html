@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>Capablanca's Chess Fundamentals, an interactive chess book · e4c5</title>
+  <meta name="description" content="The world champion's 1921 classic, played on the board: his own positions, with the reason behind every move.">
+  <link rel="canonical" href="https://e4c5.org/books/book-capablanca">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/books/book-capablanca">
+  <meta property="og:title" content="Capablanca's Chess Fundamentals">
+  <meta property="og:description" content="The world champion's 1921 classic, played on the board: his own positions, with the reason behind every move.">
+  <meta property="og:image" content="https://e4c5.org/share/book-capablanca.jpg?v=7a440dcd">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Capablanca's Chess Fundamentals. Every position on the board.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>Capablanca's Chess Fundamentals</h1>
+    <p>The world champion's 1921 classic, played on the board: his own positions, with the reason behind every move.</p>
+    <ol><li>Some simple mates</li><li>Pawn promotion</li><li>Pawn endings</li><li>Some winning positions in the middle-game</li><li>Relative value of the pieces</li><li>General strategy of the opening</li><li>Control of the centre</li><li>Traps</li><li>A cardinal principle</li><li>A classical ending</li><li>Obtaining a passed pawn</li><li>Which pawn will be the first to queen</li><li>The opposition</li><li>The relative value of knight and bishop</li><li>Knight or bishop: the pawns decide</li><li>How to mate with knight and bishop</li><li>Queen against rook</li><li>Attacking without the aid of knights</li><li>Attacking with knights as a prominent force</li><li>Winning by indirect attack</li><li>The initiative</li><li>Direct attacks en masse</li><li>The force of the threatened attack</li><li>Relinquishing the initiative</li><li>Cutting off pieces from the scene of action</li><li>A player's motives criticised in a specimen game</li><li>The sudden attack from a different side</li><li>The danger of a safe position</li><li>Endings with one rook and pawns</li><li>A difficult ending: two rooks and pawns</li><li>Rook, bishop and pawns against rook, knight and pawns</li><li>Some salient points about pawns</li><li>Some possible developments from a Ruy Lopez</li><li>The influence of a hole</li><li>Game 1: Marshall v Capablanca, match 1909</li><li>Game 2: Rubinstein v Capablanca, San Sebastian 1911</li><li>Game 3: Janowski v Capablanca, Havana 1913</li><li>Game 4: Capablanca v Znosko-Borovsky, St. Petersburg 1913</li><li>Game 5: Lasker v Capablanca, St. Petersburg 1914</li><li>Game 6: Chajes v Capablanca, New York 1916</li><li>Game 7: Capablanca v Burn, San Sebastian 1911</li><li>Game 8: Mieses v Capablanca, Berlin 1913</li><li>Game 9: Capablanca v Teichmann, Berlin 1913</li><li>Game 10: Capablanca v Marshall, St. Petersburg 1914</li><li>Game 11: Capablanca v Janowski, St. Petersburg 1914</li><li>Game 12: Capablanca v Chajes, New York 1918</li><li>Game 13: Morrison v Capablanca, New York 1918</li><li>Game 14: Marshall v Capablanca, New York 1918</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/courses">Openings</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>

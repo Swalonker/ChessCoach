@@ -1,0 +1,142 @@
+// Every address of the site that can be shared or found, with its own title, line and picture.
+// build_pages.mjs makes the small pages and sitemap.xml from it, share_pictures.mjs the pictures.
+//
+//   path      the address
+//   title     in the browser tab and in search
+//   name      over a shared link and in its picture
+//   about     the line under it
+//   picture   share/<picture>.jpg, from what follows; without it the home page's picture
+//   kicker    the small line over the name, facts: the one under it
+//   board     {fen, side, last: [from, to], arrows: ["e2e4"]}, art: a picture instead, face: a portrait
+//   chapters  their titles, for a reader without scripts
+//   hidden    only yours (your profile, your stats): not for search
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { BOOKS } from "../authors.js";
+import { SCENARIOS } from "../endgames.js";
+import { THEMES } from "../tacticsdata.js";
+import { Chess } from "../chess.js";
+
+const read = (file) => JSON.parse(readFileSync(new URL("../" + file, import.meta.url), "utf8"));
+const count = (n) => n.toLocaleString("en-US");
+const many = (n, word) => `${count(n)} ${word}${n === 1 ? "" : "s"}`;
+
+// As much of a text as a preview shows: whole sentences, or else up to a colon or comma.
+function line(text, most = 200) {
+  if (text.length <= most) return text;
+  const cut = text.slice(0, most);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "));
+  if (end > 60) return cut.slice(0, end + 1);
+  return cut.slice(0, Math.max(cut.lastIndexOf(", "), cut.lastIndexOf(": "))) + ".";
+}
+
+// What is on a page's picture, in short: share/drawn.json holds it for every picture there is.
+export const drawing = (p) => createHash("sha256").update(JSON.stringify([p.kicker, p.name, p.facts, p.board, p.art, p.face, p.faces])).digest("hex").slice(0, 10);
+
+// The address of a puzzle theme, as puzzlesview.js makes it from the name.
+export const slug = (name) => name.normalize("NFD").replace(/[^a-zA-Z0-9]+/g, (c) => (/^['’\u0300-\u036f]+$/.test(c) ? "" : "-")).toLowerCase().replace(/^-|-$/g, "");
+
+export function pages() {
+  const courses = read("courses/index.json"), themes = read("puzzles/themes.json"), packs = read("puzzles/index.json");
+  const of = (group) => courses.filter((c) => c.group === group);
+  const cover = (id) => { const c = courses.find((x) => x.id === id); return { fen: c.cover, side: c.side }; };
+  const tile = (key) => themes.flatMap((g) => g.tiles).find((t) => t.key === key);
+  // A theme's example: White to move, or an opening from the side that plays it, with its last move lit.
+  const example = (t, opening) => ({ fen: t.fen, side: t.black ? "b" : "w", last: opening ? [t.move.slice(0, 2), t.move.slice(2, 4)] : [] });
+  const sideName = (side) => (side === "w" ? "White" : "Black");
+  const books = of("book"), face = (book) => (book.teacher === "morphy" ? null : BOOKS[book.teacher].face);   // of Morphy there are only initials
+
+  const main = [
+    { path: "/", name: "Your games become puzzles", title: "e4c5: your chess games become puzzles", picture: "home", kicker: "Chess training",
+      about: "Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.",
+      facts: "Practise your own mistakes", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
+    { path: "/courses", name: "Openings", title: "Learn chess openings on a board · e4c5", picture: "openings", kicker: "Learn",
+      about: `${of("repertoire").length} opening repertoires for White and Black. Every line is on the board, with the reason behind each move, and you drill it from memory.`,
+      facts: `${of("repertoire").length} repertoires for White and Black`, board: cover("rep-open-sicilian") },
+    { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
+      about: `${THEMES.length} tactics, from the fork to the X-ray. See each idea on a board, find it in a famous game, practise it, and replay the moments you missed it yourself.`,
+      facts: "Tactics and attacks", board: cover("tactics-lure") },
+    { path: "/endgames", name: "Endgames", title: "Chess endgames to play out · e4c5", picture: "endgames", kicker: "Learn",
+      about: `${SCENARIOS.length} endings to play out against the engine, from the first mates to rook endings, and courses on the ones every player needs.`,
+      facts: `${SCENARIOS.length} endings to play out`, board: cover("endgame-essentials") },
+    { path: "/books", name: "Books", title: "Chess books on a board · e4c5", picture: "books", kicker: "Learn",
+      about: `${books.length} chess books to play through in reading order, from ${books[0].title} to ${books.at(-1).title}. Every position in them is on the board.`,
+      facts: `${books.length} chess books on a board`, board: cover((books.find((c) => c.id === "book-nimzowitsch") || books[0]).id),
+      faces: [...new Set(books.map(face).filter(Boolean))].slice(0, 6) },
+    { path: "/story", name: "Story", title: "Chess history, one champion at a time · e4c5", picture: "story", kicker: "Chess history",
+      about: "Travel through chess history and learn from every world champion: their openings, their endgames and their best ideas.",
+      facts: "One champion at a time", art: "art/scene-1-1.webp" },
+    { path: "/puzzles", name: "Puzzles", title: "Chess puzzles by theme · e4c5", picture: "puzzles", kicker: "Train",
+      about: `${count(Math.floor(packs.puzzles / 1000) * 1000)} chess puzzles from Lichess by theme and at your level, beside the ones from your own games.`,
+      facts: `${count(Math.floor(packs.puzzles / 1000) * 1000)} by theme, at your level`, board: example(tile("sacrifice")) },
+    { path: "/routine", name: "Daily routine", title: "A daily chess routine · e4c5", picture: "routine", kicker: "Train",
+      about: "A little chess every day: tactics at your level, an opening line from memory and a short game against the coach.",
+      facts: "A little chess every day", board: example(tile("deflection")) },
+    { path: "/analysis", name: "Analysis board", title: "Chess analysis board · e4c5", picture: "analysis", kicker: "Train",
+      about: "Move both sides and see the name of the opening, the book moves, the engine's best lines and what the coach thinks of them.",
+      facts: "Book moves, engine lines, the coach's view", board: { fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", side: "w", last: ["b8", "c6"], arrows: ["f1b5", "d2d4"] } },
+    { path: "/coach", name: "Play the coach", title: "Play chess against a coach · e4c5", picture: "coach", kicker: "Train",
+      about: "A game against a coach who plays at your level, and who stops you when a move really matters.",
+      facts: "A game at your level", art: "art/coach.webp" },
+    { path: "/scout", name: "Scout your opponent", title: "Scout your next chess opponent · e4c5", picture: "scout", kicker: "Scout",
+      about: "Type the username of your next opponent and see their openings, their results and where they go wrong.",
+      facts: "Their openings, their mistakes", board: { ...cover("sicilian-dragon"), side: "w" } },
+    { path: "/media", name: "Chess live", title: "Chess live: tournaments and streamers · e4c5", picture: "media", kicker: "Media",
+      about: "Tournament boards move by move, and the chess streamers who are on air now.",
+      facts: "Tournament boards and streamers", board: { ...cover("rep-qgd"), side: "w" } },
+    { path: "/profile", name: "Profile", title: "Profile · e4c5", hidden: true },
+    { path: "/stats", name: "Stats", title: "Stats · e4c5", hidden: true },
+    { path: "/strategy", name: "Your openings", title: "Your openings · e4c5", hidden: true },
+    { path: "/account", name: "Account", title: "Account · e4c5", hidden: true },
+  ];
+  for (const page of main) if (page.hidden) page.about = main[0].about;
+
+  const course = (c) => {
+    const text = read(`courses/${c.id}.json`), lines = c.lines.length;
+    const page = { path: `/${c.group === "book" ? "books" : "courses"}/${c.id}`, name: c.title, about: line(text.blurb), picture: c.id,
+      board: { fen: c.cover, side: c.side }, chapters: text.chapters.map((chapter) => chapter.title) };
+    if (c.group === "book") {
+      return { ...page, title: `${c.title}, an interactive chess book · e4c5`, kicker: "Interactive book", facts: "Every position on the board", face: face(c) };
+    }
+    const kind = /endgame/i.test(`${c.kind} ${c.id}`) ? ["Endgame course", "chess endgames"] : c.group === "tactics" ? [c.kind, "chess tactics"]
+      : [`Opening for ${sideName(c.side)}`, `chess opening for ${sideName(c.side)}`];
+    if (/White|Black/.test(c.title)) kind[1] = "chess opening repertoire";
+    return { ...page, title: `${c.title}: ${kind[1]} · e4c5`, kicker: kind[0], facts: `${many(lines, "line")} to learn` };
+  };
+
+  const theme = (group, t) => {
+    let n = 0;
+    for (const [key, held] of Object.entries(packs.packs)) if (key.replace(/-\d\d$/, "") === t.key) n += held;
+    const what = { mates: `${count(n)} checkmate puzzles: ${t.name}.`, endgames: `${count(n)} endgame puzzles: ${t.name}.`, openings: `${count(n)} chess puzzles from games with the ${t.name}.` };
+    return { path: `/puzzles/${slug(t.name)}`, name: t.name, title: `${t.name}: chess puzzles · e4c5`, picture: `puzzle-${slug(t.name)}`,
+      about: `${what[group.id] || `${count(n)} chess puzzles on one theme: ${t.name}.`} They start at your level and get harder as you solve them.`,
+      ...(group.id === "openings" ? { kicker: "Chess puzzles", facts: `${count(n)} from real games` } : { kicker: "Chess puzzle", facts: "White to move" }),
+      board: example(t, group.id === "openings") };
+  };
+
+  // A tactic of the middlegame page: its small position after the move that shows the idea.
+  const tactic = (t) => {
+    const { fen, me, moves } = t.demo, chess = new Chess(fen);
+    let move = null;
+    for (const [san, note, draw = []] of moves) {
+      move = chess.move(san);
+      if (move.color !== me || !note) continue;
+      const by = (side) => draw.filter((d) => d.replace("x", "").startsWith(`${side}:`)).map((d) => d.split(":")[1]);
+      return { path: `/middlegame/${t.id}`, name: t.name, title: `${t.name}: chess tactics · e4c5`, picture: `tactic-${t.id}`, kicker: "Chess tactic", facts: t.say,
+        about: `${t.say} See it on a board, ${t.classic ? "find it in a famous game, " : ""}then practise it until you spot it by yourself.`,
+        board: { fen: chess.fen(), side: me, last: [move.from, move.to], arrows: by(me), theirs: by(me === "w" ? "b" : "w") } };
+    }
+    throw new Error(`${t.id}: no move with a note`);
+  };
+
+  const all = [...main, ...THEMES.map(tactic),
+    { path: "/middlegame/courses", name: "Middlegame courses", title: "Chess middlegame courses · e4c5", picture: "middlegame",
+      about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself." },
+    ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
+    { path: "/puzzles/mixed", name: "Mixed puzzles", title: "Mixed chess puzzles · e4c5", picture: "puzzles", kicker: "Train", board: example(tile("sacrifice")), facts: main.find((p) => p.path === "/puzzles").facts,
+      about: "Chess puzzles from every theme, one after the other. They start at your level and get harder as you solve them." }];
+  // about.html is a page of its own, not one of the app's.
+  all.about = { path: "/about", name: "About e4c5", title: "About e4c5", picture: "about", kicker: "Chess training", facts: "Made by Sebastian Walonker", board: main[0].board,
+    about: "e4c5.org is a chess training site made by Sebastian Walonker." };
+  return all;
+}
