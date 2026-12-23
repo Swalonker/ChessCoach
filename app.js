@@ -5205,7 +5205,7 @@ async function coachGameEnd(g, score, how) {
   if (review) {
     const key = review.key_moments.map((i) => review.moves[i]);
     html += `<div class="card"><p class="eyebrow">Review</p><h2>Accuracy ${review.accuracy}%</h2>
-      <p>${esc(review.summary.replace(/^Accuracy [\d.]+%\.\s*/, ""))}</p>
+      ${slipLine(review)}
       ${key.length ? `<p><strong>Your key moments</strong></p><ol class="review-moments">${key.map((m) => `
         <li><b>${esc(m.number)} ${esc(m.san)}</b> ${esc(m.explanation)}${m.best_line.length > 1
           ? ` <span class="muted">Line: ${esc(m.best_line.slice(0, 4).join(" "))}</span>` : ""}</li>`).join("")}</ol>`
@@ -5238,6 +5238,14 @@ const CLASS_INFO = {
 const REVIEW_DEPTH = 8;
 const CLASS_TIP = { best: "Best move", good: "Good move", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 const SLIPS = ["inaccuracy", "mistake", "blunder"];
+// "2 blunders, 1 inaccuracy. The theme that cost you most: Fork (2x).", without what there was none of.
+function slipLine(review) {
+  const counts = review.counts || {};
+  const said = [["blunder", "blunders"], ["mistake", "mistakes"], ["inaccuracy", "inaccuracies"]]
+    .filter(([one]) => counts[one]).map(([one, many]) => `${counts[one]} ${counts[one] === 1 ? one : many}`).join(", ");
+  const theme = (/The theme that cost you most: .*$/.exec(review.summary || "") || [""])[0];
+  return said || theme ? `<p>${esc([said && `${said}.`, theme].filter(Boolean).join(" "))}</p>` : "";
+}
 
 // Where the opening, the middlegame and the endgame of a game begin (the way Lichess
 // divides a game): the middlegame once pieces have come off or a back rank has emptied,
