@@ -12,10 +12,10 @@
 //   start                        your rating for the first puzzle, or null
 //   live(angle, rating)          puzzles straight from Lichess, ready to play
 
-import { Chess } from "./chess.js?v=20261223x";
-import * as quest from "./quest.js?v=20261223x";
-import { tiles } from "./learnpath.js?v=20261223x";
-import { logAttempt } from "./traininglog.js?v=20261223x";
+import { Chess } from "./chess.js?v=20261223y";
+import * as quest from "./quest.js?v=20261223y";
+import { tiles } from "./learnpath.js?v=20261223y";
+import { logAttempt } from "./traininglog.js?v=20261223y";
 
 // { r: your puzzle rating, n: puzzles it is based on, by: -1 easier | 0 | 1 harder,
 //   tab: the group that is open, sets: { fork: [solved first time, played] } }
@@ -134,6 +134,7 @@ export async function run(id, deps) {
   let coming = null, step = 0;
   const feed = {
     slug: set.key === MIXED ? MIXED : slug(set.name),
+    title: set.key === MIXED ? "Mixed puzzles" : set.name,
     strip: (now) => {
       const shown = now.results.slice(-MARKS), open = now.results.length <= now.pos;
       const solved = now.results.filter((r) => r.clean).length;

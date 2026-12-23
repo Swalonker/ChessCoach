@@ -576,3 +576,5 @@ const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : c.gro
 index.sort((x, y) => rank(x) - rank(y) || (x.group === "book" && y.group === "book" ? (x.order || 99) - (y.order || 99) : 0));
 writeFileSync(OUT + "index.json", JSON.stringify(index));
 writeFileSync(OUT + "book.json", JSON.stringify(book));
+// Every course has a small page of its own for shared links and search engines.
+await import("./build_pages.mjs");

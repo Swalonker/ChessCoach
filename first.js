@@ -2,7 +2,7 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES } from "./pieces.js?v=20261223x";
+import { PIECES } from "./pieces.js?v=20261223y";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -125,6 +125,18 @@ export const early = { card: null, go: false, tap: null, over() {} };
   }
   el.innerHTML = `<div class="logo-grid">${html}</div>`;
 })();
+
+// Opened on a course or a book: its moves and words are on the way while the app itself still loads,
+// and so is the typeface that a book's pages are laid out with.
+const opened = window.e4c5Routes && /^\/(courses|books)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+if (opened) {
+  for (const file of opened[2] ? [opened[2], "quiz"] : ["index"]) {
+    const link = document.createElement("link");
+    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json${new URL(import.meta.url).search}`, import.meta.url).href });
+    document.head.append(link);
+  }
+  if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
+}
 
 // The home page, in a browser that has never been here (nothing is saved under our name).
 function newcomer() {

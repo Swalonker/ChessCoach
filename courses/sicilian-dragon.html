@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>The Accelerated Dragon: chess opening for Black · e4c5</title>
+  <meta name="description" content="A full answer to 1.e4 for Black: 1...c5 and ...g6 before ...d6, against the Open Sicilian, the Maroczy, the Rossolimo, the Alapin and every sideline.">
+  <link rel="canonical" href="https://e4c5.org/courses/sicilian-dragon">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/courses/sicilian-dragon">
+  <meta property="og:title" content="The Accelerated Dragon">
+  <meta property="og:description" content="A full answer to 1.e4 for Black: 1...c5 and ...g6 before ...d6, against the Open Sicilian, the Maroczy, the Rossolimo, the Alapin and every sideline.">
+  <meta property="og:image" content="https://e4c5.org/share/sicilian-dragon.jpg?v=bb702584">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Accelerated Dragon. 51 lines to learn.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        // A page written this way would show without its style sheet first: it stays dark until that is there.
+        var dark = '<style id="dark">html { background: #17130f; } body { visibility: hidden; }</style>', seen = "document.getElementById('dark')?.remove()";
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; })
+          .replace(/(<link rel="stylesheet") (href="style)/, function (all, link, href) { return dark + "\n  " + link + ' onload="' + seen + '" onerror="' + seen + '" ' + href; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>The Accelerated Dragon</h1>
+    <p>A full answer to 1.e4 for Black: 1...c5 and ...g6 before ...d6, against the Open Sicilian, the Maroczy, the Rossolimo, the Alapin and every sideline.</p>
+    <ol><li>The Open Sicilian</li><li>The exchange on c6</li><li>The Maroczy Bind</li><li>The Rossolimo</li><li>The Alapin (2.c3)</li><li>The Smith-Morra Gambit</li><li>White plays Nf3 and c3 or Bc4</li><li>The Closed Sicilian and the Grand Prix</li><li>Rare second moves</li><li>Punish their mistakes</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/courses">Openings</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>
