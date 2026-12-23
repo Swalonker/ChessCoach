@@ -1,0 +1,139 @@
+// Tries the site before it goes live, the way visitors use it, and stops the publishing when something is wrong:
+//
+//   node tools/check_site.mjs [folder] [words]        (default: _site, everything)
+//
+// - every address (tools/pages.mjs) on a phone and on a computer: it opens, under its own title, without an
+//   error, nothing stands out at the side, and the app draws the page that came with the address;
+// - a lesson, a puzzle, a book, a game against the coach, the analysis board with its engine, the menus and
+//   Back, a second visit and one without a connection.
+//
+// `words` checks only what has them in its name: node tools/check_site.mjs _site /books
+// Something that fails is tried once more, on its own; only what fails twice counts.
+import { availableParallelism } from "node:os";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Chess } from "../chess.js";
+import { openBrowser } from "./browser.mjs";
+import { pages } from "./pages.mjs";
+import { serve } from "./serve.mjs";
+
+const folder = resolve(process.argv[2] || fileURLToPath(new URL("../_site", import.meta.url))), words = process.argv[3] || "";
+const PHONE = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }, COMPUTER = { viewport: { width: 1440, height: 900 } };
+const NEEDS_NET = /^\/media$/;            // shows what is live elsewhere
+const DIFFERS = ".quiz-opts, .routine-say .walk-say, .streak-week, #arrows";        // by chance, by the hour, by the day, or drawn after a measurement
+const site = await serve(folder), browser = await openBrowser({ alone: true }), at = `http://localhost:${site.address().port}`;
+const same = [];                          // addresses where the app drew something else than the page that came
+
+// ------------------------------------------------------------ what is tried
+const tries = [];                         // { name, run }
+const visit = (name, screen, use) => tries.push({ name, async run() {
+  const context = await browser.newContext(screen), page = await context.newPage(), wrong = [];
+  page.setDefaultTimeout(15000);
+  page.on("pageerror", (err) => wrong.push(err.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/net::|Failed to load resource|ERR_/.test(m.text())) wrong.push(m.text()); });
+  try { await use(page, context); } catch (err) { wrong.push(err.message.split("\n")[0]); } finally { await context.close(); }
+  if (wrong.length) throw new Error([...new Set(wrong)].slice(0, 3).join("; "));
+} });
+const must = (ok, what) => { if (!ok) throw new Error(what); };
+const open = async (page, path) => { const res = await page.goto(at + path); await page.waitForFunction(() => window.chessCoachStarted); return res; };
+const tap = async (page, ...squares) => { for (const sq of squares) await page.locator(`#board [data-sq="${sq}"]`).click(); };
+
+for (const { path, title } of [...pages(), { path: "/no-such-page", title: null }]) for (const [kind, screen] of [["phone", PHONE], ["computer", COMPUTER]]) {
+  visit(`${path} on a ${kind}`, { ...screen, serviceWorkers: "block" }, async (page) => {
+    await page.addInitScript((differs) => {
+      window.plain = () => {
+        const copy = document.getElementById("view").cloneNode(true);
+        for (const e of copy.querySelectorAll(differs)) e.remove();
+        for (const e of [copy, ...copy.querySelectorAll("*")]) { e.removeAttribute("style"); e.removeAttribute("readonly"); if (!e.className || e.className === "phone-first") e.removeAttribute("class"); }
+        return copy.innerHTML;
+      };
+      document.addEventListener("readystatechange", () => { if (document.readyState === "interactive") window.came = document.querySelector("#view > *") ? window.plain() : ""; });
+    }, DIFFERS);
+    const res = await open(page, path);
+    must(res.status() === (title ? 200 : 404), `status ${res.status()}`);
+    await page.waitForFunction(() => {          // drawn, and standing still
+      const now = document.querySelector("#view > *") && document.getElementById("view").innerHTML, still = now === window.last;
+      window.last = now;
+      return now && still && !/^Loading/.test(document.getElementById("view").innerText);
+    }, null, { polling: 150 });
+    const got = await page.evaluate(() => ({ title: document.title, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.getElementById("view").innerText, came: window.came, now: window.plain() }));
+    must(!title || got.title === title, `title "${got.title}" instead of "${title}"`);
+    must(got.side <= 0, `${got.side}px wider than the screen`);
+    must(NEEDS_NET.test(path) || !/(did not|could not|couldn't) (be )?load/i.test(got.text), `says: ${got.text.slice(0, 80)}`);
+    if (kind === "phone" && title && path !== "/" && !NEEDS_NET.test(path) && got.came !== got.now) same.push(path);
+  });
+}
+
+visit("a lesson", PHONE, async (page) => {
+  await open(page, "/courses/rep-london");
+  await page.locator("#view .btn:visible").first().click();
+  await page.locator(".course-board #board [data-sq]").first().waitFor();
+  const line = () => page.locator("#so-far").innerText(), next = page.locator(".dock .btn:visible").last(), before = await line();
+  await next.click();
+  await page.waitForFunction((was) => document.getElementById("so-far").innerText !== was, before);
+});
+visit("a puzzle", PHONE, async (page) => {
+  let pack = [];
+  page.on("response", async (res) => { if (/\/puzzles\/fork-\d\d\.json/.test(res.url())) pack = await res.json(); });
+  await open(page, "/puzzles/fork");
+  const [, rated, played] = await page.waitForFunction(() => /rated (\d+)[^]*played (\S+)\./.exec(document.getElementById("view").innerText)).then((found) => found.jsonValue());
+  const [mine] = pack.map((line) => line.split("|")).filter((puzzle) => puzzle[3] === rated).map(([, fen, line]) => {
+    const [first, answer] = line.split(" ");
+    return new Chess(fen).move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] }).san === played && answer;
+  }).filter(Boolean);
+  must(mine, `the puzzle rated ${rated} after ${played} is not in its file`);
+  await tap(page, mine.slice(0, 2), mine.slice(2, 4));
+  await page.waitForFunction(() => /\bRight\b/.test(document.getElementById("note").innerText) || document.querySelector(".verdict.success"));
+});
+visit("a book", PHONE, async (page) => {
+  await open(page, "/books/book-capablanca");
+  await page.locator("#view .btn:visible").first().click();
+  await page.locator(".book-page, .book-desk, .reader, #board").first().waitFor();
+});
+visit("a game against the coach", PHONE, async (page) => {
+  await open(page, "/coach");
+  await page.locator("#view button:visible", { hasText: "Play" }).first().click();
+  const says = (words) => page.waitForFunction((words) => ((document.getElementById("note") || {}).innerText || "").includes(words), words, { timeout: 30000 });
+  await says("Your move");
+  await tap(page, "e2", "e4");
+  await says("The coach played");
+});
+visit("the analysis board", COMPUTER, async (page) => {
+  await open(page, "/analysis");
+  await page.waitForFunction(() => /[+-]\d+\.\d/.test(document.getElementById("view").innerText), null, { timeout: 40000 });
+});
+visit("the menus and Back", PHONE, async (page) => {
+  await open(page, "/");
+  const go = async (tab, view, path) => { await page.locator(tab).click(); await page.locator(`#nav [data-view="${view}"]`).click(); await page.waitForURL(at + path); await page.waitForFunction((v) => document.getElementById("app").dataset.view === v && document.querySelector("#view > *"), view === "board" ? "puzzle" : view); };
+  await go("#learn-tab", "courses", "/courses");
+  await go("#learn-tab", "books", "/books");
+  await go("#train-tab", "puzzles", "/puzzles");
+  await page.goBack();
+  await page.waitForFunction(() => location.pathname === "/books" && document.getElementById("app").dataset.view === "books");
+});
+visit("a second visit, and one without a connection", PHONE, async (page, context) => {
+  await open(page, "/courses/rep-london");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(async () => (await (await caches.open("e4c5-pages")).match("/")) && navigator.serviceWorker.controller);
+  await open(page, "/courses/rep-london");
+  await page.waitForTimeout(500);
+  await context.setOffline(true);
+  for (const path of ["/", "/courses/rep-london", "/analysis"]) {
+    await open(page, path);
+    must(await page.evaluate(() => document.querySelector("#view > *") && !/could not|did not/.test(document.getElementById("view").innerText)), `${path} does not open without a connection`);
+  }
+});
+
+// ------------------------------------------------------------ trying it
+const list = tries.filter((t) => t.name.includes(words)), start = Date.now(), again = [], failed = [];
+let next = 0;
+await Promise.all(Array.from({ length: 2 * availableParallelism() }, async () => { while (next < list.length) { const t = list[next++]; try { await t.run(); } catch (err) { again.push(t); } } }));
+for (const t of again) try { await t.run(); } catch (err) { failed.push(`${t.name}: ${err.message}`); }
+await browser.close();
+site.close();
+
+console.log(`${list.length} things tried in ${Math.round((Date.now() - start) / 1000)} s${again.length ? `, ${again.length} of them twice` : ""}, ${failed.length} wrong`);
+const changed = [...new Set(same)].sort();
+if (changed.length) console.log(`The app draws something else than the page that came with the address (it works, but a visitor sees it change): ${changed.join(", ")}`);
+for (const line of failed) console.log(process.env.GITHUB_ACTIONS ? `::error::${line}` : `!! ${line}`);
+process.exit(failed.length ? 1 : 0);

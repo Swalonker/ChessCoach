@@ -1,7 +1,7 @@
 // Makes the site the way visitors get it, from the files in this repository:
 //
 //   npm ci --prefix tools
-//   node tools/build_site.mjs [folder]        (default: _site, which git ignores)
+//   node tools/build_site.mjs [folder] [address]        (default: _site, which git ignores)
 //
 // - every module shortened and named after its contents (build/courses-1a2b3c4d.js), so that a
 //   phone downloads less and, after an update, only what changed;
@@ -9,6 +9,8 @@
 // - a complete page for every address (tools/pages.mjs): what a first visitor sees there stands in
 //   it, before any code has arrived. first.js hands it over to the app;
 // - sw.js with the list of those files, and files.json with a mark for the contents of all the others.
+// With the address of the site that is live, the code of its last versions stays for a week: a tab
+// that was open during an update may still ask for a page's code (build/files.json: since when a file is old).
 //
 // .github/workflows/publish.yml runs this for every push to gh-pages. The files of the repository
 // also work as they are, on any server that shows a folder: that is how you try a change.
@@ -16,7 +18,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { transform, version } from "esbuild";
+import { transform } from "esbuild";
 import { openBrowser } from "./browser.mjs";
 import { pages } from "./pages.mjs";
 import { serve } from "./serve.mjs";
@@ -68,31 +70,29 @@ const html = read("index.html");
 const LABEL = /app\.js\?v=([\w.]+)"/.exec(html)[1];
 const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)"\.\/([\w-]+)\.js(?:\?v=[\w.]*)?"/g;
 // Its name -> { code, needs: what it imports, later: what it loads when it is needed, file }.
-const modules = new Map();
+const modules = new Map(), NAMELESS = "-00000000.js";
 (function find(name) {
-  if (modules.has(name)) return;
+  if (modules.has(name)) return find;
   const needs = new Set(), later = new Set(), code = read(`${name}.js`).replace(IMPORT, (all, how, other) => {
     (how.includes("(") ? later : needs).add(other);
-    return `${how}"./${other}.js"`;
+    return `${how}"./${other}${NAMELESS}"`;
   }).replaceAll(`= "${LABEL}"`, "= globalThis.e4c5Files").replaceAll(LABEL, label);
   modules.set(name, { code, needs: [...needs], later: [...later] });
   for (const other of [...needs, ...later]) find(other);
   return find;
 })("first")("app");
-const reach = (names, how, seen = new Set()) => { for (const name of names) if (!seen.has(name)) { seen.add(name); reach(how(modules.get(name)), how, seen); } return seen; };
-// A file is named after its own code and all that it can lead to (their names are in it), and after this tool.
-const tool = version + readFileSync(fileURLToPath(import.meta.url), "utf8");
-for (const [name, m] of modules) {
-  const all = [...reach([name], (x) => [...x.needs, ...x.later])].sort();
-  m.file = `build/${name}-${mark(tool + all.map((other) => `\n// ${other}\n${modules.get(other).code}`).join(""))}.js`;
-}
-await Promise.all([...modules].map(async ([name, { code, file }]) => {
-  const small = await transform(code.replace(IMPORT, (all, how, other) => `${how}"./${modules.get(other).file.slice("build/".length)}"`),
-    { format: "esm", minify: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
-      sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
-  write(file, `${small.code}//# sourceMappingURL=${file.slice("build/".length)}.map\n`);
-  write(`${file}.map`, small.map);
+await Promise.all([...modules].map(async ([name, m]) => {
+  m.small = await transform(m.code, { format: "esm", minify: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
+    sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
 }));
+// A file is named after what is in it and in everything it can lead to, because their names are in it.
+const reach = (name, seen = new Set()) => { if (!seen.has(name)) { seen.add(name); for (const other of [...modules.get(name).needs, ...modules.get(name).later]) reach(other, seen); } return seen; };
+for (const [name, m] of modules) m.file = `build/${name}-${mark([...reach(name)].sort().map((other) => `${other}\n${modules.get(other).small.code}`).join("\n"))}.js`;
+for (const { small, file } of modules.values()) {
+  const code = small.code.replace(new RegExp(`([\\w-]+)${NAMELESS.replace(".", "\\.")}`, "g"), (all, other) => modules.get(other).file.slice("build/".length));
+  write(file, `${code}//# sourceMappingURL=${file.slice("build/".length)}.map\n`);
+  write(`${file}.map`, small.map);
+}
 // Some modules and everything they import, the deepest first.
 const withNeeds = (names, seen = new Set()) => { for (const name of names) if (!seen.has(name)) { withNeeds(modules.get(name).needs, seen); seen.add(name); } return seen; };
 
@@ -104,6 +104,17 @@ write(sheet, css.code);
 
 const BUILD = [sheet, ...[...modules.values()].map((m) => m.file)];
 write("sw.js", swap(read("sw.js"), "const BUILD = [];", `const BUILD = ${JSON.stringify(BUILD)};`));
+
+if (process.argv[3]) {
+  const live = async (file) => { const res = await fetch(new URL(`build/${file}`, process.argv[3])); if (!res.ok) throw new Error(`${file}: ${res.status}`); return Buffer.from(await res.arrayBuffer()); };
+  const before = await live("files.json").then(JSON.parse).catch((err) => { console.log(`No code of earlier versions is kept (${err.message}).`); return {}; });
+  const now = Date.now(), files = Object.fromEntries(BUILD.map((file) => [file.slice("build/".length), 0]));
+  await Promise.all(Object.entries(before).map(async ([file, since]) => {
+    if (file in files || !/^[\w-]+\.(js|css)$/.test(file) || (since && now - since > 7 * 24 * 3600 * 1000)) return;
+    try { write(`build/${file}`, await live(file)); files[file] = since || now; } catch (err) { /* gone already */ }
+  }));
+  write("build/files.json", JSON.stringify(files));
+}
 
 // ------------------------------------------------------------ the pages
 const preload = (names, how = "") => names.map((name) => `<link rel="modulepreload" href="${modules.get(name).file}"${how}>`);
@@ -135,7 +146,7 @@ await Promise.all([0, 1, 2, 3].map(async () => {
   while (next < list.length) {
     const page = list[next++], file = `${page.path.slice(1)}.html`;
     write(file, swap(shell(), BLOCK, block(file)));
-    const { view, asked } = await firstView(page.path);
+    const { view, asked } = await firstView(page.path).catch((err) => { throw new Error(`${page.path}: ${err.message}`); });
     write(file, swap(swap(shell(asked), BLOCK, block(file)), APP, view));
   }
 }));
@@ -149,7 +160,8 @@ async function firstView(path) {
     await page.addInitScript(() => { window.e4c5Drawing = true; });
     // Whatever comes from elsewhere, and the engine's lines, are still on their way on this page.
     await page.route((url) => url.origin !== at || /^\/(vendor|engine)\//.test(url.pathname), () => {});
-    const asked = { modules: new Set(), files: new Set() };
+    const asked = { modules: new Set(), files: new Set() }, wrong = [];
+    page.on("pageerror", (err) => wrong.push(err.message));
     page.on("request", (req) => {
       const url = new URL(req.url()), file = url.pathname.slice(1), module = [...modules].find(([, m]) => m.file === file);
       if (url.origin !== at) return;
@@ -174,7 +186,7 @@ async function firstView(path) {
         done(app.outerHTML);
       };
       look();
-    }), MEASURED.test(path));
+    }), MEASURED.test(path)).catch((err) => { throw new Error(wrong[0] || err.message); });
     return { view, asked: { modules: [...asked.modules], files: [...asked.files].sort((a, b) => b.endsWith(".woff2") - a.endsWith(".woff2")) } };
   } finally { await context.close(); }
 }

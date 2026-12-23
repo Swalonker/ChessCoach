@@ -2,9 +2,11 @@
 // machines have Chrome; elsewhere a Playwright that is installed with its own Chromium does it too.
 import { createRequire } from "node:module";
 
-export async function openBrowser() {
+/** `alone`: a browser that reaches no other site than the one on this computer. */
+export async function openBrowser({ alone = false } = {}) {
+  const args = alone ? ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost"] : [];
   let last;
-  for (const [name, options] of [["playwright", {}], ["playwright-core", { channel: "chrome" }]]) {
+  for (const [name, options] of [["playwright", { args }], ["playwright-core", { args, channel: "chrome" }]]) {
     try { return await createRequire(import.meta.url)(name).chromium.launch(options); } catch (err) { last = err; }
   }
   throw last;
