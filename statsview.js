@@ -4,7 +4,7 @@
 // each section is one stats_* function, called here through account.rpc().
 // Nothing is worked out in the browser except the drawing.
 
-import { loadIndex } from "./courses.js?v=20261223w";
+import { loadIndex } from "./courses.js?v=20261223y";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
