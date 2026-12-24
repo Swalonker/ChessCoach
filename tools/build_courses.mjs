@@ -618,5 +618,10 @@ const rank = (c) => (c.group === "repertoire" ? (c.side === "w" ? 0 : 1) : c.gro
 index.sort((x, y) => rank(x) - rank(y) || (x.group === "book" && y.group === "book" ? (x.order || 99) - (y.order || 99) : 0));
 writeFileSync(OUT + "index.json", JSON.stringify(index));
 writeFileSync(OUT + "book.json", JSON.stringify(book));
+// The Road to 2000 puts the books on its way chapter by chapter: its list of chapters follows the books,
+// and a chapter it names that is gone or renamed is said here (roaddata.js then wants the new title).
+const road = await import("./build_road.mjs");
+writeFileSync(OUT + "road.json", road.made());
+for (const line of await road.problems()) console.log(`The road: ${line}`);
 // Every course has a small page of its own for shared links and search engines.
 await import("./build_pages.mjs");

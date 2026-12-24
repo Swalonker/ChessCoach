@@ -23,6 +23,7 @@ import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planF
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261225v";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225v";
 import { USERNAME, accountsIn, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225v";
+import { standing as roadStanding } from "./road.js?v=20261225v";
 import { playerProfile } from "./profile.js?v=20261225v";
 import { Chess } from "./chess.js?v=20261225v";
 import { Position, gameMoves } from "./position.js?v=20261225v";
@@ -924,7 +925,8 @@ async function plannedToday() {
 // weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
 async function homeRecommend() {
-  const now = yourRating(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
+  // Your rung is where the Road to 2000 places you (road.js): by the rating you typed there, else by your games.
+  const now = roadStanding(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
   const spots = state.games.length ? weakSpots(state.games) : null;
   const top = spots && spots.cats[0];
   if (!rating && !top) return;
@@ -952,6 +954,7 @@ async function homeRecommend() {
   box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
     <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
+    <button class="rec-road" id="rec-road">Road to 2000${newTag("road-2000")} <span aria-hidden="true">&#8250;</span></button>
     ${top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
@@ -973,6 +976,7 @@ async function homeRecommend() {
   });
   const practise = document.getElementById("rec-practise");
   if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
+  document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
   // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
   // you to end game, the relevant things that you can practice it on").
   for (const b of box.querySelectorAll("[data-rung]")) b.onclick = () => {
@@ -2254,7 +2258,7 @@ function rememberSeenGames() {
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
 // "Openings" is openpath.js; the course pages it grew out of ("courses") still light the tab.
-const LEARN = ["openings", "courses", "middlegame", "endgames", "books", "quest"];
+const LEARN = ["road", "openings", "courses", "middlegame", "endgames", "books", "quest"];
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
 const TRAIN = ["puzzles", "routine", "practice", "board", "coach"];
@@ -2343,7 +2347,7 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", puzzles: "puzzles", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", road: "road", puzzles: "puzzles", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
@@ -2457,7 +2461,7 @@ function openRoute(r) {
 }
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
-const PAGE_NAMES = { puzzles: "Puzzles", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
+const PAGE_NAMES = { road: "Road to 2000", puzzles: "Puzzles", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
   board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", stats: "Stats", profile: "Profile", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
@@ -10082,6 +10086,7 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
+document.querySelector('#nav [data-view="road"]').onclick = (e) => go(() => openRoad(Boolean(e)));
 document.querySelector('#nav [data-view="openings"]').onclick = () => go(openOpenings);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
@@ -10281,6 +10286,38 @@ function openOpenings(id, step) {
   state.replay = null;
   state.openings = null;
   later(() => import("./openpath.js?v=20261225v"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+}
+
+// The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
+// rating. A stop opens its own page; Back, or the button of a run or a book, returns to the road.
+function roadDeps() {
+  const back = () => go(() => openRoad());
+  return { view, loading, setNav, track, newTag,
+    games: () => state.games,
+    // Your biggest weak spot (weakspots.js), or null.
+    spot: () => { const spots = state.games.length ? weakSpots(state.games) : null; return (spots && spots.cats[0]) || null; },
+    open: {
+      tactic: (id) => go(() => openTactics(id)),
+      ending: (id) => go(() => openEndgames(id)),
+      opening: (id, step) => go(() => openOpenings(id, step)),
+      puzzles: (key) => go(() => openRun(key, { name: "Road to 2000", go: back })),
+      course: (id) => go(() => showCourse(courseDeps(), id).catch(() => openBooks())),
+      // A chapter of a book (from section `at` up to `upTo`). A reader who is in it already goes on where they are.
+      book: (id, at, upTo) => {
+        let place = 0;
+        try { place = Number(localStorage.getItem(`chess-coach.book.${id}`)) || 0; } catch (err) { place = 0; }
+        if (place >= at && place < upTo) return go(() => showCourse(courseDeps(), id).catch(() => openBooks()));
+        return visitBook(id, at, { label: "Road to 2000", go: back });
+      },
+    } };
+}
+// `fresh`: opened from a menu or the home page, so from its top; else Back finds it where it was left.
+function openRoad(fresh) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  later(() => import("./roadview.js?v=20261225v"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
 }
 
 // ------------------------------------------------------ the daily routine
