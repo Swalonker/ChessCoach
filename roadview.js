@@ -11,20 +11,20 @@
 //   .road-main    what comes next, and the stage that is open: its forks (openings to pick from) and its stops in order
 //   .road-tile    one stop: what kind it is, a board, its name
 
-import { Position } from "./position.js?v=20261226g";
-import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261226g";
-import { OPENINGS } from "./openingsdata.js?v=20261226g";
-import { THEMES } from "./tacticsdata.js?v=20261226g";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261226g";
-import { BOOKS } from "./authors.js?v=20261226g";
-import { loadIndex, status } from "./courses.js?v=20261226g";
-import { progress, started } from "./learnpath.js?v=20261226g";
-import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261226g";
-import * as road from "./road.js?v=20261226g";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261226g";
-import { siteSwitch } from "./first.js?v=20261226g";
+import { Position } from "./position.js?v=20261226i";
+import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261226i";
+import { OPENINGS } from "./openingsdata.js?v=20261226i";
+import { THEMES } from "./tacticsdata.js?v=20261226i";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261226i";
+import { BOOKS } from "./authors.js?v=20261226i";
+import { loadIndex, status } from "./courses.js?v=20261226i";
+import { progress, started } from "./learnpath.js?v=20261226i";
+import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261226i";
+import * as road from "./road.js?v=20261226i";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261226i";
+import { siteSwitch } from "./first.js?v=20261226i";
 
-const V = "20261226g";
+const V = "20261226i";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening" };
