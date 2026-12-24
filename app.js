@@ -2197,25 +2197,34 @@ const pathOf = (r) => "/" + PATHS[r.view] + (r.sub ? "/" + encodeURIComponent(r.
 const routeLevel = (r) => (r.deep ? 2 : r.sub ? 1 : 0);
 // Going back, with the browser's button or one on the page, shows a page at the place where you left it, not at its
 // top. Every way out of a page is a tap, so the tap knows the place. A tap in the menu starts a page at its top.
+// What was tapped is found again too: above it something may have come since, such as "Carry on".
 const places = new Map();
-const tapped = { y: 0, menu: false };
-document.addEventListener("click", (event) => {
-  tapped.y = window.scrollY;
-  tapped.menu = Boolean(event.target.closest && event.target.closest("#nav, #home-button"));
+let tapped = { y: 0, menu: false };
+const topOf = (el) => el.getBoundingClientRect().top + window.scrollY;
+document.addEventListener("click", ({ target }) => {
+  const near = (what) => target.closest && target.closest(what);
+  tapped = { y: window.scrollY, menu: Boolean(near("#nav, #home-button")) };
+  const button = near("#view :is(button, a)"), mark = button && [...button.attributes].find((a) => a.name.startsWith("data-") && a.value);
+  if (!mark) return;
+  tapped.same = `#view [${mark.name}="${CSS.escape(mark.value)}"]`;
+  tapped.after = [...document.querySelectorAll(tapped.same)].reverse().indexOf(button);       // how many like it stand below
+  tapped.top = topOf(button);
 }, true);
-function returnTo(r) {
-  const path = pathOf(r), y = places.get(path) || 0, until = Date.now() + 1500;
+function returnTo(r, left) {          // left: the first thing on the page that you leave
+  const path = pathOf(r), place = places.get(path) || { y: 0 }, { y } = place, until = Date.now() + 1500;
   if (y < 8) return;
   let mine = true;
   const kinds = ["pointerdown", "wheel", "keydown"], stop = () => { mine = false; for (const kind of kinds) window.removeEventListener(kind, stop); };
   for (const kind of kinds) window.addEventListener(kind, stop, { passive: true });
-  // The page may still be on its way: as soon as it is long enough.
+  // The page may still be on its way: as soon as it is there and long enough.
   const step = () => {
     if (!mine) return;
     if (routes.here.deep || pathOf(routes.here) !== path || Date.now() > until) return stop();
-    if (document.documentElement.scrollHeight - window.innerHeight < y) return requestAnimationFrame(step);
+    const there = view.firstElementChild !== left || Date.now() > until - 1000;
+    if (!there || document.documentElement.scrollHeight - window.innerHeight < y) return requestAnimationFrame(step);
     stop();
-    window.scrollTo(0, y);
+    const again = place.same && [...document.querySelectorAll(place.same)].reverse()[place.after];
+    window.scrollTo(0, again ? y + topOf(again) - place.top : y);
   };
   step();
 }
@@ -2232,14 +2241,15 @@ function routeTo(current, opts) {
   } else t = { view: current, sub: opts && opts.sub ? String(opts.sub) : null, deep: false };
   const same = t.view === h.view;
   if (same && !t.deep && !h.deep && t.sub === h.sub) return;
-  if (!h.deep) places.set(pathOf(h), tapped.y);
+  if (!h.deep) places.set(pathOf(h), tapped);
   const back = !same || t.deep ? null : !t.sub ? h.d0 : t.sub === h.sub ? h.d1 : null;
   try {
     if (back && !routes.queue.length) {
       routes.here = { ...t, d0: t.sub && h.d0 > back ? h.d0 - back : null, d1: null };
       routes.waiting += 1;
       history.go(-back);
-      if (!tapped.menu) Promise.resolve().then(() => returnTo(t));       // once the page is drawn
+      const left = view.firstElementChild;
+      if (!tapped.menu) Promise.resolve().then(() => returnTo(t, left));       // once the page is drawn
       return;
     }
     t.d0 = same && routeLevel(t) > 0 ? (routeLevel(h) === 0 ? 1 : h.d0 ? h.d0 + 1 : null) : null;
@@ -2301,9 +2311,10 @@ if (routes.on) {
     // A lesson or a game cannot be opened again; the page it was on can.
     if (r.deep) { r = { ...r, deep: false }; history.replaceState(r, "", pathOf(r)); }
     routes.here = r;
+    const left = view.firstElementChild;
     window.scrollTo(0, 0);
     openRoute(r);
-    returnTo(r);
+    returnTo(r, left);
   });
 }
 

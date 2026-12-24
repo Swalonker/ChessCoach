@@ -132,7 +132,7 @@ export const early = { card: null, go: false, tap: null, page: false, over() {},
 
 // Opened on a course or a book: its moves and words are on the way while the app itself still loads,
 // and so is the typeface that a book's pages are laid out with.
-const opened = window.e4c5Routes && /^\/(courses|books|endgames)(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+const opened = window.e4c5Routes && /^\/(?:(courses|books)(?:\/([a-z0-9-]+))?|endgames(?:\/courses)?)\/?$/.exec(location.pathname);
 if (opened && !document.querySelector("#view > *")) {
   for (const file of !opened[2] ? ["index"] : /^(book|tactics|endgame)-/.test(opened[2]) ? [opened[2]] : [opened[2], `quiz/${opened[2]}`]) {
     const link = document.createElement("link");

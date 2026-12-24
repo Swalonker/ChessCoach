@@ -163,8 +163,9 @@ async function firstView(path) {
     await page.addInitScript(() => { window.e4c5Drawing = true; });
     // Whatever comes from elsewhere, and the engine's lines, are still on their way on this page.
     await page.route((url) => url.origin !== at || /^\/(vendor|engine)\//.test(url.pathname), () => {});
-    const asked = { modules: new Set(), files: new Set() }, wrong = [];
+    const asked = { modules: new Set(), files: new Set() }, wrong = [], missing = [];
     page.on("pageerror", (err) => wrong.push(err.message));
+    page.on("response", (res) => { if (res.status() === 404) missing.push(new URL(res.url()).pathname); });
     page.on("request", (req) => {
       const url = new URL(req.url()), file = url.pathname.slice(1), module = [...modules].find(([, m]) => m.file === file);
       if (url.origin !== at) return;
@@ -189,6 +190,7 @@ async function firstView(path) {
       };
       look();
     }), MEASURED.test(path)).catch((err) => { throw new Error(wrong[0] || err.message); });
+    if (missing.length) throw new Error(`it asks for ${missing.join(" and ")}, which is not there`);
     return { view, asked: { modules: [...asked.modules], files: [...asked.files].sort((a, b) => b.endsWith(".woff2") - a.endsWith(".woff2")) } };
   } finally { await context.close(); }
 }
