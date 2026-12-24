@@ -342,7 +342,7 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   html { scrollbar-gutter: stable; }
   #app#app { max-width: var(--page); }
   #view { max-width: 608px; margin-left: auto; margin-right: auto; }
-  #app:is([data-view="home"], [data-view="puzzles"], [data-view="strategy"], [data-view="practice"], [data-view="profile"], [data-view="weak"], [data-view="scout"], [data-view="news"], [data-view="puzzle"]) #view,
+  #app:is([data-view="home"], [data-view="road"], [data-view="puzzles"], [data-view="strategy"], [data-view="practice"], [data-view="profile"], [data-view="weak"], [data-view="scout"], [data-view="news"], [data-view="puzzle"]) #view,
   #view:has(> .book-desk, > .tmap-page, > .path, > .path-pick, > .end-pick) { max-width: none; }
   #app[data-view="puzzle"] { padding-bottom: 10px; }
 
@@ -826,12 +826,19 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .flow li span { display: flex; flex-direction: column; font-size: 0.9rem; line-height: 1.25; }
 .flow li small { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
 @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } }
-.main-load { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-.main-load select { flex: 0 0 auto; }
-.main-load input[type="text"] { flex: 1 1 140px; min-width: 0; margin: 0; font: inherit; color: var(--text); background: var(--bg);
+/* Chess.com | Lichess: two halves, the gold one counts. */
+.site-switch { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--card-edge); border-radius: var(--radius); }
+.site-switch label { position: relative; }
+.site-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.site-switch span { display: block; margin: -1px; padding: 10px 14px; border: 1px solid transparent; border-radius: var(--radius);
+  color: var(--muted); font-weight: 600; text-align: center; white-space: nowrap; }
+.site-switch :checked + span { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); color: var(--accent); }
+.site-switch :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.main-load { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; margin-top: 12px; }
+.main-load input[type="text"] { flex: 999 1 140px; min-width: 0; margin: 0; font: inherit; color: var(--text); background: var(--bg);
   border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px 12px; }
-.main-load .btn { margin-top: 0; width: auto; flex: 0 0 auto; padding-left: 20px; padding-right: 20px; }
-@media (max-width: 560px) { .main-load .btn { flex: 1 1 100%; } }
+.main-load .btn { margin-top: 0; width: auto; flex: 1 0 auto; padding: 11px 20px; }
+@media (max-width: 959px) { .main-load .site-switch { flex: 1 1 100%; } }
 details.plan { margin-top: 10px; }
 details.plan summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .game-list { margin-top: 16px; }
@@ -908,8 +915,8 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 
 /* ------------------------------------------------------------ bot battles */
 .nav { grid-template-columns: repeat(5, 1fr); }
-.bot-form { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 8px; margin: 12px 0 8px; }
-.bot-form select, .bot-form input, .versus select {
+.bot-form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; margin: 12px 0 8px; }
+.bot-form > input, .versus select {
   font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge);
   border-radius: var(--radius); padding: 10px; min-width: 0; }
 .bot-form .btn { width: auto; padding: 10px 18px; }
@@ -963,7 +970,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .battle-stats th, .battle-stats td { padding: 5px 4px; text-align: center; border-bottom: 1px solid var(--card-edge); }
 .battle-stats th:first-child, .battle-stats td:first-child { text-align: left; }
 .battle-end { border-top: 2px solid var(--accent); }
-@media (max-width: 420px) { .bot-form { grid-template-columns: 1fr; } .bot-form .btn { width: 100%; } }
+@media (max-width: 560px) { .bot-form { grid-template-columns: minmax(0, 1fr) auto; } .bot-form .site-switch { grid-column: 1 / -1; } }
 .battle-board-row, .battle .plate { max-width: 500px; margin-left: auto; margin-right: auto; }
 @media (max-width: 420px) { .nav { gap: 3px; } .nav button { padding: 9px 2px; font-size: 0.9rem; } }
 .demo-game { text-align: center; font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; min-height: 1.2em; }
@@ -1060,10 +1067,13 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
   #rv-home { flex: none; width: auto; min-height: 34px; margin: 0; padding: 5px 12px; font-size: 0.86rem; }
   #rv-cut { margin: 0 0 12px; }
 }
+.rv-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.rv-site { margin: -10px 0; padding: 10px 0; color: var(--accent); font-size: 0.86rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
 .rv-who { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .rv-acc { font-size: 1.05rem; color: var(--accent); margin-right: 4px; }
 .rv-count { font-size: 0.8rem; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--c); color: var(--text); }
+@media (max-width: 480px) { .rv-side { column-gap: 6px; } .rv-count { padding: 2px 6px; } }        /* all of a side on one row */
 .rv-graph-wrap { margin: 10px 0 4px; border-radius: 6px; overflow: hidden; }
 .rv-graph { display: block; width: 100%; height: 90px; cursor: pointer; }
 .small { font-size: 0.8rem; }
@@ -2848,13 +2858,14 @@ button.plan-chip.on { border-color: var(--accent); background: rgba(207, 168, 90
 .home-mid { grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); align-items: start; margin-top: 0; }
 .home-mid + .card { margin-top: 14px; }
 .import-card .main-load { flex-direction: column; align-items: stretch; gap: 8px; }
-.import-card .main-load select, .import-card .main-load input[type="text"], .import-card .main-load .btn { width: 100%; flex: none; margin: 0; }
+.import-card .main-load :is(.site-switch, input[type="text"], .btn) { width: 100%; flex: none; margin: 0; }
 .import-card .btn.quiet { margin-bottom: 0; }
 @media (max-width: 1000px) {
   .home-mid { grid-template-columns: 1fr; }
   .import-card .main-load { flex-direction: row; flex-wrap: wrap; }
-  .import-card .main-load select { width: auto; }
-  .import-card .main-load input[type="text"] { flex: 1 1 130px; width: auto; }
+  .import-card .main-load .site-switch { width: auto; }
+  .import-card .main-load input[type="text"] { flex: 999 1 140px; width: auto; }
+  .import-card .main-load .btn { flex: 1 0 auto; width: auto; }
 }
 details.fold .rep-num { white-space: normal; }
 /* ---- Endgames: every kind of ending as a drop-down of boards to play out ---- */
@@ -2983,6 +2994,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-page .book-sq { text-decoration: underline dotted rgba(134, 86, 26, 0.6); text-underline-offset: 3px; cursor: pointer; }
 .book-board .sq.book-say::after { content: ""; position: absolute; inset: 0; background: rgba(66, 135, 210, 0.42); box-shadow: inset 0 0 0 3px rgba(30, 90, 160, 0.9); }
 .book-bar .book-read[aria-pressed="true"] { background: var(--accent, #c9a24a); color: #1d1a14; }
+.book-bar .book-read .book-read-icon { display: block; width: 1.25em; height: 1.25em; margin: 0 auto; fill: currentColor; }      /* pause while the voice reads, play once paused */
 
 /* Phones get his tall study picture (art/recommend-banner-phone.webp, 2:3); keep its middle in view. */
 @media (max-width: 700px) { .recommend .rec-banner { object-position: 50% 55%; } }
@@ -3007,6 +3019,169 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 /* Book board pictures: who controls each square, the piece the text sends somewhere */
 .book-board .sq .book-heat { position: absolute; inset: 0; pointer-events: none; }
 .book-board .sq.book-from::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 0 3px rgba(74, 143, 214, 0.95); pointer-events: none; z-index: 2; }
+/* ---- the Road to 2000 (roadview.js): the staircase, what comes next, the stops of a stage ---- */
+/* On the home page, under the ladder of "Recommended for you": the way to the road. */
+.rec-road { display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%; margin: -8px 0 14px auto; padding: 6px 10px; font: inherit; font-size: 0.82rem; font-weight: 600;
+  color: var(--text); background: rgba(24, 19, 14, 0.72); border: 1px solid rgba(207, 168, 90, 0.55); border-radius: 999px; cursor: pointer; }
+.rec-road span[aria-hidden] { color: var(--accent); font-size: 1.1em; line-height: 1; }
+@media (hover: hover) { .rec-road:hover { border-color: var(--accent); background: rgba(70, 54, 24, 0.9); } }
+
+.road { display: grid; gap: 12px; margin: 12px 0; }
+.road-side, .road-main { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.road .card { margin: 0; }
+.road-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; min-height: 40px; }
+.road-head h2 { margin: 0; font-family: var(--display); font-size: 1.25rem; line-height: 1.2; white-space: nowrap; }
+.road-me { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: 0 0 0 auto; padding: 5px 10px 5px 6px; font: inherit; font-size: 0.85rem; color: var(--text);
+  background: var(--card); border: 1px solid var(--card-edge); border-radius: 999px; cursor: pointer; }
+.road-me b { font-variant-numeric: tabular-nums; }
+.road-me .caret { font-size: 0.8em; color: var(--muted); }
+.road-me-piece { width: 18px; height: 18px; flex: none; }
+.road-me-piece svg { display: block; width: 100%; height: 100%; }
+.road-me.bare { padding-left: 12px; }
+.road-me[aria-expanded="true"] { border-color: var(--accent); }
+.road-set { padding: 12px; }
+.road-set-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 0.5fr) auto; gap: 6px; }
+.road-set .site-switch span { height: 42px; padding: 0 6px; font-size: 0.85rem; line-height: 40px; }
+.road-set input[type="number"] { min-width: 0; width: 100%; height: 42px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text); background-color: var(--bg);
+  border: 1px solid var(--card-edge); border-radius: var(--radius); }
+@media (max-width: 359px) { .road-set-row { grid-template-columns: minmax(0, 1fr) auto; } .road-set .site-switch { grid-column: 1 / -1; } }
+.road-set .btn { width: auto; height: 42px; padding: 0 14px; }
+.road-scale { margin-top: 10px; overflow: hidden; }
+.road-scale table { width: 100%; border-collapse: collapse; font-size: 0.74rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.road-scale :is(th, td) { padding: 3px 0; text-align: right; font-weight: 400; white-space: nowrap; }
+.road-scale th { text-align: left; padding-right: 6px; }
+.road-scale tr.mine :is(th, td) { color: var(--text); font-weight: 700; }
+.road-scale tr + tr :is(th, td) { border-top: 1px solid var(--card-edge); }
+.road-set-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 0.74rem; }
+.road-set-foot a { color: var(--muted); }
+.road-set-foot .btn { width: auto; padding: 8px 12px; font-size: 0.85rem; }
+
+/* The staircase: the whole painting at the left with the way up its stairs, beside it the goal and the six stages,
+   the highest on top. Seven rows of one height, so that each stage's place on the stairs is level with its rung. */
+.road-map.card { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); padding: 0; overflow: hidden; }
+.road-art { position: relative; aspect-ratio: 697 / 1472; background: #120e0a; }
+.road-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.road-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(33, 27, 21, 0) 80%, var(--card) 100%); pointer-events: none; }
+.road-way { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.road-way path { fill: none; stroke: rgba(239, 230, 213, 0.8); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 24; }
+.road-way path.behind { stroke: #f0c86e; stroke-width: 10; stroke-dasharray: none; filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.9)); }
+.road-spot { position: absolute; z-index: 1; width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; border-radius: 50%; border: 2px solid rgba(239, 230, 213, 0.85); background: rgba(23, 19, 15, 0.7);
+  font: inherit; cursor: pointer; }
+.road-spot::before { content: ""; position: absolute; inset: -13px; border-radius: 50%; }       /* a spot for a finger */
+.road-spot.done { border-color: #f0c86e; background: #f0c86e; }
+.road-spot.on { box-shadow: 0 0 0 3px rgba(240, 200, 110, 0.45); }
+.road-spot.now { width: 30px; height: 30px; margin: -27px 0 0 -15px; border: 0; border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 0 5px rgba(240, 200, 110, 0.95)) drop-shadow(0 1px 1px #000); }
+.road-spot.now::before { inset: -6px; }
+.road-spot svg { display: block; width: 100%; height: 100%; }
+.road-ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); }
+.road-ladder li { min-height: 0; display: grid; }
+.road-ladder li + li { border-top: 1px solid var(--card-edge); }
+.road-goal.road-goal { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 13px; color: var(--muted); }
+.road-goal-piece { flex: none; width: 24px; height: 24px; margin-left: -4px; }
+.road-goal-piece svg { display: block; width: 100%; height: 100%; }
+.road-goal b { font-family: var(--display); font-size: 1.15rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.road-goal small { font-size: 0.72rem; line-height: 1.15; }
+.road-rung { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; margin: 0; padding: 2px 12px 2px 10px; font: inherit; text-align: left;
+  color: var(--muted); background: none; border: 0; border-left: 3px solid transparent; border-radius: 0; cursor: pointer; }
+.road-rung-name { display: grid; min-width: 0; }
+.road-rung b { font-size: 0.92rem; line-height: 1.2; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.road-rung small { font-size: 0.74rem; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.road-count { flex: none; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.road-rung.done { border-left-color: #7d6a45; }
+.road-rung.now { border-left-color: var(--accent); }
+.road-rung.now b { color: var(--accent); }
+.road-rung.on { background: rgba(207, 168, 90, 0.14); }
+@media (hover: hover) { .road-rung:hover { background: rgba(207, 168, 90, 0.2); } .road-me:hover { border-color: var(--accent); } .road-spot:not(.now):hover { border-color: #f0c86e; } }
+
+/* What comes next. */
+.road-next.card { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 12px; align-items: center; width: 100%; padding: 10px; font: inherit; text-align: left; color: var(--text);
+  border-color: var(--accent); cursor: pointer; }
+.road-next .road-pic { grid-row: 1 / span 2; }
+.road-next-what { display: grid; gap: 3px; justify-items: start; align-self: end; min-width: 0; }
+.road-next-what b { font-family: var(--display); font-size: 1.08rem; line-height: 1.2; text-wrap: balance; }
+.road-next-what small { color: var(--muted); font-size: 0.8rem; }
+.road-next .tile-badge { color: var(--accent-ink); background: var(--accent); }
+.road-next .tile-badge.weak { color: #2b0f0b; background: var(--bad); }
+.road-next .btn { align-self: start; padding: 9px 12px; text-align: center; }
+
+/* A stage: its forks (openings to pick from, small and side by side) and its stops in order. */
+.road-stage { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 12px; }
+.road-stage-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px; }
+.road-stage-head h3 { margin: 0; font-family: var(--display); font-size: 1.15rem; }
+.road-range { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.road-stage-head .road-count { margin-left: auto; font-size: 0.85rem; }
+.road-forks { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px 8px; align-items: start; }
+.road-fork { grid-column: span var(--n); min-width: 0; }
+.road-fork.wide { grid-column: 1 / -1; }
+.road-fork h4 { margin: 0 2px 5px; font-size: 0.84rem; font-weight: 700; line-height: 1.2; color: var(--muted); white-space: nowrap; }
+.road-fork h4 small { margin-left: 4px; font-size: 0.74rem; font-weight: 400; }
+.road-fork.next h4 { color: var(--accent); }
+.road-opts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px 8px; }
+.road-fork.wide .road-opts { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.road-or { position: absolute; z-index: 6; right: -6px; top: 50%; width: 20px; height: 20px; margin: -10px -10px 0 0; display: grid; place-items: center; border-radius: 50%;
+  font-size: 0.62rem; font-style: normal; font-weight: 700; line-height: 1; color: var(--muted); background: var(--bg); border: 1px solid var(--card-edge); }
+.road-fork.done .road-tile:not(.done) { opacity: 0.55; }
+.road-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+.road-tile { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; font: inherit; text-align: left; color: var(--text); background: none; border: 0; border-radius: 0; cursor: pointer; }
+.road-tag { display: flex; align-items: center; gap: 4px; height: 20px; margin: 0 2px 4px; }
+.road-no { flex: none; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 5px; font-size: 0.74rem; font-style: normal; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--text); background: #4a3524; }
+.road-tile.next .road-no, .road-tile.done .road-no { color: var(--accent-ink); background: var(--accent); }
+.road-kind { min-width: 0; padding: 2px 5px; border-radius: 4px; font-size: 0.6rem; font-weight: 700; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  color: #17130f; background: var(--muted); }
+.road-tile.tactic .road-kind { background: #e8913a; }
+.road-tile.endings .road-kind { background: var(--good); }
+.road-tile:is(.book, .course) .road-kind { background: var(--accent); }
+.road-tile.puzzles .road-kind { background: #b79ad8; }
+.road-face { flex: none; width: 20px; height: 20px; margin-left: auto; border-radius: 50%; object-fit: cover; background: #2a2119; box-shadow: 0 0 0 1px #4a3524; }
+.road-pic { position: relative; display: block; margin: 2px; }
+.road-pic .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+.road-tile.next .mini-board, .road-tile.mine .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+.road-tick { font-style: normal; font-weight: 700; color: var(--accent); }
+.road-bar { display: block; height: 3px; margin: 4px 2px 0; border-radius: 2px; background: var(--card-edge); overflow: hidden; }
+.road-bar i { display: block; height: 100%; background: var(--accent); }
+.road-tile b { margin: 4px 2px 0; font-size: 0.84rem; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
+.road-tile small { margin: 1px 2px 0; color: var(--muted); font-size: 0.74rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.road-tile small.yours { color: var(--accent); }
+.road-tile.done b { color: var(--muted); }
+.road-opts .road-tile b { font-size: 0.72rem; }
+.road-opts .road-tile small { font-size: 0.68rem; }
+.road-seq { padding-top: 12px; border-top: 1px solid var(--card-edge); }
+.road-turn { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.road-turn-to { min-height: 40px; margin: 0; padding: 6px 12px; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--card-edge); border-radius: 999px; cursor: pointer; }
+.road-turn-to span { color: var(--accent); }
+@media (hover: hover) {
+  .road-tile:hover b { color: var(--accent); }
+  .road-tile:hover .mini-board, .road-next:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+}
+@media (min-width: 520px) {
+  .road-tiles { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; }
+  /* Room enough: the forks stand side by side, their boards of one size. */
+  .road-forks { display: flex; flex-wrap: wrap; gap: 14px 26px; }
+  .road-fork, .road-fork.wide { flex: none; max-width: 100%; }
+  .road-opts, .road-fork.wide .road-opts { display: flex; flex-wrap: wrap; gap: 12px 14px; }
+  .road-opts .road-tile { width: 108px; }
+  .road-opts .road-tile b { font-size: 0.8rem; }
+  .road-opts .road-tile small { font-size: 0.72rem; }
+  .road-or { right: -9px; }
+}
+@media (min-width: 700px) and (max-width: 959px) {
+  .road-map.card { grid-template-columns: 200px minmax(0, 1fr); }
+}
+@media (min-width: 960px) {
+  /* The staircase grows with the window's height, as far as it still fits beside the header. */
+  .road { --art: clamp(190px, calc(22vh + 60px), 300px); grid-template-columns: calc(var(--art) + 214px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .road-side { position: sticky; top: 12px; }
+  .road-map.card { grid-template-columns: var(--art) minmax(0, 1fr); }
+  .road-next.card { grid-template-columns: 132px minmax(0, 1fr) auto; padding: 12px; column-gap: 16px; }
+  .road-next .road-pic { grid-row: auto; }
+  .road-next-what { align-self: center; }
+  .road-next .btn { align-self: center; width: auto; padding: 12px 22px; }
+  .road-tiles { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 14px; }
+  .road-tile b { font-size: 0.9rem; }
+}
+
 /* ------------------------------------------------------------ Stats page (statsview.js) */
 .st-card h3 { margin: 0 0 10px; font-family: var(--display); font-size: 1.1rem; }
 .st-card h4 { margin: 16px 0 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }

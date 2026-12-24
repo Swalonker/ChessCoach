@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.25l";
+const VERSION = "2026.12.25w";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,36 +12,38 @@ const VERSION = "2026.12.25l";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261225l";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261225l";
-import * as asApp from "./install.js?v=20261225l";
-import * as core from "./core.js?v=20261225l";
-import { openArchive } from "./store.js?v=20261225l";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261225l";
-import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261225l";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225l";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261225l";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225l";
-import { playerProfile } from "./profile.js?v=20261225l";
-import { Chess } from "./chess.js?v=20261225l";
-import { Position, gameMoves } from "./position.js?v=20261225l";
-import { threat, gainOf, swing } from "./facts.js?v=20261225l";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261225l";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261225l";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261225l";
-import { buildBot } from "./bots.js?v=20261225l";
-import * as account from "./account.js?v=20261225l";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261225l";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261225l";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261225l";
-import * as quest from "./quest.js?v=20261225l";
-import * as aiCoach from "./coachaccess.js?v=20261225l";
-import * as own from "./mypuzzles.js?v=20261225l";
-import { BotEngine, chooseMove } from "./bots.js?v=20261225l";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261225l";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261225l";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261225l";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261225l";
+import { logAttempt } from "./traininglog.js?v=20261225w";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261225w";
+import * as asApp from "./install.js?v=20261225w";
+import * as core from "./core.js?v=20261225w";
+import { openArchive } from "./store.js?v=20261225w";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261225w";
+import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261225w";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225w";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261225w";
+import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225w";
+import { USERNAME, accountsIn, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225w";
+import { standing as roadStanding } from "./road.js?v=20261225w";
+import { playerProfile } from "./profile.js?v=20261225w";
+import { Chess } from "./chess.js?v=20261225w";
+import { Position, gameMoves } from "./position.js?v=20261225w";
+import { threat, gainOf, swing } from "./facts.js?v=20261225w";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261225w";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261225w";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261225w";
+import { buildBot, openingName } from "./bots.js?v=20261225w";
+import * as account from "./account.js?v=20261225w";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261225w";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261225w";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261225w";
+import * as quest from "./quest.js?v=20261225w";
+import * as aiCoach from "./coachaccess.js?v=20261225w";
+import * as own from "./mypuzzles.js?v=20261225w";
+import { BotEngine, chooseMove } from "./bots.js?v=20261225w";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261225w";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261225w";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261225w";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261225w";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -923,7 +925,8 @@ async function plannedToday() {
 // weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
 async function homeRecommend() {
-  const rating = gameRating(state.games) || questRating();
+  // Your rung is where the Road to 2000 places you (road.js): by the rating you typed there, else by your games.
+  const now = roadStanding(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
   const spots = state.games.length ? weakSpots(state.games) : null;
   const top = spots && spots.cats[0];
   if (!rating && !top) return;
@@ -931,12 +934,12 @@ async function homeRecommend() {
   try { all = await courseIndex(); } catch (err) { return; }
   const box = document.getElementById("home-recommend");
   if (!box) return;
-  const band = bandOf(rating);
+  const band = bandOf(rating, site);
   const worst = openingReport(state.games).filter((g) => g.games >= 2 && g.mistakesPerGame > 0)
     .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
   const byId = new Map(all.map((c) => [c.id, c]));
   const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
-  const tiles = () => coursePicks({ rating, top, worst, finished, has: (id) => byId.has(id), planned: state.planned }).map((p) => {
+  const tiles = () => coursePicks({ rating, site, top, worst, finished, has: (id) => byId.has(id), planned: state.planned }).map((p) => {
     const c = byId.get(p.id), s = courseStatus(c);
     return `<button class="rec-tile" data-rec="${c.id}">
         <span class="rec-cover">${stillBoard(c.cover, c.side)}</span>
@@ -949,8 +952,9 @@ async function homeRecommend() {
   // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
   // explaining lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
-    <div class="rec-ladder">${BANDS.map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
+    <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
+    <button class="rec-road" id="rec-road">Road to 2000${newTag("road-2000")} <span aria-hidden="true">&#8250;</span></button>
     ${top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
@@ -972,6 +976,7 @@ async function homeRecommend() {
   });
   const practise = document.getElementById("rec-practise");
   if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
+  document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
   // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
   // you to end game, the relevant things that you can practice it on").
   for (const b of box.querySelectorAll("[data-rung]")) b.onclick = () => {
@@ -1137,8 +1142,8 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261225l");
-const lichessDeps = () => ({ stillBoard, start: quest.loadQuest().pr || questRating(), live: liveTactics });
+const puzzlesView = () => import("./puzzlesview.js?v=20261225w");
+const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics });
 
 function showPuzzles() {
   // Back from a run: the page stands where you left it.
@@ -1395,7 +1400,7 @@ function practiseWeak(c) {
 
 /** The puzzle pack level that fits your rating (level n is rated about 600 + 200 * (n - 1)). */
 function weakLevel() {
-  const rating = questRating();
+  const rating = puzzleLevel();
   return rating ? Math.max(1, Math.min(quest.PACKS, Math.round((rating - 600) / 200) + 1)) : 4;
 }
 
@@ -1521,7 +1526,7 @@ function mainCard(plan, saved, favButton, mistakes, compact = false) {
   if (compact && puzzles) practise += `<button class="btn quiet" id="to-puzzles">All puzzles</button>`;
   if (!games) return firstCard(freshPart + loader + practise);
   if (games && compact) {
-    return `<div class="card main-card panel import-card"><p class="eyebrow">Your games</p>
+    return `<div class="card main-card panel import-card"><p class="eyebrow">Your games${newTag("both-sites")}</p>
       ${freshPart}${loader}
       ${canFetch() ? `<button class="btn quiet" id="import">Import a PGN file or older games</button>` : ""}</div>`;
   }
@@ -1548,13 +1553,8 @@ function keepEarly(html) {
 function wireMain() {
   const load = document.getElementById("main-load");
   if (!load) return wireFresh();
-  const site = document.getElementById("main-site"), user = document.getElementById("main-user");
-  site.onchange = () => {
-    if (user.value.trim() && USERNAME.test(user.value.trim())) remember("username-" + remembered("site", "chesscom"), user.value.trim());
-    user.value = siteUser(site.value);
-    remember("site", site.value);
-    if (user.value) remember("username", user.value);
-  };
+  const user = document.getElementById("main-user");
+  switchSites(siteBox("main-site"), user);
   load.onclick = quickLoad;
   user.onkeydown = (event) => { if (event.key === "Enter") quickLoad(); };
   user.onfocus = warmEngine;               // it is needed right after the name is typed
@@ -1582,6 +1582,18 @@ function wireFresh() {
     state.fresh = null;
     window.scrollTo(0, 0);
     startDrill(ids, "From your new games");
+  };
+}
+
+// Chess.com / Lichess: the switch fills in the name you use on that site. One you have just typed stays when none
+// is known there: many people have the same name on both.
+function switchSites(box, user, then = () => {}) {
+  let filled = user.defaultValue;
+  box.onchange = () => {
+    const name = siteUser(box.value), typed = user.value.trim() !== filled;
+    remember("site", box.value);
+    if (name || !typed) user.value = filled = name;
+    then();
   };
 }
 
@@ -1643,14 +1655,16 @@ function growRun(run) {
   run.grows = Boolean(state.importing) && run.ids.length < core.SESSION_SIZE;
 }
 
-// The whole flow from one click: download, analyse, make puzzles.
+// The whole flow from one click: download, analyse, make puzzles. With games here already it looks at your account on
+// the other site too.
 async function quickLoad() {
   const button = document.getElementById("main-load");
-  const siteBox = document.getElementById("main-site"), user = document.getElementById("main-user");
+  const box = siteBox("main-site"), user = document.getElementById("main-user");
   const typed = core.nameFrom(user.value), username = typed.name;
-  if (typed.site) siteBox.value = typed.site;
+  if (typed.site) box.value = typed.site;
+  if (typed.game !== undefined) return openGameLink(typed.game, typed.side, (text) => waitChip(text), button);
   user.value = username;
-  const site = siteBox.value;
+  const site = box.value;
   const first = !state.games.length;
   const hero = () => first && document.querySelector(".hero");
   const say = (text, pct) => { if (state.importing || document.getElementById("main-status")) waitChip(text, pct); };
@@ -1661,13 +1675,21 @@ async function quickLoad() {
     document.getElementById("main-progress").hidden = true;
     if (hero()) hero().classList.add("stuck");
   };
+  // Nobody of that name, or no games: the other site may have them. Then the switch stands on it, and the same button loads them.
+  const failHere = async (text) => {
+    const there = await elsewhere(download, site, username);
+    if (there && box.value === site) {
+      box.value = otherSite(site);
+      remember("site", box.value);
+    }
+    fail(there ? `${text} ${there}` : text);
+  };
   if (!USERNAME.test(username)) {
     say(badName(site, username));
     user.focus();
     return;
   }
   if (state.importing) { say("Your games are already being analysed."); return; }
-  rememberUser(site, username);
   button.disabled = true;
   if (hero()) hero().classList.remove("stuck");
   const controller = new AbortController();
@@ -1679,11 +1701,11 @@ async function quickLoad() {
       return;
     }
     say(`Looking for your games on ${siteName(site)}…`, 5);
-    const { name, games: fresh } = await newestGames(site, username, first ? 25 : 10, (t) => say(t));
-    if (!name) {
-      fail(`No finished games by ${username} on ${siteName(site)}.`);
-      return;
-    }
+    const max = first ? 25 : 10, others = yourAccounts().filter((one) => one.site !== site);
+    const { name, games } = await newestGames(site, username, max, (t) => say(t));
+    if (!name) return await failHere(`No finished games by ${username} on ${siteName(site)}.`);
+    rememberUser(site, name);
+    const fresh = newestFirst([...games, ...(await newestOf(others, max, say)).games]).slice(0, max);
     if (!fresh.length) {
       say("No new games since last time: you are up to date.", 100);
       return;
@@ -1720,14 +1742,57 @@ async function quickLoad() {
     }
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    fail(message === "not found" ? `No player called "${username}" on ${siteName(site)}.`
-      : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
+    if (message === "not found") await failHere(`No player called "${username}" on ${siteName(site)}.`);
+    else fail(busy ? notAnalysed(err) : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     if (busy) { state.importing = null; waitChip(null); }
     busyCard(Boolean(state.importing));
   }
 }
 
+// A link to one game: Lichess hands the game out, and its review opens. Only when none of your names is in it, the
+// import page asks who you are; the link of someone who played Black says so. Chess.com gives out games by the
+// player's name only.
+async function openGameLink(id, side, say, button) {
+  if (!id) return say("Chess.com gives out games by username only: type yours.");
+  if (state.importing) return say("Your games are already being analysed.");
+  button.disabled = true;
+  say("Getting that game from Lichess…");
+  try {
+    const text = await lichessById(download, [id], say);
+    const [game] = core.listGames(text);
+    if (!game) return say("Lichess has no game at that link.");
+    say(null);
+    track("import-link");
+    const known = state.games.find((g) => g.id === core.gameId(game));
+    if (known) return showLoadedGame(known);
+    const [player] = core.isFinished(game) ? yoursAmong(core.playerNames([game])) : [];
+    if (player) return await runImport(await core.readMany([game.pgn]), player, SPEEDS.fast);
+    if (!document.getElementById("import-step")) showImport();
+    offerGames(text, side && game.headers[side]);
+  } catch (err) {
+    say("The download did not work" + (err && err.message ? ": " + err.message.slice(0, 200) : "."));
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
+}
+
+// The review of a game that was brought here by itself: from there it goes on to your games.
+function showLoadedGame(record) {
+  window.scrollTo(0, 0);
+  reviewLoadedGame(record, { back: showHome, backLabel: "Your games" });
+}
+
+/** Which of these names are yours: `mine` (typed just now) first, then every name you are known by here. */
+function yoursAmong(names, mine) {
+  const yours = [mine, siteUser("chesscom"), siteUser("lichess"), state.stats.player, ...yourNames(state.games)].filter(Boolean).map((n) => n.toLowerCase());
+  return yours.map((you) => names.find((n) => n.toLowerCase() === you)).filter(Boolean);
+}
+
+// Why an analysis ended early, in words for whoever waits for it.
+const notAnalysed = (err) => (state.engineState === "failed"
+  ? "The chess engine could not start in this browser, so your games cannot be analysed here."
+  : "The analysis stopped" + (err && err.message ? ": " + err.message.slice(0, 200) : "."));
 // The records of these games, as far as they are analysed.
 function these(games) {
   const ids = new Set(games.map(core.gameId));
@@ -1752,7 +1817,7 @@ function howFar(total, from = 0, to = 100) {
     const now = performance.now(), done = parts.reduce((a, b) => a + b, 0), games = parts.filter((x) => x >= 1).length;
     if (games !== over || now - told > 1000) {        // the seconds change once a second, not with every position
       const left = done < 0.5 ? 0 : Math.round((now - started) / done * (total - done) / 1000);
-      text = `${games} of ${total} games${left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""}`;
+      text = `${games} of ${total} game${total === 1 ? "" : "s"}${left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""}`;
       [over, told] = [games, now];
     }
     waitChip(text, from + (to - from) * done / total);
@@ -2092,28 +2157,21 @@ async function morning(synced) {
   const controller = new AbortController();
   state.importing = controller;
 
-  // 1. New games from the account used for the last import, where this page may download.
+  // 1. New games from your accounts, on Chess.com, Lichess or both, where this page may download: the newest ten of them.
   let fresh = [];
-  const site = remembered("site", ""), username = site ? siteUser(site) : "";
-  if (canFetch() && USERNAME.test(username) && site) {
-    try {
-      say(`Looking for your new games on ${site === "lichess" ? "Lichess" : "Chess.com"}…`, 8);
-      const found = await newestGames(site, username, 10, (t) => say(t), state.stats.player || username);
-      fresh = found.games;
-      if (fresh.length) {
-        const name = found.name;
-        say(`Analysing ${fresh.length} new game${fresh.length === 1 ? "" : "s"}…`, 15);
-        const outcome = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, howFar(fresh.length, 15, 80));
-        fresh = outcome.records;
-        state.stats.player = name;
-        persist(() => state.store.saveStats(state.stats));
-      } else {
-        say("No new games since last time.", 80);
+  const mine = canFetch() ? yourAccounts() : [];
+  if (mine.length) {
+    const { games, reached } = await newestOf(mine, 10, say, controller.signal);
+    fresh = newestFirst(games).slice(0, 10);
+    if (fresh.length) {
+      say(`Analysing ${fresh.length} new game${fresh.length === 1 ? "" : "s"}…`, 15);
+      try {
+        fresh = (await analyseGames(fresh, mine[0].name, SPEEDS.fast, controller.signal, howFar(fresh.length, 15, 80))).records;
+      } catch (err) {
+        fresh = these(fresh);                // stopped: those that were finished
+        if (!(err && err.name === "AbortError")) say("Your new games could not all be analysed today.", 80);
       }
-    } catch (err) {
-      fresh = these(fresh);                  // stopped: those that were finished
-      if (!(err && err.name === "AbortError")) say("Your new games could not be downloaded today.", 80);
-    }
+    } else say(reached ? "No new games since last time." : "Your new games could not be downloaded today.", 80);
   }
   state.importing = null;
   const puzzles = fresh.flatMap((g) => g.mistakes.map((m) => m.id));
@@ -2200,11 +2258,11 @@ function rememberSeenGames() {
 // ------------------------------------------------------------ strategy
 // Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
 // "Openings" is openpath.js; the course pages it grew out of ("courses") still light the tab.
-const LEARN = ["openings", "courses", "middlegame", "endgames", "books", "quest"];
+const LEARN = ["road", "openings", "courses", "middlegame", "endgames", "books", "quest"];
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
 const TRAIN = ["puzzles", "routine", "practice", "board", "coach"];
-const ME = ["profile", "stats"];          // Stats sits under Profile (Sebastian, 2026-12-22)
+const ME = ["profile", "stats", "import"]; // Stats sits under Profile (Sebastian, 2026-12-22), and so does Import games (2026-12-24)
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["profile-tab", "profile-menu", ME]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
@@ -2236,7 +2294,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261225l"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261225w"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -2289,7 +2347,7 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", puzzles: "puzzles", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", road: "road", puzzles: "puzzles", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
@@ -2403,7 +2461,7 @@ function openRoute(r) {
 }
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
-const PAGE_NAMES = { puzzles: "Puzzles", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
+const PAGE_NAMES = { road: "Road to 2000", puzzles: "Puzzles", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
   board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", stats: "Stats", profile: "Profile", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
@@ -2704,8 +2762,6 @@ function showProfile() {
 // An artifact page may not contact other sites itself, but it may link to them.
 // So the page builds the download link for the player's games on Chess.com or
 // Lichess; the browser fetches the file, and the player then picks it here.
-const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
-const siteName = (site) => (site === "lichess" ? "Lichess" : "Chess.com");
 const badName = (site, name) => (name ? `A username on ${siteName(site)} has 2 to 30 letters, numbers, - or _.` : "Type your username first.");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
@@ -2731,15 +2787,19 @@ function rememberUser(site, username) {
   remember("username-" + site, username);
 }
 
+// Your accounts, one a site: the names you loaded games under, as far as such games are here. The one used last comes first.
+function yourAccounts() {
+  const here = accountsIn(state.games), last = remembered("site", "chesscom");
+  return [last, otherSite(last)].map((site) => ({ site, name: siteUser(site) }))
+    .filter((one) => here.some((seen) => seen.site === one.site && seen.name.toLowerCase() === one.name.toLowerCase()));
+}
+
 function downloadLinks(site, username) {
   if (!USERNAME.test(username)) {
     return `<p class="muted">Type your username to get the download links.</p>`;
   }
   if (site === "lichess") {
-    const url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
-      "?max=100&clocks=true&opening=true&finished=true" +
-      "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence";
-    return `<a class="btn quiet link" href="${esc(url)}" target="_blank" rel="noopener">Download my last 100 games</a>`;
+    return `<a class="btn quiet link" href="${esc(lichessUrl(username, 100))}" target="_blank" rel="noopener">Download my last 100 games</a>`;
   }
   const now = new Date();
   let links = "";
@@ -2760,31 +2820,41 @@ function downloadLinks(site, username) {
 // everywhere else the download links are used.
 const WEB = !(window.claude && typeof window.claude.use === "function");
 const canFetch = () => WEB || Boolean(state.desktop && state.desktop.childProcess);
-const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
 
-async function downloadDirect(url) {
+async function downloadDirect(url, { onText, body } = {}) {
   let response;
   try {
-    response = await fetch(url, { headers: { Accept: "application/x-chess-pgn, application/json" } });
+    response = await fetch(url, { headers: { Accept: "application/x-chess-pgn, application/json" }, ...(body ? { method: "POST", body } : {}) });
   } catch (err) {
     throw new Error("the site could not be reached");
   }
   if (response.status === 404) throw new Error("not found");
-  if (response.status === 429) throw new Error("too many requests, try again in a minute");
+  if (response.status === 429) throw Object.assign(new Error("too many requests, try again in a minute"), { busy: true });
   if (!response.ok) throw new Error("the site answered with error " + response.status);
-  return response.text();
+  if (!onText || !response.body || !response.body.getReader) return response.text();
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  for (let text = "";;) {
+    const { done, value } = await reader.read().catch(() => { throw new Error("the connection was lost"); });
+    text += decoder.decode(value, { stream: !done });
+    if (done) return text;
+    if (onText(text) === false) {
+      reader.cancel().catch(() => {});
+      return text;
+    }
+  }
 }
 
-function download(url) {
-  if (WEB) return downloadDirect(url);
+/** The text at an address. `onText` hears what is there so far and ends the download with false; `body` is sent along. */
+function download(url, { onText, body } = {}) {
+  if (WEB) return downloadDirect(url, { onText, body });
   return new Promise((resolve, reject) => {
     // Arguments are passed separately, never through a shell.
     const child = state.desktop.childProcess.spawn("curl", [
       "--silent", "--show-error", "--fail", "--location", "--max-time", "90",
       "--user-agent", "ChessCoach (personal game review)",
-      "--header", "Accept: application/x-chess-pgn, application/json", url]);
+      "--header", "Accept: application/x-chess-pgn, application/json", ...(body ? ["--header", "Content-Type: text/plain", "--data", body] : []), url]);
     let out = "", err = "";
-    child.stdout.on("data", (chunk) => { out += chunk; });
+    child.stdout.on("data", (chunk) => { out += chunk; if (onText) onText(out); });
     child.stderr.on("data", (chunk) => { err += chunk; });
     child.on("error", (error) => reject(error));
     child.on("close", (code) => (code === 0 ? resolve(out)
@@ -2792,24 +2862,11 @@ function download(url) {
   });
 }
 
-const LICHESS_GAMES = "&clocks=true&opening=true&finished=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence";
-
-// The months in which someone played on Chess.com, newest first.
-async function chesscomMonths(username) {
-  const listing = JSON.parse(await download(
-    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`));
-  return (Array.isArray(listing.archives) ? listing.archives : [])
-    .filter((url) => typeof url === "string" && ARCHIVE_URL.test(url)).reverse();
-}
-
+// A player's games of the last `months` months.
 async function fetchGames(site, username, months, report) {
-  if (site === "lichess") {
-    report("Downloading from Lichess…");
-    return download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
-      `?since=${Date.now() - months * 31 * 86400000}&max=500` + LICHESS_GAMES);
-  }
+  if (site === "lichess") return lichessGames(download, username, { max: 500, since: Date.now() - months * 31 * 86400000 }, report);
   report("Looking up your games on Chess.com…");
-  const archives = (await chesscomMonths(username)).slice(0, months);
+  const archives = (await chesscomMonths(download, username)).slice(0, months);
   const texts = [];
   for (const [i, url] of archives.entries()) {
     report(`Downloading month ${i + 1} of ${archives.length}…`);
@@ -2818,42 +2875,76 @@ async function fetchGames(site, username, months, report) {
   return texts.join("\n\n");
 }
 
-// The newest finished games of a player that are not on the site yet, `max` at most, for one tap.
-// Lichess is asked for the newest ones only. Chess.com hands out whole months: the newest comes
-// first, and an older one only while there are too few games and none that is already here.
-async function newestGames(site, username, max, report, player = username) {
+const newestFirst = (games) => games.sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a)));
+
+// The newest finished games of a player that are not on the site yet, `max` at most, for one tap; `name` is how they
+// write their name, null if they have no games. Lichess is asked for the newest ones only. Chess.com hands out whole
+// months: the newest comes first, and an older one only while there are too few games and none that is already here.
+async function newestGames(site, username, max, report, signal) {
   const known = new Set(state.games.map((g) => g.id)), all = [];
-  const is = (name) => name.toLowerCase() === player.toLowerCase();
-  const add = (text) => all.push(...core.listGames(text).filter((g) => core.isFinished(g) && (is(g.headers.White) || is(g.headers.Black))));
-  const unknown = () => all.filter((g) => !known.has(core.gameId(g)));
+  const is = (name) => (name || "").toLowerCase() === username.toLowerCase();
+  const theirs = (text) => core.listGames(text).filter((g) => core.isFinished(g) && (is(g.headers.White) || is(g.headers.Black)));
+  const unknown = (games) => games.filter((g) => !known.has(core.gameId(g)));
   if (site === "lichess") {
-    report("Downloading from Lichess…");
-    add(await download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=50` + LICHESS_GAMES));
+    all.push(...theirs(await lichessGames(download, username,
+      { max: known.size ? 50 : max + 5, signal, enough: (text) => unknown(theirs(text)).length >= max }, report)));
   } else {
     report("Looking up your games on Chess.com…");
-    for (const url of (await chesscomMonths(username)).slice(0, 12)) {
+    for (const url of (await chesscomMonths(download, username)).slice(0, 12)) {
       report(all.length ? "Looking one month further back…" : "Downloading your newest games…");
-      try { add(await download(url + "/pgn")); } catch (err) { if (!all.length) throw err; break; }
-      if (unknown().length >= max || unknown().length < all.length) break;
+      try { all.push(...theirs(await download(url + "/pgn"))); } catch (err) { if (!all.length) throw err; break; }
+      if (unknown(all).length >= max || unknown(all).length < all.length) break;
     }
   }
-  const chosen = unknown().sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a))).slice(0, max);
-  const games = await core.readMany(chosen.map((g) => g.pgn));
-  const [one] = all;
-  return { games, name: one && (is(one.headers.White) ? one.headers.White : one.headers.Black) };
+  const [one] = all, name = one ? (is(one.headers.White) ? one.headers.White : one.headers.Black) : null;
+  const games = await core.readMany(newestFirst(unknown(all)).slice(0, max).map((g) => g.pgn));
+  for (const game of games) game.player = name;            // analyseGames looks at each one from its own side
+  if (name && site === "lichess") lichessLevel(name);
+  return { games, name };
+}
+
+// The same for several accounts, without asking anyone. A site that does not answer is left for the next time; `reached`
+// says how many did.
+async function newestOf(accounts, max, report, signal) {
+  const games = [];
+  let reached = 0;
+  for (const { site, name } of accounts) {
+    if (signal && signal.aborted) break;
+    report(`Looking for your new games on ${siteName(site)}…`, 8);
+    try {
+      games.push(...(await newestGames(site, name, max, report, signal)).games);
+      reached += 1;
+    } catch (err) { /* next time */ }
+  }
+  return { games, reached };
+}
+
+// Your puzzle rating on Lichess, for the level of the first puzzles here (puzzleStart).
+function lichessLevel(name) {
+  lichessPlayer(download, name).then((player) => { if (player && player.puzzle) writeJson(LICHESS_LEVEL, { r: player.puzzle, name: player.name }); }, () => {});
 }
 
 async function importByUsername() {
-  const siteBox = document.getElementById("site"), user = document.getElementById("username");
-  const typed = core.nameFrom(user.value), username = typed.name;
-  if (typed.site) siteBox.value = typed.site;
-  user.value = username;
-  user.dispatchEvent(new Event("input"));                      // remembers them, and the download links follow
-  const site = siteBox.value;
+  const box = siteBox("site"), user = document.getElementById("username");
   const status = document.getElementById("fetch-status");
   const button = document.getElementById("fetch");
   const report = (text) => { status.textContent = text; };
+  const typed = core.nameFrom(user.value), username = typed.name;
+  if (typed.site) box.value = typed.site;
+  if (typed.game !== undefined) return openGameLink(typed.game, typed.side, report, button);
+  user.value = username;
+  user.dispatchEvent(new Event("input"));                      // the download links follow
+  const site = box.value;
   if (!USERNAME.test(username)) return report(badName(site, username));
+  // Not there: the other site may have them. Then the switch stands on it, and the same button asks there.
+  const failHere = async (text) => {
+    const there = await elsewhere(download, site, username);
+    if (there && box.value === site) {
+      box.value = otherSite(site);
+      user.dispatchEvent(new Event("input"));
+    }
+    report(there ? `${text} ${there}` : text);
+  };
   button.disabled = true;
   try {
     // Asked from this click: the app shows its own permission dialog once.
@@ -2866,13 +2957,15 @@ async function importByUsername() {
     const months = Number(document.getElementById("months").value) || 1;
     const text = await fetchGames(site, username, months, report);
     if (!document.getElementById("fetch-status")) return;   // the player left this page
+    if (!core.listGames(text).length) return report(`No games by ${username} on ${siteName(site)} in the last ${months === 1 ? "month" : `${months} months`}.`);
     report("");
-    offerGames(text);
-    if (!document.querySelector("#import-step .card, #import-step .verdict")) report("No games found.");
+    rememberUser(site, username);
+    if (site === "lichess") lichessLevel(username);
+    offerGames(text, username);
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    report(message === "not found" ? `No player called "${username}" on ${siteName(site)}.`
-      : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
+    if (message === "not found") await failHere(`No player called "${username}" on ${siteName(site)}.`);
+    else report("The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     button.disabled = false;
   }
@@ -2899,12 +2992,8 @@ function showImport() {
         desktop app.</strong> Install it from the Claude desktop app on your PC. In this view
         the games arrive as a file.</div>`;
   const fields = `
-      <label class="field">Site
-        <select id="site">
-          <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
-          <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
-        </select></label>
-      <label class="field">Username
+      ${siteSwitch("site", site)}
+      <label class="field">${direct ? "Username, or the link of one Lichess game" : "Username"}
         <input type="text" id="username" value="${esc(username)}" autocomplete="off" enterkeyhint="go"
                autocapitalize="none" spellcheck="false" maxlength="120"></label>`;
   const manual = `
@@ -2943,18 +3032,12 @@ function showImport() {
     <div id="import-step"></div>
     <button class="btn secondary" id="back">${page.label}</button>`;
   document.getElementById("back").onclick = () => goBackTo(page);
-  const refresh = () => {
-    const chosenSite = document.getElementById("site").value;
-    const typed = document.getElementById("username").value.trim();
-    remember("site", chosenSite);
-    if (USERNAME.test(typed)) rememberUser(chosenSite, typed);
-    document.getElementById("links").innerHTML = downloadLinks(chosenSite, typed);
-  };
-  document.getElementById("site").onchange = () => {
-    document.getElementById("username").value = siteUser(document.getElementById("site").value);
-    refresh();
-  };
-  document.getElementById("username").oninput = refresh;
+  const box = siteBox("site"), user = document.getElementById("username"), links = document.getElementById("links");
+  const refresh = () => { links.innerHTML = downloadLinks(box.value, user.value.trim()); };
+  switchSites(box, user, refresh);
+  user.oninput = refresh;
+  // The file that comes from one of these links holds the games of this name.
+  links.onclick = (event) => { if (event.target.closest("a")) rememberUser(box.value, user.value.trim()); };
   const getApp = document.getElementById("get-app");
   if (getApp) getApp.onclick = () => {
     const action = canOpenApp ? state.desktop.install.open() : state.desktop.install.request();
@@ -2981,13 +3064,14 @@ async function readText(file) {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (err) { return new TextDecoder("windows-1252").decode(bytes); }
 }
 
-function offerGames(text) {
+// `mine` is your name in these games, when that is known.
+function offerGames(text, mine = "") {
   const step = document.getElementById("import-step");
-  offerStep(step, text);
+  offerStep(step, text, mine);
   step.scrollIntoView({ block: "nearest" });        // on a phone the answer stands under the form, out of sight
 }
 
-function offerStep(step, text) {
+function offerStep(step, text, mine) {
   const parsed = core.listAnyGames(text);
   const finished = parsed.filter(core.isFinished);
   if (!finished.length) {
@@ -3000,14 +3084,16 @@ function offerStep(step, text) {
     .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a)));
   const skipped = parsed.length - finished.length;
   const names = core.playerNames(finished);
-  // Prefer the username typed for the download, then the player chosen last time.
-  const typed = remembered("username", "").toLowerCase();
-  const preferred = names.find((n) => n.toLowerCase() === typed)
-    || (names.includes(state.stats.player) ? state.stats.player : names[0]);
+  const preferred = yoursAmong(names, mine)[0] || names[0];      // else whoever is in the most games
 
   if (!fresh.length) {
-    step.innerHTML = `<div class="verdict info"><strong>All ${finished.length} games are already
-      in your archive.</strong> Nothing to analyse.</div>`;
+    const only = finished.length === 1 && state.games.find((g) => g.id === core.gameId(finished[0]));
+    step.innerHTML = only
+      ? `<div class="verdict info"><strong>This game is already in your archive.</strong>
+        <button class="btn spaced" id="open-known">Open its review</button></div>`
+      : `<div class="verdict info"><strong>All ${finished.length} games are already
+        in your archive.</strong> Nothing to analyse.</div>`;
+    if (only) document.getElementById("open-known").onclick = () => showLoadedGame(only);
     return;
   }
 
@@ -3062,6 +3148,7 @@ async function withEngines(jobs, work) {
  * game. `onProgress(i, fraction)` reports per game. Returns the new records and how
  * many of them could not be saved; throws AbortError when stopped (finished games
  * stay saved). `onRecord(record, done)` is told of every mistake and every finished game.
+ * `player` is your name in them; a game that came from another account of yours has its own (`game.player`).
  */
 async function analyseGames(games, player, nodes, signal, onProgress, onRecord) {
   const records = [];
@@ -3073,7 +3160,7 @@ async function analyseGames(games, player, nodes, signal, onProgress, onRecord) 
       // Your account can bring a game from another device while this goes on.
       const known = () => state.games.some((g) => g.id === id);
       let looks = null;
-      const record = known() ? null : await core.analyseGame(games[i], player, engine, nodes, {
+      const record = known() ? null : await core.analyseGame(games[i], games[i].player || player, engine, nodes, {
         signal,
         onPosition(done, total) { onProgress(i, done / total); },
         onMistake: onRecord && ((open) => { state.open.add(open); onRecord(open, false); }),
@@ -3122,7 +3209,12 @@ async function runImport(games, player, nodes) {
   } catch (err) {
     records = these(games);
     if (err && err.name === "AbortError") stopped = true;
-    else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"), true);
+    else toast(notAnalysed(err), true);
+    if (!records.length && !stopped) {       // not even one game: back to where you can try again
+      state.importing = null;
+      waitChip(null);
+      return card.isConnected ? showHome() : undefined;
+    }
   }
   const archived = records.length, ids = records.flatMap((g) => g.mistakes.map((m) => m.id)), found = ids.length;
   state.fresh = { games: archived, ids };
@@ -3135,6 +3227,10 @@ async function runImport(games, player, nodes) {
   if (!card.isConnected) {                   // you went on to another page meanwhile
     rememberSeenGames();
     return analysedMeanwhile(analysed(records, stopped), found);
+  }
+  if (games.length === 1 && archived) {      // one game: you want to look at it
+    rememberSeenGames();
+    return showLoadedGame(records[0]);
   }
   setNav("home", { deep: true });
   // The end of the analysis: what went well in the new games, then a few
@@ -5844,6 +5940,8 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     back: back || page.go, backLabel: back ? backLabel : page.label, looks: looks || [],
     reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at, oppElo, known, looks: r.looks }) };
   r.oppElo = Number(oppElo) > 0 ? Number(oppElo) : null;
+  r.pgn = (known && known.pgn) || "";
+  r.site = siteOf(r.pgn);
   state.review = r;
   // The board and the moves are there at once; what each move was worth follows.
   const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); renderReviewMove(r); };
@@ -6019,7 +6117,9 @@ function reviewCounts(review, colour) {
 function reviewHead(r) {
   const rv = r.review;
   const mine = r.me === "w" ? "white" : "black", theirs = mine === "white" ? "black" : "white";
-  const acc = rv.accuracy_by_side, like = rv.rating_by_side;
+  // What each side played like, in the numbers of the site the game was played on: the estimate itself is Lichess's.
+  const acc = rv.accuracy_by_side, played = (n) => (n && r.site === "chesscom" ? Math.round(onChesscom(n, "lichess") / 100) * 100 : n);
+  const like = { white: played(rv.rating_by_side.white), black: played(rv.rating_by_side.black) };
   const row = (name, colour) => {
     const c = reviewCounts(rv, colour);
     return `<div class="rv-side"><span class="rv-who"><i class="dot ${colour[0]}"></i>${esc(name)}</span>
@@ -6029,11 +6129,15 @@ function reviewHead(r) {
         `<span class="rv-count" style="--c:${CLASS_INFO[k].colour}" title="${CLASS_INFO[k].name}">${CLASS_INFO[k].mark} ${c[k]}</span>`).join("")}</div>`;
   };
   document.getElementById("rv-head").innerHTML = `<p class="eyebrow">Game review</p>
-    <h2>Your accuracy ${acc[mine] != null ? acc[mine] : rv.accuracy}%</h2>
+    <div class="rv-title"><h2>Your accuracy ${acc[mine] != null ? acc[mine] : rv.accuracy}%</h2>
+      ${gameLink(r.pgn) ? `<a class="rv-site" href="${esc(gameLink(r.pgn, r.me))}" target="_blank" rel="noopener" aria-label="This game on ${siteName(r.site)}">${siteName(r.site)} ↗</a>` : ""}</div>
     ${row("You", mine)}${row("Opponent", theirs)}
     <div class="rv-graph-wrap">${evalGraph(r)}</div>
     <div class="rv-phases">${r.phases.map((x) => `<button class="rv-phase" data-from="${x.from}" style="flex-grow:${x.to - x.from}">${x.name}</button>`).join("")}</div>`;
   for (const b of document.querySelectorAll(".rv-phase")) b.onclick = () => r.go(Number(b.dataset.from) + 1);
+  // The page there opens at the move that is on the board here.
+  const there = document.querySelector(".rv-site");
+  if (there) there.onpointerdown = there.onfocus = () => { there.href = gameLink(r.pgn, r.me, r.index); };
   const svg = document.getElementById("rv-graph");
   svg.onclick = (e) => {
     const box = svg.getBoundingClientRect();
@@ -6368,8 +6472,7 @@ async function startTactics(angle, name, home) {
     <p class="muted">Fetching ${TACTIC_COUNT} puzzles…</p></div>`;
   let puzzles = [];
   try {
-    const got = JSON.parse(await download(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(angle)}?nb=${TACTIC_COUNT}`));
-    puzzles = (got.puzzles || []).map(readTactic).filter(Boolean);
+    puzzles = (await lichessBatch(angle, TACTIC_COUNT, dropDifficulty(puzzleLevel() || DROP_BASE))).map(readTactic).filter(Boolean);
   } catch (err) { puzzles = []; }
   if (!puzzles.length) {
     view.innerHTML = `<div class="card"><p class="eyebrow">Tactics</p><h2>${esc(name)}</h2>
@@ -7469,12 +7572,11 @@ async function topPlayerBot(main, news) {
 
 let yourBotCache = null;  // { key, bot }
 async function yourBot() {
-  const games = state.games.filter((g) => g.pgn);
-  const name = state.stats.player;
-  if (!games.length || !name) return null;
-  const key = `${name} ${games.length} ${games[games.length - 1].id}`;
+  const games = state.games.filter((g) => g.pgn), names = yourNames(games);
+  if (!names.length) return null;
+  const key = `${names} ${games.length} ${games[games.length - 1].id}`;
   if (yourBotCache && yourBotCache.key === key) return yourBotCache.bot;
-  const bot = buildBot(await core.readMany(games.map((g) => g.pgn)), name, "mine");
+  const bot = buildBot(await core.readMany(games.map((g) => g.pgn)), names, "mine");
   if (bot) bot.name = "You";
   yourBotCache = { key, bot };
   return bot;
@@ -7509,7 +7611,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261225l"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261225w"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -7708,18 +7810,25 @@ const COMMON_OPENINGS = ["Alekhine Defense", "Benko Gambit", "Benoni Defense", "
 // Lichess names an opening family with underscores and no apostrophes.
 // The London System is its own family there, though games often name it as a variation.
 const openingFamily = (name) => (/London System/.test(name) ? "London System" : String(name).split(":")[0].trim());
+// The family of a game's opening for Lichess's puzzles. Chess.com has names of its own: of those the ones that Lichess knows.
+function familyOf(game) {
+  const name = tag(game.pgn, "Opening") || (/^[A-E]\d\d$/.test(game.opening || "") ? "" : game.opening);
+  if (name) return openingFamily(name);
+  const theirs = openingName({ ECOUrl: tag(game.pgn, "ECOUrl") }) || "";
+  return COMMON_OPENINGS.find((known) => openingKey(known) === openingKey(theirs));
+}
 const openingKey = (name) => openingFamily(name).normalize("NFD").replace(/[\u0300-\u036f']/g, "").replace(/[^A-Za-z0-9-]+/g, "_");
 const dropPick = () => ({ Opening: "", Middlegame: "", Endgame: "", ...readJson(PICK_KEY, {}) });
 const useLichess = () => canFetch();
 // The puzzle level you chose on the card. Lichess serves anonymous visitors
 // around 1500 and offers five steps of 300 around that, so the slider spans those.
 const DROP_MIN = 900, DROP_MAX = 2100, DROP_BASE = 1500;
-const dropRating = () => Math.max(DROP_MIN, Math.min(DROP_MAX, Math.round((Number(dropPick().rating) || DROP_BASE) / 50) * 50));
+const dropRating = () => Math.max(DROP_MIN, Math.min(DROP_MAX, Math.round((Number(dropPick().rating) || puzzleLevel() || DROP_BASE) / 50) * 50));
 const dropDifficulty = (elo) => ["easiest", "easier", "normal", "harder", "hardest"][Math.max(0, Math.min(4, Math.round((elo - DROP_BASE) / 300) + 2))];
 
 function pickerHtml() {
   const pick = dropPick();
-  const mine = [...new Set(state.games.map((g) => openingFamily(g.opening || "")).filter((n) => n && !/^[A-E]\d\d$/.test(n)))];
+  const mine = [...new Set(state.games.map(familyOf).filter(Boolean))];
   const openings = [...mine, ...COMMON_OPENINGS.filter((n) => !mine.includes(n))];
   const option = ([v, label], chosen) => `<option value="${esc(v)}" ${v === chosen ? "selected" : ""}>${esc(label)}</option>`;
   return `<div class="drop-pick">
@@ -8306,7 +8415,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261225l";
+const ART_V = "20261225w";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -8318,8 +8427,18 @@ view.addEventListener("error", (e) => {
 
 /** Your rating for picking a bot: your games' Elo tags first, then what the app has learnt. */
 function myRating() {
-  return gameRating(state.games) || questRating() || coachLevel();
+  return (yourRating(state.games) || {}).rating || questRating() || coachLevel();
 }
+
+// All puzzles here are rated in Lichess's numbers. Your level before you have solved any: your puzzle rating on
+// Lichess if you have one, else your rating as it would be there.
+const LICHESS_LEVEL = "chess-coach.lichess-level";       // { r, name }, from your account there
+function puzzleStart() {
+  const now = yourRating(state.games);
+  return readJson(LICHESS_LEVEL, {}).r || quest.loadQuest().pr || (now ? onLichess(now.rating, now.site) : questRating());
+}
+/** Your level for puzzles now: what the puzzles you solved here say, else where you would start; null without any clue. */
+const puzzleLevel = () => readJson("chess-coach.lichess-puzzles", {}).r || puzzleStart();
 
 /** Your playing strength as far as the app knows it, or null. */
 function questRating() {
@@ -9967,6 +10086,7 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
+document.querySelector('#nav [data-view="road"]').onclick = (e) => go(() => openRoad(Boolean(e)));
 document.querySelector('#nav [data-view="openings"]').onclick = () => go(openOpenings);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
@@ -9977,6 +10097,8 @@ document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRout
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="stats"]').onclick = () => go(openStats);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
+// Import games has no address of its own (it is the home page's import), so opening it is what takes its "New" away.
+document.querySelector('#nav [data-view="import"]').onclick = () => { openedView("import"); go(showImport); };
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
@@ -9995,7 +10117,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  later(() => import("./statsview.js?v=20261225l"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261225w"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -10011,13 +10133,12 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261225l"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261225w"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
-    // Your own games, for a bot of yourself.
+    // Your own games, for a bot of yourself: under every name you play.
     myGames: () => {
-      const games = state.games.filter((g) => g.pgn);
-      const name = state.stats.player;
-      return games.length && name ? { pgn: games.map((g) => g.pgn).join("\n\n"), name, count: games.length } : null;
+      const games = state.games.filter((g) => g.pgn), names = yourNames(games);
+      return names.length ? { pgn: games.map((g) => g.pgn).join("\n\n"), name: names.includes(state.stats.player) ? state.stats.player : names[0], names, count: games.length } : null;
     },
   }));
 }
@@ -10090,7 +10211,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261225l"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261225w"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -10111,7 +10232,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261225l"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261225w"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -10137,7 +10258,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261225l"), ({ showBoard, setMoves }) => {
+  later(() => import("./board.js?v=20261225w"), ({ showBoard, setMoves }) => {
     if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
     showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -10166,7 +10287,39 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261225l"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261225w"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+}
+
+// The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
+// rating. A stop opens its own page; Back, or the button of a run or a book, returns to the road.
+function roadDeps() {
+  const back = () => go(() => openRoad());
+  return { view, loading, setNav, track, newTag,
+    games: () => state.games,
+    // Your biggest weak spot (weakspots.js), or null.
+    spot: () => { const spots = state.games.length ? weakSpots(state.games) : null; return (spots && spots.cats[0]) || null; },
+    open: {
+      tactic: (id) => go(() => openTactics(id)),
+      ending: (id) => go(() => openEndgames(id)),
+      opening: (id, step) => go(() => openOpenings(id, step)),
+      puzzles: (key) => go(() => openRun(key, { name: "Road to 2000", go: back })),
+      course: (id) => go(() => showCourse(courseDeps(), id).catch(() => openBooks())),
+      // A chapter of a book (from section `at` up to `upTo`). A reader who is in it already goes on where they are.
+      book: (id, at, upTo) => {
+        let place = 0;
+        try { place = Number(localStorage.getItem(`chess-coach.book.${id}`)) || 0; } catch (err) { place = 0; }
+        if (place >= at && place < upTo) return go(() => showCourse(courseDeps(), id).catch(() => openBooks()));
+        return visitBook(id, at, { label: "Road to 2000", go: back });
+      },
+    } };
+}
+// `fresh`: opened from a menu or the home page, so from its top; else Back finds it where it was left.
+function openRoad(fresh) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  later(() => import("./roadview.js?v=20261225w"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -10263,7 +10416,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261225l"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261225w"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
@@ -10283,7 +10436,15 @@ function openScout() {
       showEngine();
       started.then(
         () => { state.engineState = "ready"; showEngine(); },
-        () => { state.engineState = "failed"; if (window.e4c5Fault) window.e4c5Fault("engine"); showEngine(); if (document.querySelector('#app[data-view="home"]')) showHome(); },
+        () => {
+          state.engineState = "failed";
+          if (window.e4c5Fault) window.e4c5Fault("engine");
+          showEngine();
+          if (state.importing || (routes.on && routes.here.deep) || !document.querySelector('#app[data-view="home"]')) return;
+          const user = document.getElementById("main-user"), typed = user && user.value;
+          showHome();                       // it says so there; a name that was typed meanwhile stays
+          if (typed && document.getElementById("main-user")) document.getElementById("main-user").value = typed;
+        },
       );
     }
     return started;

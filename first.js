@@ -2,19 +2,21 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES } from "./pieces.js?v=20261225l";
+import { PIECES } from "./pieces.js?v=20261225w";
 
-const V = "20261225l";
+const V = "20261225w";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Chess.com or Lichess: both names stand there and a tap switches. Radio buttons work before the app is there,
+// with the arrow keys and with a screen reader. siteBox (sites.js) reads and sets it.
+export const siteSwitch = (name, site) => `<div class="site-switch" role="radiogroup" aria-label="Site">${[["chesscom", "Chess.com"], ["lichess", "Lichess"]].map(([value, label]) =>
+  `<label><input type="radio" name="${name}" id="${name}-${value}" value="${value}"${site === value ? " checked" : ""}><span>${label}</span></label>`).join("")}</div>`;
 
 // The site, the name, the button and the line that says how it goes.
 export function loadForm({ site = "chesscom", username = "", games = 0, puzzles = 0 } = {}) {
   return `<div class="main-load">
-      <select id="main-site" aria-label="Site">
-        <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
-        <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
-      </select>
+      ${siteSwitch("main-site", site)}
       <input type="text" id="main-user" enterkeyhint="go" value="${esc(username)}" placeholder="Your username" aria-label="Username"
              autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120">
       <button class="btn ${puzzles ? "secondary" : ""}" id="main-load">${games ? "Load my new games" : "Load my games"}</button>
@@ -139,7 +141,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
-  import("./coursesview.js?v=20261225l").catch(() => {});
+  import("./coursesview.js?v=20261225w").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
@@ -204,9 +206,12 @@ if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the
     // The same page a second time: it does not fade in again.
     if (page.getAnimations) for (const move of page.getAnimations({ subtree: true })) if (move.effect.getComputedTiming().endTime !== Infinity) move.finish();
     for (const old of all("input, select", before)) {
-      if (old.value === (old.options ? ([...old.options].find((option) => option.defaultSelected) || old.options[0]).value : old.defaultValue)) continue;
+      const radio = old.type === "radio";
+      if (radio ? !old.checked || old.defaultChecked
+        : old.value === (old.options ? ([...old.options].find((option) => option.defaultSelected) || old.options[0]).value : old.defaultValue)) continue;
       again(old, 0, (twin) => {
-        twin.value = old.value;
+        if (radio) twin.checked = true;
+        else twin.value = old.value;
         for (const kind of ["input", "change"]) twin.dispatchEvent(new Event(kind, { bubbles: true }));
       });
     }
