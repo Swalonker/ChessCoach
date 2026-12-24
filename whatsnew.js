@@ -140,6 +140,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "puzzles", "Puzzles go on only with the best move, and Play the solution plays best moves only"],
   ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
   ["2026-12-24", "home", "Game review on a phone: the board stays in view while you read on, and a move you tap shows on it at once"],
   ["2026-12-24", "home", "Your game history says where each game was played, if you play on Lichess and on Chess.com"],
