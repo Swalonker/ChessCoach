@@ -5,7 +5,7 @@
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   view  the page it lives on (a data-view of a #nav button: puzzles, routine, openings, courses,
-//         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news; or
+//         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
 //         for one change: give only one of them a title.
@@ -129,6 +129,7 @@ export const NEW = [
   { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
   { id: "stats-sites", date: "2026-12-24", view: "stats", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
   { id: "coach-face", date: "2026-12-24", view: "courses", title: "The coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
+  { id: "profile-import", date: "2026-12-24", view: "import", title: "Import your games from the Profile menu" },
   { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4 for White: they leave the book, you find the answer" },
 ];
 
