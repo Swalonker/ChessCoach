@@ -13,7 +13,8 @@
 //   another name for a step) }. key: the page whose board stands for the chapter.
 // A page of a chapter: { head, say, me (the side at the bottom, when it is not the chapter's),
 //   setup (moves from the start position, not shown) or fen; without both it goes on from the page before,
-//   play (moves that are shown one by one), draw, lane, heat ({ square: share }), ask }
+//   play (moves that are shown one by one), draw, lane, heat ({ square: share }), ask,
+//   more (an object that is passed on as it is, for what a page of your own draws in onShow) }
 // draw: "w:d1d7" an arrow of White ("b:" of Black), "xw:"/"xb:" dashed: a line or move that is only possible,
 //   "yw:"/"yb:" dashed as well, from a square where the piece does not stand yet; "#1" behind it puts a number on it; "s:d4" a ring, "t:d4" on the target (red), "o:d4" on your own piece (blue).
 // lane: "d1-d7" (or two of them) tints the squares of a line.
@@ -143,6 +144,7 @@ function build(course, extra) {
       if (p.draw) page.draw = p.draw;
       if (p.lane) page.lane = lane(p.lane, fail);
       if (p.heat) page.heat = p.heat;
+      if (p.more) page.more = p.more;
       if (extra) extra(page, p, { fen, me, fail });
       if (p.ask) {
         const a = p.ask, ask = {}, before = fen;
