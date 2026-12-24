@@ -4,11 +4,18 @@
 // roaddata.js holds the six stages and their stops; road.js places a player on them by the
 // rating of their own site. This file reads how far someone is with each stop from
 // what the other pages keep (the learning paths, the endings played out, the lines of a course,
-// the puzzle themes), draws the page and opens a stop's own page when it is tapped.
+// the sections of a book that were read, the puzzle themes), draws the page and opens a stop's
+// own page when it is tapped.
+//
+// The road is walked a day at a time (Sebastian, 2026-12-24: "The road to 2000 has to be a daily
+// thing"): Today has three steps, two stops of the road and the daily routine, which practises
+// what the road is at. A step is done once its stop has moved on today; a day with a step done
+// counts for the streak. road.js keeps the day, so the home page can show it too.
 //
 // Markup (style.css, block "the Road to 2000"):
 //   .road-side    the title, the rating and the staircase: his painting with the way up its stairs, the six stages beside it
-//   .road-main    what comes next, and the stage that is open: its forks (openings to pick from) and its stops in order
+//   .road-main    today's steps, and the stage that is open: its forks (openings to pick from) and its stops in order
+//   .road-today   today: the streak, the week, and the three steps as tiles
 //   .road-tile    one stop: what kind it is, a board, its name
 
 import { Position } from "./position.js?v=20261226q";
@@ -23,13 +30,19 @@ import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261226q";
 import * as road from "./road.js?v=20261226q";
 import { siteBox, siteName, yourRating } from "./sites.js?v=20261226q";
 import { siteSwitch } from "./first.js?v=20261226q";
+import { doneToday } from "./routine.js?v=20261226q";
 
 const V = "20261226q";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening" };
+// Two steps of one day are of two kinds: a book and a course are one kind, and so are the two sorts of fork.
+const FAMILY = { tactic: "tactic", endings: "endings", book: "book", course: "book", puzzles: "puzzles", openings: "opening", lines: "opening" };
+const PORTION = 5;          // puzzles of a theme that make a day's step
+const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
 const STAGE_KEY = "chess-coach.road.stage";     // the stage that is open, for this visit
-// The way up the stairs of the painting (art/recommend-banner-phone.webp), from the open book to the king, in percent
+// The way up the stairs of the painting (art/road-stairs.webp, the road's own copy of the picture that
+// came with the home page's card), from the open book to the king, in percent
 // from its left and top. A point with a third number is the place of that stage: the floor by the desk, the first
 // stairs, the steps by the knight, the long flight, the chess table, the last flight. Each is level with its rung
 // of the ladder beside the painting, whose seven rows are the king's (the goal) and the six stages.
@@ -144,8 +157,8 @@ function tacticStop(stop) {
   const theme = THEMES.find((t) => t.id === stop.id);
   if (!theme) return null;
   const done = steps("tactics", theme.id), over = done.includes("practise") || done.includes("test");
-  return { name: theme.name, sub: theme.course ? "Full course" : "", pic: tacticPic(theme), part: over ? 1 : Math.min(0.75, done.length / 4), done: over,
-    theme: theme.set, go: go(() => app.open.tactic(theme.id)) };
+  return { id: `tactic:${theme.id}`, meter: [["path", "tactics", [theme.id]]], from: theme.from, name: theme.name, sub: theme.course ? "Full course" : "", pic: tacticPic(theme),
+    part: over ? 1 : Math.min(0.75, done.length / 4), done: over, theme: theme.set, go: go(() => app.open.tactic(theme.id)) };
 }
 function endingsStop(stop) {
   const played = endgameProgress();
@@ -155,41 +168,47 @@ function endingsStop(stop) {
   });
   if (!units.length) return null;
   const at = units.find((u) => !u.over) || units[0], over = units.filter((u) => u.over).length, n = units.length;
-  return { name: stop.name || at.sc.name, sub: n === 1 ? (at.sc.goal === "win" ? "Win" : "Draw") : over ? `${over} of ${n}` : `${n} endings`, pic: endingPic(at.sc),
+  return { id: `endings:${units[0].sc.id}`, meter: [["ends", units.map((u) => u.sc.id)]], name: stop.name || at.sc.name, sub: n === 1 ? (at.sc.goal === "win" ? "Win" : "Draw") : over ? `${over} of ${n}` : `${n} endings`, pic: endingPic(at.sc),
     part: units.reduce((sum, u) => sum + u.part, 0) / n, done: over === n, go: go(() => app.open.ending(at.sc.id)) };
 }
 function puzzlesStop(stop, sets) {
   if (!PUZZLE_PICS[stop.id]) return null;
   const solved = Math.min(stop.goal, (sets[stop.id] || [0])[0] || 0);
-  return { name: stop.name, sub: solved ? `${solved} of ${stop.goal}` : `${stop.goal} puzzles`, pic: puzzlePic(stop.id), part: solved / stop.goal, done: solved >= stop.goal,
+  return { id: `puzzles:${stop.id}`, meter: [["puzzles", stop.id]], need: Math.max(1, Math.min(PORTION, stop.goal - solved)), unit: "puzzles",
+    name: stop.name, sub: solved ? `${solved} of ${stop.goal}` : `${stop.goal} puzzles`, pic: puzzlePic(stop.id), part: solved / stop.goal, done: solved >= stop.goal,
     theme: stop.id, go: go(() => app.open.puzzles(stop.id)) };
 }
 function courseStop(stop, index) {
   const course = index.get(stop.id);
   if (!course) return null;
   const s = status(course), book = BOOKS[course.teacher];
-  return { name: shortTitle(course.title), sub: book ? book.author : "", pic: coverPic(course), face: book && book.face, part: s.total ? s.learned / s.total : 0,
+  return { id: `course:${course.id}`, meter: [["lines", course.lines.map((l) => l.id)], ...(course.group === "book" ? [["read", course.id, 0, 9999]] : [])],
+    name: shortTitle(course.title), sub: book ? book.author : "", pic: coverPic(course), face: book && book.face, part: s.total ? s.learned / s.total : 0,
     done: s.total > 0 && s.learned === s.total, go: go(() => app.open.course(course.id)) };
 }
-// The chapters of a book with their lines, or null when courses/road.json does not fit the book (any more).
+// The chapters of a book with their lines and their sections (from `at` up to `to`), or null when
+// courses/road.json does not fit the book (any more).
 function chaptersOf(id, index, books) {
   const course = index.get(id), list = books[id];
   if (!course || !list || list.reduce((sum, c) => sum + c.n, 0) !== course.lines.length) return null;
   let from = 0;
-  return list.map((c, i) => { const lines = course.lines.slice(from, from + c.n); from += c.n; return { ...c, lines, upTo: list[i + 1] ? list[i + 1].at : Infinity }; });
+  return list.map((c, i) => { const lines = course.lines.slice(from, from + c.n); from += c.n; return { ...c, lines, to: c.to || (list[i + 1] ? list[i + 1].at : c.at + 1), upTo: list[i + 1] ? list[i + 1].at : Infinity }; });
 }
 function bookStop(stop, index, books) {
   const course = index.get(stop.book), all = chaptersOf(stop.book, index, books);
   if (!course || !all) return null;
+  // A chapter is done when its sections were read to their end, or when every line of it is learned.
+  const read = road.sectionsRead(stop.book);
   const units = stop.parts.map((title) => all.find((c) => c.title === title)).filter(Boolean).map((c) => {
-    const s = status({ lines: c.lines });
-    return { c, total: s.total, learned: s.learned, over: s.total > 0 && s.learned === s.total };
+    const s = status({ lines: c.lines }), sections = c.to - c.at, seen = read.filter((n) => n >= c.at && n < c.to).length;
+    const over = seen >= sections || (s.total > 0 && s.learned === s.total);
+    return { c, over, part: over ? 1 : Math.max(seen / sections, s.total ? s.learned / s.total : 0) };
   });
   if (!units.length) return null;
-  const at = units.find((u) => !u.over) || units[0], total = units.reduce((sum, u) => sum + u.total, 0), learned = units.reduce((sum, u) => sum + u.learned, 0);
-  const book = BOOKS[course.teacher];
-  return { name: stop.name || at.c.title, sub: shortTitle(course.title), pic: chapterPic(stop.book, at.c), face: book && book.face,
-    part: total ? learned / total : 0, done: units.every((u) => u.over), go: go(() => app.open.book(stop.book, at.c.at, at.c.upTo)) };
+  const at = units.find((u) => !u.over) || units[0], book = BOOKS[course.teacher];
+  return { id: `book:${stop.book}:${units[0].c.at}`, meter: [["lines", units.flatMap((u) => u.c.lines.map((l) => l.id))], ...units.map((u) => ["read", stop.book, u.c.at, u.c.to])],
+    name: stop.name || at.c.title, sub: shortTitle(course.title), pic: chapterPic(stop.book, at.c), face: book && book.face,
+    part: units.reduce((sum, u) => sum + u.part, 0) / units.length, done: units.every((u) => u.over), go: go(() => app.open.book(stop.book, at.c.at, at.c.upTo)) };
 }
 // A fork: openings to choose from. `lines` asks for every line of one of their courses.
 function forkStop(stop, index, mine) {
@@ -198,7 +217,7 @@ function forkStop(stop, index, mine) {
     const begun = steps("openings", o.id).length, course = index.get(o.course), s = stop.kind === "lines" && course ? status(course) : null;
     if (stop.kind === "lines" && !course) return null;
     const part = s ? (s.total ? s.learned / s.total : 0) : Math.min(1, begun / 3);
-    return { id: o.id, name: o.name, pic: openingPic(o), part, done: part >= 1, begun, games: mine.plays.get(o.id) || 0,
+    return { id: o.id, course: o.course, lines: s ? course.lines.map((l) => l.id) : [], name: o.name, pic: openingPic(o), part, done: part >= 1, begun, games: mine.plays.get(o.id) || 0,
       sub: s && s.learned ? `${s.learned} of ${s.total}` : s ? `${s.total} lines` : "", go: go(() => app.open.opening(o.id, stop.kind === "lines" ? "lines" : undefined)) };
   }).filter(Boolean);
   if (!options.length) return null;
@@ -211,8 +230,8 @@ function forkStop(stop, index, mine) {
   const order = (o) => (o.mine ? 0 : o.begun || o.part ? 1 : 2);
   options.sort((a, b) => order(a) - order(b));
   const best = options.find((o) => o.done) || options[0];
-  return { fork: true, name: stop.name, options, part: Math.max(...options.map((o) => o.part)), done: options.some((o) => o.done), pic: best.pic, go: best.go,
-    sub: best.name };
+  return { id: `fork:${stop.kind}:${stop.ids[0]}`, meter: [["path", "openings", options.map((o) => o.id)], ["lines", options.flatMap((o) => o.lines)]], course: best.course,
+    fork: true, name: stop.name, options, part: Math.max(...options.map((o) => o.part)), done: options.some((o) => o.done), pic: best.pic, go: best.go, sub: best.name };
 }
 
 // What no stop names gets a place too (REST in roaddata.js).
@@ -261,7 +280,10 @@ function build() {
   const weak = app.spot(), gap = weak && weak.theme && stages.slice(0, at + 1).flatMap((s) => s.stops).find((s) => !s.done && fits(s, weak.theme));
   // In every stage the first stop that is open is marked: there it goes on.
   for (const stage of stages) { const first = stage.stops.find((s) => !s.done); if (first) first.next = true; }
-  return { stages, place, next: gap || ahead[0] || null, gap: Boolean(gap) };
+  // What the daily routine practises (routine.js): the openings of your road so far, and the tactics up to your stage.
+  const reached = stages.slice(0, at + 1).flatMap((s) => s.stops);
+  const train = { courses: [...new Set(reached.filter((s) => s.fork).map((s) => s.course))], chapters: reached.filter((s) => s.kind === "tactic").flatMap((s) => s.from) };
+  return { stages, place, next: gap || ahead[0] || null, gap: Boolean(gap), ahead, train };
 }
 
 // ------------------------------------------------------------ the page
@@ -297,15 +319,44 @@ function stageHtml(m, at, signs) {
     <div class="road-tiles road-seq">${stage.seq.map((stop, k) => tile(stop, k + 1)).join("")}</div>
     <nav class="road-turn">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
 }
-function nextHtml(m) {
-  const stop = m.next;
-  if (!stop) return "";
-  const name = stop.fork ? `${stop.name.split(": ")[0]}: ${stop.sub}` : stop.name;
-  return `<button class="road-next card" data-road-go="${stop.key}">
+
+// ------------------------------------------------------------ today
+// Today's steps: what comes next on the road (your biggest gain first), the next stop of another kind, and the
+// daily routine. They are picked once a day and stay; a step whose stop left the road makes room for a new pick.
+function day(m) {
+  const all = new Map(m.stages.flatMap((s) => s.stops).map((s) => [s.id, s]));
+  const plan = road.dayPlan();
+  if (!plan || plan.steps.some((s) => !all.has(s.id))) {
+    const first = m.next, second = first && (m.ahead.find((s) => s !== first && FAMILY[s.kind] !== FAMILY[first.kind]) || m.ahead.find((s) => s !== first));
+    road.keepDay([first, second].filter(Boolean).map((s) => ({ id: s.id, meter: s.meter, need: s.need || 1 })), m.train);
+  } else if (JSON.stringify(plan.train) !== JSON.stringify(m.train)) road.keepTraining(m.train);
+  const now = road.today(doneToday());
+  return { ...now, steps: now.steps.map((s) => ({ ...s, stop: all.get(s.id) })) };
+}
+// A step of today: the tile of its stop, with a tick once today's part of it is done.
+function dayTile(m, step, no, next) {
+  const stop = step.stop, gain = m.gap && stop === m.next && !step.got;
+  const name = stop.fork ? stop.sub : stop.name;
+  const sub = step.need > 1 && step.got && !step.done ? `${step.got} of ${step.need}` : gain ? "Your biggest gain" : stop.fork ? stop.name.split(": ")[0] : step.need > 1 && !step.done ? `${step.need} ${stop.unit}` : stop.sub;
+  return `<button class="road-tile ${stop.kind}${step.done ? " done" : ""}${next ? " next" : ""}" data-road-go="${stop.key}">
+      <span class="road-tag"><i class="road-no">${step.done ? "✓" : no}</i><span class="road-kind">${KIND[stop.kind]}</span>${face(stop.face)}</span>
       <span class="road-pic">${stop.pic}</span>
-      <span class="road-next-what"><span class="tile-badge${m.gap ? " weak" : ""}">${m.gap ? "Your biggest gain" : "Next"}</span><b>${esc(name)}</b><small>${KIND[stop.kind]} · ${esc(m.stages[stop.stage].name)}</small></span>
-      <span class="btn">${stop.part ? "Go on" : "Start"}</span>
+      ${bar(stop.part, stop.done)}<b>${esc(name)}</b>${sub ? `<small${gain ? ' class="gain"' : ""}>${esc(sub)}</small>` : ""}
     </button>`;
+}
+// The streak (the same one as on the Courses page), this week's days, and the day's steps; the first that is open is marked.
+function todayHtml(m, d) {
+  const s = d.streak, open = d.steps.findIndex((step) => !step.done), no = d.steps.length + 1;
+  return `<section class="road-today card${s.today ? " lit" : ""}">
+      <header class="road-today-head"><h3>Today${app.newTag("road-daily")}</h3><span class="road-flame" title="Days in a row">${FLAME}<b>${s.count}</b></span>
+        <ol class="streak-week">${s.week.map((w) => `<li class="${w.done ? "done" : ""}${w.today ? " today" : ""}${w.future ? " future" : ""}"><i></i><span>${w.letter}</span></li>`).join("")}</ol></header>
+      <div class="road-tiles road-day">${d.steps.map((step, k) => dayTile(m, step, k + 1, k === open)).join("")}
+        <button class="road-tile routine${d.routine ? " done" : ""}${open < 0 && !d.routine ? " next" : ""}" data-road-routine>
+          <span class="road-tag"><i class="road-no">${d.routine ? "✓" : no}</i><span class="road-kind">Play</span></span>
+          <span class="road-pic road-coach"><img src="art/ai-coach.webp?v=${V}" alt="" width="336" height="336"></span>
+          ${bar(0, d.routine)}<b>Daily routine</b>
+        </button></div>
+    </section>`;
 }
 
 // A smooth line through the points of the way from `from` to `to`, in the painting's pixels.
@@ -325,7 +376,7 @@ function mapHtml(m, open, signs) {
   const spots = WAY.map((point, k) => ({ k, x: point[0], y: point[1], stage: point[2] })).filter((spot) => spot.stage !== undefined);
   const goal = signs[signs.length - 1];
   return `<div class="road-map card">
-      <div class="road-art"><img src="art/recommend-banner-phone.webp?v=${V}" alt="" width="${ART[0]}" height="${ART[1]}">
+      <div class="road-art"><img src="art/road-stairs.webp?v=${V}" alt="" width="${ART[0]}" height="${ART[1]}">
         <svg class="road-way" viewBox="0 0 ${ART[0]} ${ART[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="${wayPath(Math.max(0, here), last)}"/>${here > 0 ? `<path class="behind" d="${wayPath(0, here)}"/>` : ""}</svg>
         ${spots.map((spot) => `<button class="road-spot${!top && spot.stage === now ? " now" : spot.k < here ? " done" : ""}${spot.stage === open ? " on" : ""}" data-road-stage="${spot.stage}" style="left:${spot.x}%;top:${spot.y}%" aria-label="${esc(m.stages[spot.stage].name)}">${!top && spot.stage === now ? PIECES.P : ""}</button>`).join("")}
         ${top ? `<i class="road-spot now" style="left:${WAY[last][0]}%;top:${WAY[last][1]}%">${PIECES.Q}</i>` : ""}
@@ -360,7 +411,7 @@ function setHtml(m) {
 const scaleHtml = (mine) => `<table>${["chesscom", "lichess"].map((site) => `<tr${site === mine ? ' class="mine"' : ""}><th>${siteName(site)}</th>${road.signs(site).map((n) => `<td>${n}</td>`).join("")}</tr>`).join("")}</table>`;
 
 function draw(keep = false) {
-  const m = build(), signs = road.signs(siteOf(m));
+  const m = build(), signs = road.signs(siteOf(m)), today = day(m);
   let open = Number.NaN;
   try { open = Number.parseInt(sessionStorage.getItem(STAGE_KEY), 10); } catch (err) { /* the stage of your rating */ }
   if (!(open >= 0 && open < m.stages.length)) open = m.place ? m.place.stage : 0;
@@ -372,7 +423,7 @@ function draw(keep = false) {
         ${mapHtml(m, open, signs)}
       </div>
       <div class="road-main">
-        ${nextHtml(m)}
+        ${todayHtml(m, today)}
         <section class="road-stage" id="road-stage">${stageHtml(m, open, signs)}</section>
       </div>
     </div>`;
@@ -395,6 +446,7 @@ function draw(keep = false) {
   page.onclick = (e) => {
     const to = e.target.closest("[data-road-stage]"), b = e.target.closest("[data-road-go]");
     if (to) { app.track("road-stage"); turnTo(Number(to.dataset.roadStage)); return; }
+    if (e.target.closest("[data-road-routine]")) { app.track("road-routine"); left = { y: window.scrollY, t: Date.now() }; window.scrollTo(0, 0); app.open.routine(); return; }
     const stop = b && stops.get(b.dataset.roadGo), picked = stop && stop.fork && b.dataset.roadPick ? stop.options[Number(b.dataset.roadPick)] : stop;
     if (!picked) return;
     app.track(`road-${stop.kind}`);
@@ -441,7 +493,7 @@ function loadChapters() {
 
 /**
  * The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(),
- * open.{tactic, ending, opening, puzzles, course, book}. `fresh`: from its top, not from where a stop was opened.
+ * open.{tactic, ending, opening, puzzles, course, book, routine}. `fresh`: from its top, not from where a stop was opened.
  */
 export async function showRoad(deps, fresh = false) {
   app = deps;

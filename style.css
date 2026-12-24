@@ -3036,7 +3036,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 }
 /* Book board pictures: who controls each square */
 .book-board .sq .book-heat { position: absolute; inset: 0; pointer-events: none; }
-/* ---- the Road to 2000 (roadview.js): the staircase, what comes next, the stops of a stage ---- */
+/* ---- the Road to 2000 (roadview.js): the staircase, today's steps, the stops of a stage ---- */
 /* On the home page, under the ladder of "Recommended for you": the way to the road. */
 .rec-road { display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%; margin: -8px 0 14px auto; padding: 6px 10px; font: inherit; font-size: 0.82rem; font-weight: 600;
   color: var(--text); background: rgba(24, 19, 14, 0.72); border: 1px solid rgba(207, 168, 90, 0.55); border-radius: 999px; cursor: pointer; }
@@ -3111,16 +3111,24 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .road-rung.on { background: rgba(207, 168, 90, 0.14); }
 @media (hover: hover) { .road-rung:hover { background: rgba(207, 168, 90, 0.2); } .road-me:hover { border-color: var(--accent); } .road-spot:not(.now):hover { border-color: #f0c86e; } }
 
-/* What comes next. */
-.road-next.card { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 12px; align-items: center; width: 100%; padding: 10px; font: inherit; text-align: left; color: var(--text);
-  border-color: var(--accent); cursor: pointer; }
-.road-next .road-pic { grid-row: 1 / span 2; }
-.road-next-what { display: grid; gap: 3px; justify-items: start; align-self: end; min-width: 0; }
-.road-next-what b { font-family: var(--display); font-size: 1.08rem; line-height: 1.2; text-wrap: balance; }
-.road-next-what small { color: var(--muted); font-size: 0.8rem; }
-.road-next .tile-badge { color: var(--accent-ink); background: var(--accent); }
-.road-next .tile-badge.weak { color: #2b0f0b; background: var(--bad); }
-.road-next .btn { align-self: start; padding: 9px 12px; text-align: center; }
+/* Today: the day's steps, the days in a row and the week. */
+.road-today.card { display: grid; gap: 10px; padding: 10px 12px 12px; border-color: var(--accent); }
+.road-today-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.road-today-head h3 { margin: 0; font-family: var(--display); font-size: 1.12rem; }
+.road-flame { display: inline-flex; align-items: center; gap: 3px; font-size: 0.95rem; color: var(--muted); }
+.road-flame .flame { width: 18px; height: 18px; }
+.road-today.lit .road-flame { color: var(--text); }
+.road-today.lit .road-flame .flame, .rec-road.lit .flame { fill: #e8913a; }
+.road-tiles.road-day { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 360px) { .road-today .streak-week { gap: 3px; } .road-today-head { gap: 6px; } }
+.road-coach { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--card-edge); }
+.road-coach img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.road-tile small.gain { color: var(--bad); font-weight: 600; }
+/* Today on the home page's button: the flame and a dot per step. */
+.rec-road .flame { width: 14px; height: 14px; margin-right: -2px; }
+.rec-day { display: inline-flex; gap: 3px; margin-left: 2px; }
+.rec-day i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.55); }
+.rec-day i.done { background: #e8913a; border-color: #e8913a; }
 
 /* A stage: its forks (openings to pick from, small and side by side) and its stops in order. */
 .road-stage { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 12px; }
@@ -3170,7 +3178,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .road-turn-to span { color: var(--accent); }
 @media (hover: hover) {
   .road-tile:hover b { color: var(--accent); }
-  .road-tile:hover .mini-board, .road-next:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+  .road-tile:hover .mini-board, .road-tile:hover .road-coach { box-shadow: 0 0 0 2px var(--accent); }
 }
 @media (min-width: 520px) {
   .road-tiles { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; }
@@ -3191,10 +3199,8 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
   .road { --art: clamp(190px, calc(22vh + 60px), 300px); grid-template-columns: calc(var(--art) + 214px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .road-side { position: sticky; top: 12px; }
   .road-map.card { grid-template-columns: var(--art) minmax(0, 1fr); }
-  .road-next.card { grid-template-columns: 132px minmax(0, 1fr) auto; padding: 12px; column-gap: 16px; }
-  .road-next .road-pic { grid-row: auto; }
-  .road-next-what { align-self: center; }
-  .road-next .btn { align-self: center; width: auto; padding: 12px 22px; }
+  .road-today.card { padding: 12px 14px 14px; }
+  .road-tiles.road-day { grid-template-columns: repeat(3, minmax(0, 150px)); }
   .road-tiles { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 14px; }
   .road-tile b { font-size: 0.9rem; }
 }

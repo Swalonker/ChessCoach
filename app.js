@@ -23,7 +23,7 @@ import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planF
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261226q";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261226q";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261226q";
-import { standing as roadStanding } from "./road.js?v=20261226q";
+import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261226q";
 import { playerProfile } from "./profile.js?v=20261226q";
 import { Chess } from "./chess.js?v=20261226q";
 import { Position, gameMoves } from "./position.js?v=20261226q";
@@ -965,7 +965,7 @@ async function homeRecommend() {
   box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
     <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
-    <button class="rec-road" id="rec-road">Road to 2000${newTag("road-2000")} <span aria-hidden="true">&#8250;</span></button>
+    ${roadButton()}
     ${top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
@@ -5806,7 +5806,8 @@ async function coachGameEnd(g, score, how) {
     if (g.from) { state.coachGame = null; g.from.back(); } else if (g.spar && g.spar.home) { state.coachGame = null; g.spar.home.go(); } else showCoachSetup(); };
   if (g.routine) {
     document.getElementById("dock").innerHTML = `<div><button class="btn" id="routine-done">Done</button></div>`;
-    document.getElementById("routine-done").onclick = () => { window.scrollTo(0, 0); go(showRoutine); };
+    // A routine started as a step of the road ends on the road.
+    document.getElementById("routine-done").onclick = () => { window.scrollTo(0, 0); go(state.routineFrom === "road" ? () => openRoad() : showRoutine); };
     routineInView(document.querySelector("#result .walk-say") || document.querySelector("#ai-coach .ai-log"));
   }
   track(`coach-game-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
@@ -10535,6 +10536,14 @@ function openOpenings(id, step) {
   later(() => import("./openpath.js?v=20261226q"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
+// The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
+function roadButton() {
+  const d = roadToday(doneToday()), lit = d.streak.today;
+  const flame = d.streak.count ? `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg><b>${d.streak.count}</b>` : "";
+  const dots = Array.from({ length: d.of }, (x, k) => `<i${k < d.done ? ' class="done"' : ""}></i>`).join("");
+  return `<button class="rec-road${lit ? " lit" : ""}" id="rec-road" aria-label="Road to 2000, today ${d.done} of ${d.of}">Road to 2000${newTag("road-daily")}${flame}<span class="rec-day">${dots}</span> <span aria-hidden="true">&#8250;</span></button>`;
+}
+
 // The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
 // rating. A stop opens its own page; Back, or the button of a run or a book, returns to the road.
 function roadDeps() {
@@ -10544,6 +10553,8 @@ function roadDeps() {
     // Your biggest weak spot (weakspots.js), or null.
     spot: () => { const spots = state.games.length ? weakSpots(state.games) : null; return (spots && spots.cats[0]) || null; },
     open: {
+      // Today's last step: the daily routine, which practises what the road teaches (startRoutine).
+      routine: () => go(() => (doneToday() ? showRoutine() : startRoutine("road"))),
       tactic: (id) => go(() => openTactics(id)),
       ending: (id) => go(() => openEndgames(id)),
       opening: (id, step) => go(() => openOpenings(id, step)),
@@ -10588,12 +10599,15 @@ function showRoutine() {
   document.getElementById("routine-go").onclick = () => startRoutine();
 }
 
-function startRoutine() {
+// `from`: "road" when it is today's step of the Road to 2000, so that Done returns there.
+function startRoutine(from) {
+  state.routineFrom = from === "road" ? from : null;
   track("routine-start");
   const r = createRoutine({
     rating: () => {
       try { return buildProfile(state.games, [], state.stats.player).rating; } catch (err) { return 1000; }
     },
+    road: () => roadTraining(),
     runLine: (course, line, hooks) => routineLine(courseDeps(), course, line, hooks),
     runPuzzle: (p, hooks) => {
       state.puzzle = null;

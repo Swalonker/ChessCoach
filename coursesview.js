@@ -11,7 +11,7 @@ import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261226q
 import { boardSay as onBoard } from "./boardsay.js?v=20261226q";
 import { logAttempt } from "./traininglog.js?v=20261226q";
 import { follow } from "./bookfollow.js?v=20261226q";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261226q";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261226q";
 
 const V = "20261226q";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
@@ -680,8 +680,15 @@ let bookEvents = null;                                 // the open book's key an
 let bookReading = false;                               // the voice goes on reading in the next section
 
 function showBook(course, questions, to = null, at = null) {
-  const posKey = `${bookKey(course)}.at`;
+  const posKey = `${bookKey(course)}.at`, readKey = `${bookKey(course)}.read`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
+  // A section that was read to its end is remembered: the Road to 2000 counts a chapter by them.
+  const sectionRead = (n) => {
+    try {
+      const list = JSON.parse(localStorage.getItem(readKey) || "[]");
+      if (Array.isArray(list) && !list.includes(n)) localStorage.setItem(readKey, JSON.stringify(list.concat(n).sort((x, y) => x - y)));
+    } catch (e) { /* private mode */ }
+  };
   app.setNav("books", { sub: course.id, name: course.title });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
@@ -1295,6 +1302,7 @@ function showBook(course, questions, to = null, at = null) {
       reader.audio.preload = "auto";
       reader.audio.onended = () => {
         setRead(false);
+        sectionRead(c);
         if (!lastSection && stage.isConnected) { bookReading = true; showBook(course, questions, c + 1, 0); }
       };
       reader.from(pages[cur].querySelector("[data-para] .w"));
@@ -1319,10 +1327,11 @@ function showBook(course, questions, to = null, at = null) {
     page.querySelector('[data-flip="-1"]').disabled = cur === 0 && c === 0;
     page.querySelector('[data-flip="1"]').disabled = cur + 1 >= pages.length && lastSection;
     try { localStorage.setItem(posKey, JSON.stringify({ c, i: first(pages[cur]) })); } catch (e) { /* private mode */ }
+    if (lastSection && cur + 1 >= pages.length) sectionRead(c);
   };
   const flip = (dir) => {
     const n = cur + dir;
-    if (n >= pages.length) { if (!lastSection) showBook(course, questions, c + 1, 0); return; }
+    if (n >= pages.length) { sectionRead(c); if (!lastSection) showBook(course, questions, c + 1, 0); return; }
     if (n < 0) { if (c > 0) showBook(course, questions, c - 1, "end"); return; }
     show(n, dir);
     if (reader.on) reader.from(pages[cur].querySelector("[data-para] .w"));          // the voice follows a page you turn
@@ -2000,6 +2009,7 @@ function startLearn(course, lines) {
   app.track("course-learn");
   run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
   quizReady(course.id);
+  loadUnseen(course);
   showLine();
 }
 
@@ -2033,6 +2043,7 @@ export function routineLine(deps, course, line, hooks) {
   run = { course, lines: [line], pos: 0, mode, practice: !k || k.d > Date.now(), tactics, teach, results: [], seen: new Set(), intros: new Set(), routine: hooks };
   window.scrollTo(0, 0);
   quizReady(course.id);
+  loadUnseen(course);
   showLine();
 }
 
@@ -2267,9 +2278,12 @@ function step(o) {
   // Pages: the chapter's ideas (o.prefix, the first time you learn in a chapter),
   // one per move (o.prefix + 1 .. N), and the plan after the line (N + 1).
   const intro = chapter.about && !o.parent && introDue(line) ? chapter.about : "";
-  const first = intro ? o.prefix : o.prefix + 1, testPage = line.test ? N + (line.plan ? 2 : 1) : 0, lastPage = testPage || (line.plan ? N + 1 : N);
+  // The moves the line never showed (courses/unseen/) come after the plan. Their file is asked for when the
+  // lesson starts, so the page is looked up when it is needed; a mistake of theirs opened from a line has none.
+  const first = intro ? o.prefix : o.prefix + 1, testAt = () => (Array.isArray(line.test) && line.test.length && !o.parent ? N + (line.plan ? 2 : 1) : 0);
   const show = (animate) => {
     if (!still(o)) return;
+    const testPage = testAt(), lastPage = testPage || (line.plan ? N + 1 : N);
     o.aside = false;
     if (o.page === N + 1 && line.plan && line.plan.steps) return planShow(o, () => { o.walk = null; o.page -= 1; show(false); });
     o.walk = null;
@@ -2352,47 +2366,78 @@ function thinkMove(o, uci) {
 
 // The test at the end of a line (Sebastian, 2026-12-23: "when I play these openings and
 // something happens that I didn't prepare for, I don't know what to do"): positions where
-// the other side leaves the line with a move it never showed. Any sound move counts;
-// the coach names the idea it follows.
+// the other side leaves the line with a move the course never shows, one that real
+// opponents play there (courses/unseen/, tools/build_unseen.mjs). Any sound move counts:
+// the ones the coach has words for (`good`) and the ones Stockfish finds as sound (`ok`).
+// A tempting wrong move (`bad`) has its own why, and the answer to it goes on the board.
 function offMap(o, leave) {
   if (!still(o)) return;
   const { line } = o, list = line.test;
   const t = (o.offMap ||= { i: 0 });
+  if (leave) t.leave = leave;
   const p = list[t.i];
   if (!p) { o.tested = true; return o.stepShow(true); }
   const fen = p.fen, them = p.them;
   o.think = -1;
   o.offPos = p;
-  app.Board.mount({ fen, legal: core.legalMoves(fen), flipped: line.me === "b", last: squares(them.uci), interactive: true, onMove: played });
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(them.uci), arrows: marksOf(them.draw, line.me) });
+  // Their move is played in front of you from the position the lesson showed: the new
+  // move as an orange arrow, the lesson's own move as a grey dashed one.
+  const from = Number.isInteger(p.at) && line.moves[p.at] ? p.at : -1;
+  app.Board.mount({ fen: from < 0 ? fen : fenAt(line, from), legal: [], flipped: line.me === "b", interactive: false, onMove: played,
+    last: from < 0 ? squares(them.uci) : from ? squares(line.moves[from - 1].uci) : null });
+  const ask = () => { if (still(o) && o.offPos === p && o.think === -1) app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(them.uci), arrows: offMarks(o, p) }); };
+  if (from < 0) ask(); else setTimeout(ask, 450);
   setPhase(`New move · ${t.i + 1} of ${list.length}`);
-  document.getElementById("so-far").textContent = "";
+  const sofar = document.getElementById("so-far");
+  if (sofar) sofar.innerHTML = from < 0 ? "" : `${written(line, from, true)} <b class="branch-move">${esc(them.label)}</b>`;
   app.setNote("");
-  coach(`They play ${them.label}`, them.say);
+  coach(`They play ${them.label}`, them.say, from < 0 ? "" : `instead of ${moveNo(line, from)}`);
   dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Back</button>
     <button class="btn quiet" id="think-show">Show me</button></div>`, {
-    "step-back": () => { if (t.i) { t.i -= 1; offMap(o, leave); } else { setPhase("Learn"); leave(); } },
-    "think-show": () => offAnswer(o, p, p.good[0].uci),
+    "step-back": () => { if (t.i) { t.i -= 1; offMap(o); } else { setPhase("Learn"); t.leave(); } },
+    "think-show": () => offAnswer(o, p, p.good[0].uci, true),
   });
+}
+
+// What stands on the board with their new move.
+function offMarks(o, p) {
+  const { line } = o, own = Number.isInteger(p.at) && line.moves[p.at];
+  return [{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...(own ? [{ uci: own.uci, color: MAIN, dashed: true, opacity: 0.9 }] : []), ...marksOf(p.them.draw, line.me)];
 }
 
 function offMove(o, uci) {
   const p = o.offPos, fen = p.fen;
-  const good = p.good.find((g) => g.uci === uci);
-  if (good) return offAnswer(o, p, uci);
+  if (p.good.some((g) => g.uci === uci) || (p.ok || []).includes(uci)) return offAnswer(o, p, uci);
+  const san = core.sanOf(fen, uci);
+  if (!san) return;
   app.Board.react("bad");
-  const bad = (p.bad || []).find((b) => b.uci === uci);
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(p.them.uci), arrows: marksOf(p.them.draw, o.line.me) });
-  coach(`Not ${core.sanOf(fen, uci)}`, bad ? bad.why : p.hint);
+  const bad = (p.bad || []).find((b) => b.uci === uci), tries = (o.offTries = (o.offTries || 0) + 1);
+  // Their move and the question's drawings stay; the lesson's own move has been seen by now.
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(p.them.uci),
+    arrows: [{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...marksOf(p.them.draw, o.line.me)] });
+  coach(`Not ${numbered(fen, san)}`, bad ? bad.why : p.hint);
+  // Your move and the answer to it stand on the board until you touch it (the way a puzzle shows a wrong try).
+  if (bad) { if (bad.reply) app.Board.pass(app.tryArrows(uci, bad.reply), fen); return; }
+  // A wrong move the file has no words for: Stockfish says what is wrong with it, and the hint stays.
+  lookAtTry(fen, uci, p.good[0].uci).then((got) => {
+    if (!got || !got.mark || !still(o) || o.offPos !== p || o.think !== -1 || o.offTries !== tries) return;
+    coach(`Not ${numbered(fen, san)}`, `${got.text} ${p.hint}`);
+    if (got.reply) app.Board.pass(app.tryArrows(uci, got.reply), fen);
+  });
 }
 
-function offAnswer(o, p, uci) {
-  const g = p.good.find((x) => x.uci === uci), fen = p.fen;
+/** `shown`: "Show me" played it. */
+function offAnswer(o, p, uci, shown = false) {
+  const g = p.good.find((x) => x.uci === uci), main = p.good[0], fen = p.fen;
   o.think = 0;
-  app.Board.react("good");
-  app.Board.show({ fen: core.fenAfter(fen, [uci]), legal: [], interactive: false, last: squares(uci), arrows: marksOf(g.draw, o.line.me) });
+  if (!shown) app.Board.react("good");
+  // A sound move he has no words for counts as well; he then says where the ideas point, and
+  // the board shows that move (as "works too" does in the lesson).
+  const on = g || main;
+  app.Board.show({ fen: core.fenAfter(fen, [on.uci]), legal: [], interactive: false, last: squares(on.uci), arrows: marksOf(on.draw, o.line.me) });
   const others = p.good.filter((x) => x.uci !== uci).map((x) => x.san);
-  coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
+  if (g) coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
+  else coach(`${numbered(fen, core.sanOf(fen, uci))} is sound too`, `The ideas point to ${main.san}. ${main.why}`);
   const t = o.offMap;
   dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Again</button><button class="btn" id="step-next"${t.i + 1 < o.line.test.length ? ` data-key="1"` : ""}>${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
     "step-back": () => offMap(o),
@@ -2443,7 +2488,7 @@ function planShow(o, leave) {
       planShow(o, leave);
     },
     "step-next": () => {
-      if (done && o.line.test && !o.tested) { o.walk = null; o.page += 1; return o.stepShow(true); }
+      if (done && Array.isArray(o.line.test) && o.line.test.length && !o.parent && !o.tested) { o.walk = null; o.page += 1; return o.stepShow(true); }
       if (done) return drill(o);
       w.i += 1;
       planShow(o, leave);
