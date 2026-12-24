@@ -9,7 +9,7 @@
 //
 // roaddata.js says what is learnt in each stage, roadview.js draws the page.
 
-import { onLichess, yourRating } from "./sites.js?v=20261226c";
+import { onLichess, yourRating } from "./sites.js?v=20261226b";
 
 /** Where the six stages end, in the numbers of Chess.com. */
 export const EDGES = [1000, 1200, 1400, 1600, 1800, 2000];
