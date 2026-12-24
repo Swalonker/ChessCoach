@@ -599,7 +599,10 @@ function stepPractise(ctx) {
     app.runLine(line.course, line, hooks(theme, { n: k + 1, of: todo.length, label: theme.name, me: line.me, loose: false, next: () => run(todo, k + 1) }));
   };
   document.getElementById("tp-start").onclick = () => { app.track("tactics-practise"); run(todo); };
-  path.wirePick(body, (id) => run([lines.find((l) => l.id === id)]));
+  // A tile starts there, and Next goes on through the tiles after it; only the last one comes back
+  // here (Sebastian, 2026-12-24: "When you click next make sure it goes to the next puzzle not just
+  // the overview with all the puzzles").
+  path.wirePick(body, (id) => run(lines, Math.max(0, lines.findIndex((l) => l.id === id))));
   document.getElementById("tp-fresh").onclick = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
 }
 

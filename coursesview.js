@@ -3055,6 +3055,9 @@ function routineFinish(o) {
       ${o.riftMiss ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> <span id="rift-why">${esc(o.riftMiss.why)}</span></p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
     </div>`;
+  // One coach (Sebastian, 2026-12-24: "Shows the coach twice now"): his closing words take the
+  // place of the last note on the board; the coach under the board speaks only when they don't fit.
+  boardSay("", words);
   const r = run;
   routineFinishDock(r, h);
   sayInView(document.querySelector("#result .walk-say"));
@@ -3084,6 +3087,7 @@ function routineAgainDone(o, clean) {
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
     </div>`;
+  boardSay("", words);
   routineFinishDock(run, h);
   sayInView(document.querySelector("#result .walk-say"));
   moved();
@@ -3189,6 +3193,8 @@ function check(o, list) {
   const page = document.querySelector(".course-board");
   prompt.hidden = true;
   if (ai) ai.hidden = true;
+  // The questions have their own coach: the last note leaves the board.
+  boardSay("", "");
   prompt.after(box);
   page.classList.add("quiz-board");
   let k = 0;
