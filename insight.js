@@ -106,6 +106,9 @@ export function drawAids(wrap, insight, flipped, layers, extra = {}) {
   const me = insight.to_move;
   const on = new Set(layers);
   const g = (cls) => el("g", { class: cls }, svg);
+  // One badge on a square, the most telling one: two would lie on top of each other.
+  const badges = new Map();
+  const label = (rank, group, name, ...rest) => { if (!(badges.has(name) && badges.get(name).rank >= rank)) badges.set(name, { rank, group, rest }); };
 
   if (on.has("control")) {
     const c = g("aid-control");
@@ -121,7 +124,7 @@ export function drawAids(wrap, insight, flipped, layers, extra = {}) {
     const k = g("aid-kings");
     for (const king of insight.kings) {
       for (const [name, n] of king.zone) {
-        if (n > 0) { tint(k, name, flipped, COLORS.kingHit); badge(k, name, flipped, `${n}×`, "#fff", "#d84315", "tl"); }
+        if (n > 0) { tint(k, name, flipped, COLORS.kingHit); label(1, k, name, `${n}×`, "#fff", "#d84315", "tl"); }
       }
       ring(k, king.king, flipped, king.attacked_squares >= 3 ? COLORS.target : "#ff8a65");
     }
@@ -139,14 +142,15 @@ export function drawAids(wrap, insight, flipped, layers, extra = {}) {
       const a = sq(pin.by, flipped), b = sq(pin.behind, flipped);
       el("line", { x1: a.x + 0.5, y1: a.y + 0.5, x2: b.x + 0.5, y2: b.y + 0.5, stroke: COLORS.pin, "stroke-width": 0.1, "stroke-linecap": "round" }, p);
       ring(p, pin.pinned, flipped, COLORS.target);
-      badge(p, pin.pinned, flipped, pin.absolute ? "📌 pinned" : "📌", "#fff", "#c62828");
+      label(3, p, pin.pinned, pin.absolute ? "📌 pinned" : "📌", "#fff", "#c62828");
     }
   }
   if (on.has("loose")) {
     const l = g("aid-loose");
     for (const piece of insight.loose) {
       if (piece.hanging) ring(l, piece.square, flipped, COLORS.target, "aid-pulse");
-      badge(l, piece.square, flipped, piece.hanging ? "hanging!" : `⚔${piece.attackers} vs ${piece.defenders}`, piece.hanging ? "#fff" : "#1c1610", piece.hanging ? "#c62828" : "#fbf1da");
+      if (piece.hanging) label(5, l, piece.square, "hanging!", "#fff", "#c62828");
+      else label(2, l, piece.square, `⚔${piece.attackers} vs ${piece.defenders}`);
     }
   }
   if (on.has("forcing")) {
@@ -157,8 +161,9 @@ export function drawAids(wrap, insight, flipped, layers, extra = {}) {
   if (on.has("threat") && insight.threat) {
     const t = g("aid-threat");
     arrow(t, insight.threat.uci, flipped, "threat", 0.18, 0.9);
-    badge(t, insight.threat.uci.slice(2, 4), flipped, "threat!", "#fff", "#c62828", "tl");
+    label(4, t, insight.threat.uci.slice(2, 4), "threat!", "#fff", "#c62828", "tl");
   }
+  for (const [name, { group, rest }] of badges) badge(group, name, flipped, ...rest);
   if (extra.piece) {
     // A hint: the piece to move, without saying where it goes.
     const h = g("aid-piece");

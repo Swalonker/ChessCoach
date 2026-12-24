@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261224u";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261224v";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -161,6 +161,8 @@ export function wrapStore(local) {
     load: () => local.load(),
     async saveGame(game) { await local.saveGame(game); touch("game:" + game.id); },
     async saveStats(stats) { await local.saveStats(stats); touch("stats"); },
+    looks: local.looks,
+    saveLooks: local.saveLooks,
   };
 }
 

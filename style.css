@@ -681,7 +681,7 @@ a.stream-row:hover .stream-name { color: var(--accent); }
 .streams-live .btn { margin-top: 8px; }
 
 .dock .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.dock .trio .btn { margin-top: 0; padding-left: 8px; padding-right: 8px; font-size: 0.9rem; }
+.dock .trio .btn { margin-top: 0; padding-left: 8px; padding-right: 8px; font-size: 0.9rem; line-height: 1.45rem; }   /* as high as a pair */
 
 /* Endgame scenarios: a list of rows to pick from. */
 .scenarios { display: grid; gap: 8px; margin-top: 10px; }
@@ -1016,8 +1016,18 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 @media (max-width: 600px) { .cap-below:has(+ .review-steps) { padding-right: 194px; } }
 .review-steps { justify-content: flex-end; margin-top: -39px; position: relative; }
 .game-review .aid-bar { margin: 12px 0; }
-/* A phone: the tabs make room for the words about the move (the way back is at the bottom). */
-@media (max-width: 959px) { #app[data-layout="review"] .nav { display: none; } }
+/* A phone: the tabs make room for the words about the move. The way back stands over the board and "Make a puzzle"
+   under the words, so nothing lies on them; the buttons at the bottom come with a puzzle that is being cut out. */
+.rv-top { display: flex; align-items: center; gap: 12px; }
+.rv-top .category { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 960px) { #rv-home, #rv-cut { display: none; } }
+@media (max-width: 959px) {
+  #app[data-layout="review"] .nav, .game-review:not(.picking) .dock, .game-review.picking #rv-cut { display: none; }
+  #app[data-layout="review"] { padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
+  .rv-top .category { margin: 0; }
+  #rv-home { flex: none; width: auto; min-height: 34px; margin: 0; padding: 5px 12px; font-size: 0.86rem; }
+  #rv-cut { margin: 0 0 12px; }
+}
 .rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
 .rv-who { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .rv-acc { font-size: 1.05rem; color: var(--accent); margin-right: 4px; }
@@ -1032,8 +1042,10 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .rv-mv i { font-style: normal; font-weight: 700; color: var(--c); min-width: 18px; font-size: 0.8rem; }
 .rv-mv.mine { font-weight: 600; }
 .rv-mv.current { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
-.rv-now { border-left: 4px solid var(--c); }
-.rv-now h2 small { font-size: 0.85rem; color: var(--c); font-weight: 700; margin-left: 4px; }
+.rv-now { border-left: 4px solid var(--c, var(--card-edge)); }
+.rv-now h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.rv-now h2 small { font-size: 0.85rem; color: var(--c); font-weight: 700; }
+.rv-now h2 i { margin-left: auto; font: 600 0.78rem var(--body); color: var(--muted); }      /* whose move it was */
 .rv-badge { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 50%; background: var(--c);
   color: #17130f; font-size: 0.85rem; font-weight: 800; vertical-align: middle; }
 .puzzle-aids { justify-content: center; }
@@ -2513,7 +2525,7 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .game-review.picking .rv-why { display: none; }
 /* Game review: the rating each side played at, and playing on from a move against a bot. */
 .rv-elo { font-size: 0.85rem; font-weight: 700; color: var(--muted, #a89c8a); margin-right: 4px; white-space: nowrap; }
-.rv-play { margin: 4px 0 10px; width: 100%; }
+.rv-play { margin: 10px 0; width: 100%; }
 .rv-play span { font-weight: 500; opacity: 0.85; }
 .book-text > p { font-family: var(--display); font-size: 1.06rem; line-height: 1.65; margin: 0 0 0.9em; }
 .book-text > p.book-rule { border-left: 3px solid var(--accent); padding-left: 12px; font-style: italic; color: var(--accent); }

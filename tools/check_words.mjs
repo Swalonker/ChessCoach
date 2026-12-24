@@ -14,7 +14,7 @@ const V = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/app\.js\
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.matchMedia = () => ({ matches: false });
 const load = (name) => import(`${pathToFileURL(path.join(ROOT, name)).href}?v=${V}`);
-const { observations, explain, ideaOf } = await load("core.js");
+const { observations, explain, ideaOf, slipOf } = await load("core.js");
 const { moveTheme } = await load("advice.js");
 const { Chess } = await load("chess.js");
 
@@ -82,6 +82,12 @@ function without(board, square) {
   return next;
 }
 
+function matesIn([, n], at) {
+  const end = copy(at.now);
+  for (const uci of at.line) end.move(step(uci));
+  return end.isCheckmate() && Math.ceil(at.line.length / 2) === Number(n);
+}
+
 // ------------------------------------------------- the sentences and their tests
 // `at` is the position: now (you to move), best (the best move), after (after it), again (after it, and you to
 // move once more), line (the moves of the puzzle).
@@ -102,19 +108,32 @@ const CLAIMS = [
   [/attacks the (\w+) on (\w\d)/, ([, , sq], at) => winsWith(at.again, at.best.to, sq) > 0, "best"],
   [/It is checkmate/, (_, at) => at.after.isCheckmate()],
   [/quiet move/, (_, at) => !/[x+#]/.test(at.best.san), "best"],
-  [/checkmate in (\d)/, ([, n], at) => {
-    const end = copy(at.now);
-    for (const uci of at.line) end.move(step(uci));
-    return end.isCheckmate() && Math.ceil(at.line.length / 2) === Number(n);
-  }, "best"],
+  [/checkmate in (\d)/, matesIn, "best"],
 
-  [/is a fork: the \w+ attacks the (\w+) on (\w\d) and the (\w+) on (\w\d)/, ([, a, first, b, second], at) => {
+  // The review of a game: what the move before allowed.
+  [/^\*\*\S+\*\* is checkmate/, (_, at) => at.after.isCheckmate(), "slip"],
+  [/leads to checkmate in (\d)/, matesIn, "slip"],
+  [/wins your (\w+) on (\w\d): nothing of yours protects it/, ([, name, sq], at) => at.best.to === sq && at.best.captured === TYPE[name] && free(at.now, at.best), "slip"],
+  [/wins your (\w+) on (\w\d) for (?:a|the) (\w+)/, ([, name, , taker], at) => at.best.captured === TYPE[name] && at.best.piece === TYPE[taker] && wins(at.now, at.best) > 0, "slip"],
+  [/wins your (\w+) on (\w\d): it is attacked more often/, ([, name, sq], at) => at.best.to === sq && at.best.captured === TYPE[name] && wins(at.now, at.best) > 0, "slip"],
+  [/^After \*\*\S+\*\* you lose/, (_, at) => {
+    const end = copy(at.now), me = end.turn();
+    let points = 0;
+    for (const uci of at.line) { const m = end.move(step(uci)); points += (m.color === me ? 1 : -1) * ((VALUE[m.captured] || 0) + (m.promotion ? VALUE[m.promotion] - 1 : 0)); }
+    return points >= 2;
+  }, "slip"],
+  [/^After \*\*\S+\*\* .*their (\w)-pawn becomes a (\w+)/, ([, file, name], at) => {
+    const end = copy(at.now), me = end.turn(), made = at.line.map((uci) => end.move(step(uci))).filter((m) => m.promotion);
+    return made.length > 0 && made.every((m) => m.color === me) && made[0].from[0] === file && made[0].promotion === TYPE[name];
+  }, "slip"],
+
+  [/is (?:also )?a fork: the \w+ attacks the (\w+) on (\w\d) and the (\w+) on (\w\d)/, ([, a, first, b, second], at) => {
     const hit = (name, sq) => (name === "king" ? at.after.isCheck() : winsWith(at.again, at.best.to, sq) > 0);
     return hit(a, first) && hit(b, second) && most(at.after, at.best.to) === 0;
   }],
   [/pins the (\w+) on (\w\d) to the king/, ([, , sq], at) => without(at.after, sq).isCheck()],
   [/pins the (\w+) on (\w\d) to the (\w+) on (\w\d)/, ([, , sq, , behind], at) => winsWith(without(at.again, sq), at.best.to, behind) > 0],
-  [/is a skewer: the (\w+) on (\w\d) has to move/, ([, , sq], at) => at.after.moves({ verbose: true }).some((m) => m.from === sq)],
+  [/is (?:also )?a skewer: the (\w+) on (\w\d) has to move/, ([, , sq], at) => at.after.moves({ verbose: true }).some((m) => m.from === sq)],
   [/you moved it to safety/, (_, at) => lost(at.now, at.best.from) > 0 && !takes(at.after, at.best.to).length],
   [/you take the (\w+) for free/, (_, at) => !takes(at.after, at.best.to).length],
 ];
@@ -170,10 +189,13 @@ for (const row of puzzles) {
   judge("idea", ideaOf(puzzle, line).text, at);
   const theme = moveTheme(fen, best.san, me, phase, before);
   if (theme) judge("theme", theme.text, at);
+  // The move that led to the puzzle, as a slip in a reviewed game: the puzzle is what it allowed.
+  const answer = copy(now), sans = line.map((uci) => answer.move(step(uci)).san);
+  judge("slip", slipOf({ fen_before: start, uci: before, best_san: "", best_line: [], eval_before: 0, eval_after: -300 }, { best_line: sans }, true).allows, at);
 }
 
 const sentences = [...said.values()].reduce((a, b) => a + b, 0);
-for (const [words] of CLAIMS) console.log(String(said.get(words) || 0).padStart(6), words.source.replace(/\\w\\d|\(\\w\+\)|\\w\+|\\\*|[\\^()]/g, "").slice(0, 80));
+for (const [words] of CLAIMS) console.log(String(said.get(words) || 0).padStart(6), words.source.replace(/\?:|\\w\\d|\(\\w\+\)|\\w\+|\\\*|[\\^()]/g, "").slice(0, 80));
 for (const [sentence, n] of unknown) console.log(`Not checked, it has no line in CLAIMS (${n}): ${sentence}`);
 console.log(`The coach's words: ${sentences} sentences about ${tried} positions, ${wrong} of them not true.`);
 process.exit(wrong ? 1 : 0);

@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224u";
-import { Position, replay, headersOf } from "./position.js?v=20261224u";
-import { VALUE, atRisk, exchange, forkBy, gainOf, linesBy, swing, takers, targets } from "./facts.js?v=20261224u";
+import { Chess } from "./chess.js?v=20261224v";
+import { Position, replay, headersOf } from "./position.js?v=20261224v";
+import { VALUE, atRisk, exchange, forkBy, gainOf, linesBy, swing, takers, targets } from "./facts.js?v=20261224v";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -405,7 +405,7 @@ export const KINDS = 2;
  * `onMistake(record)` is called for each mistake as soon as it is sure: the record is the one
  * returned at the end, still without `moves` and `avg_loss`.
  */
-export async function analyseGame(game, player, engine, nodes, { onPosition, onMistake, signal } = {}) {
+export async function analyseGame(game, player, engine, nodes, { onPosition, onMistake, onLooks, signal } = {}) {
   const h = game.headers;
   const colour = h.White === player ? "w" : h.Black === player ? "b" : null;
   if (!colour) return null;
@@ -428,12 +428,15 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
     mistakes,
   };
 
-  let before = await evaluatePosition(engine, game.moves[0].before, nodes);
+  // What was seen in every position, for the review of this game (lookAtGame).
+  const looks = [];
+  const look = async (i, fen, budget) => (looks[i] = { ...await evaluatePosition(engine, fen, budget), budget });
+  let before = await look(0, game.moves[0].before, nodes);
   let last = { uci: "", san: "" };
   for (let i = 0; i < game.moves.length; i++) {
     if (signal && signal.aborted) throw new DOMException("Analysis stopped", "AbortError");
     const mv = game.moves[i];
-    const after = await evaluatePosition(engine, mv.after, nodes);
+    const after = await look(i + 1, mv.after, nodes);
     if (mv.color === colour && before.pv.length) {
       const wpBefore = winPct(sign * before.cp);
       const drop = wpBefore - winPct(sign * after.cp);
@@ -442,8 +445,8 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
       if (drop >= MISTAKE_DROP && first && first.uci !== mv.uci) {
         // A cheap search can misjudge a position. Before calling the move a mistake,
         // look at both positions again with four times the budget.
-        const deepBefore = await evaluatePosition(engine, mv.before, nodes * CONFIRM_FACTOR);
-        const deepAfter = await evaluatePosition(engine, mv.after, nodes * CONFIRM_FACTOR);
+        const deepBefore = await look(i, mv.before, nodes * CONFIRM_FACTOR);
+        const deepAfter = await look(i + 1, mv.after, nodes * CONFIRM_FACTOR);
         const wpDeep = winPct(sign * deepBefore.cp);
         const dropDeep = wpDeep - winPct(sign * deepAfter.cp);
         const best = deepBefore.pv.length ? play(mv.before, deepBefore.pv[0]) : null;
@@ -477,12 +480,178 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
     before = after;
     if (onPosition) onPosition(i + 1, game.moves.length);
   }
+  if (onLooks) onLooks(looks);
 
   // Average winning chances lost per move: lower is better.
   return Object.assign(record, {
     moves: losses.length,
     avg_loss: losses.length ? Math.round((100 * losses.reduce((a, b) => a + b, 0)) / losses.length) / 100 : 0,
   });
+}
+
+// --------------------------------------------------------- game review
+/** Accuracy (0-100) from the winning chances lost per move, on average: the usual curve. */
+export const accuracyOf = (loss) => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
+
+/**
+ * The rating that usually goes with what a side lost per move, in centipawns: a curve fitted to games on
+ * Lichess. 82 games of the coach's own levels lay on it too: from 1100 up to 2300 within about 200 points.
+ * One game says little, so it is rounded to a hundred, and a short one (mostly opening) says nothing.
+ */
+function playedLike(losses) {
+  if (losses.length < 12) return null;
+  const mean = losses.reduce((a, b) => a + b, 0) / losses.length;
+  return Math.round(Math.max(600, Math.min(2700, 3100 * Math.exp(-0.01 * mean))) / 100) * 100;
+}
+
+const REVIEW_BLOCK = 8;          // positions in a row for one engine: it remembers the one before
+const LABEL = { Best: "best", Excellent: "good", Good: "good", Inaccuracy: "inaccuracy", Mistake: "mistake", Blunder: "blunder" };
+export const SLIPS = ["inaccuracy", "mistake", "blunder"];
+
+/**
+ * Looks at every position of a game, at a suspected mistake twice. `plies` are its moves ({before, after,
+ * uci, san}), `me` is "w" or "b". `share(jobs, work)` lends engines (withEngines in app.js), which work side
+ * by side. `looks` are the evaluations that are there already, one per position ({cp from White's view, mate,
+ * pv, budget}); the others are filled in as they come, and the full list is returned. `known` is the record
+ * analyseGame() made of this game, if there is one. `onProgress(fraction)` reports, `signal` aborts.
+ */
+export async function lookAtGame(plies, me, share, nodes, { known, looks = [], onProgress = () => {}, signal } = {}) {
+  if (!plies.length) throw new Error("There are no moves in this game.");
+  const fens = [plies[0].before, ...plies.map((p) => p.after)];
+  const stop = () => { if (signal && signal.aborted) throw new DOMException("Review stopped", "AbortError"); };
+  const look = async (list, budget, tell) => {
+    if (!list.length) return;
+    let next = 0, done = 0;
+    const seen = new Set();
+    const outcomes = await share(Math.ceil(list.length / REVIEW_BLOCK), async (engine) => {
+      while (next < list.length) {
+        const from = next;
+        next += REVIEW_BLOCK;
+        for (const i of list.slice(from, from + REVIEW_BLOCK)) {
+          stop();
+          looks[i] = { ...await evaluatePosition(engine, fens[i], budget), budget };
+          seen.add(i);
+          tell((done += 1) / list.length);
+        }
+      }
+    });
+    stop();
+    const failure = outcomes.find((o) => o.status === "rejected");
+    if (seen.size < list.length && failure) throw failure.reason;
+  };
+  await look([...fens.keys()].filter((i) => !looks[i]), nodes, (part) => onProgress(part * 0.75));
+  // A cheap search can misjudge a position: a move that looks like a mistake is looked at again, as in
+  // analyseGame(). Yours were already, if the game was analysed before.
+  const again = nodes * CONFIRM_FACTOR, sure = (i) => looks[i].budget >= again || !looks[i].pv.length;
+  for (let round = 0; round < 3; round++) {
+    const doubts = new Set();
+    plies.forEach((p, i) => {
+      if ((known && toMove(p.before) === me) || looks[i].pv[0] === p.uci || lossOf(looks, i, p) < MISTAKE_DROP) return;
+      for (const k of [i, i + 1]) if (!sure(k)) doubts.add(k);
+    });
+    if (!doubts.size) break;
+    await look([...doubts].sort((a, b) => a - b), again, (part) => onProgress(0.75 + 0.25 * (round + part) / (round + 1)));
+  }
+  onProgress(1);
+  return looks;
+}
+
+/** What was seen in a game as text, to keep it: per position the thousands of nodes, the score and six half-moves, a mate to its end. */
+export const packLooks = (looks) => looks.map((e) => [Math.round(e.budget / 1000), e.mate == null ? e.cp : `${e.cp}#${e.mate}`,
+  ...e.pv.slice(0, e.mate ? 15 : 6)].join(" ")).join(";");
+
+/** The same back from the text, null when it does not belong to a game of `count` moves. */
+export function openLooks(text, count) {
+  const looks = String(text || "").split(";").map((row) => {
+    const [budget, score = "", ...pv] = row.split(" "), [cp, mate] = score.split("#");
+    return { cp: cp ? Number(cp) : NaN, mate: mate === undefined ? null : Number(mate), pv, budget: budget * 1000 };
+  });
+  return looks.length === count + 1 && looks.every((e) => Number.isFinite(e.cp)) ? looks : null;
+}
+
+/** Winning chances that move `i` gave up, seen from the side that played it. */
+function lossOf(evs, i, ply) {
+  const sign = toMove(ply.before) === "w" ? 1 : -1;
+  return Math.max(0, winPct(sign * evs[i].cp) - winPct(sign * evs[i + 1].cp));
+}
+
+/**
+ * The review of a game, move by move, for both sides: what each move was worth, the better line, the accuracy.
+ * `evs` are the evaluations from lookAtGame(). What `known` (the record of the game) calls a mistake is one of
+ * your puzzles, so it stands here too.
+ */
+export function reviewFrom(plies, me, evs, known = null) {
+  const cpFrom = (chances) => (chances >= 99.95 ? MATE_CP : chances <= 0.05 ? -MATE_CP : Math.round(-Math.log(100 / chances - 1) / 0.00368208));
+  // Six half-moves of a line, a mate to the end. Written out when somebody asks: a game has a hundred of them.
+  const line = (fen, { pv, mate }) => {
+    let sans = null;
+    return () => {
+      if (sans) return sans;
+      const board = quickBoard(fen);
+      sans = [];
+      for (const uci of pv.slice(0, mate ? 15 : 6)) { try { sans.push(board.move(uciParts(uci)).san); } catch (err) { break; } }
+      return sans;
+    };
+  };
+  const list = evs.map((e) => ({ ...e })), found = new Map();
+  // Your puzzles from this game: the same moves, as bad as they are there.
+  const place = (fen) => { const [men, turn, , , , no] = fen.split(" "); return `${men} ${turn} ${no}`; };
+  if (known) for (const m of known.mistakes || []) {
+    const i = plies.findIndex((p, k) => p.san === m.played && place(p.before) === place(m.fen)), sign = me === "w" ? 1 : -1;
+    if (i < 0) continue;
+    found.set(i, m);
+    const say = (k, chances, mate, ucis) => {
+      const pv = ucis && ucis.length && list[k].pv[0] !== ucis[0] ? ucis : list[k].pv;
+      list[k] = { cp: sign * (mate || cpFrom(chances)), mate: mate ? sign * Math.sign(mate) : null, pv };
+    };
+    say(i, m.wp_before, m.tag === "Missed mate" ? MATE_CP : 0, m.best_pv);
+    say(i + 1, m.wp_before - m.drop, m.tag === "Allowed mate" ? -MATE_CP : 0, m.refutation);
+  }
+  const loss = { w: [], b: [] }, pawns = { w: [], b: [] };
+  const capped = (cp) => Math.max(-1000, Math.min(1000, cp));
+  const moves = plies.map((p, i) => {
+    const mover = toMove(p.before), sign = mover === "w" ? 1 : -1, mine = mover === me, drop = lossOf(list, i, p), puzzle = found.get(i);
+    loss[mover].push(drop);
+    pawns[mover].push(Math.max(0, capped(sign * list[i].cp) - capped(sign * list[i + 1].cp)));
+    let label = LABEL[moveBadge(drop, list[i].pv[0] === p.uci)];
+    if (puzzle) label = puzzle.severity.toLowerCase();
+    else if (known && mine && drop >= MISTAKE_DROP && label !== "best") label = "inaccuracy";
+    const best = line(p.before, list[i]), no = p.before.split(" ")[5];
+    return { ply: i, number: `${no}${mover === "w" ? "." : "..."}`, san: `${p.san}${{ inaccuracy: "?!", mistake: "?", blunder: "??" }[label] || ""}`, uci: p.uci, fen_before: p.before,
+      eval_before: sign * list[i].cp, eval_after: sign * list[i + 1].cp, drop: puzzle ? puzzle.drop : drop, class: label,
+      get best_san() { return best()[0] || ""; }, get best_line() { return best(); },
+      mover: mover === "w" ? "white" : "black", mine };
+  });
+  const slips = moves.filter((m) => m.mine && SLIPS.includes(m.class)), counts = {};
+  // What your slips cost you, kind by kind: only the end of a game against the coach asks for it.
+  let themes = null;
+  const costs = () => {
+    if (themes) return themes;
+    themes = {};
+    for (const m of slips) for (const theme of slipOf(m, moves[m.ply + 1], true).themes) themes[theme] = (themes[theme] || 0) + 1;
+    return themes;
+  };
+  for (const m of moves) if (m.mine) counts[m.class] = (counts[m.class] || 0) + 1;
+  const mean = (all) => (all.length ? all.reduce((a, b) => a + b, 0) / all.length : null);
+  const lost = { white: mean(loss.w), black: mean(loss.b) }, mine = me === "w" ? "white" : "black";
+  if (known && known.moves) lost[mine] = known.avg_loss;
+  const accuracy = (side) => (lost[side] == null ? null : Math.round(accuracyOf(lost[side])));
+  return { moves, counts, get themes() { return costs(); }, accuracy: accuracy(mine), accuracy_by_side: { white: accuracy("white"), black: accuracy("black") },
+    rating_by_side: { white: playedLike(pawns.w), black: playedLike(pawns.b) },
+    key_moments: [...slips].sort((a, b) => b.drop - a.drop).slice(0, 3).map((m) => m.ply).sort((a, b) => a - b),
+    // For the graph: White's view, a mate as 2000.
+    evals: list.map((e) => (e.mate != null || Math.abs(e.cp) >= MATE_CP ? Math.sign(e.cp) * 2000 : Math.max(-1800, Math.min(1800, e.cp)))) };
+}
+
+/** The same from the review of the site's own engine, for a browser in which Stockfish does not run. */
+export function reviewByOwn(plies, me, review, known = null) {
+  return reviewFrom(plies, me, review.evals.map((cp, i) => {
+    const mate = Math.abs(cp) >= 2000, pv = [], board = plies[i] ? quickBoard(plies[i].before) : null;
+    for (const san of (board && review.moves[i].best_line) || []) {
+      try { const made = board.move(san); pv.push(made.from + made.to + (made.promotion || "")); } catch (err) { break; }
+    }
+    return { cp: mate ? Math.sign(cp) * MATE_CP : cp, mate: mate ? Math.sign(cp) : null, pv };
+  }), known);
 }
 
 /** Winning chances a training answer gives up, compared with the engine's move in the same run. */
@@ -1060,31 +1229,34 @@ function spoils(made, me) {
 }
 
 /** The tactical device in the first move, as a sentence, or "". `next` is your next move in the line. */
-function motif(start, first, me, next) {
-  const them = other(me);
+const motif = (start, first, me, next) => device(start, first, me, next).text;
+
+/** The same with its name: {kind, text}, both "" without one. */
+function device(start, first, me, next) {
+  const them = other(me), is = (kind, text) => ({ kind, text });
   const after = new Chess(start.fen());
   after.move(first);
   const king = pieces(after, them).find((p) => p.type === "k");
   const direct = after.attackers(king.square, me).includes(first.to);
   if (after.inCheck() && !after.isCheckmate() && !direct) {
-    return `**${first.san}** is a discovered check: the piece that moves is not the one giving check, so it is free to do damage.`;
+    return is("discoveredAttack", `**${first.san}** is a discovered check: the piece that moves is not the one giving check, so it is free to do damage.`);
   }
-  if (after.isCheckmate()) return "";
+  if (after.isCheckmate()) return is("", "");
   const plain = new Position(after.fen()), mover = NAME[first.promotion || first.piece];
   const fork = forkBy(plain, first.to, next ? next.from + next.to : "");
   if (fork) {
     // The one that falls in the line has to be among the two it names.
     const falls = fork.sure && fork.targets.find((p) => p.square === next.to);
     const names = [...new Set([fork.targets[0], falls || fork.targets[1], fork.targets[1]])].slice(0, 2).map((p) => `the ${NAME[p.type]} on ${p.square}`);
-    return `**${first.san}** is a fork: the ${mover} attacks ${listed(names)} at once${fork.sure ? ", and only one can be saved" : ""}.`;
+    return is("fork", `**${first.san}** is a fork: the ${mover} attacks ${listed(names)} at once${fork.sure ? ", and only one can be saved" : ""}.`);
   }
   const [line] = linesBy(plain, first.to);
   if (line && line.kind === "pin") {
-    return `**${first.san}** pins the ${NAME[line.front.type]} on ${line.front.square} to the ${NAME[line.back.type]}${line.back.type === "k"
-      ? ", so it cannot leave the line" : ` on ${line.back.square}: when it moves, the ${NAME[line.back.type]} falls`}.`;
+    return is("pin", `**${first.san}** pins the ${NAME[line.front.type]} on ${line.front.square} to the ${NAME[line.back.type]}${line.back.type === "k"
+      ? ", so it cannot leave the line" : ` on ${line.back.square}: when it moves, the ${NAME[line.back.type]} falls`}.`);
   }
-  if (line) return `**${first.san}** is a skewer: the ${NAME[line.front.type]} on ${line.front.square} has to move, and the ${NAME[line.back.type]} behind it falls.`;
-  return "";
+  if (line) return is("skewer", `**${first.san}** is a skewer: the ${NAME[line.front.type]} on ${line.front.square} has to move, and the ${NAME[line.back.type]} behind it falls.`);
+  return is("", "");
 }
 
 /** Quiet gains from the line, as phrases. */
@@ -1133,7 +1305,8 @@ function quietGains(puzzle, start, end, mine, me) {
  * A slip in the review of a game, in words: what it allows, and what the better move does.
  * `m` is the move as the review has it (fen_before, uci, best_san, best_line, eval_before,
  * eval_after, seen from the side that moved), `next` the move after it, whose best line is
- * the answer it allows. {allows, better}, `better` only for a move of yours (`mine`).
+ * the answer it allows. {allows, better, themes}: `better` only for a move of yours (`mine`),
+ * `themes` names what went wrong ("fork", "mate", "hangingPiece" ...), allowed or missed.
  */
 export function slipOf(m, next, mine) {
   const walk = (fen, sans) => {
@@ -1142,31 +1315,53 @@ export function slipOf(m, next, mine) {
     return { board, made, ucis: made.map((x) => x.from + x.to + (x.promotion || "")) };
   };
   const after = play(m.fen_before, m.uci).board, answer = walk(after.fen(), next && next.best_line);
-  const [reply, , second] = answer.made, whose = mine ? "your" : "their";
+  const [reply, , second] = answer.made, whose = mine ? "your" : "their", themes = new Set();
   let allows = "";
   if (reply) {
     const them = reply.color, san = `**${reply.san}**`, plain = new Position(after.fen());
     const points = swing(after.fen(), answer.ucis), here = reply.captured ? gainOf(plain, reply.from, reply.to) : 0;
-    const trick = answer.board.isCheckmate() ? "" : motif(after, reply, them, second), bag = spoils(answer.made, them);
+    const { text: trick, kind } = answer.board.isCheckmate() ? { text: "", kind: "" } : device(after, reply, them, second), bag = spoils(answer.made, them);
+    // A pawn that becomes a queen in the line; one of each side says nothing about who wins what.
+    const queen = answer.made.find((x) => x.promotion && x.color === them), even = answer.made.some((x) => x.promotion && x.color !== them);
+    const queens = queen && !even ? `${mine ? "their" : "your"} ${queen.from[0]}-pawn becomes ${queen.promotion === "q" ? "a queen" : withArticle(queen.promotion)}` : "";
     if (answer.board.isCheckmate() && answer.board.turn() !== them) {
+      themes.add("mate");
       allows = answer.made.length === 1 ? `${san} is checkmate.` : `${san} leads to checkmate in ${Math.ceil(answer.made.length / 2)}.`;
     } else if (here >= 1) {
       const next = new Position(after.fen());
       next.move({ from: reply.from, to: reply.to, promotion: reply.promotion });
       allows = `${san} wins ${whose} ${NAME[reply.captured]} on ${reply.to}${!takers(next, reply.to).length ? `: nothing ${mine ? "of yours" : "of theirs"} protects it`
         : VALUE[reply.piece] < VALUE[reply.captured] ? ` for ${withArticle(reply.piece)}` : ": it is attacked more often than it is protected"}.`;
+      themes.add("hangingPiece");
       // And more is to come: "It is also a fork: ...", "It also pins ...".
-      if (trick && points >= here + 2) allows += trick.replace(/^\*\*[^*]+\*\* (is )?/, (all, is) => (is ? " It is also " : " It also "));
+      if (trick && points >= here + 2) {
+        allows += trick.replace(/^\*\*[^*]+\*\* (is )?/, (all, is) => (is ? " It is also " : " It also "));
+        themes.add(kind);
+      }
     } else if (trick && points >= 2) {
       allows = trick;
-    } else if (points >= 2 && bag.won) {
-      allows = `After ${san} ${mine ? "you lose" : "they lose"} ${bag.won}${bag.lost ? ` for ${bag.lost}` : ""}.`;
-    } else if (trick && points >= 1) allows = trick;
+      themes.add(kind);
+    } else if (points >= 2 && bag.won && !even) {
+      allows = `After ${san} ${mine ? "you lose" : "they lose"} ${bag.won}${bag.lost ? ` for ${bag.lost}` : ""}${queens ? `, and ${queens}` : ""}.`;
+    } else if (queens) {
+      allows = `After ${san} ${queens}.`;
+      themes.add("promotion");
+    } else if (trick && points >= 1) {
+      allows = trick;
+      themes.add(kind);
+    }
   }
-  if (!mine) return { allows, better: "" };
+  if (!mine) return { allows, better: "", themes: [...themes] };
   const best = walk(m.fen_before, m.best_line), before = winPct(m.eval_before), now = winPct(m.eval_after), start = new Chess(m.fen_before);
   let better = "";
   if (best.made.length) {
+    const [first, , then] = best.made;
+    if (best.board.isCheckmate() && best.board.turn() !== first.color) themes.add("mate");
+    else if (swing(m.fen_before, best.ucis) >= 1) {
+      if (first.captured && gainOf(new Position(m.fen_before), first.from, first.to) >= 1) themes.add("hangingPiece");
+      const { kind } = device(start, first, first.color, then);
+      if (kind) themes.add(kind);
+    }
     better = whyBestWorks({ fen: m.fen_before, best: best.made[0].san, best_pv: best.ucis, wp_before: before, drop: before - now });
     if (better.startsWith("It is a quiet move")) {
       const me = start.turn(), lost = /checkmate/.test(allows) ? "Allowed mate" : / wins your | you lose /.test(allows) ? "Lost material" : "";
@@ -1174,7 +1369,7 @@ export function slipOf(m, next, mine) {
       if (gains.length) better = `${gains.slice(0, 2).map((s, i) => (i ? s : s.charAt(0).toUpperCase() + s.slice(1))).join("; ")}.`;
     }
   }
-  return { allows: allows || `Your winning chances fall from ${Math.round(before)}% to ${Math.round(now)}%.`, better };
+  return { allows: allows || `Your winning chances fall from ${Math.round(before)}% to ${Math.round(now)}%.`, better, themes: [...themes] };
 }
 
 /**
