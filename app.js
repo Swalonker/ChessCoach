@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.24v";
+const VERSION = "2026.12.24w";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,36 +12,36 @@ const VERSION = "2026.12.24v";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261224v";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224v";
-import * as asApp from "./install.js?v=20261224v";
-import * as core from "./core.js?v=20261224v";
-import { openArchive } from "./store.js?v=20261224v";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261224v";
-import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224v";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224v";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261224v";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224v";
-import { playerProfile } from "./profile.js?v=20261224v";
-import { Chess } from "./chess.js?v=20261224v";
-import { Position, gameMoves } from "./position.js?v=20261224v";
-import { threat, gainOf, swing } from "./facts.js?v=20261224v";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224v";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224v";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224v";
-import { buildBot } from "./bots.js?v=20261224v";
-import * as account from "./account.js?v=20261224v";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261224v";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224v";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224v";
-import * as quest from "./quest.js?v=20261224v";
-import * as aiCoach from "./coachaccess.js?v=20261224v";
-import * as own from "./mypuzzles.js?v=20261224v";
-import { BotEngine, chooseMove } from "./bots.js?v=20261224v";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224v";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224v";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224v";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224v";
+import { logAttempt } from "./traininglog.js?v=20261224w";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224w";
+import * as asApp from "./install.js?v=20261224w";
+import * as core from "./core.js?v=20261224w";
+import { openArchive } from "./store.js?v=20261224w";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261224w";
+import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224w";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224w";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261224w";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224w";
+import { playerProfile } from "./profile.js?v=20261224w";
+import { Chess } from "./chess.js?v=20261224w";
+import { Position, gameMoves } from "./position.js?v=20261224w";
+import { threat, gainOf, swing } from "./facts.js?v=20261224w";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224w";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224w";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224w";
+import { buildBot } from "./bots.js?v=20261224w";
+import * as account from "./account.js?v=20261224w";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261224w";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224w";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224w";
+import * as quest from "./quest.js?v=20261224w";
+import * as aiCoach from "./coachaccess.js?v=20261224w";
+import * as own from "./mypuzzles.js?v=20261224w";
+import { BotEngine, chooseMove } from "./bots.js?v=20261224w";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224w";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224w";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224w";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224w";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1110,7 +1110,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261224v");
+const puzzlesView = () => import("./puzzlesview.js?v=20261224w");
 const lichessDeps = () => ({ stillBoard, start: quest.loadQuest().pr || questRating(), live: liveTactics });
 
 function showPuzzles() {
@@ -2205,7 +2205,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224v"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224w"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -5538,6 +5538,7 @@ const CLASS_INFO = {
   blunder: { name: "Blunder", mark: "??", colour: "#d9534f" },
 };
 const REVIEW_DEPTH = 8;            // of the site's own engine, where Stockfish does not run
+const LINE_PACE = 850;             // milliseconds a move of a line that plays by itself
 const CLASS_TIP = { best: "Best move", good: "Good move", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 const { SLIPS } = core;
 const COST_YOU = { mate: "checkmates", fork: "forks", pin: "pins", skewer: "skewers", discoveredAttack: "discovered checks", hangingPiece: "pieces that could be taken", promotion: "pawns that became a queen" };
@@ -5680,10 +5681,14 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); renderReviewMove(r); };
   r.go = (to) => { r.touched = true; show(to); };
   document.getElementById("rv-first").onclick = () => r.go(0);
-  document.getElementById("rv-prev").onclick = () => r.go(r.index - 1);
-  document.getElementById("rv-next").onclick = () => r.go(r.index + 1);
+  document.getElementById("rv-prev").onclick = () => stepReview(r, -1);
+  document.getElementById("rv-next").onclick = () => stepReview(r, 1);
   document.getElementById("rv-last").onclick = () => r.go(plies.length);
   document.getElementById("rv-cut").onclick = () => startPick(r);
+  view.querySelector(".game-review").onclick = (e) => {
+    const button = e.target.closest(".rv-step, .rv-var-name");
+    if (button) tapLine(r, button);
+  };
   reviewList(r);
   reviewDock(r);
   const keep = known ? known.id : gameId, gone = () => state.review !== r, ready = Boolean(looks) && looks.filter(Boolean).length > plies.length;
@@ -5809,8 +5814,8 @@ document.addEventListener("keydown", (e) => {
   const r = state.review;
   if (!r || !r.go || !document.getElementById("rv-head")) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  if (e.key === "ArrowRight") { r.go(r.index + 1); e.preventDefault(); }
-  if (e.key === "ArrowLeft") { r.go(r.index - 1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { stepReview(r, 1); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { stepReview(r, -1); e.preventDefault(); }
 });
 
 function reviewCounts(review, colour) {
@@ -5891,19 +5896,75 @@ function reviewList(r) {
   };
 }
 
-// A line of moves as buttons: a tap puts that position on the board.
-function reviewLine(fen, sans, label) {
-  const c = new Chess(fen);
+// What a slip allowed and what was better, each as a line of buttons. The name plays the line on the board, a
+// tap on a move goes there, and ◀ ▶ walk on from it (stepLine). `kind` is "after" or "better".
+function reviewLine(ply, kind, fen, sans, label) {
+  const board = core.quickBoard(fen);
   let html = "";
-  sans.forEach((san, n) => {
-    const [, turn, , , , no] = c.fen().split(" ");
+  for (const san of sans) {
+    const [, turn, , , , no] = board.fen().split(" ");
     let done = null;
-    try { done = c.move(san.replace(/[?!]+$/, "")); } catch (err) { done = null; }
-    if (!done) return;
-    const num = turn === "w" ? `${no}.` : n === 0 ? `${no}...` : "";
-    html += `<button class="rv-step" data-fen="${esc(done.after)}" data-uci="${done.from + done.to + (done.promotion || "")}">${num ? `<span>${num}</span>` : ""}${esc(done.san)}</button>`;
-  });
-  return html ? `<div class="rv-var"><span class="rv-var-name">${esc(label)}</span>${html}</div>` : "";
+    try { done = board.move(san); } catch (err) { break; }
+    const num = turn === "w" ? `${no}.` : html ? "" : `${no}...`;
+    html += `<button class="rv-step" data-fen="${esc(board.fen())}" data-uci="${done.from + done.to + (done.promotion || "")}">${num ? `<span>${num}</span>` : ""}${esc(done.san)}</button>`;
+  }
+  return html ? `<div class="rv-var ${kind}" data-ply="${ply}" data-fen="${esc(fen)}"><button class="rv-var-name"><i aria-hidden="true">▶</i> ${esc(label)}</button><div>${html}</div></div>` : "";
+}
+function reviewLines(r, ply) {
+  const p = r.plies[ply - 1], m = r.review.moves[ply - 1], next = r.review.moves[ply];
+  const html = (next ? reviewLine(ply, "after", p.after, next.best_line, `After ${p.san}`) : "") + reviewLine(ply, "better", p.before, m.best_line, "Better");
+  return html && `<div class="rv-lines">${html}</div>`;
+}
+
+// A line on the board: `at` is its move that stands there, -1 the position it starts from. The game waits.
+function walkLine(r, row, at) {
+  const ply = Number(row.dataset.ply), steps = [...row.querySelectorAll(".rv-step")], step = steps[at];
+  if (r.index !== ply) {                          // from the list, under another move than the one on the board
+    r.go(ply);
+    if (!row.isConnected) return;
+  }
+  r.line = { row, at, last: steps.length - 1 };
+  for (const x of view.querySelectorAll(".rv-step.current")) x.classList.remove("current");
+  if (step) step.classList.add("current");
+  const { fen, uci } = step ? step.dataset : row.dataset;
+  Board.show({ fen, legal: [], interactive: false, last: squaresOf(uci), arrows: uci ? [{ uci, color: fen.split(" ")[1] === r.me ? THEIRS : MINE }] : [] });
+  if (r.playing) reviewAids(r, null);
+  else reviewAids(r, [...r.plies.slice(0, row.classList.contains("better") ? ply - 1 : ply).map((x) => x.uci), ...steps.slice(0, at + 1).map((x) => x.dataset.uci)]);
+}
+function holdLine(r) {
+  if (!r.playing) return;
+  clearTimeout(r.playing.timer);
+  r.playing.row.querySelector(".rv-var-name i").textContent = "▶";
+  r.playing = null;
+}
+function playLine(r, row) {
+  const here = r.line && r.line.row === row && r.line.at < r.line.last ? r.line.at : null, count = row.querySelectorAll(".rv-step").length;
+  const next = (at) => {
+    if (state.review !== r || !row.isConnected) return holdLine(r);
+    if (at === count - 1) holdLine(r);
+    walkLine(r, row, at);
+    if (r.playing) r.playing.timer = setTimeout(() => next(at + 1), LINE_PACE);
+  };
+  r.playing = { row, timer: 0 };
+  row.querySelector(".rv-var-name i").textContent = "❚❚";
+  track("review-line");
+  // What was better starts a move earlier: take the slip back first.
+  next(here !== null ? here + 1 : row.classList.contains("better") ? -1 : 0);
+}
+function tapLine(r, button) {
+  const row = button.closest(".rv-var"), at = [...row.querySelectorAll(".rv-step")].indexOf(button), held = r.playing && r.playing.row === row;
+  holdLine(r);
+  if (at < 0) { if (!held) playLine(r, row); }
+  else if (r.line && r.line.row === row && r.line.at === at) renderReviewMove(r);      // a second tap: back to the game
+  else walkLine(r, row, at);
+}
+// ◀ and ▶. Before the first move of a line stands the move of the game, after its last one the game goes on.
+function stepReview(r, by) {
+  const { line } = r;
+  holdLine(r);
+  if (line && line.at + by >= 0 && line.at + by <= line.last) walkLine(r, line.row, line.at + by);
+  else if (line && by < 0) renderReviewMove(r);
+  else r.go(r.index + by);
 }
 
 // The drop-down under a slip in the list of moves: why it was one, the better line,
@@ -5923,20 +5984,11 @@ function reviewWhy(r, ply, open) {
   box.className = "rv-why";
   box.style.setProperty("--c", info.colour);
   box.innerHTML = `<p><b>${esc(m.number)} ${esc(p.san)}${info.mark}</b> <span class="rv-why-class">${info.name}</span></p>
-    ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}
-    ${reviewLine(p.before, m.best_line || [], "Better")}
-    ${why.better ? `<p>${rich(why.better)}</p>` : ""}
-    ${next && next.best_line && next.best_line.length ? reviewLine(p.after, next.best_line, `After ${p.san}`) : ""}`;
+    ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${reviewLines(r, ply)}${why.better ? `<p>${rich(why.better)}</p>` : ""}`;
   const last = ply % 2 ? cell.nextElementSibling : cell;      // the end of this row of the grid
   (last || cell).after(box);
   cell.setAttribute("aria-expanded", "true");
   r.open = ply;
-  for (const b of box.querySelectorAll(".rv-step")) b.onclick = () => {
-    for (const x of box.querySelectorAll(".rv-step")) x.classList.toggle("current", x === b);
-    Board.show({ fen: b.dataset.fen, legal: [], interactive: false, last: squaresOf(b.dataset.uci), arrows: [{ uci: b.dataset.uci, color: MINE }] });
-    r.insight = null;
-    drawReviewAids(r);
-  };
 }
 
 function reviewAidBar(r) {
@@ -5972,13 +6024,15 @@ function reviewPlace(r) {
 // One move: the position before it, what was played, what was better, and why.
 async function renderReviewMove(r) {
   const i = r.index, plies = r.plies;
+  holdLine(r);
+  r.line = null;
   reviewPlace(r);
   for (const x of document.querySelectorAll(".rv-step.current")) x.classList.remove("current");
   const box = document.getElementById("rv-move");
   if (i === 0) {
     Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
     box.innerHTML = `<div class="card rv-now"><h2><span>The starting position</span></h2></div>`;
-    r.insight = null; drawReviewAids(r); reviewAidBar(r);
+    reviewAids(r, null); reviewAidBar(r);
     aiCoach.reviewMove(r);
     return;
   }
@@ -5997,23 +6051,27 @@ async function renderReviewMove(r) {
   const [, turn, , , , no] = p.before.split(" ");
   box.innerHTML = `<div class="card rv-now"${info ? ` style="--c:${info.colour}"` : ""}>
       <h2>${info ? `<span class="rv-badge">${info.mark}</span>` : ""}<span>${no}${turn === "w" ? "." : "..."} ${esc(p.san)}</span>${info ? `<small>${info.name}</small>` : ""}<i>${mine ? "You" : "Opponent"}</i></h2>
-      ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}
-      ${bad && m.best_line.length ? `<p><strong>Better:</strong> ${esc(m.best_line.slice(0, 5).join(" "))} <span class="muted">(green arrow)</span>${why.better ? `<br>${rich(why.better)}` : ""}</p>` : ""}
+      ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${bad ? reviewLines(r, i) : ""}${why.better ? `<p>${rich(why.better)}</p>` : ""}
       ${reviewPlayButton(r, i)}
       ${m ? `<p class="muted small">Evaluation ${evalText(r.review.evals[i - 1])} → ${evalText(r.review.evals[i])}</p>` : ""}
     </div>`;
   const play = document.getElementById("rv-play");
   if (play) play.onclick = () => reviewPlayFrom(r, i);
-  // Visual aids: what was going on in the position after this move.
-  r.insight = null;
   reviewAidBar(r);
-  drawReviewAids(r);
   aiCoach.reviewMove(r);
-  const at = i;
+  reviewAids(r, plies.slice(0, i).map((x) => x.uci));
+}
+
+// Visual aids: what is going on in the position after these moves. Null: none for now, a line is running.
+async function reviewAids(r, moves) {
+  const seen = r.seen = {};
+  r.insight = null;
+  drawReviewAids(r);
+  if (!moves) return;
   try {
-    const ins = await ask({ cmd: "insight", moves: plies.slice(0, i).map((x) => x.uci), depth: 3 });
-    if (state.review !== r || r.index !== at) return;
-    r.insight = ins;
+    const insight = await ask({ cmd: "insight", moves, depth: 3 });
+    if (state.review !== r || r.seen !== seen) return;
+    r.insight = insight;
     drawReviewAids(r);
   } catch (err) { /* game over or engine busy: no aids for this one */ }
 }
@@ -7250,7 +7308,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261224v"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261224w"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8045,7 +8103,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261224v";
+const ART_V = "20261224w";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -9727,7 +9785,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  later(() => import("./statsview.js?v=20261224v"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261224w"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -9743,7 +9801,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261224v"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261224w"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -9820,7 +9878,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261224v"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261224w"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -9841,7 +9899,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261224v"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261224w"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -9867,7 +9925,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261224v"), ({ showBoard, setMoves }) => {
+  later(() => import("./board.js?v=20261224w"), ({ showBoard, setMoves }) => {
     if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
     showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -9896,7 +9954,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261224v"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261224w"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -9993,7 +10051,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261224v"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261224w"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");

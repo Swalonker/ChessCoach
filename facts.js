@@ -6,7 +6,7 @@
 // Boards are Positions (position.js). A gain is counted in points: pawn 1, knight and
 // bishop 3, rook 5, queen 9.
 
-import { Position } from "./position.js?v=20261224v";
+import { Position } from "./position.js?v=20261224w";
 
 export const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const WORTH = { ...VALUE, k: 100 };              // for comparing two pieces: the king is worth most
@@ -211,21 +211,37 @@ export function counted(insight, board) {
     kings: insight.kings.map((k) => ({ ...k, escape_squares: steps(k.color[0]) })) };
 }
 
-/**
- * The points the side to move wins (or, below 0, loses) along a line, with the last exchange
- * played out. A pawn that promotes counts as a pawn still: that is technique, not a tactic.
- */
-export function swing(fen, ucis) {
-  const board = new Position(fen), me = board.turn(), queened = new Set();
-  let sum = 0;
-  for (const uci of ucis) {
-    let made;
-    try { made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { break; }
-    if (made.captured) sum += (made.color === me ? 1 : -1) * (queened.has(made.to) ? 1 : VALUE[made.captured]);
-    if (queened.delete(made.from) || made.promotion) queened.add(made.to);
-    else queened.delete(made.to);
+/** The captures still due in a position: the best exchange of the side to move, as far as it pays, without the pieces on the squares `spare`. */
+export function due(board, spare = new Set()) {
+  const prizes = board.pieces(other(board.turn())).filter((p) => p.type !== "k" && !spare.has(p.square)).map((p) => ({ square: p.square, gain: exchange(board, p.square) }));
+  const best = prizes.reduce((a, b) => (b.gain > a.gain ? b : a), { gain: 0 }), made = [];
+  for (let now = board; best.gain > 0;) {
+    const { by, gain } = capture(now, best.square);
+    if (gain <= 0) break;
+    now = new Position(now.fen());
+    made.push(now.move({ from: by.square, to: best.square, promotion: "q" }));
   }
-  const turn = board.turn();
-  const next = Math.max(0, ...board.pieces(other(turn)).filter((p) => p.type !== "k" && !queened.has(p.square)).map((p) => exchange(board, p.square)));
-  return board.isCheckmate() ? sum : sum + (turn === me ? next : -next);
+  return made;
 }
+
+/**
+ * A line with its last exchange played out: {made, points}. `made` are the captures, [{color, type}] with the piece
+ * taken, `points` is what the side to move wins (or, below 0, loses). A pawn that promotes counts as a pawn still:
+ * that is technique, not a tactic.
+ */
+export function playedOut(fen, ucis) {
+  const board = new Position(fen), me = board.turn(), queened = new Set(), made = [];
+  const take = (m) => {
+    if (m.captured) made.push({ color: m.color, type: queened.has(m.to) ? "p" : m.captured });
+    if (queened.delete(m.from) || m.promotion) queened.add(m.to);
+    else queened.delete(m.to);
+  };
+  for (const uci of ucis) {
+    try { take(board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })); } catch (err) { break; }
+  }
+  if (!board.isCheckmate()) due(board, queened).forEach(take);
+  return { made, points: made.reduce((sum, m) => sum + (m.color === me ? 1 : -1) * VALUE[m.type], 0) };
+}
+
+/** Only the points. */
+export const swing = (fen, ucis) => playedOut(fen, ucis).points;

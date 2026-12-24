@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224v";
-import { Position, replay, headersOf } from "./position.js?v=20261224v";
-import { VALUE, atRisk, exchange, forkBy, gainOf, linesBy, swing, takers, targets } from "./facts.js?v=20261224v";
+import { Chess } from "./chess.js?v=20261224w";
+import { Position, replay, headersOf } from "./position.js?v=20261224w";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261224w";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -556,9 +556,9 @@ export async function lookAtGame(plies, me, share, nodes, { known, looks = [], o
   return looks;
 }
 
-/** What was seen in a game as text, to keep it: per position the thousands of nodes, the score and six half-moves, a mate to its end. */
+/** What was seen in a game as text, to keep it: per position the thousands of nodes, the score and ten half-moves, a mate to its end. */
 export const packLooks = (looks) => looks.map((e) => [Math.round(e.budget / 1000), e.mate == null ? e.cp : `${e.cp}#${e.mate}`,
-  ...e.pv.slice(0, e.mate ? 15 : 6)].join(" ")).join(";");
+  ...e.pv.slice(0, e.mate ? 15 : 10)].join(" ")).join(";");
 
 /** The same back from the text, null when it does not belong to a game of `count` moves. */
 export function openLooks(text, count) {
@@ -582,14 +582,18 @@ function lossOf(evs, i, ply) {
  */
 export function reviewFrom(plies, me, evs, known = null) {
   const cpFrom = (chances) => (chances >= 99.95 ? MATE_CP : chances <= 0.05 ? -MATE_CP : Math.round(-Math.log(100 / chances - 1) / 0.00368208));
-  // Six half-moves of a line, a mate to the end. Written out when somebody asks: a game has a hundred of them.
+  // Six half-moves of a line, and on while something can still be taken; a mate to its end. Written out when somebody
+  // asks: a game has a hundred of them.
   const line = (fen, { pv, mate }) => {
     let sans = null;
     return () => {
       if (sans) return sans;
       const board = quickBoard(fen);
       sans = [];
-      for (const uci of pv.slice(0, mate ? 15 : 6)) { try { sans.push(board.move(uciParts(uci)).san); } catch (err) { break; } }
+      for (const uci of pv.slice(0, mate ? 15 : 10)) {
+        if (!mate && sans.length >= 6 && !due(board).length) break;
+        try { sans.push(board.move(uciParts(uci)).san); } catch (err) { break; }
+      }
       return sans;
     };
   };
@@ -628,7 +632,7 @@ export function reviewFrom(plies, me, evs, known = null) {
   const costs = () => {
     if (themes) return themes;
     themes = {};
-    for (const m of slips) for (const theme of slipOf(m, moves[m.ply + 1], true).themes) themes[theme] = (themes[theme] || 0) + 1;
+    for (const m of slips) for (const theme of slipOf(m, moves[m.ply + 1], true, false).themes) themes[theme] = (themes[theme] || 0) + 1;
     return themes;
   };
   for (const m of moves) if (m.mine) counts[m.class] = (counts[m.class] || 0) + 1;
@@ -1211,21 +1215,24 @@ function mobility(board, colour) {
   try { return new Chess(parts.join(" ")).moves().length; } catch (err) { return null; }
 }
 
+const isCastling = (move) => move.san.startsWith("O-O");
 const withArticle = (type) => (type === "p" ? "a pawn" : `${type === "q" ? "the" : "a"} ${NAME[type]}`);
 
-/** What `me` took in a line and what it cost, in words, without what was traded one for one: {won: "the queen", lost: "a bishop"}. */
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+
+/** What `me` took and what it cost, in words, without what was traded one for one: {won: "the queen", lost: "a bishop", points: 6}. `made` are captures from playedOut(). */
 function spoils(made, me) {
-  const won = made.filter((m) => m.color === me && m.captured).map((m) => m.captured);
-  const lost = made.filter((m) => m.color !== me && m.captured).map((m) => m.captured);
+  const won = made.filter((m) => m.color === me).map((m) => m.type), lost = made.filter((m) => m.color !== me).map((m) => m.type);
   for (let i = won.length - 1; i >= 0; i--) {
     const j = lost.indexOf(won[i]);
     if (j >= 0) { won.splice(i, 1); lost.splice(j, 1); }
   }
   const say = (types) => listed([...new Set(types.sort((a, b) => VALUE[b] - VALUE[a]))].map((type) => {
     const n = types.filter((t) => t === type).length;
-    return n === 1 ? withArticle(type) : `${["two", "three"][n - 2] || n} ${NAME[type]}s`;
+    return n === 1 ? withArticle(type) : `${COUNT[n]} ${NAME[type]}s`;
   }));
-  return { won: say(won), lost: say(lost) };
+  const sum = (types) => types.reduce((all, type) => all + VALUE[type], 0);
+  return { points: sum(won) - sum(lost), won: say(won), lost: say(lost) };
 }
 
 /** The tactical device in the first move, as a sentence, or "". `next` is your next move in the line. */
@@ -1234,7 +1241,7 @@ const motif = (start, first, me, next) => device(start, first, me, next).text;
 /** The same with its name: {kind, text}, both "" without one. */
 function device(start, first, me, next) {
   const them = other(me), is = (kind, text) => ({ kind, text });
-  const after = new Chess(start.fen());
+  const after = quickBoard(start.fen());
   after.move(first);
   const king = pieces(after, them).find((p) => p.type === "k");
   const direct = after.attackers(king.square, me).includes(first.to);
@@ -1271,7 +1278,7 @@ function quietGains(puzzle, start, end, mine, me) {
     gains.push("it keeps your pieces safe, where the move in the game dropped material");
   }
   if (puzzle.tag === "Allowed mate") gains.push("it keeps your king safe, where the move in the game let a mating attack in");
-  if (mine.some((m) => m.isKingsideCastle() || m.isQueensideCastle())) {
+  if (mine.some(isCastling)) {
     gains.push("your king gets safe and a rook comes into play");
   }
   if (first.piece === "p" && !first.promotion) {
@@ -1301,75 +1308,181 @@ function quietGains(puzzle, start, end, mine, me) {
   return gains.slice(0, 3);
 }
 
+const KNIGHT = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+
 /**
- * A slip in the review of a game, in words: what it allows, and what the better move does.
+ * What a quiet slip gives away, when no material is won or missed: a sentence, or "" when nothing can be said for
+ * sure. `slip` is the move, `answer` and `best` are the lines after it and instead of it ({board, made}), `me` made the slip.
+ */
+function quietCost(slip, answer, best, me, mine) {
+  const them = other(me), your = mine ? "your" : "their", Your = mine ? "Your" : "Their", their = mine ? "their" : "your";
+  const reply = answer.made[0], second = answer.made[1], first = best.made[0], phase = phaseOf(slip.before);
+  const castles = (x) => x.color === me && isCastling(x);
+  const start = new Position(slip.before), after = new Position(slip.after);
+  const forced = atRisk(start, me).some((x) => x.square === slip.from);
+  const pawnsOn = (board, colour, file) => board.pieces(colour).filter((x) => x.type === "p" && x.square[0] === file).length;
+
+  // The right square, the wrong piece.
+  if (slip.captured && first && first.to === slip.to && first.from !== slip.from) {
+    return `Taking on ${slip.to} is right, but with the ${NAME[first.piece]}${first.piece === slip.piece ? ` from ${first.from}` : ""}.`;
+  }
+  const rights = (fen) => fen.split(" ")[2].replace(me === "w" ? /[^KQ]/g : /[^kq]/g, "");
+  if (rights(slip.before) && !rights(slip.after) && !castles(slip) && first && (rights(best.board.fen()) || best.made.some(castles))) {
+    return `${mine ? "You" : "They"} can no longer castle${slip.piece === "k" && "cdef".includes(slip.to[0]) ? `, so ${your} king stays in the middle` : ""}.`;
+  }
+
+  // What the answer does, unless it comes after the better move as well.
+  const fresh = reply && !best.made.some((x) => x.color === them && x.san === reply.san), then = fresh && new Position(reply.after);
+  const seen = fresh ? targets(then, reply.to).filter((t) => t.type !== "k") : [], chased = second && seen.find((t) => t.square === second.from);
+  if (chased) return `**${reply.san}** attacks ${your} ${NAME[chased.type]} on ${chased.square}, which has to move.`;
+  if (fresh && !reply.captured) {
+    const { kind, text } = device(after, reply, them, answer.made[2]);
+    if (kind === "pin") return text;
+  }
+
+  // What the move itself does.
+  const home = me === "w" ? "1" : "8", early = phase === "Opening" && !slip.captured && !castles(slip);
+  const out = (board, colour) => board.pieces(colour).filter((x) => "nb".includes(x.type) && x.square[1] !== (colour === "w" ? "1" : "8")).length;
+  const waiting = after.pieces(me).filter((x) => "nb".includes(x.type) && x.square[1] === home).length;
+  const wait = `while ${waiting === 1 ? "a knight or a bishop still waits" : `${COUNT[waiting]} knights and bishops still wait`} at home`;
+  const king = after.pieces(me).find((x) => x.type === "k").square;
+  if (early) {
+    if (slip.piece === "q" && waiting >= 3) return `${Your} queen comes out ${wait}.`;
+    if ("nb".includes(slip.piece) && slip.from[1] !== home && waiting >= 2 && !forced) return `${Your} ${NAME[slip.piece]} moves again ${wait}.`;
+    if (slip.piece === "p" && "ah".includes(slip.from[0]) && waiting >= 2) return `**${slip.san}** brings no piece into the game, ${wait}.`;
+    if (slip.piece === "p" && slip.from[0] === "f" && slip.to[1] === (me === "w" ? "3" : "6") && king === `e${home}` && (after.get(`g${home}`) || {}).type === "n") {
+      return `**${slip.san}** opens the diagonal to ${your} king and takes the best square from ${your} knight.`;
+    }
+  }
+  if (slip.piece === "n" && !slip.captured) {
+    const reach = (sq) => KNIGHT.filter(([df, dr]) => /^[a-h][1-8]$/.test(String.fromCharCode(sq.charCodeAt(0) + df) + (Number(sq[1]) + dr))).length;
+    const now = reach(slip.to), could = first && first.from === slip.from ? reach(first.to) : 0;
+    if (could > now + 1) return `From ${slip.to} ${your} knight reaches ${now} squares, from ${first.to} it is ${could}.`;
+    if ("ah".includes(slip.to[0]) && !forced && phase !== "Endgame") return `On the edge, on ${slip.to}, ${your} knight reaches only ${now} squares.`;
+  }
+  if (slip.piece === "p" && phase !== "Endgame" && slip.from[1] === (me === "w" ? "2" : "7") && king[1] === home && !"de".includes(king[0])
+    && Math.abs(king.charCodeAt(0) - slip.from.charCodeAt(0)) <= 1 && after.pieces(them).some((x) => x.type === "q")) {
+    return `**${slip.san}** takes a pawn away from in front of ${your} king.`;
+  }
+  const middle = (sq) => Math.max(Math.abs("abcdefgh".indexOf(sq[0]) - 3.5), Math.abs(Number(sq[1]) - 4.5));
+  if (phase === "Endgame" && slip.piece === "k" && first && first.piece === "k" && middle(first.to) < middle(slip.to) && middle(slip.to) >= middle(slip.from)) {
+    return `In the endgame the king belongs in the middle: **${first.san}** goes there, **${slip.san}** does not.`;
+  }
+
+  if (fresh) {
+    const san = `**${reply.san}**`, back = second && second.to === reply.to, seventh = them === "w" ? "7" : "2";
+    if (seen.length) return `${san} attacks ${your} ${NAME[seen[0].type]} on ${seen[0].square}.`;
+    if (reply.captured && back && second.piece === "p" && (me === "w" ? +reply.to[1] <= 5 : +reply.to[1] >= 4)) {
+      const file = reply.to[0], many = pawnsOn(new Position(second.after), me, file);
+      if (many >= 2 && many > pawnsOn(after, me, file)) return `After ${san} ${second.san} ${mine ? "you have" : "they have"} ${COUNT[many]} pawns on the ${file}-file, one behind the other.`;
+    }
+    // A pawn of theirs that nothing of yours can stop any more on its file or the ones beside it.
+    const end = new Position(answer.board.fen()), step = them === "w" ? 1 : -1;
+    const runner = (board) => board.pieces(them).find((p) => p.type === "p" && (them === "w" ? +p.square[1] >= 6 : +p.square[1] <= 3)
+      && !board.pieces(me).some((x) => x.type === "p" && Math.abs(x.square.charCodeAt(0) - p.square.charCodeAt(0)) <= 1 && (Number(x.square[1]) - Number(p.square[1])) * step > 0));
+    const runs = runner(end);
+    if (runs && !runner(after)) return `After ${san} ${their} ${runs.square[0]}-pawn gets to ${runs.square}, ${runs.square[1] === seventh ? "one step" : "two steps"} from promotion.`;
+    if (reply.piece === "r" && !back) {
+      if (reply.to[1] === seventh && then.pieces(me).filter((x) => x.type === "p" && x.square[1] === seventh).length >= 2) return `${san} gets a rook in among ${your} pawns.`;
+      if (reply.from[0] !== reply.to[0] && !pawnsOn(then, them, reply.to[0])) return `${san} takes the ${pawnsOn(then, me, reply.to[0]) ? "half-open" : "open"} ${reply.to[0]}-file.`;
+    }
+    if (reply.piece === "p" && /^[de][45]$/.test(reply.to) && phase === "Opening" && !back) return `${san} gives them a pawn in the centre.`.replace("them", mine ? "them" : "you");
+    if ((phase === "Opening" ? "nb" : "nbq").includes(reply.piece) && /^[c-f][45]$/.test(reply.to) && !back) return `${san} brings ${their} ${NAME[reply.piece]} to the middle of the board.`;
+    if (phase === "Opening") {
+      const [lead, own] = [out(then, them), out(then, me)];
+      if (lead >= own + 2) return `${mine ? "They have" : "You have"} ${COUNT[lead]} knights and bishops in the game, ${mine ? "you have" : "they have"} ${own ? COUNT[own] : "none"}.`;
+    }
+    if (isCastling(reply)) return `${san} gets ${their} king to safety and a rook into the game.`;
+  }
+  return "";
+}
+
+/**
+ * A slip in the review of a game, in words: what it allows or misses, and what the better move does.
  * `m` is the move as the review has it (fen_before, uci, best_san, best_line, eval_before,
  * eval_after, seen from the side that moved), `next` the move after it, whose best line is
  * the answer it allows. {allows, better, themes}: `better` only for a move of yours (`mine`),
- * `themes` names what went wrong ("fork", "mate", "hangingPiece" ...), allowed or missed.
+ * `themes` names what went wrong ("fork", "mate", "hangingPiece" ...), allowed or missed; without `words` only they come.
  */
-export function slipOf(m, next, mine) {
+export function slipOf(m, next, mine, words = true) {
   const walk = (fen, sans) => {
-    const board = new Chess(fen), made = [];
+    const board = quickBoard(fen), made = [];
     for (const san of sans || []) { try { made.push(board.move(san.replace(/[?!]+$/, ""))); } catch (err) { break; } }
     return { board, made, ucis: made.map((x) => x.from + x.to + (x.promotion || "")) };
   };
-  const after = play(m.fen_before, m.uci).board, answer = walk(after.fen(), next && next.best_line);
-  const [reply, , second] = answer.made, whose = mine ? "your" : "their", themes = new Set();
+  const start = quickBoard(m.fen_before), after = quickBoard(m.fen_before), slip = after.move(uciParts(m.uci)), me = slip.color, them = other(me);
+  const answer = walk(after.fen(), next && next.best_line), best = walk(m.fen_before, m.best_line);
+  const [reply, , second] = answer.made, themes = new Set(), You = mine ? "You" : "They", your = mine ? "your" : "their";
+  // In points: what the move costs in all (what it took itself is counted), and how far the better move is ahead.
+  const took = slip.captured ? VALUE[slip.captured] : 0, taken = playedOut(after.fen(), answer.ucis), prizes = playedOut(m.fen_before, best.ucis);
+  const lost = taken.points - took, won = prizes.points, ahead = won + lost;
+  // This is counted at the end of a line that breaks off, so the engine has to agree: it sees at least half of it in the
+  // position, and a third of it as the difference. Otherwise something makes up for it.
+  const now = pieces(start, me).concat(pieces(start, them)).reduce((sum, p) => sum + (p.color === me ? 1 : -1) * VALUE[p.type], 0);
+  const fits = m.eval_before - m.eval_after >= 30 * ahead, loses = fits && m.eval_after <= 100 * now - 50 * lost, misses = fits && m.eval_before >= 100 * now + 50 * won;
+  // A pawn that becomes a queen in the line; one of each side says nothing about who wins what.
+  const queen = answer.made.find((x) => x.promotion && x.color === them), even = answer.made.some((x) => x.promotion && x.color === me);
+  const queens = queen && !even ? `${mine ? "their" : "your"} ${queen.from[0]}-pawn becomes ${queen.promotion === "q" ? "a queen" : withArticle(queen.promotion)}` : "";
+  const mates = (line, side) => line.board.isCheckmate() && line.board.turn() !== side;
   let allows = "";
-  if (reply) {
-    const them = reply.color, san = `**${reply.san}**`, plain = new Position(after.fen());
-    const points = swing(after.fen(), answer.ucis), here = reply.captured ? gainOf(plain, reply.from, reply.to) : 0;
-    const { text: trick, kind } = answer.board.isCheckmate() ? { text: "", kind: "" } : device(after, reply, them, second), bag = spoils(answer.made, them);
-    // A pawn that becomes a queen in the line; one of each side says nothing about who wins what.
-    const queen = answer.made.find((x) => x.promotion && x.color === them), even = answer.made.some((x) => x.promotion && x.color !== them);
-    const queens = queen && !even ? `${mine ? "their" : "your"} ${queen.from[0]}-pawn becomes ${queen.promotion === "q" ? "a queen" : withArticle(queen.promotion)}` : "";
-    if (answer.board.isCheckmate() && answer.board.turn() !== them) {
-      themes.add("mate");
-      allows = answer.made.length === 1 ? `${san} is checkmate.` : `${san} leads to checkmate in ${Math.ceil(answer.made.length / 2)}.`;
-    } else if (here >= 1) {
-      const next = new Position(after.fen());
-      next.move({ from: reply.from, to: reply.to, promotion: reply.promotion });
-      allows = `${san} wins ${whose} ${NAME[reply.captured]} on ${reply.to}${!takers(next, reply.to).length ? `: nothing ${mine ? "of yours" : "of theirs"} protects it`
+  if (reply && mates(answer, them)) {
+    themes.add("mate");
+    allows = answer.made.length === 1 ? `**${reply.san}** is checkmate.` : `**${reply.san}** leads to checkmate in ${Math.ceil(answer.made.length / 2)}.`;
+  } else if (reply && lost >= 1 && ahead >= 1) {
+    const san = `**${reply.san}**`, here = reply.captured ? gainOf(new Position(after.fen()), reply.from, reply.to) : 0;
+    const { text: trick, kind } = device(after, reply, them, second);
+    const bag = spoils([...(took ? [{ color: me, type: slip.captured }] : []), ...taken.made], them), sum = loses && bag.points >= 1 && !even;
+    if (here > took && reply.to === slip.to && took) {
+      allows = `${san} takes back: ${You.toLowerCase()} lose ${withArticle(reply.captured)} for ${withArticle(slip.captured)}.`;
+      themes.add("hangingPiece");
+    } else if (here >= 1 && !(reply.to === slip.to && took) && (trick || lost < here + 2 || !sum)) {
+      const then = new Position(reply.after);
+      allows = `${san} wins ${your} ${NAME[reply.captured]} on ${reply.to}${!takers(then, reply.to).length ? `: nothing ${mine ? "of yours" : "of theirs"} protects it`
         : VALUE[reply.piece] < VALUE[reply.captured] ? ` for ${withArticle(reply.piece)}` : ": it is attacked more often than it is protected"}.`;
       themes.add("hangingPiece");
       // And more is to come: "It is also a fork: ...", "It also pins ...".
-      if (trick && points >= here + 2) {
+      if (trick && lost >= here + 2) {
         allows += trick.replace(/^\*\*[^*]+\*\* (is )?/, (all, is) => (is ? " It is also " : " It also "));
         themes.add(kind);
       }
-    } else if (trick && points >= 2) {
+    } else if (trick) {
       allows = trick;
       themes.add(kind);
-    } else if (points >= 2 && bag.won && !even) {
-      allows = `After ${san} ${mine ? "you lose" : "they lose"} ${bag.won}${bag.lost ? ` for ${bag.lost}` : ""}${queens ? `, and ${queens}` : ""}.`;
-    } else if (queens) {
-      allows = `After ${san} ${queens}.`;
-      themes.add("promotion");
-    } else if (trick && points >= 1) {
-      allows = trick;
-      themes.add(kind);
+    } else if (sum) {
+      allows = `After ${san} ${You.toLowerCase()} lose ${bag.won}${bag.lost ? ` for ${bag.lost}` : ""}${queens ? `, and ${queens}` : ""}.`;
     }
   }
-  if (!mine) return { allows, better: "", themes: [...themes] };
-  const best = walk(m.fen_before, m.best_line), before = winPct(m.eval_before), now = winPct(m.eval_after), start = new Chess(m.fen_before);
-  let better = "";
+  if (!allows && reply && queens) {
+    allows = `After **${reply.san}** ${queens}.`;
+    themes.add("promotion");
+  }
   if (best.made.length) {
     const [first, , then] = best.made;
-    if (best.board.isCheckmate() && best.board.turn() !== first.color) themes.add("mate");
-    else if (swing(m.fen_before, best.ucis) >= 1) {
+    if (mates(best, me)) {
+      themes.add("mate");
+      allows = allows || `${You} miss checkmate${best.made.length > 1 ? ` in ${Math.ceil(best.made.length / 2)}` : ""}.`;
+    } else if (won >= 1) {
       if (first.captured && gainOf(new Position(m.fen_before), first.from, first.to) >= 1) themes.add("hangingPiece");
-      const { kind } = device(start, first, first.color, then);
+      const { kind } = device(start, first, me, then), prize = spoils(prizes.made, me);
       if (kind) themes.add(kind);
+      if (!allows && misses && ahead >= 1 && prize.points >= 1) allows = `${You} miss the chance to win ${prize.won}${prize.lost ? ` for ${prize.lost}` : ""}.`;
     }
-    better = whyBestWorks({ fen: m.fen_before, best: best.made[0].san, best_pv: best.ucis, wp_before: before, drop: before - now });
+  }
+  if (!words) return { themes: [...themes] };
+  const chances = winPct(m.eval_before), left = winPct(m.eval_after);
+  allows = allows || quietCost(slip, answer, best, me, mine)
+    || `${reply ? `The answer is **${reply.san}**: ` : ""}${reply ? your : mine ? "Your" : "Their"} winning chances fall from ${Math.round(chances)}% to ${Math.round(left)}%.`;
+  if (!mine) return { allows, better: "", themes: [...themes] };
+  let better = "";
+  if (best.made.length) {
+    better = whyBestWorks({ fen: m.fen_before, best: best.made[0].san, best_pv: best.ucis, wp_before: chances, drop: chances - left });
     if (better.startsWith("It is a quiet move")) {
-      const me = start.turn(), lost = /checkmate/.test(allows) ? "Allowed mate" : / wins your | you lose /.test(allows) ? "Lost material" : "";
-      const gains = quietGains({ tag: lost, phase: phaseOf(m.fen_before), wp_before: before }, start, best.board, best.made.filter((x) => x.color === me), me);
+      const cost = /checkmate/.test(allows) ? "Allowed mate" : / wins your | you lose /.test(allows) ? "Lost material" : "";
+      const gains = quietGains({ tag: cost, phase: phaseOf(m.fen_before), wp_before: chances }, start, best.board, best.made.filter((x) => x.color === me), me);
       if (gains.length) better = `${gains.slice(0, 2).map((s, i) => (i ? s : s.charAt(0).toUpperCase() + s.slice(1))).join("; ")}.`;
     }
   }
-  return { allows: allows || `Your winning chances fall from ${Math.round(before)}% to ${Math.round(now)}%.`, better, themes: [...themes] };
+  return { allows, better, themes: [...themes] };
 }
 
 /**
@@ -1431,7 +1544,7 @@ export function ideaOf(puzzle, ucis) {
     return done("Promote the pawn", `The idea is to promote: the pawn reaches ${promoted.to} and becomes a ${NAME[promoted.promotion]}.`);
   }
   if (gain >= 1) {
-    const { won, lost } = spoils(made, me), points = `${gain} point${gain === 1 ? "" : "s"}`;
+    const { won, lost } = spoils(made.filter((m) => m.captured).map((m) => ({ color: m.color, type: m.captured })), me), points = `${gain} point${gain === 1 ? "" : "s"}`;
     const trade = won ? `you take ${won}${lost ? " for " + lost : owed ? "" : " for nothing"}` : "the material count shifts your way";
     return done(trick ? "Win material with a tactic" : "Win material",
       `The idea is to win material: ${trade}${!owed ? `, about ${points} net` : `, and ${last.captured && last.to === owed.square
