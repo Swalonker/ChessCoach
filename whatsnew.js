@@ -134,12 +134,14 @@ export const NEW = [
   { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
   { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
   { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
+  { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
   { id: "tactic-courses-2", date: "2026-12-24", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "puzzles", "Puzzles go on only with the best move, and Play the solution plays best moves only"],
   ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
   ["2026-12-24", "home", "Game review on a phone: the board stays in view while you read on, and a move you tap shows on it at once"],
   ["2026-12-24", "home", "Your game history says where each game was played, if you play on Lichess and on Chess.com"],
