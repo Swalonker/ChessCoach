@@ -125,6 +125,8 @@ function questions(id) {
 // ---- the coach's answers to wrong moves
 /** Won, drawn or lost (1, 0, -1) for the side to move; null when that is not clear. */
 const result = (cp) => (cp >= 250 ? 1 : cp <= -250 ? -1 : Math.abs(cp) <= 70 ? 0 : null);
+/** Reasons that do not say why a win or a draw is gone: the result alone says more. */
+const WEAK = /^The answer is|something to win|open .-file|more to win|to the middle of the board|becomes a (rook|bishop|knight)|=Q\+? their .-pawn becomes a queen|attacks your \w+ on \w\d\.$/;
 /** A look at a position as core.js wants it: scores from White's side, the line after the move. */
 const seen = (x, turn) => ({ cp: (turn === "w" ? 1 : -1) * Math.max(-10000, Math.min(10000, x.cp)), mate: x.mate === null ? null : (turn === "w" ? 1 : -1) * x.mate, pv: x.pv.slice(1) });
 const move = (b, uci) => b.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -147,13 +149,33 @@ async function answersTo(sf, q) {
       const replies = await sf.moves(b.fen(), 3, "", depth), keep = replies.find((y) => y.uci === x.pv[1]);
       reply = keep && result(keep.cp) === result(replies[0].cp) ? keep.uci : replies[0].uci;
       if (reply !== x.pv[1]) x.pv = [x.uci, ...replies[0].pv];
+      // A pawn that could as well become a queen does.
+      if (/[rbn]$/.test(reply.slice(4))) {
+        const [queen] = await sf.moves(b.fen(), 1, `${reply.slice(0, 4)}q`, depth);
+        if (result(queen.cp) === result(replies[0].cp)) { reply = queen.uci; x.pv = [x.uci, ...queen.pv]; }
+      }
     }
     why = whyNot(q.fen, x.uci, seen(x, turn), q.uci, seen(right, turn)).text.replace(/\*\*/g, "");
-    if (/^The answer is|something to win|open .-file|more to win/.test(why)) why = "";
+    if (WEAK.test(why)) why = "";
     out[x.uci] = [reply || "-", now ? "l" : "d", why].join(" ").trim();
   }
   if (unclear.length) out["?"] = unclear.join(" ");
   return out;
+}
+
+/** The stored answers belong to the moves you find now: one set for each, none for a move that is right, every reply legal. */
+function checkAnswers(id, asked, stored) {
+  const again = "run this with --answers again";
+  for (const q of asked) {
+    const mine = stored[q.ply];
+    if (!mine) { fail(id, `ply ${q.ply}: no answers to wrong moves, ${again}`); continue; }
+    for (const uci of [q.uci, ...q.also]) if (mine[uci]) fail(id, `ply ${q.ply}: an answer to ${uci}, which is right: ${again}`);
+    for (const uci of Object.keys(mine).filter((x) => /^[a-h]/.test(x))) {
+      const b = new Chess(q.fen), reply = mine[uci].split(" ")[0];
+      try { move(b, uci); if (reply === "-" ? !b.isGameOver() : !move(b, reply)) throw new Error("no reply"); } catch (err) { fail(id, `ply ${q.ply}: ${uci} "${mine[uci]}" does not fit the board, ${again}`); }
+    }
+  }
+  for (const ply of Object.keys(stored)) if (!asked.some((q) => String(q.ply) === ply)) fail(id, `answers at ply ${ply}, where nothing is asked: ${again}`);
 }
 
 const want = ids.length ? ids : Object.keys(END_CLASSICS);
@@ -164,6 +186,7 @@ if (!ids.length) {
 const todo = want.flatMap(questions), count = todo.length;
 const book = existsSync(ANSWER_FILE) ? JSON.parse(readFileSync(ANSWER_FILE, "utf8")) : {};
 if (ANSWERS) for (const id of want) book[id] = {};
+else for (const id of want) checkAnswers(id, todo.filter((q) => q.id === id), book[id] || {});
 await Promise.all(Array.from({ length: Math.min(cpus().length, 4) }, async () => {
   const sf = engine();
   await sf.init();
