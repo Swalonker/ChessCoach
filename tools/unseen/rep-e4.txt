@@ -6,7 +6,7 @@ course: rep-e4
 ## The slow Italian
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6
-? Black plays ...d6 instead of ...Nf6. Your e4 pawn is not attacked now. Why did you play c3 last move?
+? Nothing attacks your e4 pawn now. Why did you play c3 last move?
 draw: b:d6e5
 hint: c3 was played to prepare one pawn move. Nothing attacks e4, so there is time for it.
 + d4 | This is why you played c3: with no knight hitting e4, d4 comes at once and gains time on the bishop on c5. After ...exd4 cxd4 you have two pawns in the centre. | w:d4c5 w:d4e5
@@ -22,7 +22,7 @@ hint: Your plan has h3 and Nbd2 in it. One asks the bishop a question, the other
 + Re1 | The plan goes on. The pin threatens nothing yet, and h3 or Nbd2 can come next.
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 Ng4
-? Black jumps ...Ng4 instead of ...a6. Remember the f2 square: who aims at it now, and who still guards it, now that your rook has left f1?
+? Remember the f2 square: who aims at it now, and who still guards it, now that your rook has left f1?
 draw: b:g4f2 b:c5f2
 hint: f2 is attacked twice, by the knight and the bishop. Only your king guards it. Add a defender.
 + Re2 | The rook steps up to guard f2 along the second rank. f2 is defended twice, and h3 will send the knight home. | w:e2f2

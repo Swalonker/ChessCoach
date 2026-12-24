@@ -409,7 +409,12 @@ for (const file of files) {
   console.log(`${id}: ${res.count} new moves in ${Object.keys(res.out).length} of ${res.lines} lessons${res.without.length ? `; none yet: ${res.without.map((l) => l.name).join(" | ")}` : ""}`);
   if (CACHE) writeFileSync(CACHE, JSON.stringify(cache));
 }
-if (!ONLY.length) for (const f of readdirSync(OUT)) if (!files.includes(f.replace(/\.json$/, ".txt"))) rmSync(OUT + f);
+// An opening course that has no file yet gets an empty one, so that the page asks for nothing that is not there.
+const OPENINGS = JSON.parse(readFileSync(COURSES + "index.json", "utf8")).map((c) => c.id).filter((id) => !/^(book|tactics|endgame)-/.test(id));
+if (!ONLY.length) {
+  for (const f of readdirSync(OUT)) if (!files.includes(f.replace(/\.json$/, ".txt")) && !OPENINGS.includes(f.replace(/\.json$/, ""))) rmSync(OUT + f);
+  for (const id of OPENINGS) if (!files.includes(`${id}.txt`)) writeFileSync(`${OUT}${id}.json`, "{}");
+}
 for (const sf of engines) sf.quit();
 console.log(`${total} new moves`);
 process.exit(failed ? 1 : 0);
