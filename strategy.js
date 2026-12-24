@@ -4,8 +4,8 @@
 // The plans are general ideas for an opening family, written for study. They are
 // not engine analysis of your games; the drills built from your mistakes are.
 
-import { varied } from "./core.js?v=20261225n";
-import { openingWords } from "./sites.js?v=20261225n";
+import { varied } from "./core.js?v=20261225q";
+import { openingWords } from "./sites.js?v=20261225q";
 
 // Mistakes where the engine's move was a forcing one: a mate, a check or a capture.
 const ATTACK_TAGS = new Set(["Missed mate", "Missed tactic"]);
