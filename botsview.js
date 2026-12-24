@@ -6,12 +6,12 @@
 
 import { Chess } from "./chess.js?v=20261225o";
 import { readMany, nameFrom, winPct } from "./core.js?v=20261225o";
-import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261225o";
+import { buildBot, botStore, styleNotes, strengthOf, BotEngine, battle, battlePgn } from "./bots.js?v=20261225o";
+import { siteSwitch } from "./first.js?v=20261225o";
+import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261225o";
 
-const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
-const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
 const SPEEDS = { slow: 1500, normal: 850, fast: 350 };
-const SITE_NAME = { lichess: "Lichess", chesscom: "Chess.com", mine: "your games", broadcast: "official games" };
+const sourceName = (site) => ({ mine: "your games", broadcast: "official games" })[site] || siteName(site);
 const ME = "#2e9e5b", THEM = "#d9a441";
 
 let app = null;          // what app.js hands in
@@ -43,10 +43,7 @@ export function showBots(deps) {
         how sharp they play, and plays at their rating, slips included. Pick two bots and they play a whole game,
         one move at a time.</p>
       <div class="bot-form">
-        <select id="bot-site" aria-label="Site">
-          <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
-          <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
-        </select>
+        ${siteSwitch("bot-site", site)}
         <input id="bot-user" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120">
         <button class="btn" id="bot-make">Make bot</button>
       </div>
@@ -62,7 +59,7 @@ export function showBots(deps) {
 
   const make = document.getElementById("bot-make");
   const user = document.getElementById("bot-user");
-  const at = document.getElementById("bot-site");
+  const at = siteBox("bot-site");
   make.onclick = () => {
     const who = nameFrom(user.value);
     if (who.site) remember("bots.site", at.value = who.site);
@@ -116,7 +113,7 @@ function battleCard(bots) {
 }
 
 function botCard(bot) {
-  const st = strength(bot.rating);
+  const st = strengthOf(bot);
   const first = (list, colour) => list.length
     ? list.map((f) => `${esc(colour === "w" ? "1." + f.what : f.what.replace(/^(\S+) (\S+)$/, "1.$1 $2"))} <small>${pct(f.count / Math.max(1, list.reduce((a, x) => a + x.count, 0)))}</small>`).join(" · ")
     : "<small>no games</small>";
@@ -126,7 +123,7 @@ function botCard(bot) {
     <div class="bot-head">
       <span class="avatar">${esc((bot.name || "?")[0].toUpperCase())}</span>
       <span><strong>${esc(bot.name)}</strong>
-        <small>${bot.rating} · ${esc(bot.speed)} · ${bot.games} games from ${esc(SITE_NAME[bot.source.site] || bot.source.site)}</small></span>
+        <small>${bot.rating} · ${esc(bot.speed)} · ${bot.games} games from ${esc(sourceName(bot.source.site))}</small></span>
     </div>
     <dl class="bot-facts">
       <dt>As White</dt><dd>${first(bot.firstMoves.w, "w")}${openings(bot.openings.w) ? `<br><small>${openings(bot.openings.w)}</small>` : ""}</dd>
@@ -145,49 +142,31 @@ function botCard(bot) {
 
 // ------------------------------------------------------------ making a bot
 
-async function fetchFor(site, username, report) {
-  if (site === "lichess") {
-    report(`Downloading ${username}'s last 300 games from Lichess…`);
-    return app.download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
-      "?max=300&opening=true&finished=true&perfType=bullet,blitz,rapid,classical");
-  }
-  report(`Looking up ${username} on Chess.com…`);
-  const listing = JSON.parse(await app.download(
-    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`));
-  const archives = (Array.isArray(listing.archives) ? listing.archives : [])
-    .filter((url) => typeof url === "string" && ARCHIVE_URL.test(url)).reverse();
-  // Newest months first, until there are enough games or six months are read.
-  const texts = [];
-  let count = 0;
-  for (const [i, url] of archives.slice(0, 6).entries()) {
-    report(`Downloading month ${i + 1} from Chess.com (${count} games so far)…`);
-    const text = await app.download(url + "/pgn");
-    texts.push(text);
-    count += (text.match(/\[Event /g) || []).length;
-    if (count >= 300) break;
-  }
-  return texts.join("\n\n");
-}
-
 async function makeBot(site, username) {
   const status = document.getElementById("bot-status"), button = document.getElementById("bot-make");
   const report = (t) => { if (status) status.textContent = t; };
   if (!USERNAME.test(username)) return report("Type a username first (letters, numbers, - and _).");
   if (!app.canFetch()) return report("Downloading games works on e4c5.org and in the desktop app.");
+  // Not there: the other site may have them. Then the switch stands on it, and the same button makes the bot.
+  const failHere = async (text) => {
+    const there = await elsewhere(app.download, site, username);
+    if (there && button.isConnected) remember("bots.site", siteBox("bot-site").value = otherSite(site));
+    report(there ? `${text} ${there}` : text);
+  };
   button.disabled = true;
   try {
-    const text = await fetchFor(site, username, report);
+    const text = await gamesOf(app.download, site, username, { max: 300, months: 6 }, report);
     const games = await readMany(text, (n, all) => report(`Reading game ${n} of ${all}…`));
     const bot = buildBot(games, username, site);
-    if (!bot) return report(`No standard games by ${username} were found.`);
+    if (!bot) return await failHere(`No games by ${username} on ${siteName(site)}.`);
     if (bot.games < 10) report(`Only ${bot.games} games found, so the bot knows little. Made it anyway.`);
     botStore.save(bot);
     app.toast(`${bot.name}'s bot is ready: ${bot.rating}, ${bot.games} games learned.`);
     showBots(app);
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    report(message === "not found" ? `No player called "${username}" on ${SITE_NAME[site]}.`
-      : "The download did not work" + (message ? ": " + message.slice(0, 160) : "."));
+    if (message === "not found") await failHere(`No player called "${username}" on ${siteName(site)}.`);
+    else report("The download did not work" + (message ? ": " + message.slice(0, 160) : "."));
   } finally {
     if (button.isConnected) button.disabled = false;
   }
@@ -196,7 +175,7 @@ async function makeBot(site, username) {
 async function makeMine() {
   const own = app.myGames();
   if (!own) return;
-  const bot = buildBot(await readMany(own.pgn), own.name, "mine");
+  const bot = buildBot(await readMany(own.pgn), own.names, "mine");
   if (!bot) return app.toast("Your games could not be read for a bot.", true);
   bot.id = "mine:" + own.name.toLowerCase();
   botStore.save(bot);
@@ -226,7 +205,7 @@ const placement = (fen) => {
 function plate(bot, colour) {
   return `<div class="plate ${colour}" data-side="${colour}">
     <span class="avatar">${esc((bot.name || "?")[0].toUpperCase())}</span>
-    <span class="who"><strong>${esc(bot.name)}</strong> <small>${bot.rating} bot · ${esc(SITE_NAME[bot.source.site] || "")}</small></span>
+    <span class="who"><strong>${esc(bot.name)}</strong> <small>${bot.rating} bot · ${esc(sourceName(bot.source.site))}</small></span>
     <span class="tally" data-tally="${colour}"></span>
     <span class="thinking" data-thinking="${colour}" hidden>thinking…</span>
   </div>`;
