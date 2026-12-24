@@ -1408,12 +1408,15 @@ export function slipOf(m, next, mine, words = true, secret = false) {
     return bag.points >= 1 ? `That wins ${bag.won}${bag.lost ? ` for ${bag.lost}` : ""}, but there is more to win.`
       : `${reply ? `After **${reply.san}** nothing` : "Nothing"} is won, and there is something to win here.`;
   };
+  // What the answer takes there and then; a piece counts also when something comes back later in the line.
+  const here = reply && reply.captured ? gainOf(new Position(after.fen()), reply.from, reply.to) : 0;
+  const atOnce = here - took >= 2 && m.eval_before - m.eval_after >= 30 * (here - took) && !best.made.some((x) => x.color === them && x.san === reply.san);
   let allows = "";
   if (reply && mates(answer, them)) {
     themes.add("mate");
     allows = answer.made.length === 1 ? `**${reply.san}** is checkmate.` : `**${reply.san}** leads to checkmate in ${Math.ceil(answer.made.length / 2)}.`;
-  } else if (reply && lost >= 1 && ahead >= 1) {
-    const san = `**${reply.san}**`, here = reply.captured ? gainOf(new Position(after.fen()), reply.from, reply.to) : 0;
+  } else if (reply && ((lost >= 1 && ahead >= 1) || atOnce)) {
+    const san = `**${reply.san}**`;
     const { text: trick, kind } = device(after, reply, them, second);
     const bag = spoils([...(took ? [{ color: me, type: slip.captured }] : []), ...taken.made], them), sum = loses && bag.points >= 1 && !even;
     if (here > took && reply.to === slip.to && took) {
