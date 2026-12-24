@@ -18,7 +18,7 @@ import { Position } from "./position.js?v=20261225l";
 import { legalMoves } from "./core.js?v=20261225l";
 import * as path from "./learnpath.js?v=20261225l";
 import { loadCourse, known, START } from "./courses.js?v=20261225l";
-import { miniArrow } from "./pieces.js?v=20261225l";
+import { dayText, miniArrow } from "./pieces.js?v=20261225l";
 import { moveTheme } from "./advice.js?v=20261225l";
 import { newTag } from "./whatsnew.js?v=20261225l";
 import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261225l";
@@ -604,7 +604,10 @@ function stepPractise(ctx) {
     app.runLine(line.course, line, hooks(theme, { n: k + 1, of: todo.length, label: theme.name, me: line.me, loose: false, next: () => run(todo, k + 1) }));
   };
   document.getElementById("tp-start").onclick = () => { app.track("tactics-practise"); run(todo); };
-  path.wirePick(body, (id) => run([lines.find((l) => l.id === id)]));
+  // A tile starts there, and Next goes on through the tiles after it; only the last one comes back
+  // here (Sebastian, 2026-12-24: "When you click next make sure it goes to the next puzzle not just
+  // the overview with all the puzzles").
+  path.wirePick(body, (id) => run(lines, Math.max(0, lines.findIndex((l) => l.id === id))));
   document.getElementById("tp-fresh").onclick = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
 }
 
@@ -627,7 +630,7 @@ function stepGames(ctx) {
   const drill = (ids) => { app.track("tactics-mine"); path.stepDone(AREA, theme.id, "games"); app.drill(ids, `Tactics · ${theme.name}`); };
   body.innerHTML = `<div class="pair tp-actions"><button class="btn" id="tp-mine">Practise ${mine.length === 1 ? "it" : mine.length > 10 ? "10 of them" : `all ${mine.length}`}</button>${nextRow(ctx, "games", true)}</div>
     <h3 class="section">Missed ${mine.length}× in your games</h3>
-    ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${x.g.date ? ` · ${String(x.g.date).slice(0, 10)}` : ""}`, pic: minePic(x) })))}`;
+    ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${dayText(x.g.date) ? ` · ${dayText(x.g.date)}` : ""}`, pic: minePic(x) })))}`;
   wireNext(ctx, "games");
   document.getElementById("tp-mine").onclick = () => drill(mine.slice(0, 10).map((x) => x.m.id));
   path.wirePick(body, (id) => drill([id]));

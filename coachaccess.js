@@ -56,6 +56,7 @@ function remembered(email) {
 /** May the signed-in account use the AI coach? Asks the function at most twice a day. */
 export function access() {
   const snap = account.snapshot();
+  if (snap.waiting) return account.ready(3000).then(() => (account.snapshot().waiting ? { allowed: false, signedIn: false } : access()));
   if (!snap.enabled || !snap.signedIn) { known = null; return Promise.resolve({ allowed: false, signedIn: false }); }
   if (known && known.email === snap.email && (known.allowed || Date.now() - known.t < NO_ACCESS_MS)) return Promise.resolve({ ...known, signedIn: true });
   const saved = remembered(snap.email);
@@ -81,6 +82,7 @@ export function forget() {
 let storyKnown = null;
 export function storyAccess() {
   const snap = account.snapshot();
+  if (snap.waiting) return account.ready(3000).then(() => (account.snapshot().waiting ? { allowed: false, signedIn: false } : storyAccess()));
   if (!snap.enabled || !snap.signedIn) return Promise.resolve({ allowed: false, signedIn: false });
   if (storyKnown && storyKnown.email === snap.email && (storyKnown.allowed || Date.now() - storyKnown.t < NO_ACCESS_MS)) return Promise.resolve({ ...storyKnown, signedIn: true });
   return call({ op: "status", story: true }).then((r) => {
@@ -89,8 +91,12 @@ export function storyAccess() {
   }).catch(() => ({ allowed: false, signedIn: true }));
 }
 
-/** True once access() has found that this account may use the coach. */
-export const available = () => Boolean(known && known.allowed && account.snapshot().signedIn);
+/** True once access() has found that this account may use the coach. Until a remembered login has answered: what it was last time. */
+export function available() {
+  const snap = account.snapshot();
+  if (!snap.waiting) return Boolean(known && known.allowed && snap.signedIn);
+  try { return Boolean(JSON.parse(localStorage.getItem(ACCESS_KEY)).allowed); } catch (err) { return false; }
+}
 
 // ------------------------------------------------------------ his seat
 let coach = null;        // aicoach.js, once it is here

@@ -469,11 +469,11 @@ export function finish(g) {
 // labels) and r.insight (the rule-based facts of the position on the board).
 const SLIPS = ["inaccuracy", "mistake", "blunder"];
 
-/** Moves the coach explains by itself: every mistake and blunder, and your key moments. */
+/** Moves the coach explains by itself: every blunder, your mistakes and your key moments. */
 function important(r, i) {
   const m = r.review && r.review.moves[i - 1];
   if (!m) return false;
-  return m.class === "mistake" || m.class === "blunder" || (r.review.key_moments || []).includes(i - 1);
+  return m.class === "blunder" || (m.class === "mistake" && m.mine) || (r.review.key_moments || []).includes(i - 1);
 }
 
 function nextImportant(r) {
@@ -542,7 +542,7 @@ async function reviewFacts(r, i) {
   }
 
   if (!facts.over) {
-    let insight = r.index === i ? r.insight : null;
+    let insight = r.index === i && !r.line ? r.insight : null;
     if (!insight) {
       try { insight = await engineAsk({ cmd: "insight", moves: plies.slice(0, i).map((x) => x.uci), depth: 3 }); } catch (err) { insight = null; }
     }

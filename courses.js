@@ -11,6 +11,7 @@
 // waits longer, a slip sends it back to box 1.
 
 import { logAttempt } from "./traininglog.js?v=20261225l";
+import { british } from "./pieces.js?v=20261225l";
 const V = "20261225l";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -340,7 +341,6 @@ export function nextFork(node) {
 /** "3...a6", the move that led to `node`. */
 export const treeMove = (node) => `${Math.ceil(node.ply / 2)}${node.ply % 2 ? "." : "..."}${node.move.san}${node.move.mark || ""}`;
 
-const british = (name) => name.replace(/Defense/g, "Defence");
 const opAbove = (node) => { for (let n = node.up; n && n.move; n = n.up) if (n.move.op) return n.move.op; return ""; };
 
 /**

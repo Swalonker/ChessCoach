@@ -160,4 +160,34 @@ select test.eq('book attempts are not unknown courses',
   (select failing from warehouse.data_quality() where check_name = 'training for an unknown course'), 0::bigint);
 rollback;
 
+-- Lichess and Chess.com side by side: each site gets its own row and its own rating chart.
+select test.eq('sites: only Lichess so far',
+  test.as_user(:A, $q$select string_agg(x->>'site' || ' ' || (x->>'games'), ', ') from json_array_elements(stats_sites()) x$q$), 'lichess 6');
+select test.eq('sites: latest Lichess rating',
+  test.as_user(:A, $q$select stats_sites()->0->>'rating'$q$), '1516');
+select test.eq('trends: one Lichess chart of 6 games',
+  test.as_user(:A, $q$select string_agg((x->>'site') || ' ' || (x->>'speed') || ' ' || json_array_length(x->'points'), ', ') from json_array_elements(stats_rating_trends()) x$q$), 'lichess blitz 6');
+begin;
+insert into public.user_data (user_id, key, value, t)
+select :A, 'game:c' || i, jsonb_build_object('id', 'c' || i, 'colour', 'White', 'result', case when i % 3 = 0 then 'Loss' else 'Win' end,
+  'opponent', 'pawnstar', 'opening', 'Italian Game', 'time_control', '600', 'mistakes', '[]'::jsonb,
+  'pgn', format(E'[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.12.%s"]\n[UTCDate "2026.12.%s"]\n[UTCTime "18:00:00"]\n[White "seb_cc"]\n[Black "pawnstar"]\n[Result "%s"]\n[WhiteElo "%s"]\n[BlackElo "1100"]\n[TimeControl "600"]\n[ECO "C50"]\n[Opening "Italian Game"]\n\n1. e4 e5 2. Bc4 Nc6 %s',
+    lpad((10 + i)::text, 2, '0'), lpad((10 + i)::text, 2, '0'), case when i % 3 = 0 then '0-1' else '1-0' end, 1100 + 8 * i,
+    case when i % 3 = 0 then '0-1' else '1-0' end)), 1
+from generate_series(1, 9) i;
+select test.eq('sites: Chess.com first with more games',
+  test.as_user(:A, $q$select string_agg(x->>'site' || ' ' || (x->>'games') || ' ' || (x->>'score'), ', ') from json_array_elements(stats_sites()) x$q$), 'chess.com 9 67, lichess 6 75');
+select test.eq('sites: Chess.com rapid rating',
+  test.as_user(:A, $q$select (stats_sites()->0->>'speed') || ' ' || (stats_sites()->0->>'rating')$q$), 'rapid 1172');
+select test.eq('summary counts both sites', test.as_user(:A, $q$select stats_summary()->>'games'$q$), '15');
+select test.eq('trends: a chart per site',
+  test.as_user(:A, $q$select string_agg((x->>'site') || ' ' || (x->>'speed') || ' ' || json_array_length(x->'points'), ', ') from json_array_elements(stats_rating_trends()) x$q$), 'chess.com rapid 9, lichess blitz 6');
+select test.eq('trends: averages stay within a site',
+  test.as_user(:A, $q$select x->'points'->0->>'avg10' from json_array_elements(stats_rating_trends()) x where x->>'site' = 'lichess'$q$), '1500');
+rollback;
+select test.eq('sites: another account sees only its own',
+  test.as_user(:B, $q$select json_array_length(stats_sites())::text$q$), '1');
+select test.eq('sites: a visitor sees nothing',
+  test.as_user(null, $q$select json_array_length(stats_sites())::text$q$), '0');
+
 select 'all SQL tests passed' as result;

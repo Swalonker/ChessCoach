@@ -295,7 +295,7 @@ export function readChapter(host, chapter, o) {
   });
   const keys = (e) => {
     if (!wrap.isConnected) return window.removeEventListener("keydown", keys);
-    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target.closest && e.target.closest("input, textarea, select"))) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const b = [...dock.querySelectorAll("button")], to = e.key === "ArrowLeft" ? b[0] : b.length === 2 ? b[1] : null;
     if (to && !to.disabled && to.textContent !== "Show me") { e.preventDefault(); to.click(); }
