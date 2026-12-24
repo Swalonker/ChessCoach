@@ -58,7 +58,7 @@ export function pages() {
       about: `${of("repertoire").length} opening repertoires for White and Black. Every line is on the board, with the reason behind each move, and you drill it from memory.`,
       facts: `${of("repertoire").length} repertoires for White and Black`, board: cover("rep-open-sicilian") },
     { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
-      about: `${THEMES.length} tactics, from the fork to the X-ray. See each idea on a board, find it in a famous game, practise it, and replay the moments you missed it yourself.`,
+      about: `${THEMES.length} tactics, from the hanging piece to the mating patterns. See what causes each of them, the openings where it comes up, a famous game, and the moments you missed it yourself.`,
       facts: "Tactics and attacks", board: cover("tactics-lure") },
     { path: "/endgames", name: "Endgames", title: "Learn chess endgames on a board · e4c5", picture: "endgames", kicker: "Learn",
       about: `Pick one of ${SCENARIOS.length} endings on a board. See its idea move by move, play it out against the engine and find it in your own games.`,
