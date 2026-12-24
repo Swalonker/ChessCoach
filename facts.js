@@ -6,7 +6,7 @@
 // Boards are Positions (position.js). A gain is counted in points: pawn 1, knight and
 // bishop 3, rook 5, queen 9.
 
-import { Position } from "./position.js?v=20261225h";
+import { Position } from "./position.js?v=20261225k";
 
 export const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const WORTH = { ...VALUE, k: 100 };              // for comparing two pieces: the king is worth most
