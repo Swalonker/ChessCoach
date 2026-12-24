@@ -3394,6 +3394,21 @@ button.upd-row { cursor: pointer; }
 .course-board.talk-on-board #prompt .course-coach .course-who { display: none; }
 .course-board.talk-on-board #prompt .course-coach .walk-say::before { display: none; }
 .course-board.talk-on-board #prompt .course-why { margin-top: 0; }
+/* After a while he steps aside (boardsay.js): see-through, then only his face, which can be dragged anywhere on
+   the board and tapped to read him again. Fades only, nothing that moves by itself. */
+.board-say { transition: top 220ms ease, opacity 700ms ease; }
+.board-say.faded { opacity: 0.4; }
+.board-say.tucked { opacity: 0; visibility: hidden; transition: top 220ms ease, opacity 300ms ease, visibility 0s linear 300ms; }
+.say-chip { position: absolute; z-index: 6; width: 46px; height: 46px; margin: 0; padding: 3px; border: 0; border-radius: 50%;
+  background: rgba(244, 236, 220, 0.96); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); cursor: grab; touch-action: none;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; animation: say-chip-in 300ms ease; }
+.say-chip[hidden] { display: none; }
+.say-chip .q-face { width: 100%; height: 100%; border-width: 2px; pointer-events: none; }
+.say-chip.held { cursor: grabbing; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
+.say-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@keyframes say-chip-in { from { opacity: 0; } }
+@media (max-width: 600px) { .say-chip { width: 38px; height: 38px; padding: 2px; } }
+@media (prefers-reduced-motion: reduce) { .board-say, .board-say.tucked { transition: none; } .say-chip { animation: none; } }
 
 /* -------------------------------------------------- the header on a computer */
 /* The logo, the tabs and the buttons in one row, so that the board gets the height: a laptop shows only 590 to 860 pixels.
