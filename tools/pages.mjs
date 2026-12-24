@@ -60,8 +60,8 @@ export function pages() {
     { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
       about: `${THEMES.length} tactics, from the fork to the X-ray. See each idea on a board, find it in a famous game, practise it, and replay the moments you missed it yourself.`,
       facts: "Tactics and attacks", board: cover("tactics-lure") },
-    { path: "/endgames", name: "Endgames", title: "Chess endgames to play out · e4c5", picture: "endgames", kicker: "Learn",
-      about: `${SCENARIOS.length} endings to play out against the engine, from the first mates to rook endings, and courses on the ones every player needs.`,
+    { path: "/endgames", name: "Endgames", title: "Learn chess endgames on a board · e4c5", picture: "endgames", kicker: "Learn",
+      about: `Pick one of ${SCENARIOS.length} endings on a board. See its idea move by move, play it out against the engine and find it in your own games.`,
       facts: `${SCENARIOS.length} endings to play out`, board: cover("endgame-essentials") },
     { path: "/books", name: "Books", title: "Chess books on a board · e4c5", picture: "books", kicker: "Learn",
       about: `${books.length} chess books to play through in reading order, from ${books[0].title} to ${books.at(-1).title}. Every position in them is on the board.`,
@@ -134,6 +134,14 @@ export function pages() {
     throw new Error(`${t.id}: no move with a note`);
   };
 
+  // An ending of the endgames page: its first position with the marks of its idea ("Ga1a5", an arrow of yours).
+  const ending = (sc) => {
+    const win = sc.goal === "win", side = sc.fen.split(" ")[1];
+    return { path: `/endgames/${sc.id}`, name: sc.name, title: `${sc.name}: chess endgames · e4c5`, picture: `endgame-${sc.id}`, kicker: "Chess endgame", facts: `${side === "w" ? "White" : "Black"} to move and ${win ? "win" : "draw"}`,
+      about: `${line(sc.ideas[0], 125)} See it on a board, then play it out against the engine.`,
+      board: { fen: sc.fen, side, arrows: (sc.marks || []).filter((m) => m[0] === "G" && m.length === 5).map((m) => m.slice(1)) } };
+  };
+
   // An opening of the openings page: its position after the moves that make it this opening.
   const opening = (o) => {
     const chess = new Chess(), moves = o.line[0].split(" ").map((san) => chess.move(san)), last = moves.at(-1), mine = last.color === o.side;
@@ -146,6 +154,9 @@ export function pages() {
   const all = [...main, ...OPENINGS.map(opening), ...THEMES.map(tactic),
     { path: "/middlegame/courses", name: "Middlegame courses", title: "Chess middlegame courses · e4c5", picture: "middlegame",
       about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself." },
+    ...SCENARIOS.map(ending),
+    { path: "/endgames/courses", name: "Endgame courses", title: "Chess endgame courses · e4c5", picture: "endgames",
+      about: "Courses on the endings every player needs, and every ending of the site in one list, to play out against the engine." },
     ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
     { path: "/puzzles/mixed", name: "Mixed puzzles", title: "Mixed chess puzzles · e4c5", picture: "puzzles", kicker: "Train", board: example(tile("sacrifice")), facts: main.find((p) => p.path === "/puzzles").facts,
       about: "Chess puzzles from every theme, one after the other. They start at your level and get harder as you solve them." }];
