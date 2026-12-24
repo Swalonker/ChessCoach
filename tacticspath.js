@@ -21,7 +21,7 @@ import { loadCourse, known, START } from "./courses.js?v=20261225l";
 import { dayText, miniArrow } from "./pieces.js?v=20261225l";
 import { moveTheme } from "./advice.js?v=20261225l";
 import { newTag } from "./whatsnew.js?v=20261225l";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261225l";
+import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261225l";
 import { readChapter, marks, endOf } from "./tacticread.js?v=20261225l";
 
 const V = "20261225l";
@@ -38,6 +38,7 @@ let courses = null;          // the tactics courses, by id
 let turn = 0;                // goes up whenever the board is given something else to do
 let picked = null;           // the theme on the pick page's board
 let opening = "";            // what the caption under the board says before the first move
+const ORDER = GROUPS.flatMap((g) => g.themes.map((id) => THEMES.find((t) => t.id === id)));      // as the pick page shows them
 
 // ------------------------------------------------------------ the lines
 function uciOf(board, san) {
@@ -337,7 +338,7 @@ function stepPics(theme, list, mine) {
     if (chapter) pic = chapterPic(chapter);
     else if (s.id === "idea") pic = themePic(theme);
     else if (s.id === "classic") { const line = classicLine(theme); pic = picture(line, line.lead, line.ask[1]); }
-    else if (s.id === "practise") { const lines = linesOf(theme), line = lines[Math.min(1, lines.length - 1)]; pic = picture(line, 1); }
+    else if (s.id === "practise") { const lines = linesOf(theme), line = lines[Math.min(1, lines.length - 1)]; pic = line ? picture(line, 1) : picture(demoLine(theme), 0, []); }
     else if (mine && mine.length) pic = minePic(mine[0]);
     else pic = app.stillBoard(START, "w");
     return { ...s, pic, done: p.done.includes(s.id) };
@@ -371,27 +372,29 @@ export async function showTactics(theme, deps) {
   }
   if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
   const mine = missed();
-  // What the board opens on: the theme you were in, else the one you miss most, else the first not done.
+  // What the board opens on: the theme you were in, else the one you miss most, else the first course not done.
   const begun = path.started(AREA).map((p) => THEMES.find((t) => t.id === p.id)).find((t) => t && !finished(t));
-  const worst = THEMES.filter((t) => mine[t.id] && !finished(t)).sort((a, b) => mine[b.id].length - mine[a.id].length)[0];
-  const first = begun || worst || THEMES.find((t) => !finished(t)) || THEMES[0];
+  const worst = ORDER.filter((t) => mine[t.id] && !finished(t)).sort((a, b) => mine[b.id].length - mine[a.id].length)[0];
+  const first = begun || worst || ORDER.find((t) => t.course && !finished(t)) || ORDER.find((t) => !finished(t)) || ORDER[0];
   const why = begun ? "Carry on" : worst ? "Most missed in your games" : "Start here";
   picked = first.id;
-  const list = THEMES.map((t) => {
+  const tile = (t) => {
     const n = doneCount(t), all = stepsOf(t).length, miss = (mine[t.id] || []).length;
-    return { id: t.id, name: t.name, sub: t.say, pic: themePic(t), on: t.id === picked,
-      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? `Full course${newTag("tactic-course")}` : miss ? `Missed ${miss}× in your games` : "" };
-  });
-  app.view.innerHTML = `<div class="path-pick with-board tp-pick">
+    return { id: t.id, name: t.name, pic: themePic(t), on: t.id === picked,
+      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? "Full course" : miss ? `Missed ${miss}×` : "" };
+  };
+  // "Tactics" and "Plans": the row that takes you from one half of the middlegame to the other.
+  app.view.innerHTML = `${app.middlePills ? app.middlePills("tactics") : ""}<div class="path-pick with-board tp-pick">
     <div class="path-pick-board"><div class="card tp-now">
       ${boardHtml}
       <p class="tp-cap" id="tp-cap"></p>
       <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(why)}</p><h2 id="tp-name">${esc(first.name)}</h2></div>
         <button class="btn" id="tp-go">${doneCount(first) ? "Continue" : "Start"}</button></div>
     </div></div>
-    <div><h3 class="section">Middlegame tactics${newTag("tactics-path")}</h3>${path.tiles(list)}
+    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
       <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
+  if (app.wirePills) app.wirePills(app.view);
   opening = first.say;
   document.getElementById("tp-go").onclick = () => openTheme(picked);
   document.getElementById("tp-old").onclick = () => { turn += 1; app.courses(); };
@@ -586,6 +589,14 @@ function stepClassic(ctx) {
 // ---- 3. Practise: the tactics course lines of the theme, then fresh puzzles.
 function stepPractise(ctx) {
   const { theme, body } = ctx, lines = linesOf(theme);
+  const puzzles = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
+  if (!lines.length) {
+    body.innerHTML = `<div class="tp-stage"><div class="tp-board"><div class="tp-still">${picture(demoLine(theme), 0, [])}</div></div>
+      <div class="card tp-side"><div class="pair tp-actions"><button class="btn" id="tp-fresh">New puzzles</button>${nextRow(ctx, "practise", true)}</div></div></div>`;
+    wireNext(ctx, "practise");
+    document.getElementById("tp-fresh").onclick = () => { path.stepDone(AREA, theme.id, "practise"); puzzles(); };
+    return;
+  }
   const now = Date.now();
   const fresh = lines.filter((l) => !known(l.id)), due = lines.filter((l) => known(l.id) && known(l.id).d <= now);
   const isDone = !fresh.length;
@@ -608,7 +619,7 @@ function stepPractise(ctx) {
   // here (Sebastian, 2026-12-24: "When you click next make sure it goes to the next puzzle not just
   // the overview with all the puzzles").
   path.wirePick(body, (id) => run(lines, Math.max(0, lines.findIndex((l) => l.id === id))));
-  document.getElementById("tp-fresh").onclick = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
+  document.getElementById("tp-fresh").onclick = puzzles;
 }
 
 // ---- 4. Your games: where you missed this tactic, as puzzles from your own games.

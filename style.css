@@ -1630,8 +1630,21 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-now-foot h2 { margin: 0; font-family: var(--display); }
 .tp-now-foot .eyebrow { margin: 0 0 2px; min-height: 1em; }
 .tp-now-foot .btn { width: auto; margin: 0; padding-inline: 24px; }
-.tp-pick :is(h2, h3).section { margin-top: 0; }
-.tp-old { margin: 14px 0 0; }
+/* The 26 tactics in groups, as small pictures with a name: three in a row, or a group in one row. */
+.tp-pick h3.section { margin: 22px 0 10px; }
+.tp-pick h3.section:first-child { margin-top: 0; }
+.tp-pick .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.tp-pick .path-tile { padding: 0; border: 0; background: none; text-align: center; }
+.tp-pick .path-tile.on { box-shadow: none; }
+.tp-pick .path-tile-pic { margin: 2px 2px 6px; }
+.tp-pick .path-tile b { font-size: 0.84rem; font-weight: 600; overflow-wrap: break-word; }
+.tp-pick .path-tag { margin: 0; padding: 0; font-size: 0.76rem; }
+.tp-old { margin: 22px 0 0; }
+@media (min-width: 1200px) { .tp-pick .path-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (hover: hover) {
+  .tp-pick .path-tile:hover b { color: var(--accent); }
+  .tp-pick .path-tile:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+}
 .tp-stage { display: grid; gap: 12px; }
 .tp-stage .card { margin: 0; }
 .tp-still { position: relative; width: calc(100% - 12px); max-width: 440px; margin: 0 auto; }
@@ -2433,7 +2446,8 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
   .path-pick.with-board { grid-template-columns: minmax(320px, var(--big-board, 440px)) minmax(0, 1fr); align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 76px; }
   .open-pick { --big-board: max(calc(var(--page, 1240px) * 0.4 - 56px), calc(var(--page, 1240px) * 0.757 - 499px)); }      /* four openings in a row stay beside it */
-  .tp-pick .path-tiles { grid-template-columns: repeat(auto-fill, minmax(max(146px, (100% - 48px) / 5 - 0.1px), 1fr)); }      /* five at most: fourteen tactics in three rows */
+  .tp-pick .path-tile.on .mini-board { box-shadow: 0 0 0 3px var(--accent); }      /* what the big board shows */
+  .tp-pick .path-tile.on b { color: var(--accent); }
 }
 /* A tile that is out of reach of what is on the pick board. */
 .path-tile.off { opacity: 0.4; }
@@ -3523,6 +3537,7 @@ button.upd-row { cursor: pointer; }
   :is(.tp-page, .path.seeing) .path-step b { font-size: 0.76rem; white-space: nowrap; }
   .path-pick.with-board, .tp-stage { grid-template-columns: var(--tall) minmax(0, 1fr); gap: 16px; align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 10px; }
+  .tp-pick .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .open-pick.with-board { grid-template: auto auto auto 1fr / var(--tall) minmax(0, 1fr); gap: 0 16px; }      /* the name, the moves and the way on stand beside the board */
   .open-pick .path-pick-board { display: contents; }
   .open-pick .board-wrap { grid-area: 1 / 1 / -1; position: sticky; top: 10px; width: 100%; }
