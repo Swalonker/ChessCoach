@@ -233,10 +233,10 @@ function build(course) {
       if (ids.has(id)) throw new Error(`${course.id}: line twice: ${name}`);
       ids.add(id);
       const line = { id, name, moves };
-      if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan);
+      if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan, course.group === "book");
       if (src.steps.length) {
         if (!src.plan) throw new Error(`${course.id}: plan steps without a plan in "${name}"`);
-        line.plan.steps = planSteps(`${course.id}: "${name}"`, board.fen(), src.as || course.side, src.steps);
+        line.plan.steps = planSteps(`${course.id}: "${name}"`, board.fen(), src.as || course.side, src.steps, course.group === "book");
       }
       if (src.fen) line.fen = start;
       if (src.as && src.as !== course.side) line.as = src.as;
@@ -291,7 +291,7 @@ function build(course) {
   }
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) {
     if (!m.note) continue;
-    const { text, draw } = drawings(m.fen, m.uci, m.note);
+    const { text, draw } = drawings(m.fen, m.uci, m.note, course.group === "book");
     m.note = text;
     if (draw.length) m.draw = draw;
   }
@@ -314,7 +314,7 @@ function badMove(course, src, good, text) {
   });
   if (line[0].uci === good.uci) throw new Error(`${where}: the mistake ${line[0].san} is the course move`);
   const afterBad = new Chess(good.fen); afterBad.move(line[0].san);
-  const { text: said, draw } = drawings(afterBad.fen(), line[1].uci, why);
+  const { text: said, draw } = drawings(afterBad.fen(), line[1].uci, why, course.group === "book");
   const mark = (sans[0].match(/[?!]+$/) || ["?"])[0];
   if (!["?!", "?", "??"].includes(mark)) throw new Error(`${where}: mark ${mark} on ${sans[0]}: use ?!, ? or ??`);
   const out = { san: line[0].san, mark, uci: line[0].uci, line: line.slice(1), why: said };
@@ -324,16 +324,16 @@ function badMove(course, src, good, text) {
 
 // The plan at the end of a line, with arrows for the moves it names (yours in
 // blue, the other side's in red) and rings for squares, or the note's own marks.
-function planDrawings(fen, me, note) {
+function planDrawings(fen, me, note, book = false) {
   const own = [];
   const text = note.replace(/\[%(cal|csl)\s+([^\]]*)\]/g, (all, kind, list) => {
     for (const item of list.split(",").map((x) => x.trim()).filter(Boolean)) own.push({ kind, item });
     return "";
   }).replace(/\s+/g, " ").trim();
   const other = me === "w" ? "b" : "w";
-  if (own.length) return { text, draw: own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)) };
+  if (own.length) { const draw = own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)); return { text, draw: book ? draw : draw.slice(0, FEW) }; }
   const turn = (side) => { const f = fen.split(" "); if (f[1] !== side) { f[1] = side; f[3] = "-"; } return f.join(" "); };
-  const arrows = [], rings = [], seen = new Set();
+  const arrows = [], rings = [], seen = new Set(), named = [];
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
     if (/\binstead of\b/i.test(sentence)) continue;
     const stop = STOPS.test(sentence);
@@ -342,12 +342,14 @@ function planDrawings(fen, me, note) {
       let done = false;
       for (const side of sides) {
         const m = tryMove(turn(side), tok);
-        if (m && !seen.has(m)) { seen.add(m); arrows.push(`${stop ? "x" : ""}${side}:${m}`); done = true; break; }
+        if (m && !seen.has(m)) { seen.add(m); arrows.push(`${stop ? "x" : ""}${side}:${m}`); named.push(arrows[arrows.length - 1]); done = true; break; }
         if (m) { done = true; break; }
       }
-      if (!done && !seen.has(tok.slice(-2))) { seen.add(tok.slice(-2)); rings.push(`s:${tok.slice(-2)}`); }
+      if (!done && !seen.has(tok.slice(-2))) { seen.add(tok.slice(-2)); rings.push(`s:${tok.slice(-2)}`); named.push(rings[rings.length - 1]); }
     }
   }
+  // Two at most, in the order the plan names them (see FEW); books as before.
+  if (!book) return { text, draw: named.slice(0, FEW) };
   const keep = arrows.slice(0, 3);
   return { text, draw: [...keep, ...rings.slice(0, Math.max(1, 4 - keep.length - 1))].slice(0, 4) };
 }
@@ -355,7 +357,7 @@ function planDrawings(fen, me, note) {
 // "- Nf1 | why" lines: the plan's moves one by one, the other side waiting
 // (or replying, for a "...") in between. Each step keeps the position it is
 // played from, with the mover to move, so the board can walk through them.
-function planSteps(where, fen, me, list) {
+function planSteps(where, fen, me, list, book = false) {
   let pos = fen;
   return list.map((raw) => {
     const [mv, ...whyParts] = raw.split("|");
@@ -372,7 +374,7 @@ function planSteps(where, fen, me, list) {
     if (!m) throw new Error(`${where}: plan step ${san} is not legal`);
     pos = b.fen();
     const uci = m.from + m.to + (m.promotion || "");
-    const { text, draw } = drawings(before, uci, why);
+    const { text, draw } = drawings(before, uci, why, book);
     const out = { san: m.san, uci, why: text, fen: before };
     if (them) out.them = true;
     if (draw.length) out.draw = draw;
@@ -420,39 +422,53 @@ function marks(text, mine) {
   return { text: rest, draw, own: none || draw.length > 0 };
 }
 
-// "{? problem [marks] | hint}" before a move from `before`: { think, see, hint }.
+// "{? problem [marks] | hint}" before a move from `before`: { think, see, hint }. The marks
+// are the problem's own, two at most (FEW), and never from the hint, which comes later.
 function problem(raw, before) {
   const cut = raw.indexOf("|"), ask = cut < 0 ? raw : raw.slice(0, cut), hint = cut < 0 ? "" : raw.slice(cut + 1).replace(/\s+/g, " ").trim();
   const { text, draw } = marks(ask, before.split(" ")[1]);
   if (!text) throw new Error(`a problem without words before a move from ${before}`);
-  return hint ? { think: text, see: draw, hint } : { think: text, see: draw };
+  if (draw.length > FEW) console.log(`   (a problem with ${draw.length} marks, the first ${FEW} kept: "${text.slice(0, 50)}")`);
+  const see = draw.slice(0, FEW);
+  return hint ? { think: text, see, hint } : { think: text, see };
 }
 
-function drawings(before, uci, note) {
+// Two marks at most on a board, in the order the words name them (Sebastian, 2026-12-24:
+// "I think there's too many arrows now and sometimes a square will light up but it only
+// gets mentioned way later"): a square named at the end of a long note stays dark. Books
+// keep their own way (three, arrows first): the books are read along with a voice.
+const FEW = 2;
+
+function drawings(before, uci, note, book = false) {
   const board = new Chess(before);
   const mover = board.turn(), other = mover === "w" ? "b" : "w";
   const { text, draw: pinned, own } = marks(note, mover);
   const made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   const after = board.fen(), to = made.to;
-  if (own) return { text, draw: pinned };
-  const arrows = [], rings = [], seen = new Set();
-  const add = (list, v) => { if (!seen.has(v.replace(/^x/, ""))) { seen.add(v.replace(/^x/, "")); list.push(v); } };
+  if (own) return { text, draw: book ? pinned : pinned.slice(0, FEW) };
+  // Every mark with the place in the text where it is named.
+  const named = [], seen = new Set();
+  const add = (v, at, ring = false) => { const k = v.replace(/^x/, ""); if (!seen.has(k)) { seen.add(k); named.push({ v, at, ring }); } };
   // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow.
+  let offset = 0;
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const from = text.indexOf(sentence, offset);
+    offset = from + sentence.length;
     if (/\binstead of\b/i.test(sentence)) continue;     // what is not played
     const stop = STOPS.test(sentence);
     const re = /(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g;
-    for (const [, dots, tok] of sentence.matchAll(re)) {
+    for (const hit of sentence.matchAll(re)) {
+      const [, dots, tok] = hit, at = from + hit.index;
       if (SQUARE.test(tok)) {
         if (tok === to || tok === made.from) continue;           // the move itself is on the board already
         // "...b5": a pawn move of Black's.
         const push = dots && tryMove(mover === "b" ? flipTurn(after) : after, tok);
-        if (push) { add(arrows, `${stop ? "x" : ""}b:${push}`); continue; }
+        if (push) { add(`${stop ? "x" : ""}b:${push}`, at); continue; }
         // A square: an arrow from the moved piece if it now covers or reaches it, else a ring.
         const covers = made.piece !== "k" && board.attackers(tok, mover).includes(to);
         const reaches = made.piece !== "k" && new Chess(flipTurn(after)).moves({ square: to, verbose: true }).some((m) => m.to === tok);
-        if (covers || reaches) add(arrows, `${mover}:${to}${tok}`);
-        else add(rings, `s:${tok}`);
+        if (covers || reaches) add(`${mover}:${to}${tok}`, at);
+        else add(`s:${tok}`, at, true);
         continue;
       }
       // A move: whose? "...Bf5" is Black's. Otherwise the side that can play it.
@@ -460,28 +476,34 @@ function drawings(before, uci, note) {
       let done = false;
       for (const [side, fen] of tries) {
         const m = tryMove(fen, tok);
-        if (m) { add(arrows, `${stop ? "x" : ""}${side}:${m}`); done = true; break; }
+        if (m) { add(`${stop ? "x" : ""}${side}:${m}`, at); done = true; break; }
       }
-      if (!done && tok.slice(-2) !== to) add(rings, `s:${tok.slice(-2)}`);
+      if (!done && tok.slice(-2) !== to) add(`s:${tok.slice(-2)}`, at, true);
     }
   }
-  // "Hit", "pin", "pressure": what the moved piece now attacks.
-  if (!arrows.length && HITS.test(text)) {
+  // "Hit", "pin", "pressure": what the moved piece now attacks, where the word says so.
+  const word = text.match(HITS);
+  if (!named.some((n) => !n.ring) && word) {
     const reach = new Chess(flipTurn(after)).moves({ square: to, verbose: true }).filter((m) => m.captured);
     reach.sort((a, b) => VALUE[b.captured] - VALUE[a.captured]);
-    for (const m of reach.slice(0, 2)) add(arrows, `${mover}:${to}${m.to}`);
+    for (const m of reach.slice(0, book ? 2 : 1)) add(`${mover}:${to}${m.to}`, word.index);
   }
-  // Three marks at most, arrows first: more than that is noise on a phone.
-  const from = new Set();
   // One arrow per pawn: "...d6 or ...d5" shows the first.
-  const keep = arrows.filter((a) => {
-    const f = a.split(":")[1].slice(0, 2), piece = board.get(f);
+  const pawns = new Set();
+  const once = (v) => {
+    if (v.startsWith("s:")) return true;
+    const f = v.split(":")[1].slice(0, 2), piece = board.get(f);
     if (!piece || piece.type !== "p") return true;
-    if (from.has(f)) return false;
-    from.add(f);
+    if (pawns.has(f)) return false;
+    pawns.add(f);
     return true;
-  }).slice(0, 3);
-  return { text, draw: [...keep, ...rings.slice(0, Math.min(2, 3 - keep.length))] };
+  };
+  if (book) {
+    // Three marks at most, arrows first: more than that is noise on a phone.
+    const keep = named.filter((n) => !n.ring).map((n) => n.v).filter(once).slice(0, 3), rings = named.filter((n) => n.ring).map((n) => n.v);
+    return { text, draw: [...keep, ...rings.slice(0, Math.min(2, 3 - keep.length))] };
+  }
+  return { text, draw: named.sort((a, b) => a.at - b.at).map((n) => n.v).filter(once).slice(0, FEW) };
 }
 
 // ---------------------------------------------------------------- Stockfish
