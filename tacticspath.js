@@ -14,17 +14,17 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261225d";
-import { legalMoves } from "./core.js?v=20261225d";
-import * as path from "./learnpath.js?v=20261225d";
-import { loadCourse, known, START } from "./courses.js?v=20261225d";
-import { miniArrow } from "./pieces.js?v=20261225d";
-import { moveTheme } from "./advice.js?v=20261225d";
-import { newTag } from "./whatsnew.js?v=20261225d";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261225d";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261225d";
+import { Position } from "./position.js?v=20261225h";
+import { legalMoves } from "./core.js?v=20261225h";
+import * as path from "./learnpath.js?v=20261225h";
+import { loadCourse, known, START } from "./courses.js?v=20261225h";
+import { dayText, miniArrow } from "./pieces.js?v=20261225h";
+import { moveTheme } from "./advice.js?v=20261225h";
+import { newTag } from "./whatsnew.js?v=20261225h";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261225h";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261225h";
 
-const V = "20261225d";
+const V = "20261225h";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
@@ -512,7 +512,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261225d" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261225h" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}
@@ -622,7 +622,7 @@ function stepGames(ctx) {
   const drill = (ids) => { app.track("tactics-mine"); path.stepDone(AREA, theme.id, "games"); app.drill(ids, `Tactics · ${theme.name}`); };
   body.innerHTML = `<div class="pair tp-actions"><button class="btn" id="tp-mine">Practise ${mine.length === 1 ? "it" : mine.length > 10 ? "10 of them" : `all ${mine.length}`}</button>${nextRow(ctx, "games", true)}</div>
     <h3 class="section">Missed ${mine.length}× in your games</h3>
-    ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${x.g.date ? ` · ${String(x.g.date).slice(0, 10)}` : ""}`, pic: minePic(x) })))}`;
+    ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${dayText(x.g.date) ? ` · ${dayText(x.g.date)}` : ""}`, pic: minePic(x) })))}`;
   wireNext(ctx, "games");
   document.getElementById("tp-mine").onclick = () => drill(mine.slice(0, 10).map((x) => x.m.id));
   path.wirePick(body, (id) => drill([id]));

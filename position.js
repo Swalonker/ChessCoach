@@ -6,12 +6,12 @@
 // plain (a position it cannot read, a move that is written in an unusual way), replay()
 // hands the game to chess.js.
 //
-//   new Position(fen)    fen(), turn(), moveNumber(), get(), pieces(), board(), attackers(), inCheck(), isCheckmate(), moves(), move()
+//   new Position(fen)    fen(), turn(), moveNumber(), get(), pieces(), board(), attackers(), can(), inCheck(), isCheckmate(), moves(), move()
 //   headersOf(pgn)       the tags of a game: {White, Black, Date, Result, ...}
 //   replay(pgn)          the tags, and every move of the game with the positions around it
 //   gameMoves(game)      the moves of a game of the archive, read once per visit
 
-import { Chess } from "./chess.js?v=20261225d";
+import { Chess } from "./chess.js?v=20261225h";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const FILES = "abcdefgh", TYPE = " pnbrqk", LETTERS = " PNBRQK  pnbrqk";      // LETTERS[piece], as in a FEN
@@ -145,6 +145,9 @@ export class Position {
     this.hit(indexOf(square), color === "b" ? BLACK : 0, list);
     return list.sort((a, b) => a - b).map(nameOf);
   }
+
+  /** Can the side to move play from one square to the other? (A pawn that promotes as well.) */
+  can(from, to) { return this.reaches(indexOf(from), indexOf(to)) && this.safe(indexOf(from), indexOf(to)); }
 
   inCheck() { return this.hit(this.kings[this.side >> 3], this.side ^ BLACK); }
 

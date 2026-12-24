@@ -4,7 +4,7 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261225d";
+import * as account from "./account.js?v=20261225h";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
@@ -14,6 +14,7 @@ function esc(text) {
 let stop = null;       // stops listening when another page is shown
 let mode = "login";    // login | create | reset
 let note = "";         // a line shown once above the form, such as "Check your email"
+let mail = "";         // the email typed so far: it stays when you go from one form to the other
 
 const field = (id, label, attrs, hint = "") => `<label class="field" for="${id}">${label}
     <input id="${id}" ${attrs}>${hint ? `<small>${hint}</small>` : ""}</label>`;
@@ -57,7 +58,7 @@ export function showAccount(deps) {
   view.innerHTML = "";
   view.appendChild(page);
 
-  let drawn = "";
+  let drawn = "", person = "";
   const draw = (snap) => {
     if (!page.isConnected) { if (stop) stop(); stop = null; return; }
     // Typing is never interrupted: the page is redrawn only when what it shows changes.
@@ -65,6 +66,11 @@ export function showAccount(deps) {
       snap.sync, snap.syncError, snap.lastSync, mode, note]);
     if (key === drawn) return;
     drawn = key;
+    // The same person, saved once more: only the lines about saving change. A form that is open or half filled in stays.
+    const now = JSON.stringify([snap.signedIn, snap.needsUsername, snap.username, snap.email, snap.recovery, snap.waiting]);
+    const state = now === person && page.querySelector(".acct-state");
+    person = now;
+    if (state) { state.innerHTML = savedLines(snap, gameCount()); return; }
     if (snap.signedIn) mode = "login";     // after logging out, the page offers to log in again
     if (snap.waiting) page.innerHTML = `<div class="card"><p class="muted">Loading your account…</p></div>`;
     else if (snap.signedIn && snap.recovery) newPassword(page, toast);
@@ -77,6 +83,12 @@ export function showAccount(deps) {
 }
 
 // ------------------------------------------------------------ not signed in
+function keepMail(page) {
+  const input = page.querySelector("#acct-email");
+  input.value = mail;
+  input.oninput = () => { mail = input.value; };
+}
+
 function signedOut(page, gameCount, redraw) {
   const games = gameCount();
   const keep = games && account.keepsLocalGames()
@@ -100,6 +112,7 @@ function signedOut(page, gameCount, redraw) {
         <button class="btn" type="submit">Send the link</button>
         <button class="btn secondary" type="button" id="acct-back">Back to log in</button>
       </form></div>`;
+    keepMail(page);
     document.getElementById("acct-back").onclick = () => { mode = "login"; note = ""; redraw(); };
     submit(page.querySelector("form"), "Sending…", async ({ email }) => {
       await account.sendReset(email.trim());
@@ -146,6 +159,7 @@ function signedOut(page, gameCount, redraw) {
     const forgot = document.getElementById("acct-forgot");
     if (forgot) forgot.onclick = () => { mode = "reset"; note = ""; redraw(); };
   }
+  keepMail(page);
   for (const tab of page.querySelectorAll(".acct-tabs button")) {
     tab.onclick = () => { mode = tab.dataset.mode; note = ""; redraw(); };
   }
@@ -181,19 +195,22 @@ function newPassword(page, toast) {
   });
 }
 
-function signedIn(page, snap, toast, gameCount, redraw) {
-  const games = gameCount();
+/** What is saved, and since when: the only part of the page that changes by itself. */
+function savedLines(snap, games) {
   let status;
   if (snap.sync === "syncing") status = `<p class="acct-sync busy" role="status"><i></i>Saving to your account…</p>`;
   else if (snap.sync === "error") status = `<p class="acct-sync bad" role="status"><i></i>Not saved to your account yet. ${esc(snap.syncError)}</p>`;
   else status = `<p class="acct-sync ok" role="status"><i></i>Everything is saved to your account${snap.lastSync ? ` · checked ${esc(ago(snap.lastSync))}` : ""}.</p>`;
+  return `${status}
+      <p class="muted">${games ? `${games} game${games === 1 ? "" : "s"} with ${games === 1 ? "its" : "their"} puzzles,` : "Your games and puzzles,"}
+        your progress, your bots and your options follow you to every device you log in on.</p>`;
+}
 
+function signedIn(page, snap, toast, gameCount, redraw) {
   page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
       <h2>${esc(snap.username || "Your account")}</h2>
       <p class="muted">Logged in as ${esc(snap.email)}.</p>
-      ${status}
-      <p class="muted">${games ? `${games} game${games === 1 ? "" : "s"} with ${games === 1 ? "its" : "their"} puzzles,` : "Your games and puzzles,"}
-        your progress, your bots and your options follow you to every device you log in on.</p>
+      <div class="acct-state">${savedLines(snap, gameCount())}</div>
       <div class="pair">
         <button class="btn quiet" id="acct-sync">Check now</button>
         <button class="btn secondary" id="acct-out">Log out</button>
@@ -222,14 +239,16 @@ function signedIn(page, snap, toast, gameCount, redraw) {
     </details>`;
 
   document.getElementById("acct-sync").onclick = async (event) => {
-    event.currentTarget.disabled = true;
+    const button = event.currentTarget;
+    button.disabled = true;
     await account.sync();
+    button.disabled = false;
     redraw();
   };
   document.getElementById("acct-out").onclick = async (event) => {
     event.currentTarget.disabled = true;
     try { await account.signOut(); toast("You are logged out. Your games stay in this browser."); }
-    catch (err) { toast(err.message); redraw(); }
+    catch (err) { toast(err.message, true); redraw(); }
   };
   submit(document.getElementById("acct-name-form"), "Saving…", async ({ username }) => {
     await account.setUsername(username.trim());
@@ -259,9 +278,9 @@ export function mountAccountButton(open) {
   button.onclick = open;
   if (!there) options.parentNode.insertBefore(button, options);
   const label = (snap) => {
-    const name = snap.signedIn ? (snap.username || "Account") : "Log in";
-    button.innerHTML = `<span class="acct-dot${snap.signedIn ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;
-    button.setAttribute("aria-label", snap.signedIn ? `Your account: ${name}` : "Log in or create an account");
+    const known = snap.signedIn || snap.waiting, name = known ? (snap.username || "Account") : "Log in";
+    button.innerHTML = `<span class="acct-dot${known ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;
+    button.setAttribute("aria-label", known ? `Your account: ${name}` : "Log in or create an account");
     button.classList.toggle("attention", snap.signedIn && snap.needsUsername);
   };
   account.subscribe(label);

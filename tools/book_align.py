@@ -13,7 +13,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 sys.path.insert(0, os.path.dirname(__file__))
-from book_audio import ROOT, say  # noqa: E402
+from book_audio import ROOT, spoken  # noqa: E402
 
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 
@@ -31,6 +31,7 @@ def main():
         if only and n not in only: continue
         path = os.path.join(out_dir, f"{n}.json")
         data = json.load(open(path))
+        if "--resume" in sys.argv and data.get("aligned") == 2: continue
         pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(out_dir, f"{n}.mp3"), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout
         audio = np.frombuffer(pcm, dtype=np.float32)
         # One paragraph at a time: over a whole section Whisper can drop a sentence where its 30-second windows meet.
@@ -40,8 +41,9 @@ def main():
             words = para["t"].split(" ")
             piece, begin = audio[edge[p]:edge[p + 1]], edge[p] / 16000
             ours, owner = [], []             # the spoken tokens, and which word each belongs to
+            said = spoken(words)
             for k, word in enumerate(words):
-                for tok in say(word).split():
+                for tok in said[k].split():
                     if norm(tok): ours.append(norm(tok)); owner.append(k)
             first = {}
             for beam in (1, 5):              # a second, slower try when too much was missed
@@ -59,12 +61,13 @@ def main():
             first.setdefault(0, para["s"])
             marks = sorted(first.items()) + [(len(words), begin + (loud[-1] / 16000 if len(loud) else 0))]
             for (j, tj), (l, tl) in zip(marks, marks[1:]):
-                size = [len(say(w)) + 1 for w in words[j:l]]
+                size = [len(x) + 1 for x in said[j:l]]
                 for i in range(j, l): para["w"][i] = tj + max(0, tl - tj) * sum(size[:i - j]) / sum(size)
         last = 0
         for para in data["paras"]:
             for k, v in enumerate(para["w"]): para["w"][k] = last = round(max(v, last), 2)
         for para in data["paras"]: para["s"] = min(para["s"], para["w"][0]) if para["w"] else para["s"]
+        data["aligned"] = 2
         json.dump(data, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
         print(f"section {n}: {hit} of {total} words heard", flush=True)
 
