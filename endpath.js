@@ -7,12 +7,12 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225m";
-import { ENDLINES } from "./endlines.js?v=20261225m";
-import { Chess } from "./chess.js?v=20261225m";
-import { PIECES } from "./pieces.js?v=20261225m";
-import { newTag } from "./whatsnew.js?v=20261225m";
-import * as LP from "./learnpath.js?v=20261225m";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225n";
+import { ENDLINES } from "./endlines.js?v=20261225n";
+import { Chess } from "./chess.js?v=20261225n";
+import { PIECES } from "./pieces.js?v=20261225n";
+import { newTag } from "./whatsnew.js?v=20261225n";
+import * as LP from "./learnpath.js?v=20261225n";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
