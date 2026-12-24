@@ -886,6 +886,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .history-row .who:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
 .history-row .review-btn { position: relative; z-index: 1; }
 .history-row .who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-row .who small { margin-left: 7px; color: var(--muted); font-size: 0.78rem; }        /* the site it was played on */
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #777; }
 .dot.w { background: #f3ead7; } .dot.b { background: #222; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -906,8 +907,13 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
   .history-row > .puz::after { content: " " attr(data-word); }
   .history-row > .puz.none, .history-head > .puz, .hide-small, .history .date { display: none; }
 }
+@media (max-width: 380px) {
+  .history-head, .history-row { column-gap: 7px; }
+  .history-row .who small { margin-left: 5px; font-size: 0.7rem; }
+}
 @media (max-width: 340px) {
   .history-head, .history-row { grid-template-columns: 26px minmax(0, 1fr) 58px 54px; column-gap: 6px; padding-left: 4px; padding-right: 4px; }
+  .history-row .who small { display: none; }
   .history-row .review-btn { padding-left: 6px; padding-right: 6px; }
   .history-row > .puz { font-size: 0.74rem; }
 }
@@ -1066,6 +1072,11 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
   .rv-top .category { margin: 0; }
   #rv-home { flex: none; width: auto; min-height: 34px; margin: 0; padding: 5px 12px; font-size: 0.86rem; }
   #rv-cut { margin: 0 0 12px; }
+}
+/* The board stays while you read on below it: a line's move or a move of the list shows on it at once. The way back
+   scrolls away above it (the 52px). Only where 200px and more are left to read in: not on the lowest phones. */
+@media (max-width: 959px) and (max-aspect-ratio: 16/25), (max-width: 959px) and (min-height: 800px) {
+  .game-review .stage { position: sticky; top: calc(env(safe-area-inset-top) - 52px); z-index: 5; margin-bottom: 6px; padding-bottom: 6px; background: var(--bg); }
 }
 .rv-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
 .rv-site { margin: -10px 0; padding: 10px 0; color: var(--accent); font-size: 0.86rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -2619,6 +2630,14 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .rv-step span { color: var(--muted); margin-right: 3px; }
 .rv-step:hover, .rv-step.current { border-color: var(--accent); background: rgba(207, 168, 90, 0.15); }
 .game-review.picking :is(.rv-why, .rv-lines) { display: none; }
+/* A move you try yourself: the way back to the game stands where "You" stands otherwise, your moves so far under it. */
+.rv-var.fine { --line: var(--muted); }
+.rv-game { margin-left: auto; font: 600 0.78rem var(--body); line-height: 1.3; color: var(--accent); background: none; border: 1px solid var(--card-edge); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.rv-game b { font-weight: inherit; }
+.rv-game b + b { display: none; }
+@media (max-width: 480px) { .rv-game b { display: none; } .rv-game b + b { display: inline; } }     /* short, on one row with the move */
+.rv-trail { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 0 -5px; }
+.game-review.trying #ai-coach { display: none; }
 /* Game review: the rating each side played at, and playing on from a move against a bot. */
 .rv-elo { font-size: 0.85rem; font-weight: 700; color: var(--muted, #a89c8a); margin-right: 4px; white-space: nowrap; }
 .rv-play { margin: 10px 0; width: 100%; }
@@ -3362,6 +3381,7 @@ h3 > .st-dot { margin-right: 8px; vertical-align: 1px; }
 .upd-date { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 600; }
 .upd-day[open] > summary .new-tag { display: none; }
 .upd-count { flex: none; color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@container (max-width: 240px) { .upd-day .upd-count > span { display: none; } }        /* a narrow column: the number alone keeps a day on one line */
 .upd-day[open] > .upd-list { padding: 0 0 8px 1.15rem; }
 .upd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 40px;
   padding: 7px 0; background: none; border: 0; border-top: 1px solid var(--card-edge); color: var(--text);
@@ -3748,3 +3768,28 @@ button.upd-row { cursor: pointer; }
   details > summary:hover, summary:hover > .fold-name, .rep-row:hover b, .course-top:hover :is(h2, h3, b), .end-stage:hover .end-stage-name b { color: var(--accent); }
   :is(.brand, .link, .replay .chip, .replay .step, .battle-moves .chip, .battle-controls .step, .book-flip:not(:disabled)):hover { filter: brightness(1.18); }
 }
+/* Game review: the chance the opponent had engine help. */
+.rv-fair h2 { margin-bottom: 8px; }
+.fp-load { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.fp-load i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s ease; }
+.fp-flag { color: #e0705a; font-weight: 700; margin: 0 0 8px; }
+.fp-meter { display: flex; gap: 3px; margin: 4px 0 12px; }
+.fp-seg { flex: 1; height: 22px; border-radius: 4px; opacity: 0.28; font-size: 0.75rem; font-weight: 700; color: #1b1714; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.fp-seg.ok { background: #7fb069; } .fp-seg.warn { background: #e2b33c; } .fp-seg.bad { background: #e0705a; }
+.fp-seg.on { opacity: 1; flex: 1.8; }
+.fp-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+.fp-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.fp-dot.usual { margin-left: 8px; }
+.fp-dot.them, .fp-bar.them i { background: var(--accent); }
+.fp-dot.usual, .fp-bar.usual i { background: #8a7d6c; }
+.fp-row { display: grid; grid-template-columns: 1fr; gap: 3px; margin-bottom: 10px; }
+.fp-name { font-size: 0.85rem; font-weight: 700; }
+.fp-bar { position: relative; height: 16px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.fp-bar i { display: block; height: 100%; }
+.fp-bar b { position: absolute; right: 6px; top: 0; font-size: 0.75rem; line-height: 16px; }
+.fp-report { display: block; width: 100%; text-align: center; margin-top: 10px; text-decoration: none; box-sizing: border-box; }
+.fp-report-quiet { display: inline-block; margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
+.fp-sub { margin: 14px 0 6px; font-size: 0.92rem; }
+.fp-games { display: flex; gap: 5px; margin: -4px 0 6px; }
+.fp-game { width: 14px; height: 14px; border-radius: 3px; background: #4a423b; }
+.fp-game.ok { background: #7fb069; } .fp-game.warn { background: #e2b33c; } .fp-game.bad { background: #e0705a; }
