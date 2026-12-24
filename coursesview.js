@@ -2312,10 +2312,12 @@ function offAnswer(o, p, uci, shown = false) {
   const g = p.good.find((x) => x.uci === uci), main = p.good[0], fen = p.fen;
   o.think = 0;
   if (!shown) app.Board.react("good");
-  app.Board.show({ fen: core.fenAfter(fen, [uci]), legal: [], interactive: false, last: squares(uci), arrows: g ? marksOf(g.draw, o.line.me) : [] });
+  // A sound move he has no words for counts as well; he then says where the ideas point, and
+  // the board shows that move (as "works too" does in the lesson).
+  const on = g || main;
+  app.Board.show({ fen: core.fenAfter(fen, [on.uci]), legal: [], interactive: false, last: squares(on.uci), arrows: marksOf(on.draw, o.line.me) });
   const others = p.good.filter((x) => x.uci !== uci).map((x) => x.san);
   if (g) coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
-  // A sound move he has no words for counts as well; he then says where the ideas point.
   else coach(`${numbered(fen, core.sanOf(fen, uci))} is sound too`, `The ideas point to ${main.san}. ${main.why}`);
   const t = o.offMap;
   dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Again</button><button class="btn" id="step-next"${t.i + 1 < o.line.test.length ? ` data-key="1"` : ""}>${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
