@@ -130,7 +130,7 @@ const ALSO = [
   ["2026-12-24", "", "Turn your phone on its side: the whole board stays in view, with the words and the buttons beside it"],
   ["2026-12-24", "", "On a phone the screen stays on while you think about a move"],
   ["2026-12-24", "", "Import: a PGN file from any chess program, also a game without names"],
-  ["2026-12-24", "openings", "Openings opens on an older iPhone too"],
+  ["2026-12-24", "", "On an older iPhone or iPad the boards show their pieces again, and Openings opens"],
   ["2026-12-24", "", "Back brings you to the place on a page where you were, not to its top"],
   ["2026-12-24", "coach", "Leave a game against the coach any time: it waits for you on the Coach page"],
   ["2026-12-24", "coach", "Resign asks once more, so one wrong tap no longer ends your game"],

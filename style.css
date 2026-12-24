@@ -143,6 +143,8 @@ button { touch-action: manipulation; }
   border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 5px #4a3524, 0 0 0 6px var(--accent);
   user-select: none; -webkit-user-select: none; touch-action: none;
 }
+/* Every square keeps its own shape: an older Safari gives the rows of a square grid no height, and the board stays empty. */
+.sq, .demo-board > i { aspect-ratio: 1; }
 .sq { position: relative; }
 .sq.light { background: var(--sq-light); }
 .sq.dark { background: var(--sq-dark); }
