@@ -771,7 +771,13 @@ window.addEventListener("resize", seatBoard);
 
 // A phone on its side: the board stands still on the left and the rest is a column beside it (style.css, "a phone on
 // its side"). The frame of the page has to know that a board is shown; :has() on #app would slow down every page.
-new MutationObserver(() => document.getElementById("app").toggleAttribute("data-board", Boolean(view.querySelector(":scope > .puzzle")))).observe(view, { childList: true });
+// A learning path counts while its open step is one board with words: a chapter of a tactic, an ending, a theme.
+const boardWatch = new MutationObserver((changes) => {
+  const step = document.getElementById("path-body");
+  if (step && changes.some((c) => c.target === view)) boardWatch.observe(step, { childList: true });
+  document.getElementById("app").toggleAttribute("data-board", Boolean(view.querySelector(":scope > .puzzle, #path-body > :is(.tr, .tp-stage, .end-see)")));
+});
+boardWatch.observe(view, { childList: true });
 
 // A phone turns its screen off after half a minute without a touch, in the middle of a thought. It stays on while a
 // board is open, until five minutes after the last touch, and while your games are being analysed.

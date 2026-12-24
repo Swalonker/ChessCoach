@@ -613,6 +613,7 @@ export async function showBooks(deps) {
   app = deps;
   stop();
   app.setNav("books");
+  document.getElementById("app").dataset.layout = "shelf";      // on a computer the books stand side by side
   app.track("view-books");
   app.loading();
   let all;

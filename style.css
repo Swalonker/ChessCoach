@@ -349,6 +349,10 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   /* A page of the home tab that reads as one column: a form. */
   #app[data-layout="narrow"] #view { display: block; max-width: 608px; }
   #app[data-layout="narrow"] #view > * { margin: 12px 0; }
+  /* The Books page: three side by side, so the whole shelf is in view. */
+  #app[data-layout="shelf"] #view { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: none; }
+  #app[data-layout="shelf"] #view > .card { margin: 0; grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; }
+  #app[data-layout="shelf"] #view > .section { grid-column: 1 / -1; margin-bottom: 0; }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
   #app[data-view] #view > :is(h2, h3).section { margin: 12px 4px -4px; }
@@ -2521,6 +2525,7 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .book-bar-title b { font-family: var(--display); font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .book-bar-title small { color: var(--muted); font-size: 0.8rem; }
 .book-bar .book-open, .book-bar .book-read { width: auto; flex: none; padding: 9px 14px; font-size: 0.9rem; margin: 0; }
+@media (max-width: 359px) { .book-bar .course-author { display: none; } }      /* the name of the book needs the room */
 .book-stage { position: relative; display: flex; gap: 2px; height: var(--book-h); outline: none; margin-bottom: 10px; }
 .book-page { --text: #2a2118; --muted: #6d5d49; --card-edge: #cdbd9c; --accent: #86561a; --accent-ink: #fff7e6; --card: #f1e7cf; --bg: #f1e7cf;
   display: none; flex-direction: column; flex: 1 1 0; min-width: 0; height: var(--book-h); color: var(--text);
@@ -3198,10 +3203,13 @@ button.upd-row { cursor: pointer; }
   .end-ctl { position: static; background: none; }
 }
 @media (min-width: 900px) {
-  .end-pick.with-board { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; }
-  .end-kind { min-width: 0; flex: 1 1 22%; }
+  /* The kinds in one row; under them the board with its name, all of it in view on a low window, and the list. */
+  .end-pick.with-board { grid-template: auto 1fr / clamp(260px, calc(100vh - 344px), 380px) minmax(0, 1fr); gap: 14px 24px; }
+  .end-pick .path-pick-board { display: contents; }
+  .end-pick .end-kinds { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; }
+  .end-pick .end-kind { flex: 1 1 0; min-width: 0; }
+  .end-pick .end-stage { position: sticky; top: 14px; align-self: start; }
 }
-@media (min-width: 900px) { .end-kind b { white-space: normal; text-align: center; line-height: 1.15; } }
 
 /* -------------------------------------------------------------- thumbs */
 /* On a touch screen the small buttons and links answer to a tap just beside them too. They look the same. */
@@ -3275,11 +3283,41 @@ button.upd-row { cursor: pointer; }
   [data-board] .fav { min-width: 40px; padding: 6px; }
   [data-board] .puzzle .captured { width: auto; max-width: none; }
   [data-board] .puzzle .cap-above:empty { display: none; }
+  /* A lesson: the coach's words over the buttons, so a smaller portrait and no row for the captured pieces. */
+  [data-board] .course-board .captured { display: none; }
+  [data-board] .course-board .course-coach { --coach-face: 52px; }
+  [data-board] .course-board #prompt .course-coach:not([hidden]) { column-gap: 14px; }
+  [data-board] .course-board:has(.cat-line) #prompt { margin-top: 0; }
+  [data-board] .course-board #prompt .walk-say { padding: 8px 12px; font-size: 0.88rem; line-height: 1.36; }
   [data-board] .category { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-board] .puzzle > .side > .scroll > .card:first-child { margin-top: 8px; }
   [data-board] .board-say { gap: 8px; padding: 6px 10px 7px 6px; border-radius: 13px; }
   [data-board] .board-say .bs-face { width: 30px; height: 30px; }
   [data-board] .board-say .bs-text { font-size: 0.78rem; line-height: 1.28; }
+
+  /* The open step of a learning path when it is one board with words (a chapter of a tactic, a theme, an ending): the
+     same, with the title, the steps, the words and the buttons in the column. */
+  [data-board] :is(.tr-board .board-wrap, .tp-board:not(.tp-still) .board-wrap, .tp-still, #end-board, .end-see-board > .tree-board) { position: fixed; top: 12px; left: var(--from-left);
+    width: var(--at-side); max-width: none; margin: 0; }
+  #app[data-board][data-layout="theme"] > .nav { display: none; }
+  [data-board] .path { display: block; margin: 0; }
+  [data-board] .path > .path-head { margin: 0 0 6px; }
+  [data-board] .path > .path-steps { gap: 4px; margin: 0 0 8px; }
+  [data-board] :is(.tr-stage, .tp-stage) { display: block; }
+  [data-board] .end-see { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  [data-board] :is(.tr-board, .end-see-board) { min-height: 0; max-width: none; margin: 0; }
+  [data-board] :is(.tr-side, .tp-side) { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+  #app[data-board][data-layout="theme"] .top { margin-bottom: 2px; }
+  [data-board] :is(.tr-line, .tr-about, .tr-list) { display: none; }      /* "3 / 11" stands beside the title */
+  [data-board] .tr-side > .tr-coach:not([hidden]) { display: grid; grid-template: auto 1fr / auto minmax(0, 1fr); column-gap: 14px; margin: 0; --coach-face: 52px; }
+  [data-board] .tr-coach .course-who { display: contents; }
+  [data-board] .tr-coach .course-face { grid-row: 1 / -1; align-self: start; }
+  [data-board] .tr-coach .course-move { margin: 0 0 4px; }
+  [data-board] .tr-coach .walk-say { margin: 0; padding: 8px 12px; font-size: 0.88rem; line-height: 1.36; align-self: start; }
+  [data-board] .tr-coach .walk-say::before { top: 12px; left: -11px; width: 12px; height: 16px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
+  @media (max-width: 700px) { [data-board] .tr-dock { padding-top: 4px; padding-bottom: 8px; } [data-board] .tr-side > .tr-coach:not([hidden]) { --coach-face: 40px; column-gap: 12px; } [data-board] .tr-coach .walk-say, [data-board] .course-board #prompt .walk-say { padding: 7px 10px; font-size: 0.82rem; line-height: 1.32; } }
+  [data-board] .tp-course .path-num { display: none; }
+  [data-board] :is(.tr-dock, .end-ctl) { position: fixed; bottom: 0; left: calc(var(--from-left) + var(--at-side) + 8px); right: 0; z-index: 20; margin: 0; padding: 10px 16px; background: var(--bg); }
 
   /* Every other page: the logo, the tabs and the buttons in one row, the page as wide as the window, and no board higher than it. */
   #app { --high: 100vh; }
@@ -3298,9 +3336,10 @@ button.upd-row { cursor: pointer; }
   #app:not([data-board]) > .nav:not([hidden]) { display: grid; }
   #app:not([data-board]) > #view { grid-column: 1 / -1; min-width: 0; }
   #app:not([data-board]) :is(.open-pick .board-wrap, .tp-now .board-wrap, .mini, .open-big) { max-width: var(--tall); margin-left: auto; margin-right: auto; }
-  :is(.tp-page, .path.seeing) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; align-items: center; margin: 0; }
-  :is(.tp-page, .path.seeing) > :is(.path-head, .path-steps) { max-width: none; margin: 0; }
-  :is(.tp-page, .path.seeing) > .path-body { grid-column: 1 / -1; min-width: 0; }
+  #app:not([data-board]) :is(.tp-page, .path.seeing) { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 0; }      /* the title and the steps in one row, or in two */
+  #app:not([data-board]) :is(.tp-page, .path.seeing) > :is(.path-head, .path-steps) { max-width: none; margin: 0; }
+  #app:not([data-board]) :is(.tp-page, .path.seeing) > .path-steps { flex: 1 1 auto; }
+  #app:not([data-board]) :is(.tp-page, .path.seeing) > .path-body { flex: 1 0 100%; min-width: 0; }
   :is(.tp-page, .path.seeing) :is(.path-head-pic, .path-step-pic, .path-name .eyebrow) { display: none; }
   :is(.tp-page, .path.seeing) .path-name h2 { font-size: 1.2rem; }
   :is(.tp-page, .path.seeing) .path-steps { display: flex; gap: 6px; }
@@ -3311,7 +3350,15 @@ button.upd-row { cursor: pointer; }
   .path-pick.with-board, .tp-stage { grid-template-columns: var(--tall) minmax(0, 1fr); gap: 16px; align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 10px; }
   .path-pick.with-board .path-pick-board:has(.open-pick-head) { top: -30px; }      /* its heading gives way to the board */
-  .tp-page .tp-board .board-wrap, .tp-page .tp-still { max-width: none; }
+  .end-pick.with-board { grid-template: auto auto / calc(var(--tall) - 58px) minmax(0, 1fr); gap: 10px 20px; }      /* the kinds, then the board with its name and the list */
+  .end-pick .path-pick-board { display: contents; }
+  .end-pick .end-kinds { grid-column: 1 / -1; min-width: 0; margin: 0; flex-wrap: nowrap; }
+  .end-pick .end-kind { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
+  .end-pick .end-kind b { white-space: nowrap; }
+  .end-pick .end-stage { position: sticky; top: 10px; }
+  #app[data-layout="shelf"] #view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #app[data-layout="shelf"] #view > .card { margin: 0; grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; }
+  #app[data-layout="shelf"] #view > .section { grid-column: 1 / -1; margin-bottom: 0; }
   .open-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .open-ideas > .open-plans { grid-column: 2; grid-row: 2 / span 2; }
   .open-ideas > .card:nth-child(-n+2) { align-self: stretch; }
