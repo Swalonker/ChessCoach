@@ -108,7 +108,6 @@ draw: b:a5c4
 hint: Step back with the bishop to a square where it also guards e4.
 + Bd3 | The bishop is safe and guards e4, as in the lesson. Now b4 is a real threat: the knight on a5 has no square to go to, so Black must find ...c5 at once. | w:b2b4 s:a5
 + Be2 | Also safe. The same b4 idea is in the air, and the bishop keeps an eye on g4.
-- Bb5+ | The check only helps Black: ...c6 gains time on the bishop and opens a way back for the knight.
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 4. d4 d6 5. d5 Nd4
 ? The knight jumps forward instead of going home. It is attacked once and defended once. Count what happens if you take it.
