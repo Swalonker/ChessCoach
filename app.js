@@ -1535,10 +1535,10 @@ function wireFresh() {
 
 // The card on the home page while your games are being analysed: how far it is, and Stop.
 function busyCard(on) {
-  const load = document.getElementById("main-load"), hero = load && load.closest(".hero");
+  const load = document.getElementById("main-load");
   if (!load) return;
   load.disabled = on;
-  if (hero) hero.classList.toggle("busy", on);
+  load.closest(".card").classList.toggle("busy", on);
   document.getElementById("main-busy").hidden = !on;
   document.getElementById("main-stop").onclick = () => { if (state.importing) state.importing.abort(); };
 }
@@ -1694,12 +1694,16 @@ function analysed(records, stopped) {
 // Reports how far the analysis of `total` games is, and how long the rest will take. The bar goes from `from` to `to`.
 function howFar(total, from = 0, to = 100) {
   const started = performance.now(), parts = new Array(total).fill(0);
+  let text = "", over = -1, told = 0;
   return (i, part) => {
     parts[i] = part;
-    const done = parts.reduce((a, b) => a + b, 0);
-    const left = done < 0.5 ? 0 : Math.round((performance.now() - started) / done * (total - done) / 1000);
-    waitChip(`${parts.filter((x) => x >= 1).length} of ${total} games done`
-      + (left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""), from + (to - from) * done / total);
+    const now = performance.now(), done = parts.reduce((a, b) => a + b, 0), games = parts.filter((x) => x >= 1).length;
+    if (games !== over || now - told > 1000) {        // the seconds change once a second, not with every position
+      const left = done < 0.5 ? 0 : Math.round((now - started) / done * (total - done) / 1000);
+      text = `${games} of ${total} games${left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""}`;
+      [over, told] = [games, now];
+    }
+    waitChip(text, from + (to - from) * done / total);
   };
 }
 
@@ -3017,18 +3021,15 @@ async function runImport(games, player, nodes) {
   const first = !state.games.length, controller = new AbortController();
   state.importing = controller;
   setNav("home", { deep: true });
-  view.innerHTML = `
-    <div class="card main-card${first ? " hero busy" : ""}"><div class="hero-text">
+  view.innerHTML = `<div class="card main-card hero busy"><div class="hero-text">
       <h2>Analysing your games</h2>
       ${progressHtml("Starting the engine…")}
       <div id="main-busy">
-        ${allMistakes().length ? `<button class="btn" id="wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
+        ${allMistakes().length ? `<button class="btn quiet" id="main-wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
         <button class="btn secondary" id="main-stop">Stop</button>
-      </div></div>
-      ${first ? '<div id="demo" class="demo"></div>' : ""}
-    </div>`;
-  const card = view.firstElementChild, waitDrop = document.getElementById("wait-drop");
-  if (first) playDemo(document.getElementById("demo"));
+      </div></div><div id="demo" class="demo"></div></div>`;
+  const card = view.firstElementChild, waitDrop = document.getElementById("main-wait-drop");
+  playDemo(document.getElementById("demo"));
   document.getElementById("main-stop").onclick = () => controller.abort();
   if (waitDrop) waitDrop.onclick = () => { window.scrollTo(0, 0); startDrop(); };
 
