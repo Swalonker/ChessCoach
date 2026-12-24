@@ -4,12 +4,12 @@
 //
 // app.js hands in what this page needs (see showScout), as it does for Bots.
 
-import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261225x";
-import { british } from "./pieces.js?v=20261225x";
-import { siteSwitch } from "./first.js?v=20261225x";
-import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261225x";
+import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261225z";
+import { british } from "./pieces.js?v=20261225z";
+import { siteSwitch } from "./first.js?v=20261225z";
+import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261225z";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261225x";
+  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261225z";
 
 const BATCH = 10;                 // games the engine goes through at a time
 const NODES = 30000;              // the same budget as a quick import of your own games
