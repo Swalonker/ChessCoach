@@ -4,16 +4,16 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261225q";
-import * as aiCoach from "./coachaccess.js?v=20261225q";
-import { BOOKS } from "./authors.js?v=20261225q";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225q";
-import { boardSay as onBoard } from "./boardsay.js?v=20261225q";
-import { logAttempt } from "./traininglog.js?v=20261225q";
-import { follow } from "./bookfollow.js?v=20261225q";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225q";
+import * as core from "./core.js?v=20261225n";
+import * as aiCoach from "./coachaccess.js?v=20261225n";
+import { BOOKS } from "./authors.js?v=20261225n";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225n";
+import { boardSay as onBoard } from "./boardsay.js?v=20261225n";
+import { logAttempt } from "./traininglog.js?v=20261225n";
+import { follow } from "./bookfollow.js?v=20261225n";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225n";
 
-const V = "20261225q";
+const V = "20261225n";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
