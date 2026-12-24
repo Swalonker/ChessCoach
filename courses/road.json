@@ -35,7 +35,15 @@
   {"title":"Bishops and knights","of":"Part II","no":"6","at":22,"n":9,"fen":"8/2k5/8/2P1P3/3K4/5b2/8/4B3 w - - 0 1","side":"b"},
   {"title":"Rook against bishop or knight","of":"Part II","no":"7","at":27,"n":9,"fen":"8/8/8/8/3B4/5k2/r7/6K1 w - - 0 1","side":"w"},
   {"title":"Queens","of":"Part II","no":"8","at":32,"n":8,"fen":"8/8/8/1K6/8/8/3pk3/6Q1 w - - 0 1","side":"w"},
-  {"title":"Finding the plan","of":"Part II","no":"9","at":36,"n":6,"fen":"3rk3/5ppp/8/8/8/8/1P3PPP/3R2K1 w - - 0 1","side":"w"}
+  {"title":"Finding the plan","of":"Part II","no":"9","at":36,"n":6,"fen":"3rk3/5ppp/8/8/8/8/1P3PPP/3R2K1 w - - 0 1","side":"w"},
+  {"title":"Queen and pawn","of":"Part III","no":"10","at":39,"n":11,"fen":"6k1/1P3pp1/7p/4p3/1q6/6P1/5P1K/5Q2 w - - 0 1","side":"w"},
+  {"title":"The king cut off","of":"Part III","no":"11","at":44,"n":9,"fen":"3r4/8/6k1/8/3P4/3K4/8/5R2 w - - 0 1","side":"w"},
+  {"title":"Rooks and many pawns","of":"Part III","no":"12","at":48,"n":10,"fen":"5k2/p1p4R/1pr5/3p1pP1/P2P1P2/2P2K2/8/8 w - - 0 1","side":"w"},
+  {"title":"Rook against pawns","of":"Part III","no":"13","at":52,"n":11,"fen":"8/2K5/8/3k4/2p5/8/8/R7 w - - 0 1","side":"w"},
+  {"title":"Kings and pawns, deeper","of":"Part III","no":"14","at":57,"n":13,"fen":"6k1/8/8/8/8/8/3P4/7K w - - 0 1","side":"w"},
+  {"title":"Knights and bishops, deeper","of":"Part III","no":"15","at":63,"n":9,"fen":"8/8/8/8/8/2k5/1p6/1N5K b - - 0 1","side":"w"},
+  {"title":"Draws you can build","of":"Part III","no":"16","at":67,"n":8,"fen":"6k1/6p1/5r2/8/8/8/3Q4/6K1 w - - 0 1","side":"b"},
+  {"title":"Winning a won game","of":"Part III","no":"17","at":70,"n":8,"fen":"8/8/7k/P7/4KP2/7p/8/8 w - - 0 1","side":"w"}
 ],
 "book-plan": [
   {"title":"Read the pawns","of":"The pawns","no":"1","at":0,"n":4,"fen":"r4k2/5ppp/1pp2n2/5N2/1P2P3/2n1BP2/P5PP/2R3K1 b - - 6 25","side":"b"},
