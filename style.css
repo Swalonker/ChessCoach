@@ -342,6 +342,9 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
     gap: 16px; align-items: stretch; margin-top: 12px;
   }
   #app[data-view="home"] #view > *, #app[data-view="puzzles"] #view > *, #app[data-view="strategy"] #view > *, #app[data-view="practice"] #view > *, #app[data-view="profile"] #view > *, #app[data-view="weak"] #view > * { margin: 0; }
+  /* A page of the home tab that reads as one column: a form. */
+  #app[data-layout="narrow"] #view { display: block; max-width: 608px; }
+  #app[data-layout="narrow"] #view > * { margin: 12px 0; }
   #app[data-view] #view > :not(.card):not(details), #app[data-view] #view > .span,
   #app[data-view] #view > :is(.wide, .progress-card, .lessons-teaser, .hero, .verdict) { grid-column: 1 / -1; }
   #app[data-view] #view > :is(h2, h3).section { margin: 12px 4px -4px; }
@@ -3087,3 +3090,34 @@ button.upd-row { cursor: pointer; }
 .course-board.talk-on-board #prompt .course-coach:has(#say-ai[hidden]):has(#plan-steps[hidden]):has(#coach-why[hidden]) { display: none; }
 .board-say.below { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); background: #f4ecdc; }
 .board-say.away { visibility: hidden; }
+
+/* -------------------------------------------------- a phone on its side */
+/* The whole board stands still on the left; the header, the words and the buttons are a column beside it, with the
+   sizes they have on an upright phone. app.js sets data-board on a page with a board.
+   svh: the board keeps its size when the address bar slides away. */
+@media (max-height: 500px) and (max-width: 959px) and (orientation: landscape) {
+  #app[data-board] { --at-side: min(calc(100vh - 24px), 56vw); --from-left: max(12px, env(safe-area-inset-left)); --coach-face: 72px;
+    max-width: none; min-height: 0; padding-top: 8px; padding-left: calc(var(--from-left) + var(--at-side) + 24px); padding-bottom: 76px; }
+  @supports (height: 1svh) { #app[data-board] { --at-side: min(calc(100svh - 24px), 56vw); } }
+  [data-board] .puzzle .board-wrap { position: fixed; top: 12px; left: var(--from-left); width: var(--at-side); max-width: none; margin: 0; }
+  [data-board] .puzzle .dock { left: calc(var(--from-left) + var(--at-side) + 8px); padding: 10px 16px; }
+  [data-board] .puzzle .dock > div { max-width: none; }
+  [data-board] .puzzle .dock .btn { padding: 12px 8px; }
+  [data-board] .stages { gap: 4px; font-size: 0.76rem; }
+  [data-board] .stages span { padding: 3px 8px; }
+  [data-board] .top { padding: 0 0 13px; margin-bottom: 8px; }
+  [data-board] .brand-logo { width: 38px; height: 38px; }
+  [data-board] .engine, [data-board] .fav span, [data-board] .puzzle-aids .aid-state { display: none; }
+  [data-board] .nav { padding: 3px; gap: 2px; }
+  [data-board] .nav > button { padding: 8px 1px; font-size: 0.8rem; letter-spacing: -0.01em; white-space: nowrap; }
+  [data-board] .fav { min-width: 40px; padding: 6px; }
+  [data-board] .puzzle .captured { width: auto; max-width: none; }
+  [data-board] .puzzle .cap-above:empty { display: none; }
+  [data-board] .category { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-board] .puzzle > .side > .scroll > .card:first-child { margin-top: 8px; }
+  [data-board] .board-say { gap: 8px; padding: 6px 10px 7px 6px; border-radius: 13px; }
+  [data-board] .board-say .bs-face { width: 30px; height: 30px; }
+  [data-board] .board-say .bs-text { font-size: 0.78rem; line-height: 1.28; }
+  /* Other pages: no board is higher than the window. */
+  .open-pick .board-wrap, .tp-now .board-wrap, .open-play .mini { max-width: calc(100vh - 28px); margin-left: auto; margin-right: auto; }
+}

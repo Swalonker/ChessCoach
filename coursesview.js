@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224n";
-import * as aiCoach from "./coachaccess.js?v=20261224n";
-import { BOOKS } from "./authors.js?v=20261224n";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224n";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224n";
-import { logAttempt } from "./traininglog.js?v=20261224n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224n";
+import * as core from "./core.js?v=20261224o";
+import * as aiCoach from "./coachaccess.js?v=20261224o";
+import { BOOKS } from "./authors.js?v=20261224o";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224o";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224o";
+import { logAttempt } from "./traininglog.js?v=20261224o";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224o";
 
-const V = "20261224n";
+const V = "20261224o";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -438,11 +438,12 @@ export function chapterRows(course, knows, punish = "") {
 
 // One line: its board with the move that makes it its own, its name, and what you know of it (html).
 export function lineTile(course, line, state) {
-  const pic = linePicture(course, line);
+  const pic = linePicture(course, line), said = [pic.theirs, pic.mine].filter(Boolean);
+  const name = [...said, said.join(" ")].includes(line.name) ? "" : `<span class="line-name">${oneWord(esc(line.name))}</span>`;     // a name that is only its move stands there already
   return `<button class="line-tile" data-line="${line.id}">
         <span class="tree-board">${picture(pic)}</span>
         ${pic.theirs ? `<span class="tree-move theirs">${esc(pic.theirs)}</span>` : ""}${pic.mine ? `<span class="tree-move mine">${esc(pic.mine)}</span>` : ""}
-        <span class="line-name">${oneWord(esc(line.name))}</span>${state}</button>`;
+        ${name}${state}</button>`;
 }
 
 // A small board with its arrows: { fen, side, last, arrows: [[uci, color]] }.
@@ -2029,8 +2030,8 @@ const say = (text) => coach("", text);
 // The coach's words on the board itself (boardsay.js); the side box then keeps only the extras.
 function boardSay(move, text, tag = "") {
   const wrap = document.querySelector(".course-board .board-wrap"), page = document.querySelector(".course-board");
-  // On a computer the board fills the window's height, so with no free part of the
-  // board the words stay in the column beside it.
+  // On a computer, and on a phone on its side, the board fills the window's height, so with no free
+  // part of the board the words stay in the column beside it.
   const el = onBoard(wrap, text || move ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
   const on = () => Boolean(text || move) && el && !el.classList.contains("away");
   if (page) page.classList.toggle("talk-on-board", on());

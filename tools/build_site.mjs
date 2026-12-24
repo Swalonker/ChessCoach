@@ -84,7 +84,7 @@ const modules = new Map(), NAMELESS = "-00000000.js";
   return find;
 })("first")("app");
 await Promise.all([...modules].map(async ([name, m]) => {
-  m.small = await transform(m.code, { format: "esm", minify: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
+  m.small = await transform(m.code, { format: "esm", minify: true, treeShaking: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
     sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
 }));
 // A file is named after what is in it and in everything it can lead to, because their names are in it.

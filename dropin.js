@@ -30,7 +30,8 @@ export function pace(count, forward = false) {
  * board. A click, a tap or a key skips to the end.
  */
 export function dropIn({ root, board, title, frames: all, show, forward = false, whole = false }) {
-  const calm = gentle() || forward;      // fast-forwarding stays on the same board: no zoom
+  const still = getComputedStyle(root.querySelector(".board-wrap")).position === "fixed";      // a phone on its side
+  const calm = gentle() || forward || still;      // fast-forwarding stays on the same board: no zoom
   // `whole`: every move from the start, the early ones quicker, the last MAX_FRAMES at the normal pace.
   const frames = whole ? all : all.slice(-MAX_FRAMES);
   const quick = Math.max(0, frames.length - MAX_FRAMES);
