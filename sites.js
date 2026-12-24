@@ -23,13 +23,24 @@ export function siteBox(name) {
 }
 
 // ------------------------------------------------------ what a game file says
-/** One line of a PGN's head: tag(pgn, "WhiteElo"). */
-export const tag = (pgn, name) => { const line = new RegExp(`^\\[${name} "([^"]*)"\\]`, "m").exec(pgn || ""); return line ? line[1] : ""; };
+/** One line of a PGN's head: tag(pgn, "WhiteElo"). The head ends at the first empty line; the moves behind it are not looked at. */
+export function tag(pgn, name) {
+  const text = pgn || "", end = text.indexOf("\n\n");
+  const line = new RegExp(`^\\[${name} "([^"]*)"\\]`, "m").exec(end < 0 ? text : text.slice(0, end));
+  return line ? line[1] : "";
+}
 
 /** The site a game was played on: "lichess", "chesscom", or "" for a game from anywhere else. */
 export function siteOf(pgn) {
-  const at = `${tag(pgn, "Site")} ${tag(pgn, "Link")}`;
-  return /lichess\.org/i.test(at) ? "lichess" : /chess\.com/i.test(at) ? "chesscom" : "";
+  const at = tag(pgn, "Site");
+  if (/lichess\.org/i.test(at)) return "lichess";
+  return /chess\.com/i.test(at) || /chess\.com/i.test(tag(pgn, "Link")) ? "chesscom" : "";
+}
+
+/** Do these games come from more than one site? Then a list of them says which. */
+export function mixed(games) {
+  let first = "";
+  return games.some((game) => { const site = siteOf(game.pgn); first = first || site; return Boolean(site) && site !== first; });
 }
 
 /** The page of a game on the site it was played on, or "". On Lichess it opens at the same move and from your side. */
@@ -189,6 +200,23 @@ const MONTH_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/ga
 export async function chesscomMonths(download, name) {
   const list = JSON.parse(await download(`https://api.chess.com/pub/player/${encodeURIComponent(name.toLowerCase())}/games/archives`));
   return (Array.isArray(list.archives) ? list.archives : []).filter((url) => typeof url === "string" && MONTH_URL.test(url)).reverse();
+}
+
+/**
+ * A game of Chess.com by its number, as PGN. The site hands out whole months of a player and no single games, so
+ * it is looked for in the newest `months` of these players; "" if it is in none of them.
+ */
+export async function chesscomById(download, names, id, report, months = 3) {
+  for (const name of names) {
+    report(`Looking for that game among those of ${name}…`);
+    for (const url of (await chesscomMonths(download, name)).slice(0, months)) {
+      const text = await download(url + "/pgn"), at = text.search(new RegExp(`^\\[Link "[^"]*/${id}"\\]`, "m"));
+      if (at < 0) continue;
+      const next = text.indexOf("\n[Event ", at);
+      return text.slice(text.lastIndexOf("[Event ", at), next < 0 ? undefined : next);
+    }
+  }
+  return "";
 }
 
 /** Someone else's newest games from either site, at least `max` where there are as many, no more than `months` of Chess.com. */

@@ -10,9 +10,9 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Position, replay, gameMoves } from "./position.js?v=20261225w";
-import { isAttack, openingOf } from "./strategy.js?v=20261225w";
-import { VALUE, exchange, forkBy, linesBy, risk } from "./facts.js?v=20261225w";
+import { Position, replay, gameMoves } from "./position.js?v=20261225y";
+import { isAttack, openingOf } from "./strategy.js?v=20261225y";
+import { VALUE, exchange, forkBy, linesBy, risk } from "./facts.js?v=20261225y";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
