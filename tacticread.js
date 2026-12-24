@@ -1,7 +1,7 @@
 // A chapter of a tactics course (courses/tactics/<theme>.json, written in
 // tools/tactics/ and built by tools/build_tactics.mjs), one page at a time: a board,
 // the coach's words on its empty part (boardsay.js; under it when it is full), and
-// his questions, answered on the board: tap a piece, find the move, or choose. A wrong
+// his questions, answered on the board: tap a square, find the move, or choose. A wrong
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
@@ -44,11 +44,14 @@ const numbered = (fen, san) => `${fen.split(" ")[5]}${fen.split(" ")[1] === "w" 
  * Shows a chapter in `host`. o: { Board, face (the coach's picture, html), at (page to open),
  * solved (pages whose question was answered before), title and eyebrow (of the card on a
  * computer), up ({ label, go }: what is before the first page), end ({ label, go }: what comes after the last),
- * onPage(i), onSolved(i, first): first = at the first try, book(id, chapter) }.
+ * onPage(i), onSolved(i, first): first = at the first try, book(id, chapter, its title),
+ * books (the titles of the chapters that are linked), onShow(page, { wrap, flipped, when, fen }):
+ * the board was drawn anew, when = "open" (another page, its moves still to come), "page", "yours"
+ * (your move), "found" (one of several squares), "wrong" (a wrong move stands there) or "done" }.
  */
 export function readChapter(host, chapter, o) {
   const { Board } = o, pages = chapter.pages, solved = new Set(o.solved || []);
-  let i = 0, turn = 0, at = 0, tries = 0, flipped = null, moving = null, mode = "", retry = null;
+  let i = 0, turn = 0, at = 0, tries = 0, flipped = null, moving = null, mode = "", retry = null, found = [];
   host.innerHTML = `<div class="tr">
     <div class="tr-line"><i></i></div>
     <div class="tr-stage">
@@ -76,11 +79,12 @@ export function readChapter(host, chapter, o) {
   }
   host.addEventListener("click", (e) => {
     const link = e.target.closest("[data-book]"), row = e.target.closest("[data-page]");
-    if (link) { e.preventDefault(); const [id, ch] = link.dataset.book.split(":"); o.book(id, Number(ch)); }
+    if (link) { e.preventDefault(); const [id, ch] = link.dataset.book.split(":"); o.book(id, Number(ch), (o.books || {})[link.dataset.book]); }
     if (row) open(Number(row.dataset.page), false);
   });
 
   const pose = (fen, more = {}) => Board.show({ fen, legal: [], interactive: false, last: null, arrows: [], lane: null, ...more });
+  const shown = (when, fen) => { if (o.onShow) o.onShow(pages[i], { wrap, flipped, when, fen }); };
   function turnTo(me, fen) {
     if (flipped === (me === "b")) return;
     flipped = me === "b";
@@ -121,7 +125,7 @@ export function readChapter(host, chapter, o) {
 
   async function open(k, forward = true) {
     const t = (turn += 1), p = pages[k];
-    i = k; at = 0; tries = 0; mode = "";
+    i = k; at = 0; tries = 0; mode = ""; found = [];
     p.fens = p.fens || after(p.fen, p.moves);
     if (p.ask && p.ask.line && !p.ask.fens) p.ask.fens = after(p.fens[p.fens.length - 1], p.ask.line);
     if (o.onPage) o.onPage(i);
@@ -130,6 +134,7 @@ export function readChapter(host, chapter, o) {
     if (rows[i].offsetParent) rows[i].parentElement.parentElement.scrollTop = Math.max(0, rows[i].offsetTop - 120);
     turnTo(p.me || chapter.me, p.fens[0]);
     heat(null);
+    shown("open", p.fens[0]);
     moving = p.moves && forward && !calm() ? p : null;
     buttons([back(), next()]);
     if (moving) {
@@ -149,12 +154,32 @@ export function readChapter(host, chapter, o) {
     moving = null;
     pose(p.fens[p.fens.length - 1], { last: p.moves ? ends(p.moves[p.moves.length - 1]) : null, arrows: marks(p.draw, p.me || chapter.me), lane: p.lane });
     heat(p.heat);
-    const aim = a && a.line ? ends(a.line[0]) : a && a.tap ? [a.tap] : [];
+    const aim = a && a.line ? ends(a.line[0]) : a && !a.pick ? spots(a) : [];
     speak(p.move ? `${p.head} · ${p.move}` : p.head, p.say, [...aim, ...(p.lane || []), ...Object.keys(p.heat || {}).filter((sq) => p.heat[sq] >= 3)]);
+    if (!a || !a.line) shown("page", p.fens[p.fens.length - 1]);
     if (!a) return buttons([back(), next()]);
     if (a.pick) return choose();
     if (a.line) yours(); else mode = "tap";
     ready();
+  }
+  // The squares to tap: any one of `tap`, or every one of `find`.
+  const spots = (a) => a.find || a.tap.split(" ");
+  function tapped(sq) {
+    const p = pages[i], a = p.ask, all = spots(a);
+    if (found.includes(sq)) return;
+    if (!all.includes(sq)) {
+      tries += 1;
+      Board.react("bad");
+      return speak(found.length ? `${p.head} · ${found.length} of ${all.length}` : p.head, a.no, all);
+    }
+    Board.react("good");
+    found.push(sq);
+    if (a.tap || found.length === all.length) return finish(a.yes);
+    const fen = p.fens[p.fens.length - 1];
+    pose(fen, { last: p.moves ? ends(p.moves[p.moves.length - 1]) : null, lane: p.lane,
+      arrows: [...marks(p.draw, p.me || chapter.me), ...found.map((square) => ({ square, color: SPOT }))] });
+    speak(`${p.head} · ${found.length} of ${all.length}`, p.say, all);
+    shown("found", fen);
   }
   // Under a question: a way out of it, or on when it was answered before.
   const ready = () => buttons([back(), solved.has(i) ? next() : { text: "Show me", go: show }]);
@@ -173,6 +198,7 @@ export function readChapter(host, chapter, o) {
     const ring = tries >= 2 ? [{ square: a.line[2 * at].uci.slice(0, 2), color: SPOT }] : [];
     pose(fen, { legal: legalMoves(fen), interactive: true, last: reply ? ends(reply) : p.moves ? ends(p.moves[p.moves.length - 1]) : null,
       arrows: [...(reply ? [{ uci: reply.uci, color: THEIRS, opacity: 0.85 }] : marks(p.draw, me)), ...ring], lane: at ? null : p.lane });
+    shown("yours", fen);
     if (at) speak(`${p.head} · ${numbered(a.fens[2 * at - 1], reply.san)}`, p.say, ends(a.line[2 * at]));
   }
   async function played(uci) {
@@ -183,6 +209,7 @@ export function readChapter(host, chapter, o) {
     if (!at && a.also && a.also[uci]) {                // another move that does it as well
       Board.react("good");
       pose(board.fen(), { last: [m.from, m.to] });
+      shown("done", board.fen());
       return done(a.also[uci], numbered(a.fens[0], m.san));
     }
     tries += 1;
@@ -192,6 +219,7 @@ export function readChapter(host, chapter, o) {
     const why = (at ? no[uci + n] : no[uci]) || (at && no["*@2"]) || (!at && other && no.piece) || no["*"];
     const answer = ((a.re || [])[at] || "").split(" ").find((x) => x.startsWith(uci));
     pose(board.fen(), { last: [m.from, m.to], arrows: answer ? [{ uci: answer.slice(uci.length), color: OTHER, opacity: 0.85 }] : [] });
+    shown("wrong", board.fen());
     speak(`Not ${m.san}`, why, [m.to]);
     mode = "again";
     retry = () => {
@@ -236,7 +264,9 @@ export function readChapter(host, chapter, o) {
       if (!live(t)) return;
       end = fens[fens.length - 1]; last = a.after[a.after.length - 1];
     }
-    pose(end, { last: last ? ends(last) : null, arrows: marks(a.draw, p.me || chapter.me), lane: a.lane });
+    const drawn = a.draw || (a.find ? a.find.map((sq) => `s:${sq}`) : []);
+    pose(end, { last: last ? ends(last) : null, arrows: marks(drawn, p.me || chapter.me), lane: a.lane });
+    shown("done", end);
     done(text, move);
   }
   function done(text, move) {
@@ -251,7 +281,7 @@ export function readChapter(host, chapter, o) {
   function show() {
     const a = pages[i].ask;
     tries += 9;
-    if (a.tap) return finish(a.yes);
+    if (a.tap || a.find) return finish(a.yes);
     if (mode === "play" || mode === "again") on(true);
   }
   // Taps on the board: the answer to "tap it", and the way back from a wrong move (not the tap that made it).
@@ -261,12 +291,7 @@ export function readChapter(host, chapter, o) {
     const el = document.elementFromPoint(e.clientX, e.clientY), sq = el && el.closest(".sq");
     if (!sq) return;
     if (mode === "again" && fresh && retry) return retry();
-    if (mode !== "tap") return;
-    const a = pages[i].ask;
-    if (sq.dataset.sq === a.tap) { Board.react("good"); return finish(a.yes); }
-    tries += 1;
-    Board.react("bad");
-    speak(pages[i].head, a.no, [a.tap]);
+    if (mode === "tap") tapped(sq.dataset.sq);
   });
   const keys = (e) => {
     if (!wrap.isConnected) return window.removeEventListener("keydown", keys);
