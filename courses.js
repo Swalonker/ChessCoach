@@ -10,9 +10,9 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-import { logAttempt } from "./traininglog.js?v=20261225l";
-import { british } from "./pieces.js?v=20261225l";
-const V = "20261225l";
+import { logAttempt } from "./traininglog.js?v=20261225o";
+import { british } from "./pieces.js?v=20261225o";
+const V = "20261225o";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box

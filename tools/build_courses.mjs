@@ -602,6 +602,13 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".txt")).sort()) {
   const lines = course.chapters.reduce((n, c) => n + c.lines.length, 0);
   console.log(`== ${course.id}: ${course.chapters.length} chapters, ${lines} lines`);
   if (sf) await check(course, sf);
+  // A line's test of moves it never showed (an array on line.test) has no source here: keep the
+  // one of the last build, by line id, so that a rebuild never drops it.
+  if (existsSync(OUT + course.id + ".json")) {
+    const kept = new Map();
+    for (const c of JSON.parse(readFileSync(OUT + course.id + ".json", "utf8")).chapters || []) for (const l of c.lines || []) if (Array.isArray(l.test)) kept.set(l.id, l.test);
+    for (const c of course.chapters) for (const l of c.lines) if (kept.has(l.id) && l.test === undefined) l.test = kept.get(l.id);
+  }
   writeFileSync(OUT + course.id + ".json", JSON.stringify(course));
 }
 if (sf) sf.quit();
