@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261225d";
-import * as aiCoach from "./coachaccess.js?v=20261225d";
-import { BOOKS } from "./authors.js?v=20261225d";
-import { PIECES, miniArrow } from "./pieces.js?v=20261225d";
-import { boardSay as onBoard } from "./boardsay.js?v=20261225d";
-import { logAttempt } from "./traininglog.js?v=20261225d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225d";
+import * as core from "./core.js?v=20261225e";
+import * as aiCoach from "./coachaccess.js?v=20261225e";
+import { BOOKS } from "./authors.js?v=20261225e";
+import { PIECES, miniArrow } from "./pieces.js?v=20261225e";
+import { boardSay as onBoard } from "./boardsay.js?v=20261225e";
+import { logAttempt } from "./traininglog.js?v=20261225e";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225e";
 
-const V = "20261225d";
+const V = "20261225e";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
