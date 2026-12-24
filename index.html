@@ -182,6 +182,9 @@
   <link rel="modulepreload" href="traininglog.js?v=20261224r">
   <script type="module" src="app.js?v=20261224r"></script>
   <script>
+    // A book that comes with its address opens at its board: on a phone the board and the page fill the screen together.
+    var bar = innerWidth < 900 && document.querySelector(".book-bar");
+    if (bar) scrollTo(0, bar.getBoundingClientRect().top - 6);
     // A second visit opens from this browser's own copy of the site (sw.js).
     if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   </script>

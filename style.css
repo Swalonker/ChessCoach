@@ -115,7 +115,7 @@ button { touch-action: manipulation; }
 .btn:active { filter: brightness(0.92); }
 .pressed { opacity: 0.6; }          /* pressed before the app was there (first.js) */
 /* A board that came with its page has the size it has on a phone; on a wide screen the app measures it first. */
-@media (min-width: 700px) { .phone-first { visibility: hidden; } }
+@media (min-width: 700px), (max-height: 500px) and (orientation: landscape) { .phone-first { visibility: hidden; } }
 .btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--card-edge); }
 .btn.quiet { background: var(--card-edge); color: var(--text); font-weight: 600; }
 .btn:disabled { opacity: 0.45; }
