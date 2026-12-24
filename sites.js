@@ -23,13 +23,24 @@ export function siteBox(name) {
 }
 
 // ------------------------------------------------------ what a game file says
-/** One line of a PGN's head: tag(pgn, "WhiteElo"). */
-export const tag = (pgn, name) => { const line = new RegExp(`^\\[${name} "([^"]*)"\\]`, "m").exec(pgn || ""); return line ? line[1] : ""; };
+/** One line of a PGN's head: tag(pgn, "WhiteElo"). The head ends at the first empty line; the moves behind it are not looked at. */
+export function tag(pgn, name) {
+  const text = pgn || "", end = text.indexOf("\n\n");
+  const line = new RegExp(`^\\[${name} "([^"]*)"\\]`, "m").exec(end < 0 ? text : text.slice(0, end));
+  return line ? line[1] : "";
+}
 
 /** The site a game was played on: "lichess", "chesscom", or "" for a game from anywhere else. */
 export function siteOf(pgn) {
-  const at = `${tag(pgn, "Site")} ${tag(pgn, "Link")}`;
-  return /lichess\.org/i.test(at) ? "lichess" : /chess\.com/i.test(at) ? "chesscom" : "";
+  const at = tag(pgn, "Site");
+  if (/lichess\.org/i.test(at)) return "lichess";
+  return /chess\.com/i.test(at) || /chess\.com/i.test(tag(pgn, "Link")) ? "chesscom" : "";
+}
+
+/** Do these games come from more than one site? Then a list of them says which. */
+export function mixed(games) {
+  let first = "";
+  return games.some((game) => { const site = siteOf(game.pgn); first = first || site; return Boolean(site) && site !== first; });
 }
 
 /** The page of a game on the site it was played on, or "". On Lichess it opens at the same move and from your side. */

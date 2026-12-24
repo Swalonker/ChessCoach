@@ -22,7 +22,7 @@ import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./fir
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225n";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261225n";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225n";
-import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225n";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225n";
 import { playerProfile } from "./profile.js?v=20261225n";
 import { Chess } from "./chess.js?v=20261225n";
 import { Position, gameMoves } from "./position.js?v=20261225n";
@@ -1011,7 +1011,7 @@ function updatesCard() {
     <summary><span class="upd-date">${label}</span><span class="upd-count">${count}</span></summary>
     <div class="upd-list">${body}</div></details>`;
   const day = (d) => fold(d.date, name(d.date) + (d === days[0] && d.fresh ? `<span class="new-tag">New</span>` : ""),
-    `${d.items.length} update${d.items.length === 1 ? "" : "s"}`, d.items.map(line).join(""));
+    `${d.items.length}<span> update${d.items.length === 1 ? "" : "s"}</span>`, d.items.map(line).join(""));
   const older = days.slice(UPDATE_DAYS);
   return `<div class="card home-updates"><h3 class="section">What's new</h3>
     <div class="upd-days">${days.slice(0, UPDATE_DAYS).map(day).join("")}
@@ -4220,12 +4220,13 @@ const accuracy = (g) => Math.round(core.accuracyOf(g.avg_loss || 0));
 // tall as they are and the list scrolls inside it (Sebastian, 2026-12-23). In one column
 // (phones) the first eight show, with a button for the rest. See .history-list in style.css.
 const HISTORY_SHOWN = 8, HISTORY_STEP = 200;       // a very long history comes in steps, the next one when you get to its end
-function historyRow(g) {
-  const n = g.mistakes.length;
+// `bySite`: with games from both sites each row says where it was played.
+function historyRow(g, bySite) {
+  const n = g.mistakes.length, site = bySite ? siteName(siteOf(g.pgn)) : "";
   const you = g.colour === "White" ? "w" : "b";
   return `<div class="history-row" data-game="${esc(g.key)}">
       <span class="mark ${esc(g.result.toLowerCase())}">${RESULT_MARK[g.result] || "?"}</span>
-      <button class="who"><span><i class="dot ${you}"></i>You</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></button>
+      <button class="who"><span><i class="dot ${you}"></i>You${site ? `<small>${site}</small>` : ""}</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></button>
       <span class="num">${accuracy(g)}%</span>
       <span class="num puz${n ? "" : " none"}" data-word="${n === 1 ? "puzzle" : "puzzles"}">${n || "–"}</span>
       <span class="num hide-small">${g.moves || "–"}</span>
@@ -4235,13 +4236,13 @@ function historyRow(g) {
 function gameHistory() {
   const games = state.games.slice().sort(byNewest), was = state.historyAt && state.historyAt.games === games.length ? state.historyAt : { rows: 0 };
   const rows = Math.max(HISTORY_STEP, was.rows), open = Boolean(was.open) && !tapped.menu;       // back from a game it is as you left it, from the menu it is short
-  const all = games.length > HISTORY_SHOWN;
+  const all = games.length > HISTORY_SHOWN, bySite = mixed(games);
   return `<div class="card history">
     <div class="history-top"><h2>Game history</h2>${all ? `<span class="history-count">${games.length} games</span>` : ""}</div>
     <div class="history-list${open ? " open" : ""}">
       <div class="history-head"><span></span><span>Players</span><span class="num">Accuracy</span><span class="num puz">Puzzles</span>
         <span class="num hide-small">Moves</span><span class="date">Date</span><span></span></div>
-      ${games.slice(0, rows).map(historyRow).join("")}
+      ${games.slice(0, rows).map((g) => historyRow(g, bySite)).join("")}
     </div>
     ${all ? `<button class="history-all" id="history-all" aria-expanded="${open}">${open ? "Show fewer" : `All ${games.length} games`}</button>` : ""}
   </div>`;
@@ -4256,11 +4257,11 @@ function wireHistory() {
   let rows = list.querySelectorAll(".history-row").length;
   const note = list.onscroll = () => { state.historyAt = { games: n, top: list.scrollTop, rows, open: list.classList.contains("open") }; };
   if (rows < n) {
-    const games = state.games.slice().sort(byNewest);
+    const games = state.games.slice().sort(byNewest), bySite = mixed(games);
     const more = new IntersectionObserver((seen) => {
       if (!seen.some((e) => e.isIntersecting)) return;
       more.disconnect();
-      list.insertAdjacentHTML("beforeend", games.slice(rows, rows += HISTORY_STEP).map(historyRow).join(""));
+      list.insertAdjacentHTML("beforeend", games.slice(rows, rows += HISTORY_STEP).map((g) => historyRow(g, bySite)).join(""));
       note();
       watch();
     });

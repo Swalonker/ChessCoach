@@ -886,6 +886,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .history-row .who:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
 .history-row .review-btn { position: relative; z-index: 1; }
 .history-row .who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-row .who small { margin-left: 7px; color: var(--muted); font-size: 0.78rem; }        /* the site it was played on */
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #777; }
 .dot.w { background: #f3ead7; } .dot.b { background: #222; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -906,8 +907,13 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
   .history-row > .puz::after { content: " " attr(data-word); }
   .history-row > .puz.none, .history-head > .puz, .hide-small, .history .date { display: none; }
 }
+@media (max-width: 380px) {
+  .history-head, .history-row { column-gap: 7px; }
+  .history-row .who small { margin-left: 5px; font-size: 0.7rem; }
+}
 @media (max-width: 340px) {
   .history-head, .history-row { grid-template-columns: 26px minmax(0, 1fr) 58px 54px; column-gap: 6px; padding-left: 4px; padding-right: 4px; }
+  .history-row .who small { display: none; }
   .history-row .review-btn { padding-left: 6px; padding-right: 6px; }
   .history-row > .puz { font-size: 0.74rem; }
 }
@@ -3200,6 +3206,7 @@ h3 > .st-dot { margin-right: 8px; vertical-align: 1px; }
 .upd-date { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 600; }
 .upd-day[open] > summary .new-tag { display: none; }
 .upd-count { flex: none; color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@container (max-width: 240px) { .upd-day .upd-count > span { display: none; } }        /* a narrow column: the number alone keeps a day on one line */
 .upd-day[open] > .upd-list { padding: 0 0 8px 1.15rem; }
 .upd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 40px;
   padding: 7px 0; background: none; border: 0; border-top: 1px solid var(--card-edge); color: var(--text);
