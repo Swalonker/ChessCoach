@@ -9,7 +9,7 @@ import { british } from "./pieces.js?v=20261225h";
 import { siteSwitch } from "./first.js?v=20261225h";
 import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261225h";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261225h";
+  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261225i";
 
 const BATCH = 10;                 // games the engine goes through at a time
 const NODES = 30000;              // the same budget as a quick import of your own games
