@@ -395,7 +395,7 @@ function judge(line, at, uci) {
 function classicStep(sc, body, open) {
   const c = END_CLASSICS[sc.id], line = classicLine(sc), done = LP.progress(AREA, sc.id).done.includes("classic");
   getAnswers();
-  body.innerHTML = `<div class="end-see">
+  body.innerHTML = `<div class="end-see moment">
       <div class="end-see-board">${momentPicture(sc, "classic")}</div>
       <div class="end-see-side">
         <div class="end-game">
@@ -411,11 +411,11 @@ function classicStep(sc, body, open) {
     // The course a loose line is played in; "tactics": nothing of it is asked from memory.
     const course = { id: "endgame-path", title: "Endgames", group: "tactics", kind: "Endgames", side: line.me, chapters: [{ title: `${c.who}, ${c.where}` }], lines: [line] };
     app.runLine(course, line, {
-      top: `<div class="progress tp-top"><b class="cat-line">${esc(c.name)}</b><span class="label">you play ${line.me === "w" ? "White" : "Black"}</span></div>`,
+      top: `<div class="progress tp-top"><b class="cat-line">${esc(c.name)}</b><span class="label tp-you">you play ${line.me === "w" ? "White" : "Black"}</span></div>`,
       eyebrow: "Endgames", label: sc.name, title: c.name, loose: true, hintButton: true, judge,
       quiet: () => true, hint: () => "", ring: "", patient: 60000, ringAfter: 100000, slowAfter: 60000,
       done: () => { LP.stepDone(AREA, sc.id, "classic"); return ""; },
-      next: () => showPath(app, sc.id, "play"),
+      next: () => { window.scrollTo(0, 0); showPath(app, sc.id, "play"); },
     });
   };
   const next = document.getElementById("path-next");
