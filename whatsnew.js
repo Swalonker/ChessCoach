@@ -135,6 +135,7 @@ export const NEW = [
   { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
   { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
   { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
+  { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4 courses: they leave the book, you find the answer" },
   { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
 ];
 

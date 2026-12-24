@@ -1,0 +1,490 @@
+course: e4-starter
+
+// The 1.e4 starter course shares most of its positions with "1.e4 for White": the same new moves, in the words of that course
+// (tools/unseen/rep-e4.txt), wherever the lesson here goes the same way.
+
+## 04e5db745f
+// 3...Bc5, the slow Italian
+
+// here the lesson goes on Nf6 d3; 27% of 252636 games (rep-e4: The slow Italian)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6
+? Nothing attacks your e4 pawn now. Why did you play c3 last move?
+draw: b:d6e5
+hint: c3 was played to prepare one pawn move. Nothing attacks e4, so there is time for it.
++ d4 | This is why you played c3: with no knight hitting e4, d4 comes at once and gains time on the bishop on c5. After ...exd4 cxd4 you have two pawns in the centre. | w:d4c5 w:d4e5
++ O-O | Calm and good: king safe first, d4 can still come next move.
++ d3 | The slow plan works here too: solid centre, then O-O, Re1 and d4 later.
+
+// here the lesson goes on O-O Re1; 34% of 3833 games (rep-e4: The slow Italian)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O Bg4
+? Black pins your knight on f3 before castling. Does the pin threaten anything yet, and which moves of your plan answer it anyway?
+draw: b:g4f3 b:g4d1
+hint: Your plan has h3 and Nbd2 in it. One asks the bishop a question, the other backs up the knight.
++ h3 | Ask the bishop at once. If it takes on f3 you get the bishop pair for nothing, and if it goes back the pin was a wasted move. | w:h3g4
++ Nbd2 | The knight backs up f3, so your queen is free again. It was going to d2 anyway, on its way to f1 and g3. | w:d2f3
++ Re1 | The plan goes on. The pin threatens nothing yet, and h3 or Nbd2 can come next.
+
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 Ng4
+? Remember the f2 square: who aims at it now, and who still guards it, now that your rook has left f1?
+draw: b:g4f2 b:c5f2
+hint: f2 is attacked twice, by the knight and the bishop. Only your king guards it. Add a defender.
++ Re2 | The rook steps up to guard f2 along the second rank. f2 is defended twice, and h3 will send the knight home. | w:e2f2
++ Rf1 | Back to f1: the rook guards f2 again. It costs a move, but Black's attack is over. | w:f1f2
+- d4 | d4 shuts the bishop out, but after ...exd4 you cannot take back: cxd4 Nxd4 Nxd4 Qh4 hits h2 and f2 together.
+
+## b5975b421d
+// 3...Bc5 4.c3 Nf6 5.d3 d5
+
+// here the lesson goes on Nf6 Bxf7+; 53% of 177 games (rep-e4: Black strikes with 5...d5)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d5 6. exd5 Nxd5 7. Qb3 Be6
+? Black guards the knight on d5 with the bishop. That bishop came from c8. What did it stop guarding there?
+draw: b:e6d5
+hint: Your queen on b3 looks down the b-file as well.
++ Qxb7 | The bishop left b7 without a guard, and your queen was already looking at it. You win a pawn and hit the knight on c6. If ...Na5, Qb5+ wins a piece. | w:b7c6
+- O-O | Too slow. After ...a6 the b7 pawn is poisoned: Qxb7 Na5 traps your queen.
+
+// here the lesson goes on Nf6 Bxf7+; 25% of 177 games (rep-e4: Black strikes with 5...d5)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d5 6. exd5 Nxd5 7. Qb3 Na5
+? Black attacks your queen and your bishop with the knight. But the knight left c6, and that opened a line to Black's king. Can your queen move with check?
+draw: b:a5b3 b:a5c4
+hint: Look for a queen check that also attacks a loose piece.
++ Qb5+ | Check, and the queen hits the knight on a5 and the bishop on c5 at once. After ...c6 you take one of them and stay a piece up. | w:b5a5 w:b5c5 w:b5e8
+- Qa4+ | This check also wins material, but less: after ...Nc6 Black has saved the knight. Qb5+ hits two pieces at once.
+
+## be9b4bac68
+// 3...Nf6, the Two Knights
+
+// 48% of 256,000 games
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5
+? Half of your opponents put the bishop here. Look at Black's pieces: you know this set-up from another lesson. Which moves did you play against it there?
+hint: It is the slow Italian by another move order: c3 and castling.
++ c3 | Now you are in the slow Italian: c3 gives your bishop a way back and prepares d4 for later. Castle next, and the rook comes to e1.
++ O-O | Castle first and play c3 next move: the same slow Italian.
+
+// here the lesson goes on O-O Re1; 25% of 9586 games (rep-e4: 4.d3 Be7)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O d6
+? Black plays ...d6 before castling. The knight on c6 may jump to a5 next and trade off your bishop. How do you keep the bishop?
+draw: b:c6a5 s:c4
+hint: Give the bishop a way back with a pawn move on the queenside.
++ c3 | Room for the bishop: if ...Na5 comes, it steps back to b3 and then to c2, and stays on the board. | w:c4b3
++ a4 | Space on the queenside, and a2 is free for the bishop if the knight comes to a5.
+
+// here the lesson goes on a6 Bb3; 39% of 206 games (rep-e4: 4.d3 Be7)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Bg4
+? Black pins your knight on f3. Your plan was Nbd2, Nf1 and Ng3. Does the pin stop it?
+draw: b:g4d1
+hint: The knight from b1 comes to d2 and guards its partner on f3.
++ Nbd2 | The plan goes on: the knight on d2 guards f3, and h3 asks the bishop next. If it takes, a knight takes back and nothing is damaged. | w:h2h3
++ h3 | Asking the bishop at once is fine too.
+
+## 6b7a774b10
+// 3...Nd4, a trap to avoid
+
+// here the lesson goes on Nf6 Re1; 26% of 9971 games (rep-e4: 3...Nd4, a trap to avoid)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxd4 exd4 5. O-O d6
+? Black plays ...d6 instead of bringing out the knight. The pawn on d4 is far from home, and Black is two moves from castling. How do you use that?
+draw: s:d4
+hint: Attack the pawn on d4 with a pawn. Every open line helps the side that has castled.
++ c3 | Attack the far pawn. If ...dxc3 Nxc3 you are far ahead in development, and otherwise cxd4 gives you both centre pawns. | w:c3d4
++ d3 | Solid: the bishop on c1 comes out, and c3 or f4 follows.
++ Re1 | The lesson's move works here too: the rook stands on the file of Black's king.
+
+// here the lesson goes on Nf6 Re1; 24% of 9971 games (rep-e4: 3...Nd4, a trap to avoid)
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxd4 exd4 5. O-O Bc5
+? A natural square for the bishop, but nothing guards it there. And your bishop looks at f7. Put the two facts together.
+draw: s:c5 w:c4f7
+hint: A check that drags the king out, then a queen check that also attacks the bishop on c5.
++ Bxf7+ | The bishop on c5 is loose. After ...Kxf7 Qh5+ the queen checks and takes the bishop next: you have won a pawn, and Black's king has lost its shelter. | w:d1h5
+- Re1 | A good move in the lesson, but here it misses a free pawn: the bishop on c5 has no guard.
+
+## 5a64fb2efb
+// 2...d6, the Philidor
+
+// here the lesson goes on exd4 Nxd4; 7% of 410869 games (rep-e4: The Philidor)
+@ 1. e4 e5 2. Nf3 d6 3. d4 Nc6
+? Black holds e5 with the knight as well and keeps the pawns where they are. You have more space. How do you gain even more, with a tempo?
+hint: A pawn can attack the knight on c6.
++ d5 | The pawn chases the knight back to e7 or b8, and Black's pieces are cramped behind their own pawns. c4 next backs up your wedge. | w:d5c6 w:c2c4
++ Bb5 | Pin the knight that guards e5. This is a Ruy Lopez where Black has shut in the bishop on f8.
++ Nc3 | Develop and keep the tension. Your pawn on d4 is guarded twice, so Black gains nothing by taking.
+
+// here the lesson goes on Nf6 Nc3; 16% of 169379 games (rep-e4: The Philidor)
+@ 1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Be7
+? The bishop comes out before the knight. Nothing is attacked. What does your set-up look like in this lesson?
+hint: Knight to c3, bishop to f4, queen to d2, then castle long.
++ Nc3 | The same set-up as in the lesson: Nc3, Bf4, Qd2 and castle long. The move order does not matter here.
++ Bf4 | Bishop first is fine too: it aims at d6, and Nc3 and Qd2 follow.
+
+// here the lesson goes on Nf6 Nc3; 15% of 169379 games (rep-e4: The Philidor)
+@ 1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 c5
+? Black chases your knight with the c-pawn. That gains a move, but look at what the pawn leaves behind on d5 and d6.
+draw: b:c5d4 s:d5 s:d6
+hint: Move the knight first. Then aim your pieces at the square d5 and the pawn on d6.
++ Nf3 | Step back. ...c5 has left a hole on d5 and a pawn on d6 that no pawn can guard any more. Nc3 and Bf4 aim at both. | s:d5 s:d6
++ Nb3 | Also safe. From b3 the knight keeps an eye on c5, and Nc3 comes next to take hold of d5.
++ Ne2 | The knight heads for c3 or f4, and both roads lead to d5.
+- Nc3 | The knight on d4 was attacked by a pawn: ...cxd4 just takes it.
+
+## 58bc760bb5
+// 2...Nf6, the Petrov
+
+// 36% of 300,000 games
+@ 1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6
+? Black does not win the pawn back. A knight comes out and attacks yours instead. What is the simplest answer when you are a pawn up?
+draw: b:c6e5
+hint: Trade the attacked knight. Every trade helps the side with the extra pawn.
++ Nxc6 | Take it, and you stay a full pawn up. After ...dxc6 Black's pieces come out fast and aim at f2, so play d3 and Be2 and castle before anything else. | s:f2
+- Nf3 | That gives the pawn back: ...Nxe4, and the game is level again.
+
+// 15% of 300,000 games
+@ 1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4
+? Black takes back at once, and nothing guards the knight on e4. Which of your pieces can attack it and look at Black's king at the same time?
+draw: s:e4
+hint: Put the queen on the e-file. Then see what happens if the knight on e4 runs away.
++ Qe2 | The queen attacks the knight, and behind the knight stands Black's king. If the knight runs away, Nc6+ uncovers a check from your queen and wins Black's queen. So Black has to play ...Qe7, and after Qxe4 d6 d4 you are a pawn up. | w:e2e4 s:e8
+
+// here the lesson goes on Nc6 O-O; 41% of 10706 games (rep-e4: The Petrov)
+@ 1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Bd6
+? The bishop goes to d6 instead of e7 and aims at h2. Your plan against the knight on e4 stays the same. What comes first?
+draw: b:d6h2
+hint: King to safety. Then c4 and the rook go after the knight on e4.
++ O-O | Castle first. Then c4 hits d5, the knight's support, and the rook comes to e1 to look straight at the knight. | w:c2c4 w:f1e1
+
+## 87635245df
+// 2...d5
+
+// here the lesson goes on Nf6 Nf3; 32% of 24149 games (rep-e4: 2...d5 4...Nf6)
+@ 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 cxd4
+? Black trades on d4 at once. Which way of taking back keeps your centre and helps the knight on b1?
+hint: Take with the pawn. Then c3 is free for the knight, and from there it attacks the queen.
++ cxd4 | The pawn takes back: you keep a pawn in the centre, and c3 is now free for your knight to come out with a threat to the queen. | w:b1c3
+
+// 52% of 5,800 games
+@ 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 Bg4
+? Half of your opponents pin the knight here. Does the lesson's next move still work, and what does it do about the pin?
+draw: b:g4d1
+hint: Bishop to e2: the knight is free to move again.
++ Be2 | The same move as in the lesson, and here it breaks the pin as well. Castle next, and h3 asks the bishop where it wants to go. | w:e2f3
+
+// here the lesson goes on Nc6 O-O; 40% of 449 games (rep-e4: 2...d5 4...Nf6)
+@ 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 e6 6. Be2 Be7
+? The bishop comes out before the knight on b8. Nothing is attacked. What does your plan say?
+hint: Castle. After that c4 can gain time on the queen.
++ O-O | Castle first. Then c4 chases the queen away, and your knight gets the square c3. | w:c3c4
++ c4 | At once is fine too: the queen has to leave d5, and Nc3 follows.
+
+## fdbb40c6f8
+// 2...Nf6
+
+// here the lesson goes on Nc6 cxd4; 26% of 3263 games (rep-e4: 2...Nf6 main line)
+@ 1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 d6
+? Black attacks e5 with the d-pawn before bringing out the knight. The pawn on d4 is still waiting. What comes first?
+draw: b:d6e5
+hint: Take back on d4. Then your pawn on e5 has a guard.
++ cxd4 | Take back first: the pawn on d4 guards e5, and your centre stands. If ...dxe5 dxe5 the knight on d5 has lost its footing and your queen looks at it. | w:d4e5
+
+// here the lesson goes on d6 Bc4; 14% of 728 games (rep-e4: 2...Nf6 with ...e6)
+@ 1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 e6
+? Black plays ...e6 instead of ...d6, so nothing attacks your pawn on e5 yet. Where does your bishop belong in this lesson?
+hint: The bishop goes to the square from which it attacks the knight on d5.
++ Bc4 | The same square as in the lesson: the bishop attacks the knight on d5, and castling comes next. | w:c4d5
+
+## ba98a2d927
+// 2...e6
+
+// here the lesson goes on d5 e5; 54% of 43746 games (rep-e4: 2...e6)
+@ 1. e4 c5 2. c3 e6 3. d4 cxd4
+? More than half of your opponents take on d4 here instead of playing ...d5. The lesson's e5 has to wait. What was c3 for?
+hint: Take back with the c-pawn and you have both centre pawns.
++ cxd4 | That is what c3 was for: the pawn takes back and you own the centre with pawns on d4 and e4. | s:d4 s:e4
+- e5 | Too early: Black takes on c3 and is a pawn up. Take back on d4 first.
+
+// here the lesson goes on Qb6 a3; 10% of 115345 games (rep-e4: 2...e6)
+@ 1. e4 c5 2. c3 e6 3. d4 d5 4. e5 Nc6 5. Nf3 Nge7
+? The knight is on its way to f5, where it attacks your pawn on d4. Which developing move is ready for it?
+draw: b:e7f5 s:d4
+hint: Put the bishop where it can take a knight that lands on f5.
++ Bd3 | The bishop develops and watches f5. If the knight lands there, the bishop takes it: Black's pawns are doubled and the attack on d4 is over. | w:d3f5
++ Na3 | The knight heads for c2, where it guards d4 for good. | w:a3c2
+
+## e4b2e80c9f
+// 2...Nc6
+
+// here the lesson goes on d5 exd5; 28% of 74797 games (rep-e4: 2...Nc6)
+@ 1. e4 c5 2. c3 Nc6 3. d4 cxd4 4. cxd4 e6
+? Black plays ...e6 and lets you keep both centre pawns. How do you build on that?
+hint: Develop the knights behind the pawns. If ...d5 comes, e5 gains space.
++ Nc3 | Develop behind your big centre. If Black plays ...d5 next, e5 gives you space and a French structure in which your pieces are freer. | s:d4 s:e4
++ Nf3 | The same idea with the other knight first: it guards d4, and Nc3 follows.
+
+// here the lesson goes on e5 Nc3; 55% of 8886 games (rep-e4: 2...Nc6)
+@ 1. e4 c5 2. c3 Nc6 3. d4 cxd4 4. cxd4 d5 5. exd5 Qxd5 6. Nf3 Bg4
+? Most opponents pin your knight here instead of playing ...e5. The pawn on d4 looks in danger. Do you defend it, or is there something stronger?
+draw: b:g4f3 b:d5d4
+hint: Attack the queen with a developing move. The pawn on d4 is poisoned.
++ Nc3 | Attack the queen and ignore the pin. If Black grabs the pawn with ...Bxf3 gxf3 Qxd4 Qxd4 Nxd4, your knight jumps to b5: it attacks the knight on d4 and threatens a fork on c7, and you get the pawn back with the better game. | w:c3d5
++ Be2 | Break the pin first. Solid, and Nc3 comes next with a tempo on the queen.
+
+// here the lesson goes on e4 Ne5; 30% of 200 games (rep-e4: 2...Nc6)
+@ 1. e4 c5 2. c3 Nc6 3. d4 cxd4 4. cxd4 d5 5. exd5 Qxd5 6. Nf3 e5 7. Nc3 Bb4 8. Bd2 Bxc3 9. Bxc3 exd4
+? Black takes on d4 instead of pushing ...e4. The lesson's Ne5 was an answer to that push. What does the board ask for now?
+hint: Take the pawn back. With the knight, your bishop on c3 keeps its long diagonal.
++ Nxd4 | The knight takes back, and the bishop on c3 keeps its long diagonal to g7. In an open position your two bishops are worth more than Black's bishop and knight. | w:c3g7
+- Ne5 | Here the knight has no support and Black's queen takes it with check: ...Qxe5+.
+
+## 181004aaf1
+// 2...d6
+
+// here the lesson goes on Nf6 Bd3; 84% of 47965 games (rep-e4: 2...d6)
+@ 1. e4 c5 2. c3 d6 3. d4 cxd4
+? Four out of five opponents take on d4 here. The lesson's Bd3 has to wait a move. What was c3 for?
+hint: Take back with the c-pawn and you have both centre pawns.
++ cxd4 | The pawn takes back, and you have the full centre: pawns on d4 and e4, and c3 is free for your knight. | s:d4 s:e4
+- Bd3 | Take back first: after ...dxc3 Black is a pawn up.
+
+// here the lesson goes on Nc6 Nf3; 17% of 1329 games (rep-e4: 2...d6)
+@ 1. e4 c5 2. c3 d6 3. d4 Nf6 4. Bd3 g6
+? Black sets up a fianchetto. Nothing attacks your centre yet. How do you finish your set-up?
+hint: Knight to f3 and castle. h3 keeps a bishop out of g4.
++ Nf3 | Develop and castle. Your centre is guarded by the pawn on c3 and the bishop on d3, so Black's fianchetto bites on granite.
++ h3 | A useful extra: no bishop comes to g4, so your knight can go to f3 and guard d4 without being pinned. | s:g4
+
+## d5d0b12c21
+// 3...c5 4.c3 Nc6 5.Nf3 Qb6
+
+// 25% of 13,600 games
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 cxd4
+? Black takes on d4 before you can play b4. What comes first: your plan or the pawn?
+hint: Take back with the c-pawn. b4 is just as good one move later.
++ cxd4 | Take back first. Your centre is whole again, and b4 follows as planned, with the bishop behind it. | w:b2b4
+- b4 | The plan has to wait a move: after ...dxc3 Nxc3 you have given up a pawn.
+
+// 21% of 13,600 games
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 Bd7
+? Black develops the bishop and keeps the pawns where they are. Nothing stops your plan. What was a3 for?
+hint: The b-pawn goes two squares.
++ b4 | This is what a3 was for: space on the queenside. After ...cxd4 cxd4 your bishop comes to b2, d4 is safe, and Black's queen has nothing left to attack. | w:c1b2
+
+## 4273b8177e
+// 5...Bd7
+
+// here the lesson goes on Nge7 O-O; 32% of 4397 games (rep-e4: 5...Bd7)
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Qb6
+? The queen joins the attack on d4 and looks at b2. Count before you worry: how many attackers, how many guards?
+draw: b:b6d4 b:c6d4 b:c5d4 b:b6b2
+hint: Three against three on d4, and the bishop on c1 guards b2. Nothing hangs.
++ O-O | Count first: d4 is attacked three times and guarded three times, and the bishop on c1 guards b2. So you simply castle.
+
+// here the lesson goes on Ng6 Re1; 46% of 546 games (rep-e4: 5...Bd7)
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. O-O Nf5
+? The knight goes to f5 instead of g6 and attacks d4 a third time. With ...Qb6 next it would be four against three. How do you solve that for good?
+draw: b:f5d4 b:c6d4 b:c5d4
+hint: You can take on c5. Then nothing is left on d4 to attack.
++ dxc5 | Release the tension before a fourth attacker arrives. After ...Bxc5 Bd3 your bishop challenges the knight, and the square d4 is free for your own pieces. | s:d4
++ Na3 | The knight heads for c2, where it guards d4 once more. | w:a3c2
+
+## 30c8b7a8d2
+// 3...c5 4.c3 Qb6
+
+// here the lesson goes on Bb5 O-O; 14% of 851 games (rep-e4: 4...Qb6)
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 5. Nf3 Bd7 6. Be2 cxd4
+? Black takes on d4 before trading bishops. One way of taking back keeps your pawn chain whole. Which?
+hint: The pawn on c3 is there for exactly this.
++ cxd4 | Take back with the pawn. The chain d4 and e5 stays whole, and c3 is free for your knight. | w:b1c3
+
+// here the lesson goes on Qa6 Qd1; 48% of 346 games (rep-e4: 4...Qb6)
+@ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 5. Nf3 Bd7 6. Be2 Bb5 7. O-O Bxe2 8. Qxe2 Nc6
+? Black has traded the bad bishop and now develops instead of offering queens with ...Qa6. The lesson's Qd1 has no point here. What does the pawn on c5 offer you?
+draw: s:c5
+hint: Take on c5. When the bishop takes back, your b-pawn gains a move on it.
++ dxc5 | Take. After ...Bxc5 b4 the bishop is pushed back, and your queenside pawns move forward with gain of time. | w:b2b4
+- Qd1 | That was the answer to ...Qa6, which offered a queen trade. Here nothing is offered, and the queen just walks home.
+
+## c791d13448
+// 3...Bf5
+
+// here the lesson goes on Nd7 O-O; 33% of 1358 games (rep-e4: 3...Bf5 5...c5)
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Qb6
+? The queen attacks b2 and adds to the pressure on d4. You can guard b2 passively. Or is the pawn worth less than a move?
+draw: b:b6b2
+hint: Develop. If the queen takes on b2, it is far from home and your pieces come out with threats.
++ Nc3 | Develop and let the b-pawn go. If ...Qxb2 Qb1, the queens come off, and your rook on the b-file and the knight heading for b5 are worth more than the pawn. | w:d1b1
++ O-O | Castling offers the pawn as well. A queen that takes on b2 loses time, and c4 opens the centre against the king on e8.
+
+// here the lesson goes on Nd7 O-O; 28% of 1358 games (rep-e4: 3...Bf5 5...c5)
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4
+? Black takes on d4, and the pawn attacks your bishop on e3. The lesson's castling has to wait. What takes back?
+draw: b:d4e3
+hint: The knight takes back and attacks the bishop on f5 at once.
++ Nxd4 | The knight takes back and attacks the bishop on f5. Next comes c4, which opens the centre while Black's king is still on e8. | w:d4f5
+- O-O | The bishop on e3 was attacked: ...dxe3 takes it.
+
+## ce36f38997
+// 3...c5
+
+// here the lesson goes on e6 Nf3; 66% of 21629 games (rep-e4: 3...c5)
+@ 1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 Nc6
+? Two out of three opponents play this: the knight attacks e5 instead of winning back c5 at once. Which of your pawns needs a guard?
+draw: b:c6e5
+hint: Guard e5 with a developing move.
++ Nf3 | The knight guards e5. If ...Bg4 pins it, Bb5 pins the knight on c6 in return, and the pawn on e5 stays safe. | w:f3e5
++ Be3 | Hold on to the extra pawn on c5: Black has to spend time to win it back.
+
+// here the lesson goes on Nc6 O-O; 33% of 374 games (rep-e4: 3...c5)
+@ 1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 e6 5. Nf3 Bxc5 6. Bd3 Ne7
+? The knight goes to e7 instead of c6, on its way to g6 or c6. Nothing is attacked. What comes first?
+hint: King to safety. Your bishop on d3 already looks at h7.
++ O-O | Castle. The pawn on e5 keeps a black knight away from f6, so the bishop on d3 has a free view of h7. | w:d3h7
++ Nbd2 | Development first is fine too: the knight heads for b3, where it gains time on the bishop on c5.
+
+## 8d2b0c3cb5
+// 1...d5, the Scandinavian
+
+// 35% of 1,150,000 games
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8
+? The queen goes all the way home. Count the pieces that are out: you have one, Black has none, and it is your move. How do you use that?
+hint: Take the centre with a pawn, then bring out a piece with every move.
++ d4 | The centre first. Then Nf3 and Bc4, and you castle while Black is still catching up. | w:g1f3 w:f1c4
++ Nf3 | A piece first is just as good: d4 and Bc4 follow.
+
+// here the lesson goes on Qa5 d4; 13% of 1157284 games (rep-e4: 3...Qa5)
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qe6+
+? A check. The queen stands in front of its own e-pawn and bishop. Block the check with a move that helps you.
+draw: b:e6e1
+hint: Block with a piece you want to develop anyway. Do not offer a trade of queens.
++ Be2 | Block with the bishop and carry on developing. The queen stands in the way of its own pawn and bishop, and your knights will gain time on it. | w:g1f3 w:d2d4
+- Qe2 | A trade of queens lets Black off: the early queen walk goes unpunished.
+
+// here the lesson goes on Bf5 Bc4; 63% of 17369 games (rep-e4: 3...Qa5)
+@ 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bg4
+? Most opponents pin your knight here instead of playing ...Bf5. The lesson's Bc4 is not the answer now. What do you ask the bishop?
+draw: b:g4d1
+hint: h3. If the bishop steps back, g4 chases it again, and your knight is free.
++ h3 | Ask the bishop at once. After ...Bxf3 Qxf3 you have the bishop pair and your queen looks at b7. After ...Bh5 g4 Bg6 the pin is gone and you have gained space. | w:g2g4
++ Bd2 | The bishop steps behind your knight on c3: now every move of that knight uncovers an attack on the queen. | w:d2a5
+- Bc4 | Right against ...Bf5, but with the bishop on g4 your knight on f3 is pinned, and ...Nc6 with castling long puts d4 under fire.
+
+## a24449b2f6
+// 1...d5 2.exd5 Nf6
+
+// 18% of 87,000 games
+@ 1. e4 d5 2. exd5 Nf6 3. d4 Bg4
+? Black leaves the pawn on d5 alone and attacks your queen with the bishop. How do you block, and can you make the bishop move again?
+draw: b:g4d1
+hint: A pawn can block and attack the bishop at the same time. A knight can block as well.
++ f3 | The pawn blocks and hits the bishop, so it has to move a second time. c4 next holds on to your extra pawn. | w:f3g4 w:c2c4
++ Nf3 | Block with a developing move. If Black takes the pawn back with the queen, it stands in the middle of the board, where your pieces gain time on it.
+
+// here the lesson goes on Bg4 Be2; 17% of 18204 games (rep-e4: 2...Nf6)
+@ 1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 Nc6
+? Black develops the other knight instead of the bishop. The knight on d5 has no pawn to lean on. How do you use that?
+draw: s:d5
+hint: A pawn can chase the knight and take space at the same time.
++ c4 | Chase the knight and take space with the same move. Wherever it goes, d5 can chase the other knight next. | w:c4d5
++ Be2 | The lesson's move is fine as well: castle first, and c4 comes later.
+
+// here the lesson goes on Nc6 c4; 34% of 1244 games (rep-e4: 2...Nf6)
+@ 1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 Bg4 5. Be2 e6 6. O-O Be7
+? Black develops the bishop and gets ready to castle. The knight on d5 still stands in the middle without a pawn behind it. What is your plan against it?
+draw: s:d5
+hint: The same pawn move as in the lesson.
++ c4 | The plan from the lesson: the pawn chases the knight and takes the centre. Nc3 follows on the square the pawn has just left free. | w:c4d5
++ h3 | First ask the bishop: after ...Bxf3 Bxf3 you have the bishop pair, and c4 comes next.
+
+## 554529288c
+// 1...d6, the Pirc
+
+// here the lesson goes on Nf6 Nc3; 13% of 607561 games (rep-e4: The Pirc with 4...c6)
+@ 1. e4 d6 2. d4 g6
+? Black plays ...g6 before bringing out the knight. Does your set-up change?
+hint: The same first move as in the lesson. After ...Bg7 and Be3 you know where you are.
++ Nc3 | The same set-up: Nc3, Be3 and Qd2. After ...Bg7 Be3 you are in the lesson on the Modern, by another move order. | w:c1e3
+
+// 44% of 4,300 games
+@ 1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 O-O
+? Black castles at once. Your queen and bishop stand in a line. What are they lined up for, and where does your own king go?
+draw: w:e3h6
+hint: The bishop wants to go to h6 and trade off the bishop on g7. Your king is safer on the other side.
++ O-O-O | Castle long first. Your king is out of the way, and now Bh6 and the h-pawn go after Black's king. | w:e3h6 w:h2h4
++ Bh6 | The trade at once is good too: without the bishop on g7 the dark squares around Black's king are weak.
++ f3 | The lesson's move: it guards e4 and keeps a knight out of g4. Then castle long.
+
+// here the lesson goes on c6 f3; 18% of 4300 games (rep-e4: The Pirc with 4...c6)
+@ 1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 Ng4
+? The knight attacks your bishop on e3, the piece you need for Bh6. The lesson's f3 would be one move too late. What now?
+draw: b:g4e3
+hint: Move the bishop to a square where the knight cannot follow it.
++ Bg5 | Keep the bishop. From g5 it still looks towards h6, and h3 next sends the knight back where it came from. | w:h2h3
++ Bf4 | The bishop steps aside and stays on a good diagonal. The knight on g4 has nothing left to attack.
+- f3 | One move too late: the knight takes the bishop on e3, and your plan with Bh6 is gone.
+
+## 19072dff89
+// 1...g6, the Modern
+
+// here the lesson goes on d6 Be3; 15% of 50996 games (rep-e4: The Modern)
+@ 1. e4 g6 2. d4 Bg7 3. Nc3 e6
+? Black plays ...e6 behind the bishop. The dark squares d6 and f6 are a little weaker now. Does your set-up change?
+draw: s:d6 s:f6
+hint: Be3 and Qd2 as always. The h-pawn can start early.
++ Be3 | The same set-up as in the lesson. With ...e6 played, the dark squares around Black's king are thin, so Bh6 will hurt even more. | w:d1d2
++ h4 | The h-pawn can start at once: h5 comes before Black has castled.
+
+// here the lesson goes on a6 Qd2; 16% of 9635 games (rep-e4: The Modern)
+@ 1. e4 g6 2. d4 Bg7 3. Nc3 d6 4. Be3 Nc6
+? Black brings the knight to c6 instead of ...a6. It attacks d4. What does your set-up say?
+draw: b:c6d4
+hint: Queen behind the bishop, as in the lesson.
++ Qd2 | The same set-up: the queen stands behind the bishop, ready for Bh6 and castling long. The pawn on d4 is guarded by queen and bishop. | w:d2d4 w:e3d4
+
+## d14b2149cd
+// 1...Nf6, the Alekhine
+
+// here the lesson goes on d6 Nf3; 13% of 90732 games (rep-e4: 4...Bg4)
+@ 1. e4 Nf6 2. e5 Nd5 3. d4 e6
+? Black plays ...e6 instead of attacking your pawn on e5 with ...d6. The knight on d5 still has no pawn behind it. What does that invite?
+draw: s:d5
+hint: A pawn can chase the knight and take space.
++ c4 | Chase the knight again. It has to move a third time, and you have three pawns in the centre. | w:c4d5
++ Nf3 | Development first is good too: c4 will not run away.
+
+// 21% of 15,000 games
+@ 1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 dxe5
+? Black trades on e5 instead of pinning your knight. Two of your pieces can take back. Which one lands on a strong square?
+hint: A knight in the middle of the board is worth more than a pawn there.
++ Nxe5 | The knight takes back and stands in the middle of the board. Bc4 and castling come next. | w:f1c4
+
+// here the lesson goes on e6 O-O; 28% of 3056 games (rep-e4: 4...Bg4)
+@ 1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Bg4 5. Be2 Nc6
+? Black adds a second attacker to e5 instead of playing ...e6. Count: the pawn on d6 and the knight on c6 against your pawn on d4 and your knight on f3. Does it hold?
+draw: b:c6e5 b:d6e5
+hint: Two against two: it holds. Castle.
++ O-O | The pawn on e5 is attacked twice and guarded twice, so you just castle. If Black trades on f3 and e5, your pieces take back and stand well. | w:f3e5 w:d4e5
++ c4 | Chase the knight first: after ...Nb6 exd6 the centre opens for your bishops.
+
+## 9ffb284f8a
+// 1...Nc6
+
+// 37% of 147,000 games
+@ 1. e4 Nc6 2. d4 e5
+? Black strikes at your centre. Your d-pawn is attacked twice. Do you take, guard it or push?
+draw: b:e5d4 b:c6d4
+hint: Push past with a gain of time: the pawn attacks the knight.
++ d5 | Push, and the knight has to move again. Your pawns on d5 and e4 take away its best squares. | w:d5c6
++ dxe5 | Taking is good as well: after ...Nxe5 your f-pawn or your knight gains time on the knight in the middle.
++ Nf3 | This is the Scotch Game by another road: after ...exd4 Nxd4 you have a knight in the centre and free development.
+
+// here the lesson goes on dxe4 d5; 20% of 4349 games (rep-e4: 1...Nc6)
+@ 1. e4 Nc6 2. d4 d5 3. Nc3 e6
+? Black holds d5 with the e-pawn: a French set-up with the knight already on c6. What is special about that knight?
+draw: s:c7
+hint: It blocks the c-pawn, so that pawn cannot hit your centre. Take space.
++ e5 | Take space. In a normal French Black attacks your chain with the c-pawn, but here the knight stands in front of it. | w:e5f6
++ Nf3 | Keep the tension and develop: also good.
+
+// here the lesson goes on Ne5 Bf4; 33% of 1069 games (rep-e4: 1...Nc6)
+@ 1. e4 Nc6 2. d4 d5 3. Nc3 dxe4 4. d5 Nb4
+? The knight goes to b4 instead of e5. From there it attacks your pawn on d5 once more. The lesson's Bf4 hits nothing now. What do you ask the knight?
+draw: b:b4d5
+hint: A small pawn move attacks the knight, and it has only one safe square.
++ a3 | Ask the knight at once. Its only safe square is a6, on the edge of the board, and you win the pawn on e4 back with the better game. | w:a3b4
+- Bf4 | With the knight on b4 the bishop attacks nothing. Black develops with ...Nf6, and your pawn on d5 is the one in trouble.
