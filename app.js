@@ -938,7 +938,7 @@ async function homeRecommend() {
   if (!box) return;
   const band = bandOf(rating);
   const ranges = stand ? bandRanges(stand) : BANDS.map((b) => b.range);
-  box.onclick = (e) => { if (e.target.closest("#rec-road")) { track("recommend-road"); window.scrollTo(0, 0); go(openRoad); } };
+  box.onclick = (e) => { if (e.target.closest("#rec-road")) { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); } };
   const worst = openingReport(state.games).filter((g) => g.games >= 2 && g.mistakesPerGame > 0)
     .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
   const byId = new Map(all.map((c) => [c.id, c]));
@@ -9974,7 +9974,7 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
-document.querySelector('#nav [data-view="road"]').onclick = () => go(openRoad);
+document.querySelector('#nav [data-view="road"]').onclick = (e) => go(() => openRoad(Boolean(e)));
 document.querySelector('#nav [data-view="openings"]').onclick = () => go(openOpenings);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
@@ -10178,7 +10178,7 @@ function openOpenings(id, step) {
 // The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
 // rating. A stop opens its own page; Back, or the button of a run or a book, returns to the road.
 function roadDeps() {
-  const back = () => go(openRoad);
+  const back = () => go(() => openRoad());
   return { view, loading, setNav, track, newTag,
     games: () => state.games,
     // Your biggest weak spot (weakspots.js), or null.
@@ -10198,12 +10198,13 @@ function roadDeps() {
       },
     } };
 }
-function openRoad() {
+// `fresh`: opened from a menu or the home page, so from its top; else Back finds it where it was left.
+function openRoad(fresh) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
   state.tactics = null;
-  later(() => import("./roadview.js?v=20261225i"), ({ showRoad }) => showRoad(roadDeps()), "/road");
+  later(() => import("./roadview.js?v=20261225i"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
 }
 
 // ------------------------------------------------------ the daily routine

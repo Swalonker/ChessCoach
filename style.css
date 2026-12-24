@@ -3158,7 +3158,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 @media (min-width: 960px) {
   /* The staircase grows with the window's height, as far as it still fits beside the header. */
   .road { --art: clamp(190px, calc(22vh + 60px), 300px); grid-template-columns: calc(var(--art) + 214px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  .road-side { position: sticky; top: calc(var(--saved, 0px) + 12px); }
+  .road-side { position: sticky; top: 12px; }
   .road-map.card { grid-template-columns: var(--art) minmax(0, 1fr); }
   .road-next.card { grid-template-columns: 132px minmax(0, 1fr) auto; padding: 12px; column-gap: 16px; }
   .road-next .road-pic { grid-row: auto; }

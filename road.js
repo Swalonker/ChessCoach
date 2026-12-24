@@ -58,11 +58,6 @@ export const fromRoad = (pool, road) => Math.max(100, Math.round(along(ROAD, col
 export const EDGES = [1000, 1200, 1400, 1600, 1800, 2000];
 /** The stage a rating of the road's scale stands in: 0 to 5. */
 export const stageOf = (road) => { const i = EDGES.findIndex((edge) => road < edge); return i < 0 ? EDGES.length - 1 : i; };
-/** How far through its stage a rating is: 0 to 1. */
-export function within(road) {
-  const i = stageOf(road), from = i ? EDGES[i - 1] : EDGES[0] - 400;
-  return Math.min(1, Math.max(0, (road - from) / (EDGES[i] - from)));
-}
 /** The six signs in the numbers of a site and speed, each a step above the one before. */
 export function signs(pool) {
   const out = [];
@@ -133,11 +128,13 @@ export function save(pool) {
 
 const newest = (games) => games.slice().sort((a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date)));
 const middle = (list) => list.slice().sort((a, b) => a - b)[Math.floor(list.length / 2)];
+let last = { games: null, n: 0, pools: [] };
 /**
  * The sites and speeds of a player's games, the one they play most first:
  * [{ site, speed, rating, games }]. `rating` is the middle one of their newest twenty there.
  */
 export function pools(games) {
+  if (last.games === games && last.n === games.length) return last.pools;      // the home page asks more than once
   const seen = new Map();
   newest(games).slice(0, 200).forEach((game, at) => {
     const p = poolOf(game);
@@ -147,8 +144,9 @@ export function pools(games) {
     if (at < 60) pool.recent += 1;
     seen.set(key, pool);
   });
-  return [...seen.values()].sort((a, b) => b.recent - a.recent || a.first - b.first)
-    .map((p) => ({ site: p.site, speed: p.speed, rating: middle(p.ratings), games: p.ratings.length }));
+  last = { games, n: games.length, pools: [...seen.values()].sort((a, b) => b.recent - a.recent || a.first - b.first)
+    .map((p) => ({ site: p.site, speed: p.speed, rating: middle(p.ratings), games: p.ratings.length })) };
+  return last.pools;
 }
 
 /**

@@ -445,10 +445,13 @@ function loadChapters() {
   return chapters;
 }
 
-/** The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(), open.{tactic, ending, opening, puzzles, course, book}. */
-export async function showRoad(deps) {
+/**
+ * The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(),
+ * open.{tactic, ending, opening, puzzles, course, book}. `fresh`: from its top, not from where a stop was opened.
+ */
+export async function showRoad(deps, fresh = false) {
   app = deps;
-  const me = (turn += 1), back = left && Date.now() - left.t < 30 * 60 * 1000 ? left.y : 0;
+  const me = (turn += 1), back = !fresh && left && Date.now() - left.t < 30 * 60 * 1000 ? left.y : 0;
   left = null;
   app.setNav("road");
   app.track("view-road");
