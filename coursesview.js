@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224w";
-import * as aiCoach from "./coachaccess.js?v=20261224w";
-import { BOOKS } from "./authors.js?v=20261224w";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224w";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224w";
-import { logAttempt } from "./traininglog.js?v=20261224w";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224w";
+import * as core from "./core.js?v=20261224x";
+import * as aiCoach from "./coachaccess.js?v=20261224x";
+import { BOOKS } from "./authors.js?v=20261224x";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224x";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224x";
+import { logAttempt } from "./traininglog.js?v=20261224x";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224x";
 
-const V = "20261224w";
+const V = "20261224x";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1612,7 +1612,8 @@ function bookPanel(course, box) {
   panel.next.onclick = () => panel.owner && panel.owner.step(1);
   let from = null;
   panel.board.onclick = (ev) => {
-    const el = ev.target.closest(".sq"), o = panel.owner;
+    const el = ev.target.closest(".sq"), o = panel.owner, told = panel.board.querySelector(".book-tried");
+    if (told) told.remove();
     if (!el || !o || !o.wants || !o.wants()) return;
     const sq = el.dataset.sq;
     if (from && from !== sq) {
@@ -1823,14 +1824,30 @@ function bookPuzzle(course, { line, z }, box, panel, k, count, onward) {
     step() {},
     go() {},
     wants: () => p.at < end && mineAt(full, p.at),
-    tryMove(uci, onPiece) {
-      const move = full.moves[p.at];
+    tryMove(uci) {
+      const move = full.moves[p.at], fen = fenAt(full, p.at);
       if (move.uci.startsWith(uci) || (move.also || []).some((u) => u.startsWith(uci))) { play(); return true; }
-      if (/#$/.test(move.san) && core.legalMoves(fenAt(full, p.at)).some((u) => String(u.uci || u).startsWith(uci) && mates(core.fenAfter(fenAt(full, p.at), [u.uci || u])))) { play(); return true; }      // another mate is as good
-      if (!onPiece) { misses += 1; p.draw(); note.textContent = "There is something better. Try again."; return true; }
-      return false;
+      const can = core.legalMoves(fen).filter((u) => u.startsWith(uci)), mine = can.find((u) => u[4] === "q") || can[0];
+      if (!mine) return false;
+      if (/#$/.test(move.san) && mates(core.fenAfter(fen, [mine]))) { play(); return true; }      // another mate is as good
+      misses += 1;
+      p.draw();
+      wrong(fen, mine, move.uci);
+      return true;
     },
     leave() { clearTimeout(timer); timer = 0; reply(); },
+  };
+  // A wrong move: at once that it is not the one, then what is wrong with it. A move as good as the book's is no miss.
+  const wrong = async (fen, uci, right) => {
+    const at = p.at, no = (p.wrongs = (p.wrongs || 0) + 1), san = core.sanOf(fen, uci);
+    note.textContent = `Not ${san}. Try again.`;
+    const got = await lookAtTry(fen, uci, right);
+    if (got && !got.mark && !got.slower) misses -= 1;
+    if (!got || no !== p.wrongs || p.at !== at || panel.owner !== p || !note.isConnected) return;
+    note.textContent = got.mark ? `Not ${san}. ${got.text} Try again.` : got.slower ? `${san} wins too, but there is a quicker mate. Try again.`
+      : `${san} is good too. The book has another move in mind: try again.`;
+    if (got.mark) panel.board.querySelector(".mini-board").insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-tried" viewBox="0 0 8 8" preserveAspectRatio="none">${
+      app.tryArrows(uci, got.reply).map((a) => miniArrow(a.uci, a.color, full.me === "b", a.dashed)).join("")}</svg>`);
   };
   const reply = () => { if (p.at < end && !mineAt(full, p.at)) p.at += 1; if (p.at >= end) solved(); };
   const solved = () => {
@@ -2722,8 +2739,17 @@ function nudge(o, at) {
 
 function slip(o) {
   o.slips += 1;
-  (o.missed ||= new Set()).add(o.at);
+  o.missed ||= new Set();
+  o.slipNew = !o.missed.has(o.at);
+  o.missed.add(o.at);
   if (o.phase === "drill") o.partMissed.add(o.at);
+}
+// The first try was as good a move as the line's: the slip is taken back.
+function unslip(o) {
+  o.tries = 0;
+  o.slips -= 1;
+  if (o.slipNew) o.missed.delete(o.at);
+  if (o.phase === "drill") o.partMissed.delete(o.at);
 }
 
 function played(uci) {
@@ -2785,6 +2811,34 @@ function played(uci) {
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
   app.Board.show({ fen, legal: freeMoves(fen, line, o.at), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(`Not ${san}. One more try.`);
+  if (!bad) sayWhy(o, fen, uci);
+}
+
+// How bad a wrong try is, as Stockfish sees it: { mark: "?!", "?" or "??", text, reply }. The words keep the right move a secret.
+// { mark: "" } when it is as good as the right one (`slower`: only that one mates, or mates sooner), null when there is no answer.
+const TRY_NODES = 80000;
+async function lookAtTry(fen, uci, right) {
+  let got;
+  try { got = await core.scoreAttempt(app.engine(), fen, core.sanOf(fen, uci), core.sanOf(fen, right), TRY_NODES); } catch (err) { return null; }
+  const mark = core.BADGES[core.moveBadge(got.loss)].icon;
+  return mark[0] === "?" ? { mark, text: got.why.text.replace(/\*\*/g, ""), reply: got.why.reply } : { mark: "", slower: got.slower };
+}
+
+// A wrong move the course has no words for: the coach says what is wrong with it, and the board shows the answer to it until
+// you touch it. A move that is as good is called that.
+async function sayWhy(o, fen, uci) {
+  const { line, at, tries } = o, san = core.sanOf(fen, uci), got = await lookAtTry(fen, uci, line.moves[at].uci);
+  if (!got || !still(o) || o.at !== at || o.tries !== tries || !o.asking) return;
+  if (!got.mark) {
+    // In an ending or a tactic (a line with its own first position) that is no slip. In an opening it is the line you want to know.
+    const fine = Boolean(line.fen);
+    if (fine) unslip(o);
+    return app.setNote(got.slower ? `${san} wins too, but there is a quicker mate. Find it.`
+      : `${san} is good too, but the line goes another way. ${fine ? "Find its move." : "One more try."}`);
+  }
+  coach(numbered(fen, san) + got.mark, got.text);
+  o.why = true;
+  app.Board.pass(app.tryArrows(uci, got.reply), fen);
 }
 
 // ---- What if: either side's pieces can be moved on the course board. A move

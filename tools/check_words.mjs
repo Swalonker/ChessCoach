@@ -3,7 +3,7 @@
 //
 //   node tools/check_words.mjs [puzzles, 1000] [slips.json, a file like tools/slips.json]
 //
-// tools/slips.json has quiet slips from practice games, for the reasons in a game review that no puzzle shows.
+// tools/slips.json has quiet slips from practice games and wrong moves on the lines of the courses and books, for the reasons no puzzle shows.
 //
 // Run it after a change to facts.js or to a sentence about a position in core.js or advice.js. A new sentence
 // needs its line in CLAIMS below; one without a line is listed at the end, unchecked.
@@ -101,6 +101,10 @@ function along(board, line) {
   return sum + (end.turn() === me ? 1 : -1) * Math.max(0, ...[...targets].map((square) => most(end, square)));
 }
 
+/** What a slip of yours wins in all, and what the better line wins, in points (a mate: more than anything). */
+const brings = (at) => (VALUE[at.slip.captured] || 0) - along(at.now, at.line);
+const better = (at) => (played(at.from, at.plan).isCheckmate() ? 99 : along(at.from, at.plan));
+
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"], FILES = "abcdefgh", HOME = { w: "1", b: "8" };
 /** "a rook and two pawns" in points. */
 const worth = (words) => (words || "").split(/, | and /).filter(Boolean).reduce((sum, part) => {
@@ -145,7 +149,7 @@ const CLAIMS = [
 
   // The review of a game: what the move before allowed.
   [/^\*\*\S+\*\* is checkmate/, (_, at) => at.after.isCheckmate(), "slip"],
-  [/leads to checkmate in (\d)/, matesIn, "slip"],
+  [/leads to checkmate in (\d+)/, matesIn, "slip"],
   [/wins your (\w+) on (\w\d): nothing of yours protects it/, ([, name, sq], at) => at.best.to === sq && at.best.captured === TYPE[name] && free(at.now, at.best), "slip"],
   [/wins your (\w+) on (\w\d) for (?:a|the) (\w+)/, ([, name, , taker], at) => at.best.captured === TYPE[name] && at.best.piece === TYPE[taker] && wins(at.now, at.best) > 0, "slip"],
   [/wins your (\w+) on (\w\d): it is attacked more often/, ([, name, sq], at) => at.best.to === sq && at.best.captured === TYPE[name] && wins(at.now, at.best) > 0, "slip"],
@@ -154,6 +158,9 @@ const CLAIMS = [
   [/^After \*\*\S+\*\* you lose (.+?)(?: for (.+?))?(?:, and their \w-pawn becomes .+)?\.$/, ([, lose, get], at) => worth(lose) - worth(get) === along(at.now, at.line) - (VALUE[at.slip.captured] || 0) && worth(lose) > worth(get), "slip"],
   [/^You miss the chance to win (.+?)(?: for (.+))?\.$/, ([, win, give], at) => worth(win) - worth(give) === along(at.from, at.plan)
     && along(at.from, at.plan) > (VALUE[at.slip.captured] || 0) - along(at.now, at.line), "slip"],
+  // A wrong try in a puzzle that is not over: it says that there is more, not what.
+  [/^(?:After \*\*(\S+)\*\* nothing|Nothing) is won, and there is something to win here\.$/, ([, san], at) => (!san || at.best.san === san) && brings(at) <= 0 && better(at) > 0, "slip"],
+  [/^That wins (.+?)(?: for (.+))?, but there is more to win\.$/, ([, win, give], at) => worth(win) - worth(give) === brings(at) && brings(at) > 0 && better(at) > brings(at), "slip"],
   [/^You miss checkmate(?: in (\d+))?\.$/, ([, n = 1], at) => played(at.from, at.plan).isCheckmate() && Math.ceil(at.plan.length / 2) === Number(n), "slip"],
   [/^You can no longer castle/, (_, at) => mayCastle(at.from, at.slip.color) && !mayCastle(at.now, at.slip.color) && !/^O-O/.test(at.slip.san), "slip"],
   [/so your king stays in the middle/, (_, at) => "cdef".includes(at.now.findPiece({ type: "k", color: at.slip.color })[0][0]), "slip"],
@@ -262,7 +269,7 @@ for (const row of puzzles) {
   const puzzle = { fen, best: best.san, played: null, drop: 0, wp_before: 50, phase, best_pv: line.slice(0, 6),
     tag: /[x+#]/.test(best.san) ? "Missed tactic" : "Positional / other" };
   for (const note of observations(fen)) judge("hint", note, at);
-  judge("best", explain(puzzle, {}, {}).best, at);
+  judge("best", explain(puzzle).best, at);
   judge("idea", ideaOf(puzzle, line).text, at);
   const theme = moveTheme(fen, best.san, me, phase, before);
   if (theme) judge("theme", theme.text, at);
@@ -275,9 +282,17 @@ function slipped([start, uci, plan, line, before, after]) {
   const from = new Chess(start), now = copy(from), slip = now.move(step(uci)), said = (board, ucis) => { const end = copy(board); return ucis.map((one) => end.move(step(one)).san); };
   const ucis = { plan: plan ? plan.split(" ") : [], line: line ? line.split(" ") : [] }, next = copy(now), best = ucis.line.length ? next.move(step(ucis.line[0])) : null;
   if (!best) return;
-  const at = { from, slip, now, best, after: next, again: flip(next, best.to), ...ucis }, better = said(from, ucis.plan);
-  const tell = (mine) => slipOf({ fen_before: start, uci, best_san: better[0] || "", best_line: better, eval_before: Number(before), eval_after: Number(after) }, { best_line: said(now, ucis.line) }, mine).allows;
+  const at = { from, slip, now, best, after: next, again: flip(next, best.to), ...ucis }, sans = said(from, ucis.plan);
+  const tell = (mine, secret = false) => slipOf({ fen_before: start, uci, best_san: sans[0] || "", best_line: sans, eval_before: Number(before), eval_after: Number(after) },
+    { best_line: said(now, ucis.line) }, mine, true, secret).allows;
   judge("slip", tell(true), at);
+  // The same slip as a wrong try in a puzzle: true as well, and the right move stays a secret.
+  const hint = tell(true, true);
+  if (hint !== tell(true)) judge("slip", hint, at);
+  if ((sans[0] !== best.san && hint.includes(`**${sans[0]}**`)) || /^You miss|is right, but with|, from \w\d it is|goes there/.test(hint)) {
+    wrong += 1;
+    console.log(`GIVES THE MOVE AWAY  ${hint}\n          ${start}  ${sans[0]}`);
+  }
   // About the other side it says the same, with the words turned round.
   const round = { your: "their", their: "your", yours: "theirs", theirs: "yours", you: "they", they: "you", them: "you" };
   const turned = (text) => text.toLowerCase().replace(/\b(yours?|theirs?|you|they|them)\b/g, (word) => round[word]);

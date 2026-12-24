@@ -541,8 +541,12 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .replay-caption { text-align: center; font-size: 0.92rem; line-height: 1.45; margin: 12px 6px 0; min-height: 2.8em; }
 .replay .chip.mine { box-shadow: inset 0 -3px 0 #2e9e5b; }
 .replay .chip.theirs { box-shadow: inset 0 -3px 0 #d9a441; }
+.replay .chip.wrong { box-shadow: inset 0 -3px 0 #c94f4f; }
 .replay .step.play { font-size: 0.95rem; }
-#replay .btn.play { margin-top: 10px; }
+#replay :is(.btn.play, .pair) { margin-top: 10px; }
+#replay .pair .btn { margin-top: 0; padding-inline: 6px; border-bottom: 3px solid #2e9e5b; font-size: 0.95rem; }
+#replay .pair .btn.wrong { border-bottom-color: #c94f4f; }
+@media (max-width: 359px) { #replay .pair .btn { font-size: 0.85rem; } }
 .lesson .habit, .progress-card .habit { font-weight: 700; }
 .lesson.attack { border-top: 2px solid #6fa8dc; }
 .lesson.queens { border-top: 2px solid #f0c04a; }
@@ -566,16 +570,15 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 /* Winning-chances bar under the board after a puzzle, and move badges */
 .scorebar { position: relative; height: 26px; margin: 12px auto 0; max-width: 516px; border-radius: 4px; overflow: hidden;
   background: #2b2119; border: 1px solid var(--card-edge); }
-.scorebar .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #cfa85a, #ead7b2);
-  transition: width 250ms ease; }
-.scorebar.pending .fill { opacity: 0.25; }
+.scorebar .fill { position: absolute; inset: 0 auto 0 0; width: var(--now); background: linear-gradient(90deg, #cfa85a, #ead7b2); }
 .scorebar .was { position: absolute; top: 0; bottom: 0; width: 2px; background: #17130f; opacity: 0.7; }
-.scorebar .what { position: relative; z-index: 1; display: block; text-align: center; line-height: 26px; font-size: 0.82rem;
-  color: #17130f; font-weight: 600; text-shadow: 0 0 6px rgba(251, 241, 218, 0.8); }
-.scorebar .up, .scorebar .down { margin-left: 6px; padding: 1px 6px; border-radius: 3px; color: #fff; text-shadow: none; }
+.scorebar .what { position: absolute; inset: 0; text-align: center; line-height: 24px; font-size: 0.82rem; font-weight: 600; }
+.scorebar.pending .what { color: var(--muted); }
+.scorebar .over { color: #17130f; clip-path: inset(0 calc(100% - var(--now)) 0 0); }      /* the same words, dark, as far as the gold goes */
+.scorebar .up, .scorebar .down { margin-left: 6px; padding: 1px 6px; border-radius: 3px; color: #fff; }
 .scorebar .up { background: #2e9e5b; }
 .scorebar .down { background: #c94f4f; }
-.badge-line { text-align: center; font-size: 0.88rem; margin: 8px 4px 0; }
+.badge-line { text-align: center; font-size: 0.88rem; margin: 12px 4px 0; }
 .badge-line .pill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px;
   color: #fff; font-weight: 700; font-size: 0.78rem; margin-right: 6px; vertical-align: middle; }
 
@@ -1008,6 +1011,12 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .puzzle-aids [data-aid] { order: 2; }
 /* No empty lines between the board and the words under it. */
 .puzzle .board-note:empty, .aid-bar:empty { display: none; }
+/* After a wrong try: the reason, right under the board on a phone, in the card beside it on a wide screen. */
+.board-note :is(.why-not, .said) { font-size: 0.88rem; line-height: 1.35; color: var(--text); }
+/* The end of a puzzle: what your move was worth, then the line to play through. */
+#verdict > .verdict { margin: 12px 0 0; }
+@media (max-width: 959px) { .verdict.why-not { display: none; } }
+@media (min-width: 960px) { .board-note .why-not { display: none; } }
 /* The steps of a review stand in that row too; the pieces move closer together before they reach the steps. */
 .cap-below:has(+ .review-steps) { min-height: 43px; padding: 4px 234px 0 2px; }
 .cap-below:has(+ .review-steps) .cap-pc { flex: 0 1 auto; min-width: 8px; overflow: visible !important; }
@@ -1682,7 +1691,6 @@ button.rep-row:last-child { border-bottom: 0; }
 .tr-heat { position: absolute; inset: 0; z-index: 4; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); pointer-events: none; }
 .tr-heat i { display: grid; place-items: center; background: rgba(74, 143, 214, calc(0.18 + 0.72 * var(--h))); color: #fff; font-style: normal; font-weight: 700;
   font-size: clamp(0.72rem, 2.1vw, 1.05rem); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
-.tr .board-say .bs-move { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
 .tr :is(.bs-text, .walk-say) a { color: #7a4a12; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .tr-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tr-buttons[data-n="3"] { grid-template-columns: 46px 1fr 1fr; gap: 8px; }
@@ -3269,7 +3277,7 @@ button.upd-row { cursor: pointer; }
 .board-say[hidden] { display: none; }
 .board-say .bs-face { flex: none; width: 44px; height: 44px; border-width: 2px; }
 .board-say .bs-words { min-width: 0; }
-.board-say .bs-move { display: block; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: #7a5a2e; }
+.board-say .bs-move { display: block; font-size: 0.82rem; font-weight: 700; color: #7a5a2e; }       /* never in capitals: 6.Be6 is not 6.BE6 */
 .board-say .bs-move:empty { display: none; }
 .board-say .bs-text { margin: 1px 0 0; font-size: 0.9rem; line-height: 1.36; white-space: pre-line; }
 @media (max-width: 600px) {

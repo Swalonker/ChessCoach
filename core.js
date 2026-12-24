@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224w";
-import { Position, replay, headersOf } from "./position.js?v=20261224w";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261224w";
+import { Chess } from "./chess.js?v=20261224x";
+import { Position, replay, headersOf } from "./position.js?v=20261224x";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261224x";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -258,11 +258,11 @@ export class Engine {
 }
 
 /** Score a position from White's point of view, without the engine when the game is over. */
-export async function evaluatePosition(engine, fen, nodes) {
+export async function evaluatePosition(engine, fen, nodes, maxMs = 0) {
   const board = new Chess(fen);
   if (board.isCheckmate()) return { cp: board.turn() === "w" ? -MATE_CP : MATE_CP, mate: 0, pv: [] };
   if (board.isStalemate() || board.isInsufficientMaterial()) return { cp: 0, mate: null, pv: [] };
-  return engine.evaluate(fen, nodes);
+  return engine.evaluate(fen, nodes, maxMs);
 }
 
 // ------------------------------------------------------------------ PGN
@@ -569,6 +569,19 @@ export function openLooks(text, count) {
   return looks.length === count + 1 && looks.every((e) => Number.isFinite(e.cp)) ? looks : null;
 }
 
+/** Winning chances as centipawns again: winPct() the other way round. */
+const cpFrom = (chances) => (chances >= 99.95 ? MATE_CP : chances <= 0.05 ? -MATE_CP : Math.round(-Math.log(100 / chances - 1) / 0.00368208));
+
+/** What the engine saw, in SAN: six half-moves, and on while something can still be taken (ten at most); a mate to its end. */
+function lineFrom(fen, { pv, mate }) {
+  const board = quickBoard(fen), sans = [];
+  for (const uci of pv.slice(0, mate ? 15 : 10)) {
+    if (!mate && sans.length >= 6 && !due(board).length) break;
+    try { sans.push(board.move(uciParts(uci)).san); } catch (err) { break; }
+  }
+  return sans;
+}
+
 /** Winning chances that move `i` gave up, seen from the side that played it. */
 function lossOf(evs, i, ply) {
   const sign = toMove(ply.before) === "w" ? 1 : -1;
@@ -581,21 +594,10 @@ function lossOf(evs, i, ply) {
  * your puzzles, so it stands here too.
  */
 export function reviewFrom(plies, me, evs, known = null) {
-  const cpFrom = (chances) => (chances >= 99.95 ? MATE_CP : chances <= 0.05 ? -MATE_CP : Math.round(-Math.log(100 / chances - 1) / 0.00368208));
-  // Six half-moves of a line, and on while something can still be taken; a mate to its end. Written out when somebody
-  // asks: a game has a hundred of them.
-  const line = (fen, { pv, mate }) => {
+  // Written out when somebody asks: a game has a hundred of them.
+  const line = (fen, seen) => {
     let sans = null;
-    return () => {
-      if (sans) return sans;
-      const board = quickBoard(fen);
-      sans = [];
-      for (const uci of pv.slice(0, mate ? 15 : 10)) {
-        if (!mate && sans.length >= 6 && !due(board).length) break;
-        try { sans.push(board.move(uciParts(uci)).san); } catch (err) { break; }
-      }
-      return sans;
-    };
+    return () => (sans = sans || lineFrom(fen, seen));
   };
   const list = evs.map((e) => ({ ...e })), found = new Map();
   // Your puzzles from this game: the same moves, as bad as they are there.
@@ -658,30 +660,15 @@ export function reviewByOwn(plies, me, review, known = null) {
   }), known);
 }
 
-/** Winning chances a training answer gives up, compared with the engine's move in the same run. */
+/** Winning chances a training answer gives up, compared with the engine's move in the same run, and why it is not the move (whyNot). */
 export async function scoreAttempt(engine, fen, san, bestSan, nodes) {
-  if (san === bestSan) return 0;
-  const sign = toMove(fen) === "w" ? 1 : -1;
-  const chancesAfter = async (move) => {
-    const made = play(fen, move);
-    return winPct(sign * (await evaluatePosition(engine, made.board.fen(), nodes)).cp);
-  };
-  return Math.max(0, (await chancesAfter(bestSan)) - (await chancesAfter(san)));
-}
-
-/** "3...Nf6 4. Qxf7#" for a list of UCI moves from a position. */
-function variationSan(fen, ucis) {
-  const board = quickBoard(fen);
-  const parts = [];
-  for (let i = 0; i < ucis.length; i++) {
-    const number = board.moveNumber();
-    const white = board.turn() === "w";
-    let made;
-    try { made = board.move(uciParts(ucis[i])); } catch (err) { break; }
-    if (white) parts.push(`${number}. ${made.san}`);
-    else parts.push(i === 0 ? `${number}...${made.san}` : made.san);
-  }
-  return parts.join(" ");
+  if (san === bestSan) return { loss: 0 };
+  const sign = toMove(fen) === "w" ? 1 : -1, right = play(fen, bestSan), tried = play(fen, san);
+  const there = await evaluatePosition(engine, right.board.fen(), nodes);
+  const now = await evaluatePosition(engine, tried.board.fen(), nodes);
+  // `slower`: the right move forces mate, this one does not, or takes longer.
+  const slower = there.mate !== null && sign * there.cp > 0 && !(now.mate !== null && sign * now.cp > 0 && Math.abs(now.mate) <= Math.abs(there.mate));
+  return { loss: Math.max(0, winPct(sign * there.cp) - winPct(sign * now.cp)), slower, get why() { return whyNot(fen, tried.uci, now, right.uci, there); } };
 }
 
 // ---------------------------------------------------------------- coach
@@ -841,19 +828,6 @@ export function nudge(fen, bestSan) {
   return `The strongest move is a **${NAME[best.piece]}** move, ${kind}.`;
 }
 
-/** What the move in the game let happen: the reply, and what it did to your winning chances. */
-function whatItAllowed({ fen, played, wp_before, drop }, replyUci) {
-  const after = play(fen, played).board;
-  const reply = replyUci ? play(after.fen(), replyUci) : null;
-  const now = Math.max(0, wp_before - drop);
-  const cost = drop > 0 ? `your winning chances fall from ${Math.round(wp_before)}% to ${Math.round(now)}%` : "you lose part of your winning chances";
-  if (!reply) return `${cost.charAt(0).toUpperCase()}${cost.slice(1)}.`;
-  const san = reply.move.san;
-  if (reply.board.isCheckmate()) return `It allows **${san}**, which is checkmate.`;
-  const what = reply.move.captured ? `, which takes your ${NAME[reply.move.captured]} on ${reply.move.to}` : reply.board.inCheck() ? " with check" : "";
-  return `It allows **${san}**${what}, and ${cost}.`;
-}
-
 const matesAt = (fen, ucis) => { try { return ucis.length > 0 && new Chess(fenAfter(fen, ucis)).isCheckmate(); } catch (err) { return false; } };
 
 /** What the best move does, only things that are so on the board. */
@@ -892,17 +866,35 @@ function whyBestWorks({ fen, best: bestSan, best_pv: line = [], wp_before: chanc
   return `It ${listed(reasons)}.${best.move.captured && free ? " Nothing can take back." : ""}`;
 }
 
-/** Everything the coach says after an answer, as separate paragraphs. */
-export function explain(puzzle, refutation, bestLine) {
+/** What the engine sees before and after the move from your game: whyWrong() turns it into words. */
+export async function seeMistake(engine, puzzle, nodes) {
+  if (!puzzle.played) return [];
+  return [await evaluatePosition(engine, puzzle.fen, nodes), await evaluatePosition(engine, fenAfter(puzzle.fen, [play(puzzle.fen, puzzle.played).uci]), nodes)];
+}
+
+/**
+ * Why the move from your game was wrong, in the words of its review, and the line it allowed (UCI, that move first).
+ * `seen` comes from seeMistake(); without it the short lines kept with the puzzle have to do.
+ */
+export function whyWrong(puzzle, seen = []) {
+  const slip = play(puzzle.fen, puzzle.played), kept = [puzzle.best_pv || [], puzzle.refutation || []];
+  // The puzzle's own move and answer stay what they are: a new look that starts another way is not used.
+  const [there, now] = kept.map((pv, i) => (seen[i] && (!pv.length || seen[i].pv[0] === pv[0]) ? seen[i] : { pv, mate: null }));
+  const answer = lineFrom(slip.board.fen(), now);
+  return { line: [slip.uci, ...now.pv.slice(0, answer.length)],
+    ...slipOf({ fen_before: puzzle.fen, uci: slip.uci, best_line: lineFrom(puzzle.fen, there),
+      eval_before: cpFrom(puzzle.wp_before), eval_after: cpFrom(puzzle.wp_before - puzzle.drop) }, { best_line: answer }, true) };
+}
+
+/** Everything the coach says after an answer, as separate paragraphs, and the line that the move from your game allowed. */
+export function explain(puzzle, seen) {
   const theory = THEORY[puzzle.tag] || THEORY["Positional / other"];
   // A Lichess puzzle has no move of yours from the game.
-  let game = puzzle.played ? `In the game you played **${puzzle.played}**. ` + whatItAllowed(puzzle, refutation.reply) : "";
-  if (puzzle.played && refutation.line) game += ` The line: ${refutation.line}.`;
-  let better = `The engine prefers **${puzzle.best}**. ` + whyBestWorks(puzzle);
-  if (bestLine.line) better += ` A likely continuation: ${bestLine.line}.`;
+  const slip = puzzle.played ? whyWrong(puzzle, seen) : { line: [], allows: "", better: "" };
   return {
-    game,
-    best: better,
+    slip,
+    game: slip.allows ? `In the game you played **${puzzle.played}**. ${slip.allows}` : "",
+    best: `The engine prefers **${puzzle.best}**. ${slip.better || whyBestWorks(puzzle)}`,
     theory_title: theory.title,
     theory: theory.idea,
     phase_note: PHASE_NOTE[puzzle.phase] || "",
@@ -998,7 +990,7 @@ function grade(loss) {
   return ["Blunder", false];
 }
 
-function verdict(puzzle, answer, loss, label) {
+function verdict(puzzle, answer, loss, label, why) {
   const lost = Math.round(loss), best = puzzle.best;
   if (label === "Excellent") {
     const tail = answer === best ? "the engine's choice." : `as good as the engine's choice, ${best}.`;
@@ -1010,13 +1002,8 @@ function verdict(puzzle, answer, loss, label) {
   if (label === "Playable") {
     return ["info", `**Playable.** ${answer} gives up ${lost} points, which is below the level of a mistake, so it passes. ${best} is stronger.`];
   }
-  if (label === "Same as the game") {
-    return ["error", "**That is the move you played in the game.**"];
-  }
-  const improved = Math.round(puzzle.drop - loss);
-  const note = improved >= 5 ? ` It does improve on your game move by ${improved} points.` : "";
-  return [label === "Mistake" ? "warning" : "error",
-    `**${label}.** ${answer} gives up ${lost} points.${note}`];
+  if (label === "Same as the game") return ["error", `**${answer}, as in your game.** ${why.full}`];
+  return [label === "Mistake" ? "warning" : "error", `**Not ${answer}.** ${why.full}`];
 }
 
 /** Reschedule a puzzle after an attempt. Returns the new {box, due}. */
@@ -1037,22 +1024,11 @@ export async function checkAnswer(engine, puzzle, uci, nodes) {
   const made = play(puzzle.fen, uci);
   if (!made) throw new Error("That move is not legal in this position.");
   const answer = made.move.san;
-  const loss = await scoreAttempt(engine, puzzle.fen, answer, puzzle.best, nodes);
+  const scored = await scoreAttempt(engine, puzzle.fen, answer, puzzle.best, nodes), { loss } = scored;
   let [label, correct] = grade(loss);
   if (answer === puzzle.played) { label = "Same as the game"; correct = false; }
-  const [level, message] = verdict(puzzle, answer, loss, label);
-  // The lines were stored when the game was analysed, so no further search is needed.
-  const played = puzzle.played ? play(puzzle.fen, puzzle.played) : null;
-  const playedUci = played ? played.uci : null;
-  const refutation = puzzle.refutation || [];
-  return {
-    answer, loss, correct, grade: label, level, message,
-    answer_uci: made.uci,
-    best_uci: play(puzzle.fen, puzzle.best).uci,
-    coach: explain(puzzle,
-      { line: playedUci ? variationSan(puzzle.fen, [playedUci, ...refutation]) : "", reply: refutation[0] || null },
-      { line: "" }),
-  };
+  const why = correct ? null : scored.why, [level, message] = verdict(puzzle, answer, loss, label, why);
+  return { answer, loss, correct, why, grade: label, level, message, answer_uci: made.uci, best_uci: play(puzzle.fen, puzzle.best).uci };
 }
 
 /**
@@ -1313,10 +1289,11 @@ const KNIGHT = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [
 /**
  * What a quiet slip gives away, when no material is won or missed: a sentence, or "" when nothing can be said for
  * sure. `slip` is the move, `answer` and `best` are the lines after it and instead of it ({board, made}), `me` made the slip.
+ * `secret`: nothing about the better move itself.
  */
-function quietCost(slip, answer, best, me, mine) {
+function quietCost(slip, answer, best, me, mine, secret) {
   const them = other(me), your = mine ? "your" : "their", Your = mine ? "Your" : "Their", their = mine ? "their" : "your";
-  const reply = answer.made[0], second = answer.made[1], first = best.made[0], phase = phaseOf(slip.before);
+  const reply = answer.made[0], second = answer.made[1], first = secret ? null : best.made[0], phase = phaseOf(slip.before);
   const castles = (x) => x.color === me && isCastling(x);
   const start = new Position(slip.before), after = new Position(slip.after);
   const forced = atRisk(start, me).some((x) => x.square === slip.from);
@@ -1403,8 +1380,9 @@ function quietCost(slip, answer, best, me, mine) {
  * eval_after, seen from the side that moved), `next` the move after it, whose best line is
  * the answer it allows. {allows, better, themes}: `better` only for a move of yours (`mine`),
  * `themes` names what went wrong ("fork", "mate", "hangingPiece" ...), allowed or missed; without `words` only they come.
+ * `secret`: the better move is still to be found, so nothing is said about it.
  */
-export function slipOf(m, next, mine, words = true) {
+export function slipOf(m, next, mine, words = true, secret = false) {
   const walk = (fen, sans) => {
     const board = quickBoard(fen), made = [];
     for (const san of sans || []) { try { made.push(board.move(san.replace(/[?!]+$/, ""))); } catch (err) { break; } }
@@ -1424,6 +1402,12 @@ export function slipOf(m, next, mine, words = true) {
   const queen = answer.made.find((x) => x.promotion && x.color === them), even = answer.made.some((x) => x.promotion && x.color === me);
   const queens = queen && !even ? `${mine ? "their" : "your"} ${queen.from[0]}-pawn becomes ${queen.promotion === "q" ? "a queen" : withArticle(queen.promotion)}` : "";
   const mates = (line, side) => line.board.isCheckmate() && line.board.turn() !== side;
+  // Nothing lost, but there was something to win: what the move brings instead.
+  const less = () => {
+    const bag = spoils([...(took ? [{ color: me, type: slip.captured }] : []), ...taken.made], me);
+    return bag.points >= 1 ? `That wins ${bag.won}${bag.lost ? ` for ${bag.lost}` : ""}, but there is more to win.`
+      : `${reply ? `After **${reply.san}** nothing` : "Nothing"} is won, and there is something to win here.`;
+  };
   let allows = "";
   if (reply && mates(answer, them)) {
     themes.add("mate");
@@ -1460,19 +1444,19 @@ export function slipOf(m, next, mine, words = true) {
     const [first, , then] = best.made;
     if (mates(best, me)) {
       themes.add("mate");
-      allows = allows || `${You} miss checkmate${best.made.length > 1 ? ` in ${Math.ceil(best.made.length / 2)}` : ""}.`;
+      allows = allows || (secret ? less() : `${You} miss checkmate${best.made.length > 1 ? ` in ${Math.ceil(best.made.length / 2)}` : ""}.`);
     } else if (won >= 1) {
       if (first.captured && gainOf(new Position(m.fen_before), first.from, first.to) >= 1) themes.add("hangingPiece");
       const { kind } = device(start, first, me, then), prize = spoils(prizes.made, me);
       if (kind) themes.add(kind);
-      if (!allows && misses && ahead >= 1 && prize.points >= 1) allows = `${You} miss the chance to win ${prize.won}${prize.lost ? ` for ${prize.lost}` : ""}.`;
+      if (!allows && misses && ahead >= 1 && prize.points >= 1) allows = secret ? less() : `${You} miss the chance to win ${prize.won}${prize.lost ? ` for ${prize.lost}` : ""}.`;
     }
   }
   if (!words) return { themes: [...themes] };
   const chances = winPct(m.eval_before), left = winPct(m.eval_after);
-  allows = allows || quietCost(slip, answer, best, me, mine)
+  allows = allows || quietCost(slip, answer, best, me, mine, secret)
     || `${reply ? `The answer is **${reply.san}**: ` : ""}${reply ? your : mine ? "Your" : "Their"} winning chances fall from ${Math.round(chances)}% to ${Math.round(left)}%.`;
-  if (!mine) return { allows, better: "", themes: [...themes] };
+  if (!mine || secret) return { allows, better: "", themes: [...themes] };
   let better = "";
   if (best.made.length) {
     better = whyBestWorks({ fen: m.fen_before, best: best.made[0].san, best_pv: best.ucis, wp_before: chances, drop: chances - left });
@@ -1483,6 +1467,19 @@ export function slipOf(m, next, mine, words = true) {
     }
   }
   return { allows, better, themes: [...themes] };
+}
+
+/**
+ * Why a try in a puzzle is not the move: {text, full, reply}. `text` is a sentence that keeps the right move a secret, `full`
+ * says it all, `reply` is the answer to the try (UCI). `now` is what the engine sees after the try, `there` after the right move.
+ */
+export function whyNot(fen, uci, now, right, there) {
+  const sign = toMove(fen) === "w" ? 1 : -1, after = play(fen, uci).board, plain = (text) => ({ text, full: text, reply: null });
+  if (after.isStalemate()) return plain("That is stalemate: a draw.");
+  if (after.isDraw()) return plain("That is only a draw.");
+  const say = (secret) => slipOf({ fen_before: fen, uci, best_line: lineFrom(fen, { pv: [right, ...there.pv], mate: there.mate }), eval_before: sign * there.cp, eval_after: sign * now.cp },
+    { best_line: lineFrom(after.fen(), now) }, true, true, secret).allows;
+  return { text: say(true), get full() { return say(false); }, reply: now.pv[0] || null };
 }
 
 /**

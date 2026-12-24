@@ -132,6 +132,9 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "puzzles", "A wrong move in a puzzle says why: your move and the answer to it stand on the board until you touch it"],
+  ["2026-12-24", "puzzles", "After a puzzle: play the solution, or the move from your game and what it allowed"],
+  ["2026-12-24", "courses", "Courses and books say what is wrong with a move too, and one that is just as good as the line's is called that"],
   ["2026-12-24", "home", "Game review: tap After or Better under a slip, and the board plays that line move by move"],
   ["2026-12-24", "home", "Game review: it opens at once, for the games you import from now on and for a game against the coach"],
   ["2026-12-24", "home", "Game review: Stockfish names the best moves and the mistakes, the same ones as in your puzzles and your game history"],
