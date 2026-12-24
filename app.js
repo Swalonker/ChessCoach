@@ -316,6 +316,7 @@ const Board = (() => {
   let boardEl = null, arrowsEl = null, config = null;
   let position = {}, targets = {}, selected = null, dragging = false, locked = false;
   let touch = false, hover = null;      // finger or mouse; the square under the pointer
+  let held = null;                      // the square you touched
   let coachArrows = [];                 // drawn by the app: the engine's move, your move
   let passing = [];                     // on top of those, until you touch the board: a wrong try and the answer to it
   let coachMarks = [];                  // drawn by the AI coach for what it just said; go with the position
@@ -537,9 +538,12 @@ const Board = (() => {
       renderArrows();
     }
     if (!config.interactive || locked) return;
-    const sq = squareAt(e.clientX, e.clientY);
+    let sq = squareAt(e.clientX, e.clientY);
     if (!sq) return;
     if (selected && sq !== selected && tryMove(selected, sq, true)) return;   // tap, then tap
+    // A piece of the side that has just moved: a page can take that move back (onOther says where the piece stands then).
+    held = sq;
+    if (config.onOther && !selected && position[sq] && !mine(position[sq])) sq = config.onOther(sq) || sq;
     if (mine(position[sq]) && targets[sq]) {
       selected = sq;
       dragging = true;
@@ -574,9 +578,9 @@ const Board = (() => {
     dragEl.style.display = "none";
     try { boardEl.releasePointerCapture(e.pointerId); } catch (err) { /* not fatal */ }
     hover = null;
-    // Released on its own square: the piece stays selected for tap-then-tap.
+    // Released on its own square, or where you touched it: the piece stays selected for tap-then-tap.
     const sq = squareAt(e.clientX, e.clientY);
-    if (!(sq && sq !== selected && tryMove(selected, sq, false))) draw();
+    if (!(sq && sq !== selected && sq !== held && tryMove(selected, sq, false))) draw();
   }
 
   function onCancel(e) {
@@ -647,6 +651,13 @@ const Board = (() => {
     renderArrows();
   }
 
+  // Other arrows for the position `fen`, which stays as it is, with the piece in your hand.
+  function point(list, fen) {
+    if (!arrowsEl || !config || fen !== config.fen) return;
+    coachArrows = list;
+    renderArrows();
+  }
+
   // The AI coach's arrows and circles, on top of whatever the page draws. They
   // belong to this position: the next one clears them. Only for `fen`, if given.
   function mark(list, fen) {
@@ -663,7 +674,7 @@ const Board = (() => {
     renderArrows();
   }
 
-  return { mount, show, react, mark, pass };
+  return { mount, show, point, react, mark, pass };
 })();
 
 // ------------------------------------------------- visual aids in puzzles
@@ -5956,13 +5967,14 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
       <div class="bar tall"><i id="rv-bar" style="width:3%"></i></div></div>
     <div id="rv-list"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
-  Board.mount({ fen: new Chess().fen(), legal: [], flipped, last: null, interactive: false, onMove: () => {} });
+  Board.mount({ fen: new Chess().fen(), legal: [], flipped, last: null, interactive: false,
+    onMove: (uci) => reviewTry(state.review, uci), onOther: (square) => reviewTakeBack(state.review, square) });
   track("game-review");
 
   const plies = pliesOf(moves);
   const page = cameFrom();
   const r = { plies, me, flipped, phases: reviewPhases(plies), open: 0, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
-    layers: aidLayers(), pick: null, source: source || title, gameId,
+    layers: aidLayers(), pick: null, own: null, tried: new Map(), source: source || title, gameId,
     back: back || page.go, backLabel: back ? backLabel : page.label, looks: looks || [],
     reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at, oppElo, known, looks: r.looks }) };
   r.oppElo = Number(oppElo) > 0 ? Number(oppElo) : null;
@@ -5970,7 +5982,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   r.site = siteOf(r.pgn);
   state.review = r;
   // The board and the moves are there at once; what each move was worth follows.
-  const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); renderReviewMove(r); };
+  const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); r.own = null; renderReviewMove(r); };
   r.go = (to) => { r.touched = true; show(to); };
   document.getElementById("rv-first").onclick = () => r.go(0);
   document.getElementById("rv-prev").onclick = () => stepReview(r, -1);
@@ -5978,8 +5990,11 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   document.getElementById("rv-last").onclick = () => r.go(plies.length);
   document.getElementById("rv-cut").onclick = () => startPick(r);
   view.querySelector(".game-review").onclick = (e) => {
-    const button = e.target.closest(".rv-step, .rv-var-name");
-    if (button) tapLine(r, button);
+    const button = e.target.closest(".rv-step, .rv-var-name, .rv-game");
+    if (!button) return;
+    if (button.matches(".rv-game")) reviewGame(r);
+    else if (button.dataset.at) { r.own.index = Number(button.dataset.at); renderReviewMove(r); }
+    else tapLine(r, button);
   };
   reviewList(r);
   reviewDock(r);
@@ -6020,7 +6035,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   reviewList(r);
   reviewPicked(r);
   if (open) reviewWhy(r, open, true);
-  if (card() === was) reviewPlace(r);
+  if (r.own || card() === was) reviewPlace(r);
   else renderReviewMove(r);
 }
 
@@ -6046,7 +6061,7 @@ function reviewDock(r) {
     dock.innerHTML = `<p class="pick-range"><span>${p.already ? "Already saved" : "Saved"} · ${label(p.range)}</span></p>
       <div class="pair"><button class="btn quiet" id="pick-done">Done</button>
       <button class="btn" id="pick-play">Play it</button></div>`;
-    document.getElementById("pick-done").onclick = () => { r.pick = null; reviewPicked(r); reviewDock(r); };
+    document.getElementById("pick-done").onclick = () => endPick(r);
     document.getElementById("pick-play").onclick = () => { state.review = null; startOwnPuzzles([p.saved.id], r.reopen); };
   } else {
     dock.innerHTML = `<p class="pick-range"><span>${p.range ? label(p.range) : "<b>Go to a move of yours</b>"}</span>
@@ -6054,7 +6069,7 @@ function reviewDock(r) {
       <div class="trio"><button class="btn quiet" id="pick-from">Start here</button>
       <button class="btn quiet" id="pick-to">End here</button>
       <button class="btn" id="pick-save" ${p.range ? "" : "disabled"}>Save</button></div>`;
-    document.getElementById("pick-cancel").onclick = () => { r.pick = null; reviewPicked(r); reviewDock(r); };
+    document.getElementById("pick-cancel").onclick = () => endPick(r);
     const set = (from, to) => {
       const range = own.snapRange(r.plies, r.me, Math.max(1, from), Math.max(1, to));
       if (!range) return toast("There is no move of yours from here.");
@@ -6089,6 +6104,13 @@ function startPick(r) {
   r.pick = { range: own.snapRange(r.plies, r.me, at, at) || own.snapRange(r.plies, r.me, at - 1, at - 1), saved: null };
   reviewPicked(r);
   reviewDock(r);
+  reviewGame(r);                       // the board keeps still while you cut
+}
+function endPick(r) {
+  r.pick = null;
+  reviewPicked(r);
+  reviewDock(r);
+  renderReviewMove(r);
 }
 
 // The picked stretch, marked in the list of moves.
@@ -6105,7 +6127,9 @@ function reviewPicked(r) {
 document.addEventListener("keydown", (e) => {
   const r = state.review;
   const by = arrowKey(e);
-  if (!by || !r || !r.go || !document.getElementById("rv-head")) return;
+  if (!r || !r.go || !document.getElementById("rv-head")) return;
+  if (e.key === "Escape" && r.own && !e.defaultPrevented) return reviewGame(r);
+  if (!by) return;
   stepReview(r, by);
   e.preventDefault();
 });
@@ -6220,7 +6244,7 @@ function reviewList(r) {
 
 // What a slip allowed and what was better, each as a line of buttons. The name plays the line on the board, a
 // tap on a move goes there, and ◀ ▶ walk on from it (stepLine). `kind` is "after" or "better".
-function reviewLine(ply, kind, fen, sans, label) {
+function reviewLine(ply, kind, fen, sans, label, yours) {
   const board = core.quickBoard(fen);
   let html = "";
   for (const san of sans) {
@@ -6230,18 +6254,19 @@ function reviewLine(ply, kind, fen, sans, label) {
     const num = turn === "w" ? `${no}.` : html ? "" : `${no}...`;
     html += `<button class="rv-step" data-fen="${esc(board.fen())}" data-uci="${done.from + done.to + (done.promotion || "")}">${num ? `<span>${num}</span>` : ""}${esc(done.san)}</button>`;
   }
-  return html ? `<div class="rv-var ${kind}" data-ply="${ply}" data-fen="${esc(fen)}"><button class="rv-var-name"><i aria-hidden="true">▶</i> ${esc(label)}</button><div>${html}</div></div>` : "";
+  return html ? `<div class="rv-var ${kind}" data-ply="${ply}" data-fen="${esc(fen)}"${yours ? ` data-yours="1"` : ""}><button class="rv-var-name"><i aria-hidden="true">▶</i> ${esc(label)}</button><div>${html}</div></div>` : "";
 }
-function reviewLines(r, ply) {
-  const p = r.plies[ply - 1], m = r.review.moves[ply - 1], next = r.review.moves[ply];
-  const html = (next ? reviewLine(ply, "after", p.after, next.best_line, `After ${p.san}`) : "") + reviewLine(ply, "better", p.before, m.best_line, "Better");
+function reviewLines(ply, p, { m, next }, yours = false) {
+  const bad = SLIPS.includes(m.class);
+  const html = (next ? reviewLine(ply, bad ? "after" : "after fine", p.after, next.best_line, `After ${p.san}`, yours) : "")
+    + (bad ? reviewLine(ply, "better", p.before, m.best_line, "Better", yours) : "");
   return html && `<div class="rv-lines">${html}</div>`;
 }
 
 // A line on the board: `at` is its move that stands there, -1 the position it starts from. The game waits.
 function walkLine(r, row, at) {
   const ply = Number(row.dataset.ply), steps = [...row.querySelectorAll(".rv-step")], step = steps[at];
-  if (r.index !== ply) {                          // from the list, under another move than the one on the board
+  if (!row.dataset.yours && (r.own || r.index !== ply)) {        // from the list, under another move than the one on the board
     r.go(ply);
     if (!row.isConnected) return;
   }
@@ -6249,9 +6274,9 @@ function walkLine(r, row, at) {
   for (const x of view.querySelectorAll(".rv-step.current")) x.classList.remove("current");
   if (step) step.classList.add("current");
   const { fen, uci } = step ? step.dataset : row.dataset;
-  Board.show({ fen, legal: [], interactive: false, last: squaresOf(uci), arrows: uci ? [{ uci, color: fen.split(" ")[1] === r.me ? THEIRS : MINE }] : [] });
-  if (r.playing) reviewAids(r, null);
-  else reviewAids(r, [...r.plies.slice(0, row.classList.contains("better") ? ply - 1 : ply).map((x) => x.uci), ...steps.slice(0, at + 1).map((x) => x.dataset.uci)]);
+  const free = !r.playing && !r.pick;
+  Board.show({ fen, legal: free ? core.legalMoves(fen) : [], interactive: free, last: squaresOf(uci), arrows: uci ? [{ uci, color: fen.split(" ")[1] === r.me ? THEIRS : MINE }] : [] });
+  reviewAids(r, r.playing ? null : reviewPath(r).map((x) => x.uci));
 }
 function holdLine(r) {
   if (!r.playing) return;
@@ -6282,11 +6307,75 @@ function tapLine(r, button) {
 }
 // ◀ and ▶. Before the first move of a line stands the move of the game, after its last one the game goes on.
 function stepReview(r, by) {
-  const { line } = r;
+  const { line, own: yours } = r;
   holdLine(r);
   if (line && line.at + by >= 0 && line.at + by <= line.last) walkLine(r, line.row, line.at + by);
   else if (line && by < 0) renderReviewMove(r);
-  else r.go(r.index + by);
+  else if (!yours) r.go(r.index + by);
+  else if (by < 0 && yours.index - 1 === yours.base) r.go(yours.base);            // where you left the game
+  else if (by < 0 || yours.index < yours.plies.length) { yours.index += by; renderReviewMove(r); }
+  else if (!line) {                                                              // behind your last move: how it would go on
+    const row = view.querySelector(".rv-now .rv-var.after");
+    if (row) walkLine(r, row, 0);
+  }
+}
+
+// ---- Your own moves in a review. Play one on its board and it is judged like the moves of the game; from there you go on
+// for both sides. They stand in r.own: the moves of the game up to `base`, where you left it, with yours behind them
+// (plies), the one on the board (index) and what each of yours was worth (judged, see core.judgeMove).
+const onBoard = (r) => r.own || r;
+/** Move `i` of what is on the board, judged: { m, next, from, to }. Null while the engine still looks. */
+function judgedMove(r, i) {
+  if (r.own && i > r.own.base) return r.own.judged[i] || null;
+  const { moves, evals } = r.review || {};
+  return moves ? { m: moves[i - 1], next: moves[i], from: evals[i - 1], to: evals[i] } : null;
+}
+/** The moves up to the position on the board: of the game, yours, or those of the line you are walking along. */
+function reviewPath(r) {
+  const { line } = r;
+  if (!line) return onBoard(r).plies.slice(0, onBoard(r).index);
+  const ply = Number(line.row.dataset.ply), before = (line.row.dataset.yours ? r.own : r).plies.slice(0, line.row.classList.contains("better") ? ply - 1 : ply);
+  return playOn(before, [...line.row.querySelectorAll(".rv-step")].slice(0, line.at + 1).map((step) => step.dataset.uci));
+}
+function playOn(plies, ucis) {
+  const board = core.quickBoard(plies.length ? plies[plies.length - 1].after : undefined);
+  return [...plies, ...ucis.map((uci) => asPly(board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })))];
+}
+/** Puts these moves on the board. As long as they are the ones of the game it is the game, after that they are yours. */
+function reviewPut(r, path) {
+  const apart = (plies) => path.findIndex((p, k) => !plies[k] || plies[k].uci !== p.uci), base = apart(r.plies);
+  if (base < 0) return r.go(path.length);
+  const was = r.own, same = was ? apart(was.plies) : 0;
+  if (was && same < 0) was.index = path.length;             // back, and the same move again: what came after it stays
+  else r.own = { base, plies: path, index: path.length, judged: was ? was.judged.slice(0, same + 1) : [] };
+  if (!was) track("review-try");
+  renderReviewMove(r);
+}
+const reviewTry = (r, uci) => reviewPut(r, playOn(reviewPath(r), [uci]));
+/** You touched a piece of the side that has just moved: that move is taken back, so that you can play another one. Says where the piece stands now. */
+function reviewTakeBack(r, square) {
+  const path = reviewPath(r), last = path.pop();
+  if (!last) return "";
+  reviewPut(r, path);
+  return square === last.uci.slice(2, 4) ? last.uci.slice(0, 2) : square;
+}
+/** Back to the move of the game you were at. */
+function reviewGame(r) {
+  r.own = null;
+  renderReviewMove(r);
+}
+/** Stockfish looks at your move on the board, at a slip twice, and its card says what it is worth. */
+async function judgeYours(r) {
+  const i = r.own.index, p = r.own.plies[i - 1], fens = [p.before, p.after];
+  const gone = () => state.review !== r || !r.own || r.own.plies[i - 1] !== p;
+  const looks = fens.map((fen, k) => r.tried.get(fen) || (i - 1 + k <= r.own.base ? r.looks[i - 1 + k] : null));
+  try { await lookAt([p], r.me, { looks, gone }); } catch (err) { return; }        // no engine here: the move stands without a word
+  fens.forEach((fen, k) => r.tried.set(fen, looks[k]));
+  if (gone()) return;
+  r.own.judged[i] = core.judgeMove(p, r.me, looks[0], looks[1]);
+  if (r.own.index !== i || r.line) return;
+  reviewCard(r);
+  Board.point(reviewArrows(r), p.after);
 }
 
 // The drop-down under a slip in the list of moves: why it was one, the better line,
@@ -6306,7 +6395,7 @@ function reviewWhy(r, ply, open) {
   box.className = "rv-why";
   box.style.setProperty("--c", info.colour);
   box.innerHTML = `<p><b>${esc(m.number)} ${esc(p.san)}${info.mark}</b> <span class="rv-why-class">${info.name}</span></p>
-    ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${reviewLines(r, ply)}${why.better ? `<p>${rich(why.better)}</p>` : ""}`;
+    ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${reviewLines(ply, p, { m, next })}${why.better ? `<p>${rich(why.better)}</p>` : ""}`;
   const last = ply % 2 ? cell.nextElementSibling : cell;      // the end of this row of the grid
   (last || cell).after(box);
   cell.setAttribute("aria-expanded", "true");
@@ -6343,45 +6432,54 @@ function reviewPlace(r) {
   for (const b of document.querySelectorAll(".rv-phase")) b.classList.toggle("current", phaseOf(r, Math.max(0, r.index - 1)) === b.textContent);
 }
 
-// One move: the position before it, what was played, what was better, and why.
-async function renderReviewMove(r) {
-  const i = r.index, plies = r.plies;
+// One move: the position after it on the board, what it is worth, what was better, and why.
+function renderReviewMove(r) {
+  const { index: i, plies } = onBoard(r), fen = i ? plies[i - 1].after : new Chess().fen(), free = Boolean(r.review) && !r.pick;
   holdLine(r);
   r.line = null;
   reviewPlace(r);
   for (const x of document.querySelectorAll(".rv-step.current")) x.classList.remove("current");
-  const box = document.getElementById("rv-move");
-  if (i === 0) {
-    Board.show({ fen: new Chess().fen(), legal: [], interactive: false, last: null });
+  view.querySelector(".game-review").classList.toggle("trying", Boolean(r.own));
+  Board.show({ fen, legal: free ? core.legalMoves(fen) : [], interactive: free, last: i ? squaresOf(plies[i - 1].uci) : null, arrows: reviewArrows(r) });
+  reviewCard(r);
+  reviewAidBar(r);
+  aiCoach.reviewMove(r);
+  reviewAids(r, i ? plies.slice(0, i).map((x) => x.uci) : null);
+  if (r.own && !r.own.judged[i]) judgeYours(r);
+}
+/** What was played and, if it was a slip, the better move from the same position. */
+function reviewArrows(r) {
+  const { index: i, plies } = onBoard(r);
+  if (!i) return [];
+  const p = plies[i - 1], { m } = judgedMove(r, i) || {}, bad = Boolean(m && SLIPS.includes(m.class));
+  const best = bad && m.best_line.length ? sanToUci(p.before, m.best_line[0]) : null;
+  return [{ uci: p.uci, color: bad ? WRONG : MINE }, ...(best && best !== p.uci ? [{ uci: best, color: MINE }] : [])];
+}
+function reviewCard(r) {
+  const { index: i, plies } = onBoard(r), box = document.getElementById("rv-move"), yours = r.own;
+  if (!i) {
     box.innerHTML = `<div class="card rv-now"><h2><span>The starting position</span></h2></div>`;
-    reviewAids(r, null); reviewAidBar(r);
-    aiCoach.reviewMove(r);
     return;
   }
   // Without the engine's word (it is still thinking): the move alone.
-  const p = plies[i - 1], m = r.review ? r.review.moves[i - 1] : null;
+  const p = plies[i - 1], seen = judgedMove(r, i), { m, next } = seen || {};
   const info = m ? CLASS_INFO[m.class] : null, bad = Boolean(m && SLIPS.includes(m.class));
-  const bestUci = bad && m.best_line.length ? sanToUci(p.before, m.best_line[0]) : null;
-  // Show the position after the move, with what was played and (if it was
-  // a slip) the better move from the same position.
-  const arrows = [{ uci: p.uci, color: bad ? WRONG : MINE }];
-  if (bestUci && bestUci !== p.uci) arrows.push({ uci: bestUci, color: MINE });
-  Board.show({ fen: p.after, legal: [], interactive: false, last: squaresOf(p.uci), arrows });
   const mine = p.before.split(" ")[1] === r.me;
   const evalText = (cp) => Math.abs(cp) >= 1900 ? (cp > 0 ? "White mates" : "Black mates") : `${cp > 0 ? "+" : ""}${(cp / 100).toFixed(1)}`;
-  const why = bad ? core.slipOf(m, r.review.moves[i], mine) : { allows: "", better: "" };
-  const [, turn, , , , no] = p.before.split(" ");
+  const why = bad ? core.slipOf(m, next, mine) : { allows: "", better: "" };
+  const number = (ply, first) => { const [, turn, , , , no] = ply.before.split(" "); return turn === "w" ? `${no}.` : first ? `${no}...` : ""; };
+  // More than one move of yours: all of them, to go back to each.
+  const trail = yours && yours.plies.length > yours.base + 1 ? `<div class="rv-trail">${yours.plies.slice(yours.base).map((x, k) => { const no = number(x, !k), at = yours.base + k + 1;
+    return `<button class="rv-step${at === i ? " current" : ""}" data-at="${at}">${no ? `<span>${no}</span>` : ""}${esc(x.san)}</button>`; }).join("")}</div>` : "";
   box.innerHTML = `<div class="card rv-now"${info ? ` style="--c:${info.colour}"` : ""}>
-      <h2>${info ? `<span class="rv-badge">${info.mark}</span>` : ""}<span>${no}${turn === "w" ? "." : "..."} ${esc(p.san)}</span>${info ? `<small>${info.name}</small>` : ""}<i>${mine ? "You" : "Opponent"}</i></h2>
-      ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${bad ? reviewLines(r, i) : ""}${why.better ? `<p>${rich(why.better)}</p>` : ""}
+      <h2>${info ? `<span class="rv-badge">${info.mark}</span>` : ""}<span>${number(p, true)} ${esc(p.san)}</span>${info ? `<small>${info.name}</small>` : ""}${yours
+        ? `<button class="rv-game">Back to the game</button>` : `<i>${mine ? "You" : "Opponent"}</i>`}</h2>
+      ${trail}${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${bad || (yours && m) ? reviewLines(i, p, seen, Boolean(yours)) : ""}${why.better ? `<p>${rich(why.better)}</p>` : ""}
       ${reviewPlayButton(r, i)}
-      ${m ? `<p class="muted small">Evaluation ${evalText(r.review.evals[i - 1])} → ${evalText(r.review.evals[i])}</p>` : ""}
+      ${m ? `<p class="muted small">Evaluation ${evalText(seen.from)} → ${evalText(seen.to)}</p>` : ""}
     </div>`;
   const play = document.getElementById("rv-play");
   if (play) play.onclick = () => reviewPlayFrom(r, i);
-  reviewAidBar(r);
-  aiCoach.reviewMove(r);
-  reviewAids(r, plies.slice(0, i).map((x) => x.uci));
 }
 
 // Visual aids: what is going on in the position after these moves. Null: none for now, a line is running.
@@ -6399,12 +6497,12 @@ async function reviewAids(r, moves) {
 }
 
 // Play on from the move on the board, against a bot as strong as the opponent played in
-// this game. On a move of yours the game starts just before it, so you get to do it again.
+// this game. On a move of yours the game starts just before it, so you get to do it again;
+// a move you try in the review stands, and the bot answers it.
 function reviewPlayStart(r, i) {
-  const p = r.plies[i - 1];
-  const start = p.before.split(" ")[1] === r.me ? i - 1 : i;
-  const c = new Chess(start ? r.plies[start - 1].after : new Chess().fen());
-  return c.isGameOver() || c.turn() !== r.me ? null : start;
+  const { plies } = onBoard(r), start = !r.own && plies[i - 1].before.split(" ")[1] === r.me ? i - 1 : i;
+  const c = new Chess(start ? plies[start - 1].after : new Chess().fen());
+  return c.isGameOver() || (!r.own && c.turn() !== r.me) ? null : start;
 }
 // The bot plays at your opponent's real rating in that game (their Elo on Lichess/Chess.com, or
 // the level of the bot you played), not a guess from how well they played: that guess sent
@@ -6417,7 +6515,7 @@ function reviewBotLevel(r) {
 function reviewPlayButton(r, i) {
   const elo = reviewBotLevel(r);
   if (!elo || r.pick || reviewPlayStart(r, i) == null) return "";
-  const m = r.review && r.review.moves[i - 1];
+  const m = !r.own && r.review && r.review.moves[i - 1];
   const slip = m && m.mine && SLIPS.includes(m.class);
   return `<button class="btn${slip ? "" : " secondary"} rv-play" id="rv-play">${slip ? "Try again from here" : "Play from here"} <span>vs a ${elo} bot</span></button>`;
 }
@@ -6427,7 +6525,8 @@ function reviewPlayFrom(r, i) {
   track("review-play-from");
   window.scrollTo(0, 0);
   state.review = null;
-  showCoachGame(null, null, null, null, { me: r.me, moves: r.plies.slice(0, start).map((x) => x.uci), looks: r.looks.slice(0, start + 1), elo, back: () => r.reopen(i) });
+  showCoachGame(null, null, null, null, { me: r.me, moves: onBoard(r).plies.slice(0, start).map((x) => x.uci), looks: r.looks.slice(0, (r.own ? r.own.base : start) + 1), elo,
+    back: () => r.reopen(r.index) });
 }
 
 function reviewLoadedGame(game, more = {}) {

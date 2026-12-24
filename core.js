@@ -657,6 +657,22 @@ export function reviewFrom(plies, me, evs, known = null) {
     evals: list.map((e) => (e.mate != null || Math.abs(e.cp) >= MATE_CP ? Math.sign(e.cp) * 2000 : Math.max(-1800, Math.min(1800, e.cp)))) };
 }
 
+/**
+ * One move judged as in reviewFrom(): `before` and `after` are what the engine saw in the position it is played in and in the
+ * one it leads to. Returns { m, next, from, to }: the record of the move, that of the answer to it (its best line is
+ * what the move allows; none when the game is over) and the evaluation before and after.
+ */
+export function judgeMove(ply, me, before, after) {
+  const plies = [ply], evs = [before, after];
+  if (after.pv.length) {
+    const made = quickBoard(ply.after).move(uciParts(after.pv[0]));
+    plies.push({ uci: after.pv[0], san: made.san, before: ply.after, after: made.after });
+    evs.push({ ...after, pv: [] });
+  }
+  const { moves: [m, next], evals: [from, to] } = reviewFrom(plies, me, evs);
+  return { m, next, from, to };
+}
+
 /** The same from the review of the site's own engine, for a browser in which Stockfish does not run. */
 export function reviewByOwn(plies, me, review, known = null) {
   return reviewFrom(plies, me, review.evals.map((cp, i) => {
