@@ -132,6 +132,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "", "A double tap on a button counts once: after Next puzzle it no longer shows you the answer of the next one"],
   ["2026-12-24", "puzzles", "A wrong move in a puzzle says why: your move and the answer to it stand on the board until you touch it"],
   ["2026-12-24", "puzzles", "After every puzzle, your own or from Lichess: play the solution on the board move by move, and your own move too"],
   ["2026-12-24", "courses", "Courses, books and the Story say what is wrong with a move too, and one that is just as good as the line's is called that"],
