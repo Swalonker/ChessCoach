@@ -18,14 +18,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261224m";
-import { Chess } from "./chess.js?v=20261224m";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261224m";
-import { miniArrow } from "./pieces.js?v=20261224m";
-import * as path from "./learnpath.js?v=20261224m";
-import { OPENINGS } from "./openingsdata.js?v=20261224m";
+import * as core from "./core.js?v=20261225h";
+import { Chess } from "./chess.js?v=20261225h";
+import { loadCourse, known, shortWait, START } from "./courses.js?v=20261225h";
+import { miniArrow } from "./pieces.js?v=20261225h";
+import * as path from "./learnpath.js?v=20261225h";
+import { OPENINGS } from "./openingsdata.js?v=20261225h";
 
-const V = "20261224m";
+const V = "20261225h";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -329,7 +329,7 @@ async function showOpening(o, at) {
   app.loading();
   let bk, all;
   try { [bk, all] = await Promise.all([book(o), loadMasters()]); } catch (err) {
-    if (mine === seq && here()) { app.toast("That opening could not load. Check your connection and try again."); showOpenings(app); }
+    if (mine === seq && here()) { app.toast("That opening could not load. Check your connection and try again.", true); showOpenings(app); }
     return;
   }
   if (mine !== seq || !here()) return;     // you went elsewhere meanwhile
@@ -373,9 +373,9 @@ function finish(id) {
   else path.drawSteps(app.view, stepList(), cur.at, openStep);
 }
 // "Next: <step>" at the end of a step's body.
-function nextRow(id) {
+function nextRow(id, quiet) {
   const i = STEPS.findIndex(([s]) => s === id);
-  return STEPS[i + 1] ? path.nextButton(STEPS[i + 1][1]) : "";
+  return STEPS[i + 1] ? path.nextButton(STEPS[i + 1][1], quiet) : "";
 }
 function wireNext(id) {
   const b = document.getElementById("path-next");
@@ -535,12 +535,11 @@ function planFrames(line, side) {
   }
   return frames.length > 1 ? frames : null;
 }
-// A board that plays itself, in this page's colours. Its move chips stay on one row
-// that follows the move, and it keeps room for its longest words (the coach's why
-// under the buttons), so nothing below it jumps while it plays.
+// A board that plays itself, in this page's colours. It keeps room for its longest
+// words (the coach's why under the buttons), so nothing below it jumps while it plays.
 function playBoard(el, side, frames) {
   app.miniBoard(el, { orientation: side, frames, ink: { best: BOOK, reply: THEIR } });
-  const controls = el.querySelector(".replay"), cap = el.querySelector(".mini-caption");
+  const cap = el.querySelector(".mini-caption");
   if (cap) {
     // All of them at once, out of sight and as wide as the real one: measured in one go.
     const all = document.createElement("div");
@@ -551,13 +550,6 @@ function playBoard(el, side, frames) {
     all.remove();
     if (h) el.style.minHeight = `${tall}px`;
   }
-  if (!controls) return;
-  const follow = () => {
-    const row = controls.querySelector(".moves"), chip = row && row.querySelector(".chip.current");
-    if (chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
-  };
-  if ("MutationObserver" in window) new MutationObserver(follow).observe(controls, { childList: true });
-  follow();
 }
 
 // How many moves the lines share from the first one (not the whole of the shortest).
@@ -616,7 +608,7 @@ function stepIdeas(body) {
     </div>` : ""}
   </div>${nextRow("ideas")}`;
   playBoard(document.getElementById("op-main"), o.side, lineFrames(main, o.side,
-    (bk.course.chapters[main.chapter].about || "").split(/(?<=[a-z0-9]\.) (?=[A-Z])/).slice(0, 2).join(" ")));
+    (bk.course.chapters[main.chapter].about || "").replace(/([a-z0-9]\.) (?=[A-Z])/g, "$1\n").split("\n").slice(0, 2).join(" ")));
   const setup = document.getElementById("op-setup"), from = document.getElementById("op-from");
   const drawSetup = (piece) => {
     const m = piece ? null : setupMarks(main, plies, o.side);
@@ -715,8 +707,8 @@ function showMaster(n) {
       <div class="open-moves" id="om-moves"></div>
     </div>
     </div><div class="dock"><div><div class="pair open-dock" id="om-dock">
-      <button class="btn quiet" id="om-back" aria-label="Back one move">&#8249;</button>
-      <button class="btn quiet" id="om-next" aria-label="Forward one move">&#8250;</button>
+      <button class="btn quiet" id="om-back" data-key="-1" aria-label="Back one move">&#8249;</button>
+      <button class="btn quiet" id="om-next" data-key="1" aria-label="Forward one move">&#8250;</button>
       <button class="btn quiet" id="om-play" aria-label="Play">▶</button>
       <button class="btn" id="om-mode">Guess</button>
       <button class="btn quiet" id="om-out">Games</button>
@@ -799,9 +791,15 @@ function showMaster(n) {
   document.getElementById("om-play").onclick = play;
   document.getElementById("om-out").onclick = () => { stop(); top(); showOpening(o, "masters"); };
   document.getElementById("om-moves").onclick = (e) => { const b = e.target.closest("[data-at]"); if (b) { stop(); go(Number(b.dataset.at)); reply(); } };
+  // On a computer the coach speaks beside the board, over the moves. A tablet can be turned while a game is on it.
+  const wide = window.matchMedia("(min-width: 960px)"), words = document.getElementById("om-say"), above = words.previousElementSibling;
+  const seat = () => {
+    if (!words.isConnected) return wide.removeEventListener("change", seat);
+    if (wide.matches) document.getElementById("om-moves").before(words); else above.after(words);
+  };
+  wide.addEventListener("change", seat);
+  seat();
   // Guess: the opening is played for you, then you find the moves of the side you are learning. Watch: back to the start.
-  // On a computer the coach speaks beside the board, over the moves.
-  if (window.matchMedia("(min-width: 960px)").matches) document.getElementById("om-moves").before(document.getElementById("om-say"));
   document.getElementById("om-mode").onclick = (e) => {
     stop();
     s.guess = !s.guess;
@@ -903,13 +901,15 @@ function waysOut(games) {
 function stepGames(body) {
   const { o, bk, games } = cur;
   if (!games.length) {
+    const all = app.games().length;        // you have games, and this opening is in none of them
     body.innerHTML = `<div class="card open-card open-play-card">
         <div class="open-big">${cover(o)}</div>
+        ${all ? `<p class="open-none">Not in your ${all === 1 ? "game" : `${all} games`} yet</p>` : ""}
         <button class="btn" id="op-play">Play ${esc(the(o))}</button>
-        <button class="btn secondary" id="op-load">Load your games</button>
-      </div>`;
+        ${all ? "" : `<button class="btn secondary" id="op-load">Load your games</button>`}
+      </div>${all ? nextRow("games", true) : ""}`;
     document.getElementById("op-play").onclick = () => startGame(o, bk);
-    document.getElementById("op-load").onclick = () => { top(); app.load(); };
+    if (all) wireNext("games"); else document.getElementById("op-load").onclick = () => { top(); app.load(); };
     return;
   }
   const count = (k) => games.filter((g) => g.left.kind === k).length;

@@ -5,8 +5,8 @@
 // app.js and coursesview.js call him through this module only: it passes on what
 // happens on the page once he sits there, and says nothing while he does not.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261224m";
-import * as account from "./account.js?v=20261224m";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261225h";
+import * as account from "./account.js?v=20261225h";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -56,6 +56,7 @@ function remembered(email) {
 /** May the signed-in account use the AI coach? Asks the function at most twice a day. */
 export function access() {
   const snap = account.snapshot();
+  if (snap.waiting) return account.ready(3000).then(() => (account.snapshot().waiting ? { allowed: false, signedIn: false } : access()));
   if (!snap.enabled || !snap.signedIn) { known = null; return Promise.resolve({ allowed: false, signedIn: false }); }
   if (known && known.email === snap.email && (known.allowed || Date.now() - known.t < NO_ACCESS_MS)) return Promise.resolve({ ...known, signedIn: true });
   const saved = remembered(snap.email);
@@ -81,6 +82,7 @@ export function forget() {
 let storyKnown = null;
 export function storyAccess() {
   const snap = account.snapshot();
+  if (snap.waiting) return account.ready(3000).then(() => (account.snapshot().waiting ? { allowed: false, signedIn: false } : storyAccess()));
   if (!snap.enabled || !snap.signedIn) return Promise.resolve({ allowed: false, signedIn: false });
   if (storyKnown && storyKnown.email === snap.email && (storyKnown.allowed || Date.now() - storyKnown.t < NO_ACCESS_MS)) return Promise.resolve({ ...storyKnown, signedIn: true });
   return call({ op: "status", story: true }).then((r) => {
@@ -89,8 +91,12 @@ export function storyAccess() {
   }).catch(() => ({ allowed: false, signedIn: true }));
 }
 
-/** True once access() has found that this account may use the coach. */
-export const available = () => Boolean(known && known.allowed && account.snapshot().signedIn);
+/** True once access() has found that this account may use the coach. Until a remembered login has answered: what it was last time. */
+export function available() {
+  const snap = account.snapshot();
+  if (!snap.waiting) return Boolean(known && known.allowed && snap.signedIn);
+  try { return Boolean(JSON.parse(localStorage.getItem(ACCESS_KEY)).allowed); } catch (err) { return false; }
+}
 
 // ------------------------------------------------------------ his seat
 let coach = null;        // aicoach.js, once it is here
@@ -102,7 +108,7 @@ function seat(how, on, hooks) {
   (hooks.story ? storyAccess() : access()).then(async (a) => {
     // Someone without an account gets the card that offers one, where there is such an offer.
     if (!a.allowed && (a.signedIn || !account.enabled || !(hooks.story || AI_COACH_PUBLIC))) return;
-    try { coach = coach || await import("./aicoach.js?v=20261224m"); } catch (err) { return; }
+    try { coach = coach || await import("./aicoach.js?v=20261225h"); } catch (err) { return; }
     if (document.getElementById("ai-coach") === host) coach[how](on, hooks);
   });
 }

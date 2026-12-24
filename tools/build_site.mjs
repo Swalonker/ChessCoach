@@ -79,12 +79,13 @@ const modules = new Map(), NAMELESS = "-00000000.js";
     (how.includes("(") ? later : needs).add(other);
     return `${how}"./${other}${NAMELESS}"`;
   }).replaceAll(`= "${LABEL}"`, "= globalThis.e4c5Files").replaceAll(LABEL, label);
+  if (/\(\?<[=!]/.test(code)) throw new Error(`${name}.js: write that search without (?<=…) or (?<!…). An iPhone older than iOS 16.4 cannot read the file, and its page never opens there.`);
   modules.set(name, { code, needs: [...needs], later: [...later] });
   for (const other of [...needs, ...later]) find(other);
   return find;
 })("first")("app");
 await Promise.all([...modules].map(async ([name, m]) => {
-  m.small = await transform(m.code, { format: "esm", minify: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
+  m.small = await transform(m.code, { format: "esm", minify: true, treeShaking: true, target: "es2022", legalComments: "none", define: { "import.meta.url": "document.baseURI" },
     sourcemap: "external", sourcefile: `/${name}.js`, sourcesContent: false });
 }));
 // A file is named after what is in it and in everything it can lead to, because their names are in it.
@@ -131,7 +132,7 @@ function shell(asked = null) {
   text = swap(text, /<script type="module" src="first\.js[^>]*><\/script>/, [...preload(early.filter((name) => name !== "first"), ' fetchpriority="high"'),
     `<script type="module" src="${modules.get("first").file}" fetchpriority="high"></script>`, ...files].join("\n  "));
   text = text.replace(/(?<=href="fonts\/)[\w-]+\.woff2(?=")/g, kept);
-  return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}"></script>`].join("\n  "));
+  return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}" onerror="noApp(this)"></script>`].join("\n  "));
 }
 const BLOCK = /<!--page-->[^]*?<!--\/page-->/, APP = /<div id="app">[^]*?<\/div>(?=\s*<div id="toast")/;
 const block = (file) => BLOCK.exec(read(file))[0];
@@ -162,8 +163,9 @@ async function firstView(path) {
     await page.addInitScript(() => { window.e4c5Drawing = true; });
     // Whatever comes from elsewhere, and the engine's lines, are still on their way on this page.
     await page.route((url) => url.origin !== at || /^\/(vendor|engine)\//.test(url.pathname), () => {});
-    const asked = { modules: new Set(), files: new Set() }, wrong = [];
+    const asked = { modules: new Set(), files: new Set() }, wrong = [], missing = [];
     page.on("pageerror", (err) => wrong.push(err.message));
+    page.on("response", (res) => { if (res.status() === 404) missing.push(new URL(res.url()).pathname); });
     page.on("request", (req) => {
       const url = new URL(req.url()), file = url.pathname.slice(1), module = [...modules].find(([, m]) => m.file === file);
       if (url.origin !== at) return;
@@ -188,6 +190,7 @@ async function firstView(path) {
       };
       look();
     }), MEASURED.test(path)).catch((err) => { throw new Error(wrong[0] || err.message); });
+    if (missing.length) throw new Error(`it asks for ${missing.join(" and ")}, which is not there`);
     return { view, asked: { modules: [...asked.modules], files: [...asked.files].sort((a, b) => b.endsWith(".woff2") - a.endsWith(".woff2")) } };
   } finally { await context.close(); }
 }

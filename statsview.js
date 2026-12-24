@@ -2,9 +2,12 @@
 //
 // The numbers come from the account's warehouse in Supabase (supabase/migrations/20261221000000_warehouse.sql):
 // each section is one stats_* function, called here through account.rpc().
+// Every count is over the games of all sites together; ratings stay per site
+// (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Nothing is worked out in the browser except the drawing.
 
-import { loadIndex } from "./courses.js?v=20261224m";
+import { loadIndex } from "./courses.js?v=20261225h";
+import { british, dayText } from "./pieces.js?v=20261225h";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -22,7 +25,12 @@ const FUNCTIONS = [
   ["training", "stats_training", () => ({ tz: tz() })],
   ["plan", "stats_plan", () => ({ days: 7 })],
   ["learning", "stats_learning", () => ({ horizon_days: 30 }), "optional"],
+  ["sites", "stats_sites", () => ({}), "optional"],
+  ["trends", "stats_rating_trends", () => ({}), "optional"],
 ];
+
+const SITE_NAME = { lichess: "Lichess", "chess.com": "Chess.com", e4c5: "e4c5", other: "Other" };
+const siteName = (s) => SITE_NAME[s] || s;
 
 let unsubscribe = null;
 
@@ -40,9 +48,9 @@ export function showStats(deps) {
     if (!view.querySelector(".st-head")) return;           // another page is showing now
     if (snap.waiting) { view.innerHTML = `${head}<div class="card wide"><p class="muted">Loading…</p></div>`; return; }
     if (!snap.signedIn) {
-      view.innerHTML = `${head}<div class="card wide st-login">
-        <h3>Log in to see your stats</h3>
-        <button class="btn" id="st-login">Log in</button></div>`;
+      view.innerHTML = `<div class="card wide st-head"><h2>Stats</h2>
+        <button class="btn" id="st-login">Log in to see yours</button></div>
+        <div class="st-example" aria-hidden="true" inert><p class="eyebrow">Example</p>${example(deps)}</div>`;
       view.querySelector("#st-login").onclick = deps.login;
       return;
     }
@@ -95,10 +103,15 @@ async function load(deps, head) {
       <p class="muted">${deps.gameCount() ? "Your games are on their way to your account. Look again in a minute." : "Load your games on the home page first."}</p></div>`;
     return;
   }
+  const nameOf = (id) => COURSE_NAME[id] || titles.get(id) || id;
+  // One rating chart per site (Lichess and Chess.com ratings are not on the same scale);
+  // before the sites migration has run, only the chart of the site you play most.
+  const trends = Array.isArray(data.trends) && data.trends.length ? data.trends : data.trend ? [data.trend] : [];
+  const charts = trends.map((t) => trendCard(t, data.learning, nameOf, deps.newTag("stats-forecast"), trends.length > 1 ? deps.newTag("stats-sites") : "")).join("");
   view.innerHTML = head + [
-    summaryCard(s),
+    summaryCard(s, data.sites, deps.newTag("stats-sites")),
     data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
-    data.trend ? trendCard(data.trend, data.learning, (id) => COURSE_NAME[id] || titles.get(id) || id, deps.newTag("stats-forecast")) : "",
+    charts,
     data.openings ? openingsCard(data.openings, deps) : "",
     data.phases ? phasesCard(data.phases, s) : "",
     data.day ? dayCard(data.day) : "",
@@ -107,6 +120,28 @@ async function load(deps, head) {
     data.training ? trainingCard(data.training, s) : "",
   ].join("");
   for (const b of view.querySelectorAll("[data-go]")) b.onclick = () => deps.open(b.dataset.go);
+}
+
+// ------------------------------------------------------------ without an account
+// What the page looks like, drawn from made-up numbers: a rating that climbs, with the days two
+// courses were started, and two openings.
+function example(deps) {
+  const day = (i) => new Date(Date.UTC(2026, 8, 1 + i * 2)).toISOString();
+  const rating = Array.from({ length: 56 }, (_, i) => Math.round(1190 + 4.1 * i + 19 * Math.sin(i * 1.7) + 15 * Math.sin(i * 0.55 + 2)));
+  const points = rating.map((my_rating, i) => {
+    const last = rating.slice(Math.max(0, i - 9), i + 1);
+    return { my_rating, avg10: Math.round(last.reduce((a, b) => a + b, 0) / last.length), played_at: day(i), result: "win" };
+  });
+  const names = { "rep-london": "The London System", "tactics-double": "Double attacks" };
+  const learning = { site: "Chess.com", speed: "rapid", horizon_days: 30, elo_per_mistake: -52, cut: 20,
+    starts: [{ topic: "rep-london", first_at: day(17), before: 1231, after: 1276, change: 45 },
+      { topic: "tactics-double", first_at: day(36), before: 1322, after: 1361, change: 39 }],
+    forecast: [{ course_id: "tactics-double", gain: 35, low: 15, high: 60, mistakes_per_game: 1.2 }] };
+  return trendCard({ site: "Chess.com", speed: "rapid", points }, learning, (id) => names[id])
+    + summaryCard({ games: 184, score: 54, mistakes_per_game: 3.1, wins: 94, draws: 11, losses: 79 })
+    + openingsCard([
+      { family: "London System", colour: "w", games: 46, score: 61, mistakes: 2.4, wins: 27, draws: 2, losses: 17, line: "d4 d5 Bf4 Nf6 e3" },
+      { family: "Caro-Kann Defense", colour: "b", games: 38, score: 45, mistakes: 3.6, wins: 16, draws: 2, losses: 20, line: "e4 c6 d4 d5" }], deps);
 }
 
 // ------------------------------------------------------------ pieces
@@ -141,22 +176,35 @@ function rows(items, max) {
 }
 
 // ------------------------------------------------------------ sections
-function summaryCard(s) {
+// Both sites together on top, then one row per site.
+function summaryCard(s, sites, tag = "") {
+  const list = Array.isArray(sites) ? sites.filter((x) => x.games) : [];
+  const names = list.map((x) => siteName(x.site));
+  const both = list.length > 1;
+  const bySite = both ? `<h4>By site</h4><div class="st-sites">${list.map((x) => `
+      <div class="st-site">
+        <div class="st-site-top"><span class="st-site-name"><i class="st-dot st-dot-${esc(String(x.site).replace(/[^a-z0-9]/g, ""))}"></i><b>${esc(siteName(x.site))}</b></span>
+          <span class="st-site-score ${x.score >= 55 ? "st-up" : x.score <= 45 ? "st-down" : ""}">${pct(x.score)}</span></div>
+        <div class="st-om">${x.games} games${x.rating ? ` · ${x.rating} ${esc(x.speed || "")}` : ""} · ${num(x.mistakes_per_game)} mistakes a game</div>
+        ${wdl(x.wins, x.draws, x.losses)}
+      </div>`).join("")}</div>` : "";
   return `<div class="card wide st-card">
+    ${both ? `<h3>${esc(names.join(" + "))}${tag}</h3>` : ""}
     <div class="st-tiles">
       <div class="st-tile"><b>${s.games}</b><span>games</span></div>
       <div class="st-tile"><b>${pct(s.score)}</b><span>score</span></div>
       <div class="st-tile"><b>${num(s.mistakes_per_game)}</b><span>mistakes a game</span></div>
     </div>
     ${wdl(s.wins, s.draws, s.losses)}${legend}
+    ${bySite}
   </div>`;
 }
 
-function trendCard(t, learning, nameOf, tag = "") {
+function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
   const pts = (t.points || []).filter((p) => p.my_rating).slice(-150);
   if (pts.length < 3) return "";
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
-  const day = (p) => String(p.played_at || "").slice(0, 10);
+  const day = (p) => dayText(p.played_at);
   // When you started each course: the first game on or after that day.
   const starts = (L ? L.starts : []).map((s) => ({ ...s, i: pts.findIndex((p) => p.played_at >= s.first_at) }))
     .filter((s) => s.i > 0).slice(-6);
@@ -172,7 +220,7 @@ function trendCard(t, learning, nameOf, tag = "") {
   const change = lastP.avg10 - first.avg10;
   const ticks = [lo, Math.round((lo + hi) / 20) * 10, hi];
   const sign = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
-  const short = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const short = (d) => dayText(Date.parse(d));
   const marks = starts.map((s, k) => `<g class="st-start"><line x1="${x(s.i).toFixed(1)}" x2="${x(s.i).toFixed(1)}" y1="${padT}" y2="${H - padB}"/>
       <circle cx="${x(s.i).toFixed(1)}" cy="${padT - 7}" r="6.5"/><text x="${x(s.i).toFixed(1)}" y="${padT - 4.5}" text-anchor="middle">${k + 1}</text>
       <title>${esc(nameOf(s.topic))}, ${esc(short(s.first_at))}</title></g>`).join("");
@@ -191,9 +239,9 @@ function trendCard(t, learning, nameOf, tag = "") {
         <span class="st-fgain"><b>${sign(f.gain)}</b><small>${f.low}–${f.high}</small></span>
         <button class="btn small" data-go="${esc(f.course_id)}">Start</button></div>`).join("")}</div>
       <div class="st-legend"><span>${L.elo_per_mistake} rating a mistake</span><span>−${L.cut}% mistakes after a course</span>${L.corr !== null && L.corr !== undefined ? `<span>Training ↔ rating r = ${num(L.corr, 2)}</span>` : ""}</div>` : "";
-  return `<div class="card wide st-card"><h3>Rating${L ? tag : ""}</h3>
+  return `<div class="card wide st-card st-rating"><h3><i class="st-dot st-dot-${esc(String(t.site).replace(/[^a-z0-9]/g, ""))}"></i>${esc(siteName(t.site))} rating${L ? tag : siteTag}</h3>
     <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
-      <small>${esc(t.speed)} · ${esc(t.site)}</small></p>
+      <small>${esc(t.speed)} · ${t.games || pts.length} games</small></p>
     <svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${first.my_rating} to ${lastP.my_rating}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="st-grid"/><text x="${padL - 4}" y="${y(v) + 3}" class="st-axis" text-anchor="end">${v}</text>`).join("")}
       ${marks}
@@ -227,7 +275,7 @@ function openingsCard(list, deps) {
       <div class="st-orow">
         <div class="st-ob">${board(o)}</div>
         <div class="st-oi">
-          <div class="st-on"><b>${esc(o.family)}</b><span class="st-score ${o.score >= 55 ? "st-up" : o.score <= 45 ? "st-down" : ""}">${pct(o.score)}</span></div>
+          <div class="st-on"><b>${esc(british(o.family))}</b><span class="st-score ${o.score >= 55 ? "st-up" : o.score <= 45 ? "st-down" : ""}">${pct(o.score)}</span></div>
           <div class="st-om">${o.colour === "w" ? "White" : "Black"} · ${o.games} games · ${num(o.mistakes)} mistakes a game</div>
           ${wdl(o.wins, o.draws, o.losses)}
           <div class="st-line-text">${esc(written(o.line))}</div>

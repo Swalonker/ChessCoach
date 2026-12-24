@@ -5,7 +5,8 @@
 // puzzles/themes.json), demo (a small position that shows the idea:
 // { fen, me, moves: [[san, note, draw, also]] }, where `also`
 // lists other moves that are just as good as the last one; without a demo the
-// easiest course line is shown), classic (an id in CLASSICS) }.
+// easiest course line is shown), classic (an id in CLASSICS), course (true: it has a
+// full course, courses/tactics/<id>.json, in place of these steps) }.
 //
 // A classic: a famous game played up to its moment, then you find the moves.
 // { name, who, where, me, moves (the game in SAN, from `fen` when it has one),
@@ -35,7 +36,7 @@ export const THEMES = [
       ["Bg2+", "King and rook stand on one diagonal. Check: the king must leave the line.", ["w:g2d5", "xw:d5a8"]],
       ["Kd6"],
       ["Bxa8", "The rook behind it is won.", ["s:a8"]]] } },
-  { id: "discovered", name: "Discovered attack", say: "One piece steps aside and the piece behind it attacks.",
+  { id: "discovered", name: "Discovered attack", say: "One piece steps aside and the piece behind it attacks.", course: true,
     from: [["tactics-double", "Discovered attacks"]], set: "discoveredAttack", classic: "century",
     demo: { fen: "3q2k1/5ppp/8/8/8/3B4/5PPP/3R2K1 w - - 0 1", me: "w", moves: [
       ["Bxh7+", "The bishop leaves the d-file with check. Behind it the rook now looks at the queen.", ["w:d1d8", "s:d8"]],

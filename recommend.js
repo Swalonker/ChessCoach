@@ -5,7 +5,7 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Position } from "./position.js?v=20261224m";
+import { Position } from "./position.js?v=20261225h";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first.
 export const BANDS = [
@@ -29,7 +29,7 @@ function forWeakSpot(key, band) {
   switch (key) {
     case "missedMate": return ["tactics-mates", "tactics-king"];
     case "allowedMate": return ["tactics-king", "tactics-mates"];
-    case "fork": case "pin": case "tactic": case "free": return ["tactics-double", "tactics-lure", "tactics-surprise", "tactics-king"];
+    case "fork": case "pin": case "tactic": case "free": case "takeback": return ["tactics-double", "tactics-lure", "tactics-surprise", "tactics-king"];
     case "hanging": return band < 2 ? ["tactics-double", "tactics-mates"] : ["book-capablanca", "tactics-double"];
     case "middlegame": return band < 2 ? ["book-capablanca", "book-nimzowitsch"] : ["book-nimzowitsch", "book-capablanca"];
     case "endgame": return [ENDGAMES[band], ...ENDGAMES];

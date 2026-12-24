@@ -109,7 +109,7 @@ export function placeSay(wrap) {
   const h = best.h;
   // Nowhere free enough: right under the board instead, with room kept for it there,
   // or (below: false) out of sight, for the page to say it elsewhere.
-  const below = !fits && el._below;
+  const below = !fits && el._below && getComputedStyle(wrap).position !== "fixed";      // fixed: a phone on its side, with nothing under the board
   el.classList.toggle("below", below);
   el.classList.toggle("away", !fits && !below);
   wrap.style.marginBottom = below ? `${h + 14}px` : "";
@@ -119,5 +119,9 @@ export function placeSay(wrap) {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("resize", () => { for (const el of document.querySelectorAll(".board-say:not([hidden])")) placeSay(el.parentElement); });
+  // A phone that is turned: the words may have to move from the board to the column beside it, or back.
+  window.addEventListener("resize", () => { for (const el of document.querySelectorAll(".board-say:not([hidden])")) {
+    const page = el.closest(".course-board"), fits = placeSay(el.parentElement);
+    if (page && fits !== undefined) page.classList.toggle("talk-on-board", !el.classList.contains("away"));
+  } });
 }
