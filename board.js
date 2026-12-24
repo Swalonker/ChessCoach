@@ -7,14 +7,14 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261225a";
-import { Chess } from "./chess.js?v=20261225a";
-import { Position } from "./position.js?v=20261225a";
-import { british } from "./pieces.js?v=20261225a";
-import { ideas } from "./advice.js?v=20261225a";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261225a";
+import * as core from "./core.js?v=20261225b";
+import { Chess } from "./chess.js?v=20261225b";
+import { Position } from "./position.js?v=20261225b";
+import { british } from "./pieces.js?v=20261225b";
+import { ideas } from "./advice.js?v=20261225b";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261225b";
 
-const V = "20261225a";
+const V = "20261225b";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -150,7 +150,7 @@ let measured = 0;
 function measure() {
   measured = window.innerWidth;
   const wide = measured >= 960;
-  low = wide ? window.innerHeight < 860 : measured < 700 && window.innerHeight < measured + 382;
+  low = wide ? window.innerHeight < 960 : measured < 700 && window.innerHeight < measured + 382;
   return low ? (wide ? "laptop" : "low") : "";
 }
 // Again when a tablet is turned or the window pulled. The address bar of a phone, which slides away while you scroll, is no new size.

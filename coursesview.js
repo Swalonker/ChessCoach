@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261225a";
-import * as aiCoach from "./coachaccess.js?v=20261225a";
-import { BOOKS } from "./authors.js?v=20261225a";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225a";
-import { boardSay as onBoard } from "./boardsay.js?v=20261225a";
-import { logAttempt } from "./traininglog.js?v=20261225a";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225a";
+import * as core from "./core.js?v=20261225b";
+import * as aiCoach from "./coachaccess.js?v=20261225b";
+import { BOOKS } from "./authors.js?v=20261225b";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225b";
+import { boardSay as onBoard } from "./boardsay.js?v=20261225b";
+import { logAttempt } from "./traininglog.js?v=20261225b";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225b";
 
-const V = "20261225a";
+const V = "20261225b";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -687,6 +687,8 @@ function showBook(course, questions, to = null, at = null) {
   course.chapters.forEach((ch, i) => { if (ch.part) parts.push({ ...ch.part, from: i, to: i }); else if (parts.length) parts[parts.length - 1].to = i; });
   const part = parts.find((x) => c >= x.from && c <= x.to);
   const partName = part && (part.no ? `Chapter ${part.no}` : part.of);
+  const told = part && (chapter.title === part.title || chapter.title.startsWith(`${part.title.split(":")[0]}:`));      // the heading says the chapter's title already
+  const above = part ? [part.no && `${part.of}, chapter ${part.no}`, told ? !part.no && part.of : part.title].filter(Boolean).join(" · ") : `${unit} ${c + 1}`;
   const where = part ? `${partName} · ${c - part.from + 1}/${part.to - part.from + 1}` : `${unit} ${c + 1} of ${course.chapters.length}`;
   const row = (i, no) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"${i === c ? ` aria-current="true"` : ""}><b>${no}</b> ${esc(course.chapters[i].title)}</button>`;
   const contents = parts.length ? parts.map((x, k) => `${k === 0 || parts[k - 1].of !== x.of ? `<p class="eyebrow book-part">${esc(x.of)}</p>` : ""}
@@ -737,7 +739,7 @@ function showBook(course, questions, to = null, at = null) {
     </div>
     <div class="book-src" id="book-src">
     <div class="book-text" data-text="chapter">
-      <p class="eyebrow" data-keep>${part ? esc(part.no ? `${part.of}, chapter ${part.no} · ${part.title}` : part.title) : `${esc(unit)} ${c + 1}`}</p>
+      <p class="eyebrow" data-keep>${esc(above)}</p>
       <h2 data-keep>${esc(chapter.title)}</h2>
       ${chapterText}
     </div>
@@ -838,7 +840,7 @@ function showBook(course, questions, to = null, at = null) {
   const lastSection = c === course.chapters.length - 1;
   const newPage = () => {
     const page = document.createElement("section");
-    page.className = "book-page";
+    page.className = `book-page${pages.length ? "" : " opens"}`;       // the title stands on it, so no line above says it again
     page.innerHTML = `<header class="book-run"><span>${esc(course.title)}</span><span>${esc(chapter.title)}</span></header><div class="book-body"></div>
       <footer class="book-folio"><button class="book-flip" data-flip="-1" aria-label="Previous page">‹</button><span class="book-no"></span><button class="book-flip" data-flip="1" aria-label="Next page">›</button></footer>`;
     stage.append(page);
@@ -865,13 +867,13 @@ function showBook(course, questions, to = null, at = null) {
     pages = [];
     stage.classList.add("paging");
     let body = newPage();
-    const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    const fits = () => body.scrollHeight <= body.clientHeight;
     // How many of `items` (the words of a paragraph, the moves of a score) this page has room for, when all
     // of them are on it and are too many. Where they stand says it almost always; put(k) leaves the first k
     // of them, to be sure. Every try lays the page out again, so a chapter opens much faster with few of them.
     const most = (items, put) => {
       const bottom = (i) => items[i].getBoundingClientRect().bottom;
-      const end = bottom(items.length - 1) - (body.scrollHeight - body.clientHeight - 1) + 0.5;
+      const end = bottom(items.length - 1) - (body.scrollHeight - body.clientHeight) + 0.5;
       let k = 0;
       for (let n = items.length; k < n;) { const mid = (k + n) >> 1; if (bottom(mid) <= end) k = mid + 1; else n = mid; }
       let lo = 0, hi = items.length - 1, step = 1, last = null;

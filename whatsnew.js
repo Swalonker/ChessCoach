@@ -132,7 +132,8 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
-  ["2026-12-24", "", "Bigger boards on a laptop: the logo, the tabs and the buttons share one row"],
+  ["2026-12-24", "", "Bigger boards on every computer: the page grows with your screen, and the logo, the tabs and the buttons share one row"],
+  ["2026-12-24", "quest", "Story on a computer: every scene is one big picture, with the words beside it"],
   ["2026-12-24", "home", "Logged in: the home page opens at once, and Back from a game brings you to that game again"],
   ["2026-12-24", "home", "Game history on a phone: room for the names, with the puzzles under the accuracy"],
   ["2026-12-24", "", "A double tap on a button counts once: after Next puzzle it no longer shows you the answer of the next one"],

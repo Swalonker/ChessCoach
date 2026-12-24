@@ -54,7 +54,7 @@ export function started(area) {
  * tag (html, e.g. "2 of 5"), on }]. Wire with wirePick().
  */
 export function tiles(list) {
-  return `<div class="path-tiles">${list.map((t) => `<button class="path-tile${t.on ? " on" : ""}" data-path-pick="${esc(t.id)}">
+  return `<div class="path-tiles" style="--n:${list.length};--half:${Math.ceil(list.length / 2)}">${list.map((t) => `<button class="path-tile${t.on ? " on" : ""}" data-path-pick="${esc(t.id)}">
       <span class="path-tile-pic">${t.pic || ""}</span>
       <b>${esc(t.name)}</b>${t.sub ? `<small>${esc(t.sub)}</small>` : ""}${t.tag ? `<span class="path-tag">${t.tag}</span>` : ""}
     </button>`).join("")}</div>`;
