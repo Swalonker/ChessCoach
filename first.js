@@ -15,7 +15,7 @@ export function loadForm({ site = "chesscom", username = "", games = 0, puzzles 
         <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
         <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
       </select>
-      <input type="text" id="main-user" value="${esc(username)}" placeholder="Your username" aria-label="Username"
+      <input type="text" id="main-user" enterkeyhint="go" value="${esc(username)}" placeholder="Your username" aria-label="Username"
              autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120">
       <button class="btn ${puzzles ? "secondary" : ""}" id="main-load">${games ? "Load my new games" : "Load my games"}</button>
     </div>

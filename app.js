@@ -2752,7 +2752,7 @@ function showImport() {
           <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
         </select></label>
       <label class="field">Username
-        <input type="text" id="username" value="${esc(username)}" autocomplete="off"
+        <input type="text" id="username" value="${esc(username)}" autocomplete="off" enterkeyhint="go"
                autocapitalize="none" spellcheck="false" maxlength="120"></label>`;
   const manual = `
       <p class="muted">${direct ? "" : "Enter your username and tap a link. "}Your browser downloads
@@ -4527,7 +4527,8 @@ function showCoachSetup() {
 
 // A game against the coach that is not over yet is kept after every move, so a phone call, a closed tab or a tap on
 // another page does not end it: the Coach page shows it first. A new game takes its place with your first move.
-// (Not the games of the Story, the routine, an opening or a review: those start from their own page.)
+// A sparring game goes on as a game against the coach: by then its opening is over.
+// (Not the games of the Story, the routine or a review: those start from their own page.)
 const OPEN_GAME_KEY = "chess-coach.open-game";
 function openGame() {
   const o = readJson(OPEN_GAME_KEY, null);
@@ -4537,15 +4538,15 @@ function openGame() {
 function openGameCard(o) {
   return `<div class="card coach-setup"><div class="pz-half">
       <button class="pz-next" id="open-board" aria-label="Back to your game">${stillBoard(o.fen, o.me, squaresOf(o.moves[o.moves.length - 1]))}</button>
-      <div class="pz-what"><p class="eyebrow">Your game</p><h2>Move ${Math.floor(o.moves.length / 2) + 1}</h2>
+      <div class="pz-what"><p class="eyebrow">Your game${o.title ? ` · ${esc(o.title)}` : ""}</p><h2>Move ${Math.floor(o.moves.length / 2) + 1}</h2>
         <p class="pz-level">Level <b>${o.elo}</b></p></div>
       <button class="btn" id="open-go">Continue</button>
     </div></div>`;
 }
 function keepOpenGame(g) {
-  if (g.quest || g.routine || g.spar || g.from) return;
-  g.kept = !g.over && g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
-  if (g.kept) writeJson(OPEN_GAME_KEY, { me: g.me, elo: g.elo, moves: g.moves, found: g.found, missed: g.missed, remembered: g.remembered, spotted: g.spotted, crucials: g.crucials });
+  if (g.quest || g.routine || g.from) return;
+  g.kept = !g.over && g.moves.some((_, i) => i >= g.preset && (i % 2 === 0) === (g.me === "w"));
+  if (g.kept) writeJson(OPEN_GAME_KEY, { me: g.me, elo: g.elo, moves: g.moves, title: g.spar ? g.spar.title || "Sparring" : g.title, found: g.found, missed: g.missed, remembered: g.remembered, spotted: g.spotted, crucials: g.crucials });
   else if (g.over) try { localStorage.removeItem(OPEN_GAME_KEY); } catch (err) { /* nothing was kept */ }
 }
 
@@ -4688,13 +4689,13 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
     alertOnly: Boolean(rival && (rival.kind === "mini" || rival.kind === "t1")),
     req: rival && rival.req ? { ...rival.req, failed: false } : null,
     clock: rival && rival.clock ? { base: rival.clock.base, inc: rival.clock.inc * 1000, left: { w: rival.clock.base * 1000, b: rival.clock.base * 1000 }, side: null, since: 0, timer: null, paused: 0 } : null };
-  if (left) for (const key of ["found", "missed", "remembered", "spotted", "crucials"]) g[key] = left[key] || g[key];
+  if (left) for (const key of ["found", "missed", "remembered", "spotted", "crucials", "title"]) g[key] = left[key] || g[key];
   state.coachGame = g;
   setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true });          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}${g.clock && g.noHelp ? " clocked" : ""}"><div class="stage">
     ${routine ? routineStrip(routine) : ""}
-    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "Daily routine" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from ? `From your game · bot ${elo}` : `Coach · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
+    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "Daily routine" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from ? `From your game · bot ${elo}` : `${esc(g.title || "Coach")} · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
     ${g.clock ? `<div class="g-clock them" id="clock-them"><span>${esc(rival.who.name)}</span><b></b></div>` : ""}
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
