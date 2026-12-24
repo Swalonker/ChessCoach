@@ -2,6 +2,8 @@
 //
 // The numbers come from the account's warehouse in Supabase (supabase/migrations/20261221000000_warehouse.sql):
 // each section is one stats_* function, called here through account.rpc().
+// Every count is over the games of all sites together; ratings stay per site
+// (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Nothing is worked out in the browser except the drawing.
 
 import { loadIndex } from "./courses.js?v=20261225c";
@@ -23,7 +25,12 @@ const FUNCTIONS = [
   ["training", "stats_training", () => ({ tz: tz() })],
   ["plan", "stats_plan", () => ({ days: 7 })],
   ["learning", "stats_learning", () => ({ horizon_days: 30 }), "optional"],
+  ["sites", "stats_sites", () => ({}), "optional"],
+  ["trends", "stats_rating_trends", () => ({}), "optional"],
 ];
+
+const SITE_NAME = { lichess: "Lichess", "chess.com": "Chess.com", e4c5: "e4c5", other: "Other" };
+const siteName = (s) => SITE_NAME[s] || s;
 
 let unsubscribe = null;
 
@@ -96,10 +103,15 @@ async function load(deps, head) {
       <p class="muted">${deps.gameCount() ? "Your games are on their way to your account. Look again in a minute." : "Load your games on the home page first."}</p></div>`;
     return;
   }
+  const nameOf = (id) => COURSE_NAME[id] || titles.get(id) || id;
+  // One rating chart per site (Lichess and Chess.com ratings are not on the same scale);
+  // before the sites migration has run, only the chart of the site you play most.
+  const trends = Array.isArray(data.trends) && data.trends.length ? data.trends : data.trend ? [data.trend] : [];
+  const charts = trends.map((t) => trendCard(t, data.learning, nameOf, deps.newTag("stats-forecast"), trends.length > 1 ? deps.newTag("stats-sites") : "")).join("");
   view.innerHTML = head + [
-    summaryCard(s),
+    summaryCard(s, data.sites, deps.newTag("stats-sites")),
     data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
-    data.trend ? trendCard(data.trend, data.learning, (id) => COURSE_NAME[id] || titles.get(id) || id, deps.newTag("stats-forecast")) : "",
+    charts,
     data.openings ? openingsCard(data.openings, deps) : "",
     data.phases ? phasesCard(data.phases, s) : "",
     data.day ? dayCard(data.day) : "",
@@ -164,18 +176,31 @@ function rows(items, max) {
 }
 
 // ------------------------------------------------------------ sections
-function summaryCard(s) {
+// Both sites together on top, then one row per site.
+function summaryCard(s, sites, tag = "") {
+  const list = Array.isArray(sites) ? sites.filter((x) => x.games) : [];
+  const names = list.map((x) => siteName(x.site));
+  const both = list.length > 1;
+  const bySite = both ? `<h4>By site</h4><div class="st-sites">${list.map((x) => `
+      <div class="st-site">
+        <div class="st-site-top"><span class="st-site-name"><i class="st-dot st-dot-${esc(String(x.site).replace(/[^a-z0-9]/g, ""))}"></i><b>${esc(siteName(x.site))}</b></span>
+          <span class="st-site-score ${x.score >= 55 ? "st-up" : x.score <= 45 ? "st-down" : ""}">${pct(x.score)}</span></div>
+        <div class="st-om">${x.games} games${x.rating ? ` · ${x.rating} ${esc(x.speed || "")}` : ""} · ${num(x.mistakes_per_game)} mistakes a game</div>
+        ${wdl(x.wins, x.draws, x.losses)}
+      </div>`).join("")}</div>` : "";
   return `<div class="card wide st-card">
+    ${both ? `<h3>${esc(names.join(" + "))}${tag}</h3>` : ""}
     <div class="st-tiles">
       <div class="st-tile"><b>${s.games}</b><span>games</span></div>
       <div class="st-tile"><b>${pct(s.score)}</b><span>score</span></div>
       <div class="st-tile"><b>${num(s.mistakes_per_game)}</b><span>mistakes a game</span></div>
     </div>
     ${wdl(s.wins, s.draws, s.losses)}${legend}
+    ${bySite}
   </div>`;
 }
 
-function trendCard(t, learning, nameOf, tag = "") {
+function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
   const pts = (t.points || []).filter((p) => p.my_rating).slice(-150);
   if (pts.length < 3) return "";
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
@@ -214,9 +239,9 @@ function trendCard(t, learning, nameOf, tag = "") {
         <span class="st-fgain"><b>${sign(f.gain)}</b><small>${f.low}–${f.high}</small></span>
         <button class="btn small" data-go="${esc(f.course_id)}">Start</button></div>`).join("")}</div>
       <div class="st-legend"><span>${L.elo_per_mistake} rating a mistake</span><span>−${L.cut}% mistakes after a course</span>${L.corr !== null && L.corr !== undefined ? `<span>Training ↔ rating r = ${num(L.corr, 2)}</span>` : ""}</div>` : "";
-  return `<div class="card wide st-card"><h3>Rating${L ? tag : ""}</h3>
+  return `<div class="card wide st-card st-rating"><h3><i class="st-dot st-dot-${esc(String(t.site).replace(/[^a-z0-9]/g, ""))}"></i>${esc(siteName(t.site))} rating${L ? tag : siteTag}</h3>
     <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
-      <small>${esc(t.speed)} · ${esc(t.site)}</small></p>
+      <small>${esc(t.speed)} · ${t.games || pts.length} games</small></p>
     <svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${first.my_rating} to ${lastP.my_rating}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="st-grid"/><text x="${padL - 4}" y="${y(v) + 3}" class="st-axis" text-anchor="end">${v}</text>`).join("")}
       ${marks}

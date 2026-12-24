@@ -3095,6 +3095,19 @@ i.st-opening, .st-bar.st-opening { background: var(--info); }
 .st-row-track { height: 10px; }
 .st-row-bar { display: block; height: 100%; background: var(--info); border-radius: 0 4px 4px 0; }
 .st-row-val { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+/* Both sites together: a row per site, a coloured dot for each site on its rating chart */
+.st-sites { display: grid; gap: 10px; }
+.st-site { padding: 8px 10px; border: 1px solid var(--card-edge); border-radius: var(--radius); }
+.st-site .st-wdl { height: 14px; margin: 6px 0 0; }
+.st-site-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.st-site-name { display: flex; align-items: center; gap: 7px; }
+.st-site-score { font-family: var(--display); font-size: 1.15rem; font-weight: 700; }
+.st-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+h3 > .st-dot { margin-right: 8px; vertical-align: 1px; }
+.st-dot-lichess { background: #e8e2d6; box-shadow: 0 0 0 2px #2c2924 inset; }
+.st-dot-chesscom { background: #81b64c; }
+.st-dot-e4c5 { background: var(--accent); }
+@media (min-width: 701px) { .st-sites { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
 .st-axis-note { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
 .st-note { font-size: 0.9rem; }
 .st-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
