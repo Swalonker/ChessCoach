@@ -1746,8 +1746,9 @@ async function quickLoad() {
   }
 }
 
-// A link to one game: Lichess hands the game out, and the import page asks who you are in it. The link of someone who
-// played Black says so. Chess.com gives out games by the player's name only.
+// A link to one game: Lichess hands the game out, and its review opens. Only when none of your names is in it, the
+// import page asks who you are; the link of someone who played Black says so. Chess.com gives out games by the
+// player's name only.
 async function openGameLink(id, side, say, button) {
   if (!id) return say("Chess.com gives out games by username only: type yours.");
   if (state.importing) return say("Your games are already being analysed.");
@@ -1757,15 +1758,31 @@ async function openGameLink(id, side, say, button) {
     const text = await lichessById(download, [id], say);
     const [game] = core.listGames(text);
     if (!game) return say("Lichess has no game at that link.");
-    if (!document.getElementById("import-step")) showImport();
     say(null);
-    offerGames(text, side && game.headers[side]);
     track("import-link");
+    const known = state.games.find((g) => g.id === core.gameId(game));
+    if (known) return showLoadedGame(known);
+    const [player] = core.isFinished(game) ? yoursAmong(core.playerNames([game])) : [];
+    if (player) return await runImport(await core.readMany([game.pgn]), player, SPEEDS.fast);
+    if (!document.getElementById("import-step")) showImport();
+    offerGames(text, side && game.headers[side]);
   } catch (err) {
     say("The download did not work" + (err && err.message ? ": " + err.message.slice(0, 200) : "."));
   } finally {
     if (button.isConnected) button.disabled = false;
   }
+}
+
+// The review of a game that was brought here by itself: from there it goes on to your games.
+function showLoadedGame(record) {
+  window.scrollTo(0, 0);
+  reviewLoadedGame(record, { back: showHome, backLabel: "Your games" });
+}
+
+/** Which of these names are yours: `mine` (typed just now) first, then every name you are known by here. */
+function yoursAmong(names, mine) {
+  const yours = [mine, siteUser("chesscom"), siteUser("lichess"), state.stats.player, ...yourNames(state.games)].filter(Boolean).map((n) => n.toLowerCase());
+  return yours.map((you) => names.find((n) => n.toLowerCase() === you)).filter(Boolean);
 }
 
 // The records of these games, as far as they are analysed.
@@ -1792,7 +1809,7 @@ function howFar(total, from = 0, to = 100) {
     const now = performance.now(), done = parts.reduce((a, b) => a + b, 0), games = parts.filter((x) => x >= 1).length;
     if (games !== over || now - told > 1000) {        // the seconds change once a second, not with every position
       const left = done < 0.5 ? 0 : Math.round((now - started) / done * (total - done) / 1000);
-      text = `${games} of ${total} games${left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""}`;
+      text = `${games} of ${total} game${total === 1 ? "" : "s"}${left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""}`;
       [over, told] = [games, now];
     }
     waitChip(text, from + (to - from) * done / total);
@@ -3059,13 +3076,16 @@ function offerStep(step, text, mine) {
     .sort((a, b) => core.gameWhen(b).localeCompare(core.gameWhen(a)));
   const skipped = parsed.length - finished.length;
   const names = core.playerNames(finished);
-  // The username typed for the download, else one of the names you play under, else whoever is in the most games.
-  const yours = [mine, siteUser("chesscom"), siteUser("lichess"), state.stats.player, ...yourNames(state.games)].filter(Boolean).map((n) => n.toLowerCase());
-  const preferred = yours.map((you) => names.find((n) => n.toLowerCase() === you)).find(Boolean) || names[0];
+  const preferred = yoursAmong(names, mine)[0] || names[0];      // else whoever is in the most games
 
   if (!fresh.length) {
-    step.innerHTML = `<div class="verdict info"><strong>All ${finished.length} games are already
-      in your archive.</strong> Nothing to analyse.</div>`;
+    const only = finished.length === 1 && state.games.find((g) => g.id === core.gameId(finished[0]));
+    step.innerHTML = only
+      ? `<div class="verdict info"><strong>This game is already in your archive.</strong>
+        <button class="btn spaced" id="open-known">Open its review</button></div>`
+      : `<div class="verdict info"><strong>All ${finished.length} games are already
+        in your archive.</strong> Nothing to analyse.</div>`;
+    if (only) document.getElementById("open-known").onclick = () => showLoadedGame(only);
     return;
   }
 
@@ -3197,7 +3217,7 @@ async function runImport(games, player, nodes) {
   }
   if (games.length === 1 && archived) {      // one game: you want to look at it
     rememberSeenGames();
-    return reviewLoadedGame(records[0], { back: showHome, backLabel: "Your games" });
+    return showLoadedGame(records[0]);
   }
   setNav("home", { deep: true });
   // The end of the analysis: what went well in the new games, then a few

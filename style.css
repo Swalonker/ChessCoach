@@ -1067,6 +1067,8 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
   #rv-home { flex: none; width: auto; min-height: 34px; margin: 0; padding: 5px 12px; font-size: 0.86rem; }
   #rv-cut { margin: 0 0 12px; }
 }
+.rv-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.rv-site { margin: -10px 0; padding: 10px 0; color: var(--accent); font-size: 0.86rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
 .rv-who { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .rv-acc { font-size: 1.05rem; color: var(--accent); margin-right: 4px; }
