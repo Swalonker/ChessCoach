@@ -28,6 +28,7 @@ const DEPTH = args.includes("--depth") ? Number(args[args.indexOf("--depth") + 1
 const TABLES = args.includes("--syzygy") ? args[args.indexOf("--syzygy") + 1] : "";
 const ids = args.filter((a) => END_CLASSICS[a]);
 const LONG = 95;          // characters: three lines beside the coach on a phone
+const MARKS = 2;          // drawings on one board; more only as one figure (rings, or a road of arrows)
 const WON = 350;          // centipawns from which an ending is simply won
 const MATE = 30000;       // a mate in n moves counts as MATE - n (a win from the tables: at most 20000)
 
@@ -87,6 +88,8 @@ function checkWords(id, where, part, board) {
   const [text, draw = []] = part;
   if (text.length > LONG) fail(id, `${where}: ${text.length} characters: ${text}`);
   if (/[—–]|\s{2}/.test(text)) fail(id, `${where}: a dash or two spaces: ${text}`);
+  const figure = draw.every((d) => d.startsWith("s:")) || draw.every((d, i) => !i || d.slice(-4, -2) === draw[i - 1].slice(-2));
+  if (draw.length > MARKS && !figure) fail(id, `${where}: ${draw.length} drawings, at most ${MARKS}: ${text}`);
   for (const d of draw) {
     const m = d.match(/^(?:(x?)([wb]):([a-h][1-8])([a-h][1-8])|s:([a-h][1-8]))$/);
     if (!m) fail(id, `${where}: ${d} is no drawing`);
