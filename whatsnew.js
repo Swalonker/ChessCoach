@@ -140,7 +140,7 @@ const ALSO = [
   ["2026-12-24", "", "Import: a PGN file from any chess program, also a game without names"],
   ["2026-12-24", "", "On an older iPhone or iPad the boards show their pieces again, and Openings opens"],
   ["2026-12-24", "", "Back brings you to the place on a page where you were, not to its top"],
-  ["2026-12-24", "coach", "Leave a game against the coach any time: it waits for you on the Coach page"],
+  ["2026-12-24", "coach", "Leave a game any time, against the coach or out of a review: it waits for you on the Coach page"],
   ["2026-12-24", "coach", "Resign asks once more, so one wrong tap no longer ends your game"],
   ["2026-12-24", "board", "Analysis board: Reset can be undone"],
   ["2026-12-24", "account", "Changed your username on one device? The others show it too now"],

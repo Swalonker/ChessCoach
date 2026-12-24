@@ -4,7 +4,7 @@
 // The plans are general ideas for an opening family, written for study. They are
 // not engine analysis of your games; the drills built from your mistakes are.
 
-import { varied } from "./core.js?v=20261224r";
+import { varied } from "./core.js?v=20261224s";
 
 // Mistakes where the engine's move was a forcing one: a mate, a check or a capture.
 const ATTACK_TAGS = new Set(["Missed mate", "Missed tactic"]);
@@ -184,7 +184,7 @@ export function openingReport(games) {
       firstMistake: firsts.length ? Math.round(firsts.reduce((a, b) => a + b, 0) / firsts.length) : null,
       weakest: Object.entries(byTag).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([tag]) => tag),
       plan: mine,
-      opponentPlan: theirs[0],
+      opponentPlan: mine.includes(theirs[0]) ? "" : theirs[0],
       attackIds: drillIds(mistakes.filter(isAttack)),
       allIds: drillIds(mistakes),
     };

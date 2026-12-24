@@ -106,4 +106,4 @@ export function drawSteps(root, list, at, onStep) {
 }
 
 /** A "Next: <step>" button for the end of a step's body. */
-export const nextButton = (name) => `<button class="btn path-next" id="path-next">Next: ${esc(name)} &#8250;</button>`;
+export const nextButton = (name, quiet = false) => `<button class="btn${quiet ? " secondary" : ""} path-next" id="path-next">Next: ${esc(name)} &#8250;</button>`;

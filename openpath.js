@@ -18,14 +18,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261224r";
-import { Chess } from "./chess.js?v=20261224r";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261224r";
-import { miniArrow } from "./pieces.js?v=20261224r";
-import * as path from "./learnpath.js?v=20261224r";
-import { OPENINGS } from "./openingsdata.js?v=20261224r";
+import * as core from "./core.js?v=20261224s";
+import { Chess } from "./chess.js?v=20261224s";
+import { loadCourse, known, shortWait, START } from "./courses.js?v=20261224s";
+import { miniArrow } from "./pieces.js?v=20261224s";
+import * as path from "./learnpath.js?v=20261224s";
+import { OPENINGS } from "./openingsdata.js?v=20261224s";
 
-const V = "20261224r";
+const V = "20261224s";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -373,9 +373,9 @@ function finish(id) {
   else path.drawSteps(app.view, stepList(), cur.at, openStep);
 }
 // "Next: <step>" at the end of a step's body.
-function nextRow(id) {
+function nextRow(id, quiet) {
   const i = STEPS.findIndex(([s]) => s === id);
-  return STEPS[i + 1] ? path.nextButton(STEPS[i + 1][1]) : "";
+  return STEPS[i + 1] ? path.nextButton(STEPS[i + 1][1], quiet) : "";
 }
 function wireNext(id) {
   const b = document.getElementById("path-next");
@@ -895,13 +895,15 @@ function waysOut(games) {
 function stepGames(body) {
   const { o, bk, games } = cur;
   if (!games.length) {
+    const all = app.games().length;        // you have games, and this opening is in none of them
     body.innerHTML = `<div class="card open-card open-play-card">
         <div class="open-big">${cover(o)}</div>
+        ${all ? `<p class="open-none">Not in your ${all === 1 ? "game" : `${all} games`} yet</p>` : ""}
         <button class="btn" id="op-play">Play ${esc(the(o))}</button>
-        <button class="btn secondary" id="op-load">Load your games</button>
-      </div>`;
+        ${all ? "" : `<button class="btn secondary" id="op-load">Load your games</button>`}
+      </div>${all ? nextRow("games", true) : ""}`;
     document.getElementById("op-play").onclick = () => startGame(o, bk);
-    document.getElementById("op-load").onclick = () => { top(); app.load(); };
+    if (all) wireNext("games"); else document.getElementById("op-load").onclick = () => { top(); app.load(); };
     return;
   }
   const count = (k) => games.filter((g) => g.left.kind === k).length;

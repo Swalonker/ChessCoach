@@ -4,9 +4,9 @@
 // app.js hands in what this page needs (see showBots), so this file has no other
 // ties to the rest of the app.
 
-import { Chess } from "./chess.js?v=20261224r";
-import { readMany, nameFrom, winPct } from "./core.js?v=20261224r";
-import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261224r";
+import { Chess } from "./chess.js?v=20261224s";
+import { readMany, nameFrom, winPct } from "./core.js?v=20261224s";
+import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261224s";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -134,7 +134,7 @@ function botCard(bot) {
       <dt>Results</dt><dd>${r.wins} won · ${r.draws} drawn · ${r.losses} lost</dd>
     </dl>
     <ul class="bot-style">${styleNotes(bot).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
-    <p class="muted small">Knows ${Object.keys(bot.book).length} opening positions by heart. Looks ${st.nodes.toLocaleString()} positions deep per move.</p>
+    <p class="muted small">Knows ${Object.keys(bot.book).length} opening positions by heart. Looks ${st.nodes.toLocaleString("en-US")} positions deep per move.</p>
     <div class="bot-actions">
       <button class="btn quiet" data-pick="w|${esc(bot.id)}">Play as White</button>
       <button class="btn quiet" data-pick="b|${esc(bot.id)}">Play as Black</button>

@@ -2427,6 +2427,7 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .open-play-card { text-align: center; }
 .open-play-card .open-big { max-width: 300px; margin-bottom: 14px; }
 .open-record { margin-top: 12px; font-size: 0.85rem; }
+.card .open-none { margin: 0 0 12px; font-family: var(--display); font-size: 1.1rem; }
 .open-record .wdl { margin: 0 0 6px; }
 .open-tallies { display: grid; gap: 10px; margin-bottom: 12px; }
 .open-tally { display: grid; grid-template-columns: 2ch minmax(0, 1fr); column-gap: 10px; align-items: baseline; font-size: 0.92rem; }
@@ -3317,6 +3318,7 @@ button.upd-row { cursor: pointer; }
   [data-board] .tr-coach .walk-say::before { top: 12px; left: -11px; width: 12px; height: 16px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
   @media (max-width: 700px) { [data-board] .tr-dock { padding-top: 4px; padding-bottom: 8px; } [data-board] .tr-side > .tr-coach:not([hidden]) { --coach-face: 40px; column-gap: 12px; } [data-board] .tr-coach .walk-say, [data-board] .course-board #prompt .walk-say { padding: 7px 10px; font-size: 0.82rem; line-height: 1.32; } }
   [data-board] .tp-course .path-num { display: none; }
+  @media (max-width: 700px) { [data-board] .path-num { display: none; } [data-board] .path .path-steps > li { min-width: 0; } [data-board] .path .path-step { padding: 7px 3px; } [data-board] .path .path-step b { white-space: normal; text-align: center; } }
   [data-board] :is(.tr-dock, .end-ctl) { position: fixed; bottom: 0; left: calc(var(--from-left) + var(--at-side) + 8px); right: 0; z-index: 20; margin: 0; padding: 10px 16px; background: var(--bg); }
 
   /* Every other page: the logo, the tabs and the buttons in one row, the page as wide as the window, and no board higher than it. */
@@ -3349,7 +3351,13 @@ button.upd-row { cursor: pointer; }
   :is(.tp-page, .path.seeing) .path-step b { font-size: 0.76rem; white-space: nowrap; }
   .path-pick.with-board, .tp-stage { grid-template-columns: var(--tall) minmax(0, 1fr); gap: 16px; align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 10px; }
-  .path-pick.with-board .path-pick-board:has(.open-pick-head) { top: -30px; }      /* its heading gives way to the board */
+  .open-pick.with-board { grid-template: auto auto auto 1fr / var(--tall) minmax(0, 1fr); gap: 0 16px; }      /* the name, the moves and the way on stand beside the board */
+  .open-pick .path-pick-board { display: contents; }
+  .open-pick .board-wrap { grid-area: 1 / 1 / -1; position: sticky; top: 10px; width: 100%; }
+  .open-pick :is(.open-pick-head, .open-trunk, .open-go, .open-lists) { grid-column: 2; }
+  .open-pick .open-trunk { margin-top: 2px; }
+  .open-pick .open-trunk:has(> .open-flip:only-child) { grid-row: 1; justify-self: end; margin: 0; }
+  .open-pick .open-lists { margin-top: 14px; }
   .end-pick.with-board { grid-template: auto auto / calc(var(--tall) - 58px) minmax(0, 1fr); gap: 10px 20px; }      /* the kinds, then the board with its name and the list */
   .end-pick .path-pick-board { display: contents; }
   .end-pick .end-kinds { grid-column: 1 / -1; min-width: 0; margin: 0; flex-wrap: nowrap; }

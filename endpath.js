@@ -7,12 +7,12 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261224r";
-import { ENDLINES } from "./endlines.js?v=20261224r";
-import { Chess } from "./chess.js?v=20261224r";
-import { PIECES } from "./pieces.js?v=20261224r";
-import { newTag } from "./whatsnew.js?v=20261224r";
-import * as LP from "./learnpath.js?v=20261224r";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261224s";
+import { ENDLINES } from "./endlines.js?v=20261224s";
+import { Chess } from "./chess.js?v=20261224s";
+import { PIECES } from "./pieces.js?v=20261224s";
+import { newTag } from "./whatsnew.js?v=20261224s";
+import * as LP from "./learnpath.js?v=20261224s";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
@@ -142,7 +142,7 @@ export function showEndpath(deps, kind) {
         </button>
       </div>
       <div class="end-list">
-        <h3 class="section">${esc(type.name)}${newTag("endgame-path")}</h3>
+        <h2 class="section">${esc(type.name)}${newTag("endgame-path")}</h2>
         ${LP.tiles(type.items.map((sc) => {
           const p = LP.progress(AREA, sc.id), n = (p.done.includes("idea") ? 1 : 0) + (done[sc.id] ? 1 : 0) + (p.done.includes("games") ? 1 : 0);
           return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === next.id,

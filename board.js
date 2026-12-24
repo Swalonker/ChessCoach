@@ -7,13 +7,14 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261224r";
-import { Chess } from "./chess.js?v=20261224r";
-import { Position } from "./position.js?v=20261224r";
-import { ideas } from "./advice.js?v=20261224r";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261224r";
+import * as core from "./core.js?v=20261224s";
+import { Chess } from "./chess.js?v=20261224s";
+import { Position } from "./position.js?v=20261224s";
+import { british } from "./pieces.js?v=20261224s";
+import { ideas } from "./advice.js?v=20261224s";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261224s";
 
-const V = "20261224r";
+const V = "20261224s";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -41,21 +42,21 @@ const OPENINGS = [
   { id: "najdorf", label: "Sicilian Najdorf", side: "b", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O", names: ["Sicilian Defense: Najdorf"] },
   { id: "dragon", label: "Sicilian Dragon", side: "b", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7", names: ["Sicilian Defense: Dragon Variation"] },
   { id: "accelerated-dragon", label: "Accelerated Dragon", side: "b", line: "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Bc4 O-O Bb3 d6 f3 Bd7", names: ["Sicilian Defense: Accelerated Dragon", "Sicilian Defense: Dragon Variation, Accelerated Dragon"] },
-  { id: "french", label: "French Defense", side: "b", line: "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 O-O Nf3 c5", names: ["French Defense"] },
-  { id: "caro", label: "Caro-Kann Defense", side: "b", line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7", names: ["Caro-Kann Defense"] },
-  { id: "scandinavian", label: "Scandinavian Defense", side: "b", line: "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5", names: ["Scandinavian Defense"] },
-  { id: "petrov", label: "Petrov's Defense", side: "b", line: "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7", names: ["Petrov's Defense", "Russian Game"] },
-  { id: "two-knights", label: "Two Knights Defense", side: "b", line: "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6", names: ["Italian Game: Two Knights Defense"] },
-  { id: "pirc", label: "Pirc Defense", side: "b", line: "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O c6", names: ["Pirc Defense"] },
-  { id: "alekhine", label: "Alekhine Defense", side: "b", line: "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7", names: ["Alekhine Defense"] },
+  { id: "french", label: "French Defence", side: "b", line: "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 O-O Nf3 c5", names: ["French Defense"] },
+  { id: "caro", label: "Caro-Kann Defence", side: "b", line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7", names: ["Caro-Kann Defense"] },
+  { id: "scandinavian", label: "Scandinavian Defence", side: "b", line: "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5", names: ["Scandinavian Defense"] },
+  { id: "petrov", label: "Petrov's Defence", side: "b", line: "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7", names: ["Petrov's Defense", "Russian Game"] },
+  { id: "two-knights", label: "Two Knights Defence", side: "b", line: "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6", names: ["Italian Game: Two Knights Defense"] },
+  { id: "pirc", label: "Pirc Defence", side: "b", line: "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O c6", names: ["Pirc Defense"] },
+  { id: "alekhine", label: "Alekhine Defence", side: "b", line: "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7", names: ["Alekhine Defense"] },
   { id: "qgd", label: "Queen's Gambit Declined", side: "b", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", names: ["Queen's Gambit Declined"] },
-  { id: "slav", label: "Slav Defense", side: "b", line: "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O", names: ["Slav Defense"] },
-  { id: "nimzo", label: "Nimzo-Indian Defense", side: "b", line: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O", names: ["Nimzo-Indian Defense"] },
-  { id: "queens-indian", label: "Queen's Indian Defense", side: "b", line: "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7", names: ["Queen's Indian Defense"] },
-  { id: "kid", label: "King's Indian Defense", side: "b", line: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", names: ["King's Indian Defense"] },
-  { id: "grunfeld", label: "Grünfeld Defense", side: "b", line: "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5", names: ["Grünfeld Defense"] },
-  { id: "benoni", label: "Benoni Defense", side: "b", line: "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7", names: ["Benoni Defense"] },
-  { id: "dutch", label: "Dutch Defense", side: "b", line: "d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O c4 d6", names: ["Dutch Defense"] },
+  { id: "slav", label: "Slav Defence", side: "b", line: "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O", names: ["Slav Defense"] },
+  { id: "nimzo", label: "Nimzo-Indian Defence", side: "b", line: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O", names: ["Nimzo-Indian Defense"] },
+  { id: "queens-indian", label: "Queen's Indian Defence", side: "b", line: "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7", names: ["Queen's Indian Defense"] },
+  { id: "kid", label: "King's Indian Defence", side: "b", line: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", names: ["King's Indian Defense"] },
+  { id: "grunfeld", label: "Grünfeld Defence", side: "b", line: "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5", names: ["Grünfeld Defense"] },
+  { id: "benoni", label: "Benoni Defence", side: "b", line: "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7", names: ["Benoni Defense"] },
+  { id: "dutch", label: "Dutch Defence", side: "b", line: "d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O c4 d6", names: ["Dutch Defense"] },
 ];
 
 const fits = (name, pats) => Boolean(name) && pats.some((p) => (p.startsWith("*") ? name.includes(p.slice(1)) : name.startsWith(p)));
@@ -332,7 +333,7 @@ function tree(open, over) {
   const y = (i) => i * (ROW + GAP) + ROW / 2;
   const twigs = Array.from({ length: rows }, (_, i) => `<path d="M0 ${height / 2}C11 ${height / 2} 11 ${y(i)} 22 ${y(i)}"/>`).join("");
   const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" preserveAspectRatio="none" aria-hidden="true">${twigs}</svg>
-    <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
+    <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(british(m.name))}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
   const less = wide ? `<button class="an-opt more an-less" data-less="1"><span>Show less</span></button>` : "";
   el.classList.toggle("folded", treeFolded);
   el.innerHTML = `<button class="an-fold" data-fold="1" aria-expanded="${!treeFolded}" aria-label="${treeFolded ? "Show the next moves" : "Hide the next moves"}">${treeFolded ? "▸" : "▾"}</button>
@@ -471,7 +472,7 @@ function words() {
   const open = d ? opening(d) : null;
   if (!b.at) { nameEl.textContent = "Starting position"; varEl.textContent = ""; }
   else if (open) {
-    const [family, ...rest] = open.name.split(":");
+    const [family, ...rest] = british(open.name).split(":");
     nameEl.textContent = family.trim();
     varEl.textContent = rest.join(":").trim();
   } else { nameEl.textContent = d ? "Unnamed opening" : ""; varEl.textContent = ""; }

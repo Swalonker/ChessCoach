@@ -89,3 +89,14 @@ export function boardRow(pics, talk = false) {
       <span class="tree-board">${stillBoard(fen, side, last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${marks.map((m) => mark(m, side === "b")).join("")}</svg></span>
       ${act ? `<span class="board-word">${word}</span></button>` : `<figcaption>${word}</figcaption></figure>`}`).join("")}</div>` : "";
 }
+
+/** Opening names come from Lichess in American spelling; the site writes British English. */
+export const british = (name) => String(name ?? "").replace(/\bDefense\b/g, "Defence");
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** A day as people write it: "27 Dec", with the year when it is not this one. `when`: the date of a game ("2026-12-27") or a time in ms. */
+export function dayText(when) {
+  const at = typeof when === "number" ? new Date(when) : null;
+  const [year, month, day] = at ? [at.getFullYear(), at.getMonth() + 1, at.getDate()] : (/^(\d{4})\D(\d\d)\D(\d\d)/.exec(when || "") || []).slice(1).map(Number);
+  return MONTHS[month - 1] ? `${day} ${MONTHS[month - 1]}${year === new Date().getFullYear() ? "" : ` ${year}`}` : "";
+}

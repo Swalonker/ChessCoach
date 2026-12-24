@@ -132,7 +132,7 @@ function shell(asked = null) {
   text = swap(text, /<script type="module" src="first\.js[^>]*><\/script>/, [...preload(early.filter((name) => name !== "first"), ' fetchpriority="high"'),
     `<script type="module" src="${modules.get("first").file}" fetchpriority="high"></script>`, ...files].join("\n  "));
   text = text.replace(/(?<=href="fonts\/)[\w-]+\.woff2(?=")/g, kept);
-  return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}"></script>`].join("\n  "));
+  return swap(text, /<script type="module" src="app\.js[^>]*><\/script>/, [...preload(rest, asked ? ' fetchpriority="low"' : ""), `<script type="module" src="${modules.get("app").file}" onerror="noApp(this)"></script>`].join("\n  "));
 }
 const BLOCK = /<!--page-->[^]*?<!--\/page-->/, APP = /<div id="app">[^]*?<\/div>(?=\s*<div id="toast")/;
 const block = (file) => BLOCK.exec(read(file))[0];

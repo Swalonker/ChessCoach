@@ -4,9 +4,10 @@
 //
 // app.js hands in what this page needs (see showScout), as it does for Bots.
 
-import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261224r";
+import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261224s";
+import { british } from "./pieces.js?v=20261224s";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
-  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261224r";
+  newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261224s";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -168,7 +169,7 @@ function sideCard(r, colour) {
       <div class="scout-firsts">${firsts}</div>
       ${s.openings.map((o, i) => `<div class="scout-op${o.name === s.worst ? " worst" : ""}">
         <button class="scout-op-head" data-op="${colour}|${i}" aria-expanded="false">
-          <span class="line"><span>${esc(o.name)}</span><span class="count">${o.games} · ${o.score}%</span></span>
+          <span class="line"><span>${esc(british(o.name))}</span><span class="count">${o.games} · ${o.score}%</span></span>
           ${wdl(o)}
         </button>
         <div class="scout-op-board" hidden></div>
@@ -287,7 +288,7 @@ function paintMistakes(progress = null) {
     if (x) {
       const them = x.g.colour === "White" ? "w" : "b";
       document.getElementById("scout-game").textContent =
-        `${x.g.colour} against ${x.g.opponent}${x.g.opening ? ` · ${x.g.opening}` : ""} · ${x.g.result === "Win" ? "won" : x.g.result === "Loss" ? "lost" : "drew"}`;
+        `${x.g.colour} against ${x.g.opponent}${x.g.opening ? ` · ${british(x.g.opening)}` : ""} · ${x.g.result === "Win" ? "won" : x.g.result === "Loss" ? "lost" : "drew"}`;
       const slot = document.getElementById("scout-example");
       if (kept && kept.dataset.m === x.m.id) slot.replaceWith(kept);
       else {

@@ -4,7 +4,8 @@
 // each section is one stats_* function, called here through account.rpc().
 // Nothing is worked out in the browser except the drawing.
 
-import { loadIndex } from "./courses.js?v=20261224r";
+import { loadIndex } from "./courses.js?v=20261224s";
+import { british, dayText } from "./pieces.js?v=20261224s";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -178,7 +179,7 @@ function trendCard(t, learning, nameOf, tag = "") {
   const pts = (t.points || []).filter((p) => p.my_rating).slice(-150);
   if (pts.length < 3) return "";
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
-  const day = (p) => String(p.played_at || "").slice(0, 10);
+  const day = (p) => dayText(p.played_at);
   // When you started each course: the first game on or after that day.
   const starts = (L ? L.starts : []).map((s) => ({ ...s, i: pts.findIndex((p) => p.played_at >= s.first_at) }))
     .filter((s) => s.i > 0).slice(-6);
@@ -194,7 +195,7 @@ function trendCard(t, learning, nameOf, tag = "") {
   const change = lastP.avg10 - first.avg10;
   const ticks = [lo, Math.round((lo + hi) / 20) * 10, hi];
   const sign = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
-  const short = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const short = (d) => dayText(Date.parse(d));
   const marks = starts.map((s, k) => `<g class="st-start"><line x1="${x(s.i).toFixed(1)}" x2="${x(s.i).toFixed(1)}" y1="${padT}" y2="${H - padB}"/>
       <circle cx="${x(s.i).toFixed(1)}" cy="${padT - 7}" r="6.5"/><text x="${x(s.i).toFixed(1)}" y="${padT - 4.5}" text-anchor="middle">${k + 1}</text>
       <title>${esc(nameOf(s.topic))}, ${esc(short(s.first_at))}</title></g>`).join("");
@@ -249,7 +250,7 @@ function openingsCard(list, deps) {
       <div class="st-orow">
         <div class="st-ob">${board(o)}</div>
         <div class="st-oi">
-          <div class="st-on"><b>${esc(o.family)}</b><span class="st-score ${o.score >= 55 ? "st-up" : o.score <= 45 ? "st-down" : ""}">${pct(o.score)}</span></div>
+          <div class="st-on"><b>${esc(british(o.family))}</b><span class="st-score ${o.score >= 55 ? "st-up" : o.score <= 45 ? "st-down" : ""}">${pct(o.score)}</span></div>
           <div class="st-om">${o.colour === "w" ? "White" : "Black"} · ${o.games} games · ${num(o.mistakes)} mistakes a game</div>
           ${wdl(o.wins, o.draws, o.losses)}
           <div class="st-line-text">${esc(written(o.line))}</div>
