@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224q";
-import * as aiCoach from "./coachaccess.js?v=20261224q";
-import { BOOKS } from "./authors.js?v=20261224q";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224q";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224q";
-import { logAttempt } from "./traininglog.js?v=20261224q";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224q";
+import * as core from "./core.js?v=20261224r";
+import * as aiCoach from "./coachaccess.js?v=20261224r";
+import { BOOKS } from "./authors.js?v=20261224r";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224r";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224r";
+import { logAttempt } from "./traininglog.js?v=20261224r";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224r";
 
-const V = "20261224q";
+const V = "20261224r";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -808,6 +808,7 @@ function showBook(course, questions, to = null, at = null) {
     const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
     paraText.push(el.textContent);
     const raw = el.textContent.split(" ");
+    el._raw = raw;
     // A move the text names plays on the big board, a square it names lights up there. Each word
     // has its number, so the voice that reads the section can light the word it is saying.
     const vis = sentenceVis(raw);
@@ -1163,8 +1164,20 @@ function showBook(course, questions, to = null, at = null) {
     if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
     const pic = span.closest("[data-para]").dataset.pic;
     if (began && pic) picture(Number(pic));
+    // A paragraph of an example puts that example on the board, so what the sentence names is there to see.
+    const of = span.closest("[data-para]").dataset.of, ex = of && examples.get(of);
+    if (began && ex && panel.owner !== ex) { panel.use(ex); ex.go(0); }
     const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
     if (mv) point(mv);
+    // While a sentence is read, every square it names turns red and every piece it names gets a circle.
+    const para = span.closest("[data-para]"), raw = para._raw;
+    if (raw) {
+      const end = (k) => /[.!?:]['”")]*$/.test(raw[k]) && !/^\d+\.+$/.test(raw[k]);
+      let a = w; while (a > 0 && !end(a - 1)) a--;
+      let b = w; while (b < raw.length - 1 && !end(b)) b++;
+      const key = `${p}:${a}`;
+      if (reader.sent !== key) { reader.sent = key; panel.board._marks = sentenceMarks(raw.slice(a, b + 1)); bookVis(panel.board); }
+    }
     if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc); reader.lit = { p, w }; }
     else if (reader.lit && (reader.lit.p !== p || w - reader.lit.w > 5)) { light(null); reader.lit = null; }     // a square stays lit for a few words
   };
@@ -1175,6 +1188,7 @@ function showBook(course, questions, to = null, at = null) {
   };
   const setRead = (on) => {
     reader.on = on;
+    if (!on && panel.board._marks) { panel.board._marks = []; reader.sent = null; bookVis(panel.board); }
     if (on) stopPace();
     bookReading = on;
     if (readBtn) { readBtn.setAttribute("aria-pressed", String(on)); readBtn.textContent = on ? "Pause" : "Listen"; }
@@ -1352,7 +1366,35 @@ function rays(cover, sq, white, knight) {
 }
 const fat = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.24"').replace('opacity="0.92"', 'opacity="0.7"');
 const thin = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.1"').replace('opacity="0.92"', 'opacity="0.55"');
+// The squares and pieces a sentence names: "e4" -> a square; "the e4 pawn", "the knight on c6" -> a piece.
+const PIECE_WORD = { knight: "n", bishop: "b", rook: "r", queen: "q", king: "k", pawn: "p" };
+function sentenceMarks(raw) {
+  const out = [], word = (t) => (t || "").toLowerCase().replace(/[^a-z-]/g, "");
+  const piece = (t) => { const m = word(t).match(/^(knight|bishop|rook|queen|king|pawn)s?$/); return m ? PIECE_WORD[m[1]] : ""; };
+  raw.forEach((t, k) => {
+    const m = t.match(/^[("“]*([a-h][1-8])(-pawn)?[.,;:!?)”"']*$/);
+    if (!m || (!m[2] && /^[("“]*(\d+\.+|\.\.\.)?([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x?[a-h]?[1-8]|O-O)[+#!?]*,?$/.test(raw[k - 1] || "") && /\d\.|[KQRBNO]/.test(raw[k - 1]))) return;     // "1.e4 e5": a move, not a square
+    let pc = m[2] ? "p" : piece(raw[k + 1]);
+    if (!pc && /^(on|at|from)$/.test(word(raw[k - 1]))) pc = piece(raw[k - 2]);
+    out.push([m[1], pc]);
+  });
+  return out;
+}
+
 function bookVis(el) {
+  for (const x of el.querySelectorAll(".book-mark")) x.remove();
+  if (el._marks && el._marks.length && el.dataset.fen) {
+    const at = boardOf(el.dataset.fen), flip = el.dataset.side === "b", grid = el.querySelector(".mini-board") || el;
+    const xy = (sq) => { const x = "abcdefgh".indexOf(sq[0]), y = 8 - Number(sq[1]); return flip ? [7 - x, 7 - y] : [x, y]; };
+    // A piece that is not on the board yet (the board still shows the last example) waits for its board.
+    const shapes = el._marks.filter(([sq, pc]) => !pc || (at[sq] || "").toLowerCase() === pc).map(([sq, pc]) => {
+      const [x, y] = xy(sq);
+      return pc
+        ? `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.44" class="book-ring"/>`
+        : `<rect x="${x}" y="${y}" width="1" height="1" class="book-red"/>`;
+    });
+    grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-mark" viewBox="0 0 8 8" preserveAspectRatio="none">${shapes.join("")}</svg>`);
+  }
   for (const x of el.querySelectorAll(".book-heat, .book-threat, .book-cover, .book-danger, .book-count, .book-kz, .book-aid")) x.remove();
   for (const x of el.querySelectorAll(".sq.book-check")) x.classList.remove("book-check");
   const [flags = "", named = ""] = (el._vis || "").split("|"), fen = el.dataset.fen, opt = bookShow();
@@ -1622,8 +1664,6 @@ function bookGame(course, full, panel) {
       bookDraw(panel.board, fenAt(full, at), full.me, at ? squares(full.moves[at - 1].uci) : []);
       panel.head("The game", full.name, null);
       panel.label.textContent = at ? (g.auto ? moveNo(full, at - 1) : `${mineAt(full, at - 1) ? "Your move" : "Their move"} · ${moveNo(full, at - 1)}`) : `You are ${sideName(full.me)}`;
-      const dia = (full.dia || []).find(([, k]) => k === at);
-      if (dia) panel.label.textContent = `Diagram ${dia[0]} · ${panel.label.textContent}`;
       const plan = at === n && full.plan ? full.plan.text : "";
       panel.say(g.auto ? "" : miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
       panel.back.disabled = at === 0;

@@ -1,6 +1,8 @@
 """Read a book of the Books page aloud: one MP3 per section plus the time of every word.
 
-    python tools/book_audio.py book-nimzowitsch [--only=1,2] [--voice=bm_lewis] [--speed=0.9]
+    python tools/book_audio.py book-nimzowitsch [--only=1,2] [--voice=bm_lewis] [--speed=0.9] [--resume]
+
+--resume skips the sections already recorded with the current way of saying moves.
 
 Needs (not part of the site): pip install kokoro-onnx soundfile, ffmpeg, and the Kokoro model
 files kokoro-v1.0.onnx and voices-v1.0.bin (github.com/thewh1teagle/kokoro-onnx releases), found
@@ -35,40 +37,70 @@ def sq(s):
 
 
 def san(core):
-    """How a move is said: 'Nxe5+' -> 'knight takes E five, check'."""
-    if core in ("O-O", "O-O+"): return "castles"
-    if core.startswith("O-O-O"): return "castles long"
-    m = SAN.match(core)
-    if not m: return None
-    piece, ffile, frank, takes, to, promo, chk = m.groups()
-    out = []
-    if piece: out.append(PIECE[piece])
-    if ffile and (piece or takes): out.append(ffile.upper())
-    if frank: out.append(num(frank))
-    if takes: out.append("takes")
-    out.append(sq(to))
-    if promo: out += ["becomes a", PIECE[promo[1]]]
-    if chk: out.append("check" if chk == "+" else "mate")
-    return " ".join(out)
+    """How a move is said, as what happens on the board: 'Nxe5+' -> 'knight takes on E five, check'."""
+    core = re.sub(r"[!?]+$", "", core)
+    chk = ""
+    if core.endswith(("+", "#")): chk, core = core[-1], core[:-1]
+    if core in ("O-O", "0-0"): out = "castles"
+    elif core in ("O-O-O", "0-0-0"): out = "castles long"
+    else:
+        m = SAN.match(core)
+        if not m: return None
+        piece, ffile, frank, takes, to, promo, _ = m.groups()
+        if piece:
+            who = f"the {ffile.upper()} {PIECE[piece]}" if ffile and not takes else PIECE[piece]
+            out = f"{who} takes on {sq(to)}" if takes else f"{who} to {sq(to)}"
+        else:
+            out = f"pawn takes on {sq(to)}" if takes else f"pawn to {sq(to)}"
+        if promo: out += f", and becomes a {PIECE[promo[1]]}"
+    if chk: out += ", check" if chk == "+" else ", checkmate"
+    return out
 
 
-def say(word):
-    """The spoken form of one written word of the text."""
-    w = word.replace("\u00a0", " ")
-    if w in ("·", "-", "–", "—"): return ","
-    m = re.match(r"^([(\"“]*)(.*?)([.,;:!?)”\"]*)$", w)
-    pre, core, post = m.groups()
-    mv = re.match(r"^(\d+)(\.\.\.|\.)(.+)$", core)
-    if mv:
-        s = san(mv.group(3))
-        if s: return f"{pre}{num(mv.group(1))}, {s}{post}"
-    s = san(core) if re.search(r"[a-h][1-8]", core) and not re.match(r"^[a-h][1-8]$", core) else None
-    if s: return f"{pre}{s}{post}"
-    if re.match(r"^[a-h][1-8]$", core): return f"{pre}{sq(core)}{post}"
-    core = re.sub(r"^([a-h])-pawn", lambda x: x.group(1).upper() + " pawn", core)
-    core = re.sub(r"^([a-h])-file", lambda x: x.group(1).upper() + " file", core)
-    core = re.sub(r"\b(\d{4})\b", lambda x: x.group(1)[:2] + " " + x.group(1)[2:] if re.match(r"1[5-9](?!00)", x.group(1)) else x.group(1), core)
-    return pre + core + post
+THE = {"after", "with", "by", "against", "before", "until", "following", "then"}
+
+
+def say(word, prev=""):
+    """The spoken form of one written word of the text; `prev` is the word before it."""
+    return spoken([prev, word])[1] if prev else spoken([word])[0]
+
+
+def spoken(words):
+    """The spoken form of each word of a paragraph. Moves are said as what happens on the board,
+    without move numbers: '3...d5 4.exd5 Nxd5 5.Bc4' -> 'pawn to D five, pawn takes on D five,
+    knight takes on D five, bishop to C four'."""
+    out, run = [], False
+    for i, word in enumerate(words):
+        w = word.replace("\u00a0", " ")
+        if w in ("·", "-", "–", "—"): out.append(","); run = False; continue
+        pre, core, post = re.match(r"^([(\"“]*)(.*?)([.,;:!?)”\"]*)$", w).groups()
+        s = None
+        mv = re.match(r"^(?:\d+)?(?:\.\.\.|\.|…)(.+)$", core)
+        if mv: s = san(mv.group(1))
+        elif re.match(r"^O-O(?:-O)?[+#]?$", core): s = san(core)
+        elif re.match(r"^[a-h][1-8]-[a-h][1-8]$", core): s = f"{sq(core[:2])} to {sq(core[3:])}"
+        elif re.search(r"[a-h][1-8]", core) and not re.match(r"^[a-h][1-8]$", core): s = san(core)
+        elif run and re.match(r"^[a-h][1-8]$", core): s = san(core)
+        if s:
+            p = re.sub(r"[!?]+", "", post)
+            the = "the " if i and words[i - 1].lower().strip("(\"“") in THE and not s.startswith(("the ", "castles")) else ""
+            out.append(f"{pre}{the}{s}{p if p else ','}" if i + 1 < len(words) and not p and run_next(words, i) else f"{pre}{the}{s}{p}")
+            run = not p
+            continue
+        run = False
+        if re.match(r"^[a-h][1-8]$", core): out.append(f"{pre}{sq(core)}{post}"); continue
+        core = re.sub(r"^([a-h])-pawn", lambda x: x.group(1).upper() + " pawn", core)
+        core = re.sub(r"^([a-h])-file", lambda x: x.group(1).upper() + " file", core)
+        core = re.sub(r"\b(\d{4})\b", lambda x: x.group(1)[:2] + " " + x.group(1)[2:] if re.match(r"1[5-9](?!00)", x.group(1)) else x.group(1), core)
+        out.append(pre + core + post)
+    return out
+
+
+def run_next(words, i):
+    """True when the next word is a move too, so a pause goes between the two."""
+    n = words[i + 1]
+    core = re.sub(r"^[(\"“]*|[.,;:!?)”\"]*$", "", n)
+    return bool(re.match(r"^(?:\d+)?(?:\.\.\.|\.)?(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]|O-O(?:-O)?)", core))
 
 
 def paragraphs(items):
@@ -109,21 +141,23 @@ def main():
     gap_s, gap_p = 0.28, 0.7
     for n, chapter in enumerate(course["chapters"], 1):
         if only and n not in only: continue
+        done = os.path.join(out_dir, f"{n}.json")
+        if "--resume" in sys.argv and os.path.exists(done) and json.load(open(done)).get("say") == 2: continue
         parts, paras, t, sr = [], [], 0.0, 24000
         for text in section_text(chapter):
             words = text.split(" ")
-            spoken = [say(w) for w in words]
+            spoken_ = spoken(words)
             times = [0.0] * len(words)
             start = t
             for group in sentences(words):
-                line = " ".join(spoken[i] for i in group).strip()
+                line = " ".join(spoken_[i] for i in group).strip()
                 if not re.search(r"\w", line): continue
                 audio, sr = k.create(line, voice=voice, speed=speed, lang="en-gb")
                 # trim the silence the model puts round a sentence, so word times line up better
                 loud = np.where(np.abs(audio) > 0.01)[0]
                 if len(loud): audio = audio[max(loud[0] - 400, 0): loud[-1] + 1200]
                 dur = len(audio) / sr
-                weights = [max(len(re.sub(r"\W", "", spoken[i])), 1) + 1 for i in group]
+                weights = [max(len(re.sub(r"\W", "", spoken_[i])), 1) + 1 for i in group]
                 total, acc = sum(weights), 0
                 for i, wgt in zip(group, weights):
                     times[i] = round(t + dur * acc / total, 2)
@@ -135,7 +169,7 @@ def main():
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             sf.write(tmp.name, np.concatenate(parts), sr)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, "-ac", "1", "-b:a", "40k", os.path.join(out_dir, f"{n}.mp3")], check=True)
-        json.dump({"voice": voice, "dur": round(t, 2), "paras": paras}, open(os.path.join(out_dir, f"{n}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        json.dump({"say": 2, "voice": voice, "dur": round(t, 2), "paras": paras}, open(os.path.join(out_dir, f"{n}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
         print(f"section {n}: {len(paras)} paragraphs, {t / 60:.1f} min", flush=True)
 
 

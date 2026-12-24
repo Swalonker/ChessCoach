@@ -111,6 +111,8 @@ export const NEW = [
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
   { id: "books-essential", date: "2026-12-23", view: "books", title: "Books: an essential collection in reading order" },
+  { id: "books-six", date: "2026-12-24", view: "books", title: "Books: Common Sense in Chess and Lasker's Manual join the shelf" },
+  { id: "books-voice-moves", date: "2026-12-24", view: "books", title: "Books: the voice says what happens on the board, and what it names lights up" },
   { id: "book-board-puzzles", date: "2026-12-23", view: "books", title: "My System: puzzles after every chapter" },
   { id: "course-book-endgame", date: "2026-12-23", view: "books", title: "New book: The Endgame Handbook, with puzzles after every chapter" },
   { id: "history-scroll", date: "2026-12-23", view: "home", title: "Game history: scroll through all your games" },
