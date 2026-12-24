@@ -146,6 +146,9 @@ button { touch-action: manipulation; }
   border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 5px #4a3524, 0 0 0 6px var(--accent);
   user-select: none; -webkit-user-select: none; touch-action: none;
 }
+/* An iPhone's board stands in the label of a switch (vibrate.js). */
+.board-tick { display: block; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.board-tick > input { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; pointer-events: none; z-index: -1; }
 /* Every square keeps its own shape: an older Safari gives the rows of a square grid no height, and the board stays empty. */
 .sq, .demo-board > i { aspect-ratio: 1; }
 .sq { position: relative; }
@@ -415,8 +418,8 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   .analysis-board .stage { display: contents; }
   .analysis-board .stage > * { grid-column: 1; }
   /* The move tree and the list of openings in one row above both columns: the whole board stays in view. */
-  .analysis-board .stage > .an-tree { grid-area: 1 / 1 / 2 / -1; margin-right: 276px; }
-  .analysis-board .stage > .an-pick { grid-area: 1 / 2; justify-self: end; align-self: center; width: 260px; }
+  .analysis-board .stage > .an-tree { grid-area: 1 / 1 / 2 / -1; margin-right: 356px; }
+  .analysis-board .stage > .an-top { grid-area: 1 / 2; justify-self: end; align-self: center; width: 340px; }
   .analysis-board.laptop .an-tree:not(.folded) { min-height: 86px; }
   .analysis-board .side { grid-column: 2; grid-row: 2 / span 6; }
   /* The coach's words beside his portrait: the engine's lines under them are in view too. */
@@ -751,9 +754,17 @@ button.scenario .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85
 .install-card small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.85rem; }
 .install-card .btn { flex: none; width: auto; margin: 0; }
 .install-close { flex: none; width: 40px; height: 44px; margin: 0 -10px 0 -6px; border: 0; background: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
-.install-steps { width: min(400px, calc(100vw - 32px)); margin: auto; color: var(--text); }
-.install-steps::backdrop { background: rgba(0,0,0,0.65); }
-.install-steps h2 { margin-top: 0; }
+/* A question of its own in front of the page */
+.window { width: min(400px, calc(100vw - 32px)); margin: auto; color: var(--text); }
+.window::backdrop { background: rgba(0,0,0,0.65); }
+.window h2 { margin-top: 0; }
+.window p:empty { display: none; }
+@media (max-height: 500px) {
+  .window form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .window form > :not(.btn) { grid-column: 1 / -1; }
+  .window form > .btn { margin-top: 0; }
+  .window textarea { height: 5em; }
+}
 .install-steps ol { margin: 0 0 14px; padding-left: 1.3em; }
 .install-steps li { margin: 10px 0; line-height: 1.45; }
 
@@ -2106,7 +2117,13 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .analysis-board.low .an-tree .an-fork { flex: 0 1 auto; min-width: 122px; max-width: 166px; }
 .analysis-board.low .an-tree .an-opt { gap: 6px; padding: 0 8px; min-width: 0; max-width: 100%; }
 .analysis-board.low .an-tree.folded { min-height: 0; }
-.analysis-board.low .an-pick { grid-area: 1 / 2; align-self: center; margin: 0; padding-left: 10px; --arrow: 24px; }
+.analysis-board.low .an-top { grid-area: 1 / 2; align-self: center; flex-direction: column; gap: 6px; margin: 0; }
+.analysis-board.low .an-pick { padding-left: 10px; --arrow: 24px; }
+.analysis-board.low .an-paste { padding: 5px 10px; font-size: 0.9rem; }
+/* With the tree folded they stand side by side, and the board moves up. */
+.analysis-board.low.folded .stage { grid-template-columns: minmax(0, 1fr) 176px; }
+.analysis-board.low.folded .an-top { flex-direction: row; }
+.analysis-board.low.folded .an-paste .new-tag { display: none; }
 .an-trunk { display: flex; align-items: center; flex: none; }
 .an-node { flex: none; position: relative; margin-right: 12px; font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text);
   background: var(--card); border: 1px solid var(--card-edge); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
@@ -2245,8 +2262,11 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
   .tmap-info .q-story { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .tmap-info .q-story img { width: 96px; }
 }
-.an-pick { display: block; width: 100%; margin: 0 0 10px; font: inherit; font-size: 1rem; font-weight: 600; color: var(--text);
+.an-top { display: flex; gap: 8px; margin: 0 0 10px; }
+.an-pick, .an-paste { font: inherit; font-size: 1rem; font-weight: 600; color: var(--text);
   background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px 12px; }
+.an-pick { flex: 1; min-width: 0; }
+.an-paste { flex: none; padding: 10px 16px; cursor: pointer; }
 .an-pick:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* The Story banner at the top of the main page: his picture leaves the dark sky on the left for the words. */
