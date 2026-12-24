@@ -2159,6 +2159,9 @@ function setNav(current, opts) {
   // Set by a page whose own head takes the place of the tabs on a phone (tacticspath.js). A page that came with
   // its address has it already, and keeps it until the app has drawn it.
   if (!early.page || navCount > 1) delete frame.dataset.layout;
+  // In a book opened from a lesson the way back takes the place of the tabs on a phone.
+  if (visiting && !(current === "books" && opts && opts.sub === visiting.id)) leaveBook();
+  if (visiting) frame.dataset.layout = "theme";
 }
 
 // ------------------------------------------------------------ addresses
@@ -9604,6 +9607,32 @@ function openBooks() {
   showBooks(courseDeps());
 }
 
+// A book opened from a lesson, at the chapter the coach names, with a button back to the lesson over it.
+// The reader's own place in that book comes back when they leave, unless they read on from there.
+let visiting = null;
+function visitBook(id, chapter, page) {
+  const keys = [`chess-coach.book.${id}`, `chess-coach.book.${id}.at`], back = document.createElement("button");
+  back.className = "btn quiet visit-back";
+  back.innerHTML = `&#8249;<span> ${esc(page.label)}</span>`;
+  back.setAttribute("aria-label", page.label);
+  back.onclick = () => goBackTo(page);
+  try {
+    visiting = { id, chapter: String(chapter), keys, was: keys.map((k) => localStorage.getItem(k)), back };
+    localStorage.setItem(keys[0], String(chapter));
+    localStorage.removeItem(keys[1]);
+  } catch (err) { visiting = { id, chapter: "", keys: [], was: [], back }; }
+  view.before(back);
+  go(() => showCourse(courseDeps(), id).catch(() => openBooks()));
+}
+function leaveBook() {
+  const { chapter, keys, was, back } = visiting;
+  visiting = null;
+  back.remove();
+  try {
+    if (keys.length && localStorage.getItem(keys[0]) === chapter) keys.forEach((k, i) => (was[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, was[i])));
+  } catch (err) { /* private mode */ }
+}
+
 // The list of middlegame courses (e4c5.org/middlegame/courses): the page before the
 // learning path, kept behind its "All middlegame courses" button.
 function openMiddlegame() {
@@ -9627,6 +9656,8 @@ function openTactics(theme = null) {
     courses: () => go(openMiddlegame),
     runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
     drill: (ids, label) => { clear(); startDrill(ids, label); },
+    // A book the coach names, opened at that chapter.
+    book: (id, chapter, name) => { clear(); visitBook(id, chapter, { label: `Back to ${name}`, go: () => (routes.on ? history.back() : openTactics(theme)) }); },
     // The theme's Lichess puzzles, at your level and without an end; the way back is the page they were opened on.
     puzzles: (set, name) => openRun(set, { name, go: () => (routes.on ? history.back() : openTactics(theme)) }) }),
   typeof theme === "string" ? `/middlegame/${theme}` : "/middlegame");
