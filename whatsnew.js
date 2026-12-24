@@ -133,13 +133,17 @@ export const NEW = [
   { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
   { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
   { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
+  { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
   { id: "endgame-classics", date: "2026-12-24", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
-  ["2026-12-24", "home", "Type the link of a Lichess game where your username goes, and its review opens"],
+  ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
+  ["2026-12-24", "home", "Game review on a phone: the board stays in view while you read on, and a move you tap shows on it at once"],
+  ["2026-12-24", "home", "Your game history says where each game was played, if you play on Lichess and on Chess.com"],
+  ["2026-12-24", "home", "Type the link of a game where your username goes, from Lichess or Chess.com, and its review opens"],
   ["2026-12-24", "home", "From a review one tap brings you to that game on Lichess, at the same move, or on Chess.com"],
   ["2026-12-24", "home", "Lichess ratings are counted as Lichess ratings: in the ladder, the courses picked for you and the reviews"],
   ["2026-12-24", "home", "Loading games from Lichess: you see how many are in, and a name from the other site is found there"],
