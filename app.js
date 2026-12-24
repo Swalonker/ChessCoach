@@ -9309,6 +9309,8 @@ document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRout
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="stats"]').onclick = () => go(openStats);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
+// Importing games is also under Profile (Sebastian, 2026-12-24); it is not a page of its own.
+document.getElementById("import-item").onclick = () => go(showImport);
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
