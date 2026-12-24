@@ -51,7 +51,14 @@
 // moves and squares it names, worked out from the position. A note can set its
 // own instead, with the usual PGN marks: {Hit b7. [%cal Gb3b7] [%csl Yf7]}
 // (G or B = an idea of the side that moved, R = an idea of the other side,
-// Y = a square that matters).
+// X = a move of the other side's that it stops, drawn dashed, Y = a square that
+// matters); [%csl -] = no drawings at all.
+//
+// Idea first (Sebastian, 2026-12-23: "I want that you know the theory behind it"):
+//   {? The problem this move solves [%cal Gb1d2] [%csl Ye4] | a hint}  right BEFORE one of
+// your moves: Learn shows the position with these marks and the problem (think), you find
+// the move, and a wrong try gets the hint (optional, after "|"). Written once, it is asked
+// the same way in every line that reaches that position and move.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -178,7 +185,9 @@ function build(course) {
       const board = src.fen ? new Chess(src.fen) : new Chess();
       const start = board.fen();
       const moves = [];
+      let ask = null;                                    // "{? ...}": the problem of the next move
       for (const tok of src.text.match(/\{[^}]*\}|\([^)]*\)|<[^>]*>|[^\s{}()<>]+/g)) {
+        if (tok.startsWith("{?")) { if (ask !== null) throw new Error(`${course.id}: two problems for one move in "${src.title || src.text.slice(0, 60)}"`); ask = tok.slice(2, -1); continue; }
         if (tok.startsWith("{")) { moves[moves.length - 1].note = tok.slice(1, -1).trim().replace(/\s+/g, " "); continue; }
         if (tok.startsWith("<")) { moves[moves.length - 1].bad = [...(moves[moves.length - 1].bad || []), badMove(course, src, moves[moves.length - 1], tok.slice(1, -1))]; continue; }
         if (tok.startsWith("(")) {                       // other moves that are just as good here
@@ -200,12 +209,14 @@ function build(course) {
         if (san.endsWith("#") && !board.isCheckmate()) throw new Error(`${course.id}: ${san} is not mate in "${src.title}"`);
         if (san.endsWith("+") && !board.inCheck()) throw new Error(`${course.id}: ${san} is not check in "${src.title}"`);
         moves.push({ san: made.san, uci: made.from + made.to + (made.promotion || "") });
+        if (ask !== null) { Object.assign(moves[moves.length - 1], problem(ask, made.before)); ask = null; }
         if (mark) {
           if (made.color === (src.as || course.side)) throw new Error(`${course.id}: ${san}${mark} is a move of yours: marks go on the other side's mistakes`);
           moves[moves.length - 1].mark = mark;
         }
         Object.defineProperty(moves[moves.length - 1], "fen", { value: made.before, enumerable: false });
       }
+      if (ask !== null) throw new Error(`${course.id}: a problem with no move after it in "${src.title || src.text.slice(0, 60)}"`);
       if (!src.fen) {
         // The opening's name where a move gives the position one ("Ruy Lopez: Berlin Defense"), for the tree of replies.
         const b = new Chess();
@@ -268,6 +279,16 @@ function build(course) {
   const warned = new Map();
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (m.bad && !warned.has(at(m))) warned.set(at(m), m.bad);
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (!m.bad && warned.has(at(m))) m.bad = warned.get(at(m));
+  // And for the problems before your moves.
+  const asked = new Map();
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) if (m.think && !asked.has(at(m))) asked.set(at(m), m);
+  for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) {
+    const p = !m.think && asked.get(at(m));
+    if (!p) continue;
+    m.think = p.think;
+    if (p.see) m.see = p.see;
+    if (p.hint) m.hint = p.hint;
+  }
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) {
     if (!m.note) continue;
     const { text, draw } = drawings(m.fen, m.uci, m.note);
@@ -382,24 +403,38 @@ function tryMove(fen, san) {
   try { const b = new Chess(fen); const m = b.move(san); return m ? m.from + m.to : null; } catch (e) { return null; }
 }
 
-function drawings(before, uci, note) {
-  const own = [];
-  let text = note.replace(/\[%(cal|csl)\s+([^\]]*)\]/g, (all, kind, list) => {
-    for (const item of list.split(",").map((x) => x.trim()).filter(Boolean)) own.push({ kind, item });
+// The PGN marks of a text ([%cal ...] [%csl ...]) as drawings, in their order, and the text
+// without them. `mine` is the side whose idea G or B marks; [%csl -] alone: none at all.
+function marks(text, mine) {
+  const other = mine === "w" ? "b" : "w", draw = [];
+  let none = false;
+  const rest = text.replace(/\[%(cal|csl)\s+([^\]]*)\]/g, (all, kind, list) => {
+    for (const item of list.split(",").map((x) => x.trim()).filter(Boolean)) {
+      if (item === "-") { none = true; continue; }
+      const c = item[0], sq = item.slice(1);
+      if (!/^[GBRXY]$/.test(c) || !/^([a-h][1-8]){1,2}$/.test(sq)) throw new Error(`bad mark ${item} in "${text.slice(0, 60)}"`);
+      draw.push(kind === "csl" ? `s:${sq}` : c === "X" ? `x${other}:${sq}` : `${c === "R" ? other : mine}:${sq}`);
+    }
     return "";
   }).replace(/\s+/g, " ").trim();
+  return { text: rest, draw, own: none || draw.length > 0 };
+}
+
+// "{? problem [marks] | hint}" before a move from `before`: { think, see, hint }.
+function problem(raw, before) {
+  const cut = raw.indexOf("|"), ask = cut < 0 ? raw : raw.slice(0, cut), hint = cut < 0 ? "" : raw.slice(cut + 1).replace(/\s+/g, " ").trim();
+  const { text, draw } = marks(ask, before.split(" ")[1]);
+  if (!text) throw new Error(`a problem without words before a move from ${before}`);
+  return hint ? { think: text, see: draw, hint } : { think: text, see: draw };
+}
+
+function drawings(before, uci, note) {
   const board = new Chess(before);
   const mover = board.turn(), other = mover === "w" ? "b" : "w";
+  const { text, draw: pinned, own } = marks(note, mover);
   const made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   const after = board.fen(), to = made.to;
-  if (own.length) {
-    const draw = own.map(({ kind, item }) => {
-      const c = item[0], sq = item.slice(1);
-      if (kind === "csl") return `s:${sq}`;
-      return `${c === "R" ? other : mover}:${sq}`;
-    });
-    return { text, draw };
-  }
+  if (own) return { text, draw: pinned };
   const arrows = [], rings = [], seen = new Set();
   const add = (list, v) => { if (!seen.has(v.replace(/^x/, ""))) { seen.add(v.replace(/^x/, "")); list.push(v); } };
   // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow.
