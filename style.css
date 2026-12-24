@@ -3385,6 +3385,15 @@ button.upd-row { cursor: pointer; }
 .course-board.talk-on-board #prompt .course-coach:has(#say-ai[hidden]):has(#plan-steps[hidden]):has(#coach-why[hidden]) { display: none; }
 .board-say.below { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); background: #f4ecdc; }
 .board-say.away { visibility: hidden; }
+/* One coach at a time: while his words are on the board (or right under it), the coach at the end
+   of a line says nothing there twice. */
+.course-board.talk-on-board #result .routine-say { display: none; }
+/* Nor a second face under the board: the box there keeps only what the bubble has not got (the
+   Why not buttons, the plan's steps, the AI coach's words). */
+.course-board.talk-on-board #prompt .course-coach:not([hidden]) { display: block; }
+.course-board.talk-on-board #prompt .course-coach .course-who { display: none; }
+.course-board.talk-on-board #prompt .course-coach .walk-say::before { display: none; }
+.course-board.talk-on-board #prompt .course-why { margin-top: 0; }
 
 /* -------------------------------------------------- the header on a computer */
 /* The logo, the tabs and the buttons in one row, so that the board gets the height: a laptop shows only 590 to 860 pixels.
