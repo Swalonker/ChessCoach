@@ -54,7 +54,7 @@ export function started(area) {
  * tag (html, e.g. "2 of 5"), on }]. Wire with wirePick().
  */
 export function tiles(list) {
-  return `<div class="path-tiles">${list.map((t) => `<button class="path-tile${t.on ? " on" : ""}" data-path-pick="${esc(t.id)}">
+  return `<div class="path-tiles" style="--n:${list.length};--half:${Math.ceil(list.length / 2)}">${list.map((t) => `<button class="path-tile${t.on ? " on" : ""}" data-path-pick="${esc(t.id)}">
       <span class="path-tile-pic">${t.pic || ""}</span>
       <b>${esc(t.name)}</b>${t.sub ? `<small>${esc(t.sub)}</small>` : ""}${t.tag ? `<span class="path-tag">${t.tag}</span>` : ""}
     </button>`).join("")}</div>`;
@@ -106,4 +106,4 @@ export function drawSteps(root, list, at, onStep) {
 }
 
 /** A "Next: <step>" button for the end of a step's body. */
-export const nextButton = (name) => `<button class="btn path-next" id="path-next">Next: ${esc(name)} &#8250;</button>`;
+export const nextButton = (name, quiet = false) => `<button class="btn${quiet ? " secondary" : ""} path-next" id="path-next">Next: ${esc(name)} &#8250;</button>`;

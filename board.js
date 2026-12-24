@@ -7,19 +7,20 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261225e";
-import { Chess } from "./chess.js?v=20261225e";
-import { Position } from "./position.js?v=20261225e";
-import { ideas } from "./advice.js?v=20261225e";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261225e";
+import * as core from "./core.js?v=20261225h";
+import { Chess } from "./chess.js?v=20261225h";
+import { Position } from "./position.js?v=20261225h";
+import { british } from "./pieces.js?v=20261225h";
+import { ideas } from "./advice.js?v=20261225h";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261225h";
 
-const V = "20261225e";
+const V = "20261225h";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
 const BOOK = 4;                              // book moves the picked opening looks through
-const FORK = 5, LOW = 3;                     // rows of the move tree's fork (LOW: on a low phone); more sit behind "+N more"
+const FORK = 5, LOW = 3;                     // rows of the move tree's fork (LOW: in a low window); more sit behind "+N more"
 const ROW = 26, GAP = 4;                     // a fork row and the space between two, in px (as in style.css)
 const WIDE = 9;                              // book moves in the fork once "+N more" is open
 const GUIDE = "#84a9c8";                     // arrows of the opening picked in the list
@@ -41,21 +42,21 @@ const OPENINGS = [
   { id: "najdorf", label: "Sicilian Najdorf", side: "b", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O", names: ["Sicilian Defense: Najdorf"] },
   { id: "dragon", label: "Sicilian Dragon", side: "b", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7", names: ["Sicilian Defense: Dragon Variation"] },
   { id: "accelerated-dragon", label: "Accelerated Dragon", side: "b", line: "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Bc4 O-O Bb3 d6 f3 Bd7", names: ["Sicilian Defense: Accelerated Dragon", "Sicilian Defense: Dragon Variation, Accelerated Dragon"] },
-  { id: "french", label: "French Defense", side: "b", line: "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 O-O Nf3 c5", names: ["French Defense"] },
-  { id: "caro", label: "Caro-Kann Defense", side: "b", line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7", names: ["Caro-Kann Defense"] },
-  { id: "scandinavian", label: "Scandinavian Defense", side: "b", line: "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5", names: ["Scandinavian Defense"] },
-  { id: "petrov", label: "Petrov's Defense", side: "b", line: "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7", names: ["Petrov's Defense", "Russian Game"] },
-  { id: "two-knights", label: "Two Knights Defense", side: "b", line: "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6", names: ["Italian Game: Two Knights Defense"] },
-  { id: "pirc", label: "Pirc Defense", side: "b", line: "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O c6", names: ["Pirc Defense"] },
-  { id: "alekhine", label: "Alekhine Defense", side: "b", line: "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7", names: ["Alekhine Defense"] },
+  { id: "french", label: "French Defence", side: "b", line: "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 O-O Nf3 c5", names: ["French Defense"] },
+  { id: "caro", label: "Caro-Kann Defence", side: "b", line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7", names: ["Caro-Kann Defense"] },
+  { id: "scandinavian", label: "Scandinavian Defence", side: "b", line: "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5", names: ["Scandinavian Defense"] },
+  { id: "petrov", label: "Petrov's Defence", side: "b", line: "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7", names: ["Petrov's Defense", "Russian Game"] },
+  { id: "two-knights", label: "Two Knights Defence", side: "b", line: "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6", names: ["Italian Game: Two Knights Defense"] },
+  { id: "pirc", label: "Pirc Defence", side: "b", line: "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O c6", names: ["Pirc Defense"] },
+  { id: "alekhine", label: "Alekhine Defence", side: "b", line: "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7", names: ["Alekhine Defense"] },
   { id: "qgd", label: "Queen's Gambit Declined", side: "b", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", names: ["Queen's Gambit Declined"] },
-  { id: "slav", label: "Slav Defense", side: "b", line: "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O", names: ["Slav Defense"] },
-  { id: "nimzo", label: "Nimzo-Indian Defense", side: "b", line: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O", names: ["Nimzo-Indian Defense"] },
-  { id: "queens-indian", label: "Queen's Indian Defense", side: "b", line: "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7", names: ["Queen's Indian Defense"] },
-  { id: "kid", label: "King's Indian Defense", side: "b", line: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", names: ["King's Indian Defense"] },
-  { id: "grunfeld", label: "Grünfeld Defense", side: "b", line: "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5", names: ["Grünfeld Defense"] },
-  { id: "benoni", label: "Benoni Defense", side: "b", line: "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7", names: ["Benoni Defense"] },
-  { id: "dutch", label: "Dutch Defense", side: "b", line: "d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O c4 d6", names: ["Dutch Defense"] },
+  { id: "slav", label: "Slav Defence", side: "b", line: "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O", names: ["Slav Defense"] },
+  { id: "nimzo", label: "Nimzo-Indian Defence", side: "b", line: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O", names: ["Nimzo-Indian Defense"] },
+  { id: "queens-indian", label: "Queen's Indian Defence", side: "b", line: "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4+ Bd2 Be7", names: ["Queen's Indian Defense"] },
+  { id: "kid", label: "King's Indian Defence", side: "b", line: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", names: ["King's Indian Defense"] },
+  { id: "grunfeld", label: "Grünfeld Defence", side: "b", line: "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5", names: ["Grünfeld Defense"] },
+  { id: "benoni", label: "Benoni Defence", side: "b", line: "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7", names: ["Benoni Defense"] },
+  { id: "dutch", label: "Dutch Defence", side: "b", line: "d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O c4 d6", names: ["Dutch Defense"] },
 ];
 
 const fits = (name, pats) => Boolean(name) && pats.some((p) => (p.startsWith("*") ? name.includes(p.slice(1)) : name.startsWith(p)));
@@ -144,6 +145,22 @@ function play(uci) {
 }
 
 // ------------------------------------------------------------ the page
+// A window too low for five rows and the whole board: three rows. (On a phone beside the list of openings, on a computer it always is.)
+let measured = 0;
+function measure() {
+  measured = window.innerWidth;
+  const wide = measured >= 960;
+  low = wide ? window.innerHeight < 960 : measured < 700 && window.innerHeight < measured + 382;
+  return low ? (wide ? "laptop" : "low") : "";
+}
+// Again when a tablet is turned or the window pulled. The address bar of a phone, which slides away while you scroll, is no new size.
+window.addEventListener("resize", () => {
+  if (!here() || (window.innerWidth === measured && measured < 960)) return;
+  const before = low, room = measure(), page = document.getElementById("an-board");
+  page.classList.toggle("laptop", room === "laptop");
+  page.classList.toggle("low", room === "low");
+  if (low !== before) tree();
+});
 /** deps: { view, setNav, Board, toast, track, MINE, THEIRS, openCourse(id) } */
 export function showBoard(deps) {
   app = deps;
@@ -151,10 +168,9 @@ export function showBoard(deps) {
   app.setNav("board");
   document.getElementById("app").dataset.view = "puzzle";
   app.track("view-board");
-  // A phone whose window is too low for five rows, the board and the buttons: three rows, beside the list of openings.
-  low = window.innerWidth < 700 && window.innerHeight < window.innerWidth + 382;
+  const room = measure();
   const option = (o) => `<option value="${o.id}"${o.id === b.opening ? " selected" : ""}>${esc(o.label)}</option>`;
-  app.view.innerHTML = `<div class="puzzle analysis-board${low ? " low" : ""}" id="an-board"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle analysis-board ${room}" id="an-board"><div class="stage">
     <select class="an-pick" id="an-opening" aria-label="Opening">
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
@@ -182,8 +198,8 @@ export function showBoard(deps) {
       <div class="an-lines" id="an-lines"></div>
     </div>
     </div><div class="dock"><div><div class="pair an-dock">
-      <button class="btn quiet" id="an-back" aria-label="Back">&#8249;</button>
-      <button class="btn quiet" id="an-next" aria-label="Forward">&#8250;</button>
+      <button class="btn quiet" id="an-back" data-key="-1" aria-label="Back">&#8249;</button>
+      <button class="btn quiet" id="an-next" data-key="1" aria-label="Forward">&#8250;</button>
       <button class="btn quiet" id="an-flip">Flip</button>
       <button class="btn quiet" id="an-reset">Reset</button>
     </div></div></div></div></div>`;
@@ -196,7 +212,10 @@ export function showBoard(deps) {
     app.Board.mount({ fen: fenNow(), legal: [], flipped: b.flipped, last: null, interactive: false, onMove: moved });
     draw();
   };
-  document.getElementById("an-reset").onclick = () => { b.moves = []; go(0); };
+  document.getElementById("an-reset").onclick = () => {
+    if (b.moves.length) { gone = { moves: b.moves, at: b.at }; b.moves = []; return go(0); }
+    if (gone) { b.moves = gone.moves; go(gone.at); }
+  };
   document.getElementById("an-opening").onchange = (e) => pickOpening(e.target.value);
   const pick = (e) => {
     const btn = e.target.closest("[data-uci]");
@@ -231,7 +250,7 @@ function pickOpening(id) {
   const o = picked();
   if (o) {
     const stay = b.at > 0 && (guide(loaded, fenNow()) || []).length > 0;
-    if (!stay) { b.moves = []; b.at = 0; }
+    if (!stay) { b.moves = []; b.at = 0; gone = null; }
     b.flipped = o.side === "b";
     app.track("board-opening");
   }
@@ -253,6 +272,8 @@ function guide(d, fen) {
   if (!open || !fits(open.name, o.names)) return [];
   return bookMoves(d, fen, open).filter((m) => !m.full || fits(m.full, o.names)).slice(0, 3).map((m) => m.uci);
 }
+
+let gone = null;      // what Reset took off the board: its button brings it back until you play a move
 
 function go(at) {
   b.at = Math.max(0, Math.min(b.moves.length, at));
@@ -276,7 +297,10 @@ function draw() {
   app.Board.mark(arrows(), fen);
   document.getElementById("an-back").disabled = b.at === 0;
   document.getElementById("an-next").disabled = b.at >= b.moves.length;
-  document.getElementById("an-reset").disabled = !b.moves.length;
+  if (b.moves.length) gone = null;
+  const reset = document.getElementById("an-reset");
+  reset.disabled = !b.moves.length && !gone;
+  reset.textContent = gone ? "Undo" : "Reset";
   words();
   analyse(fen);
 }
@@ -286,7 +310,7 @@ function draw() {
 // fork holds Stockfish's moves, so the tree never ends.
 let treeOpen = "";    // the position whose "+N more" was opened
 let treeAt = "";      // the position the tree last scrolled to
-let low = false;      // a low phone, measured when the page opens
+let low = false;      // a low window (measure)
 // The tree folds away to its trunk and back, and "+N more" closes again
 // (Sebastian, 2026-12-21: "it can pop back, it can collapse as well").
 const FOLD_KEY = "chess-coach.board-tree-folded";
@@ -323,7 +347,7 @@ function tree(open, over) {
   const y = (i) => i * (ROW + GAP) + ROW / 2;
   const twigs = Array.from({ length: rows }, (_, i) => `<path d="M0 ${height / 2}C11 ${height / 2} 11 ${y(i)} 22 ${y(i)}"/>`).join("");
   const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" preserveAspectRatio="none" aria-hidden="true">${twigs}</svg>
-    <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(m.name)}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
+    <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(british(m.name))}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
   const less = wide ? `<button class="an-opt more an-less" data-less="1"><span>Show less</span></button>` : "";
   el.classList.toggle("folded", treeFolded);
   el.innerHTML = `<button class="an-fold" data-fold="1" aria-expanded="${!treeFolded}" aria-label="${treeFolded ? "Show the next moves" : "Hide the next moves"}">${treeFolded ? "▸" : "▾"}</button>
@@ -462,7 +486,7 @@ function words() {
   const open = d ? opening(d) : null;
   if (!b.at) { nameEl.textContent = "Starting position"; varEl.textContent = ""; }
   else if (open) {
-    const [family, ...rest] = open.name.split(":");
+    const [family, ...rest] = british(open.name).split(":");
     nameEl.textContent = family.trim();
     varEl.textContent = rest.join(":").trim();
   } else { nameEl.textContent = d ? "Unnamed opening" : ""; varEl.textContent = ""; }

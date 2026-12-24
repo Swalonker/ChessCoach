@@ -37,6 +37,29 @@
     addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); window.e4c5Install = event; dispatchEvent(new Event("e4c5-install")); });
     addEventListener("appinstalled", () => { window.e4c5Install = null; window.e4c5Installed = true; dispatchEvent(new Event("e4c5-install")); });
   </script>
+  <script>
+    // Something broke on a visitor's device: it is counted like a visit, with no name, so that it does not stay unseen.
+    // Only the kind of error, its place in the site's own code and the browser; never the words of the error.
+    (() => {
+      const agent = navigator.userAgent, told = new Set();
+      const device = (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1 ? "iPad" : (/iPhone|iPad|Android|Windows|Macintosh|CrOS/.exec(agent) || ["Linux"])[0])
+        + " " + (/(?:Firefox|FxiOS|CriOS|EdgA?|SamsungBrowser|Chrome)\/\d+|Version\/[\d.]+/.exec(agent) || ["?"])[0].replace("Version", "Safari").replace("/", " ");
+      window.e4c5Fault = (kind, place) => {
+        const name = ["fault", kind, place, device].filter(Boolean).join("/");
+        if (told.has(name) || told.size > 4) return;
+        told.add(name);
+        const tell = () => { try { window.goatcounter.count({ path: "event/" + name, title: name, event: true }); } catch (err) { /* counting is optional */ } };
+        if (document.readyState === "complete") tell(); else addEventListener("load", tell);
+      };
+      const look = (err, where) => {
+        if (/Failed to fetch|Load failed|NetworkError|dynamically imported|Importing a module|AbortError/i.test(err)) return;   // no connection: nothing broke
+        const line = where.split("\n").find((text) => text.includes(location.origin)), at = /([\w.-]+\.js)[^:]*(:\d+:\d+)/.exec(line || "");
+        if (at) window.e4c5Fault(String((err && err.name) || "Error").replace(/\W/g, ""), at[1] + at[2]);
+      };
+      addEventListener("error", (event) => look(event.error, `${event.filename}:${event.lineno}:${event.colno}`));
+      addEventListener("unhandledrejection", (event) => look(event.reason, String((event.reason && event.reason.stack) || "")));
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -45,12 +68,13 @@
   <!-- Dark from the first moment: the page itself shows when its style sheet has come (at the end of
        the body), and the browser need not hold everything back until then. -->
   <style>html { background: #17130f; color-scheme: dark; } body { display: none; }</style>
-  <link rel="preload" href="fonts/fonts.css?v=20261225e" as="style">
-  <link rel="preload" href="style.css?v=20261225e" as="style">
+  <link rel="preload" href="fonts/fonts.css?v=20261225h" as="style">
+  <link rel="preload" href="style.css?v=20261225h" as="style">
   <!-- The card of a first visit stands there before the app has loaded. -->
-  <link rel="modulepreload" href="pieces.js?v=20261225e" fetchpriority="high">
-  <script type="module" src="first.js?v=20261225e" fetchpriority="high"></script>
+  <link rel="modulepreload" href="pieces.js?v=20261225h" fetchpriority="high">
+  <script type="module" src="first.js?v=20261225h" fetchpriority="high"></script>
   <link rel="preload" href="fonts/karla-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/signs.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <div id="app">
@@ -149,38 +173,62 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261225e">
-  <link rel="stylesheet" href="style.css?v=20261225e" onerror="document.body.style.display = 'block'">
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261225h">
+  <link rel="stylesheet" href="style.css?v=20261225h" onerror="document.body.style.display = 'block'">
   <!-- Every module app.js needs, asked for at once instead of one import after another. -->
-  <link rel="modulepreload" href="advice.js?v=20261225e">
-  <link rel="modulepreload" href="strategy.js?v=20261225e">
-  <link rel="modulepreload" href="core.js?v=20261225e">
-  <link rel="modulepreload" href="chess.js?v=20261225e">
-  <link rel="modulepreload" href="position.js?v=20261225e">
-  <link rel="modulepreload" href="insight.js?v=20261225e">
-  <link rel="modulepreload" href="courses.js?v=20261225e">
-  <link rel="modulepreload" href="coachaccess.js?v=20261225e">
-  <link rel="modulepreload" href="routine.js?v=20261225e">
-  <link rel="modulepreload" href="whatsnew.js?v=20261225e">
-  <link rel="modulepreload" href="install.js?v=20261225e">
-  <link rel="modulepreload" href="coachgame.js?v=20261225e">
-  <link rel="modulepreload" href="account.js?v=20261225e">
-  <link rel="modulepreload" href="config.js?v=20261225e">
-  <link rel="modulepreload" href="bots.js?v=20261225e">
-  <link rel="modulepreload" href="mypuzzles.js?v=20261225e">
-  <link rel="modulepreload" href="quest.js?v=20261225e">
-  <link rel="modulepreload" href="spar.js?v=20261225e">
-  <link rel="modulepreload" href="accountview.js?v=20261225e">
-  <link rel="modulepreload" href="dropin.js?v=20261225e">
-  <link rel="modulepreload" href="openings.js?v=20261225e">
-  <link rel="modulepreload" href="endgames.js?v=20261225e">
-  <link rel="modulepreload" href="profile.js?v=20261225e">
-  <link rel="modulepreload" href="recommend.js?v=20261225e">
-  <link rel="modulepreload" href="weakspots.js?v=20261225e">
-  <link rel="modulepreload" href="store.js?v=20261225e">
-  <link rel="modulepreload" href="traininglog.js?v=20261225e">
-  <script type="module" src="app.js?v=20261225e"></script>
+  <link rel="modulepreload" href="advice.js?v=20261225h">
+  <link rel="modulepreload" href="strategy.js?v=20261225h">
+  <link rel="modulepreload" href="core.js?v=20261225h">
+  <link rel="modulepreload" href="chess.js?v=20261225h">
+  <link rel="modulepreload" href="position.js?v=20261225h">
+  <link rel="modulepreload" href="facts.js?v=20261225h">
+  <link rel="modulepreload" href="insight.js?v=20261225h">
+  <link rel="modulepreload" href="courses.js?v=20261225h">
+  <link rel="modulepreload" href="coachaccess.js?v=20261225h">
+  <link rel="modulepreload" href="routine.js?v=20261225h">
+  <link rel="modulepreload" href="whatsnew.js?v=20261225h">
+  <link rel="modulepreload" href="install.js?v=20261225h">
+  <link rel="modulepreload" href="coachgame.js?v=20261225h">
+  <link rel="modulepreload" href="account.js?v=20261225h">
+  <link rel="modulepreload" href="config.js?v=20261225h">
+  <link rel="modulepreload" href="bots.js?v=20261225h">
+  <link rel="modulepreload" href="mypuzzles.js?v=20261225h">
+  <link rel="modulepreload" href="quest.js?v=20261225h">
+  <link rel="modulepreload" href="spar.js?v=20261225h">
+  <link rel="modulepreload" href="accountview.js?v=20261225h">
+  <link rel="modulepreload" href="dropin.js?v=20261225h">
+  <link rel="modulepreload" href="openings.js?v=20261225h">
+  <link rel="modulepreload" href="endgames.js?v=20261225h">
+  <link rel="modulepreload" href="profile.js?v=20261225h">
+  <link rel="modulepreload" href="recommend.js?v=20261225h">
+  <link rel="modulepreload" href="weakspots.js?v=20261225h">
+  <link rel="modulepreload" href="store.js?v=20261225h">
+  <link rel="modulepreload" href="traininglog.js?v=20261225h">
   <script>
+    // What stands on the page when the site or a page of it did not come.
+    function tryAgain(what, again) {
+      var view = document.getElementById("view"), card = document.createElement("div"), old = view.querySelector(".no-code, [data-waiting]");
+      if (window.e4c5Fault) e4c5Fault("could-not-load");
+      card.className = "card no-code";
+      card.innerHTML = "<h2>" + what + " could not load</h2><p class='muted'>Check your connection.</p><button class='btn'>Try again</button>";
+      card.lastChild.onclick = again;
+      if (old) old.replaceWith(card); else view.prepend(card);
+      document.getElementById("nav").hidden = false;
+      scrollTo(0, 0);
+    }
+    // The app itself did not come. A page from before an update may ask for files that are gone: then it opens again as it is today.
+    function noApp(script) {
+      var reload = function () { location.reload(); }, ask = function () { tryAgain("The site", reload); };
+      fetch(location.href, { cache: "no-cache" }).then(function (res) { return res.text(); }).then(function (page) {
+        if (page.includes('type="module"') && !page.includes(script.getAttribute("src"))) reload(); else ask();
+      }).catch(ask);
+    }
+  </script>
+  <script type="module" src="app.js?v=20261225h" onerror="noApp(this)"></script>
+  <script>
+    // A book that comes with its address opens at its board: on a phone the board and the page fill the screen together.
+    var bar = innerWidth < 900 && document.querySelector(".book-bar");
+    if (bar) scrollTo(0, bar.getBoundingClientRect().top - 6);
     // A second visit opens from this browser's own copy of the site (sw.js).
     if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   </script>

@@ -71,3 +71,32 @@ export function miniArrow(uci, color, flipped, dashed = false) {
   return `<g fill="${color}" stroke="none" opacity="0.92"><path d="M${p(x1 + ux * 0.3, y1 + uy * 0.3)} L${p(bx, by)}" stroke="${color}" stroke-width="0.17" ${dashed ? 'stroke-dasharray="0.3 0.2"' : 'stroke-linecap="round"'}/>
     <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
 }
+
+/**
+ * Small boards side by side with a word under each: what the end of a session, a lesson, a quiz or a game leaves to look at.
+ * A picture is { fen, side, last, marks: [{ uci or square, color, dashed }], word } (word: html); with `act` (attributes)
+ * it is a button. `talk`: the words are sentences.
+ */
+export function boardRow(pics, talk = false) {
+  const mark = (m, flipped) => {
+    if (m.uci) return miniArrow(m.uci, m.color, flipped, m.dashed);
+    const f = "abcdefgh".indexOf(m.square[0]), r = Number(m.square[1]);
+    return `<circle cx="${(flipped ? 7 - f : f) + 0.5}" cy="${(flipped ? r - 1 : 8 - r) + 0.5}" r="0.42" fill="none" stroke="${m.color}" stroke-width="0.12"/>`;
+  };
+  // Four stand two by two on a phone and in one row on a computer; otherwise three in a row at most.
+  const n = pics.length, few = Math.min(3, n), narrow = talk || n === 4 ? Math.min(2, n) : few;
+  return n ? `<div class="board-row${talk ? " talk" : ""}${talk && n === 1 ? " one" : ""}" style="--n:${narrow};--wide:${n === 4 ? 4 : few}">${pics.map(({ fen, side, last, marks = [], word, act }) => `<${act ? `button ${act}` : "figure"}>
+      <span class="tree-board">${stillBoard(fen, side, last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${marks.map((m) => mark(m, side === "b")).join("")}</svg></span>
+      ${act ? `<span class="board-word">${word}</span></button>` : `<figcaption>${word}</figcaption></figure>`}`).join("")}</div>` : "";
+}
+
+/** Opening names come from Lichess in American spelling; the site writes British English. */
+export const british = (name) => String(name ?? "").replace(/\bDefense\b/g, "Defence");
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** A day as people write it: "27 Dec", with the year when it is not this one. `when`: the date of a game ("2026-12-27") or a time in ms. */
+export function dayText(when) {
+  const at = typeof when === "number" ? new Date(when) : null;
+  const [year, month, day] = at ? [at.getFullYear(), at.getMonth() + 1, at.getDate()] : (/^(\d{4})\D(\d\d)\D(\d\d)/.exec(when || "") || []).slice(1).map(Number);
+  return MONTHS[month - 1] ? `${day} ${MONTHS[month - 1]}${year === new Date().getFullYear() ? "" : ` ${year}`}` : "";
+}
