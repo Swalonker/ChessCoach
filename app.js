@@ -15,6 +15,7 @@ const VERSION = "2026.12.26r";
 import { logAttempt } from "./traininglog.js?v=20261226r";
 import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261226r";
 import * as asApp from "./install.js?v=20261226r";
+import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261226r";
 import * as core from "./core.js?v=20261226r";
 import { openArchive } from "./store.js?v=20261226r";
 import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261226r";
@@ -22,7 +23,7 @@ import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./fir
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261226r";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261226r";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261226r";
-import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261226r";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261226r";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261226r";
 import { playerProfile } from "./profile.js?v=20261226r";
 import { Chess } from "./chess.js?v=20261226r";
@@ -406,7 +407,8 @@ const Board = (() => {
 
   // A short reaction of the board's edge: "good" glows softly once, "bad" shows red once.
   function react(kind) {
-    const wrap = boardEl && boardEl.parentElement;
+    if (kind === "bad") buzz("wrong");
+    const wrap = boardEl && boardEl.closest(".board-wrap");
     if (!wrap || calm()) return;
     wrap.classList.remove("good", "bad");
     wrap.getBoundingClientRect();
@@ -450,6 +452,7 @@ const Board = (() => {
 
   function playMove(from, to, piece, animate) {
     const before = { ...position }, moving = position[from];
+    buzz(position[to] ? "take" : "move");
     position[to] = !piece ? moving : moving === moving.toUpperCase() ? piece.toUpperCase() : piece;
     delete position[from];
     config.last = [from, to];
@@ -616,6 +619,7 @@ const Board = (() => {
 
   function mount(options) {
     boardEl = document.getElementById("board");
+    seat(boardEl);
     arrowsEl = document.getElementById("arrows");
     config = Object.assign({ last: null, interactive: true, onMove() {} }, options);
     position = parseFen(config.fen);
@@ -1674,6 +1678,7 @@ async function quickLoad() {
   const typed = core.nameFrom(user.value), username = typed.name;
   if (typed.site) box.value = typed.site;
   if (typed.game) return openGameLink(typed, (text) => waitChip(text), button);
+  if (FOR_BOARD.test(username)) return openBoard({ text: username });
   user.value = username;
   const site = box.value;
   const first = !state.games.length;
@@ -1763,24 +1768,29 @@ async function quickLoad() {
 
 // A link to one game (core.nameFrom read it): its review opens. Lichess hands the game out by its id; one of Chess.com
 // is found among the games of the player in the link, or your own.
-async function openGameLink({ site, game: id, side, name }, say, button) {
+async function openGameLink(link, say, button) {
   if (state.importing) return say("Your games are already being analysed.");
-  const names = site === "chesscom" ? [...new Set([name, siteUser("chesscom")].filter((one) => USERNAME.test(one)))] : [];
-  if (site === "chesscom" && !names.length) return say("Chess.com gives out games by username only: type yours first, then links work too.");
   if (button) button.disabled = true;
-  say(`Getting that game from ${siteName(site)}…`);
+  const wrong = await gameByLink(link, say, async (text) => { track("import-link"); await openOneGame(text, link.side, link.name); });
+  if (wrong) say(wrong);
+  if (button && button.isConnected) button.disabled = false;
+}
+
+// The game a link leads to, as PGN, goes to `then`. Returns "", or what went wrong; `say` tells what is going on meanwhile.
+// `path`: a chapter of a study or a puzzle on Lichess (pasted.js).
+async function gameByLink({ site, game: id, name, path }, say, then) {
+  const names = site === "chesscom" ? [...new Set([name, siteUser("chesscom")].filter((one) => USERNAME.test(one)))] : [];
+  if (site === "chesscom" && !names.length) return "Chess.com gives out games by username only. Import your games once, then links work too.";
+  say(`Getting that ${path ? "position" : "game"} from ${siteName(site)}…`);
   try {
-    const text = site === "lichess" ? await lichessById(download, [id], say) : await chesscomById(download, names, id, say);
-    if (!core.listGames(text).length) {
-      return say(site === "lichess" ? "Lichess has no game at that link." : `That game is not among the ones ${names.join(" or ")} played on Chess.com in the last months.`);
-    }
+    const text = path ? await lichessPath(download, path) : site === "lichess" ? await lichessById(download, [id], say) : await chesscomById(download, names, id, say);
     say(null);
-    track("import-link");
-    await openOneGame(text, side, name);
+    if (core.listGames(text).length) return await then(text) || "";
+    return path ? "Lichess has no moves at that link." : site === "lichess" ? "Lichess has no game at that link." : `That game is not among the ones ${names.join(" or ")} played on Chess.com in the last months.`;
   } catch (err) {
-    say("The download did not work" + (err && err.message ? ": " + err.message.slice(0, 200) : "."));
-  } finally {
-    if (button && button.isConnected) button.disabled = false;
+    say(null);
+    if (path && /not found|error 40[13]/.test(err.message)) return "Lichess has nothing at that link, or it is private.";
+    return "The download did not work" + (err && err.message ? ": " + err.message.slice(0, 200) : ".");
   }
 }
 
@@ -1811,7 +1821,7 @@ async function openShared(text) {
     return offerGames(text);
   }
   const link = core.nameFrom(text);
-  if (!link.game) return toast("There is no game in what you shared. A link to a game of Lichess or Chess.com works, or its PGN.", true);
+  if (!link.game) return openBoard({ text });                  // a position, or the moves of an opening
   let last = "";
   await openGameLink(link, (line) => waitChip(last = line || ""));
   if (last) { waitChip(null); toast(last, true); }             // it ended with a reason, not with a game
@@ -2802,6 +2812,8 @@ function showProfile() {
 // An artifact page may not contact other sites itself, but it may link to them.
 // So the page builds the download link for the player's games on Chess.com or
 // Lichess; the browser fetches the file, and the player then picks it here.
+// In a field for names: a position, or a link to one. It goes on the Analysis board.
+const FOR_BOARD = /lichess\.org\/(study|training|analysis|editor)\/|([1-8pnbrqk]+\/){7}/i;
 const badName = (site, name) => (name ? `A username on ${siteName(site)} has 2 to 30 letters, numbers, - or _.` : "Type your username first.");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December"];
@@ -2972,6 +2984,7 @@ async function importByUsername() {
   const typed = core.nameFrom(user.value), username = typed.name;
   if (typed.site) box.value = typed.site;
   if (typed.game) return openGameLink(typed, report, button);
+  if (FOR_BOARD.test(username)) return openBoard({ text: username });
   user.value = username;
   user.dispatchEvent(new Event("input"));                      // the download links follow
   const site = box.value;
@@ -10286,10 +10299,17 @@ let fillOptions = () => {};
       tips.onchange = () => { writeJson(aiCoach.TIPS_KEY, tips.value);
         toast({ off: "The AI coach only speaks when you ask.", few: "The AI coach gives a tip now and then.", more: "The AI coach gives tips more often." }[tips.value]); };
     }
+    const vibration = document.getElementById("option-vibration");
+    if (feels) {
+      document.getElementById("option-vibration-row").hidden = false;
+      if (feels === "iphone") document.getElementById("option-vibration-when").textContent = "When you tap a piece, then its square.";
+      vibration.onchange = () => { setVibration(vibration.checked); buzz("move"); };
+    }
     const sync = () => { lead.disabled = !box.checked; };
     // The menu shows what is saved; an account can bring other choices from another device.
     fillOptions = () => {
       box.checked = autoPlay();
+      vibration.checked = vibrates();
       lead.value = String(readJson("chess-coach.lead", "all"));
       if (!lead.value) lead.value = "all";
       if (motion) motion.value = readJson(DROP_KEY, "full") === "gentle" ? "gentle" : "full";
@@ -10499,15 +10519,17 @@ function openCourses() {
 }
 
 // The Analysis board lives in board.js: move both sides, see the opening and what to play.
-// `given` = { moves: [uci...], flipped }: the board opens on those moves (a game from the Openings page).
+// `given` = { moves: [uci...], flipped }: the board opens on those moves (a game from the Openings page), or { text }: on
+// the game or the position in a text.
 function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261226r"), ({ showBoard, setMoves }) => {
-    if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
-    showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
+  later(() => import("./board.js?v=20261226r"), ({ showBoard, setMoves, paste }) => {
+    if (given && Array.isArray(given.moves)) setMoves(given);
+    showBoard({ view, setNav, Board, toast, track, newTag, MINE, THEIRS, yours: yoursAmong, waitChip, gameByLink,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
+    if (given && given.text) paste(given.text);
   }, "/analysis");
 }
 
