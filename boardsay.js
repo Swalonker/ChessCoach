@@ -45,6 +45,7 @@ export function boardSay(wrap, words) {
     el.className = "board-say";
     el.innerHTML = `<span class="q-face bs-face"></span><div class="bs-words"><b class="bs-move"></b><p class="bs-text"></p></div>`;
     wrap.append(el);
+    watchBoard(wrap);
   }
   const key = `${words.label || ""}|${words.html || words.text || ""}`, fresh = el.hidden || el._key !== key;
   el._key = key;
@@ -94,16 +95,28 @@ function costs(wrap, board, avoid) {
 }
 const boardOf = (wrap) => { const sq = wrap && wrap.querySelector(".sq"); return sq ? sq.parentElement : null; };
 
-export function placeSay(wrap) {
-  const el = wrap && wrap.querySelector(":scope > .board-say"), board = boardOf(wrap);
-  if (!el || el.hidden || !board || !board.clientWidth) return undefined;
-  const size = board.clientWidth / 8, cost = costs(wrap, board, el._avoid);
-  el.style.top = `${board.offsetTop}px`;
-  el.classList.remove("below", "away");
-  const span = board.clientHeight;
-  // Try the whole width of the board, then narrower boxes along it. Slide each down a
-  // quarter of a row at a time; a square counts once the bubble covers a fifth of it, a
-  // piece once it covers almost half of it.
+// What a box (px from the board's top left) would cover: -1 when that is an arrow, a
+// ring, the last move or almost half of a piece; else what it touches (lower is better).
+// A square counts once the box covers a fifth of it, a piece once it covers almost half.
+function weigh(cost, size, top, h, left, width) {
+  let n = 0;
+  for (let r = Math.max(0, Math.floor(top / size)); r < 8 && r * size < top + h; r += 1) {
+    const down = (Math.min(top + h, (r + 1) * size) - Math.max(top, r * size)) / size;
+    if (down <= 0.2) continue;
+    for (let f = Math.max(0, Math.floor(left / size)); f < 8 && f * size < left + width; f += 1) {
+      const across = (Math.min(left + width, (f + 1) * size) - Math.max(left, f * size)) / size, c = cost[r][f];
+      if (across <= 0.2 || !c) continue;
+      if (c !== 3 || (down > 0.3 && across > 0.3)) return -1;
+      n += c;
+    }
+  }
+  return n;
+}
+
+// The best free place on the board for the words, or null: the whole width of the board,
+// then narrower boxes along it, each slid down a quarter of a row at a time.
+function search(wrap, el, board) {
+  const size = board.clientWidth / 8, span = board.clientHeight, cost = costs(wrap, board, el._avoid);
   let best = null;
   // Narrower shapes only where a square is big enough for a few words across.
   const shapes = [[0, 8], [0, 6], [2, 6], [0, 5], [3, 5]].concat(size >= 56 ? [0, 1, 2, 3, 4].map((f) => [f, 4]) : []);
@@ -115,22 +128,22 @@ export function placeSay(wrap) {
     if (h === undefined) { el.style.width = `${width}px`; h = el.offsetHeight; heights.set(key, h); if (heights.size > 400) heights.clear(); }
     if (h >= span) continue;
     for (let top = 0; top + h <= span + 0.5; top += size / 4) {
-      let n = 0, pieces = 0, marks = 0;
-      for (let r = Math.floor(top / size); r < 8 && r * size < top + h; r += 1) {
-        const down = (Math.min(top + h, (r + 1) * size) - Math.max(top, r * size)) / size;
-        if (down <= 0.2) continue;
-        for (let f = from; f < from + cols; f += 1) {
-          const across = (Math.min(left + width, (f + 1) * size) - Math.max(left, f * size)) / size, c = cost[r][f];
-          if (across <= 0.2) continue;
-          n += c;
-          if (c === 3) pieces += down > 0.3 && across > 0.3 ? 1 : 0; else if (c) marks += 1;
-        }
-      }
-      if (marks || pieces) continue;
+      let n = weigh(cost, size, top, h, left, width);
+      if (n < 0) continue;
       n += Math.abs(top + h / 2 - span / 2) / size * 0.6 + (8 - cols) * 0.5;   // the middle, and the whole width, when as empty
       if (!best || n < best.n) best = { n, top, left, width, h };
     }
   }
+  return best;
+}
+
+export function placeSay(wrap) {
+  const el = wrap && wrap.querySelector(":scope > .board-say"), board = boardOf(wrap);
+  if (!el || el.hidden || !board || !board.clientWidth) return undefined;
+  const size = board.clientWidth / 8;
+  el.style.top = `${board.offsetTop}px`;
+  el.classList.remove("below", "away");
+  let best = search(wrap, el, board);
   const fits = Boolean(best);
   el.dataset.fits = fits ? "yes" : "no";
   if (!fits) { el.style.width = `${(8 - 0.24) * size}px`; best = { top: 0, left: 0.12 * size, h: heights.get(`${Math.round((8 - 0.24) * size)}|${el.textContent}`) ?? el.offsetHeight }; }
@@ -202,7 +215,6 @@ function chipOf(wrap) {
   chip.hidden = true;
   chip.innerHTML = `<span class="q-face"></span>`;
   wrap.append(chip);
-  watchBoard(wrap);
   // A tap opens the words; a drag moves the face (and it stays there).
   chip.addEventListener("pointerdown", (e) => {
     if (e.button) return;
@@ -251,8 +263,10 @@ function chipOf(wrap) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// While only his face shows, a piece that moves onto it, or a new arrow or ring there,
-// sends it to the nearest empty square (and back to where it was dragged once that is free).
+// A move after the words came (the other side's answer, a new arrow or ring) may land
+// under them: open words then go to another free part of the board, if there is one, and
+// otherwise stay; his face goes to the nearest empty square (and back to where it was
+// dragged once that is free).
 function watchBoard(wrap) {
   let queued = false;
   new MutationObserver((list) => {
@@ -260,8 +274,17 @@ function watchBoard(wrap) {
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      const el = wrap.querySelector(":scope > .board-say"), chip = wrap.querySelector(":scope > .say-chip");
-      if (el && chip && !chip.hidden && el._state === "tucked" && !chip.classList.contains("held")) placeChip(wrap, el, chip);
+      const el = wrap.querySelector(":scope > .board-say"), chip = wrap.querySelector(":scope > .say-chip"), board = boardOf(wrap);
+      if (!el || el.hidden || !board || !board.clientWidth) return;
+      if (el._state === "tucked") { if (chip && !chip.hidden && !chip.classList.contains("held")) placeChip(wrap, el, chip); return; }
+      if (el._state !== "open" || el.dataset.fits !== "yes") return;
+      const size = board.clientWidth / 8, width = el.style.width;
+      if (weigh(costs(wrap, board, el._avoid), size, el.offsetTop - board.offsetTop, el.offsetHeight, el.offsetLeft - board.offsetLeft, el.offsetWidth) >= 0) return;
+      const best = search(wrap, el, board);
+      if (!best) { el.style.width = width; return; }
+      el.style.width = `${best.width}px`;
+      el.style.left = `${board.offsetLeft + best.left}px`;
+      el.style.top = `${board.offsetTop + best.top}px`;
     });
   }).observe(wrap, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
 }
