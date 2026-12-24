@@ -25,6 +25,7 @@ const O = (name, ...ids) => ({ kind: "openings", name, ids });
 const L = (name, ...ids) => ({ kind: "lines", name, ids });
 
 const FUNDAMENTALS = "book-capablanca", HANDBOOK = "book-endgame", PLAN = "book-plan", SYSTEM = "book-nimzowitsch";
+const SENSE = "book-lasker", MANUAL = "book-lasker-manual";
 
 /** The six stages. A stage ends at the rating of the same place in EDGES (road.js). */
 export const STAGES = [
@@ -32,6 +33,7 @@ export const STAGES = [
     P("hangingPiece", "Hanging pieces"),
     E("First checkmates", "ladder-mate", "queen-mate", "rook-mate"),
     O("As White", "italian", "london"),
+    B("Bring your pieces out", SENSE, "The first lecture: mobilise"),
     P("mateIn1", "Mate in 1"),
     T("fork"),
     O("Against 1.e4", "e5", "scandi"),
@@ -59,15 +61,17 @@ export const STAGES = [
     { ...O("Against the Sicilian", "alapin", "open-sicilian"), first: "e4" },
     B("Planning a win", FUNDAMENTALS, "Planning a win in middle-game play"),
     T("lure"),
+    B("Lasker on the Ruy Lopez", SENSE, "The second lecture: the Ruy Lopez", "The third lecture: 3...a6"),
     E("Pawn majorities", "breakthrough", "majority", "three-v-two"),
     T("between"),
     B("Races and passed pawns", HANDBOOK, "Races and passed pawns"),
     P("trappedPiece", "Trapped pieces"),
+    B("Two gambits", SENSE, "The fourth lecture: the Evans Gambit", "The fifth lecture: the King's Bishop's Gambit"),
     E("Rooks: the first rules", "rook-behind", "rook-v-pawn", "rook-trade"),
     B("General theory", FUNDAMENTALS, "General theory"),
     E("Bishops and corners", "wrong-pawn", "two-bishops"),
+    B("Lasker on the French", SENSE, "The sixth lecture: the French Defence"),
     B("Draws worth knowing", HANDBOOK, "Draws worth knowing"),
-    C("book-lasker"),
   ] },
   { name: "Plans", stops: [
     B("Read the pawns", PLAN, "Read the pawns", "The empty file", "The lonely pawn"),
@@ -82,10 +86,13 @@ export const STAGES = [
     E("Good and bad bishops", "opp-bishops", "bad-bishop"),
     B("Kings on opposite sides", PLAN, "Kings on opposite sides", "The bigger half", "A piece shut out"),
     P("mateIn3", "Mate in 3"),
+    B("The attack", SENSE, "The seventh lecture: the attack at a quick pace", "The eighth lecture: the attack at a slow pace"),
     B("Rook and pawn", HANDBOOK, "Rook and pawn"),
     E("Knight against bishop", "good-knight", "trap-knight"),
+    B("The defence", SENSE, "The ninth lecture: the defence"),
     B("Openings and middle-games", FUNDAMENTALS, "Further openings and middle-games"),
     E("Pawns on both wings", "both-wings"),
+    B("Lasker's endgames", SENSE, "The tenth lecture: the end game and the principle of exhaustion", "The eleventh lecture: the king and the rook in the ending", "The twelfth lecture: rook, bishop and knight in the ending"),
     B("Your move", PLAN, "When the pawns say nothing", "Your move"),
     B("Capablanca's games 1 to 6", FUNDAMENTALS, "Games 1 to 3: Marshall, Rubinstein, Janowski", "Games 4 to 6: Znosko-Borovsky, Lasker, Chajes"),
   ] },
@@ -95,22 +102,24 @@ export const STAGES = [
     L("Against 1.e4: every line", "e5", "scandi", "caro", "french", "accelerated-dragon"),
     B("The open file", SYSTEM, "The open file"),
     P("quietMove", "Quiet moves"),
+    B("What a combination is", MANUAL, "What a combination is", "The motifs"),
     B("The seventh and eighth ranks", SYSTEM, "The seventh and eighth ranks"),
     E("King walks", "reti", "mined"),
     L("Against 1.d4: every line", "qgd", "kid", "nimzo"),
     B("The passed pawn", SYSTEM, "The passed pawn"),
     E("Knight endings", "knight-pawn", "knight-corner", "knight-outside"),
+    B("Threats and patterns", MANUAL, "Desperadoes, intentions and threats", "Combinations that recur"),
     B("Exchanging", SYSTEM, "Exchanging"),
     B("Bishops and knights", HANDBOOK, "Bishops and knights"),
     B("Endgame strategy", SYSTEM, "The elements of endgame strategy"),
     E("A pawn up", "five-bb", "five-bn", "five-two"),
     B("The pin", SYSTEM, "The pin"),
     P("defensiveMove", "Defensive moves"),
+    B("Power and prey", MANUAL, "The critic of combinations", "Power and prey"),
     B("Discovered check", SYSTEM, "Discovered check"),
     E("Bishop and pawn", "bishop-pawn"),
     B("The pawn chain", SYSTEM, "The pawn chain"),
     B("Capablanca's games 7 to 14", FUNDAMENTALS, "Games 7 to 9: Burn, Mieses, Teichmann", "Games 10 to 12: Marshall, Janowski, Chajes", "Games 13 and 14: Morrison, Marshall"),
-    C("book-lasker-manual"),
   ] },
   { name: "Endgames", stops: [
     B("Prophylaxis and the centre", SYSTEM, "Prophylaxis and the centre"),
@@ -120,6 +129,7 @@ export const STAGES = [
     B("Doubled pawns and restraint", SYSTEM, "Doubled pawns and restraint"),
     E("The exchange up", "exchange-up"),
     P("zugzwang", "Zugzwang"),
+    B("Zugzwang and stalemate", MANUAL, "Zugzwang, stalemate and the pawn", "Breaking through, and made-up combinations"),
     B("The isolated queen's pawn", SYSTEM, "The isolated queen's pawn and its descendants"),
     E("Queen endings", "queen-v-cpawn", "queen-v-rook"),
     B("Queens", HANDBOOK, "Queens"),
@@ -131,9 +141,6 @@ export const STAGES = [
     B("The chess revolution", SYSTEM, "The chess revolution of 1911 to 1914"),
   ] },
 ];
-
-/** Courses a stop may name before the site has them: the stop waits until they are there. */
-export const SOON = ["book-lasker", "book-lasker-manual"];
 
 /**
  * The stage (0 to 5) of what no stop names. A chapter of a book that has stops comes after

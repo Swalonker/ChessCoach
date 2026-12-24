@@ -6,8 +6,11 @@
 // This module is the plumbing: the worker, what is remembered between games
 // (localStorage chess-coach.coach), and the player profile the engine reads.
 
+import { Position } from "./position.js?v=20261225i";
+import { counted } from "./facts.js?v=20261225i";
+
 const KEY = "chess-coach.coach";
-const V = "20261225e";
+const V = "20261225i";
 const MAX_PUZZLES = 150;
 
 let worker = null;
@@ -24,6 +27,7 @@ function startWorker() {
     else job.resolve(e.data.result);
   };
   worker.onerror = (e) => {
+    if (globalThis.e4c5Fault) globalThis.e4c5Fault("coach-engine");
     for (const job of pending.values()) job.reject(new Error(e.message || "The coach engine failed to load."));
     pending.clear();
     worker = null;
@@ -34,9 +38,15 @@ function startWorker() {
 export function ask(request) {
   if (!worker) startWorker();
   const id = ++seq;
-  return new Promise((resolve, reject) => {
+  const answer = new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
     worker.postMessage({ id, request });
+  });
+  if (request.cmd !== "insight") return answer;
+  return answer.then((insight) => {
+    const board = new Position(request.fen);
+    for (const uci of request.moves || []) board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    return counted(insight, board);
   });
 }
 

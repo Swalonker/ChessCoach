@@ -1,7 +1,7 @@
 // The chapters of the books on the Road to 2000 (roaddata.js), and a check of every name the road uses.
 //
-//   node tools/build_road.mjs            writes courses/road.json
-//   node tools/build_road.mjs check      says what is wrong, writes nothing (tools/build_site.mjs asks this too)
+//   node tools/build_road.mjs            writes courses/road.json (tools/build_courses.mjs does this too)
+//   node tools/build_road.mjs check      says what is wrong, writes nothing
 //
 // A book is a list of sections; a section that begins a chapter says so (`part`). The road
 // puts a book on its way chapter by chapter, and a chapter is done when its lines are learnt.
@@ -9,12 +9,12 @@
 // courses/road.json: per book its chapters, each with the section it opens at (`at`), how many
 // lines it has (`n`, in the order of courses/index.json) and a picture (a diagram of its first line).
 //
-// Run it after a change to a book that the road names. A book it does not name needs nothing:
-// the road shows it as one stop.
+// It runs with every build of the courses. When courses/road.json does not fit a book any more, the
+// page shows that book as one stop; a chapter that roaddata.js does not name follows the book's last stop.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Position } from "../position.js";
-import { STAGES, SOON, PUZZLE_PICS } from "../roaddata.js";
+import { STAGES, PUZZLE_PICS } from "../roaddata.js";
 import { OPENINGS } from "../openingsdata.js";
 import { THEMES } from "../tacticsdata.js";
 
@@ -81,7 +81,7 @@ export async function problems() {
       if (!themes.includes(s.id)) out.push(`roaddata.js names a puzzle theme that puzzles/themes.json does not have: "${s.id}".`);
       if (!PUZZLE_PICS[s.id]) out.push(`The puzzle theme "${s.id}" has no picture in PUZZLE_PICS (roaddata.js).`);
     }
-    if (s.kind === "course") { once("course", s.id); if (!has(index, s.id) && !SOON.includes(s.id)) out.push(`roaddata.js names a course that courses/index.json does not have: "${s.id}".`); }
+    if (s.kind === "course") { once("course", s.id); if (!has(index, s.id)) out.push(`roaddata.js names a course that courses/index.json does not have: "${s.id}".`); }
     if (s.kind === "book") {
       if (!has(index, s.book)) { out.push(`roaddata.js names a book that courses/index.json does not have: "${s.book}".`); continue; }
       const titles = chaptersOf(s.book).map((c) => c.title);

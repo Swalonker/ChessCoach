@@ -7,12 +7,12 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225e";
-import { ENDLINES } from "./endlines.js?v=20261225e";
-import { Chess } from "./chess.js?v=20261225e";
-import { PIECES } from "./pieces.js?v=20261225e";
-import { newTag } from "./whatsnew.js?v=20261225e";
-import * as LP from "./learnpath.js?v=20261225e";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225i";
+import { ENDLINES } from "./endlines.js?v=20261225i";
+import { Chess } from "./chess.js?v=20261225i";
+import { PIECES } from "./pieces.js?v=20261225i";
+import { newTag } from "./whatsnew.js?v=20261225i";
+import * as LP from "./learnpath.js?v=20261225i";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
@@ -142,7 +142,7 @@ export function showEndpath(deps, kind) {
         </button>
       </div>
       <div class="end-list">
-        <h3 class="section">${esc(type.name)}${newTag("endgame-path")}</h3>
+        <h2 class="section">${esc(type.name)}${newTag("endgame-path")}</h2>
         ${LP.tiles(type.items.map((sc) => {
           const p = LP.progress(AREA, sc.id), n = (p.done.includes("idea") ? 1 : 0) + (done[sc.id] ? 1 : 0) + (p.done.includes("games") ? 1 : 0);
           return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === next.id,
@@ -317,8 +317,8 @@ function ideaStep(sc, body, open) {
     document.getElementById("end-say").innerHTML = sc.ideas.map((text, i) => `<span class="${i === idea ? "on" : ""}">${esc(text)}</span>`).join("");
     document.getElementById("end-dots").innerHTML = sc.ideas.map((_, i) => `<i class="${i === idea ? "on" : ""}">${i + 1}</i>`).join("");
     const ctl = document.getElementById("end-ctl");
-    ctl.innerHTML = `<button class="btn quiet" id="end-back"${k ? "" : " disabled"} aria-label="Back">&#8249;</button>
-      ${over ? LP.nextButton(STEPS[1][1]) : `<button class="btn" id="end-next">${k ? "Next move" : "Show me"} &#8250;</button>`}
+    ctl.innerHTML = `<button class="btn quiet" id="end-back" data-key="-1"${k ? "" : " disabled"} aria-label="Back">&#8249;</button>
+      ${over ? LP.nextButton(STEPS[1][1]) : `<button class="btn" id="end-next" data-key="1">${k ? "Next move" : "Show me"} &#8250;</button>`}
       <span class="end-count">${Math.ceil(k / 2)}/${Math.ceil(total / 2)}</span>`;
     document.getElementById("end-back").onclick = () => { clearTimeout(mine.timer); mine.at = Math.max(0, k % 2 ? k - 1 : k - 2); draw(); };
     const next = document.getElementById("end-next");
@@ -327,7 +327,7 @@ function ideaStep(sc, body, open) {
       mine.at = Math.min(total, k + 1);
       draw();
       // Their reply follows by itself.
-      if (mine.at < total && mine.at % 2) mine.timer = setTimeout(() => { if (see === mine && mine.at % 2) { mine.at += 1; draw(); } }, 900);
+      if (mine.at < total && mine.at % 2) mine.timer = setTimeout(() => { if (see === mine && body.isConnected && mine.at % 2) { mine.at += 1; draw(); } }, 900);
     };
     const on = document.getElementById("path-next");
     if (on) on.onclick = () => { window.scrollTo(0, 0); open("play"); };

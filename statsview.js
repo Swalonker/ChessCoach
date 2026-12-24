@@ -6,7 +6,8 @@
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Nothing is worked out in the browser except the drawing.
 
-import { loadIndex } from "./courses.js?v=20261225e";
+import { loadIndex } from "./courses.js?v=20261225i";
+import { british, dayText } from "./pieces.js?v=20261225i";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -47,9 +48,9 @@ export function showStats(deps) {
     if (!view.querySelector(".st-head")) return;           // another page is showing now
     if (snap.waiting) { view.innerHTML = `${head}<div class="card wide"><p class="muted">Loading…</p></div>`; return; }
     if (!snap.signedIn) {
-      view.innerHTML = `${head}<div class="card wide st-login">
-        <h3>Log in to see your stats</h3>
-        <button class="btn" id="st-login">Log in</button></div>`;
+      view.innerHTML = `<div class="card wide st-head"><h2>Stats</h2>
+        <button class="btn" id="st-login">Log in to see yours</button></div>
+        <div class="st-example" aria-hidden="true" inert><p class="eyebrow">Example</p>${example(deps)}</div>`;
       view.querySelector("#st-login").onclick = deps.login;
       return;
     }
@@ -121,6 +122,28 @@ async function load(deps, head) {
   for (const b of view.querySelectorAll("[data-go]")) b.onclick = () => deps.open(b.dataset.go);
 }
 
+// ------------------------------------------------------------ without an account
+// What the page looks like, drawn from made-up numbers: a rating that climbs, with the days two
+// courses were started, and two openings.
+function example(deps) {
+  const day = (i) => new Date(Date.UTC(2026, 8, 1 + i * 2)).toISOString();
+  const rating = Array.from({ length: 56 }, (_, i) => Math.round(1190 + 4.1 * i + 19 * Math.sin(i * 1.7) + 15 * Math.sin(i * 0.55 + 2)));
+  const points = rating.map((my_rating, i) => {
+    const last = rating.slice(Math.max(0, i - 9), i + 1);
+    return { my_rating, avg10: Math.round(last.reduce((a, b) => a + b, 0) / last.length), played_at: day(i), result: "win" };
+  });
+  const names = { "rep-london": "The London System", "tactics-double": "Double attacks" };
+  const learning = { site: "Chess.com", speed: "rapid", horizon_days: 30, elo_per_mistake: -52, cut: 20,
+    starts: [{ topic: "rep-london", first_at: day(17), before: 1231, after: 1276, change: 45 },
+      { topic: "tactics-double", first_at: day(36), before: 1322, after: 1361, change: 39 }],
+    forecast: [{ course_id: "tactics-double", gain: 35, low: 15, high: 60, mistakes_per_game: 1.2 }] };
+  return trendCard({ site: "Chess.com", speed: "rapid", points }, learning, (id) => names[id])
+    + summaryCard({ games: 184, score: 54, mistakes_per_game: 3.1, wins: 94, draws: 11, losses: 79 })
+    + openingsCard([
+      { family: "London System", colour: "w", games: 46, score: 61, mistakes: 2.4, wins: 27, draws: 2, losses: 17, line: "d4 d5 Bf4 Nf6 e3" },
+      { family: "Caro-Kann Defense", colour: "b", games: 38, score: 45, mistakes: 3.6, wins: 16, draws: 2, losses: 20, line: "e4 c6 d4 d5" }], deps);
+}
+
 // ------------------------------------------------------------ pieces
 // Wins, draws and losses as one bar, each part labelled with its count.
 function wdl(w, d, l) {
@@ -181,7 +204,7 @@ function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
   const pts = (t.points || []).filter((p) => p.my_rating).slice(-150);
   if (pts.length < 3) return "";
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
-  const day = (p) => String(p.played_at || "").slice(0, 10);
+  const day = (p) => dayText(p.played_at);
   // When you started each course: the first game on or after that day.
   const starts = (L ? L.starts : []).map((s) => ({ ...s, i: pts.findIndex((p) => p.played_at >= s.first_at) }))
     .filter((s) => s.i > 0).slice(-6);
@@ -197,7 +220,7 @@ function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
   const change = lastP.avg10 - first.avg10;
   const ticks = [lo, Math.round((lo + hi) / 20) * 10, hi];
   const sign = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
-  const short = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const short = (d) => dayText(Date.parse(d));
   const marks = starts.map((s, k) => `<g class="st-start"><line x1="${x(s.i).toFixed(1)}" x2="${x(s.i).toFixed(1)}" y1="${padT}" y2="${H - padB}"/>
       <circle cx="${x(s.i).toFixed(1)}" cy="${padT - 7}" r="6.5"/><text x="${x(s.i).toFixed(1)}" y="${padT - 4.5}" text-anchor="middle">${k + 1}</text>
       <title>${esc(nameOf(s.topic))}, ${esc(short(s.first_at))}</title></g>`).join("");
@@ -252,7 +275,7 @@ function openingsCard(list, deps) {
       <div class="st-orow">
         <div class="st-ob">${board(o)}</div>
         <div class="st-oi">
-          <div class="st-on"><b>${esc(o.family)}</b><span class="st-score ${o.score >= 55 ? "st-up" : o.score <= 45 ? "st-down" : ""}">${pct(o.score)}</span></div>
+          <div class="st-on"><b>${esc(british(o.family))}</b><span class="st-score ${o.score >= 55 ? "st-up" : o.score <= 45 ? "st-down" : ""}">${pct(o.score)}</span></div>
           <div class="st-om">${o.colour === "w" ? "White" : "Black"} · ${o.games} games · ${num(o.mistakes)} mistakes a game</div>
           ${wdl(o.wins, o.draws, o.losses)}
           <div class="st-line-text">${esc(written(o.line))}</div>

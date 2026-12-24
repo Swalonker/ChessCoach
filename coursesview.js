@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261225e";
-import * as aiCoach from "./coachaccess.js?v=20261225e";
-import { BOOKS } from "./authors.js?v=20261225e";
-import { PIECES, miniArrow } from "./pieces.js?v=20261225e";
-import { boardSay as onBoard } from "./boardsay.js?v=20261225e";
-import { logAttempt } from "./traininglog.js?v=20261225e";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225e";
+import * as core from "./core.js?v=20261225i";
+import * as aiCoach from "./coachaccess.js?v=20261225i";
+import { BOOKS } from "./authors.js?v=20261225i";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225i";
+import { boardSay as onBoard } from "./boardsay.js?v=20261225i";
+import { logAttempt } from "./traininglog.js?v=20261225i";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225i";
 
-const V = "20261225e";
+const V = "20261225i";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -376,28 +376,12 @@ export async function showCourse(deps, id) {
       <button class="btn quiet spaced" id="all-courses">All courses</button>
     </div>
     ${tree ? fold(`replies-${course.id}`, `${sideName(them(course))}'s replies${newTag("reply-tree")}`, 0, `<div class="card tree-head" id="tree-box"></div>`, treeOpen === course.id).replace('class="fold"', 'class="fold wide"') : ""}
-    <div class="card wide chapters">${course.chapters.map((chapter, c) => {
-      const done = chapter.lines.filter((l) => known(l.id)).length, pic = chapterPicture(chapter);
-      return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
-        <summary><span class="chapter-no">${c + 1}</span>
-          <span class="chapter-pic">${picture(pic)}</span>
-          <span class="chapter-name"><b>${esc(chapter.title)}${chapter.punish ? newTag("punish-mistakes") : ""}</b>
-            <span class="chapter-count">${pic.moves ? `${esc(pic.moves)} · ` : ""}${done}/${chapter.lines.length}</span></span>
-          <span class="chapter-chev" aria-hidden="true">›</span></summary>
-        <div class="line-tiles"></div>
-      </details>`;
-    }).join("")}</div>`;
+    <div class="card wide chapters">${chapterRows(course, (l) => known(l.id), newTag("punish-mistakes"))}</div>`;
   // A chapter's lines are drawn when it opens: a board per line, with the move that makes it its own.
   const fill = (el) => {
     const box = el.querySelector(".line-tiles");
     if (box.childElementCount) return;
-    box.innerHTML = course.chapters[Number(el.dataset.chapter)].lines.map((line) => {
-      const pic = linePicture(course, line);
-      return `<button class="line-tile" data-line="${line.id}">
-        <span class="tree-board">${picture(pic)}</span>
-        ${pic.theirs ? `<span class="tree-move theirs">${esc(pic.theirs)}</span>` : ""}${pic.mine ? `<span class="tree-move mine">${esc(pic.mine)}</span>` : ""}
-        <span class="line-name">${esc(line.name)}</span>${state(line)}</button>`;
-    }).join("");
+    box.innerHTML = course.chapters[Number(el.dataset.chapter)].lines.map((line) => lineTile(course, line, state(line))).join("");
     for (const row of box.querySelectorAll("[data-line]")) row.onclick = () => openLine(course, course.lines.find((l) => l.id === row.dataset.line));
   };
   const first = course.chapters.findIndex((ch) => ch.lines.some((l) => !known(l.id)));
@@ -435,10 +419,37 @@ function openChapter(id, set) {
   } catch (err) { return null; }
 }
 
+// A course's chapters as numbered drop-downs, each with its picture. The lines (lineTile) are drawn
+// into .line-tiles when a chapter opens. The Story's list of an opening (app.js) has the same rows.
+const oneWord = (html) => html.replace(/[^\s<>]*O-O[^\s<>]*/g, '<span class="one-word">$&</span>');   // castling never breaks at its hyphen
+export function chapterRows(course, knows, punish = "") {
+  return course.chapters.map((chapter, c) => {
+    const done = chapter.lines.filter(knows).length, pic = chapterPicture(chapter);
+    return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
+        <summary><span class="chapter-no">${c + 1}</span>
+          <span class="chapter-pic">${picture(pic)}</span>
+          <span class="chapter-name"><b>${oneWord(esc(chapter.title))}${chapter.punish ? punish : ""}</b>
+            <span class="chapter-count">${pic.moves ? `${oneWord(esc(pic.moves))} · ` : ""}${done}/${chapter.lines.length}</span></span>
+          <span class="chapter-chev" aria-hidden="true">›</span></summary>
+        <div class="line-tiles"></div>
+      </details>`;
+  }).join("");
+}
+
+// One line: its board with the move that makes it its own, its name, and what you know of it (html).
+export function lineTile(course, line, state) {
+  const pic = linePicture(course, line), said = [pic.theirs, pic.mine].filter(Boolean);
+  const name = [...said, said.join(" ")].includes(line.name) ? "" : `<span class="line-name">${oneWord(esc(line.name))}</span>`;     // a name that is only its move stands there already
+  return `<button class="line-tile" data-line="${line.id}">
+        <span class="tree-board">${picture(pic)}</span>
+        ${pic.theirs ? `<span class="tree-move theirs">${esc(pic.theirs)}</span>` : ""}${pic.mine ? `<span class="tree-move mine">${esc(pic.mine)}</span>` : ""}
+        ${name}${state}</button>`;
+}
+
 // A small board with its arrows: { fen, side, last, arrows: [[uci, color]] }.
 function picture(pic) {
   const arrows = (pic.arrows || []).map(([uci, color]) => miniArrow(uci, color, pic.side === "b")).join("");
-  return app.stillBoard(pic.fen, pic.side, pic.last || []) + (arrows ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows}</svg>` : "");
+  return stillBoard(pic.fen, pic.side, pic.last || []) + (arrows ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows}</svg>` : "");
 }
 
 // A chapter's picture: the position all its lines share, with the last move that leads there.
@@ -602,6 +613,7 @@ export async function showBooks(deps) {
   app = deps;
   stop();
   app.setNav("books");
+  document.getElementById("app").dataset.layout = "shelf";      // on a computer the books stand side by side
   app.track("view-books");
   app.loading();
   let all;
@@ -675,6 +687,8 @@ function showBook(course, questions, to = null, at = null) {
   course.chapters.forEach((ch, i) => { if (ch.part) parts.push({ ...ch.part, from: i, to: i }); else if (parts.length) parts[parts.length - 1].to = i; });
   const part = parts.find((x) => c >= x.from && c <= x.to);
   const partName = part && (part.no ? `Chapter ${part.no}` : part.of);
+  const told = part && (chapter.title === part.title || chapter.title.startsWith(`${part.title.split(":")[0]}:`));      // the heading says the chapter's title already
+  const above = part ? [part.no && `${part.of}, chapter ${part.no}`, told ? !part.no && part.of : part.title].filter(Boolean).join(" · ") : `${unit} ${c + 1}`;
   const where = part ? `${partName} · ${c - part.from + 1}/${part.to - part.from + 1}` : `${unit} ${c + 1} of ${course.chapters.length}`;
   const row = (i, no) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"${i === c ? ` aria-current="true"` : ""}><b>${no}</b> ${esc(course.chapters[i].title)}</button>`;
   const contents = parts.length ? parts.map((x, k) => `${k === 0 || parts[k - 1].of !== x.of ? `<p class="eyebrow book-part">${esc(x.of)}</p>` : ""}
@@ -725,7 +739,7 @@ function showBook(course, questions, to = null, at = null) {
     </div>
     <div class="book-src" id="book-src">
     <div class="book-text" data-text="chapter">
-      <p class="eyebrow" data-keep>${part ? esc(part.no ? `${part.of}, chapter ${part.no} · ${part.title}` : part.title) : `${esc(unit)} ${c + 1}`}</p>
+      <p class="eyebrow" data-keep>${esc(above)}</p>
       <h2 data-keep>${esc(chapter.title)}</h2>
       ${chapterText}
     </div>
@@ -797,6 +811,7 @@ function showBook(course, questions, to = null, at = null) {
     const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
     paraText.push(el.textContent);
     const raw = el.textContent.split(" ");
+    el._raw = raw;
     // A move the text names plays on the big board, a square it names lights up there. Each word
     // has its number, so the voice that reads the section can light the word it is saying.
     const vis = sentenceVis(raw);
@@ -825,7 +840,7 @@ function showBook(course, questions, to = null, at = null) {
   const lastSection = c === course.chapters.length - 1;
   const newPage = () => {
     const page = document.createElement("section");
-    page.className = "book-page";
+    page.className = `book-page${pages.length ? "" : " opens"}`;       // the title stands on it, so no line above says it again
     page.innerHTML = `<header class="book-run"><span>${esc(course.title)}</span><span>${esc(chapter.title)}</span></header><div class="book-body"></div>
       <footer class="book-folio"><button class="book-flip" data-flip="-1" aria-label="Previous page">‹</button><span class="book-no"></span><button class="book-flip" data-flip="1" aria-label="Next page">›</button></footer>`;
     stage.append(page);
@@ -836,12 +851,14 @@ function showBook(course, questions, to = null, at = null) {
     for (const el of rest) el.remove();
     rest = [];
     for (const el of blocks) { el._moved = false; if (el._cut) { el.innerHTML = el._html || el._words.join(" "); el._cut = false; } }
-    const two = desk.clientWidth >= 860;               // wide: the board on the left, the page on the right
+    const two = desk.clientWidth >= 860 && window.innerHeight > 500;      // wide: the board on the left, the page on the right
     desk.classList.toggle("two", two);
     per = 1;
     const top = desk.getBoundingClientRect().top + window.scrollY;
     const bar = document.querySelector(".book-bar");
-    const high = two ? Math.max(window.innerHeight - Math.max(top - window.scrollY, 0) - 10, 520)
+    const beside = !two && panel.box.offsetWidth > 0 && stage.offsetLeft > panel.box.offsetLeft + 100;      // a phone on its side: the page stands beside the board (style.css)
+    const high = two ? Math.max(window.innerHeight - Math.max(top - window.scrollY, 0) - 26, 420)
+      : beside ? panel.box.offsetHeight
       : Math.max(window.innerHeight - panel.box.offsetHeight - (bar ? bar.offsetHeight : 0) - 34, 260);
     stage.style.setProperty("--book-h", `${Math.round(high)}px`);
     stage.style.setProperty("--book-w", `${stage.clientWidth}px`);
@@ -850,13 +867,13 @@ function showBook(course, questions, to = null, at = null) {
     pages = [];
     stage.classList.add("paging");
     let body = newPage();
-    const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    const fits = () => body.scrollHeight <= body.clientHeight;
     // How many of `items` (the words of a paragraph, the moves of a score) this page has room for, when all
     // of them are on it and are too many. Where they stand says it almost always; put(k) leaves the first k
     // of them, to be sure. Every try lays the page out again, so a chapter opens much faster with few of them.
     const most = (items, put) => {
       const bottom = (i) => items[i].getBoundingClientRect().bottom;
-      const end = bottom(items.length - 1) - (body.scrollHeight - body.clientHeight - 1) + 0.5;
+      const end = bottom(items.length - 1) - (body.scrollHeight - body.clientHeight) + 0.5;
       let k = 0;
       for (let n = items.length; k < n;) { const mid = (k + n) >> 1; if (bottom(mid) <= end) k = mid + 1; else n = mid; }
       let lo = 0, hi = items.length - 1, step = 1, last = null;
@@ -1053,7 +1070,11 @@ function showBook(course, questions, to = null, at = null) {
   // How fast this reader reads, learned from the time spent on each page (words a minute).
   // A page flipped much faster than usual is skimmed, not read, and does not count.
   const SPEED = "chess-coach.book-wpm";
-  const readSpeed = () => Math.min(Math.max(Number(localStorage.getItem(SPEED)) || 230, 120), 400);
+  const readSpeed = () => {
+    let speed = 0;
+    try { speed = Number(localStorage.getItem(SPEED)); } catch (e) { /* storage is switched off */ }
+    return Math.min(Math.max(speed || 230, 120), 400);
+  };
   let pageSince = Date.now(), pageWords = 0;
   const timePage = () => {
     const secs = (Date.now() - pageSince) / 1000, was = readSpeed();
@@ -1150,8 +1171,20 @@ function showBook(course, questions, to = null, at = null) {
     if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
     const pic = span.closest("[data-para]").dataset.pic;
     if (began && pic) picture(Number(pic));
+    // A paragraph of an example puts that example on the board, so what the sentence names is there to see.
+    const of = span.closest("[data-para]").dataset.of, ex = of && examples.get(of);
+    if (began && ex && panel.owner !== ex) { panel.use(ex); ex.go(0); }
     const mv = span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null);
     if (mv) point(mv);
+    // While a sentence is read, every square it names turns red and every piece it names gets a circle.
+    const para = span.closest("[data-para]"), raw = para._raw;
+    if (raw) {
+      const end = (k) => /[.!?:]['”")]*$/.test(raw[k]) && !/^\d+\.+$/.test(raw[k]);
+      let a = w; while (a > 0 && !end(a - 1)) a--;
+      let b = w; while (b < raw.length - 1 && !end(b)) b++;
+      const key = `${p}:${a}`;
+      if (reader.sent !== key) { reader.sent = key; panel.board._marks = sentenceMarks(raw.slice(a, b + 1)); bookVis(panel.board); }
+    }
     if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc); reader.lit = { p, w }; }
     else if (reader.lit && (reader.lit.p !== p || w - reader.lit.w > 5)) { light(null); reader.lit = null; }     // a square stays lit for a few words
   };
@@ -1162,6 +1195,7 @@ function showBook(course, questions, to = null, at = null) {
   };
   const setRead = (on) => {
     reader.on = on;
+    if (!on && panel.board._marks) { panel.board._marks = []; reader.sent = null; bookVis(panel.board); }
     if (on) stopPace();
     bookReading = on;
     if (readBtn) { readBtn.setAttribute("aria-pressed", String(on)); readBtn.textContent = on ? "Pause" : "Listen"; }
@@ -1238,7 +1272,7 @@ function showBook(course, questions, to = null, at = null) {
   let wide = window.innerWidth, tall = window.innerHeight, timer = 0;
   const onKey = (ev) => {
     if (!stage.isConnected) { bookEvents(); bookEvents = null; return; }
-    if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.target.closest && ev.target.closest("input, textarea, select"))) return;
     if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); flip(1); }
     if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); flip(-1); }
   };
@@ -1339,7 +1373,35 @@ function rays(cover, sq, white, knight) {
 }
 const fat = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.24"').replace('opacity="0.92"', 'opacity="0.7"');
 const thin = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.1"').replace('opacity="0.92"', 'opacity="0.55"');
+// The squares and pieces a sentence names: "e4" -> a square; "the e4 pawn", "the knight on c6" -> a piece.
+const PIECE_WORD = { knight: "n", bishop: "b", rook: "r", queen: "q", king: "k", pawn: "p" };
+function sentenceMarks(raw) {
+  const out = [], word = (t) => (t || "").toLowerCase().replace(/[^a-z-]/g, "");
+  const piece = (t) => { const m = word(t).match(/^(knight|bishop|rook|queen|king|pawn)s?$/); return m ? PIECE_WORD[m[1]] : ""; };
+  raw.forEach((t, k) => {
+    const m = t.match(/^[("“]*([a-h][1-8])(-pawn)?[.,;:!?)”"']*$/);
+    if (!m || (!m[2] && /^[("“]*(\d+\.+|\.\.\.)?([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x?[a-h]?[1-8]|O-O)[+#!?]*,?$/.test(raw[k - 1] || "") && /\d\.|[KQRBNO]/.test(raw[k - 1]))) return;     // "1.e4 e5": a move, not a square
+    let pc = m[2] ? "p" : piece(raw[k + 1]);
+    if (!pc && /^(on|at|from)$/.test(word(raw[k - 1]))) pc = piece(raw[k - 2]);
+    out.push([m[1], pc]);
+  });
+  return out;
+}
+
 function bookVis(el) {
+  for (const x of el.querySelectorAll(".book-mark")) x.remove();
+  if (el._marks && el._marks.length && el.dataset.fen) {
+    const at = boardOf(el.dataset.fen), flip = el.dataset.side === "b", grid = el.querySelector(".mini-board") || el;
+    const xy = (sq) => { const x = "abcdefgh".indexOf(sq[0]), y = 8 - Number(sq[1]); return flip ? [7 - x, 7 - y] : [x, y]; };
+    // A piece that is not on the board yet (the board still shows the last example) waits for its board.
+    const shapes = el._marks.filter(([sq, pc]) => !pc || (at[sq] || "").toLowerCase() === pc).map(([sq, pc]) => {
+      const [x, y] = xy(sq);
+      return pc
+        ? `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.44" class="book-ring"/>`
+        : `<rect x="${x}" y="${y}" width="1" height="1" class="book-red"/>`;
+    });
+    grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-mark" viewBox="0 0 8 8" preserveAspectRatio="none">${shapes.join("")}</svg>`);
+  }
   for (const x of el.querySelectorAll(".book-heat, .book-threat, .book-cover, .book-danger, .book-count, .book-kz, .book-aid")) x.remove();
   for (const x of el.querySelectorAll(".sq.book-check")) x.classList.remove("book-check");
   const [flags = "", named = ""] = (el._vis || "").split("|"), fen = el.dataset.fen, opt = bookShow();
@@ -1552,7 +1614,8 @@ function bookPanel(course, box) {
   panel.next.onclick = () => panel.owner && panel.owner.step(1);
   let from = null;
   panel.board.onclick = (ev) => {
-    const el = ev.target.closest(".sq"), o = panel.owner;
+    const el = ev.target.closest(".sq"), o = panel.owner, told = panel.board.querySelector(".book-tried");
+    if (told) told.remove();
     if (!el || !o || !o.wants || !o.wants()) return;
     const sq = el.dataset.sq;
     if (from && from !== sq) {
@@ -1573,7 +1636,7 @@ function bookPanel(course, box) {
   };
   for (const b of box.querySelectorAll("[data-show-opt]")) b.onclick = () => {
     const opt = bookShow(); opt[b.dataset.showOpt] = !opt[b.dataset.showOpt];
-    localStorage.setItem("chess-coach.book-aids", JSON.stringify(opt));
+    try { localStorage.setItem("chess-coach.book-aids", JSON.stringify(opt)); } catch (e) { /* storage is switched off or full */ }
     b.setAttribute("aria-pressed", String(opt[b.dataset.showOpt]));
     bookVis(panel.board);
   };
@@ -1609,8 +1672,6 @@ function bookGame(course, full, panel) {
       bookDraw(panel.board, fenAt(full, at), full.me, at ? squares(full.moves[at - 1].uci) : []);
       panel.head("The game", full.name, null);
       panel.label.textContent = at ? (g.auto ? moveNo(full, at - 1) : `${mineAt(full, at - 1) ? "Your move" : "Their move"} · ${moveNo(full, at - 1)}`) : `You are ${sideName(full.me)}`;
-      const dia = (full.dia || []).find(([, k]) => k === at);
-      if (dia) panel.label.textContent = `Diagram ${dia[0]} · ${panel.label.textContent}`;
       const plan = at === n && full.plan ? full.plan.text : "";
       panel.say(g.auto ? "" : miss || (at ? [noteFor(full, at - 1), plan].filter(Boolean).join(" ") : ""));
       panel.back.disabled = at === 0;
@@ -1765,14 +1826,30 @@ function bookPuzzle(course, { line, z }, box, panel, k, count, onward) {
     step() {},
     go() {},
     wants: () => p.at < end && mineAt(full, p.at),
-    tryMove(uci, onPiece) {
-      const move = full.moves[p.at];
+    tryMove(uci) {
+      const move = full.moves[p.at], fen = fenAt(full, p.at);
       if (move.uci.startsWith(uci) || (move.also || []).some((u) => u.startsWith(uci))) { play(); return true; }
-      if (/#$/.test(move.san) && core.legalMoves(fenAt(full, p.at)).some((u) => String(u.uci || u).startsWith(uci) && mates(core.fenAfter(fenAt(full, p.at), [u.uci || u])))) { play(); return true; }      // another mate is as good
-      if (!onPiece) { misses += 1; p.draw(); note.textContent = "There is something better. Try again."; return true; }
-      return false;
+      const can = core.legalMoves(fen).filter((u) => u.startsWith(uci)), mine = can.find((u) => u[4] === "q") || can[0];
+      if (!mine) return false;
+      if (/#$/.test(move.san) && mates(core.fenAfter(fen, [mine]))) { play(); return true; }      // another mate is as good
+      misses += 1;
+      p.draw();
+      wrong(fen, mine, move.uci);
+      return true;
     },
     leave() { clearTimeout(timer); timer = 0; reply(); },
+  };
+  // A wrong move: at once that it is not the one, then what is wrong with it. A move as good as the book's is no miss.
+  const wrong = async (fen, uci, right) => {
+    const at = p.at, no = (p.wrongs = (p.wrongs || 0) + 1), san = core.sanOf(fen, uci);
+    note.textContent = `Not ${san}. Try again.`;
+    const got = await lookAtTry(fen, uci, right);
+    if (got && !got.mark && !got.slower) misses -= 1;
+    if (!got || no !== p.wrongs || p.at !== at || panel.owner !== p || !note.isConnected) return;
+    note.textContent = got.mark ? `Not ${san}. ${got.text} Try again.` : got.slower ? `${san} wins too, but there is a quicker mate. Try again.`
+      : `${san} is good too. The book has another move in mind: try again.`;
+    if (got.mark) panel.board.querySelector(".mini-board").insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-tried" viewBox="0 0 8 8" preserveAspectRatio="none">${
+      app.tryArrows(uci, got.reply).map((a) => miniArrow(a.uci, a.color, full.me === "b", a.dashed)).join("")}</svg>`);
   };
   const reply = () => { if (p.at < end && !mineAt(full, p.at)) p.at += 1; if (p.at >= end) solved(); };
   const solved = () => {
@@ -1861,7 +1938,7 @@ export async function learnLines(deps, courseId, lineIds, home) {
   let course = null;
   try { course = await loadCourse(courseId); } catch (err) { course = null; }
   const lines = course ? lineIds.map((id) => course.lines.find((l) => l.id === id)).filter(Boolean) : [];
-  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again."); return home.go(); }
+  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again.", true); return home.go(); }
   const fresh = lines.filter((l) => !known(l.id));
   window.scrollTo(0, 0);
   if (fresh.length) startLearn(course, fresh);
@@ -2019,8 +2096,8 @@ const say = (text) => coach("", text);
 // The coach's words on the board itself (boardsay.js); the side box then keeps only the extras.
 function boardSay(move, text, tag = "") {
   const wrap = document.querySelector(".course-board .board-wrap"), page = document.querySelector(".course-board");
-  // On a computer the board fills the window's height, so with no free part of the
-  // board the words stay in the column beside it.
+  // On a computer, and on a phone on its side, the board fills the window's height, so with no free
+  // part of the board the words stay in the column beside it.
   const el = onBoard(wrap, text || move ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
   const on = () => Boolean(text || move) && el && !el.classList.contains("away");
   if (page) page.classList.toggle("talk-on-board", on());
@@ -2112,8 +2189,8 @@ function step(o) {
     const end = page >= lastPage;
     // A mistake of theirs opened from the main line ends back on the main line.
     const home = () => backToLine(o);
-    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first && !o.parent ? "disabled" : ""}>Back</button>
-      <button class="btn" id="step-next">${end ? (o.parent ? "Back to the line" : "Practise it") : "Next"}</button></div>`, {
+    dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1" ${page <= first && !o.parent ? "disabled" : ""}>Back</button>
+      <button class="btn" id="step-next"${end ? "" : ` data-key="1"`}>${end ? (o.parent ? "Back to the line" : "Practise it") : "Next"}</button></div>`, {
       "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } else if (o.parent) home(); },
       "step-next": () => { if (end) return o.parent ? home() : drill(o); o.page += 1; show(true); },
     });
@@ -2142,7 +2219,7 @@ function thinkShow(o, k, show) {
   moved();
   const solve = () => { o.solved.add(k); show(true); };
   o.thinkSolve = solve;
-  dock(`<div class="pair"><button class="btn quiet" id="step-back" ${o.page <= o.prefix + 1 && !o.parent ? "disabled" : ""}>Back</button>
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1" ${o.page <= o.prefix + 1 && !o.parent ? "disabled" : ""}>Back</button>
     <button class="btn quiet" id="think-show">Show me</button></div>`, {
     "step-back": () => { o.page -= 1; if (o.page < o.prefix + 1 && o.parent) return backToLine(o); show(false); },
     "think-show": solve,
@@ -2182,7 +2259,7 @@ function offMap(o, leave) {
   document.getElementById("so-far").textContent = "";
   app.setNote("");
   coach(`They play ${them.label}`, them.say);
-  dock(`<div class="pair"><button class="btn quiet" id="step-back">Back</button>
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Back</button>
     <button class="btn quiet" id="think-show">Show me</button></div>`, {
     "step-back": () => { if (t.i) { t.i -= 1; offMap(o, leave); } else { setPhase("Learn"); leave(); } },
     "think-show": () => offAnswer(o, p, p.good[0].uci),
@@ -2207,7 +2284,7 @@ function offAnswer(o, p, uci) {
   const others = p.good.filter((x) => x.uci !== uci).map((x) => x.san);
   coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
   const t = o.offMap;
-  dock(`<div class="pair"><button class="btn quiet" id="step-back">Again</button><button class="btn" id="step-next">${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Again</button><button class="btn" id="step-next"${t.i + 1 < o.line.test.length ? ` data-key="1"` : ""}>${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
     "step-back": () => offMap(o),
     "step-next": () => { t.i += 1; if (t.i < o.line.test.length) return offMap(o); o.tested = true; setPhase("Learn"); drill(o); },
   });
@@ -2246,8 +2323,8 @@ function planShow(o, leave) {
   app.setNote("");
   const token = (w.token = (w.token || 0) + 1);
   if (s && s.them) setTimeout(() => { if (still(o) && o.walk === w && w.token === token) { w.i += 1; planShow(o, leave); } }, 900);
-  dock(`<div class="pair"><button class="btn quiet" id="step-back">Back</button>
-    <button class="btn" id="step-next" ${s && s.them ? "disabled" : ""}>${done ? "Practise it" : "Show me"}</button></div>`, {
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Back</button>
+    <button class="btn" id="step-next"${done ? "" : ` data-key="1"`} ${s && s.them ? "disabled" : ""}>${done ? "Practise it" : "Show me"}</button></div>`, {
     "step-back": () => {
       let j = w.i - 1;
       while (j >= 0 && steps[j].them) j -= 1;
@@ -2664,8 +2741,17 @@ function nudge(o, at) {
 
 function slip(o) {
   o.slips += 1;
-  (o.missed ||= new Set()).add(o.at);
+  o.missed ||= new Set();
+  o.slipNew = !o.missed.has(o.at);
+  o.missed.add(o.at);
   if (o.phase === "drill") o.partMissed.add(o.at);
+}
+// The first try was as good a move as the line's: the slip is taken back.
+function unslip(o) {
+  o.tries = 0;
+  o.slips -= 1;
+  if (o.slipNew) o.missed.delete(o.at);
+  if (o.phase === "drill") o.partMissed.delete(o.at);
 }
 
 function played(uci) {
@@ -2712,13 +2798,7 @@ function played(uci) {
   o.tries += 1;
   if (run.routine && run.routine.strict) {
     slip(o);
-    // One try: the result says why the line's move, and why not yours when the course knows.
-    o.riftMiss = { right: numbered(fen, m.san), note: m.note || "", mine: numbered(fen, san), bad: (m.bad || []).find((b) => b.uci === uci) };
-    app.Board.react("bad");
-    o.revealed = true;
-    app.Board.show({ fen, legal: [], interactive: false, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
-      arrows: [{ uci: m.uci, color: app.MINE }] });
-    return routineFinish(o);
+    return oneTry(o, fen, uci);
   }
   const bad = (m.bad || []).find((b) => b.uci === uci);
   if (bad) { coach(numbered(fen, bad.san) + (bad.mark || "?"), bad.why); o.why = true; }
@@ -2727,6 +2807,54 @@ function played(uci) {
   if (o.tries >= TRIES) return reveal(o, `Not ${san}.`);
   app.Board.show({ fen, legal: freeMoves(fen, line, o.at), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(`Not ${san}. One more try.`);
+  if (!bad) sayWhy(o, fen, uci);
+}
+
+// The Story's time rift has one try: the result says why the line's move, and why not yours. When the course has no words
+// for it, Stockfish has.
+async function oneTry(o, fen, uci) {
+  const { line, at } = o, m = line.moves[at], bad = (m.bad || []).find((b) => b.uci === uci);
+  const onBoard = (reply) => app.Board.show({ fen, legal: [], interactive: false, last: at ? squares(line.moves[at - 1].uci) : null,
+    arrows: [{ uci: m.uci, color: app.MINE }, ...app.tryArrows(uci, reply)] });
+  o.riftMiss = { right: numbered(fen, m.san), note: m.note || "", mine: numbered(fen, core.sanOf(fen, uci)), why: bad ? bad.why : "…" };
+  app.Board.react("bad");
+  o.revealed = true;
+  coach("", "");                               // his last words were about the move before, and they stand on the board
+  onBoard(null);
+  routineFinish(o);
+  if (bad) return;
+  const got = await lookAtTry(fen, uci, m.uci), row = document.getElementById("rift-why");
+  if (!row || row.textContent !== "…") return;           // gone on already
+  if (!got) return row.parentElement.remove();
+  row.textContent = got.mark ? got.text : "It is good too, but the line goes another way.";
+  if (got.reply) onBoard(got.reply);
+}
+
+// How bad a wrong try is, as Stockfish sees it: { mark: "?!", "?" or "??", text, reply }. The words keep the right move a secret.
+// { mark: "" } when it is as good as the right one (`slower`: only that one mates, or mates sooner), null when there is no answer.
+const TRY_NODES = 80000;
+async function lookAtTry(fen, uci, right) {
+  let got;
+  try { got = await core.scoreAttempt(app.engine(), fen, core.sanOf(fen, uci), core.sanOf(fen, right), TRY_NODES); } catch (err) { return null; }
+  const mark = core.BADGES[core.moveBadge(got.loss)].icon;
+  return mark[0] === "?" ? { mark, text: got.why.text.replace(/\*\*/g, ""), reply: got.why.reply } : { mark: "", slower: got.slower };
+}
+
+// A wrong move the course has no words for: the coach says what is wrong with it, and the board shows the answer to it until
+// you touch it. A move that is as good is called that.
+async function sayWhy(o, fen, uci) {
+  const { line, at, tries } = o, san = core.sanOf(fen, uci), got = await lookAtTry(fen, uci, line.moves[at].uci);
+  if (!got || !still(o) || o.at !== at || o.tries !== tries || !o.asking) return;
+  if (!got.mark) {
+    // In an ending or a tactic (a line with its own first position) that is no slip. In an opening it is the line you want to know.
+    const fine = Boolean(line.fen);
+    if (fine) unslip(o);
+    return app.setNote(got.slower ? `${san} wins too, but there is a quicker mate. Find it.`
+      : `${san} is good too, but the line goes another way. ${fine ? "Find its move." : "One more try."}`);
+  }
+  coach(numbered(fen, san) + got.mark, got.text);
+  o.why = true;
+  app.Board.pass(app.tryArrows(uci, got.reply), fen);
 }
 
 // ---- What if: either side's pieces can be moved on the course board. A move
@@ -2863,7 +2991,7 @@ function finish(o) {
     const r = reviewed(line.id, clean, undefined, run.course.id);
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
-  run.results.push({ name: line.name, clean, slips: learning ? 0 : o.slips });
+  run.results.push({ line, clean, slips: learning ? 0 : o.slips });
   const day = practised(run.course.id);
   if (day.grew) after += ` <span class="streak-chip">${FLAME}${day.count} ${day.count === 1 ? "day" : "days"}</span>`;
   const last = run.pos + 1 >= run.lines.length;
@@ -2924,9 +3052,12 @@ function routineFinish(o) {
       <p class="muted">${written(line, line.moves.length, true)}</p>
       ${told && !h.eyebrow ? `<p class="course-plan"><b>Why ${esc(told.label)}</b> ${esc(told.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
-      ${o.riftMiss && o.riftMiss.bad ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> ${esc(o.riftMiss.bad.why)}</p>` : ""}
+      ${o.riftMiss ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> <span id="rift-why">${esc(o.riftMiss.why)}</span></p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
     </div>`;
+  // One coach (Sebastian, 2026-12-24: "Shows the coach twice now"): his closing words take the
+  // place of the last note on the board; the coach under the board speaks only when they don't fit.
+  boardSay("", words);
   const r = run;
   routineFinishDock(r, h);
   sayInView(document.querySelector("#result .walk-say"));
@@ -2956,6 +3087,7 @@ function routineAgainDone(o, clean) {
       <h2>${esc(line.name)}</h2>
       <p class="muted">${written(line, line.moves.length, true)}</p>
     </div>`;
+  boardSay("", words);
   routineFinishDock(run, h);
   sayInView(document.querySelector("#result .walk-say"));
   moved();
@@ -2970,8 +3102,9 @@ function summary() {
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
       <h2>${r.mode === "learn" ? `${plural(r.results.length, "new line")} learned` : `${clean} of ${r.results.length} from memory`}</h2>
-      <ul>${r.results.map((x) => `<li>${esc(x.name)}${x.clean ? "" : `: ${plural(x.slips, "slip")}`}</li>`).join("")}</ul>
-      <button class="btn" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
+      ${boardRow(r.results.map(({ line, slips }) => ({ fen: fenAt(line, line.moves.length), side: line.me, last: squares(line.moves[line.moves.length - 1].uci),
+        word: `${esc(line.name)}${slips ? `<b>${plural(slips, "slip")}</b>` : ""}` })))}
+      <button class="btn spaced" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
     </div>${streakCard()}`;
   document.getElementById("to-course").onclick = () => (r.home ? r.home.go() : showCourse(app, r.course.id));
 }
@@ -3060,6 +3193,8 @@ function check(o, list) {
   const page = document.querySelector(".course-board");
   prompt.hidden = true;
   if (ai) ai.hidden = true;
+  // The questions have their own coach: the last note leaves the board.
+  boardSay("", "");
   prompt.after(box);
   page.classList.add("quiz-board");
   let k = 0;
@@ -3134,6 +3269,11 @@ function quizNext(r) {
   } });
 }
 
+// A question you missed, as it looks with the answer on the board.
+function missedPicture(q, course) {
+  const me = course.side || "w", right = q.o[0];
+  return { fen: right.f || (right.u ? core.fenAfter(q.fen, [right.u]) : q.fen) || "8/8/8/8/8/8/8/8", side: me, last: squares(right.u || q.last), marks: marksOf(q.after || q.draw, me), word: esc(q.q) };
+}
 function quizSummary(r) {
   const z = r.quiz;
   run = null;
@@ -3143,8 +3283,8 @@ function quizSummary(r) {
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
       <h2>${z.right} of ${z.total} right</h2>
-      ${z.missed.length ? `<ul>${z.missed.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>` : ""}
-      <button class="btn" id="quiz-more">${more ? "More questions" : "Again"}</button>
+      ${boardRow(z.missed.map((q) => missedPicture(q, r.course)), true)}
+      <button class="btn spaced" id="quiz-more">${more ? "More questions" : "Again"}</button>
       <button class="btn quiet" id="to-course">${z.kind === "replies" ? "Back to the replies" : "Back to the course"}</button>
     </div>${streakCard()}`;
   document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all, z.kind);

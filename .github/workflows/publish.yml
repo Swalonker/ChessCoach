@@ -1,5 +1,6 @@
 # Publishes e4c5.org. Makes the site from the files of this branch (tools/build_site.mjs), tries every page
-# of it on a phone and on a computer (tools/check_site.mjs), and puts it live when nothing is wrong.
+# of it on a phone and on a computer (tools/check_site.mjs), checks the coach's sentences against the board
+# (tools/check_words.mjs), and puts it live when nothing is wrong.
 #
 # A pull request gets everything but the last step: a red cross there means that it would break a page.
 name: Publish
@@ -30,6 +31,8 @@ jobs:
           echo "app=$(grep -o 'build/app-[0-9a-f]*\.js' _site/index.html | head -1)" >> "$GITHUB_OUTPUT"
       - name: Try every page
         run: node tools/check_site.mjs _site
+      - name: Check what the coach says
+        run: node tools/check_words.mjs 1500
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
         with:

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://e4c5.org/</loc></url>
+  <url><loc>https://e4c5.org/road</loc></url>
   <url><loc>https://e4c5.org/openings</loc></url>
   <url><loc>https://e4c5.org/courses</loc></url>
   <url><loc>https://e4c5.org/middlegame</loc></url>
@@ -114,6 +115,8 @@
   <url><loc>https://e4c5.org/courses/endgame-five-pawns</loc></url>
   <url><loc>https://e4c5.org/courses/endgame-essentials</loc></url>
   <url><loc>https://e4c5.org/books/book-capablanca</loc></url>
+  <url><loc>https://e4c5.org/books/book-lasker</loc></url>
+  <url><loc>https://e4c5.org/books/book-lasker-manual</loc></url>
   <url><loc>https://e4c5.org/books/book-plan</loc></url>
   <url><loc>https://e4c5.org/books/book-nimzowitsch</loc></url>
   <url><loc>https://e4c5.org/books/book-endgame</loc></url>

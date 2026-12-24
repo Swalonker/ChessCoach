@@ -7,30 +7,33 @@
 // the puzzle themes), draws the page and opens a stop's own page when it is tapped.
 //
 // Markup (style.css, block "the Road to 2000"):
-//   .road-side    the title, the rating and the staircase: his painting with the six stages beside it
-//   .road-main    what comes next, and the stops of the stage that is open
-//   .road-tile    one stop: a board, what kind it is, its name
+//   .road-side    the title, the rating and the staircase: his painting with the way up its stairs, the six stages beside it
+//   .road-main    what comes next, and the stage that is open: its forks (openings to pick from) and its stops in order
+//   .road-tile    one stop: what kind it is, a board, its name
 
-import { Position } from "./position.js?v=20261225e";
-import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261225e";
-import { OPENINGS } from "./openingsdata.js?v=20261225e";
-import { THEMES } from "./tacticsdata.js?v=20261225e";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225e";
-import { BOOKS } from "./authors.js?v=20261225e";
-import { loadIndex, status } from "./courses.js?v=20261225e";
-import { progress, started } from "./learnpath.js?v=20261225e";
-import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261225e";
-import * as road from "./road.js?v=20261225e";
+import { Position } from "./position.js?v=20261225i";
+import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261225i";
+import { OPENINGS } from "./openingsdata.js?v=20261225i";
+import { THEMES } from "./tacticsdata.js?v=20261225i";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225i";
+import { BOOKS } from "./authors.js?v=20261225i";
+import { loadIndex, status } from "./courses.js?v=20261225i";
+import { progress, started } from "./learnpath.js?v=20261225i";
+import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261225i";
+import * as road from "./road.js?v=20261225i";
 
-const V = "20261225e";
+const V = "20261225i";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening" };
 const STAGE_KEY = "chess-coach.road.stage";     // the stage that is open, for this visit
-// Where each stage is on the painting (art/recommend-banner-phone.webp), in percent from its left and top:
-// the desk with the open book, the first stairs, the knight and the rook, the stairs above them,
-// the chess table, and the king in the window.
-const PLACES = [[62, 87], [24, 80], [64, 65], [38, 52], [57, 38], [50, 17]];
+// The way up the stairs of the painting (art/recommend-banner-phone.webp), from the open book to the king, in percent
+// from its left and top. A point with a third number is the place of that stage: the floor by the desk, the first
+// stairs, the steps by the knight, the long flight, the chess table, the last flight. Each is level with its rung
+// of the ladder beside the painting, whose seven rows are the king's (the goal) and the six stages.
+const WAY = [[64, 86.5], [56, 91], [48, 93, 0], [32, 94], [21, 89], [20, 83], [22, 79, 1], [28, 76], [42, 73], [55, 71], [50, 68.5], [44, 66, 2], [37, 60], [28, 56],
+  [38, 52], [48, 49, 3], [60, 45.5], [70, 42], [60, 39.8, 4], [40, 38], [22, 34], [15, 29], [28, 25.5], [42, 23, 5], [50, 20.5]];
+const ART = [697, 1472];      // the painting's size: the way is drawn in its pixels
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let app = null, turn = 0;
@@ -199,7 +202,10 @@ function forkStop(stop, index, mine) {
   if (!options.length) return null;
   // The opening someone plays in their games, or began here, comes first.
   const most = Math.max(...options.map((o) => o.games));
-  for (const o of options) o.mine = most >= 2 && o.games === most;
+  for (const o of options) {
+    o.mine = most >= 2 && o.games === most;
+    if (o.mine && !o.part) { o.sub = "You play this"; o.yours = true; }
+  }
   const order = (o) => (o.mine ? 0 : o.begun || o.part ? 1 : 2);
   options.sort((a, b) => order(a) - order(b));
   const best = options.find((o) => o.done) || options[0];
@@ -248,10 +254,12 @@ function build() {
   const place = road.standing(games), at = place ? place.stage : 0;
   // Next: the first stop that is not done, from your stage on; before that a gap that your games show.
   const ahead = [...stages.slice(at), ...stages.slice(0, at)].flatMap((s) => s.stops).filter((s) => !s.done);
-  const weak = app.spot(), gap = weak && weak.theme && stages.slice(0, at + 1).flatMap((s) => s.stops).find((s) => !s.done && s.theme === weak.theme);
-  const next = gap || ahead[0] || null;
-  if (next) next.next = true;
-  return { stages, place, next, gap: Boolean(gap) };
+  // A weak spot names a puzzle theme, or "endgame" or "opening": then the first ending or fork that is open.
+  const fits = (s, theme) => (theme === "endgame" ? s.kind === "endings" : theme === "opening" ? s.fork : s.theme === theme);
+  const weak = app.spot(), gap = weak && weak.theme && stages.slice(0, at + 1).flatMap((s) => s.stops).find((s) => !s.done && fits(s, weak.theme));
+  // In every stage the first stop that is open is marked: there it goes on.
+  for (const stage of stages) { const first = stage.stops.find((s) => !s.done); if (first) first.next = true; }
+  return { stages, place, next: gap || ahead[0] || null, gap: Boolean(gap) };
 }
 
 // ------------------------------------------------------------ the page
@@ -260,43 +268,68 @@ const rangeOf = (signs, i) => (i ? `${signs[i - 1]} to ${signs[i]}` : `under ${s
 const bar = (part, done) => `<span class="road-bar"><i style="width:${done ? 100 : Math.round(part * 100)}%"></i></span>`;
 const face = (src) => (src ? `<img class="road-face" src="${esc(src)}?v=${V}" alt="" loading="lazy" width="96" height="96">` : "");
 
+// A stop: over its board the place in the stage's order and what kind it is, so that nothing covers a piece.
 function tile(stop, no) {
   return `<button class="road-tile ${stop.kind}${stop.done ? " done" : ""}${stop.next ? " next" : ""}" data-road-go="${stop.key}">
-      <span class="road-pic">${stop.pic}${no ? `<i class="road-no">${no}</i>` : ""}<span class="road-kind">${KIND[stop.kind]}</span>${face(stop.face)}${stop.done ? '<i class="road-tick">✓</i>' : ""}</span>
+      <span class="road-tag"><i class="road-no">${stop.done ? "✓" : no}</i><span class="road-kind">${KIND[stop.kind]}</span>${face(stop.face)}</span>
+      <span class="road-pic">${stop.pic}</span>
       ${bar(stop.part, stop.done)}<b>${esc(stop.name)}</b>${stop.sub ? `<small>${esc(stop.sub)}</small>` : ""}
     </button>`;
 }
+// A fork: its openings side by side with "or" between them, the one you play first.
 function fork(stop) {
-  return `<div class="road-fork${stop.done ? " done" : ""}${stop.next ? " next" : ""}">
-      <h4>${esc(stop.name)}${stop.options.length > 1 ? " <small>pick one</small>" : ""}</h4>
-      <div class="road-tiles">${stop.options.map((o, k) => `<button class="road-tile ${stop.kind}${o.done ? " done" : ""}${o.mine ? " mine" : ""}" data-road-go="${stop.key}" data-road-pick="${k}">
-        <span class="road-pic">${o.pic}<span class="road-kind">${o.mine ? "You play this" : KIND[stop.kind]}</span>${o.done ? '<i class="road-tick">✓</i>' : ""}</span>
-        ${bar(o.part, o.done)}<b>${esc(o.name)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}
+  const n = stop.options.length, [name, more] = stop.name.split(": ");
+  return `<div class="road-fork${n > 3 || stop.name.length > n * 11 ? " wide" : ""}${stop.done ? " done" : ""}${stop.next ? " next" : ""}" style="--n:${n}">
+      <h4>${esc(name)}${more ? ` <small>${esc(more)}</small>` : ""}</h4>
+      <div class="road-opts">${stop.options.map((o, k) => `<button class="road-tile ${stop.kind}${o.done ? " done" : ""}${o.mine ? " mine" : ""}" data-road-go="${stop.key}" data-road-pick="${k}">
+        <span class="road-pic">${o.pic}${k < n - 1 ? '<i class="road-or">or</i>' : ""}</span>
+        ${bar(o.part, o.done)}<b>${o.done ? '<i class="road-tick">✓</i> ' : ""}${esc(o.name)}</b>${o.sub ? `<small${o.yours ? ' class="yours"' : ""}>${esc(o.sub)}</small>` : ""}
       </button>`).join("")}</div>
     </div>`;
 }
-function stageHtml(stage, signs) {
-  return `<header class="road-stage-head"><h3>${esc(stage.name)}</h3><span class="road-range">${rangeOf(signs, stage.at)}</span><span class="road-count">${stage.done}/${stage.total}</span></header>
-    ${stage.forks.map(fork).join("")}
-    <div class="road-tiles road-seq">${stage.seq.map((stop, k) => tile(stop, k + 1)).join("")}</div>`;
+function stageHtml(m, at, signs) {
+  const stage = m.stages[at], turn = (to, text) => (m.stages[to] ? `<button class="road-turn-to" data-road-stage="${to}">${text(esc(m.stages[to].name))}</button>` : "<span></span>");
+  return `<header class="road-stage-head"><h3>${esc(stage.name)}</h3><span class="road-range">${rangeOf(signs, at)}</span><span class="road-count">${stage.done}/${stage.total}</span></header>
+    ${stage.forks.length ? `<div class="road-forks">${stage.forks.map(fork).join("")}</div>` : ""}
+    <div class="road-tiles road-seq">${stage.seq.map((stop, k) => tile(stop, k + 1)).join("")}</div>
+    <nav class="road-turn">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
 }
 function nextHtml(m) {
   const stop = m.next;
   if (!stop) return "";
-  const name = stop.fork ? `${stop.name}: ${stop.sub}` : stop.name;
+  const name = stop.fork ? `${stop.name.split(": ")[0]}: ${stop.sub}` : stop.name;
   return `<button class="road-next card" data-road-go="${stop.key}">
-      <span class="road-pic">${stop.pic}${face(stop.face)}</span>
+      <span class="road-pic">${stop.pic}</span>
       <span class="road-next-what"><span class="tile-badge${m.gap ? " weak" : ""}">${m.gap ? "Your biggest gain" : "Next"}</span><b>${esc(name)}</b><small>${KIND[stop.kind]} · ${esc(m.stages[stop.stage].name)}</small></span>
       <span class="btn">${stop.part ? "Go on" : "Start"}</span>
     </button>`;
 }
-// The staircase: his painting, a mark on it for every stage, and the stages beside it, the last on top.
+
+// A smooth line through the points of the way from `from` to `to`, in the painting's pixels.
+function wayPath(from, to) {
+  const p = WAY.map(([x, y]) => [(x * ART[0]) / 100, (y * ART[1]) / 100]), n = (v) => Math.round(v * 10) / 10;
+  let d = `M${n(p[from][0])} ${n(p[from][1])}`;
+  for (let i = from; i < to; i += 1) {
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)];
+    d += `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (e[0] - b[0]) / 6)} ${n(c[1] - (e[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`;
+  }
+  return d;
+}
+// The staircase: his painting with the way up its stairs, and beside it the goal and the six stages, the last on top.
 function mapHtml(m, open, signs) {
-  const now = m.place ? m.place.stage : -1, top = m.place && m.place.road >= road.EDGES[road.EDGES.length - 1];
-  const spot = ([x, y], i) => `<i class="road-spot${i === now ? " now" : i < now ? " done" : ""}" style="left:${x}%;top:${y}%">${i === now ? PIECES[top ? "Q" : "P"] : ""}</i>`;
+  const last = WAY.length - 1, top = Boolean(m.place) && m.place.road >= road.EDGES[road.EDGES.length - 1];
+  const now = m.place ? m.place.stage : -1, here = top ? last : WAY.findIndex((point) => point[2] === now);
+  const spots = WAY.map((point, k) => ({ k, x: point[0], y: point[1], stage: point[2] })).filter((spot) => spot.stage !== undefined);
+  const goal = signs[signs.length - 1];
   return `<div class="road-map card">
-      <div class="road-art"><img src="art/recommend-banner-phone.webp?v=${V}" alt="" width="697" height="1472">${PLACES.map(spot).join("")}</div>
-      <ol class="road-ladder">${m.stages.slice().reverse().map((stage) => `<li><button class="road-rung${stage.at === now ? " now" : stage.at < now ? " done" : ""}${stage.at === open ? " on" : ""}" data-road-stage="${stage.at}" aria-pressed="${stage.at === open}">
+      <div class="road-art"><img src="art/recommend-banner-phone.webp?v=${V}" alt="" width="${ART[0]}" height="${ART[1]}">
+        <svg class="road-way" viewBox="0 0 ${ART[0]} ${ART[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="${wayPath(Math.max(0, here), last)}"/>${here > 0 ? `<path class="behind" d="${wayPath(0, here)}"/>` : ""}</svg>
+        ${spots.map((spot) => `<button class="road-spot${!top && spot.stage === now ? " now" : spot.k < here ? " done" : ""}${spot.stage === open ? " on" : ""}" data-road-stage="${spot.stage}" style="left:${spot.x}%;top:${spot.y}%" aria-label="${esc(m.stages[spot.stage].name)}">${!top && spot.stage === now ? PIECES.P : ""}</button>`).join("")}
+        ${top ? `<i class="road-spot now" style="left:${WAY[last][0]}%;top:${WAY[last][1]}%">${PIECES.Q}</i>` : ""}
+      </div>
+      <ol class="road-ladder">
+        <li class="road-goal${top ? " now" : ""}"><span class="road-goal-piece">${PIECES.K}</span><b>${goal}</b>${goal === 2000 ? "" : "<small>2000 on Chess.com</small>"}</li>
+        ${m.stages.slice().reverse().map((stage) => `<li><button class="road-rung${!top && stage.at === now ? " now" : stage.at < now || top ? " done" : ""}${stage.at === open ? " on" : ""}" data-road-stage="${stage.at}" aria-pressed="${stage.at === open}">
         <span class="road-rung-name"><b>${esc(stage.name)}</b><small>${rangeOf(signs, stage.at)}</small></span>
         <span class="road-count">${stage.total && stage.done === stage.total ? "✓" : `${stage.done}/${stage.total}`}</span>
       </button></li>`).join("")}</ol>
@@ -331,8 +364,8 @@ function scaleHtml(p) {
 function draw(keep = false) {
   const m = build(), signs = road.signs(pool(m));
   let open = Number.NaN;
-  try { open = Number.parseInt(sessionStorage.getItem(STAGE_KEY), 10); } catch (err) { /* the stage of what comes next */ }
-  if (!(open >= 0 && open < m.stages.length)) open = m.next ? m.next.stage : m.place ? m.place.stage : 0;
+  try { open = Number.parseInt(sessionStorage.getItem(STAGE_KEY), 10); } catch (err) { /* the stage of your rating */ }
+  if (!(open >= 0 && open < m.stages.length)) open = m.place ? m.place.stage : 0;
   const y = window.scrollY;
   app.view.innerHTML = `<div class="road">
       <div class="road-side">
@@ -342,24 +375,32 @@ function draw(keep = false) {
       </div>
       <div class="road-main">
         ${nextHtml(m)}
-        <section class="road-stage" id="road-stage">${stageHtml(m.stages[open], signs)}</section>
+        <section class="road-stage" id="road-stage">${stageHtml(m, open, signs)}</section>
       </div>
     </div>`;
   if (keep) window.scrollTo(0, y);
-  const stops = new Map(m.stages.flatMap((s) => s.stops).map((s) => [s.key, s]));
-  for (const b of app.view.querySelectorAll("[data-road-go]")) b.onclick = () => {
-    const stop = stops.get(b.dataset.roadGo), picked = stop && stop.fork && b.dataset.roadPick ? stop.options[Number(b.dataset.roadPick)] : stop;
+  const page = app.view.firstElementChild, stops = new Map(m.stages.flatMap((s) => s.stops).map((s) => [s.key, s]));
+  // Another stage: only its rung, its place on the painting and the stops change, so the painting stays as it is.
+  const turnTo = (at) => {
+    try { sessionStorage.setItem(STAGE_KEY, String(at)); } catch (err) { /* this page only */ }
+    for (const b of page.querySelectorAll(".road-map [data-road-stage]")) {
+      const on = Number(b.dataset.roadStage) === at;
+      b.classList.toggle("on", on);
+      if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(on));
+    }
+    const stage = document.getElementById("road-stage");
+    stage.innerHTML = stageHtml(m, at, signs);
+    // On a phone the stage is under the staircase: bring its head into view.
+    const box = stage.getBoundingClientRect();
+    if (box.top > window.innerHeight * 0.6 || box.top < 0) window.scrollTo({ top: window.scrollY + box.top - 12, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  page.onclick = (e) => {
+    const to = e.target.closest("[data-road-stage]"), b = e.target.closest("[data-road-go]");
+    if (to) { app.track("road-stage"); turnTo(Number(to.dataset.roadStage)); return; }
+    const stop = b && stops.get(b.dataset.roadGo), picked = stop && stop.fork && b.dataset.roadPick ? stop.options[Number(b.dataset.roadPick)] : stop;
     if (!picked) return;
     app.track(`road-${stop.kind}`);
     picked.go();
-  };
-  for (const b of app.view.querySelectorAll("[data-road-stage]")) b.onclick = () => {
-    try { sessionStorage.setItem(STAGE_KEY, b.dataset.roadStage); } catch (err) { /* this page only */ }
-    app.track("road-stage");
-    draw(true);
-    // On a phone the stage is under the staircase: bring its head into view.
-    const stage = document.getElementById("road-stage"), box = stage.getBoundingClientRect();
-    if (box.top > window.innerHeight * 0.6 || box.top < 0) window.scrollTo({ top: window.scrollY + box.top - 12, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   wireSet(m);
 }

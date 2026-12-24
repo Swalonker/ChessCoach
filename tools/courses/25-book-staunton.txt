@@ -23,23 +23,22 @@ blurb: The endings chapter of the old Staunton handbook: thirty-eight positions,
 > Five positions with a bare king on the other side. The method is always the same: take squares away until the king stands on the edge, then bring your own king up.
 | To play with correctness and skill the ends of games, is an important but a very rare accomplishment, except among the very best players. In order to assist the learner as much as possible in this branch of the game, we present a number of end positions, with the proper play necessary in each case. Our selection of positions is necessarily very limited; but those we give will serve to show the careful play that is requisite even when the stronger party feels sure of success, and the danger of defeat if he suffer his vigilance to be relaxed for a moment.
 ## King and queen against king
-| Diagram 1. King and queen against king.
+| King and queen against king.
 fen: 2k5/8/1Q2K3/8/8/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 1
+source: The Blue Book of Chess, chapter VII
 1. Qa7 {The queen shuts the king on the last rank and leaves it one square, d8. A check on b7 would let it run.} 1... Kd8 {The only move.} 2. Qb8# {Mate. Your king guards d7 and e7, the queen does the rest.}
 = Do not check: take squares away, and leave the king a move so that it is not stalemate.
 ! 0 3 | The black king is on the edge and your king stands close. What is the idea? | A quiet queen move that leaves the king one square, and mate next move | Check on b7 at once ~ The king walks to d8 and you have to start again. | Bring your king closer first ~ The king is close enough. The queen can finish in two moves.
 
 ## King and rook against king
-| Diagram 2. King and rook against king.
+| King and rook against king.
 fen: 4k3/8/8/8/8/8/8/4K2R w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 2
+source: The Blue Book of Chess, chapter VII
 1. Rh7 {The rook takes the seventh rank, and the king can never leave the last one.} 1... Kf8 {The king comes at the rook.} 2. Ke2 {Your king sets off. The rook cannot mate alone.} 2... Kg8 {It attacks the rook.} 3. Ra7 {The rook goes to the far end of the same rank, out of reach.} 3... Kf8 {Back towards the centre.} 4. Ke3 {One step.} 4... Ke8 5. Ke4 {Another.} 5... Kd8 6. Kd5 {Your king heads for the sixth rank, facing his king.} 6... Kc8 7. Kd6 {Now the king is nearly boxed in.} 7... Kb8 8. Rc7 {The rook cuts off the c-file. Black has two squares left.} 8... Ka8 9. Kc6 {Come closer, but leave him b8.} 9... Kb8 10. Kb6 {Your king faces his king with one square between, so a check on the last rank will be mate.} 10... Ka8 {The only move.} 11. Rc8# {Mate.}
 = The rook holds the king on the edge, the king walks up, and when the kings face each other the rook mates.
 ## The rook waits a move
-| Diagram 3.
 fen: 3k4/8/3K4/3R4/8/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 3
+source: The Blue Book of Chess, chapter VII
 1. Ra5 {The kings already face each other, but a check now is not mate. So the rook waits, and the king must step aside. The book notes that Rg5 does the same.} 1... Ke8 {If the king goes the other way, to c8, see the small board.} 2. Rf5 {The rook waits again, one file beyond the king. He has to come back.} 2... Kd8 {The only move, and now he faces your king.} 3. Rf8# {Mate.}
 = When a check is not yet mate, make a waiting move with the rook, and the king must walk into it.
 | 1.Ra5, or Rg5. If 1...Kc8 2.Rb5. If 1...Ke8 2.Rf5 Kd8 3.R mates at f8 (or, on the other side, at b8).
@@ -47,15 +46,15 @@ source: The Blue Book of Chess, chapter VII, diagram 3
 ! 0 5 | The kings face each other, but a rook check now only drives the king out. What is the idea? | A waiting move with the rook along its rank, so the king has to step aside and come back | Check on the last rank straight away ~ There is no check on the last rank yet, and a check from the side lets the king out. | Bring the king closer ~ Your king is as close as it can get. It must stay where it is.
 
 ## King and two bishops against king
-| Diagram 4. King and two bishops against king.
+| King and two bishops against king.
 fen: 4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 4
+source: The Blue Book of Chess, chapter VII
 1. Bh3 {The two bishops work side by side, and together they build a wall the king cannot cross. This one takes d7 and c8.} 1... Kd8 2. Bf4 {The second bishop takes c7 and b8. The king is shut in on the right.} 2... Ke7 3. Ke2 {Now your king comes up. The bishops cannot do it alone.} 3... Kf6 4. Kf3 4... Ke7 5. Bf5 {The bishops stand side by side and take the sixth rank squares from him.} 5... Kf6 6. Kg4 {Your king goes round.} 6... Ke7 7. Kg5 7... Kd8 8. Kf6 {The king reaches the sixth rank. Black is held to the last rank.} 8... Ke8 9. Bc7 {This takes d8, so the king must go towards the corner.} 9... Kf8 10. Bd7 {And this takes e8. He is driven one way only.} 10... Kg8 11. Kg6 {Your king follows, facing him.} 11... Kf8 12. Bd6+ {Check. He goes to the corner side.} 12... Kg8 13. Be6+ {Check again.} 13... Kh8 14. Be5# {Mate on the long diagonal. The book only says: the queen's bishop checkmates.}
 = The bishops side by side make the wall, the king pushes, and the last three moves are checks towards the corner.
 ## King, bishop and knight against king
-| Diagram 5. King, bishop, and knight, against king.
+| King, bishop, and knight, against king.
 fen: 7k/8/5K2/5BN1/8/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 5
+source: The Blue Book of Chess, chapter VII
 1. Nf7+ {The king stands in the wrong corner: h8 is dark and your bishop is light. Mate is only possible in a light corner, so you drive him all the way to a8. The knight starts by taking h8.} 1... Kg8 2. Be4 {A waiting move.} 2... Kf8 3. Bh7 {The bishop takes g8. The king has to walk away from this corner.} 3... Ke8 4. Ne5 {The knight heads for d7, to take the next squares.} 4... Kf8 {He tries to go back.} 5. Nd7+ {Check, and f8 is closed for good.} 5... Ke8 6. Ke6 {Your king follows along the sixth rank.} 6... Kd8 7. Kd6 7... Ke8 {The best try: back again.} 8. Bg6+ {Check. The bishop takes e8 and f7.} 8... Kd8 9. Nc5 {The knight goes ahead to b7.} 9... Kc8 10. Bf7 {A waiting move that also keeps e8 shut.} 10... Kd8 11. Nb7+ {Check. Now d8 is closed.} 11... Kc8 12. Kc6 {Follow him.} 12... Kb8 13. Kb6 13... Kc8 14. Be6+ {Check: c8 is closed.} 14... Kb8 15. Nc5 {The knight comes back to give the last checks.} 15... Ka8 16. Bd7 {A waiting move. A check here would be stalemate next move, so the bishop only guards c8.} 16... Kb8 17. Na6+ {Check.} 17... Ka8 18. Bc6# {Mate in the light corner.}
 = Bishop and knight can mate only in a corner of the bishop's colour. The knight and bishop close one square after another, and the king follows on the sixth rank.
 ! 0 5 | The black king is in the dark corner h8, and your bishop moves on light squares. What is the idea? | Drive the king along the edge to a8, the corner of the bishop's colour: knight to f7 first, to take h8 away | Mate him where he stands, in the h8 corner ~ There is no mate there: the bishop can never attack h8. | Keep checking with the knight ~ Checks alone let the king slip out into the middle of the board.
@@ -65,9 +64,9 @@ source: The Blue Book of Chess, chapter VII, diagram 5
 | The two Knights, with the assistance of the King, cannot force checkmate, except in some very rare cases.
 | When one Pawn only is left on the board, supported by its King, and the adverse King is either in front of the Pawn, or within such distance as to be able to intercept it, it becomes a point of great nicety in some cases, to calculate whether or not you have the power of Queening the Pawn, and therefore of winning the game. This frequently depends upon your gaining the opposition, which you cannot always do.
 ## The pawn that does not check
-| In the next position (see Diagram 6) you have the opposition, and if Black have to play you will win. Thus:
+| In the next position you have the opposition, and if Black have to play you will win. Thus:
 fen: 5k2/8/4PK2/8/8/8/8/8 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 6
+source: The Blue Book of Chess, chapter VII
 1... Ke8 {Black has to move, and both moves lose. He goes in front of the pawn.} 2. e7 {The pawn reaches the seventh rank without giving check.} 2... Kd7 {His only move. The book prints "K to his 2d", which is the pawn's square.} 3. Kf7 {Your king guards the queening square.} 3... Kd6 {Nothing helps.} 4. e8=Q {A new queen.}
 = If the pawn reaches the seventh rank without giving check, you win. If it gives check there, it is only a draw.
 | But if you move first, the game is drawn; for if you play e7+, Black moves King to e8, and you must either abandon the Pawn or give stalemate. You will find, on trial, that any other mode of play on your part will produce the same result, from which is deduced this important general rule:
@@ -76,18 +75,17 @@ source: The Blue Book of Chess, chapter VII, diagram 6
 ! 1 3 | Black has just stepped in front of your pawn. Your king stands beside it. What is the idea? | Push the pawn to the seventh rank now, because it does not give check | Move the king to e5 and wait ~ Then Black gets the opposition back and it is a draw. | Go round with the king to g7 ~ The king leaves the pawn, and Black simply takes it.
 
 ## The king on the sixth rank
-| In this position (see Diagram 7), you will win either with or without the move; for if Black have to play, he is forced to allow your King to be moved either to f7 or d7; and if you move you gain the opposition, by playing K to f6 or d6, and then pawn to e6.
+| In this position, you will win either with or without the move; for if Black have to play, he is forced to allow your King to be moved either to f7 or d7; and if you move you gain the opposition, by playing K to f6 or d6, and then pawn to e6.
 fen: 4k3/8/4K3/4P3/8/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 7
+source: The Blue Book of Chess, chapter VII
 1. Kd6 {Step aside. The book: you gain the opposition by going to f6 or d6, and then the pawn goes to e6.} 1... Kd8 {He faces your king.} 2. e6 {Now the pawn moves, and Black has to give way.} 2... Ke8 3. e7 {To the seventh without check: the rule of the last example.} 3... Kf7 4. Kd7 {The king guards e8, and the pawn queens.}
 = Your king on the sixth rank in front of its pawn wins, whoever is to move.
 | It is evident that this would equally hold good if your Pawn were any number of squares less advanced; so that you invariably win, if you can succeed in placing your King on the sixth square of the file occupied by your Pawn, and in front of it; provided, of course, that the single King cannot attack the Pawn, so as to compel you to retreat in order to support it. It is perhaps scarcely necessary to observe, that if the Pawn be upon either of the Rooks' files, these remarks will not apply: this contingency will be considered hereafter.
 |? 4k3/8/4K3/4P3/8/8/8/8 b - - 0 1 ; Kd8 Kf7 Kd7 e6+ ; Black to move: whichever way he steps, your king goes to the seventh rank on the other side.
 ## Lead with the king
-| Diagram 8.
 fen: 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 8
-1. Kd2 {The king goes first. The pawn stays at home, so that it has spare moves later.} 1... Ke7 2. Ke3 2... Ke6 3. Ke4 {Your king is in front of the pawn and faces his king. He has to give way.} 3... Kf6 4. Kd5 {Go round on the other side.} 4... Ke7 5. Ke5 {Face him again.} 5... Kf7 6. Kd6 {The sixth rank is in sight.} 6... Ke8 7. Ke6 {The king stands on the sixth rank in front of its pawn. That is Diagram 7, and the pawn can now walk up behind.}
+source: The Blue Book of Chess, chapter VII
+1. Kd2 {The king goes first. The pawn stays at home, so that it has spare moves later.} 1... Ke7 2. Ke3 2... Ke6 3. Ke4 {Your king is in front of the pawn and faces his king. He has to give way.} 3... Kf6 4. Kd5 {Go round on the other side.} 4... Ke7 5. Ke5 {Face him again.} 5... Kf7 6. Kd6 {The sixth rank is in sight.} 6... Ke8 7. Ke6 {The king stands on the sixth rank in front of its pawn. That is the position on the board, and the pawn can now walk up behind.}
 = King first, pawn last. Get the king to the sixth rank in front of the pawn.
 | 6.Kd6. If he play 6...Kf6, you advance the pawn to e4, then to e5, and on his afterwards moving King to e8, you gain the opposition, as shown before. 6...Ke8, or to f8. 7.Ke6. And then advances Pawn, winning.
 |? @11 ; Kf6 e4 Kf7 e5 Ke8 Ke6 ; If 6...Kf6, the pawn comes up to e5, and when he goes back you take the opposition.
@@ -97,23 +95,23 @@ source: The Blue Book of Chess, chapter VII, diagram 8
 | Next, suppose Black has the move, and he will draw:
 fen: 4k3/8/8/8/8/8/4P3/4K3 b - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 8
+source: The Blue Book of Chess, chapter VII
 1... Ke7 {You come forward at once.} 2. Kd2 2... Ke6 3. Ke3 3... Ke5 {Your king got there first. Now it is White who cannot get in front of his pawn.} 4. Kd3 4... Kd5 {Face him wherever he goes.} 5. e3 {The book: or to e4 with check, and Black again goes to e5.} 5... Ke5 {Straight in front of the pawn.}
 = With the move, the defending king takes the opposition first, and the pawn cannot get through.
 | 1...Ke7 2.Kd2 Ke6 3.Ke3 Ke5 4.Kd3 Kd5 5.e3, or to e4 with check, 5...Ke5. And it is clear that, play as you may, you can only draw the game.
 ## The rook's pawn
-| The only exception in all the foregoing cases is to be found, as has already been remarked, when the Pawn is upon either of the Rooks' files. In these instances, Black will invariably draw the game when his King can be placed on any part of the file in front of the Pawn, it being quite immaterial at what distance the adverse King and Pawn may be. Even, as in the next example, the player of the single King will draw the game, if he have not the move, against two Pawns in a somewhat similar position. (See Diagram 9.)
+| The only exception in all the foregoing cases is to be found, as has already been remarked, when the Pawn is upon either of the Rooks' files. In these instances, Black will invariably draw the game when his King can be placed on any part of the file in front of the Pawn, it being quite immaterial at what distance the adverse King and Pawn may be. Even, as in the next example, the player of the single King will draw the game, if he have not the move, against two Pawns in a somewhat similar position. (See this position.)
 fen: 8/K1k5/P1P5/8/8/8/8/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 9
+source: The Blue Book of Chess, chapter VII
 1. Ka8 {White is two pawns up, but his king is shut in front of his own pawn. This is his only king move.} 1... Kc8 {Stay next to him. The book: Black must reply by king to c8.} 2. a7 {If he pushes the other pawn, you take it: see the small board.} 2... Kc7 {Back again, and White has no move left. Stalemate.}
 = A king shut in the corner in front of its rook's pawn cannot get out, even with a second pawn to help.
 | For White being to move, he can only play Ka8, to which Black must reply by Kc8; and if White then advance the c-pawn, it will be taken: or if he play the a-pawn, Black returns Kc7, and his adversary is stalemated.
 |? @2 ; c7 Kxc7 a7 Kc8 ; If the c-pawn moves, you take it, and it is stalemate all the same.
 ## Two united pawns
-| Two united Pawns, with their King, always win against King alone. Another advantage in having two Pawns thus situated is, that they can always maintain themselves until the arrival of the King to their support; for should one be taken, the other will advance to Queen. In the next position (see Diagram 10), White wins by advancing Kg5, then Queening Rook's Pawn, and upon that being taken, playing Kh6, or f6, having the opposition.
+| Two united Pawns, with their King, always win against King alone. Another advantage in having two Pawns thus situated is, that they can always maintain themselves until the arrival of the King to their support; for should one be taken, the other will advance to Queen. In the next position, White wins by advancing Kg5, then Queening Rook's Pawn, and upon that being taken, playing Kh6, or f6, having the opposition.
 fen: 7k/7P/6P1/8/7K/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 10
+source: The Blue Book of Chess, chapter VII
 1. Kg5 {The king comes up. Black has only one move, so there is no stalemate.} 1... Kg7 2. h8=Q+ {You give the rook's pawn away to pull his king into the corner.} 2... Kxh8 3. Kh6 {The opposition: your king faces his, and it is his move. The book notes that Kf6 wins too.} 3... Kg8 4. g7 {To the seventh without check.} 4... Kf7 5. Kh7 {The king guards g8.}
 = Give up one pawn to win the opposition for the other.
 ! 2 5 | His king blocks your pawns from g7, and the g-pawn cannot move. What is the idea? | Queen the rook's pawn as a gift: his king has to take in the corner, and your king takes the opposition | Wait with the king on f5 ~ Then he shuffles between g7 and h8 and you make no progress. | Bring the king to h5 and guard the g-pawn ~ The g-pawn is safe already. Only giving up the h-pawn opens the way.
@@ -122,34 +120,34 @@ source: The Blue Book of Chess, chapter VII, diagram 10
 > The queen beats a knight, a bishop or a rook, and usually a rook with a pawn. Against two bishops that stand well it is only a draw.
 | (In all cases, each party is of course understood to have a King in addition to the Pieces named.)
 ## Queen against knight
-| Queen against a knight or bishop. Diagram 11.
+| Queen against a knight or bishop.
 fen: 8/8/8/3kn3/Q7/4K3/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 11
+source: The Blue Book of Chess, chapter VII
 1. Qd4+ {Check. The queen drives the king back from the centre.} 1... Ke6 2. Ke4 {Your king comes up beside the queen. King and queen work together.} 2... Ng6 3. Qb6+ {Check: one rank further back.} 3... Kf7 4. Kf5 {The king attacks the knight.} 4... Ne7+ {It checks and stays close to its king.} 5. Kg5 5... Nd5 6. Qd6 {The queen takes the knight's best squares.} 6... Ne7 7. Qf6+ {Check. The king has to leave the knight's side.} 7... Ke8 8. Qe6 {The knight is pinned and cannot move.} 8... Kd8 9. Kf6 {Now the king attacks it as well.} 9... Nc8 {It runs.} 10. Qc6 {And it is caught: the knight has no safe square and its king cannot help.}
 = Bring the king up to help the queen, push the other king back, and the knight runs out of safe squares.
 | And you must win the Knight. The Queen also easily wins against a Bishop.
 ## Queen against rook
-| Queen against rook. Diagram 12.
+| Queen against rook.
 fen: 8/3K4/8/2r5/2k1Q3/8/8/8 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 12
+source: The Blue Book of Chess, chapter VII
 1... Kb3 {Black is to move. His king walks away from the pin.} 2. Ke6 {Your king has to come nearer first.} 2... Rc2 3. Kd5 3... Kb2 4. Kd4 4... Ka1 {The king hides in the corner, with the rook beside it.} 5. Kd3 {Close enough. Now the queen can go to work.} 5... Rb2 6. Qa4+ {Check. The book prints "king's rook's 4th", which is not a check. The queen's rook's fourth is the move.} 6... Kb1 7. Kc3 {The king takes b3 and c2 from him and threatens mate.} 7... Rh2 {The rook has to leave its king. That is what you were waiting for.} 8. Qb5+ {Check. A staircase of checks brings the queen to a square that attacks the rook too.} 8... Ka1 9. Qa6+ {Check.} 9... Kb1 10. Qb6+ {Check.} 10... Ka2 11. Qa7+ {Check.} 11... Kb1 12. Qb8+ {Check, and the queen attacks the rook on h2 along the diagonal.}
 = Force the rook away from its king, then check until the queen attacks king and rook at once.
 | Then takes Rook, and wins.
 ! 12 2 | The rook stands next to its king, and you cannot take it. Your king is close. What is the idea? | A quiet king move that threatens mate, so the rook has to leave its king | Keep checking with the queen ~ The checks lead nowhere while the rook can block next to its king. | Attack the rook with the queen ~ It is defended by the king. First they must be separated.
 
 ## Queen against rook and pawn
-| With few exceptions, arising from peculiar situations, the Queen wins also against a Rook and Pawn. Diagram 13, illustrating a won game, is from Philidor. White moves and wins.
+| With few exceptions, arising from peculiar situations, the Queen wins also against a Rook and Pawn. Illustrating a won game, is from Philidor. White moves and wins.
 fen: 8/4k3/3p4/4r3/5K2/3Q4/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 13
+source: The Blue Book of Chess, chapter VII
 1. Qh7+ {Check. The rook is guarded by the pawn and the pawn by the king: a little fortress. The queen has to get behind it.} 1... Ke6 {Best, says the book.} 2. Qc7 {Behind the pawn.} 2... Rc5 3. Qd8 {The book: this is the position White must gain, to force the king to d5, in front of his pawn.} 3... Re5 4. Qe8+ {Check.} 4... Kd5 5. Qc8 {The king is cut off from the pawn's other side.} 5... Re4+ {A check.} 6. Kf5 6... Re5+ 7. Kf6 {Your king creeps in behind the rook.} 7... Re4 8. Qf5+ {Check.} 8... Re5 9. Qd3+ {Check.} 9... Kc5 10. Qd2 {A quiet move. Black has to loosen something.} 10... Kc6 11. Qd4 11... Kd7 12. Qc4 {The king is not allowed back to c6 in peace.} 12... Rc5 13. Qf7+ {Check.} 13... Kc6 14. Ke7 {Your king is now behind the pawn too.} 14... Re5+ 15. Kd8 15... Rc5 16. Qd7+ {Check.} 16... Kd5 17. Ke7 17... Rc6 18. Qf5+ {Check.} 18... Kc4 19. Kd7 {The king attacks the rook, and the rook is tied to the pawn.} 19... Rc5 20. Qe4+ {Check. The king is driven off.} 20... Kb3 21. Kxd6 {The pawn falls, and queen against rook is the win you already know.}
 = Get the queen behind the pawn, bring the king round, and the defenders get in each other's way.
 ## Queen against two bishops
 | The Queen usually wins against two of the minor Pieces, at least if they are on different parts of the board, or at a distance from their King. There are, however, many instances in which, by skilful play, the weaker force may draw the game.
 |_ The two Bishops will be able to draw when they can assume such a position in front of their King, that the adverse King cannot approach.
-| Diagram 14. White moves first.
+| White moves first.
 fen: 8/6k1/5bb1/8/Q5K1/8/8/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 14
+source: The Blue Book of Chess, chapter VII
 1. Qd7+ {The queen checks.} 1... Kf8 {Best, with g8, says the book. Stay behind the bishops.} 2. Qe6 2... Kg7 {Back to the bishops.} 3. Kf4 {His king looks for a way in.} 3... Bh7 {One bishop steps back and still guards its squares. The two of them cover every square in front of your king.} 4. Qd7+ 4... Kg6 5. Qe8+ 5... Kg7 6. Kg4 6... Bg6 {The same wall again.} 7. Qe6 7... Bh7 8. Qd7+ 8... Kg6 9. Qe8+ 9... Kg7 10. Kh5 {The king tries the other side.} 10... Bf5 {The bishop takes g4 and g6 from him. He can never come nearer.}
 = Two bishops side by side in front of their king keep the other king out, and the queen alone cannot win.
 | The game is drawn.
@@ -160,48 +158,45 @@ source: The Blue Book of Chess, chapter VII, diagram 14
 > A pawn one step from queening changes everything. With queens on, the defender checks for ever. Against a lone queen, a bishop's pawn or a rook's pawn can save the game by stalemate.
 | Queen against queen and pawn. In cases of this kind the game is usually drawn without difficulty, and most generally so by means of a perpetual check, though the same object may sometimes be attained by an exchange of Queens, when your King is able to stop the Pawn. When, however, the Pawn is advanced to its 7th square, and more particularly if defended by its King, the task is one of more difficulty, and many instructive situations occur where the Pawn may be Queened and the game therefore won. We subjoin an example or two of each kind, by way of illustration.
 ## Checks without end
-| Diagram 15.
 fen: 8/8/3q4/1K6/2Q5/8/5pk1/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 15
+source: The Blue Book of Chess, chapter VII
 1. Qg4+ {Check. Black is a pawn up, one step from a queen. You save yourself with checks.} 1... Qg3 {He blocks with the queen.} 2. Qe4+ {Check again.} 2... Kg1 3. Qd4 {Now the pawn is pinned to the king and cannot queen.} 3... Kh2 4. Qh8+ {Check.} 4... Qh3 5. Qe5+ {Check.} 5... Kg1 6. Qg5+ {Check.} 6... Qg2 7. Qe3 {The pawn is pinned again. He makes no progress.}
 = Against queen and pawn, check and pin, check and pin. He can never both escape the checks and queen.
 | White will always be able to make a drawn game.
 ## The pawn queens
-| Diagram 16.
 fen: 8/8/7K/8/8/3q4/Q1pk4/8 b - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 16
+source: The Blue Book of Chess, chapter VII
 1... Qb5 {Your pawn is pinned. The queen steps to b5, where she covers every check, and White has no good move.} 2. Kh7 {The book: the king moves.} 2... Kd1 {Out of the pin. The pawn is ready.} 3. Qa1+ {A last check.} 3... c1=Q {The pawn queens and blocks the check at the same time. Two queens win.}
 = When your pawn is pinned, put the queen where she stops the checks, then unpin with the king.
 | And wins.
 ## Force the queens off
-| Diagram 17.
 fen: 8/P7/8/8/1PK1k3/8/8/6q1 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 17
+source: The Blue Book of Chess, chapter VII
 1. a8=Q+ {The pawn queens with check. Now you want the queens off, because your other pawn then wins alone.} 1... Kf4 2. Qf8+ {Check.} 2... Ke4 3. Qe7+ {Check.} 3... Kf3 4. Qf6+ {Check.} 4... Ke4 5. Qe6+ {Check.} 5... Kf3 6. Qf5+ {Check. The king is driven to the second rank.} 6... Ke2 7. Qd3+ {Check, and next move the queens come off: after ...Ke1 the queen checks on e3 and offers the trade.}
 = A pawn ahead with queens on: check until you can force the exchange of queens.
 | Then forces an exchange of Queens, and wins with his remaining Pawn.
 ## Queen against a pawn on the seventh
-| Queen against pawn. In all ordinary situations, the Queen of course easily stops a single Pawn and wins against it; if, however, the latter has reached its 7th square, and has the support of its King, there are instances in which the game must be drawn. Our first position (see Diagram 18), will show the method of winning, and we shall afterwards point out the exceptions.
+| Queen against pawn. In all ordinary situations, the Queen of course easily stops a single Pawn and wins against it; if, however, the latter has reached its 7th square, and has the support of its King, there are instances in which the game must be drawn. Our first position, will show the method of winning, and we shall afterwards point out the exceptions.
 fen: 8/8/8/2KQ4/8/8/4pk2/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 18
+source: The Blue Book of Chess, chapter VII
 1. Qf5+ {Check. The plan: check until his king has to step in front of its own pawn. Each time that happens, your king comes one step closer.} 1... Kg2 2. Qe4+ {Check.} 2... Kf2 3. Qf4+ {Check.} 3... Kg2 4. Qe3 {The queen attacks the pawn. He must guard it from f1.} 4... Kf1 5. Qf3+ {Check. Now the king has to go in front of the pawn.} 5... Ke1 6. Kd4 {That is the free move. The king comes closer.} 6... Kd1 7. Qd3+ {Check: the same again.} 7... Ke1 8. Ke3 {The king is here. The pawn is lost.} 8... Kf1 9. Qxe2+ {With check, and mate follows.}
 = Check the king in front of its pawn, and use every such move to bring your own king one step nearer.
 | The same mode of procedure can always be adopted, unless the single Pawn should be either on the Bishop's or Rook's file, in which case Black may usually make a drawn game, owing to the power which he then has of making a stalemate. His having this alternative, however, altogether depends upon the distance which the adverse King may chance to be from the scene of action.
 ! 6 6 | His pawn is one step from queening and your king is far away. Checks alone do not win. What is the idea? | Attack the pawn so that his king has to step in front of it, and use that move to bring your king nearer | Take the pawn as soon as the queen attacks it ~ It is guarded by the king. You need your own king for that. | Run the king over while he queens ~ He queens in one move. The queen has to hold him up with checks first.
 
 ## The bishop's pawn draws
-| In the next position (Diagram 19) the game is drawn.
+| In the next position the game is drawn.
 fen: 8/8/8/2K5/5Q2/8/5pk1/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 19
+source: The Blue Book of Chess, chapter VII
 1. Qg4+ {The same checks as before.} 1... Kh1 {The corner. You do not go in front of the pawn.} 2. Qf3+ {Check.} 2... Kg1 {Next to the pawn again.} 3. Qg3+ {Check. He hopes for the king on f1.} 3... Kh1 {Into the corner, leaving the pawn to be taken. If the queen takes it, you have no move and it is stalemate. So his king never gets its free move.}
 = With a bishop's pawn the king hides in the corner: taking the pawn is stalemate.
 | And it is evident, that if White take the Pawn, his adversary is stalemated. The result is the same when the Pawn is on the Rook's file, as you will at once see by making the experiment.
 ## The exception to the exception
-| The next position (see Diagram 20), is a very ingenious exception to this rule, and will well repay your attention.
+| The next position, is a very ingenious exception to this rule, and will well repay your attention.
 fen: 8/1Q6/1K6/8/8/8/p7/1k6 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 20
+source: The Blue Book of Chess, chapter VII
 1. Kc5+ {Your king is near enough this time. It steps off the file and the queen gives check.} 1... Kc2 {Best, says the book.} 2. Qg2+ {Check.} 2... Kc3 3. Qf1 {The queen guards a1 from the first rank.} 3... Kb2 4. Qe2+ {Check.} 4... Kb3 5. Qd1+ {Check.} 5... Kb2 6. Qd2+ {Check.} 6... Kb1 7. Kb4 {You let him queen.} 7... a1=Q 8. Kb3 {And the new queen cannot stop the mate. The black king is boxed in by its own queen.}
 = A rook's pawn usually draws, but if your king is close you can let it queen and mate anyway.
 | And wins.
@@ -209,102 +204,99 @@ source: The Blue Book of Chess, chapter VII, diagram 20
 # The rook against the minor pieces
 > A rook is stronger than a bishop or a knight, but usually not strong enough to win. These positions show where the line runs.
 ## Rook against bishop: the draw
-| Rook against bishop. Diagram 21.
+| Rook against bishop.
 fen: 8/8/r1B5/8/8/4k3/8/5K2 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 21
+source: The Blue Book of Chess, chapter VII
 1. Bb7 {You hold the draw. The bishop stays on the long diagonal, far from the rook and king.} 1... Rb6 2. Bd5 {Attacked, it moves along the diagonal.} 2... Rb2 3. Bc6 3... Rf2+ {Check.} 4. Kg1 {Towards the corner the bishop does not control. There the rook cannot mate you.} 4... Ke2 5. Bd5 {Just keep the diagonal.} 5... Ke1 6. Bc6 6... Rf6 7. Bb7 7... Rg6+ {Check.} 8. Kh2 8... Kf2 9. Kh3 {The king steps out. There is no mating net.}
 = Against a rook, the bishop draws: keep it on the long diagonal and go with the king to the corner of the other colour.
 | And the game is drawn.
 ## Rook against bishop: a win
-| Diagram 22.
 fen: 6bk/3K3p/7P/8/1p6/8/1P2R3/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 22
+source: The Blue Book of Chess, chapter VII
 1. Rc2 {Here the king is in the wrong corner, the one the bishop cannot guard well, and his own pawn takes a square from him. The rook threatens to pin the bishop from c8.} 1... Bb3 2. Rc8+ {Check.} 2... Bg8 {The bishop is pinned to the king.} 3. Kd6 {A waiting move. Black has only pawn moves left.} 3... b3 4. Rc7 {The rook lets the bishop go, on purpose.} 4... Bd5 {Best, says the book: any bishop move loses it or allows mate.} 5. Kxd5 5... Kg8 6. Ke6 {The king comes to help with the mate.} 6... Kh8 7. Rc8# {Mate.}
 = In the corner of the bishop's own colour the king is in a cage: pin the bishop and wait.
 ## Rook against knight
 | Rook against knight. In ordinary positions, and where the Knight is near to, or cannot be prevented approaching, his King, the weaker party will be able to draw the game. The method of doing so, however, is not very easy, and there are many positions (of which we shall give an example) where the Rook can win.
-| In the following position (see Diagram 23) White will win either with the move or without it.
+| In the following position White will win either with the move or without it.
 fen: 5n1k/R7/5K2/8/8/8/8/8 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 23
+source: The Blue Book of Chess, chapter VII
 1... Nh7+ {Black to move. The knight checks.} 2. Kf7 {Forward, taking g8 from the king.} 2... Ng5+ {Another check.} 3. Kg6 {Now the knight is attacked and mate on a8 is threatened. He cannot meet both.}
 = A knight in the corner beside its king is in trouble: the rook threatens mate and the king attacks the knight.
 | And wins.
 ## Rook and pawn against bishop
-| Rook and pawn against bishop. Diagram 24.
+| Rook and pawn against bishop.
 fen: 5k2/R7/5P2/6K1/8/1b6/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 24
+source: The Blue Book of Chess, chapter VII
 1. Rb7 {The rook chases the bishop off the diagonal that watches f7.} 1... Bc4 2. Rc7 2... Bb5 {Stockfish would not put the bishop here: with the bishop on d5 or a2 Black can still hold. The book's line shows how the win goes once the bishop leaves the long diagonal.} 3. Kf5 {The king goes round to e6.} 3... Be2 {Best.} 4. f7 {The pawn steps forward. If the bishop takes it later, the rook wins the bishop.} 4... Kg7 {Best.} 5. Ke6 5... Bh5 {Best. The bishop attacks the pawn again.} 6. Rb7 {A quiet move with the rook along the rank.} 6... Bg6 7. f8=Q+ {You give the pawn back with check.} 7... Kxf8 8. Kf6 {And now mate on b8 and the bishop are both threatened. The rook wins.}
 = Rook and pawn beat the bishop: chase the bishop, push the pawn, and give it back at the right moment.
 | And wins.
 ## Rook against three minor pieces
-| Rook against three minor pieces. Diagram 25.
+| Rook against three minor pieces.
 fen: 8/8/R7/8/6n1/7k/3b4/5b1K w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 25
+source: The Blue Book of Chess, chapter VII
 1. Ra3+ {The rook checks.} 1... Be3 {Block with the bishop.} 2. Ra2 2... Kg3 {The king takes h2 and g2 from the white king.} 3. Rh2 3... Bf4 {The bishop attacks the rook and guards the knight's path.} 4. Ra2 4... Bh3 {The light bishop comes round to g2.} 5. Ra3+ 5... Be3 6. Ra2 6... Nf2+ {Check. The king has one square.} 7. Kg1 7... Bg2 {The bishop takes f1 and h1.} 8. Re2 8... Nh3# {Mate. The three pieces do it between them.}
 = Three minor pieces overpower a rook when they can all aim at the king.
 
 # Rooks and pawns
 > Rook endings are the ones you will play most. Here are the drawing method with rook against rook and pawn, the rook against pawns, and a few tricks.
 ## Rook and pawn against rook
-| Rook and pawn against rook. Diagram 26.
+| Rook and pawn against rook.
 fen: 4k3/7R/r7/5K2/4P3/8/8/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 26
+source: The Blue Book of Chess, chapter VII
 1. e5 {White advances the pawn.} 1... Rb6 {Your rook stays on the third rank and keeps the white king off it. That is the whole defence.} 2. Ra7 2... Rc6 {Wait on the same rank.} 3. e6 {Now the pawn has gone to the sixth, and the king has no shelter behind it.} 3... Rc1 {At once to the far end of the board.} 4. Kf6 4... Rf1+ {Check from behind. The king cannot hide, because the pawn stands where it would like to go.}
 = Keep the rook on your third rank until the pawn steps onto it, then go behind and check.
 | And will draw.
 ! 5 3 | The pawn has just moved up to the sixth rank, next to his king's shelter. What is the idea? | Rook to the far end of the board, to check the king from behind | Keep the rook on the third rank ~ The pawn now blocks that rank. The king comes to f6 and threatens mate. | Attack the pawn with the rook ~ The king guards it and threatens mate on the back rank.
 
 ## The pawn is too far
-| Rook against one or more pawns. Diagram 27. White must lose, even with the move. Suppose:
+| Rook against one or more pawns. White must lose, even with the move. Suppose:
 fen: 8/8/3k4/4R3/5K2/8/3p4/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 27
+source: The Blue Book of Chess, chapter VII
 1. Re8 {The rook cannot get back to the first rank or behind the pawn in time. It tries from e8.} 1... Kd7 {You attack the rook, and it has no time for a check on d8.} 2. Ke3 2... d1=Q {The pawn queens.}
 = A pawn on the seventh wins against a rook that can neither get in front of it nor behind it with tempo.
 ## The rook cuts the king off
-| Diagram 28. Here White will win the Pawn, and therefore the game.
+| Here White will win the Pawn, and therefore the game.
 fen: 4K3/6R1/2pk4/8/8/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 28
+source: The Blue Book of Chess, chapter VII
 1. Rg6+ {Check. The rook drives the king in front of its pawn's path.} 1... Kd5 2. Kd7 {Your king comes round behind the pawn. The book prints "queen's 2d"; d7 is meant.} 2... c5 3. Rd6+ {Check.} 3... Kc4 4. Kc6 {The king walks with the pawn.} 4... Kb4 5. Kd5 5... c4 6. Rb6+ {Check: the king must leave the pawn or block it.} 6... Kc3 7. Rc6 {The pawn is pinned to its king's file and is lost.}
 = Against one pawn the rook wins if your king gets close: check the king away, then attack the pawn from behind.
 | And White wins.
 ## Three pawns beat the rook
-| Diagram 29.
 fen: 8/8/8/8/5pk1/6p1/6Kp/5R2 b - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 29
+source: The Blue Book of Chess, chapter VII
 1... f3+ {Check. You give a pawn to pull the rook away.} 2. Rxf3 2... h1=Q+ {Check: the second pawn goes too.} 3. Kxh1 3... Kxf3 {You have won the rook for two pawns, and the last pawn decides.} 4. Kg1 4... g2 5. Kh2 5... Kf2 {The king guards g1. The pawn queens.}
 = Connected pawns on the sixth and seventh are stronger than a rook: give two away to queen the third.
 | And wins. Or, 1...f3+ 2.Kh1 g2+ 3.Kxh2 and the pawn takes the rook, and becomes a Knight, with check, and wins.
 |? @1 ; Kh1 g2+ Kxh2 gxf1=N+ ; If the king goes to the corner instead, the pawn takes the rook and becomes a knight with check, so that the king cannot take anything.
 ## Rook against two rooks
-| Rook against two rooks. Diagram 30.
+| Rook against two rooks.
 fen: 3K4/R7/3k4/2R5/7r/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 30
+source: The Blue Book of Chess, chapter VII
 1. Rh5 {Black threatens mate on h8, and both your rooks cannot stop it by normal means. So one rook throws itself in the way.} 1... Rxh5 2. Ra6+ {Check. The king has to step onto the fifth rank.} 2... Ke5 3. Ra5+ {Check again, and the rook on h5 is in line behind the king.} 3... Ke4 4. Rxh5 {You are a rook up.}
 = A skewer: check the king onto a line where a piece stands behind it.
 | And wins.
 ## Rook and bishop against rook
-| Rook and bishop against rook. Diagram 31.
+| Rook and bishop against rook.
 fen: 6k1/8/6K1/6B1/8/8/4R3/5r2 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 31
+source: The Blue Book of Chess, chapter VII
 1. Re8+ {Check.} 1... Rf8 {Block with the rook.} 2. Re7 2... Rf1 {Far away again: the rook wants room for checks.} 3. Rd7 3... Rf2 4. Rc7 4... Rf1 5. Bf6 {The bishop shuts the file, so you check on the other one.} 5... Rg1+ {Check.} 6. Kf5 6... Rg2 7. Be5 7... Ra2 8. Rg7+ {Check.} 8... Kf8 9. Rd7 9... Kg8 10. Kf6 10... Ra6+ {Check on the rank.} 11. Bd6 11... Ra1 12. Rg7+ {Check.} 12... Kh8 13. Rg2 13... Rf1+ {Check.} 14. Kg6 14... Kg8 15. Bc5 15... Rf4 16. Rg5 16... Ra4 17. Kf6+ {A discovered check.} 17... Kh7 18. Be3 18... Rc4 19. Rg7+ {Check.} 19... Kh8 20. Rb7 20... Kg8 21. Rb8+ {Check.} 21... Kh7 22. Rb6 22... Rc7 23. Bd4 23... Rf7+ {Check. The book: this is his only move to draw the game; and now, whether you take the rook or not, he will succeed in preventing your winning. If the king takes the rook, you are stalemated.}
 = Rook against rook and bishop is a draw with care: keep the rook far away for checks, and look for stalemate.
 ## Rook and knight against rook
-| Rook against rook and knight. Diagram 32. White, with the move, will win the Rook in four moves.
+| Rook against rook and knight. White, with the move, will win the Rook in four moves.
 fen: 6R1/6N1/5K2/4r3/3k4/8/8/8 w - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 32
+source: The Blue Book of Chess, chapter VII
 1. Ne6+ {Check. The knight takes squares from the king and guards d4 and d8 for the rook.} 1... Kd5 2. Rd8+ {Check.} 2... Ke4 3. Rd4+ {Check, guarded by the knight. The king has to leave its rook.} 3... Kf3 4. Kxe5 {And the rook is won.}
 = Check the king away from the piece it guards.
 | (If instead he play 1...Ke4, White will check with the rook at g4.)
 |? @1 ; Ke4 Rg4+ Ke3 Kxe5 ; If 1...Ke4, the rook checks on g4 and the king has to let go of the rook all the same.
 ## The pawn race
-| Diagram 33.
 fen: 8/8/2kP4/3rP1K1/8/3p4/8/4R3 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 33
+source: The Blue Book of Chess, chapter VII
 1... Rxe5+ {Black takes a pawn with check and offers the rooks, to queen his own pawn. It is a trap he falls into himself: Stockfish shows that a quiet move would have held.} 2. Rxe5 2... d2 3. Rd5 {The rook gives itself up on d5. If the king takes, it stands on the d-file, in front of its own pawn's queening line.} 3... Kxd5 4. d7 {Your pawn runs too.} 4... d1=Q 5. d8=Q+ {Check, because his king stands on the d-file. His new queen behind it is lost.}
 = In a race, look for a way to queen with check: here the rook sacrifice puts his king on the file.
 | And wins.
@@ -312,51 +304,51 @@ source: The Blue Book of Chess, chapter VII, diagram 33
 # Kings and pawns
 > Five endings with only kings and pawns. Everything turns on who has to move.
 ## Two pawns against one: White to move
-| King and two pawns against king and pawn. Diagram 34. First, suppose White moves:
+| King and two pawns against king and pawn. First, suppose White moves:
 fen: 8/8/4k1p1/6P1/4KP2/8/8/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 34
+source: The Blue Book of Chess, chapter VII
 1. Kd4 {White tries to go round.} 1... Kd6 {Face him. He may not pass.} 2. Kd3 2... Kd7 {Step back, ready to face him again on either side.} 3. Ke3 3... Ke7 4. Kd4 4... Kd6 5. Ke4 5... Ke6 {The same position, and it is White's move again. He cannot make progress.}
 = Keep the opposition: when his king steps aside, yours steps the same way.
 | And the game must be drawn.
 ## Two pawns against one: Black to move
 | But suppose Black have to play:
 fen: 8/8/4k1p1/6P1/4KP2/8/8/8 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 34
+source: The Blue Book of Chess, chapter VII
 1... Kd6 {Black has to give way.} 2. f5 {The pawn goes forward at once.} 2... Ke7 3. f6+ {Check. A guarded passed pawn on the sixth.} 3... Ke6 4. Kd4 4... Kd6 5. f7 {You give this pawn up to win the other one.} 5... Ke7 6. Ke5 6... Kxf7 7. Kd6 {While he takes, your king goes round.} 7... Kf8 8. Ke6 8... Kg7 9. Ke7 9... Kg8 10. Kf6 10... Kh7 11. Kf7 {The king is pushed into the corner.} 11... Kh8 12. Kxg6 {The pawn falls.} 12... Kg8 13. Kf6 {The book goes this way round. Stockfish goes straight to h6, which is shorter.} 13... Kh7 14. Kf7 14... Kh8 15. Kg6 15... Kg8 16. Kh6 {King on the sixth in front of the pawn.} 16... Kh8 17. g6 {And the pawn goes through.}
 = Give one pawn to win the other with your king on the sixth rank.
 | And wins.
 ## Two against two
-| King and two pawns against king and two pawns. Diagram 35.
+| King and two pawns against king and two pawns.
 fen: 8/8/8/1pPk2p1/1P6/3K4/8/8 w - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 35
+source: The Blue Book of Chess, chapter VII
 1. Ke3 {White has a guarded passed pawn, and you have a passed pawn of your own far away. His king heads for it.} 1... Ke5 {Your king must stay near enough to stop the c-pawn and still watch your g-pawn.} 2. Kf3 2... Kf5 3. Kg3 3... Ke5 4. Kg4 4... Kf6 {You guard the pawn.} 5. Kg3 5... Ke5 {He cannot take the pawn and he cannot leave it.}
 = A king can hold a guarded passed pawn and guard its own pawn if it stays inside the square of both.
 | And the game is drawn. If Black move, he plays: 1...Ke5 2.Ke3 Kd5. (Were he to move Kf5, you would win by 3.Kd4.) 3.Kf3 Ke5 4.Kg3 Ke6 5.Kg4 Kf6. And by continuing to play thus, Black may always draw the game.
 |? 8/8/8/1pPk2p1/1P6/3K4/8/8 b - - 0 1 ; Ke5 Ke3 Kd5 Kf3 Ke5 Kg3 Ke6 Kg4 Kf6 ; Black to move draws the same way.
 |? 8/8/8/1pP1k1p1/1P6/4K3/8/8 b - - 0 1 ; Kf5 Kd4 ; The mistake: after 2...Kf5 the white king goes to d4, takes the b-pawn and wins.
 ## Three pawns against two
-| King and two pawns against king and three pawns. Diagram 36. With or without the move Black wins. First, with the move,
+| King and two pawns against king and three pawns. With or without the move Black wins. First, with the move,
 fen: 8/8/8/8/4kppp/8/4K1PP/8 b - - 0 1
 as: b
-source: The Blue Book of Chess, chapter VII, diagram 36
+source: The Blue Book of Chess, chapter VII
 1... g3 {The pawn attacks h2 and fixes his pawns.} 2. h3 {If he takes instead, see the small board.} 2... Kd4 {The king goes round. Your pawns are safe.} 3. Kf3 3... Ke5 {Guard f4.} 4. Ke2 4... Ke4 5. Kf1 5... Kd3 {Step by step the king comes in.} 6. Ke1 6... Ke3 7. Kf1 7... Kd2 8. Kg1 8... Ke2 9. Kh1 9... f3 {Now the pawn breaks through.} 10. gxf3 10... Kf2 {And mate with the g-pawn follows.}
 = With an extra pawn on one side: fix his pawns, walk the king in, and break through at the end.
 | Winning.
 |? @1 ; hxg3 hxg3 Kf1 Ke3 Ke1 Kd3 Kf1 Kd2 Kg1 Ke2 Kh1 f3 ; (A) If he takes on g3, the king goes in the same way.
 |? 8/8/8/8/4kppp/8/4K1PP/8 w - - 0 1 ; Kf2 g3+ Kg1 Ke3 Kh1 f3 gxf3 Kf2 ; Next, if White move first he must equally lose.
 ## The king against three pawns
-| King against three passed pawns. Diagram 37.
+| King against three passed pawns.
 fen: 1k6/5ppp/P1P5/8/8/8/8/6K1 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 37
+source: The Blue Book of Chess, chapter VII
 1... f5 {Black's king is tied to your two pawns, so everything depends on whether your king can stop three pawns alone.} 2. Kg2 {Stand in front of the middle pawn and wait.} 2... h5 3. Kg3 3... g5 4. Kg2 {When they stand in a row, step back, and they have to break the row.} 4... f4 5. Kf3 {Into the gap.} 5... h4 6. Kg4 {The king stands between them.}
 = One king holds three pawns that have not passed the fourth rank: wait in front of the middle one, then step into the gaps.
 | And wins; because whatever Pawn is moved, the King takes it.
 ## Three against three
-| King and three passed pawns against king and three passed pawns. Diagram 38.
+| King and three passed pawns against king and three passed pawns.
 fen: 4k3/5ppp/8/8/8/8/PPP5/4K3 b - - 0 1
-source: The Blue Book of Chess, chapter VII, diagram 38
+source: The Blue Book of Chess, chapter VII
 1... Kd7 {Black moves first and brings his king over.} 2. a4 {Your pawns start, the rook's pawn first.} 2... Kc6 3. a5 3... Kb5 4. b4 {The pawns guard each other.} 4... h5 5. c4+ {Check: the third joins in.} 5... Ka6 6. c5 {Now the three stand on the fifth rank and his king cannot take any of them.} 6... Kb5 7. Kf2 {Only now the king goes to meet his pawns.} 7... h4 8. Kg2 8... g5 9. Kh3 {The method of the last example.} 9... f5 10. Kh2 10... f4 11. Kg2 11... g4 12. Kg1 {Step back and wait.} 12... f3 13. Kf2 13... h3 14. Kg3 {His pawns are stopped. Now his king has to move, and whichever way it goes, one of your pawns runs through.}
 = With three pawns each: first put your pawns where his king cannot hurt them, then stop his with your king. The side that has to move its king at the end loses.
 | Black is obliged to move his King, and one of the White Pawns will Queen.
