@@ -128,11 +128,17 @@ export const NEW = [
   { id: "course-e4-ideas", date: "2026-12-24", view: "courses", title: "1.e4 for White: find every move from its idea" },
   { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
   { id: "stats-sites", date: "2026-12-24", view: "stats", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
+  { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "home", "Type the link of a Lichess game where your username goes, and its review opens"],
+  ["2026-12-24", "home", "From a review one tap brings you to that game on Lichess, at the same move, or on Chess.com"],
+  ["2026-12-24", "home", "Lichess ratings are counted as Lichess ratings: in the ladder, the courses picked for you and the reviews"],
+  ["2026-12-24", "home", "Loading games from Lichess: you see how many are in, and a name from the other site is found there"],
+  ["2026-12-24", "puzzles", "Your puzzles start at your puzzle rating on Lichess"],
   ["2026-12-24", "", "On a computer: the arrow keys step through every board, and the space bar goes on to the next puzzle"],
   ["2026-12-24", "quest", "Story: the card of a lesson stands beside the map on a computer and covers nothing of it"],
   ["2026-12-24", "", "Bigger boards on every computer: the page grows with your screen, and the logo, the tabs and the buttons share one row"],

@@ -100,7 +100,7 @@ const RECENT = 20;
  */
 export function yourRating(games) {
   const kinds = new Map();
-  const newest = games.slice().sort((a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date)));
+  const at = (game) => String(game.when || game.date), newest = games.slice().sort((a, b) => (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 : 0));
   let seen = 0;
   for (const game of newest) {
     const rating = Number(own(game, "Elo"));
