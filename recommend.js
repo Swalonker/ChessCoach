@@ -91,11 +91,10 @@ export function example(mistakes, colourOf) {
  *   top      your biggest weak spot (a weakspots.js category) or null
  *   worst    the opening that costs you most: {name, colour} or null
  *   finished ids of courses you have learned to the end
- *   rating   on the scale of the Road to 2000 (road.js); own: the same in the numbers of the player's site
  * The first pick trains your weak spot, the next fits your rating, then the
  * opening you lose most in; the band's other courses fill what is left.
  */
-export function picks({ rating, own = rating, top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
+export function picks({ rating, top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
   const band = bandOf(rating), out = [];
   const add = (id, why, tag) => {
     if (!id || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
@@ -111,7 +110,7 @@ export function picks({ rating, own = rating, top, worst, finished = new Set(), 
     }
     forWeakSpot(top.key, band).some((id) => add(id, top.name, "weak"));
   }
-  const level = rating ? `At ${Math.round(own / 50) * 50}` : "At your level";
+  const level = rating ? `At ${Math.round(rating / 50) * 50}` : "At your level";
   BANDS[band].courses.some((id) => add(id, level, "level"));
   if (worst) {
     const c = openingCourse(worst.name, worst.colour);

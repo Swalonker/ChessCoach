@@ -21,8 +21,7 @@ import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pie
 import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261225i";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225i";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261225i";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as fitPicks } from "./recommend.js?v=20261225i";
-import { standing as roadStanding, bandRanges } from "./road.js?v=20261225i";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225i";
 import { playerProfile } from "./profile.js?v=20261225i";
 import { Chess } from "./chess.js?v=20261225i";
 import { Position, gameMoves } from "./position.js?v=20261225i";
@@ -923,12 +922,8 @@ async function plannedToday() {
 // What to work on next, on the home page: the rating ladder with your rung, the
 // weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
-const coursePicks = (o) => { const stand = roadStanding(state.games); return fitPicks({ ...o, own: stand ? stand.rating : o.rating }); };
 async function homeRecommend() {
-  // Lichess and Chess.com, blitz and rapid do not count alike: the card counts on the scale of the
-  // Road to 2000 (road.js) and shows a player the numbers of their own site and speed.
-  const stand = roadStanding(state.games);
-  const rating = (stand && stand.road) || gameRating(state.games) || questRating();
+  const rating = gameRating(state.games) || questRating();
   const spots = state.games.length ? weakSpots(state.games) : null;
   const top = spots && spots.cats[0];
   if (!rating && !top) return;
@@ -937,8 +932,6 @@ async function homeRecommend() {
   const box = document.getElementById("home-recommend");
   if (!box) return;
   const band = bandOf(rating);
-  const ranges = stand ? bandRanges(stand) : BANDS.map((b) => b.range);
-  box.onclick = (e) => { if (e.target.closest("#rec-road")) { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); } };
   const worst = openingReport(state.games).filter((g) => g.games >= 2 && g.mistakesPerGame > 0)
     .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
   const byId = new Map(all.map((c) => [c.id, c]));
@@ -957,7 +950,7 @@ async function homeRecommend() {
   // explaining lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
     <div class="rec-ladder">${BANDS.map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
-      <b>${b.name}</b><small>${ranges[i]}</small></button>`).join("")}</div><button class="rec-road" id="rec-road">Road to 2000${newTag("road-2000")} <span aria-hidden="true">&#8250;</span></button>
+      <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
     ${top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
