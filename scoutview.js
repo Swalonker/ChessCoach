@@ -6,12 +6,11 @@
 
 import { readMany, isFinished, nameFrom, analyseGame } from "./core.js?v=20261225h";
 import { british } from "./pieces.js?v=20261225h";
+import { siteSwitch } from "./first.js?v=20261225h";
+import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261225h";
 import { openingsReport, mistakesReport, exampleFrames, lineFrames, trimRecord, toAnalyse,
   newestChunks, scoutStore, SCOUT_GAMES, OTHER } from "./scout.js?v=20261225h";
 
-const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
-const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
-const SITE_NAME = { lichess: "Lichess", chesscom: "Chess.com" };
 const BATCH = 10;                 // games the engine goes through at a time
 const NODES = 30000;              // the same budget as a quick import of your own games
 
@@ -41,19 +40,16 @@ export function showScout(deps, id = null) {
       <p class="eyebrow">Scout</p>
       <h2>Who are you playing?</h2>
       <div class="bot-form">
-        <select id="scout-site" aria-label="Site">
-          <option value="lichess" ${site === "lichess" ? "selected" : ""}>Lichess</option>
-          <option value="chesscom" ${site === "chesscom" ? "selected" : ""}>Chess.com</option>
-        </select>
+        ${siteSwitch("scout-site", site)}
         <input id="scout-user" placeholder="Their username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="search">
         <button class="btn" id="scout-go">Scout</button>
       </div>
       <p class="muted" id="scout-status" role="status"></p>
       ${recent.length ? `<div class="scout-recent">${recent.map((r) => `<span class="scout-chip">
-          <button data-open="${esc(r.id)}"><strong>${esc(r.name)}</strong>${r.rating ? ` ${r.rating}` : ""} <small>${esc(SITE_NAME[r.site] || "")}</small></button>
+          <button data-open="${esc(r.id)}"><strong>${esc(r.name)}</strong>${r.rating ? ` ${r.rating}` : ""} <small>${esc(siteName(r.site))}</small></button>
           <button class="x" data-forget="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">×</button></span>`).join("")}</div>` : ""}
     </div>`;
-  const go = document.getElementById("scout-go"), user = document.getElementById("scout-user"), at = document.getElementById("scout-site");
+  const go = document.getElementById("scout-go"), user = document.getElementById("scout-user"), at = siteBox("scout-site");
   go.onclick = () => {
     const who = nameFrom(user.value);
     if (who.site) remember("scout.site", at.value = who.site);
@@ -73,41 +69,23 @@ function stop() {
 
 // ------------------------------------------------------------ the download
 
-async function fetchFor(site, username, report) {
-  if (site === "lichess") {
-    report(`Downloading ${username}'s games from Lichess…`);
-    return app.download(`https://lichess.org/api/games/user/${encodeURIComponent(username)}` +
-      `?max=${SCOUT_GAMES}&clocks=true&opening=true&finished=true&perfType=bullet,blitz,rapid,classical`);
-  }
-  report(`Looking up ${username} on Chess.com…`);
-  const listing = JSON.parse(await app.download(
-    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`));
-  const archives = (Array.isArray(listing.archives) ? listing.archives : [])
-    .filter((url) => typeof url === "string" && ARCHIVE_URL.test(url)).reverse();
-  // Newest months first, until there are enough games or four months are read.
-  const texts = [];
-  let count = 0;
-  for (const [i, url] of archives.slice(0, 4).entries()) {
-    report(`Downloading month ${i + 1} from Chess.com…`);
-    const text = await app.download(url + "/pgn");
-    texts.push(text);
-    count += (text.match(/\[Event /g) || []).length;
-    if (count >= SCOUT_GAMES) break;
-  }
-  return texts.join("\n\n");
-}
-
 async function scout(site, username, thenAnalyse = false) {
   const status = document.getElementById("scout-status"), button = document.getElementById("scout-go");
   const say = (t) => { if (status && status.isConnected) status.textContent = t; };
   if (!USERNAME.test(username)) return say("Type their username first.");
   if (!app.canFetch()) return say("Scouting works on e4c5.org and in the desktop app.");
+  // Not there: the other site may have them. Then the switch stands on it, and the same button scouts them there.
+  const failHere = async (text) => {
+    const there = await elsewhere(app.download, site, username);
+    if (there && document.getElementById("scout-user")) remember("scout.site", siteBox("scout-site").value = otherSite(site));
+    say(there ? `${text} ${there}` : text);
+  };
   if (button) button.disabled = true;
   try {
-    const text = await fetchFor(site, username, say);
+    const text = await gamesOf(app.download, site, username, { max: SCOUT_GAMES, months: 4 }, say);
     const games = (await readMany(newestChunks(text), (n, all) => say(`Reading game ${n} of ${all}…`))).filter(isFinished);
     const [report, own] = openingsReport(games, username, site);
-    if (!report) return say(`No finished games by ${username} on ${SITE_NAME[site]}.`);
+    if (!report) return await failHere(`No finished games by ${username} on ${siteName(site)}.`);
     // A fresh look keeps the engine's work on games that are still in the new download.
     const before = scoutStore.get(report.id);
     if (before) report.analysed = before.analysed || [];
@@ -118,8 +96,8 @@ async function scout(site, username, thenAnalyse = false) {
     showReport(report, thenAnalyse);
   } catch (err) {
     const message = err && err.message ? err.message : "";
-    say(message === "not found" ? `No player called "${username}" on ${SITE_NAME[site]}.`
-      : "The download did not work" + (message ? ": " + message.slice(0, 160) : "."));
+    if (message === "not found") await failHere(`No player called "${username}" on ${siteName(site)}.`);
+    else say("The download did not work" + (message ? ": " + message.slice(0, 160) : "."));
   } finally {
     if (button && button.isConnected) button.disabled = false;
   }
@@ -183,7 +161,7 @@ function showReport(report, thenAnalyse = false) {
   open = { report, own, run: null, cat: null, example: 0 };
   app.setNav("scout", { deep: true });
   const r = report;
-  const sub = [r.rating ? `${r.rating} ${r.speed}` : r.speed, `${plural(r.games, "game")} on ${SITE_NAME[r.site] || r.site}`].join(" · ");
+  const sub = [r.rating ? `${r.rating} ${r.speed}` : r.speed, `${plural(r.games, "game")} on ${siteName(r.site) || r.site}`].join(" · ");
   app.view.innerHTML = `
     <div class="card scout-head wide" id="scout-root" data-id="${esc(r.id)}">
       <div class="scout-top">

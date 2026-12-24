@@ -5,6 +5,7 @@
 // not engine analysis of your games; the drills built from your mistakes are.
 
 import { varied } from "./core.js?v=20261225h";
+import { openingWords } from "./sites.js?v=20261225h";
 
 // Mistakes where the engine's move was a forcing one: a mate, a check or a capture.
 const ATTACK_TAGS = new Set(["Missed mate", "Missed tactic"]);
@@ -140,7 +141,7 @@ export function openingOf(game) {
   let name = header(game.pgn, "Opening") || (/^[A-E]\d\d$/.test(game.opening) ? "" : game.opening);
   if (!name) {
     const slug = header(game.pgn, "ECOUrl").split("/").pop() || "";
-    name = slug.replace(/-\d.*$/, "").replace(/-/g, " ").trim();
+    name = openingWords(slug.replace(/-\d.*$/, "").replace(/-/g, " ").trim());
   }
   return { eco, family, name: name || family.name };
 }
@@ -159,7 +160,9 @@ export function openingReport(games) {
     }
     const group = groups.get(key);
     group.games.push(game);
-    group.names.set(name, (group.names.get(name) || 0) + 1);
+    // Lichess writes "Caro-Kann Defense: Advance Variation" and Chess.com the same words without the colon: one line, in Lichess's spelling.
+    const line = name.toLowerCase().replace(/[^a-z]/g, ""), seen = group.names.get(line) || { name, games: 0 };
+    group.names.set(line, { name: seen.name.includes(":") ? seen.name : name, games: seen.games + 1 });
   }
 
   return [...groups.values()].map((group) => {
@@ -176,7 +179,7 @@ export function openingReport(games) {
       key: group.key,
       name: group.family.name,
       colour: group.colour,
-      lines: [...group.names.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([line]) => line),
+      lines: [...group.names.values()].sort((a, b) => b.games - a.games).slice(0, 3).map((line) => line.name),
       games: n,
       score: Math.round((100 * points) / n),
       avgLoss: Math.round((100 * group.games.reduce((s, g) => s + g.avg_loss, 0)) / n) / 100,

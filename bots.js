@@ -16,6 +16,7 @@
 
 import { Chess } from "./chess.js?v=20261225h";
 import { Engine, legalMoves, winPct, MISTAKE_DROP, BLUNDER_DROP } from "./core.js?v=20261225h";
+import { onChesscom, openingWords, siteOf, speedOf } from "./sites.js?v=20261225h";
 
 export const BOT_VERSION = 1;
 const BOOK_PLIES = 30;            // the book covers the first 15 moves
@@ -34,35 +35,27 @@ const median = (xs) => {
 
 // ------------------------------------------------------------ building a bot
 
-export const speedOf = (tc) => {
-  if (!tc || tc === "-") return "correspondence";
-  const [base, inc] = String(tc).split("+").map(Number);
-  if (!Number.isFinite(base)) return "correspondence";
-  const total = base + 40 * (inc || 0);
-  return total < 180 ? "bullet" : total < 480 ? "blitz" : total < 1500 ? "rapid" : "classical";
-};
-
 // Lichess puts the opening's name in the PGN, Chess.com a link to it.
 export function openingName(h) {
   if (h.Opening && h.Opening !== "?") return h.Opening.split(":")[0].trim();
   const url = h.ECOUrl || "";
   const m = /\/openings\/([^?#]+)/.exec(url);
   if (!m) return null;
-  return decodeURIComponent(m[1]).replace(/-\d.*$/, "").replace(/-/g, " ").split(" with ")[0]
-    .replace(/\s+(Defense|Opening|Game|Attack|Gambit)\b.*$/, " $1").trim() || null;
+  return openingWords(decodeURIComponent(m[1]).replace(/-\d.*$/, "").replace(/-/g, " ").split(" with ")[0]
+    .replace(/\s+(Defense|Opening|Game|Attack|Gambit)\b.*$/, " $1").trim()) || null;
 }
 
 /**
- * Build a bot from games read by core.readGames. `username` is matched against
- * the White and Black names, ignoring case. Returns null when none of the games
- * are the player's.
+ * Build a bot from games read by core.readGames. `names` is the player's username, or a list for someone who
+ * plays under several; they are matched against the White and Black names, ignoring case. Returns null when none
+ * of the games are the player's.
  */
-export function buildBot(games, username, site) {
-  const who = String(username).toLowerCase();
+export function buildBot(games, names, site) {
+  const [username] = [names].flat(), all = new Set([names].flat().map((name) => String(name).toLowerCase()));
+  const plays = (name) => all.has((name || "").toLowerCase());
   const mine = games
     .filter((g) => (g.headers.Variant || "Standard").toLowerCase() === "standard")
-    .map((g) => ({ g, colour: (g.headers.White || "").toLowerCase() === who ? "w"
-      : (g.headers.Black || "").toLowerCase() === who ? "b" : null }))
+    .map((g) => ({ g, colour: plays(g.headers.White) ? "w" : plays(g.headers.Black) ? "b" : null }))
     .filter((x) => x.colour)
     .sort((a, b) => when(b.g).localeCompare(when(a.g)));
   if (!mine.length) return null;
@@ -70,7 +63,7 @@ export function buildBot(games, username, site) {
   const book = {}, depth = {};
   const openings = { w: {}, b: {} };
   const firstMoves = { w: {}, b: {} };
-  const ratings = [], speeds = {};
+  const kinds = new Map();             // "lichess blitz": how often it was played, and the newest ratings
   let moves = 0, captures = 0, checks = 0, castled = 0, castleMove = 0, plies = 0;
   let wins = 0, losses = 0, draws = 0, resigned = 0;
   let name = username;
@@ -79,9 +72,11 @@ export function buildBot(games, username, site) {
     const h = g.headers;
     name = (colour === "w" ? h.White : h.Black) || name;
     const elo = Number(colour === "w" ? h.WhiteElo : h.BlackElo);
-    if (Number.isFinite(elo) && elo > 0 && ratings.length < 40) ratings.push(elo);
-    const speed = speedOf(h.TimeControl);
-    speeds[speed] = (speeds[speed] || 0) + 1;
+    const from = siteOf(g.pgn), speed = speedOf(h.TimeControl, from), key = `${from} ${speed}`;
+    if (!kinds.has(key)) kinds.set(key, { from, speed, games: 0, ratings: [] });
+    const kind = kinds.get(key);
+    kind.games += 1;
+    if (Number.isFinite(elo) && elo > 0 && kind.ratings.length < 40) kind.ratings.push(elo);
     const op = openingName(h);
     if (op) openings[colour][op] = (openings[colour][op] || 0) + 1;
     const result = h.Result;
@@ -120,7 +115,8 @@ export function buildBot(games, username, site) {
     if (total < 2 && depth[k] >= 12) delete book[k];
   }
 
-  const rating = median(ratings) || 1500;
+  // The rating at the speed they play most, on the site they play it on: a middle of blitz and bullet, or of two sites, is nobody's.
+  const most = [...kinds.values()].sort((a, b) => b.games - a.games), usual = most.find((kind) => kind.ratings.length) || most[0];
   const top = (counts, n) => Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, n)
     .map(([what, count]) => ({ what, count }));
   const games_ = mine.length;
@@ -130,10 +126,11 @@ export function buildBot(games, username, site) {
     owner: null,                       // the account that made it, once there are accounts
     source: { site, username: String(username) },
     name,
-    rating: Math.round(rating),
+    rating: Math.round(median(usual.ratings) || 1500),
+    scale: usual.from,                 // the site whose number that is, for strengthOf
     built: new Date().toISOString(),
     games: games_,
-    speed: top(speeds, 1)[0]?.what || "blitz",
+    speed: usual.speed,
     record: { wins, losses, draws },
     openings: { w: top(openings.w, 3), b: top(openings.b, 3) },
     firstMoves: { w: top(firstMoves.w, 3), b: top(firstMoves.b, 4) },
@@ -153,7 +150,10 @@ const when = (g) => ((g.headers.UTCDate || g.headers.Date || "") + " " + (g.head
 
 // ------------------------------------------------------------ how it plays
 
-/** Playing strength from the rating: how far from the best move it strays, how often it slips. */
+/**
+ * Playing strength from the rating: how far from the best move it strays, how often it slips. The ratings are
+ * Chess.com's: over 40 games against itself a bot of 1300 lost as much per move as 1150 there, one of 1700 as 1850.
+ */
 export function strength(rating) {
   const r = clamp(rating, 400, 3000);
   return {
@@ -163,6 +163,9 @@ export function strength(rating) {
     resignAt: clamp(380 + (2500 - r) * 0.55, 450, 1300),       // gives up when this far behind
   };
 }
+
+/** The strength of a bot: its rating is a number of the site its games are from. */
+export const strengthOf = (bot) => strength(onChesscom(bot.rating, bot.scale || (bot.source && bot.source.site) || ""));
 
 /** One line a person can read about the bot's style. */
 export function styleNotes(bot) {
@@ -174,7 +177,7 @@ export function styleNotes(bot) {
   if (s.resigns < 0.35) notes.push("Never gives up: plays lost games to the end");
   if (s.length > 48) notes.push("Long games: likes to grind");
   else if (s.length < 30) notes.push("Short games: decided early");
-  const st = strength(bot.rating);
+  const st = strengthOf(bot);
   notes.push(`Slips about once every ${Math.round(1 / st.slip)} moves, like most ${bot.rating} players`);
   return notes;
 }
@@ -276,7 +279,7 @@ export async function chooseMove(bot, fen, engine, rnd, { ply = 0 } = {}) {
     const b = bookMove(bot, fen, rnd);
     if (b) return { ...b, kind: "book" };
   }
-  const st = strength(bot.rating);
+  const st = strengthOf(bot);
   const list = await engine.candidates(fen, st.nodes, 5);
   if (!list.length) return null;
   const best = list[0];
@@ -319,7 +322,7 @@ export async function battle(white, black, engine, { seed = Date.now(), onMove =
   const behind = { w: 0, b: 0 };
   let judge = 20;   // the start position, from White's side
   // At least as deep as the stronger bot looks, so its own moves are judged fairly.
-  const judgeNodes = Math.max(JUDGE_NODES, strength(white.rating).nodes, strength(black.rating).nodes);
+  const judgeNodes = Math.max(JUDGE_NODES, strengthOf(white).nodes, strengthOf(black).nodes);
   let result = null;
   while (!result) {
     if (shouldStop()) return { result: "*", reason: "stopped", moves };
@@ -330,7 +333,7 @@ export async function battle(white, black, engine, { seed = Date.now(), onMove =
     if (!choice) break;
     // Resigning: well behind for two of its own moves in a row, after move 20.
     if (choice.eval !== undefined) {
-      const st = strength(bot.rating);
+      const st = strengthOf(bot);
       behind[turn] = choice.eval < -st.resignAt ? behind[turn] + 1 : 0;
       if (behind[turn] >= 2 && ply >= 40 && bot.style.resigns >= 0.2) {
         result = { result: turn === "w" ? "0-1" : "1-0", reason: "resigns", loser: turn };
