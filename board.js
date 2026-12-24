@@ -7,16 +7,16 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261226c";
-import { Chess } from "./chess.js?v=20261226c";
-import { Position } from "./position.js?v=20261226c";
-import { british } from "./pieces.js?v=20261226c";
-import { ideas } from "./advice.js?v=20261226c";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261226c";
+import * as core from "./core.js?v=20261226d";
+import { Chess } from "./chess.js?v=20261226d";
+import { Position } from "./position.js?v=20261226d";
+import { british } from "./pieces.js?v=20261226d";
+import { ideas } from "./advice.js?v=20261226d";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261226d";
+import { START, fenFrom, read } from "./pasted.js?v=20261226d";
 
-const V = "20261226c";
-const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
-const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const V = "20261226d";
+const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
 const BOOK = 4;                              // book moves the picked opening looks through
@@ -71,10 +71,10 @@ function lineOf(o) {
   return lines.get(o.id);
 }
 
-let app = null;       // { view, setNav, Board, toast, track, MINE, THEIRS, openCourse }
+let app = null;       // what the page needs from app.js, see showBoard
 let data = null;      // Promise of courses/openings.json
 let engine = null;    // a Stockfish of its own, so the page never waits behind game analysis
-let b = null;         // { moves: [{uci, san, fen}], at, flipped, opening }
+let b = null;         // { moves: [{uci, san, fen}], at, flipped, opening, start: where the moves begin, game: the moves of a pasted one, title }
 let seen = 0;         // which position the engine is busy with
 let result = null;    // { fen, lines, deep } for the position on the board
 let loaded = null;    // the data once it is in, for words() (which must not wait for it)
@@ -82,7 +82,8 @@ let loaded = null;    // the data once it is in, for words() (which must not wai
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const bold = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const squares = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);
-const fenNow = () => (b.at ? b.moves[b.at - 1].fen : START);
+const fenAt = (k) => (k > 0 ? b.moves[k - 1].fen : b.start);
+const fenNow = () => fenAt(b.at);
 const here = () => Boolean(document.getElementById("an-board"));
 
 // The same hash as tools/build_board.mjs: keep the two equal.
@@ -111,24 +112,32 @@ function loadData() {
 function restore(given) {
   let saved = given || {};
   if (!given) try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* start fresh */ }
-  const out = { moves: [], at: 0, flipped: Boolean(saved.flipped), opening: typeof saved.opening === "string" ? saved.opening : "" };
-  const board = new Position();
-  for (const uci of Array.isArray(saved.moves) ? saved.moves : []) {
-    let m = null;
-    try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { break; }
-    if (!m) break;
-    out.moves.push({ uci, san: m.san, fen: board.fen() });
-  }
-  out.at = Math.max(0, Math.min(out.moves.length, Number(saved.at) || out.moves.length));
+  const text = (part) => (typeof saved[part] === "string" ? saved[part] : ""), start = fenFrom(text("start")) || START;
+  const played = (list) => {
+    const board = new Position(start), moves = [];
+    for (const uci of Array.isArray(list) ? list : []) {
+      let m = null;
+      try { m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (err) { break; }
+      if (!m) break;
+      moves.push({ uci, san: m.san, fen: board.fen() });
+    }
+    return moves;
+  };
+  const out = { moves: played(saved.moves), at: 0, flipped: Boolean(saved.flipped), opening: text("opening"), start, title: text("title"), game: played(saved.game) };
+  out.at = Math.max(0, Math.min(out.moves.length, Number.isInteger(saved.at) ? saved.at : out.moves.length));
   return out;
 }
-/** Puts these moves on the board before it is shown: a game another page wants looked at. */
-export function setMoves(ucis, flipped) {
-  b = restore({ moves: ucis, flipped, opening: "" });
+/** Puts { moves, flipped } on the board before it is shown: a game another page wants looked at. */
+export function setMoves(given) {
+  b = restore(given);
   save();
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ moves: b.moves.map((m) => m.uci), at: b.at, flipped: b.flipped, opening: b.opening })); } catch (err) { /* a convenience */ }
+  const { at, flipped, opening, start, title, game } = b, list = (moves) => moves.map((m) => m.uci);
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ moves: list(b.moves), at, flipped, opening,
+      ...(start !== START && { start }), ...(title && { title }), ...(game.length && { game: list(game) }) }));
+  } catch (err) { /* a convenience */ }
 }
 
 function play(uci) {
@@ -141,7 +150,14 @@ function play(uci) {
   b.moves = b.moves.slice(0, b.at);
   b.moves.push({ uci: m.from + m.to + (m.promotion || ""), san: m.san, fen: board.fen() });
   b.at += 1;
+  rejoin();
   return true;
+}
+// Back on the path of a pasted game, the rest of it lies ahead again, whatever you have tried from there. Moves that go on
+// behind its end stay.
+function rejoin() {
+  const same = (upTo) => b.game.slice(0, upTo).every((m, i) => b.moves[i] && b.moves[i].uci === m.uci);
+  if (b.at <= b.game.length && same(b.at) && !same(b.game.length)) b.moves = b.game;
 }
 
 // ------------------------------------------------------------ the page
@@ -161,7 +177,7 @@ window.addEventListener("resize", () => {
   page.classList.toggle("low", room === "low");
   if (low !== before) tree();
 });
-/** deps: { view, setNav, Board, toast, track, MINE, THEIRS, openCourse(id) } */
+/** deps: { view, setNav, Board, toast, track, newTag, MINE, THEIRS, openCourse(id), yours(names), waitChip(text), gameByLink(link, say, then) } */
 export function showBoard(deps) {
   app = deps;
   if (!b) b = restore();
@@ -171,11 +187,11 @@ export function showBoard(deps) {
   const room = measure();
   const option = (o) => `<option value="${o.id}"${o.id === b.opening ? " selected" : ""}>${esc(o.label)}</option>`;
   app.view.innerHTML = `<div class="puzzle analysis-board ${room}" id="an-board"><div class="stage">
-    <select class="an-pick" id="an-opening" aria-label="Opening">
+    <div class="an-top"><select class="an-pick" id="an-opening" aria-label="Opening">
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
       <optgroup label="Black">${OPENINGS.filter((o) => o.side === "b").map(option).join("")}</optgroup>
-    </select>
+    </select><button class="an-paste" id="an-paste">Paste${app.newTag("board-paste")}</button></div>
     <div class="an-tree" id="an-tree"></div>
     <div class="board-wrap">
       <div id="board"></div>
@@ -213,10 +229,12 @@ export function showBoard(deps) {
     draw();
   };
   document.getElementById("an-reset").onclick = () => {
-    if (b.moves.length) { gone = { moves: b.moves, at: b.at }; b.moves = []; return go(0); }
-    if (gone) { b.moves = gone.moves; go(gone.at); }
+    const { moves, at, start, title, game } = b, back = gone;
+    if (moves.length || start !== START) { clear(); gone = { moves, at, start, title, game }; return go(0); }
+    if (back) { Object.assign(b, back); go(back.at); }
   };
   document.getElementById("an-opening").onchange = (e) => pickOpening(e.target.value);
+  document.getElementById("an-paste").onclick = fromClipboard;
   const pick = (e) => {
     const btn = e.target.closest("[data-uci]");
     if (btn && play(btn.dataset.uci)) { save(); draw(); }
@@ -250,7 +268,7 @@ function pickOpening(id) {
   const o = picked();
   if (o) {
     const stay = b.at > 0 && (guide(loaded, fenNow()) || []).length > 0;
-    if (!stay) { b.moves = []; b.at = 0; gone = null; }
+    if (!stay) clear();
     b.flipped = o.side === "b";
     app.track("board-opening");
   }
@@ -266,17 +284,93 @@ function guide(d, fen) {
   if (!o) return null;
   const line = lineOf(o);
   const played = b.moves.slice(0, b.at).map((m) => m.uci);
-  if (played.length < line.length && played.every((u, i) => u === line[i].uci)) return [line[played.length].uci];
+  if (b.start === START && played.length < line.length && played.every((u, i) => u === line[i].uci)) return [line[played.length].uci];
   if (!d) return [];
   const open = opening(d);
   if (!open || !fits(open.name, o.names)) return [];
   return bookMoves(d, fen, open).filter((m) => !m.full || fits(m.full, o.names)).slice(0, 3).map((m) => m.uci);
 }
 
+// ------------------------------------------------------------ a game or a position from elsewhere
+// Puts a pasted text on the board and returns "", or what is the matter with it. `link`: where it was fetched from.
+async function put(text, say = app.waitChip, link = null) {
+  const got = read(text);
+  if (got.link) return app.gameByLink(got.link, say, (pgn) => put(pgn, say, got.link));
+  if (got.wrong) return got.wrong;
+  if (link && link.game && !got.finished) return "That game is still being played.";
+  if (!here()) return "";
+  b = restore({ ...got, game: got.moves, at: link && link.at !== undefined ? link.at : got.at });
+  // Below sits whoever the link or the game says, or you in a game of yours; in a position or a puzzle the side to move.
+  const side = (link && link.side) || got.side, [you] = got.moves.length ? app.yours([got.white, got.black]) : [];
+  const turned = /[?&](?:color=(black|white)|flip=(true|false))\b/i.exec(text), toMove = (link && /^puzzle/.test(link.path) ? fenNow() : b.start).split(" ")[1];
+  const flipped = b.flipped = side ? side === "Black" : you ? you === got.black : turned ? /black|true/i.test(turned[0]) : toMove === "b";
+  gone = null;
+  save();
+  app.track("board-paste");
+  document.getElementById("an-opening").value = "";
+  app.Board.mount({ fen: fenNow(), legal: [], flipped, last: null, interactive: false, onMove: moved });
+  draw();
+  if (got.games > 1) app.toast(`The first of ${got.games} games${got.title ? `: ${got.title}` : ""}.`);
+  else if (got.title && document.getElementById("an-name").getBoundingClientRect().bottom > innerHeight - 80) app.toast(got.title);      // the heading is out of sight
+  return "";
+}
+
+/** A text from elsewhere, for the board that is shown. */
+export async function paste(text) {
+  const wrong = await put(text);
+  if (wrong) app.toast(wrong, true);
+}
+// Ctrl+V on the page, where nothing is being written.
+document.addEventListener("paste", (e) => {
+  if (!here() || document.querySelector("dialog, :is(input, textarea):focus")) return;
+  const text = e.clipboardData && e.clipboardData.getData("text");
+  if (text) { e.preventDefault(); paste(text); }
+});
+
+// The button takes what was copied. When the browser does not hand that over, or there is nothing in it for a board, a window asks.
+async function fromClipboard() {
+  let text = "";
+  try { text = await navigator.clipboard.readText(); } catch (err) { /* it may not be read here */ }
+  const wrong = text && await put(text);
+  if (!text || wrong) ask(wrong);
+}
+function ask(wrong) {
+  const box = document.createElement("dialog");
+  if (!here()) return;
+  if (!box.showModal) return app.toast(wrong || "Copy a game or a position first.", true);       // Safari before 15.4
+  box.className = "card window";
+  box.setAttribute("aria-labelledby", "an-ask");
+  box.innerHTML = `<form method="dialog"><h2 id="an-ask">Paste a game or a position</h2>
+    <textarea rows="5" spellcheck="false" aria-label="A game or a position" placeholder="PGN, FEN or a link from Lichess or Chess.com"></textarea>
+    <p class="muted" role="status"></p>
+    <button class="btn">Put it on the board</button><button class="btn quiet" type="button">Cancel</button></form>`;
+  const field = box.querySelector("textarea"), note = box.querySelector("p"), [button, cancel] = box.querySelectorAll(".btn");
+  const say = (line) => { note.textContent = line || ""; };
+  const load = async () => {
+    button.disabled = true;
+    const bad = await put(field.value, say);
+    button.disabled = false;
+    if (bad) say(bad); else box.close();
+  };
+  say(wrong);
+  box.querySelector("form").onsubmit = (e) => { e.preventDefault(); load(); };
+  field.onpaste = () => setTimeout(load);                      // once it is in the field
+  box.onclick = (e) => { if (e.target === box || e.target === cancel) box.close(); };
+  box.onclose = () => box.remove();
+  document.body.append(box);
+  box.showModal();
+}
+
 let gone = null;      // what Reset took off the board: its button brings it back until you play a move
+
+function clear() {
+  Object.assign(b, { moves: [], at: 0, start: START, title: "", game: [] });
+  gone = null;
+}
 
 function go(at) {
   b.at = Math.max(0, Math.min(b.moves.length, at));
+  rejoin();
   save();
   draw();
 }
@@ -297,9 +391,10 @@ function draw() {
   app.Board.mark(arrows(), fen);
   document.getElementById("an-back").disabled = b.at === 0;
   document.getElementById("an-next").disabled = b.at >= b.moves.length;
-  if (b.moves.length) gone = null;
+  const empty = !b.moves.length && b.start === START;
+  if (!empty) gone = null;
   const reset = document.getElementById("an-reset");
-  reset.disabled = !b.moves.length && !gone;
+  reset.disabled = empty && !gone;
   reset.textContent = gone ? "Undo" : "Reset";
   words();
   analyse(fen);
@@ -325,7 +420,7 @@ function tree(open, over) {
   b.moves.slice(0, b.at).forEach((m, i) => {
     const white = m.fen.split(" ")[1] === "b";
     const n = Number(m.fen.split(" ")[5]) - (white ? 0 : 1);
-    trunk.push(`<button class="an-node${i + 1 === b.at ? " current" : ""}" data-at="${i + 1}">${esc(white ? `${n}.${m.san}` : m.san)}</button>`);
+    trunk.push(`<button class="an-node${i + 1 === b.at ? " current" : ""}" data-at="${i + 1}">${esc(white ? `${n}.${m.san}` : i ? m.san : `${n}...${m.san}`)}</button>`);
   });
   let opts = d && !over ? bookMoves(d, fen, open, WIDE) : [];
   const ahead = b.moves[b.at];
@@ -350,6 +445,7 @@ function tree(open, over) {
     <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(british(m.name))}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
   const less = wide ? `<button class="an-opt more an-less" data-less="1"><span>Show less</span></button>` : "";
   el.classList.toggle("folded", treeFolded);
+  document.getElementById("an-board").classList.toggle("folded", treeFolded);
   el.innerHTML = `<button class="an-fold" data-fold="1" aria-expanded="${!treeFolded}" aria-label="${treeFolded ? "Show the next moves" : "Hide the next moves"}">${treeFolded ? "▸" : "▾"}</button>
     <div class="an-trunk">${trunk.join("")}</div>${fork}${less}`;
   const mark = fen + (rows ? "+" : "");      // again once the engine's moves come in
@@ -360,7 +456,7 @@ function tree(open, over) {
 // The latest named position up to b.at: { eco, name, at } or null.
 function opening(d) {
   for (let k = b.at; k >= 0; k--) {
-    const p = d.p[keyOf(k ? b.moves[k - 1].fen : START)];
+    const p = d.p[keyOf(fenAt(k))];
     if (Array.isArray(p)) return { eco: p[1], name: p[2], at: k };
   }
   return null;
@@ -389,7 +485,7 @@ function bookMoves(d, fen, current, max = BOOK) {
 // The note the course has on the move just played, and on the course move from here.
 function courseSays(d, fen) {
   const last = b.at ? b.moves[b.at - 1] : null;
-  const before = b.at > 1 ? b.moves[b.at - 2].fen : START;
+  const before = fenAt(b.at - 1);
   const lastNote = last ? (d.m[keyOf(before)] || []).find((x) => x[0] === last.uci && x[1]) : null;
   const next = (d.m[keyOf(fen)] || []).find((x) => x[1]) || null;
   const plan = d.plan[keyOf(fen)] || null;
@@ -464,6 +560,15 @@ function plainWhy(fen, uci) {
   return after > before ? `Your ${PIECE[m.piece]} gets more room: ${after} squares from ${m.to}.` : `Your ${PIECE[m.piece]} finds a better square on ${m.to}.`;
 }
 
+// Why the engine's first line is good, in words: what it wins or stops (`decides`), else what the move itself does.
+function whyBest(fen, line) {
+  const best = line.pv[0], san = core.sanOf(fen, best), idea = core.ideaOf({ fen, best: san, tag: "" }, line.pv.slice(0, core.lineFrom(fen, line).length));
+  const decides = /^(Checkmate|Win|Promote|Defence)/.test(idea.title);
+  const why = san.endsWith("#") ? "is checkmate." : decides ? idea.short : ideas(fen, best, fen.split(" ")[1]).words || plainWhy(fen, best);
+  // "**Nxc7+** is a fork": the move stands there once.
+  return { decides, words: `**${numbered(fen, san)}** ${why.startsWith(`**${san}** `) ? why.slice(san.length + 5) : why}`.trim() };
+}
+
 // Something urgent on the board for the side to move: a mate threat or a loose piece.
 function danger(fen) {
   return core.observations(fen).find((t) => /threatens checkmate|^Your \w+ on \*\*\w+\*\* is attacked/.test(t)) || "";
@@ -484,13 +589,14 @@ function words() {
   const score = result && result.lines.length ? ` · ${evalText(result.lines[0])}` : "";
   const d = loaded;
   const open = d ? opening(d) : null;
-  if (!b.at) { nameEl.textContent = "Starting position"; varEl.textContent = ""; }
+  const own = b.start !== START;           // a position of your own, out of the middle of a game
+  if (!b.at && (b.title || !own)) { nameEl.textContent = b.title || "Starting position"; varEl.textContent = ""; }
   else if (open) {
     const [family, ...rest] = british(open.name).split(":");
     nameEl.textContent = family.trim();
     varEl.textContent = rest.join(":").trim();
-  } else { nameEl.textContent = d ? "Unnamed opening" : ""; varEl.textContent = ""; }
-  const inBook = !b.at || (d && (weightOf(d.p[keyOf(fen)]) || (d.m[keyOf(fen)] || []).length || d.plan[keyOf(fen)]));
+  } else { nameEl.textContent = own ? "Your position" : d ? "Unnamed opening" : ""; varEl.textContent = ""; }
+  const inBook = (own ? !open : !b.at) || (d && (weightOf(d.p[keyOf(fen)]) || (d.m[keyOf(fen)] || []).length || d.plan[keyOf(fen)]));
   const guided = guide(d, fen);
   const left = guided && !guided.length && b.at > 0;
   ecoEl.textContent = [open && open.eco, d && !inBook ? "Out of book" : left ? `Left the ${picked().label}` : ""].filter(Boolean).join(" · ") || "\u00a0";
@@ -510,14 +616,14 @@ function words() {
   else if (guided && guided.length) {
     // The picked opening's move, and why it is played.
     const c = d ? courseSays(d, fen) : {};
-    if (c.lastNote) said.push(`**${numbered(b.at > 1 ? b.moves[b.at - 2].fen : START, b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
+    if (c.lastNote) said.push(`**${numbered(fenAt(b.at - 1), b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
     const uci = guided[0];
     const note = d && (d.m[keyOf(fen)] || []).find((x) => x[0] === uci && x[1]);
     said.push(`**${numbered(fen, core.sanOf(fen, uci))}** ${note ? note[1] : ideas(fen, uci, board.turn()).words || plainWhy(fen, uci)}`.trim());
     if (note) course = d.courses[note[2]];
   } else if (d) {
     const c = courseSays(d, fen);
-    if (c.lastNote) said.push(`**${numbered(b.at > 1 ? b.moves[b.at - 2].fen : START, b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
+    if (c.lastNote) said.push(`**${numbered(fenAt(b.at - 1), b.moves[b.at - 1].san)}** ${c.lastNote[1]}`);
     if (c.next) {
       said.push(`**${numbered(fen, core.sanOf(fen, c.next[0]))}** ${c.next[1]}`);
       course = d.courses[c.next[2]];
@@ -527,16 +633,14 @@ function words() {
     }
   }
   if (!over && !(guided && guided.length) && !(said.length && course)) {
-    const urgent = danger(fen);
-    if (urgent) said.push(urgent);
-    const best = result && result.lines[0] && result.lines[0].pv[0];
+    const best = result && result.lines[0], why = best && whyBest(fen, best), urgent = danger(fen);
+    if (urgent && !(why && why.decides)) said.push(urgent);
     if (best) {
-      const why = ideas(fen, best, board.turn()).words || plainWhy(fen, best);
-      said.push(`**${numbered(fen, core.sanOf(fen, best))}** ${why}`.trim());
+      said.push(why.words);
       const rule = fromBook(fen, result.lines);
       if (rule && bookOf(rule)) champ = { ...bookOf(rule), text: rule.text };
     } else if (!said.length) {
-      const tip = principle(fen);
+      const tip = own ? "" : principle(fen);
       if (tip) said.push(tip);
     }
   }

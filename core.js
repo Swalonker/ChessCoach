@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261226c";
-import { Position, replay, headersOf } from "./position.js?v=20261226c";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261226c";
+import { Chess } from "./chess.js?v=20261226d";
+import { Position, replay, headersOf } from "./position.js?v=20261226d";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261226d";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -581,7 +581,7 @@ export function openLooks(text, count) {
 const cpFrom = (chances) => (chances >= 99.95 ? MATE_CP : chances <= 0.05 ? -MATE_CP : Math.round(-Math.log(100 / chances - 1) / 0.00368208));
 
 /** What the engine saw, in SAN: six half-moves, and on while something can still be taken (ten at most); a mate to its end. */
-function lineFrom(fen, { pv, mate }) {
+export function lineFrom(fen, { pv, mate }) {
   const board = quickBoard(fen), sans = [];
   for (const uci of pv.slice(0, mate ? 15 : 10)) {
     if (!mate && sans.length >= 6 && !due(board).length) break;
