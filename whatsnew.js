@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: puzzles, routine, openings, courses,
+//   view  the page it lives on (a data-view of a #nav button: road, puzzles, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
@@ -132,6 +132,7 @@ export const NEW = [
   { id: "profile-import", date: "2026-12-24", view: "import", title: "Import your games from the Profile menu" },
   { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
   { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
+  { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
   { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4 courses: they leave the book, you find the answer" },
 ];
 
