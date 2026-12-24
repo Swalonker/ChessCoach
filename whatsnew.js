@@ -121,6 +121,7 @@ export const NEW = [
   { id: "tactics-path", date: "2026-12-23", view: "middlegame", title: "Middlegame: learn a tactic from its idea, a famous game and your games" },
   { id: "home-screen-app", date: "2026-12-23", view: "home", title: "e4c5 on your home screen: install it from Options" },
   { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
+  { id: "endgame-path", date: "2026-12-24", view: "endgames", title: "Endgames: see the idea, play it out, find it in your games" },
   { id: "coach-on-board", date: "2026-12-24", view: "courses", title: "Courses: the coach talks on the board, and The slow Italian is taught idea first" },
   { id: "course-e4-ideas", date: "2026-12-24", view: "courses", title: "1.e4 for White: find every move from its idea" },
 ];
