@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.25n";
+const VERSION = "2026.12.25u";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,37 +12,37 @@ const VERSION = "2026.12.25n";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261225n";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261225n";
-import * as asApp from "./install.js?v=20261225n";
-import * as core from "./core.js?v=20261225n";
-import { openArchive } from "./store.js?v=20261225n";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261225n";
-import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261225n";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225n";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261225n";
-import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225n";
-import { USERNAME, accountsIn, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225n";
-import { playerProfile } from "./profile.js?v=20261225n";
-import { Chess } from "./chess.js?v=20261225n";
-import { Position, gameMoves } from "./position.js?v=20261225n";
-import { threat, gainOf, swing } from "./facts.js?v=20261225n";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261225n";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261225n";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261225n";
-import { buildBot, openingName } from "./bots.js?v=20261225n";
-import * as account from "./account.js?v=20261225n";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261225n";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261225n";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261225n";
-import * as quest from "./quest.js?v=20261225n";
-import * as aiCoach from "./coachaccess.js?v=20261225n";
-import * as own from "./mypuzzles.js?v=20261225n";
-import { BotEngine, chooseMove } from "./bots.js?v=20261225n";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261225n";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261225n";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261225n";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261225n";
+import { logAttempt } from "./traininglog.js?v=20261225u";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261225u";
+import * as asApp from "./install.js?v=20261225u";
+import * as core from "./core.js?v=20261225u";
+import { openArchive } from "./store.js?v=20261225u";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261225u";
+import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261225u";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225u";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261225u";
+import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225u";
+import { USERNAME, accountsIn, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225u";
+import { playerProfile } from "./profile.js?v=20261225u";
+import { Chess } from "./chess.js?v=20261225u";
+import { Position, gameMoves } from "./position.js?v=20261225u";
+import { threat, gainOf, swing } from "./facts.js?v=20261225u";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261225u";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261225u";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261225u";
+import { buildBot, openingName } from "./bots.js?v=20261225u";
+import * as account from "./account.js?v=20261225u";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261225u";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261225u";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261225u";
+import * as quest from "./quest.js?v=20261225u";
+import * as aiCoach from "./coachaccess.js?v=20261225u";
+import * as own from "./mypuzzles.js?v=20261225u";
+import { BotEngine, chooseMove } from "./bots.js?v=20261225u";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261225u";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261225u";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261225u";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261225u";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -1138,7 +1138,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261225n");
+const puzzlesView = () => import("./puzzlesview.js?v=20261225u");
 const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics });
 
 function showPuzzles() {
@@ -2290,7 +2290,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261225n"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261225u"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -5924,6 +5924,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
     <div id="ai-coach"></div>
     <div class="card" id="rv-head"><p class="eyebrow">Game review</p><h2>Looking at every move…</h2>
       <div class="bar tall"><i id="rv-bar" style="width:3%"></i></div></div>
+    <div id="rv-fair"></div>
     <div id="rv-list"></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: new Chess().fen(), legal: [], flipped, last: null, interactive: false, onMove: () => {} });
@@ -5972,6 +5973,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   reviewHead(r);
   reviewList(r);
   reviewPicked(r);
+  reviewFair(r, known);
   // The AI coach explains the important moves and answers questions (accounts it is open for).
   const rating = buildProfile(state.games, allMistakes(), state.stats.player).rating;
   aiCoach.mountReview(r, { track, rating: () => rating, onAvailable: showAiOption, mark: (list, fen) => Board.mark(list, fen) });
@@ -6404,6 +6406,98 @@ function reviewLoadedGame(game, more = {}) {
   openReview({ known: game, moves: gameMoves(game).map((p) => p.uci), me: game.colour === "Black" ? "b" : "w",
     title: `You vs ${game.opponent}${dayText(game.date) ? ` · ${dayText(game.date)}` : ""}`, oppElo: opponentElo(game), ...more });
 }
+// Fair play: the chance that the opponent of an imported game had engine help, as a range, for this game
+// and for their last games together, with what it rests on and a link to the site's report page. Only for
+// real opponents with a rating (Lichess and Chess.com games); runs on its own Stockfish after the review.
+async function reviewFair(r, known) {
+  const box = document.getElementById("rv-fair");
+  if (!box || !known || !known.pgn) return;
+  let fair;
+  try { fair = await import("./fairplay.js?v=20261225u"); } catch (err) { return; }
+  const src = fair.sourceOf(known);
+  if (!src || state.review !== r) return;
+  const them = r.me === "w" ? "b" : "w";
+  const gone = () => state.review !== r;
+  const engine = state.fairEngine || (state.fairEngine = new core.Engine());
+  const key = `${src.key}:${them}`;
+  const progress = (k, n) => { const bar = document.getElementById("fp-prog"); if (bar && !gone()) bar.style.width = `${Math.round(100 * k / n)}%`; };
+  let res = fair.remembered(key);
+  if (!res || !res.game) {
+    fairCard(box, fair, src, null, `Checking ${src.name}'s moves…`);
+    const flag = fair.accountFlag(src);
+    let game = null;
+    try { game = await fair.measure(engine, r.plies, them, { stop: gone, onStep: progress }); } catch (err) { game = null; }
+    if (gone()) return;
+    if (!game) { box.innerHTML = ""; return; }
+    res = { game: { ...game, elo: src.elo }, flag: await flag, recent: null };
+    fair.remember(key, res);
+    track("fair-play-check");
+  }
+  fairCard(box, fair, src, res, res.recent ? "" : `Checking ${src.name}'s last games…`);
+  if (res.recent || !canFetch()) return;
+  // Their last games: one game can be a lucky day, several in a row are not.
+  let recent = null;
+  try {
+    const games = await fair.recentGames(download, core.listGames, src, 5);
+    const total = games.reduce((n, g) => n + g.plies.length, 0) / 2 || 1;
+    let done = 0;
+    recent = { moves: 0, matched: 0, loss: 0, games: 0, elo: 0, each: [] };
+    for (const g of games) {
+      const c = await fair.measure(engine, g.plies, g.side, { stop: gone, onStep: (k) => progress(done + k, total) });
+      if (!c) return;
+      done += g.plies.length / 2;
+      if (!c.moves) continue;
+      recent.moves += c.moves; recent.matched += c.matched; recent.loss += c.loss; recent.games += 1;
+      recent.elo += fair.scaled(g.elo, src.where) * c.moves;
+      recent.each.push({ ...c, elo: g.elo });
+    }
+    recent.elo = recent.moves ? Math.round(recent.elo / recent.moves) : 0;
+  } catch (err) { recent = { moves: 0, games: 0, each: [], failed: true }; }
+  if (gone()) return;
+  res.recent = recent;
+  if (!recent.failed) fair.remember(key, res);
+  fairCard(box, fair, src, res, "");
+}
+
+function fairCard(box, fair, src, res, busy) {
+  const site = src.where === "lichess" ? "Lichess" : "Chess.com";
+  if (!res) {
+    box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play</p><h2>${esc(busy)}</h2>
+      <div class="fp-load"><i id="fp-prog"></i></div></div>`;
+    return;
+  }
+  const one = fair.estimate(res.game, fair.scaled(src.elo, src.where));
+  const rc = res.recent && res.recent.games ? res.recent : null;
+  const many = rc ? fair.estimate(rc, rc.elo) : null;
+  const bandOf = (est) => (res.flag ? fair.BANDS.length - 1 : est ? fair.bandOf(est.chance) : -1);
+  const meter = (k) => `<div class="fp-meter">${fair.BANDS.map((b, i) => `<span class="fp-seg ${b.tone}${i === k ? " on" : ""}">${i === k ? b.range : ""}</span>`).join("")}</div>`;
+  const bars = (name, mine, usual, fmt, max) => `<div class="fp-row"><span class="fp-name">${name}</span>
+      <span class="fp-bar them"><i style="width:${Math.min(100, 100 * mine / max)}%"></i><b>${fmt(mine)}</b></span>
+      <span class="fp-bar usual"><i style="width:${Math.min(100, 100 * usual / max)}%"></i><b>${fmt(usual)}</b></span></div>`;
+  const pct = (x) => `${Math.round(100 * x)}%`;
+  const k1 = bandOf(one), k2 = many ? bandOf(many) : -1, top = Math.max(k1, k2);
+  const dots = rc ? rc.each.map((g) => {
+    const e = fair.estimate({ ...g, games: 1 }, fair.scaled(g.elo, src.where));
+    const b = e ? fair.BANDS[fair.bandOf(e.chance)] : null;
+    return `<span class="fp-game ${b ? b.tone : "none"}" title="${b ? b.range : "Too few moves"} · ${pct(g.matched / Math.max(1, g.moves))} Stockfish's first choice"></span>`;
+  }).join("") : "";
+  const recentPart = busy ? `<p class="fp-sub">${esc(busy)}</p><div class="fp-load"><i id="fp-prog"></i></div>`
+    : rc && many ? `<p class="fp-sub">Their last ${rc.games} games: <b>${fair.BANDS[k2].range}</b></p>${meter(k2)}<div class="fp-games">${dots}</div>
+      <p class="muted small">${rc.moves} moves counted</p>`
+    : res.recent && res.recent.failed ? `<p class="muted small">${site} did not give their last games.</p>` : "";
+  const url = esc(fair.reportUrl(src));
+  box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play${newTag("fair-play")}</p>
+    <h2>${one || res.flag ? `This game: ${fair.BANDS[k1].range}` : "Too few moves to tell"}</h2>
+    ${res.flag ? `<p class="fp-flag">${esc(res.flag)}</p>` : ""}
+    ${one ? `${meter(k1)}
+      <div class="fp-key"><span class="fp-dot them"></span>${esc(src.name)} (${src.elo})<span class="fp-dot usual"></span>Usual at ${src.elo}</div>
+      ${bars("Stockfish's first choice", one.match, one.usual.match, pct, 1)}
+      ${bars("Average loss", one.acpl, one.usual.acpl, (x) => `${Math.round(x)}`, 120)}
+      <p class="muted small">${res.game.moves} moves counted · an estimate, not proof</p>` : `<p class="muted small">${res.game.moves} moves counted</p>`}
+    ${recentPart}
+    <a class="${top >= 2 ? "btn fp-report" : "link fp-report-quiet"}" href="${url}" target="_blank" rel="noopener">Report on ${site}</a></div>`;
+}
+
 // The opponent's rating in an imported game, from the PGN's Elo tag.
 function opponentElo(game) {
   const m = new RegExp(`\\[${game.colour === "Black" ? "WhiteElo" : "BlackElo"} "(\\d+)"\\]`).exec(game.pgn || "");
@@ -7607,7 +7701,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261225n"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261225u"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8411,7 +8505,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261225n";
+const ART_V = "20261225u";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -10112,7 +10206,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  later(() => import("./statsview.js?v=20261225n"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261225u"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -10128,7 +10222,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261225n"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261225u"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself: under every name you play.
     myGames: () => {
@@ -10204,7 +10298,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261225n"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261225u"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -10225,7 +10319,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261225n"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261225u"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -10251,7 +10345,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261225n"), ({ showBoard, setMoves }) => {
+  later(() => import("./board.js?v=20261225u"), ({ showBoard, setMoves }) => {
     if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
     showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -10280,7 +10374,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261225n"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261225u"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -10377,7 +10471,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261225n"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261225u"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
