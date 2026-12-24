@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261225d";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261225j";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -54,15 +54,16 @@ function emit() {
   for (const fn of listeners) { try { fn(snap); } catch (err) { console.warn("Account listener:", err); } }
 }
 export function snapshot() {
+  const waiting = enabled && !acct.user && hasStoredSession() && !settled;       // a remembered login that has not answered yet
   return {
     enabled,
     signedIn: Boolean(acct.user),
     email: acct.user ? acct.user.email || "" : "",
-    username: acct.username || (acct.user && meta && meta.uid === acct.user.id ? meta.username : "") || "",
+    username: acct.username || (meta && (waiting || (acct.user && meta.uid === acct.user.id)) ? meta.username : "") || "",
     needsUsername: Boolean(acct.user) && acct.profileKnown && !acct.username,
     sync: acct.sync, syncError: acct.syncError, lastSync: acct.lastSync, last: acct.last,
     recovery: acct.recovery,
-    waiting: enabled && !acct.user && hasStoredSession() && !settled,
+    waiting,
   };
 }
 
@@ -73,7 +74,7 @@ function hasStoredSession() {
 // ------------------------------------------------------------ what this device knows about the account
 // base[key]  = the account's `t` for that key when this device last matched it
 // dirty[key] = the time of a change made here that the account does not have yet
-let meta = null;
+let meta = enabled ? readMeta() : null;
 const store = {
   set: Storage.prototype.setItem,
   remove: Storage.prototype.removeItem,
@@ -157,10 +158,12 @@ export function wrapStore(local) {
   raw = local;
   if (!enabled) return local;
   return {
-    get kind() { return acct.user ? "account" : local.kind; },
+    get kind() { return acct.user || snapshot().waiting ? "account" : local.kind; },
     load: () => local.load(),
     async saveGame(game) { await local.saveGame(game); touch("game:" + game.id); },
     async saveStats(stats) { await local.saveStats(stats); touch("stats"); },
+    looks: local.looks,
+    saveLooks: local.saveLooks,
   };
 }
 
@@ -195,6 +198,9 @@ function client() {
 let settled = false, settle = null;
 const firstSync = new Promise((resolve) => { settle = () => { settled = true; resolve(); }; });
 
+// A page that opens signed in hears of the same person twice, each time as a new object: compare who it is.
+const still = (user) => Boolean(acct.user) && acct.user.id === user.id;
+
 async function onAuth(event, session) {
   if (event === "PASSWORD_RECOVERY") acct.recovery = true;
   const user = session ? session.user : null;
@@ -208,9 +214,9 @@ async function onAuth(event, session) {
   }
   if (user.id !== before) {
     await adopt(user.id);
-    if (acct.user !== user) return;
+    if (!still(user)) return;
     emit();
-    await Promise.all([loadProfile().then(emit), sync()]);
+    await Promise.all([loadProfile().then(emit), sync(settle)]);
     settle();
   } else emit();
   if (event === "PASSWORD_RECOVERY" && hooks && hooks.recovery) hooks.recovery();
@@ -316,7 +322,6 @@ export async function rpc(name, args) {
   return data;
 }
 
-/** Log out on this device. The games and progress stay in this browser. */
 /** The signed-in person's access token, for the site's own server functions (the AI coach). */
 export async function accessToken() {
   if (!enabled || !acct.user) return "";
@@ -327,6 +332,7 @@ export async function accessToken() {
   } catch (err) { return ""; }
 }
 
+/** Log out on this device. The games and progress stay in this browser. */
 export async function signOut() {
   const c = await client().catch(fail);
   await flush().catch(() => {});
@@ -370,7 +376,7 @@ async function loadProfile() {
     const c = await client();
     const { data, error } = await c.from("profiles").select("username").eq("id", user.id).limit(1);
     if (error) throw error;
-    if (acct.user !== user) return;
+    if (!still(user)) return;
     if (data.length) acct.username = data[0].username;
     else {
       // A new account: claim the name from the sign-up form.
@@ -620,13 +626,19 @@ function flush() {
  * Compare this device with the account, key by key, and bring both up to date.
  * Resolves what the account brought here: {games, stats, keys, sent}.
  */
-export function sync() {
+export function sync(pulled = () => {}) {            // pulled: this device has what the account had, and only sends its own now
   if (!acct.user) return Promise.resolve(null);
   const uid = acct.user.id;
   return queued(async () => {
     if (!acct.user || acct.user.id !== uid || !meta || meta.uid !== uid) return null;
     acct.sync = "syncing"; acct.syncError = ""; emit();
     const changed = { games: 0, stats: false, keys: [], sent: 0 };
+    let told = false;
+    const tell = () => {
+      if (told || !hooks.changed || !(changed.games || changed.stats || changed.keys.length)) return;
+      told = true;
+      try { hooks.changed(changed); } catch (err) { console.warn("Account change:", err); }
+    };
     try {
       const c = await client();
       const remote = await fetchIndex(c, uid);
@@ -649,6 +661,7 @@ export function sync() {
       for (const key of pulls) {
         const row = rows.get(key);
         if (!row) continue;
+        if (meta.dirty[key] !== undefined) { conflicts.push(key); continue; }       // changed here while the answer was on its way
         await applyLocal(key, row.value, changed, byId);
         meta.base[key] = row.t; delete meta.dirty[key];
       }
@@ -663,6 +676,8 @@ export function sync() {
         else { meta.dirty[key] = Math.max(Date.now(), row.t + 1); pushes.push(key); }
       }
       saveMetaSoon();
+      tell();
+      pulled();
       await push(c, uid, pushes);
       changed.sent = pushes.length;
       acct.sync = "idle"; acct.lastSync = Date.now(); acct.last = changed;
@@ -671,9 +686,7 @@ export function sync() {
       acct.sync = "error"; acct.syncError = friendly(err);
     }
     emit();
-    if ((changed.games || changed.stats || changed.keys.length) && hooks.changed) {
-      try { hooks.changed(changed); } catch (err) { console.warn("Account change:", err); }
-    }
+    tell();
     return changed;
   });
 }

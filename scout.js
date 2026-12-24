@@ -5,10 +5,10 @@
 // games the engine has been through (core.analyseGame) and sorts the opponent's
 // mistakes into the weak-spot categories, each with examples to show on a board.
 
-import { Position } from "./position.js?v=20261225d";
-import { gameId } from "./core.js?v=20261225d";
-import { openingName, speedOf } from "./bots.js?v=20261225d";
-import { weakSpots, categoryOf } from "./weakspots.js?v=20261225d";
+import { Position } from "./position.js?v=20261225j";
+import { gameId } from "./core.js?v=20261225j";
+import { openingName, speedOf } from "./bots.js?v=20261225j";
+import { weakSpots, categoryOf } from "./weakspots.js?v=20261225j";
 
 export const SCOUT_GAMES = 200;      // games read for the openings
 const LINE_PLIES = 16;               // the common line is followed for 8 moves at most
@@ -80,13 +80,13 @@ function sideReport(own, colour) {
   }));
   // Where they score worst: an opening they play often enough for it to mean something.
   const floor = Math.max(4, Math.ceil(total.games * 0.06));
-  const worst = openings.filter((o) => o.games >= floor && o.score <= 45 && o.score <= scoreOf(total) - 8)
+  const worst = openings.filter((o) => o.name !== OTHER && o.games >= floor && o.score <= 45 && o.score <= scoreOf(total) - 8)
     .sort((a, b) => a.score - b.score)[0] || null;
   return {
     ...total, score: scoreOf(total),
     first: [...firsts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
       .map(([san, count]) => ({ san, count, share: share(count, total.games) })),
-    answers: [...answers.values()].sort((a, b) => b.games - a.games).filter((a, i) => i < 3 && a.games >= Math.min(3, total.games))
+    answers: [...answers.values()].sort((a, b) => b.games - a.games).filter((a, i) => i < 3 && a.games >= (total.games < 12 ? 1 : 3))
       .map((a) => ({ to: a.to, games: a.games,
         replies: [...a.replies.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2)
           .map(([san, count]) => ({ san, count, share: share(count, a.games) })) })),
@@ -100,7 +100,8 @@ const tidy = (name) => name.replace(/\b(King|Queen|Bishop|Alekhine|Bird|Petrov|P
   .replace(/\bKings Fianchetto\b/, "King's Fianchetto").replace(/\bNimzowitsch Larsen\b/, "Nimzowitsch-Larsen");
 
 /** The opening's family name from a game's headers, as shown on the page. */
-export const openingOf = (headers) => tidy(openingName(headers) || headers.ECO || "Other openings");
+export const OTHER = "Other openings";       // games without a name for it
+export const openingOf = (headers) => tidy(openingName(headers) || headers.ECO || OTHER);
 
 function tally(r, result) {
   r.games += 1;
@@ -179,7 +180,8 @@ export const SPOTS = {
   missedMate: { name: "Misses checkmates", tip: "A bad position against them is not lost yet. Keep playing." },
   allowedMate: { name: "Walks into mate", tip: "Aim pieces at their king. They overlook mate threats." },
   hanging: { name: "Leaves pieces hanging", tip: "After each of their moves, look for what is no longer defended." },
-  free: { name: "Does not take free pieces", tip: "A piece you leave loose often survives. Still, do not count on it." },
+  free: { name: "Misses captures that win", tip: "What you leave loose often survives. Still, do not count on it." },
+  takeback: { name: "Forgets to take back", tip: "After you take something, they do not always take back." },
   fork: { name: "Misses forks", tip: "They rarely punish two loose pieces. Set up your own forks instead." },
   pin: { name: "Misses pins and skewers", tip: "Put rooks and bishops on lines with two of their pieces." },
   tactic: { name: "Misses tactics", tip: "Keep the position sharp. Checks and captures go unnoticed." },

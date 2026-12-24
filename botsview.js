@@ -4,9 +4,9 @@
 // app.js hands in what this page needs (see showBots), so this file has no other
 // ties to the rest of the app.
 
-import { Chess } from "./chess.js?v=20261225d";
-import { readMany, nameFrom, winPct } from "./core.js?v=20261225d";
-import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261225d";
+import { Chess } from "./chess.js?v=20261225j";
+import { readMany, nameFrom, winPct } from "./core.js?v=20261225j";
+import { buildBot, botStore, styleNotes, strength, BotEngine, battle, battlePgn } from "./bots.js?v=20261225j";
 
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 const ARCHIVE_URL = /^https:\/\/api\.chess\.com\/pub\/player\/[a-z0-9_-]{2,30}\/games\/\d{4}\/\d{2}$/;
@@ -134,7 +134,7 @@ function botCard(bot) {
       <dt>Results</dt><dd>${r.wins} won · ${r.draws} drawn · ${r.losses} lost</dd>
     </dl>
     <ul class="bot-style">${styleNotes(bot).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
-    <p class="muted small">Knows ${Object.keys(bot.book).length} opening positions by heart. Looks ${st.nodes.toLocaleString()} positions deep per move.</p>
+    <p class="muted small">Knows ${Object.keys(bot.book).length} opening positions by heart. Looks ${st.nodes.toLocaleString("en-US")} positions deep per move.</p>
     <div class="bot-actions">
       <button class="btn quiet" data-pick="w|${esc(bot.id)}">Play as White</button>
       <button class="btn quiet" data-pick="b|${esc(bot.id)}">Play as Black</button>
@@ -197,7 +197,7 @@ async function makeMine() {
   const own = app.myGames();
   if (!own) return;
   const bot = buildBot(await readMany(own.pgn), own.name, "mine");
-  if (!bot) return app.toast("Your games could not be read for a bot.");
+  if (!bot) return app.toast("Your games could not be read for a bot.", true);
   bot.id = "mine:" + own.name.toLowerCase();
   botStore.save(bot);
   app.toast(`Your bot is ready: ${bot.rating}, ${bot.games} games learned.`);
@@ -261,9 +261,9 @@ export function mountBattle(root, white, black, opts = {}) {
       <p class="battle-caption" id="bcap">The bots shake hands…</p>
       <div class="battle-moves" id="bmoves"></div>
       <div class="battle-controls">
-        <button class="step" id="bprev" aria-label="Previous move">‹</button>
+        <button class="step" id="bprev" data-key="-1" aria-label="Previous move">‹</button>
         <button class="step" id="bplay" aria-label="Pause">❚❚</button>
-        <button class="step" id="bnext" aria-label="Next move">›</button>
+        <button class="step" id="bnext" data-key="1" aria-label="Next move">›</button>
         <select id="bspeed" aria-label="Speed">
           <option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
         </select>
@@ -462,7 +462,7 @@ function finish(state) {
   document.getElementById("bagain").onclick = () => again(white, black, state.flip);
   document.getElementById("bpgn").onclick = async () => {
     try { await navigator.clipboard.writeText(battlePgn(white, black, game)); app.toast("Copied. Paste it into Lichess or Chess.com to study it."); }
-    catch (err) { app.toast("Copying is not allowed here."); }
+    catch (err) { app.toast("Copying is not allowed here.", true); }
   };
   end.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
