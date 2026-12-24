@@ -5,7 +5,7 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Position } from "./position.js?v=20261225k";
+import { Position } from "./position.js?v=20261225o";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first.
 export const BANDS = [
