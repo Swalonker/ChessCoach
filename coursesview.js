@@ -1872,7 +1872,7 @@ export async function learnLines(deps, courseId, lineIds, home) {
   let course = null;
   try { course = await loadCourse(courseId); } catch (err) { course = null; }
   const lines = course ? lineIds.map((id) => course.lines.find((l) => l.id === id)).filter(Boolean) : [];
-  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again."); return home.go(); }
+  if (!lines.length) { if (!course) app.toast("That line could not load. Check your connection and try again.", true); return home.go(); }
   const fresh = lines.filter((l) => !known(l.id));
   window.scrollTo(0, 0);
   if (fresh.length) startLearn(course, fresh);

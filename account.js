@@ -195,6 +195,9 @@ function client() {
 let settled = false, settle = null;
 const firstSync = new Promise((resolve) => { settle = () => { settled = true; resolve(); }; });
 
+// A page that opens signed in hears of the same person twice, each time as a new object: compare who it is.
+const still = (user) => Boolean(acct.user) && acct.user.id === user.id;
+
 async function onAuth(event, session) {
   if (event === "PASSWORD_RECOVERY") acct.recovery = true;
   const user = session ? session.user : null;
@@ -208,7 +211,7 @@ async function onAuth(event, session) {
   }
   if (user.id !== before) {
     await adopt(user.id);
-    if (acct.user !== user) return;
+    if (!still(user)) return;
     emit();
     await Promise.all([loadProfile().then(emit), sync()]);
     settle();
@@ -316,7 +319,6 @@ export async function rpc(name, args) {
   return data;
 }
 
-/** Log out on this device. The games and progress stay in this browser. */
 /** The signed-in person's access token, for the site's own server functions (the AI coach). */
 export async function accessToken() {
   if (!enabled || !acct.user) return "";
@@ -327,6 +329,7 @@ export async function accessToken() {
   } catch (err) { return ""; }
 }
 
+/** Log out on this device. The games and progress stay in this browser. */
 export async function signOut() {
   const c = await client().catch(fail);
   await flush().catch(() => {});
@@ -370,7 +373,7 @@ async function loadProfile() {
     const c = await client();
     const { data, error } = await c.from("profiles").select("username").eq("id", user.id).limit(1);
     if (error) throw error;
-    if (acct.user !== user) return;
+    if (!still(user)) return;
     if (data.length) acct.username = data[0].username;
     else {
       // A new account: claim the name from the sign-up form.

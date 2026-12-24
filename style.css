@@ -212,9 +212,11 @@ details.theory p { margin: 10px 0 0; }
 .toast {
   position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 96px);
   max-width: 528px; margin: 0 auto;
-  background: #2c1a16; border: 1px solid var(--bad); color: var(--text);
+  background: var(--card-edge); border: 1px solid var(--accent); color: var(--text);
   border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; z-index: 30;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
+.toast.bad { background: #2c1a16; border-color: var(--bad); }
 [hidden] { display: none !important; }
 
 /* ---------------------------------------------------------- artifact */
@@ -1274,7 +1276,7 @@ button.plan-chip.done { opacity: 0.7; }
 .acct-tabs button[aria-selected="true"] { background: var(--card-edge); color: var(--text); }
 .form-error { color: var(--bad); font-size: 0.92rem; margin: 10px 0; }
 .form-error[hidden] { display: none; }
-.acct-note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius); font-size: 0.92rem;
+.account .acct-note { margin: 16px 0 0; padding: 10px 12px; border-radius: var(--radius); font-size: 0.92rem;
   background: rgba(116, 179, 125, 0.12); border: 1px solid rgba(116, 179, 125, 0.4); }
 .acct-sync { display: flex; align-items: baseline; gap: 9px; margin: 14px 0; font-size: 0.95rem; }
 .acct-sync i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--good); }
@@ -1286,6 +1288,7 @@ button.plan-chip.done { opacity: 0.7; }
 .account .card + .card, .account .card + details { margin-top: 12px; }
 details.acct-more summary { cursor: pointer; font-weight: 600; }
 details.acct-more form + form { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--card-edge); }
+.btn.sure { background: #2c1a16; box-shadow: inset 0 0 0 1px var(--bad); }
 .btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
 
 /* ---------------------------------------------------------- AI coach
@@ -3103,6 +3106,7 @@ button.upd-row { cursor: pointer; }
   [data-board] .puzzle .dock { left: calc(var(--from-left) + var(--at-side) + 8px); padding: 10px 16px; }
   [data-board] .puzzle .dock > div { max-width: none; }
   [data-board] .puzzle .dock .btn { padding: 12px 8px; }
+  #app[data-board] ~ .toast { left: calc(max(12px, env(safe-area-inset-left)) + min(100vh - 24px, 56vw) + 24px); bottom: 76px; }
   [data-board] .stages { gap: 4px; font-size: 0.76rem; }
   [data-board] .stages span { padding: 3px 8px; }
   [data-board] .top { padding: 0 0 13px; margin-bottom: 8px; }

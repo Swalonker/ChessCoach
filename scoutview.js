@@ -348,7 +348,7 @@ async function analyseMore() {
     const failure = outcomes.find((o) => o.status === "rejected");
     if (failure && !(failure.reason && failure.reason.name === "AbortError")) throw failure.reason;
   } catch (err) {
-    if (here()) app.toast("The engine stopped before it was done.");
+    if (here()) app.toast("The engine stopped before it was done.", true);
   } finally {
     if (session.run === controller) session.run = null;
     session.progress = null;

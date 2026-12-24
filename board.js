@@ -197,7 +197,10 @@ export function showBoard(deps) {
     app.Board.mount({ fen: fenNow(), legal: [], flipped: b.flipped, last: null, interactive: false, onMove: moved });
     draw();
   };
-  document.getElementById("an-reset").onclick = () => { b.moves = []; go(0); };
+  document.getElementById("an-reset").onclick = () => {
+    if (b.moves.length) { gone = { moves: b.moves, at: b.at }; b.moves = []; return go(0); }
+    if (gone) { b.moves = gone.moves; go(gone.at); }
+  };
   document.getElementById("an-opening").onchange = (e) => pickOpening(e.target.value);
   const pick = (e) => {
     const btn = e.target.closest("[data-uci]");
@@ -232,7 +235,7 @@ function pickOpening(id) {
   const o = picked();
   if (o) {
     const stay = b.at > 0 && (guide(loaded, fenNow()) || []).length > 0;
-    if (!stay) { b.moves = []; b.at = 0; }
+    if (!stay) { b.moves = []; b.at = 0; gone = null; }
     b.flipped = o.side === "b";
     app.track("board-opening");
   }
@@ -254,6 +257,8 @@ function guide(d, fen) {
   if (!open || !fits(open.name, o.names)) return [];
   return bookMoves(d, fen, open).filter((m) => !m.full || fits(m.full, o.names)).slice(0, 3).map((m) => m.uci);
 }
+
+let gone = null;      // what Reset took off the board: its button brings it back until you play a move
 
 function go(at) {
   b.at = Math.max(0, Math.min(b.moves.length, at));
@@ -277,7 +282,10 @@ function draw() {
   app.Board.mark(arrows(), fen);
   document.getElementById("an-back").disabled = b.at === 0;
   document.getElementById("an-next").disabled = b.at >= b.moves.length;
-  document.getElementById("an-reset").disabled = !b.moves.length;
+  if (b.moves.length) gone = null;
+  const reset = document.getElementById("an-reset");
+  reset.disabled = !b.moves.length && !gone;
+  reset.textContent = gone ? "Undo" : "Reset";
   words();
   analyse(fen);
 }

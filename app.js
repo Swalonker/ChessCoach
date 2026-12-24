@@ -163,9 +163,12 @@ function track(name) {
 }
 
 let toastTimer = null;
-function toast(message) {
+/** A line at the bottom for a moment. `bad`: something went wrong, in red. */
+function toast(message, bad = false) {
   toastEl.textContent = message;
+  toastEl.classList.toggle("bad", Boolean(bad));
   toastEl.hidden = false;
+  toastEl.onclick = () => { toastEl.hidden = true; };
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 6000);
 }
@@ -1041,7 +1044,7 @@ function showHome() {
   if (installButton) installButton.onclick = () => {
     // Called straight from the click, as the platform requires.
     const action = canOpen ? state.desktop.install.open() : state.desktop.install.request();
-    action.then(refreshInstall, () => toast("The app could not be installed from here."));
+    action.then(refreshInstall, () => toast("The app could not be installed from here.", true));
   };
 }
 
@@ -1174,7 +1177,7 @@ function drawPuzzles(lichess) {
 function openRun(id, back = null) {
   if (document.getElementById("app").dataset.view === "puzzles") state.puzzlesAt = window.scrollY;
   later(() => puzzlesView().then((m) => m.load().then(() => m.run(id, lichessDeps()))).catch(() => null), (run) => {
-    if (!run) { toast("Those puzzles could not be loaded just now."); return showPuzzles(); }
+    if (!run) { toast("Those puzzles could not be loaded just now.", true); return showPuzzles(); }
     state.puzzle = null;
     state.replay = null;
     state.tactics = run;
@@ -2081,7 +2084,7 @@ function later(load, run, path) {
 // then the page opens again in the version of today. Otherwise it is the connection.
 async function noCode(path = location.pathname) {
   if (outdated(routes.on ? await liveHome().catch(() => "") : "")) return location.assign(path);
-  toast("That page could not load. Check your connection and try again.");
+  toast("That page could not load. Check your connection and try again.", true);
 }
 
 // The home page as it is on the server now, and whether it asks for other files than this tab was opened with.
@@ -2749,7 +2752,7 @@ function showImport() {
   const getApp = document.getElementById("get-app");
   if (getApp) getApp.onclick = () => {
     const action = canOpenApp ? state.desktop.install.open() : state.desktop.install.request();
-    action.then(refreshInstall, () => toast("The app could not be opened from here."));
+    action.then(refreshInstall, () => toast("The app could not be opened from here.", true));
   };
   if (direct) {
     document.getElementById("fetch").onclick = importByUsername;
@@ -2910,7 +2913,7 @@ async function runImport(games, player, nodes) {
     state.fresh = { games: outcome.records.length, ids: outcome.records.flatMap((g) => g.mistakes.map((m) => m.id)) };
   } catch (err) {
     if (err && err.name === "AbortError") stopped = true;
-    else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"));
+    else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"), true);
   }
   state.importing = null;
   state.stats.player = player;
@@ -3221,7 +3224,7 @@ function submitAnswer(uci) {
 async function engineFailed(err) {
   toast(state.engineState === "failed"
     ? "The chess engine could not start, so the move cannot be checked."
-    : (err && err.message) || "The move could not be checked.");
+    : (err && err.message) || "The move could not be checked.", true);
 }
 
 // Both hints used and still no idea: the answer. It counts as missed and plays through.
@@ -3400,7 +3403,7 @@ async function finish() {
   }
   (game.lichess ? Promise.resolve(true) : persist(() => state.store.saveGame(game)))
     .then((ok) => ok && (game.lichess || !counts || persist(() => state.store.saveStats(state.stats))))
-    .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved."); });
+    .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved.", true); });
 
   // A wrong first move: show the engine's whole line instead of yours.
   let line = p.line;
@@ -4436,7 +4439,8 @@ function showCoachSetup() {
   const pref = saved.colour || "w";
   const pick = (v, label) => `<button class="colour-pick${pref === v ? " on" : ""}" data-colour="${v}" aria-pressed="${pref === v}">
       <span class="colour-swatch ${v}"></span>${label}</button>`;
-  view.innerHTML = `<div class="card coach-card coach-setup">
+  const left = openGame();
+  view.innerHTML = `${left ? openGameCard(left) : ""}<div class="card coach-card coach-setup">
       <p class="eyebrow">Coach</p>
       <h2>A game at your level</h2>
       ${levelPicker("setup", coachLevel())}
@@ -4452,6 +4456,31 @@ function showCoachSetup() {
     showCoachSetup();
   };
   document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+  if (left) for (const id of ["open-board", "open-go"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0); showCoachGame(null, null, null, null, null, left); };
+}
+
+// A game against the coach that is not over yet is kept after every move, so a phone call, a closed tab or a tap on
+// another page does not end it: the Coach page shows it first. A new game takes its place with your first move.
+// (Not the games of the Story, the routine, an opening or a review: those start from their own page.)
+const OPEN_GAME_KEY = "chess-coach.open-game";
+function openGame() {
+  const o = readJson(OPEN_GAME_KEY, null);
+  if (!o || !Array.isArray(o.moves) || !o.moves.length || !["w", "b"].includes(o.me) || !(o.elo > 0)) return null;
+  return { ...o, fen: core.fenAfter(new Chess().fen(), o.moves) };
+}
+function openGameCard(o) {
+  return `<div class="card coach-setup"><div class="pz-half">
+      <button class="pz-next" id="open-board" aria-label="Back to your game">${stillBoard(o.fen, o.me, squaresOf(o.moves[o.moves.length - 1]))}</button>
+      <div class="pz-what"><p class="eyebrow">Your game</p><h2>Move ${Math.floor(o.moves.length / 2) + 1}</h2>
+        <p class="pz-level">Level <b>${o.elo}</b></p></div>
+      <button class="btn" id="open-go">Continue</button>
+    </div></div>`;
+}
+function keepOpenGame(g) {
+  if (g.quest || g.routine || g.spar || g.from) return;
+  g.kept = !g.over && g.moves.some((_, i) => (i % 2 === 0) === (g.me === "w"));
+  if (g.kept) writeJson(OPEN_GAME_KEY, { me: g.me, elo: g.elo, moves: g.moves, found: g.found, missed: g.missed, remembered: g.remembered, spotted: g.spotted, crucials: g.crucials });
+  else if (g.over) try { localStorage.removeItem(OPEN_GAME_KEY); } catch (err) { /* nothing was kept */ }
 }
 
 // ------------------------------------------------------- opening sparring
@@ -4573,7 +4602,8 @@ function sparReply(g) {
 // button that leaves the finished game), after(el, { moves, score }) (fills a card on that screen) }.
 // `from`: a position out of a game review ({ me, moves, elo, back }): the game starts
 // after `moves`, against a bot as strong as the opponent played in that game.
-async function showCoachGame(colour = null, rival = null, routine = null, spar = null, from = null) {
+// `left`: a game that was left before its end (openGame), put back on the board.
+async function showCoachGame(colour = null, rival = null, routine = null, spar = null, from = null, left = null) {
   state.puzzle = null;
   state.replay = null;
   state.endgame = null;
@@ -4581,9 +4611,9 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   const saved = loadCoach();
   const profile = rival ? questProfile(rival) : buildProfile(state.games, allMistakes(), state.stats.player);
   const pref = saved.colour || "w";
-  const me = from ? from.me : spar ? spar.me : routine && routine.start ? routine.start.me : colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
+  const me = left ? left.me : from ? from.me : spar ? spar.me : routine && routine.start ? routine.start.me : colour || (pref === "random" ? (Math.random() < 0.5 ? "w" : "b") : pref);
   if (!rival && !spar && !from) saveCoach({ ...saved, lastColour: me });
-  const elo = from ? from.elo : rival ? rival.who.elo : routine ? routine.elo : coachLevel(profile);
+  const elo = left ? left.elo : from ? from.elo : rival ? rival.who.elo : routine ? routine.elo : coachLevel(profile);
   const g = { me, elo, profile, routine, chess: new Chess(), moves: [], last: null, moment: null,
     found: 0, missed: 0, remembered: [], busy: false, over: false,
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0,
@@ -4592,6 +4622,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
     alertOnly: Boolean(rival && (rival.kind === "mini" || rival.kind === "t1")),
     req: rival && rival.req ? { ...rival.req, failed: false } : null,
     clock: rival && rival.clock ? { base: rival.clock.base, inc: rival.clock.inc * 1000, left: { w: rival.clock.base * 1000, b: rival.clock.base * 1000 }, side: null, since: 0, timer: null, paused: 0 } : null };
+  if (left) for (const key of ["found", "missed", "remembered", "spotted", "crucials"]) g[key] = left[key] || g[key];
   state.coachGame = g;
   setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true });          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
@@ -4648,6 +4679,10 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   // practised yourself, and the coach answers with the line's moves while you follow it.
   if (routine && routine.start) g.book = routine.start.moves;
   if (spar || from) for (const uci of (spar || from).moves) coachGamePlay(g, uci);
+  if (left) {
+    left.moves.forEach((uci, i) => { g.setup = i < left.moves.length - 1; coachGamePlay(g, uci); });
+    if (g.chess.turn() === me) g.lastSan = g.chess.history().pop();
+  }
   if (g.clock) { clockDraw(g); clockStart(g); }
   coachGameTurn(g);
 }
@@ -4754,13 +4789,25 @@ function redrawAids(g, layers = activeLayers(g), extra = {}) {
   drawAids(wrap, g.insight, g.me === "b", layers, extra);
 }
 
+/** A button beside your thumb that ends something: it asks back first, for a few seconds. A double tap counts as one. */
+function askTwice(button, question, act) {
+  const label = button.textContent;
+  let since = 0, timer = null;
+  button.onclick = () => {
+    if (since) { if (Date.now() - since > 350) { clearTimeout(timer); act(); } return; }
+    since = Date.now();
+    button.classList.add("sure"); button.textContent = question;
+    timer = setTimeout(() => { since = 0; button.classList.remove("sure"); button.textContent = label; }, 4000);
+  };
+}
+
 function coachGameDock(g) {
   const dock = document.getElementById("dock");
   if (!dock) return;
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="coach-resign">Resign</button>
       <button class="btn quiet" id="coach-hint" hidden>Give a hint</button></div>`;
-  document.getElementById("coach-resign").onclick = () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); };
+  askTwice(document.getElementById("coach-resign"), "Really resign?", () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); });
   document.getElementById("coach-hint").onclick = () => {
     if (g.over || g.busy || !g.insight) return;
     if (g.moment) setNote(g.moment.hint);
@@ -4927,6 +4974,8 @@ function coachGamePlay(g, uci) {
   if (g.clock) clockPress(g, mover);
   g.moves.push(uci);
   g.last = squaresOf(uci);
+  if (g.setup) return;               // on the way to the position of a game that was left
+  keepOpenGame(g);
   coachMovesList(g);
   // The level card belongs to the start of the game: it goes with your first move.
   if (!g.quest && g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"))) {
@@ -5220,6 +5269,7 @@ function wireMoments(box, open) {
 async function coachGameEnd(g, score, how) {
   if (g.over) return;
   g.over = true;
+  keepOpenGame(g);
   if (g.clock) clockStop(g);
   g.busy = true;
   aiCoach.finish(g);
@@ -5943,7 +5993,7 @@ async function nextOfRun(run) {
   button.disabled = true;
   const more = await run.feed.more(run);
   if (state.tactics !== run || navCount !== at) return;
-  if (!more) { button.disabled = false; return toast("The next puzzle could not be loaded. Check your connection and try again."); }
+  if (!more) { button.disabled = false; return toast("The next puzzle could not be loaded. Check your connection and try again.", true); }
   run.pos += 1;
   window.scrollTo(0, 0);
   showTactic();
@@ -9318,9 +9368,12 @@ for (const [id, menuId] of MENUS) {
 function go(show) {
   closeTrainMenu();
   if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
+  const kept = state.coachGame && state.coachGame.kept;
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
+  toastEl.hidden = true;    // it belonged to the page before
   show();
+  if (kept && !document.getElementById("open-go")) toast("Your game waits under Train, Coach.");
 }
 // The logo is the only way home: no menu lists it (Sebastian, 2026-12-23).
 document.getElementById("home-button").onclick = () => go(showHome);

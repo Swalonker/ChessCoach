@@ -329,7 +329,7 @@ async function showOpening(o, at) {
   app.loading();
   let bk, all;
   try { [bk, all] = await Promise.all([book(o), loadMasters()]); } catch (err) {
-    if (mine === seq && here()) { app.toast("That opening could not load. Check your connection and try again."); showOpenings(app); }
+    if (mine === seq && here()) { app.toast("That opening could not load. Check your connection and try again.", true); showOpenings(app); }
     return;
   }
   if (mine !== seq || !here()) return;     // you went elsewhere meanwhile

@@ -197,7 +197,7 @@ async function makeMine() {
   const own = app.myGames();
   if (!own) return;
   const bot = buildBot(await readMany(own.pgn), own.name, "mine");
-  if (!bot) return app.toast("Your games could not be read for a bot.");
+  if (!bot) return app.toast("Your games could not be read for a bot.", true);
   bot.id = "mine:" + own.name.toLowerCase();
   botStore.save(bot);
   app.toast(`Your bot is ready: ${bot.rating}, ${bot.games} games learned.`);
@@ -462,7 +462,7 @@ function finish(state) {
   document.getElementById("bagain").onclick = () => again(white, black, state.flip);
   document.getElementById("bpgn").onclick = async () => {
     try { await navigator.clipboard.writeText(battlePgn(white, black, game)); app.toast("Copied. Paste it into Lichess or Chess.com to study it."); }
-    catch (err) { app.toast("Copying is not allowed here."); }
+    catch (err) { app.toast("Copying is not allowed here.", true); }
   };
   end.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
