@@ -7092,8 +7092,12 @@ async function youVs(main, news) {
     return;
   }
   // You play White and Black in turn, one per visit to the page.
-  const youWhite = (Number(sessionStorage.getItem("chess-coach.youvs") || 0) % 2) === 0;
-  try { sessionStorage.setItem("chess-coach.youvs", String(Number(sessionStorage.getItem("chess-coach.youvs") || 0) + 1)); } catch (err) { /* fine */ }
+  let visits = 0;
+  try {
+    visits = Number(sessionStorage.getItem("chess-coach.youvs")) || 0;
+    sessionStorage.setItem("chess-coach.youvs", String(visits + 1));
+  } catch (err) { /* storage is switched off: White every time */ }
+  const youWhite = visits % 2 === 0;
   card().innerHTML = `<h2>You vs ${esc(rival.name)}</h2>
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>

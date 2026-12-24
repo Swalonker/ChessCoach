@@ -2575,8 +2575,8 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .book-flip:disabled { opacity: 0.25; cursor: default; }
 .book-page.turn-on { animation: book-slide-on 0.2s ease-out; }
 .book-page.turn-back { animation: book-slide-back 0.2s ease-out; }
-@keyframes book-slide-on { from { transform: translateX(18px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes book-slide-back { from { transform: translateX(-18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes book-slide-on { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes book-slide-back { from { transform: translateX(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .book-page.turn-on, .book-page.turn-back { animation: none; } }
 .book-body .book-puzzle .quiz-opts { gap: 6px; margin-top: 6px; }
 .book-body .book-puzzle .quiz-opt { padding: 8px 34px 8px 12px; font-size: 0.9rem; line-height: 1.3; }

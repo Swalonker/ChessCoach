@@ -1068,7 +1068,11 @@ function showBook(course, questions, to = null, at = null) {
   // How fast this reader reads, learned from the time spent on each page (words a minute).
   // A page flipped much faster than usual is skimmed, not read, and does not count.
   const SPEED = "chess-coach.book-wpm";
-  const readSpeed = () => Math.min(Math.max(Number(localStorage.getItem(SPEED)) || 230, 120), 400);
+  const readSpeed = () => {
+    let speed = 0;
+    try { speed = Number(localStorage.getItem(SPEED)); } catch (e) { /* storage is switched off */ }
+    return Math.min(Math.max(speed || 230, 120), 400);
+  };
   let pageSince = Date.now(), pageWords = 0;
   const timePage = () => {
     const secs = (Date.now() - pageSince) / 1000, was = readSpeed();
@@ -1629,7 +1633,7 @@ function bookPanel(course, box) {
   };
   for (const b of box.querySelectorAll("[data-show-opt]")) b.onclick = () => {
     const opt = bookShow(); opt[b.dataset.showOpt] = !opt[b.dataset.showOpt];
-    localStorage.setItem("chess-coach.book-aids", JSON.stringify(opt));
+    try { localStorage.setItem("chess-coach.book-aids", JSON.stringify(opt)); } catch (e) { /* storage is switched off or full */ }
     b.setAttribute("aria-pressed", String(opt[b.dataset.showOpt]));
     bookVis(panel.board);
   };

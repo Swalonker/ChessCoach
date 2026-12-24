@@ -327,7 +327,7 @@ function ideaStep(sc, body, open) {
       mine.at = Math.min(total, k + 1);
       draw();
       // Their reply follows by itself.
-      if (mine.at < total && mine.at % 2) mine.timer = setTimeout(() => { if (see === mine && mine.at % 2) { mine.at += 1; draw(); } }, 900);
+      if (mine.at < total && mine.at % 2) mine.timer = setTimeout(() => { if (see === mine && body.isConnected && mine.at % 2) { mine.at += 1; draw(); } }, 900);
     };
     const on = document.getElementById("path-next");
     if (on) on.onclick = () => { window.scrollTo(0, 0); open("play"); };
