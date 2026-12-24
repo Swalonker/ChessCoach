@@ -1073,6 +1073,11 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
   #rv-home { flex: none; width: auto; min-height: 34px; margin: 0; padding: 5px 12px; font-size: 0.86rem; }
   #rv-cut { margin: 0 0 12px; }
 }
+/* The board stays while you read on below it: a line's move or a move of the list shows on it at once. The way back
+   scrolls away above it (the 52px). Only where 200px and more are left to read in: not on the lowest phones. */
+@media (max-width: 959px) and (max-aspect-ratio: 16/25), (max-width: 959px) and (min-height: 800px) {
+  .game-review .stage { position: sticky; top: calc(env(safe-area-inset-top) - 52px); z-index: 5; margin-bottom: 6px; padding-bottom: 6px; background: var(--bg); }
+}
 .rv-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
 .rv-site { margin: -10px 0; padding: 10px 0; color: var(--accent); font-size: 0.86rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .rv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--card-edge); }
@@ -2628,6 +2633,9 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 /* A move you try yourself: the way back to the game stands where "You" stands otherwise, your moves so far under it. */
 .rv-var.fine { --line: var(--muted); }
 .rv-game { margin-left: auto; font: 600 0.78rem var(--body); line-height: 1.3; color: var(--accent); background: none; border: 1px solid var(--card-edge); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.rv-game b { font-weight: inherit; }
+.rv-game b + b { display: none; }
+@media (max-width: 480px) { .rv-game b { display: none; } .rv-game b + b { display: inline; } }     /* short, on one row with the move */
 .rv-trail { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 0 -5px; }
 .game-review.trying #ai-coach { display: none; }
 /* Game review: the rating each side played at, and playing on from a move against a bot. */

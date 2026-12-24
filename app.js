@@ -6178,7 +6178,7 @@ function reviewHead(r) {
       ${["best", "good", "inaccuracy", "mistake", "blunder"].map((k) =>
         `<span class="rv-count" style="--c:${CLASS_INFO[k].colour}" title="${CLASS_INFO[k].name}">${CLASS_INFO[k].mark} ${c[k]}</span>`).join("")}</div>`;
   };
-  document.getElementById("rv-head").innerHTML = `<p class="eyebrow">Game review</p>
+  document.getElementById("rv-head").innerHTML = `<p class="eyebrow">Game review${newTag("review-try")}</p>
     <div class="rv-title"><h2>Your accuracy ${acc[mine] != null ? acc[mine] : rv.accuracy}%</h2>
       ${gameLink(r.pgn) ? `<a class="rv-site" href="${esc(gameLink(r.pgn, r.me))}" target="_blank" rel="noopener" aria-label="This game on ${siteName(r.site)}">${siteName(r.site)} ↗</a>` : ""}</div>
     ${row("You", mine)}${row("Opponent", theirs)}
@@ -6473,7 +6473,7 @@ function reviewCard(r) {
     return `<button class="rv-step${at === i ? " current" : ""}" data-at="${at}">${no ? `<span>${no}</span>` : ""}${esc(x.san)}</button>`; }).join("")}</div>` : "";
   box.innerHTML = `<div class="card rv-now"${info ? ` style="--c:${info.colour}"` : ""}>
       <h2>${info ? `<span class="rv-badge">${info.mark}</span>` : ""}<span>${number(p, true)} ${esc(p.san)}</span>${info ? `<small>${info.name}</small>` : ""}${yours
-        ? `<button class="rv-game">Back to the game</button>` : `<i>${mine ? "You" : "Opponent"}</i>`}</h2>
+        ? `<button class="rv-game" aria-label="Back to the game">‹ <b>Back to the game</b><b>Game</b></button>` : `<i>${mine ? "You" : "Opponent"}</i>`}</h2>
       ${trail}${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${bad || (yours && m) ? reviewLines(i, p, seen, Boolean(yours)) : ""}${why.better ? `<p>${rich(why.better)}</p>` : ""}
       ${reviewPlayButton(r, i)}
       ${m ? `<p class="muted small">Evaluation ${evalText(seen.from)} → ${evalText(seen.to)}</p>` : ""}

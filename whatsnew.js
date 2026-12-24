@@ -131,12 +131,15 @@ export const NEW = [
   { id: "coach-face", date: "2026-12-24", view: "courses", title: "The coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
   { id: "profile-import", date: "2026-12-24", view: "import", title: "Import your games from the Profile menu" },
   { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
+  { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
+  ["2026-12-24", "home", "Game review on a phone: the board stays in view while you read on, and a move you tap shows on it at once"],
+  ["2026-12-24", "home", "Your game history says where each game was played, if you play on Lichess and on Chess.com"],
   ["2026-12-24", "home", "Type the link of a game where your username goes, from Lichess or Chess.com, and its review opens"],
   ["2026-12-24", "home", "From a review one tap brings you to that game on Lichess, at the same move, or on Chess.com"],
   ["2026-12-24", "home", "Lichess ratings are counted as Lichess ratings: in the ladder, the courses picked for you and the reviews"],
