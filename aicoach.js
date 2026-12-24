@@ -14,13 +14,13 @@
 // signed-in accounts only, and only those the function lets in. coachaccess.js
 // knows who that is and loads this module for them; nobody else downloads it.
 
-import { AI_COACH_PUBLIC } from "./config.js?v=20261226c";
-import * as account from "./account.js?v=20261226c";
-import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261226c";
-import { Engine } from "./core.js?v=20261226c";
-import { Chess } from "./chess.js?v=20261226c";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261226c";
-import { ask as engineAsk } from "./coachgame.js?v=20261226c";
+import { AI_COACH_PUBLIC } from "./config.js?v=20261226l";
+import * as account from "./account.js?v=20261226l";
+import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261226l";
+import { Engine } from "./core.js?v=20261226l";
+import { Chess } from "./chess.js?v=20261226l";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261226l";
+import { ask as engineAsk } from "./coachgame.js?v=20261226l";
 
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
@@ -281,6 +281,11 @@ export async function gatherFacts(g) {
     facts.weak = Object.entries(g.profile.weaknesses).filter(([, n]) => n > 0)
       .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([motif]) => motif);
   }
+  // The habit found across all their games (habits.js; app.js keeps what the home page shows of it).
+  try {
+    const kept = JSON.parse(localStorage.getItem("chess-coach.habits"));
+    if (!g.quest && kept && kept.list && kept.list[0]) facts.habit = String(kept.list[0].key);
+  } catch (err) { /* none known */ }
   // An alert the player is still solving: the coach must not give the answer away.
   if (g.crucial && !g.crucial.revealed && g.crucial.answer) {
     facts.alert = { kind: g.crucial.kind, answer: toSan(fen, [g.crucial.answer], 1)[0] || "", uci: g.crucial.answer };
@@ -301,7 +306,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const V = "20261226c";
+const V = "20261226l";
 const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
 
 function render(g) {

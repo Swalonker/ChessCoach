@@ -1,7 +1,7 @@
 // Is it true what the coach says? Lets him talk about the site's own puzzles and checks every sentence with a
 // second pair of eyes: chess.js alone, which plays out every order of taking (facts.js looks at the best one only).
 //
-//   node tools/check_words.mjs [puzzles, 1000] [slips.json, a file like tools/slips.json]
+//   node tools/check_words.mjs [puzzles, 1000] [slips.json, a file like tools/slips.json] [habits.json, a file like tools/habits.json]
 //
 // tools/slips.json has quiet slips from practice games and wrong moves on the lines of the courses and books, for the reasons no puzzle shows.
 //
@@ -124,6 +124,103 @@ function matesIn([, n], at) {
   return end.isCheckmate() && Math.ceil(at.line.length / 2) === Number(n);
 }
 
+// ---- your habits (habits.js): what a move does, said the way that file says it
+const bare = (san) => san.replace(/[+#]$/, "");
+const named = (board, san) => board.moves({ verbose: true }).find((m) => bare(m.san) === bare(san)) || null;
+const made = (board, move) => { const next = copy(board); next.move(move); return next; };
+const standing = (board, color, name) => board.findPiece({ type: TYPE[name], color });
+/** The squares between two squares on one line, or null when they share none. */
+function between(a, b) {
+  const df = FILES.indexOf(b[0]) - FILES.indexOf(a[0]), dr = Number(b[1]) - Number(a[1]);
+  if ((!df && !dr) || !(df === 0 || dr === 0 || Math.abs(df) === Math.abs(dr))) return null;
+  const out = [];
+  for (let f = FILES.indexOf(a[0]) + Math.sign(df), r = Number(a[1]) + Math.sign(dr); FILES[f] + r !== b; f += Math.sign(df), r += Math.sign(dr)) out.push(FILES[f] + r);
+  return out;
+}
+/** Does the piece on `from` look along a free line at `front`, with `back` the next piece behind it? */
+function inLine(board, from, front, back) {
+  const near = between(from, front), far = between(front, back), all = between(from, back);
+  if (!near || !far || !all || !all.includes(front)) return false;
+  const piece = board.get(from).type, straight = from[0] === back[0] || from[1] === back[1];
+  return (piece === "q" || piece === (straight ? "r" : "b")) && [...near, ...far].every((sq) => !board.get(sq));
+}
+/** What a move wins at least, whatever the answer: what it takes, less what the answer takes, and the best capture after that. It stops counting below `need`. */
+function winsWhatever(board, move, need = 1) {
+  const next = made(board, move), answers = next.moves({ verbose: true });
+  let least = answers.length ? Infinity : 0;
+  for (const answer of answers) {
+    const then = made(next, answer), after = then.moves({ verbose: true }), targets = new Set(after.filter((m) => m.captured).map((m) => m.to));
+    const mate = after.some((m) => made(then, m).isCheckmate());
+    // A pawn that queens without taking is worth as much as it stays worth on that square.
+    const queens = after.filter((m) => m.promotion === "q" && !m.captured).map((m) => 8 - most(made(then, m), m.to));
+    least = Math.min(least, (VALUE[move.captured] || 0) - (VALUE[answer.captured] || 0) - (answer.promotion ? 8 : 0) + (mate ? 100 : Math.max(0, ...queens, ...[...targets].map((sq) => most(then, sq)))));
+    if (least < need) break;
+  }
+  return least;
+}
+/** A board with the other side to move: without the pieces that give check, and once with each of them left to strike. */
+const turned = (board) => [flip(board), ...checkers(board).map((only) => flip(board, only))];
+/** The moves that a written move can be on a board: itself, or with `anyhow` every move of such a piece to that square. */
+function meant(board, san, anyhow) {
+  const moves = board.moves({ verbose: true }), exact = moves.filter((m) => bare(m.san) === bare(san));
+  if (!anyhow || /^O-O/.test(san)) return exact;
+  const piece = /^[NBRQK]/.test(san) ? san[0].toLowerCase() : "p", to = bare(san).replace(/=[NBRQ]$/, "").slice(-2);
+  return moves.filter((m) => m.piece === piece && m.to === to);
+}
+/**
+ * Is it true what habits.js says the side to move has on `board`? "**Qxe7** mate", "**Nc7+**, a fork of king and rook",
+ * "**Rxe5 dxe5 Qxd8**, which takes your queen" (with the answer in the middle), "..., and mate next move" and so on.
+ * `anyhow`: the same blow by such a piece from any square (was it there a move earlier, when the piece stood elsewhere?).
+ */
+function strikes(board, words, anyhow = false, least = 1) {
+  const said = /^\*\*([^*]+)\*\*(?: (mate)|, (.+))$/.exec(words);
+  if (!said) return false;
+  const sans = said[1].split(" "), tail = said[2] || said[3], at = copy(board);
+  if (anyhow && sans.length === 3) {
+    // A line of three moves was there a move earlier only if it was forced then: the same check, by a piece that
+    // could not just be taken, and its last move does what is said whatever the answer.
+    const first = named(at, sans[0]);
+    if (!first || first.san.includes("+") !== sans[0].includes("+")) return false;
+    at.move(first);
+    const answers = at.moves({ verbose: true });
+    return most(at, first.to) === 0 && answers.length > 0 && answers.every((answer) => { const then = made(at, answer); return meant(then, sans[2], true).some((move) => does(then, move, tail, least)); });
+  }
+  for (const san of sans.slice(0, -1)) { const one = named(at, san); if (!one) return false; at.move(one); }
+  return meant(at, sans[sans.length - 1], anyhow).some((move) => does(at, move, tail, least));
+}
+/** How much the move that is named wins whatever the answer (for "which wins material"). */
+function amount(board, words) {
+  const said = /^\*\*([^* ]+)\*\*/.exec(words), move = said && named(board, said[1]);
+  return move ? winsWhatever(board, move, -Infinity) : 0;
+}
+function does(at, move, tail, least = 1) {
+  const me = move.color, them = me === "w" ? "b" : "w", next = made(at, move), again = flip(next, move.to);
+  if (tail === "mate") return next.isCheckmate();
+  if (tail === "and mate next move") return !next.isCheckmate() && next.moves().length > 0
+    && next.moves({ verbose: true }).every((answer) => { const then = made(next, answer); return then.moves({ verbose: true }).some((last) => made(then, last).isCheckmate()); });
+  if (tail === "which wins material") return winsWhatever(at, move, least) >= least;
+  let found = /^which takes (?:your|their) (\w+)$/.exec(tail);
+  if (found) return move.captured === TYPE[found[1]] && wins(at, move) > 0;
+  // The rest is done by the piece where it lands: it has to stay there. Not when taking it pays, nor when a piece that is worth no more can trade itself for it.
+  const worth = VALUE[next.get(move.to).type];
+  if (most(next, move.to) > 0 || takes(next, move.to).some((m) => m.piece !== "k" && VALUE[m.piece] <= worth)) return false;
+  const hits = (name, sq) => (name === "king" ? checkers(next).includes(move.to) : winsWith(again, move.to, sq) > 0);
+  found = /^a fork of (\w+) and (\w+)$/.exec(tail);
+  if (found) return standing(next, them, found[1]).some((a) => hits(found[1], a) && standing(next, them, found[2]).some((b) => b !== a && hits(found[2], b)));
+  const skewer = /^a skewer of (\w+) and (\w+)$/.exec(tail);
+  found = skewer || /^which pins the (\w+) to the (\w+)$/.exec(tail);
+  if (!found) return false;
+  // A pin: the piece behind falls once the one in front is gone. A skewer: wherever the one in front goes, the one behind falls.
+  // Either is the move's doing only when the piece did not hold the same two from where it stood.
+  const falls = (front, back) => {
+    if (!skewer) return found[2] === "king" ? without(next, front).attackers(back, me).includes(move.to) : winsWith(without(again, front), move.to, back) > 0;
+    const away = next.moves({ verbose: true }).filter((m) => m.from === front);
+    return next.attackers(front, me).includes(move.to) && away.length > 0 && away.every((m) => winsWith(made(next, m), move.to, back) > 0);
+  };
+  return standing(next, them, found[1]).some((front) => standing(next, them, found[2]).some((back) => inLine(next, move.to, front, back)
+    && !inLine(at, move.from, front, back) && falls(front, back)));
+}
+
 // ------------------------------------------------- the sentences and their tests
 // `at` is the position: now (you to move), best (the best move), after (after it), again (after it, and you to
 // move once more), line (the moves of the puzzle). For a slip of yours in a review `now` comes after it, `best` is
@@ -220,6 +317,32 @@ const CLAIMS = [
   [/is (?:also )?a skewer: the (\w+) on (\w\d) has to move/, ([, , sq], at) => at.after.moves({ verbose: true }).some((m) => m.from === sq)],
   [/you moved it to safety/, (_, at) => lost(at.now, at.best.from) > 0 && !takes(at.after, at.best.to).length],
   [/you take the (\w+) for free/, (_, at) => !takes(at.after, at.best.to).length],
+
+  // Your habits (habits.js), a moment of a game. `at`: earlier (before their last move), before (you to move), mine (your move),
+  // then (after it), last (their move), reply (what they played then, or null). A threat is theirs on the board before
+  // your move had they been to move; what a move "threatens" or "allows" was not there a move earlier (while they
+  // stood in check nothing of yours was there: they had to answer the check).
+  [/^(?:\*\*(\S+)\*\* threatens|They threaten) (.+)\.$/, ([, san, blow], at) => {
+    const boards = turned(at.before);
+    if (!boards.some((board) => strikes(board, blow))) return false;
+    if (!san) return true;
+    // "Wins material" was there a move earlier only when it won about as much then.
+    const now = blow.endsWith("which wins material") ? Math.max(...boards.map((board) => amount(board, blow))) : 1;
+    return san === at.last.san && !strikes(at.earlier, blow, true, Math.max(1, now - 1));
+  }, "habit"],
+  [/^(?:\*\*(\S+)\*\* allows|You have) (.+)\.$/, ([, san, blow], at) => strikes(at.before, blow) && (!san || (san === at.last.san && (at.earlier.inCheck() || !turned(at.earlier).some((board) => strikes(board, blow, true))))), "habit"],
+  [/^You played \*\*(\S+)\*\*, and \*\*(\S+)\*\* followed\.$/, ([, san, next], at) => san === at.mine.san && Boolean(at.reply) && at.reply.san === next, "habit"],
+  [/^You played \*\*(\S+)\*\*\. They could play \*\*(\S+)\*\*\.$/, ([, san, next], at) => san === at.mine.san && Boolean(named(at.then, next)), "habit"],
+  [/^You played \*\*(\S+)\*\*\.$/, ([, san], at) => san === at.mine.san, "habit"],
+  [/^\*\*(\S+)\*\* takes the (\w+) there\.$/, ([, san, name], at) => { const m = named(at.then, san); return Boolean(m) && m.to === at.mine.to && m.captured === TYPE[name] && wins(at.then, m) > 0; }, "habit"],
+  [/^On (\w\d) the (\w+) runs into (.+)\.$/, ([, sq, name, blow], at) => at.mine.to === sq && at.then.get(sq).type === TYPE[name] && strikes(at.then, blow), "habit"],
+  [/^The (\w+) guarded (\w\d)\. Now they have (.+)\.$/, ([, name, sq, blow], at) => at.mine.piece === TYPE[name] && at.before.attackers(sq, at.mine.color).includes(at.mine.from)
+    && !at.then.attackers(sq, at.mine.color).includes(at.mine.to) && strikes(at.then, blow), "habit"],
+  [/^The (\w+) stood in the way\. Now they have \*\*([^*]+)\*\*(.+)\.$/, ([, name, sans, tail], at) => {
+    // One of their moves goes over the square your piece left.
+    const board = copy(at.then), theirs = sans.split(" ").map((san) => { const m = named(board, san); if (m) board.move(m); return m; }).filter((m) => m && m.color !== at.mine.color);
+    return at.mine.piece === TYPE[name] && strikes(at.then, `**${sans}**${tail}`) && theirs.some((m) => (between(m.from, m.to) || []).includes(at.mine.from));
+  }, "habit"],
 ];
 // True at a glance, or a rule of thumb.
 const KNOWN = /^You are in check|^You have \d+ (check|capture)|is pinned to your king|^Your king is still in the centre/;
@@ -247,9 +370,9 @@ function judge(kind, sentence, at) {
     said.set(words, (said.get(words) || 0) + 1);
     if (test(sentence.match(words), at)) continue;
     wrong += 1;
-    if (wrong <= 20) console.log(`NOT TRUE  ${sentence}\n          ${at.now.fen()}  best ${at.best.san}  line ${at.line.join(" ")}`);
+    if (wrong <= (Number(process.env.SHOW) || 20)) console.log(`NOT TRUE  ${sentence}\n          ${at.now.fen()}  best ${at.best.san}  line ${at.line.join(" ")}`);
   }
-  if (own.length || kind !== "hint" || KNOWN.test(sentence)) return;
+  if (own.length || (kind !== "hint" && kind !== "habit") || KNOWN.test(sentence)) return;
   const same = sentence.replace(/\*\*[^*]+\*\*/g, "…");
   unknown.set(same, (unknown.get(same) || 0) + 1);
 }
@@ -305,6 +428,27 @@ for (const row of JSON.parse(fs.readFileSync(process.argv[3] || path.join(ROOT, 
   slipped(row.split("|"));
   tried += 1;
 }
+
+// ------------------------------------------------------------------ your habits
+// tools/habits.json: real moments from Lichess games (CC0) of every kind habits.js tells apart, a row each:
+//   the position before their move|their move|your move|the engine's line after yours|the better line|your chances before|what it cost|tag|their next move
+// habits.js says what stood on the board; each of its sentences is checked here.
+const { momentOf, framesOf } = await load("habits.js");
+const { gameMoves } = await load("position.js");
+JSON.parse(fs.readFileSync(process.argv[4] || path.join(ROOT, "tools/habits.json"), "utf8")).forEach((row, i) => {
+  const [start, last, uci, line, plan, chances, drop, tag, reply] = row.split("|");
+  const earlier = new Chess(start), game = new Chess(start), lastMove = game.move(step(last)), before = copy(game), mine = game.move(step(uci)), then = copy(game);
+  const answer = reply ? game.move(step(reply)) : null, better = plan ? plan.split(" ") : [];
+  const record = { id: `habit${i}`, colour: mine.color === "w" ? "White" : "Black", result: "Loss", pgn: game.pgn(), mistakes: [] };
+  const m = { id: `habit${i}`, move_no: before.moveNumber(), fen: gameMoves(record)[1].before, played: mine.san, best: better.length ? copy(before).move(step(better[0])).san : "",
+    wp_before: Number(chances), drop: Number(drop), last_move: last, last_san: lastMove.san, best_pv: better, refutation: line ? line.split(" ") : [], tag };
+  record.mistakes.push(m);
+  const kind = momentOf(m, record).kind, frames = ["threat", "own", "chance"].includes(kind) ? framesOf({ m, game: record }, kind) : [];
+  tried += 1;
+  if (!frames.length) { wrong += 1; console.log(`NOTHING TO SAY  a moment of tools/habits.json reads as "${kind}"\n          ${row}`); }
+  const at = { earlier, before, then, mine, last: lastMove, reply: answer, now: before, best: mine, line: m.refutation };
+  for (const frame of frames) judge("habit", frame.say, at);
+});
 
 const sentences = [...said.values()].reduce((a, b) => a + b, 0);
 for (const [words] of CLAIMS) console.log(String(said.get(words) || 0).padStart(6), words.source.replace(/\?:|\\w\\d|\(\\w\+\)|\\w\+|\\\*|[\\^()]/g, "").slice(0, 80));

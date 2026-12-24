@@ -135,6 +135,7 @@ export const NEW = [
   { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
   { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
   { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
+  { id: "habits", date: "2026-12-24", view: "puzzles", title: "Your habits: the thinking mistake behind your lost points, with a lesson from your own games" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
