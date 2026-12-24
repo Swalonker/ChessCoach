@@ -3770,3 +3770,28 @@ button.upd-row { cursor: pointer; }
   details > summary:hover, summary:hover > .fold-name, .rep-row:hover b, .course-top:hover :is(h2, h3, b), .end-stage:hover .end-stage-name b { color: var(--accent); }
   :is(.brand, .link, .replay .chip, .replay .step, .battle-moves .chip, .battle-controls .step, .book-flip:not(:disabled)):hover { filter: brightness(1.18); }
 }
+/* Game review: the chance the opponent had engine help. */
+.rv-fair h2 { margin-bottom: 8px; }
+.fp-load { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.fp-load i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s ease; }
+.fp-flag { color: #e0705a; font-weight: 700; margin: 0 0 8px; }
+.fp-meter { display: flex; gap: 3px; margin: 4px 0 12px; }
+.fp-seg { flex: 1; height: 22px; border-radius: 4px; opacity: 0.28; font-size: 0.75rem; font-weight: 700; color: #1b1714; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.fp-seg.ok { background: #7fb069; } .fp-seg.warn { background: #e2b33c; } .fp-seg.bad { background: #e0705a; }
+.fp-seg.on { opacity: 1; flex: 1.8; }
+.fp-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+.fp-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.fp-dot.usual { margin-left: 8px; }
+.fp-dot.them, .fp-bar.them i { background: var(--accent); }
+.fp-dot.usual, .fp-bar.usual i { background: #8a7d6c; }
+.fp-row { display: grid; grid-template-columns: 1fr; gap: 3px; margin-bottom: 10px; }
+.fp-name { font-size: 0.85rem; font-weight: 700; }
+.fp-bar { position: relative; height: 16px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.fp-bar i { display: block; height: 100%; }
+.fp-bar b { position: absolute; right: 6px; top: 0; font-size: 0.75rem; line-height: 16px; }
+.fp-report { display: block; width: 100%; text-align: center; margin-top: 10px; text-decoration: none; box-sizing: border-box; }
+.fp-report-quiet { display: inline-block; margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
+.fp-sub { margin: 14px 0 6px; font-size: 0.92rem; }
+.fp-games { display: flex; gap: 5px; margin: -4px 0 6px; }
+.fp-game { width: 14px; height: 14px; border-radius: 3px; background: #4a423b; }
+.fp-game.ok { background: #7fb069; } .fp-game.warn { background: #e2b33c; } .fp-game.bad { background: #e0705a; }
