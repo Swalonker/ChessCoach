@@ -611,6 +611,7 @@ export function reviewMove(r) {
   const ai = r.ai;
   if (!ai || !ai.ready || !r.review || !live(r)) return;
   clearTimeout(ai.timer);
+  if (r.own) return;                 // a move you try yourself: the card is away until you are back in the game
   const i = r.index;
   const log = ai.threads[i] || (ai.threads[i] = []);
   if (i > 0 && !log.some((m) => m.explains)) {

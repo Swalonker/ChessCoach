@@ -325,15 +325,16 @@ export async function readMany(source, onProgress = () => {}) {
 
 /**
  * A username as it was typed, or out of a pasted profile link, which also names the site. A link to one game gives
- * its id as `game` and, when it says so, the `side` whoever copied it had. Chess.com hands out no single games: "".
+ * its id as `game` and, when it says so, the `side` whoever copied it had (Lichess) or their `name` (Chess.com).
  */
 export function nameFrom(typed) {
+  // The first eight letters are the game; a player's own link has four more, which are nobody else's business.
+  const lichess = /lichess\.org\/(?!(?:training|analysis|practice|streamer|timeline|insights|features)\b)(\w{8})(?:\w{4})?(?:\/(white|black))?\/?(?![\w/])/i.exec(typed);
+  if (lichess) return { name: "", site: "lichess", game: lichess[1], side: /black/i.test(lichess[2]) ? "Black" : lichess[2] ? "White" : null };
+  const chesscom = /chess\.com\/(?:[a-z-]+\/)*(?:game|live|daily)\/(?:[a-z-]+\/)*(\d+)(?:\S*?[?&]username=([\w-]{2,30}))?/i.exec(typed);
+  if (chesscom) return { name: chesscom[2] || "", site: "chesscom", game: chesscom[1], side: null };
   const link = /chess\.com\/member\/([\w-]{2,30})|lichess\.org\/@\/([\w-]{2,30})/i.exec(typed);
   if (link) return { name: link[1] || link[2], site: link[1] ? "chesscom" : "lichess" };
-  // The first eight letters are the game; a player's own link has four more, which are nobody else's business.
-  const game = /lichess\.org\/(?!(?:training|analysis|practice|streamer|timeline|insights|features)\b)(\w{8})(?:\w{4})?(?:\/(white|black))?\/?(?![\w/])/i.exec(typed);
-  if (game) return { name: "", site: "lichess", game: game[1], side: /black/i.test(game[2]) ? "Black" : game[2] ? "White" : null };
-  if (/chess\.com\/(?:[a-z-]+\/)*(?:game|live|daily)\/(?:[a-z-]+\/)*\d+/i.test(typed)) return { name: "", site: "chesscom", game: "", side: null };
   return { name: typed.trim().replace(/^@/, ""), site: null };
 }
 
@@ -654,6 +655,22 @@ export function reviewFrom(plies, me, evs, known = null) {
     key_moments: [...slips].sort((a, b) => b.drop - a.drop).slice(0, 3).map((m) => m.ply).sort((a, b) => a - b),
     // For the graph: White's view, a mate as 2000.
     evals: list.map((e) => (e.mate != null || Math.abs(e.cp) >= MATE_CP ? Math.sign(e.cp) * 2000 : Math.max(-1800, Math.min(1800, e.cp)))) };
+}
+
+/**
+ * One move judged as in reviewFrom(): `before` and `after` are what the engine saw in the position it is played in and in the
+ * one it leads to. Returns { m, next, from, to }: the record of the move, that of the answer to it (its best line is
+ * what the move allows; none when the game is over) and the evaluation before and after.
+ */
+export function judgeMove(ply, me, before, after) {
+  const plies = [ply], evs = [before, after];
+  if (after.pv.length) {
+    const made = quickBoard(ply.after).move(uciParts(after.pv[0]));
+    plies.push({ uci: after.pv[0], san: made.san, before: ply.after, after: made.after });
+    evs.push({ ...after, pv: [] });
+  }
+  const { moves: [m, next], evals: [from, to] } = reviewFrom(plies, me, evs);
+  return { m, next, from, to };
 }
 
 /** The same from the review of the site's own engine, for a browser in which Stockfish does not run. */
