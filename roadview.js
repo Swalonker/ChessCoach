@@ -338,9 +338,9 @@ function mapHtml(m, open, signs) {
       </button></li>`).join("")}</ol>
     </div>`;
 }
-// "Lichess blitz · 1520": the site and the speed the rating is from. A rating typed by hand has no speed.
+// "Lichess blitz · 1520": the site and the speed the rating is from. A rating typed by hand has no speed, one from elsewhere no site.
 function meHtml(m) {
-  const p = m.place, from = p ? `${siteName(p.site)} ${p.speed}`.trim() : "";
+  const p = m.place, from = p && siteName(p.site) ? `${siteName(p.site)} ${p.speed}`.trim() : "";
   return `<button class="road-me${p ? "" : " bare"}" id="road-me" aria-expanded="false" aria-controls="road-set">${p ? `<span class="road-me-piece">${PIECES.P}</span>${from ? `${esc(from)} · ` : ""}<b>${p.rating}</b>` : "Your rating"}<span class="caret">▾</span></button>`;
 }
 // Site and rating, for someone without games or with another rating in mind; under it the six signs as both sites count them.

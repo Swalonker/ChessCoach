@@ -23,6 +23,7 @@ import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planF
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261225n";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225n";
 import { USERNAME, accountsIn, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225n";
+import { standing as roadStanding } from "./road.js?v=20261225n";
 import { playerProfile } from "./profile.js?v=20261225n";
 import { Chess } from "./chess.js?v=20261225n";
 import { Position, gameMoves } from "./position.js?v=20261225n";
@@ -924,7 +925,8 @@ async function plannedToday() {
 // weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
 async function homeRecommend() {
-  const now = yourRating(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
+  // Your rung is where the Road to 2000 places you (road.js): by the rating you typed there, else by your games.
+  const now = roadStanding(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
   const spots = state.games.length ? weakSpots(state.games) : null;
   const top = spots && spots.cats[0];
   if (!rating && !top) return;
@@ -952,6 +954,7 @@ async function homeRecommend() {
   box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
     <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
+    <button class="rec-road" id="rec-road">Road to 2000${newTag("road-2000")} <span aria-hidden="true">&#8250;</span></button>
     ${top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
@@ -973,6 +976,7 @@ async function homeRecommend() {
   });
   const practise = document.getElementById("rec-practise");
   if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
+  document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
   // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
   // you to end game, the relevant things that you can practice it on").
   for (const b of box.querySelectorAll("[data-rung]")) b.onclick = () => {

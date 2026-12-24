@@ -3039,9 +3039,11 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .road-me.bare { padding-left: 12px; }
 .road-me[aria-expanded="true"] { border-color: var(--accent); }
 .road-set { padding: 12px; }
-.road-set-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr) auto; gap: 6px; }
-.road-set :is(select, input) { min-width: 0; width: 100%; height: 42px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text); background-color: var(--bg);
+.road-set-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 0.5fr) auto; gap: 6px; }
+.road-set .site-switch span { height: 42px; padding: 0 6px; font-size: 0.85rem; line-height: 40px; }
+.road-set input[type="number"] { min-width: 0; width: 100%; height: 42px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text); background-color: var(--bg);
   border: 1px solid var(--card-edge); border-radius: var(--radius); }
+@media (max-width: 359px) { .road-set-row { grid-template-columns: minmax(0, 1fr) auto; } .road-set .site-switch { grid-column: 1 / -1; } }
 .road-set .btn { width: auto; height: 42px; padding: 0 14px; }
 .road-scale { margin-top: 10px; overflow: hidden; }
 .road-scale table { width: 100%; border-collapse: collapse; font-size: 0.74rem; font-variant-numeric: tabular-nums; color: var(--muted); }
