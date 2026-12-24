@@ -929,7 +929,7 @@ async function homeRecommend() {
     }
     if (i === 1) return showPuzzles();
     if (i === 2) return startPlans(null, "Every opening");
-    return showEndgames();
+    return openEndgames();
   };
   for (const b of box.querySelectorAll("[data-rec]")) b.onclick = () => {
     track("recommend-course");
@@ -2182,7 +2182,7 @@ function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
   const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
-  const sub = ["openings", "courses", "books", "puzzles", "middlegame"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
+  const sub = ["openings", "courses", "books", "puzzles", "middlegame", "endgames"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
 const pathOf = (r) => "/" + PATHS[r.view] + (r.sub ? "/" + encodeURIComponent(r.sub) : "");
@@ -2245,6 +2245,7 @@ function routeTo(current, opts) {
 function openRoute(r) {
   const tab = document.querySelector(`#nav [data-view="${r.view}"]`);
   if (r.view === "account") go(openAccount);
+  else if (r.view === "endgames" && r.sub) go(() => (r.sub === "courses" ? showEndgames() : openEndgames(r.sub)));
   else if (r.sub && r.view === "openings") go(() => openOpenings(r.sub));
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
   else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : openTactics(r.sub)));
@@ -2461,7 +2462,7 @@ ${state.games.length ? `<div class="card">
         : "No missed attacking chances in your archive yet."}</p>
       ${attackIds.length ? `<button class="btn" id="attack-all">Practise ${attackIds.length} attack puzzle${attackIds.length === 1 ? "" : "s"}</button>` : ""}
     </div>` : ""}`;
-  document.getElementById("to-endgames").onclick = () => go(showEndgames);
+  document.getElementById("to-endgames").onclick = () => go(openEndgames);
   for (const row of view.querySelectorAll("[data-plans]")) row.onclick = () => startPlans(row.dataset.plans);
   document.getElementById("plans-all").onclick = () => startPlans(null, "Every opening");
   const ownEndgames = document.getElementById("own-endgames");
@@ -4197,8 +4198,8 @@ function showEndgames() {
   state.puzzle = null;
   state.replay = null;
   state.endgame = null;
-  setNav("endgames");
-  track("view-endgames");
+  setNav("endgames", { sub: "courses", name: "Endgame courses" });
+  track("view-endgame-courses");
   const done = endgameProgress();
   const total = SCENARIOS.filter((sc) => done[sc.id]).length;
   view.innerHTML = `<div class="card wide course-head">
@@ -4219,7 +4220,9 @@ function showEndgames() {
           <span class="chapter-chev" aria-hidden="true">›</span></summary>
         <div class="endgame-type"></div>
       </details>`;
-    }).join("")}</div>`;
+    }).join("")}</div>
+    <button class="btn quiet spaced" id="to-endpath">&#8249; Endgames</button>`;
+  document.getElementById("to-endpath").onclick = () => { window.scrollTo(0, 0); go(openEndgames); };
   mountEndgameCourses(courseDeps(), document.getElementById("endgame-courses"));
   const fill = (el) => {
     const box = el.querySelector(".endgame-type");
@@ -4271,7 +4274,8 @@ const ENDGAME_NODES = 60000, ENDGAME_DROP = 15, ENDGAME_TRIES = 3;
 
 // `which` is a number in SCENARIOS, or a scenario of its own with a way back
 // ({ name, fen, ideas, back }): a course ending played out from its first position.
-async function showEndgame(which) {
+// `path` ({ back }) is set when the endgame path started it: the way back is that ending's page.
+async function showEndgame(which, path = null) {
   const own = typeof which === "object" && which;
   const index = own ? -1 : which;
   const sc = own ? { goal: "win", until: "ahead", cap: 60, task: "", ...own } : SCENARIOS[index];
@@ -4279,9 +4283,9 @@ async function showEndgame(which) {
   state.puzzle = null;
   state.replay = null;
   const me = sc.fen.split(" ")[1];
-  const g = { sc, index, which, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
+  const g = { sc, index, which, path, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
   state.endgame = g;
-  setNav(own ? "courses" : null, { deep: true });
+  setNav(own ? "courses" : path ? "endgames" : null, { deep: true });
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle endgame-play"><div class="stage">
     <p class="category">${own ? "Play it out" : esc(sc.type.name)} · goal: ${sc.goal === "win" ? "win" : "draw"}</p>
@@ -4322,7 +4326,7 @@ function endgameTurn(g, note, same = false) {
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-restart">Start over</button>
       <button class="btn quiet" id="end-show">Show me a move</button></div>`;
-  document.getElementById("end-restart").onclick = () => showEndgame(g.which);
+  document.getElementById("end-restart").onclick = () => showEndgame(g.which, g.path);
   document.getElementById("end-show").onclick = () => endgameReveal(g, "");
 }
 
@@ -4427,17 +4431,17 @@ function endgameDone(g, reached, how) {
   const prompt = document.getElementById("prompt");
   if (prompt) prompt.remove();
   setNote("");
-  const next = sc.back ? null : SCENARIOS[g.index + 1];
+  const next = sc.back || g.path ? null : SCENARIOS[g.index + 1];
   document.getElementById("result").innerHTML = `
     <div class="verdict ${clean ? "success" : reached ? "warning" : "error"}"><strong>${reached ? (sc.goal === "win" ? "Won." : "Draw held.") : "Not this time."}</strong>
       ${esc(how)} ${reached ? (clean ? `Done in ${g.moves} move${g.moves === 1 ? "" : "s"}, without a slip.`
         : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-again">Play it again</button>
-      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? "Back to the course" : "All endgames"}</button></div>
-    ${sc.back ? "" : `<button class="btn quiet spaced" id="end-all">${next ? "All endgames" : ""}</button>`}`;
-  document.getElementById("end-again").onclick = () => showEndgame(g.which);
-  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else showEndgames(); };
+      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? "Back to the course" : g.path ? (reached ? "Next: Your games ›" : "Back to the ending") : "All endgames"}</button></div>
+    ${sc.back || g.path ? "" : `<button class="btn quiet spaced" id="end-all">${next ? "All endgames" : ""}</button>`}`;
+  document.getElementById("end-again").onclick = () => showEndgame(g.which, g.path);
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else if (g.path) g.path.back(reached ? "games" : "play"); else showEndgames(); };
   const all = document.getElementById("end-all");
   if (all) { all.hidden = !next; all.onclick = () => { window.scrollTo(0, 0); showEndgames(); }; }
 }
@@ -9532,7 +9536,7 @@ document.querySelector('#nav [data-view="openings"]').onclick = () => go(openOpe
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
 document.querySelector('#nav [data-view="books"]').onclick = () => go(openBooks);
-document.querySelector('#nav [data-view="endgames"]').onclick = () => go(showEndgames);
+document.querySelector('#nav [data-view="endgames"]').onclick = () => go(() => openEndgames());
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
 document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRoutine);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
@@ -9564,7 +9568,7 @@ function openStats() {
     open: (target) => {
       window.scrollTo(0, 0);
       if (target === "puzzles") go(showPuzzles);
-      else if (target === "endgames") go(showEndgames);
+      else if (target === "endgames") go(openEndgames);
       else if (target === "coach") go(showCoachSetup);
       else go(() => showCourse(courseDeps(), target).catch(() => openCourses()));
     } }), "/stats");
@@ -9587,7 +9591,7 @@ function openBots() {
 function courseDeps() {
   return { view, loading, setNav, nameTab, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
-    endgames: () => { window.scrollTo(0, 0); go(showEndgames); },
+    endgames: () => { window.scrollTo(0, 0); go(openEndgames); },
     tactics: () => { window.scrollTo(0, 0); go(() => openTactics()); },   // from the list of middlegame courses back to the path
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
     engine: () => state.engine,
@@ -9631,6 +9635,27 @@ function leaveBook() {
   try {
     if (keys.length && localStorage.getItem(keys[0]) === chapter) keys.forEach((k, i) => (was[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, was[i])));
   } catch (err) { /* private mode */ }
+}
+
+// Learn > Endgames: the endgame path (endpath.js). The list it replaced, showEndgames,
+// is still one button away on that page (e4c5.org/endgames/courses).
+function endDeps() {
+  return { view, loading, setNav, track, stillBoard, overlay, MINE, THEIRS, WRONG, canFetch, V: VERSION.replace(/\./g, ""),
+    games: () => state.games, plies: gameMoves, courseIndex,
+    review: (game, at, back) => showGameReview({ moves: gameMoves(game).map((p) => p.uci), me: game.colour === "Black" ? "b" : "w",
+      title: `You vs ${game.opponent}${game.date ? ` · ${game.date}` : ""}`, oppElo: opponentElo(game), at, back, backLabel: "Back to the ending" }),
+    play: (index, back) => showEndgame(index, { back }),
+    puzzles: (type, back) => startTactics(type.puzzles, type.name, back),
+    oldPage: () => go(showEndgames), home: () => go(showHome),
+    openCourse: (id) => showCourse(courseDeps(), id) };
+}
+function openEndgames(sub) {
+  state.puzzle = null;
+  state.replay = null;
+  state.endgame = null;
+  state.openings = null;
+  later(() => import("./endpath.js?v=20261224r"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+    typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
 // The list of middlegame courses (e4c5.org/middlegame/courses): the page before the
