@@ -7,7 +7,8 @@
 
 import { Position } from "./position.js?v=20261225p";
 import { gameId } from "./core.js?v=20261225p";
-import { openingName, speedOf } from "./bots.js?v=20261225p";
+import { openingName } from "./bots.js?v=20261225p";
+import { speedOf } from "./sites.js?v=20261225p";
 import { weakSpots, categoryOf } from "./weakspots.js?v=20261225p";
 
 export const SCOUT_GAMES = 200;      // games read for the openings
@@ -94,14 +95,9 @@ function sideReport(own, colour) {
   };
 }
 
-// Chess.com names an opening in a link, where apostrophes and hyphens are lost.
-const tidy = (name) => name.replace(/\b(King|Queen|Bishop|Alekhine|Bird|Petrov|Philidor|Larsen|Grob|Owen|Anderssen|Van t Kruij)s\b/g, "$1's")
-  .replace(/\bCaro Kann\b/, "Caro-Kann").replace(/\b(Nimzo|Bogo|Old|Anglo|Neo) (Indian|Larsen|Grunfeld)\b/g, "$1-$2")
-  .replace(/\bKings Fianchetto\b/, "King's Fianchetto").replace(/\bNimzowitsch Larsen\b/, "Nimzowitsch-Larsen");
-
 /** The opening's family name from a game's headers, as shown on the page. */
 export const OTHER = "Other openings";       // games without a name for it
-export const openingOf = (headers) => tidy(openingName(headers) || headers.ECO || OTHER);
+export const openingOf = (headers) => openingName(headers) || headers.ECO || OTHER;
 
 function tally(r, result) {
   r.games += 1;
@@ -130,7 +126,7 @@ export function openingsReport(games, username, site) {
   const speeds = {}, ratings = {};
   let timeLosses = 0, quickLosses = 0, plies = 0;
   for (const x of own) {
-    const h = x.g.headers, speed = speedOf(h.TimeControl);
+    const h = x.g.headers, speed = speedOf(h.TimeControl, site);
     speeds[speed] = (speeds[speed] || 0) + 1;
     const elo = Number(x.colour === "w" ? h.WhiteElo : h.BlackElo);
     if (Number.isFinite(elo) && elo > 0) (ratings[speed] || (ratings[speed] = [])).push(elo);

@@ -6,20 +6,29 @@
 // The picks are courses and books the site has, with a reason each.
 
 import { Position } from "./position.js?v=20261225p";
+import { onLichess } from "./sites.js?v=20261225p";
 
-// The ladder: what decides games at each rating, and the courses that fit, best first.
-export const BANDS = [
-  { upTo: 1000, name: "Loose pieces", tip: "Games are decided by pieces left unprotected: you hang them or miss free ones.", range: "under 1000",
+// The ladder: what decides games at each rating, and the courses that fit, best first. The ratings are Chess.com's.
+const BANDS = [
+  { upTo: 1000, name: "Loose pieces", tip: "Games are decided by pieces left unprotected: you hang them or miss free ones.",
     courses: ["tactics-mates", "e4-starter", "endgame-essentials", "tactics-double"] },
-  { upTo: 1400, name: "Tactics", tip: "Games are decided by short combinations: forks, pins and attacks on the king.", range: "1000 to 1400",
+  { upTo: 1400, name: "Tactics", tip: "Games are decided by short combinations: forks, pins and attacks on the king.",
     courses: ["tactics-double", "tactics-king", "tactics-lure", "endgame-pawns", "book-capablanca"] },
-  { upTo: 1800, name: "Plans", tip: "Games are decided by what you do in quiet positions: where your pieces go and which pawn breaks to play.", range: "1400 to 1800",
+  { upTo: 1800, name: "Plans", tip: "Games are decided by what you do in quiet positions: where your pieces go and which pawn breaks to play.",
     courses: ["book-capablanca", "tactics-surprise", "tactics-king", "endgame-rooks", "endgame-pieces", "book-nimzowitsch"] },
-  { upTo: Infinity, name: "Endgames", tip: "Games are decided after the trade-offs: converting small edges and holding worse endings.", range: "1800 and up",
+  { upTo: Infinity, name: "Endgames", tip: "Games are decided after the trade-offs: converting small edges and holding worse endings.",
     courses: ["endgame-five-pawns", "book-nimzowitsch", "endgame-rooks", "book-lasker"] },
 ];
 
-export const bandOf = (rating) => Math.max(0, BANDS.findIndex((b) => (rating || 1200) < b.upTo));
+// Where a rung ends in the numbers of `site`: Lichess's are higher for the same player (sites.js), so there it is 1400, 1700 and 1950.
+const edge = (band, site) => (site === "lichess" && Number.isFinite(band.upTo) ? Math.round(onLichess(band.upTo, "chesscom") / 50) * 50 : band.upTo);
+
+/** The rung of a rating on `site`. */
+export const bandOf = (rating, site = "") => (rating ? BANDS.findIndex((b) => rating < edge(b, site)) : 1);
+
+/** The ladder as it is shown to someone who plays on `site`: every rung with its `range`. */
+export const ladder = (site = "") => BANDS.map((b, i) => ({ ...b,
+  range: !i ? `under ${edge(b, site)}` : Number.isFinite(b.upTo) ? `${edge(BANDS[i - 1], site)} to ${edge(b, site)}` : `${edge(BANDS[i - 1], site)} and up` }));
 
 // The endgame course for each band.
 const ENDGAMES = ["endgame-essentials", "endgame-pawns", "endgame-rooks", "endgame-five-pawns"];
@@ -58,20 +67,6 @@ export function openingCourse(name, colour) {
   return id ? { id } : null;
 }
 
-/** Your rating from the ratings written in your latest games (the middle one of the last twenty), or null. */
-export function gameRating(games) {
-  const seen = [];
-  const newest = games.slice().sort((a, b) => String(b.when || b.date).localeCompare(String(a.when || a.date)));
-  for (const g of newest) {
-    const m = new RegExp(`\\[${g.colour === "Black" ? "BlackElo" : "WhiteElo"} "(\\d+)"\\]`).exec(g.pgn || "");
-    if (m && Number(m[1]) > 0) seen.push(Number(m[1]));
-    if (seen.length === 20) break;
-  }
-  if (!seen.length) return null;
-  seen.sort((a, b) => a - b);
-  return seen[Math.floor(seen.length / 2)];
-}
-
 /** One mistake that shows a weak spot: the costliest one, as a picture {fen, side, uci} of the move you played. */
 export function example(mistakes, colourOf) {
   const sorted = mistakes.slice().sort((a, b) => b.drop - a.drop);
@@ -91,11 +86,12 @@ export function example(mistakes, colourOf) {
  *   top      your biggest weak spot (a weakspots.js category) or null
  *   worst    the opening that costs you most: {name, colour} or null
  *   finished ids of courses you have learned to the end
+ *   rating   yours, in the numbers of `site`
  * The first pick trains your weak spot, the next fits your rating, then the
  * opening you lose most in; the band's other courses fill what is left.
  */
-export function picks({ rating, top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
-  const band = bandOf(rating), out = [];
+export function picks({ rating, site = "", top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
+  const band = bandOf(rating, site), out = [];
   const add = (id, why, tag) => {
     if (!id || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
     out.push({ id, why, tag });
