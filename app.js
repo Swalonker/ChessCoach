@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.24s";
+const VERSION = "2026.12.24t";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,35 @@ const VERSION = "2026.12.24s";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261224s";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224s";
-import * as asApp from "./install.js?v=20261224s";
-import * as core from "./core.js?v=20261224s";
-import { openArchive } from "./store.js?v=20261224s";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261224s";
-import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224s";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224s";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261224s";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224s";
-import { playerProfile } from "./profile.js?v=20261224s";
-import { Chess } from "./chess.js?v=20261224s";
-import { gameMoves } from "./position.js?v=20261224s";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224s";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224s";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224s";
-import { buildBot } from "./bots.js?v=20261224s";
-import * as account from "./account.js?v=20261224s";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261224s";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224s";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224s";
-import * as quest from "./quest.js?v=20261224s";
-import * as aiCoach from "./coachaccess.js?v=20261224s";
-import * as own from "./mypuzzles.js?v=20261224s";
-import { BotEngine, chooseMove } from "./bots.js?v=20261224s";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224s";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224s";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224s";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224s";
+import { logAttempt } from "./traininglog.js?v=20261224t";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224t";
+import * as asApp from "./install.js?v=20261224t";
+import * as core from "./core.js?v=20261224t";
+import { openArchive } from "./store.js?v=20261224t";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261224t";
+import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224t";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224t";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261224t";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224t";
+import { playerProfile } from "./profile.js?v=20261224t";
+import { Chess } from "./chess.js?v=20261224t";
+import { gameMoves } from "./position.js?v=20261224t";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224t";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224t";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224t";
+import { buildBot } from "./bots.js?v=20261224t";
+import * as account from "./account.js?v=20261224t";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261224t";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224t";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224t";
+import * as quest from "./quest.js?v=20261224t";
+import * as aiCoach from "./coachaccess.js?v=20261224t";
+import * as own from "./mypuzzles.js?v=20261224t";
+import { BotEngine, chooseMove } from "./bots.js?v=20261224t";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224t";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224t";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224t";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224t";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -138,6 +138,7 @@ const state = {
   result: null,
   replay: null,         // {fens, lasts, moves, index, arrows} once a puzzle is over
   importing: null,      // AbortController while an import runs
+  open: new Set(),      // games of a first visit still being analysed: their puzzles can be solved already
   desktop: null,        // the desktop-app API, where Claude offers one
   install: "unavailable", // available | installed | unavailable
 };
@@ -197,12 +198,18 @@ function allMistakes() {
 function findMistake(id) {
   const drop = state.run && state.run.drop;
   if (drop && drop.extra[id]) return { game: (drop.games && drop.games[id]) || drop.game, mistake: drop.extra[id] };
-  for (const game of state.games) {
-    const mistake = game.mistakes.find((m) => m.id === id);
-    if (mistake) return { game, mistake };
+  for (const games of [state.games, state.open]) {
+    for (const game of games) {
+      const mistake = game.mistakes.find((m) => m.id === id);
+      if (mistake) return { game, mistake };
+    }
   }
   return null;
 }
+
+// Save a game after something happened to one of its puzzles. One that is still being analysed
+// is saved, with that, when its analysis is complete.
+const keepGame = (game) => state.open.has(game) ? Promise.resolve(true) : persist(() => state.store.saveGame(game));
 
 async function persist(action) {
   try {
@@ -1088,7 +1095,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261224s");
+const puzzlesView = () => import("./puzzlesview.js?v=20261224t");
 const lichessDeps = () => ({ stillBoard, start: quest.loadQuest().pr || questRating(), live: liveTactics });
 
 function showPuzzles() {
@@ -1122,7 +1129,7 @@ function drawPuzzles(lichess) {
         : `<span class="pz-next">${stillBoard(FIRST_SLIP.fen, "w")}<svg class="mini-arrows" viewBox="0 0 8 8">${miniArrow(FIRST_SLIP.uci, WRONG, false)}</svg></span>`}
       <div class="pz-what"><p class="eyebrow">From your games</p>
         <h2>${n ? `${n.toLocaleString("en-US")} puzzle${n === 1 ? "" : "s"}` : "Your mistakes become puzzles"}</h2></div>
-      ${saved ? `<button class="btn" id="resume">Continue: ${saved.pos + 1} of ${saved.ids.length}</button>`
+      ${saved ? `<button class="btn" id="resume">Continue: ${placeIn(saved)}</button>`
         : plan.ids.length ? `<button class="btn" id="start">Practise ${plan.ids.length} puzzles</button>`
         : state.games.length ? "" : `<button class="btn" id="puzzles-load">Load your games</button>`}
       <div class="pz-more">${saved && plan.ids.length ? chip("start", "New set", plan.ids.length) : ""}${favourites.length ? chip("favourites", "★ Favourites", favourites.length) : ""}${ownCount
@@ -1442,7 +1449,7 @@ function mainCard(plan, saved, favButton, mistakes, compact = false) {
       <button class="btn spaced" id="main-fresh">Practise the new puzzles</button></div>` : "";
   let practise = "";
   if (saved) {
-    practise += `<button class="btn" id="resume">Continue session: puzzle ${saved.pos + 1} of ${saved.ids.length}</button>`;
+    practise += `<button class="btn" id="resume">Continue session: puzzle ${placeIn(saved)}</button>`;
   }
   if (plan.ids.length) {
     const rows = plan.categories.filter((c) => c.chosen > 0).map((c) => `
@@ -1505,9 +1512,9 @@ function wireMain() {
   const waitDrop = document.getElementById("main-wait-drop");
   if (waitDrop) waitDrop.onclick = () => { window.scrollTo(0, 0); startDrop(); };
   if (state.importing) {
-    // An analysis is already running (for example the morning check).
-    load.disabled = true;
-    document.getElementById("main-status").textContent = "Your games are being analysed…";
+    // An analysis is already running: you looked around the site and came back.
+    busyCard(true);
+    document.getElementById("main-status").textContent = waitText || "Your games are being analysed…";
   } else if (early.go) {
     // Pressed before the app was there.
     early.go = load.disabled = false;
@@ -1526,6 +1533,16 @@ function wireFresh() {
   };
 }
 
+// The card on the home page while your games are being analysed: how far it is, and Stop.
+function busyCard(on) {
+  const load = document.getElementById("main-load"), hero = load && load.closest(".hero");
+  if (!load) return;
+  load.disabled = on;
+  if (hero) hero.classList.toggle("busy", on);
+  document.getElementById("main-busy").hidden = !on;
+  document.getElementById("main-stop").onclick = () => { if (state.importing) state.importing.abort(); };
+}
+
 // On a first visit nothing is on the site yet: short lost games go first, because the
 // first puzzle comes out of them soonest.
 function soonestFirst(games, name) {
@@ -1534,12 +1551,13 @@ function soonestFirst(games, name) {
   games.sort((a, b) => (quick.includes(b) ? 1 : 0) - (quick.includes(a) ? 1 : 0));
 }
 
-// The first game with a mistake is analysed: that mistake takes the place of the board that
-// plays by itself, and can be solved while the engine goes on with the other games.
-function firstPuzzle(record) {
+// The first big mistake is found: it takes the place of the board that plays by itself, and can
+// be solved while the engine goes on. A smaller one waits until its game is `done`.
+function firstPuzzle(record, done) {
   const demo = document.getElementById("demo"), pic = demo && !demo.classList.contains("own") && example(record.mistakes);
-  if (!pic) return;
+  if (!pic || (state.run && state.run.grows)) return;
   const m = record.mistakes.find((x) => x.id === pic.id);
+  if (!done && m.drop < core.BLUNDER_DROP) return;
   const played = (core.readGames(record.pgn)[0] || { moves: [] }).moves;
   const rows = new Map();                  // move number -> what White and Black played, up to the mistake
   for (const mv of played.slice(0, played.findIndex((x) => x.before === m.fen) + 1)) {
@@ -1556,36 +1574,40 @@ function firstPuzzle(record) {
     <button class="btn" id="main-first">Find a better move</button>`;
   demo.replaceWith(own);
   document.getElementById("main-first").onclick = () => {
-    const more = core.planSession(allMistakes()).ids.filter((id) => id !== pic.id);
     window.scrollTo(0, 0);
-    startDrill([pic.id, ...more].slice(0, 10), "From your new games");
+    startDrill([pic.id], "From your new games", true);
   };
+}
+
+// Where you are in a session. One that still takes in puzzles has no last one yet.
+const placeIn = (run) => run.pos + 1 + (run.grows ? "" : ` of ${run.ids.length}`);
+
+// A session that began during the first analysis takes in the puzzles found since then.
+function growRun(run) {
+  if (!run.grows) return;
+  const found = [...state.games, ...state.open].flatMap((game) => game.mistakes);
+  const more = core.planSession(found).ids.filter((id) => !run.ids.includes(id));
+  run.ids = [...run.ids, ...more].slice(0, core.SESSION_SIZE);
+  run.grows = Boolean(state.importing) && run.ids.length < core.SESSION_SIZE;
 }
 
 // The whole flow from one click: download, analyse, make puzzles.
 async function quickLoad() {
-  const status = document.getElementById("main-status");
   const button = document.getElementById("main-load");
   const siteBox = document.getElementById("main-site"), user = document.getElementById("main-user");
   const typed = core.nameFrom(user.value), username = typed.name;
   if (typed.site) siteBox.value = typed.site;
   user.value = username;
   const site = siteBox.value;
-  const first = !state.games.length, hero = first && button.closest(".hero");
-  const say = (text, pct) => {
-    if (status.isConnected) {
-      status.textContent = text;
-      if (pct !== undefined) {
-        document.getElementById("main-progress").hidden = false;
-        document.getElementById("main-bar").style.width = pct + "%";
-      }
-    } else if (state.importing) waitChip(text);
-  };
+  const first = !state.games.length;
+  const hero = () => first && document.querySelector(".hero");
+  const say = (text, pct) => { if (state.importing || document.getElementById("main-status")) waitChip(text, pct); };
   // It did not work: say why, and on a first visit offer the way that needs no account.
   const fail = (text) => {
+    if (!document.getElementById("main-status")) return toast(text, true);
     say(text);
-    if (status.isConnected) document.getElementById("main-progress").hidden = true;
-    if (hero) hero.classList.add("stuck");
+    document.getElementById("main-progress").hidden = true;
+    if (hero()) hero().classList.add("stuck");
   };
   if (!USERNAME.test(username)) {
     say(badName(site, username));
@@ -1595,7 +1617,7 @@ async function quickLoad() {
   if (state.importing) { say("Your games are already being analysed."); return; }
   rememberUser(site, username);
   button.disabled = true;
-  if (hero) hero.classList.remove("stuck");
+  if (hero()) hero().classList.remove("stuck");
   const controller = new AbortController();
   let busy = false;
   try {
@@ -1605,7 +1627,6 @@ async function quickLoad() {
       return;
     }
     say(`Looking for your games on ${siteName(site)}…`, 5);
-    const have = new Set(state.games.map((g) => g.id));
     const { name, games: fresh } = await newestGames(site, username, first ? 25 : 10, (t) => say(t));
     if (!name) {
       fail(`No finished games by ${username} on ${siteName(site)}.`);
@@ -1616,23 +1637,17 @@ async function quickLoad() {
       return;
     }
     if (first) soonestFirst(fresh, name);
-    if (hero) hero.classList.add("busy");
+    if (state.importing) return;               // a file was opened while these games came in
     busy = true;
     state.importing = controller;
-    document.getElementById("main-busy").hidden = false;
-    document.getElementById("main-stop").onclick = () => controller.abort();
-    const progress = new Array(fresh.length).fill(0);
+    busyCard(true);
     say(`Analysing ${fresh.length} game${fresh.length === 1 ? "" : "s"}…`, 10);
     let records = [], stopped = false;
     try {
-      ({ records } = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, (i, f) => {
-        progress[i] = f;
-        const done = progress.reduce((x, y) => x + y, 0);
-        say(`Analysing your games: ${progress.filter((x) => x >= 1).length} of ${fresh.length} done`, 10 + (88 * done) / fresh.length);
-      }, first ? firstPuzzle : null));
+      ({ records } = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, howFar(fresh.length, 10), first ? firstPuzzle : null));
     } catch (err) {
       if (err && err.name === "AbortError") stopped = true; else throw err;
-      records = state.games.filter((g) => !have.has(g.id));
+      records = these(fresh);
     }
     state.stats.player = name;
     await persist(() => state.store.saveStats(state.stats));
@@ -1641,18 +1656,14 @@ async function quickLoad() {
     state.fresh = { games: records.length, ids };
     track(ids.length ? "import-finished" : "import-no-mistakes");
     state.importing = null;
+    const summary = analysed(records, stopped);
+    if (!button.isConnected) return analysedMeanwhile(summary, ids.length);
     waitChip(null);
-    const summary = `${stopped ? "Stopped. " : ""}${records.length} game${records.length === 1 ? "" : "s"} analysed: ${ids.length} new puzzle${ids.length === 1 ? "" : "s"} from your mistakes.`;
-    if (!status.isConnected) {
-      toast(summary + (ids.length ? " Find them under Train, Puzzles." : ""));
-      if (document.querySelector('#app[data-view="home"]')) showHome();      // came back to the home page meanwhile
-      return;
-    }
     if (first) window.scrollTo(0, 0);         // a whole new page: it starts at its top
     showHome();
     if (!ids.length) {
       const after = document.getElementById("main-status");
-      if (after) after.textContent = !records.length ? "Stopped." : `${summary} Well played!`;
+      if (after) after.textContent = records.length ? `${summary} Well played!` : summary;
       if (first && records.length) toast(`${summary} Well played!`);
     }
   } catch (err) {
@@ -1661,13 +1672,59 @@ async function quickLoad() {
       : "The download did not work" + (message ? ": " + message.slice(0, 200) : "."));
   } finally {
     if (busy) { state.importing = null; waitChip(null); }
-    if (button.isConnected) {
-      button.disabled = false;
-      if (button.closest(".hero")) button.closest(".hero").classList.remove("busy");
-      const busyBox = document.getElementById("main-busy");
-      if (busyBox) busyBox.hidden = true;
-    }
+    busyCard(Boolean(state.importing));
   }
+}
+
+// The records of these games, as far as they are analysed.
+function these(games) {
+  const ids = new Set(games.map(core.gameId));
+  return state.games.filter((g) => ids.has(g.id));
+}
+// How far the analysis is: waitChip fills this in wherever it stands on the page.
+let waitText = "";
+const progressHtml = (text) => `<div id="main-progress"><div class="bar tall"><i id="main-bar" style="width:3%"></i></div></div>
+      <p id="main-status" class="muted" role="status">${text}</p>`;
+// How an analysis ended, in one line.
+function analysed(records, stopped) {
+  const games = records.length, puzzles = records.reduce((n, g) => n + g.mistakes.length, 0);
+  if (!games) return stopped ? "Stopped." : "No games analysed.";
+  return `${stopped ? "Stopped. " : ""}${games} game${games === 1 ? "" : "s"} analysed: ${puzzles} new puzzle${puzzles === 1 ? "" : "s"} from your mistakes.`;
+}
+// Reports how far the analysis of `total` games is, and how long the rest will take. The bar goes from `from` to `to`.
+function howFar(total, from = 0, to = 100) {
+  const started = performance.now(), parts = new Array(total).fill(0);
+  return (i, part) => {
+    parts[i] = part;
+    const done = parts.reduce((a, b) => a + b, 0);
+    const left = done < 0.5 ? 0 : Math.round((performance.now() - started) / done * (total - done) / 1000);
+    waitChip(`${parts.filter((x) => x >= 1).length} of ${total} games done`
+      + (left ? ` · about ${left >= 90 ? `${Math.round(left / 60)} min` : `${left} s`} left` : ""), from + (to - from) * done / total);
+  };
+}
+
+// The analysis ended while you were somewhere else on the site.
+function analysedMeanwhile(text, found) {
+  waitChip(null);
+  toast(text + (found ? " Find them under Train, Puzzles." : ""));
+  moreGames();
+}
+// There are more games of yours now: a page about them shows it at once, unless you are reading further down.
+function moreGames() {
+  const show = document.getElementById("main-load") ? showHome
+    : { puzzles: showPuzzles, strategy: showStrategy, profile: showProfile }[document.getElementById("app").dataset.view];
+  if (show === showHome || (show && window.scrollY < 200)) show();
+}
+// A page about your games before there are any. While the first ones are analysed it says how far
+// that is, and opens as soon as there are enough to say something about you.
+const ENOUGH_GAMES = 10;
+const tooFewGames = () => !state.games.length || (Boolean(state.importing) && state.games.length < ENOUGH_GAMES);
+const noGames = (line) => state.importing
+  ? `<div class="card" data-few-games><h2>Your games are being analysed</h2>${progressHtml(waitText || "Starting the engine…")}</div>`
+  : `<div class="card"><h2>No games yet</h2><p class="muted">${line}</p><button class="btn" id="import">Import games</button></div>`;
+function wireNoGames() {
+  const button = document.getElementById("import");
+  if (button) button.onclick = showImport;
 }
 
 // --------------------------------------------------------- desktop app
@@ -1950,9 +2007,10 @@ function hello() {
 
 // The first visit of the day: a greeting while new games download and are
 // analysed, then three good moves from those games, checked by the engine.
+// You can leave its page at any time: the rest goes on by itself.
+const greetingDue = () => state.games.length > 0 && readJson(DAILY_KEY, "") !== core.today();
 async function morning() {
   const day = core.today();
-  if (!state.games.length || readJson(DAILY_KEY, "") === day) return false;
   writeJson(DAILY_KEY, day);
   const controller = new AbortController();
   state.importing = controller;
@@ -1965,20 +2023,14 @@ async function morning() {
       <p class="lead">${esc(GREETINGS[n % GREETINGS.length])}</p>
       <div id="demo" class="demo"></div>
       <p class="tip"><strong>Tip of the day:</strong> ${esc(TIPS[(n * 5) % TIPS.length])}</p>
-      <div class="bar tall"><i id="morning-bar" style="width:4%"></i></div>
-      <p id="morning-text" class="muted" role="status">Getting ready…</p>
+      ${progressHtml("Getting ready…")}
       <button class="btn" id="wait-drop">Play a drop-in run while you wait ⤓</button>
       <button class="btn secondary" id="skip">Skip to training</button>
     </div>`;
   playDemo(document.getElementById("demo"));
   document.getElementById("wait-drop").onclick = () => { window.scrollTo(0, 0); startDrop(); };
-  const bar = document.getElementById("morning-bar"), text = document.getElementById("morning-text");
-  const say = (t, pct) => {
-    if (text.isConnected) { text.textContent = t; if (pct !== undefined) bar.style.width = pct + "%"; }
-    else waitChip(t);
-  };
-  let skipped = false;
-  document.getElementById("skip").onclick = () => { skipped = true; controller.abort(); };
+  const text = document.getElementById("main-status"), say = waitChip;
+  document.getElementById("skip").onclick = () => { window.scrollTo(0, 0); showHome(); };
 
   // 1. New games from the account used for the last import, where this page may download.
   let fresh = [];
@@ -1990,45 +2042,39 @@ async function morning() {
       fresh = found.games;
       if (fresh.length) {
         const name = found.name;
-        const progress = new Array(fresh.length).fill(0);
         say(`Analysing ${fresh.length} new game${fresh.length === 1 ? "" : "s"}…`, 15);
-        const outcome = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, (i, f) => {
-          progress[i] = f;
-          const done = progress.reduce((x, y) => x + y, 0);
-          say(`Analysing your new games: ${progress.filter((x) => x >= 1).length} of ${fresh.length} done`, 15 + (65 * done) / fresh.length);
-        });
+        const outcome = await analyseGames(fresh, name, SPEEDS.fast, controller.signal, howFar(fresh.length, 15, 80));
         fresh = outcome.records;
-        state.fresh = { games: fresh.length, ids: fresh.flatMap((g) => g.mistakes.map((m) => m.id)) };
         state.stats.player = name;
         persist(() => state.store.saveStats(state.stats));
       } else {
         say("No new games since last time.", 80);
       }
     } catch (err) {
-      fresh = [];
+      fresh = these(fresh);                  // stopped: those that were finished
       if (!(err && err.name === "AbortError")) say("Your new games could not be downloaded today.", 80);
     }
   }
   state.importing = null;
-  if (skipped) { showHome(); return true; }
+  const puzzles = fresh.flatMap((g) => g.mistakes.map((m) => m.id));
+  if (fresh.length) state.fresh = { games: fresh.length, ids: puzzles };
+  if (!text.isConnected) {                   // you went on to another page meanwhile
+    if (fresh.length) analysedMeanwhile(analysed(fresh), puzzles.length);
+    else { waitChip(null); busyCard(false); }
+    return;
+  }
 
   // 2. Three good moves, from the new games first, each confirmed by the engine.
   say("Picking three good moves from your games…", 85);
-  const boards = await goodMoves(day, new Set(fresh.map((g) => g.id)), (n) => say(`Checking good moves: ${n} of 3 found`, 85 + 5 * n));
+  const here = () => text.isConnected;
+  const boards = await goodMoves(day, new Set(fresh.map((g) => g.id)), here,
+    (n) => { if (here()) say(`Checking good moves: ${n} of 3 found`, 85 + 5 * n); });
+  if (!here()) return;
   waitChip(null);
-  if (!view.querySelector(".greeting")) state.daily = { boards, fresh };
-  if (inDrop()) {
-    // Playing a drop-in run meanwhile: keep the results for later.
-    state.daily = { boards, fresh };
-    toast(fresh.length ? `Your ${fresh.length} new game${fresh.length === 1 ? " is" : "s are"} analysed. They are on the home page.` : "Your games are checked. Today's good moves wait on the home page.");
-    return true;
-  }
-  if (skipped || !view.querySelector(".greeting")) return true;
   showMorning(boards, fresh);
-  return true;
 }
 
-async function goodMoves(day, prefer, onFound) {
+async function goodMoves(day, prefer, wanted, onFound) {
   const shown = readJson(SHOWN_KEY, {});
   const cutoff = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
   for (const k of Object.keys(shown)) if (shown[k] < cutoff) delete shown[k];
@@ -2036,7 +2082,7 @@ async function goodMoves(day, prefer, onFound) {
   const boards = [];
   try { await state.engine.start(); } catch (err) { return boards; }
   for (const c of candidates) {
-    if (boards.length >= 3) break;
+    if (boards.length >= 3 || !wanted()) break;
     try {
       const me = c.before.split(" ")[1];
       const before = await core.chancesFor(state.engine, c.before, me, DAILY_NODES);
@@ -2130,7 +2176,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224s"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224t"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -2363,8 +2409,8 @@ function markNew() {
   for (const [id, , views] of MENUS) put(document.getElementById(id), views.some((v) => listed(v) && viewIsNew(v)));
 }
 
-function startDrill(ids, label) {
-  state.run = { ids, pos: 0, results: [], label };
+function startDrill(ids, label, grows = false) {
+  state.run = { ids, pos: 0, results: [], label, grows };
   saveRun();
   track("session-started");
   showPuzzle();
@@ -2374,11 +2420,9 @@ function showStrategy() {
   state.puzzle = null;
   setNav("strategy");
   track("view-strategy");
-  if (!state.games.length) {
-    view.innerHTML = `<div class="card"><h2>No games yet</h2>
-      <p class="muted">Import your games to see the openings you play.</p>
-      <button class="btn" id="import">Import games</button></div>`;
-    document.getElementById("import").onclick = showImport;
+  if (tooFewGames()) {
+    view.innerHTML = noGames("Import your games to see the openings you play.");
+    wireNoGames();
     return;
   }
 
@@ -2498,13 +2542,10 @@ function showProfile() {
   state.puzzle = null;
   setNav("profile");
   track("view-profile");
-  const profile = playerProfile(state.games);
+  const profile = tooFewGames() ? null : playerProfile(state.games);
   if (!profile) {
-    view.innerHTML = `${equippedCard()}<div class="card"><h2>No games yet</h2>
-      <p class="muted">Import your games first. This page then shows what kind of player you
-      are, where your points go, and puzzle sets chosen to fit.</p>
-      <button class="btn" id="import">Import games</button></div>${medalsCard()}`;
-    document.getElementById("import").onclick = showImport;
+    view.innerHTML = `${equippedCard()}${noGames("Import your games first. This page then shows what kind of player you are, where your points go, and puzzle sets chosen to fit.")}${medalsCard()}`;
+    wireNoGames();
     return;
   }
   const { type } = profile;
@@ -2754,6 +2795,10 @@ async function importByUsername() {
 }
 
 function showImport() {
+  if (state.importing) {                   // one import after another: the card there says how far this one is
+    showHome();
+    return toast("Your games are being analysed. You can add more when that is done.");
+  }
   setNav("home", { deep: true });
   document.getElementById("app").dataset.layout = "narrow";
   track("import-opened");
@@ -2903,6 +2948,7 @@ function offerStep(step, text) {
       <button class="btn" id="analyse" ${state.engineState === "failed" ? "disabled" : ""}>Analyse</button>
     </div>`;
   document.getElementById("analyse").onclick = async (event) => {
+    if (state.importing) return toast("Your other games are still being analysed. Try again when that is done.");
     event.target.disabled = true;
     const count = Math.max(1, Math.min(fresh.length, Number(document.getElementById("count").value) || 1));
     const player = document.getElementById("player").value, nodes = SPEEDS[document.getElementById("speed").value];
@@ -2929,27 +2975,31 @@ async function withEngines(jobs, work) {
 
 /**
  * Analyse games side by side, one engine per spare core, saving each finished
- * game. `onProgress(i, fraction)` reports per game. Returns the counts and the
- * new records; throws AbortError when stopped (finished games stay saved).
+ * game. `onProgress(i, fraction)` reports per game. Returns the new records and how
+ * many of them could not be saved; throws AbortError when stopped (finished games
+ * stay saved). `onRecord(record, done)` is told of every mistake and every finished game.
  */
 async function analyseGames(games, player, nodes, signal, onProgress, onRecord) {
-  let archived = 0, found = 0, unsaved = 0;
   const records = [];
-  let next = 0, saving = Promise.resolve();
+  let next = 0, unsaved = 0, saving = Promise.resolve();
+  state.open.clear();                      // what an analysis that was stopped had left half done
   const work = async (engine) => {
     while (next < games.length) {
-      const i = next++;
-      const record = await core.analyseGame(games[i], player, engine, nodes, {
+      const i = next++, id = core.gameId(games[i]);
+      // Your account can bring a game from another device while this goes on.
+      const known = () => state.games.some((g) => g.id === id);
+      const record = known() ? null : await core.analyseGame(games[i], player, engine, nodes, {
         signal,
         onPosition(done, total) { onProgress(i, done / total); },
+        onMistake: onRecord && ((open) => { state.open.add(open); onRecord(open, false); }),
       });
       onProgress(i, 1);
-      if (!record) continue;               // the chosen player did not play this game
+      state.open.delete(record);
+      if (!record || known()) continue;    // the chosen player did not play this game, or it is here already
       state.games.push(record);
       records.push(record);
-      archived += 1;
-      found += record.mistakes.length;
-      if (onRecord) onRecord(record);
+      if (view.querySelector("[data-few-games]") && !tooFewGames()) moreGames();
+      if (onRecord) onRecord(record, true);
       // Saves go one after another, however many engines are running.
       saving = saving.then(async () => {
         if (!(await persist(() => state.store.saveGame(record)))) unsaved += 1;
@@ -2960,63 +3010,49 @@ async function analyseGames(games, player, nodes, signal, onProgress, onRecord) 
   await saving;
   const failure = outcomes.find((o) => o.status === "rejected");
   if (failure) throw failure.reason;
-  return { archived, found, unsaved, records };
+  return { unsaved, records };
 }
 
 async function runImport(games, player, nodes) {
-  const controller = new AbortController();
+  const first = !state.games.length, controller = new AbortController();
   state.importing = controller;
-  setNav(null);
+  setNav("home", { deep: true });
   view.innerHTML = `
-    <div class="card">
+    <div class="card main-card${first ? " hero busy" : ""}"><div class="hero-text">
       <h2>Analysing your games</h2>
-      <div class="bar tall"><i id="import-bar" style="width:0%"></i></div>
-      <p id="import-text" class="muted">Starting the engine…</p>
-      <p class="muted">Keep this page open. Finished games are saved one by one, so stopping
-      loses nothing.</p>
-      ${allMistakes().length ? `<button class="btn" id="wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
-      <button class="btn secondary" id="stop">Stop</button>
+      ${progressHtml("Starting the engine…")}
+      <div id="main-busy">
+        ${allMistakes().length ? `<button class="btn" id="wait-drop">Play a drop-in run while you wait ⤓</button>` : ""}
+        <button class="btn secondary" id="main-stop">Stop</button>
+      </div></div>
+      ${first ? '<div id="demo" class="demo"></div>' : ""}
     </div>`;
-  document.getElementById("stop").onclick = () => controller.abort();
-  const waitDrop = document.getElementById("wait-drop");
+  const card = view.firstElementChild, waitDrop = document.getElementById("wait-drop");
+  if (first) playDemo(document.getElementById("demo"));
+  document.getElementById("main-stop").onclick = () => controller.abort();
   if (waitDrop) waitDrop.onclick = () => { window.scrollTo(0, 0); startDrop(); };
-  const bar = document.getElementById("import-bar");
-  const text = document.getElementById("import-text");
 
-  let archived = 0, found = 0, unsaved = 0, stopped = false;
-  const started = performance.now();
-  const progress = new Array(games.length).fill(0);   // fraction done, per game
-  const report = () => {
-    const done = progress.reduce((a, b) => a + b, 0);
-    bar.style.width = (100 * done) / games.length + "%";
-    const finished = progress.filter((f) => f >= 1).length;
-    if (!text.isConnected) return waitChip(`Analysing your games: ${finished} of ${games.length} done`);
-    if (done < 0.5) { text.textContent = `Game ${finished + 1} of ${games.length}`; return; }
-    const left = Math.max(0, Math.round(((performance.now() - started) / done) * (games.length - done) / 1000));
-    text.textContent = `${finished} of ${games.length} games done · about ` +
-      (left >= 90 ? `${Math.round(left / 60)} min left` : `${left} s left`);
-  };
-
+  let records = [], unsaved = 0, stopped = false;
   try {
-    const outcome = await analyseGames(games, player, nodes, controller.signal, (i, f) => { progress[i] = f; report(); });
-    ({ archived, found, unsaved } = outcome);
-    state.fresh = { games: outcome.records.length, ids: outcome.records.flatMap((g) => g.mistakes.map((m) => m.id)) };
+    ({ records, unsaved } = await analyseGames(games, player, nodes, controller.signal, howFar(games.length), first ? firstPuzzle : null));
   } catch (err) {
+    records = these(games);
     if (err && err.name === "AbortError") stopped = true;
     else toast("The analysis stopped: " + (err && err.message ? err.message : "unknown error"), true);
   }
+  const archived = records.length, ids = records.flatMap((g) => g.mistakes.map((m) => m.id)), found = ids.length;
+  state.fresh = { games: archived, ids };
   state.importing = null;
+  waitChip(null);
   state.stats.player = player;
   await persist(() => state.store.saveStats(state.stats));
 
-  waitChip(null);
-  if (inDrop()) {
-    toast(`${stopped ? "Stopped" : "Done"}: ${archived} game${archived === 1 ? "" : "s"} analysed, ${found} new puzzle${found === 1 ? "" : "s"}. Find them under Train, Puzzles.`);
+  track(found ? "import-finished" : "import-no-mistakes");
+  if (!card.isConnected) {                   // you went on to another page meanwhile
     rememberSeenGames();
-    return;
+    return analysedMeanwhile(analysed(records, stopped), found);
   }
   setNav("home", { deep: true });
-  track(found ? "import-finished" : "import-no-mistakes");
   // The end of the analysis: what went well in the new games, then a few
   // lessons on the board, all taken from your own games.
   const recap = sinceLastTime(state.games, state.seenBefore);
@@ -3062,6 +3098,7 @@ function setNote(text) {
 function showPuzzle(practice = false) {
   warmEngine();
   const run = state.run;
+  if (run) growRun(run);
   if (!run || run.pos >= run.ids.length) return showSummary();
   const found = findMistake(run.ids[run.pos]);
   if (!found) {                               // the puzzle is gone: skip it
@@ -3100,7 +3137,7 @@ function showPuzzle(practice = false) {
   view.innerHTML = `<div class="puzzle${run.drop && run.pos > 0 ? " continued" : ""}"><div class="stage">
     ${run.drop ? stagesHtml(run.drop, run.pos) : `<div class="progress">
       <div class="track"><i style="width:${(100 * run.pos) / total}%; --from:${run.pos ? (run.pos - 1) / run.pos : 0}"></i></div>
-      <span class="label">Puzzle ${run.pos + 1} of ${total}</span>
+      <span class="label">Puzzle ${placeIn(run)}</span>
     </div>`}
     <div class="category-line">
       <p class="category">${practice ? "Retry · " : ""}${run.label ? esc(run.label) + " · " : ""}${mistake.lichess ? `${esc(mistake.phase)} · Lichess puzzle${mistake.rating ? ` · rated ${mistake.rating}` : ""}` : `${esc(core.categoryOf(mistake))} <span class="box-note"> · review box ${mistake.box} of 5</span>`}</p>
@@ -3151,7 +3188,7 @@ function showPuzzle(practice = false) {
     mistake.fav = !mistake.fav;
     paint();
     toast(mistake.fav ? "Added to your favourites. Find them under Train, Puzzles." : "Removed from your favourites.");
-    persist(() => state.store.saveGame(game));
+    keepGame(game);
   };
   paint();
 }
@@ -3201,7 +3238,8 @@ function renderDock() {
   const dock = document.getElementById("dock");
   const p = state.puzzle;
   if (state.result) {
-    const last = state.run.pos + 1 >= state.run.ids.length;
+    growRun(state.run);
+    const last = state.run.pos + 1 >= state.run.ids.length && !state.run.grows;
     const drop = state.run.drop;
     const upcoming = drop && drop.phases[state.run.pos + 1];
     const walk = state.run.walk;
@@ -3491,7 +3529,7 @@ async function finish() {
     state.stats.correct += result.correct ? 1 : 0;
     logAttempt("puzzle", mistake.id, result.correct && clean);
   }
-  (game.lichess ? Promise.resolve(true) : persist(() => state.store.saveGame(game)))
+  (game.lichess ? Promise.resolve(true) : keepGame(game))
     .then((ok) => ok && (game.lichess || !counts || persist(() => state.store.saveStats(state.stats))))
     .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved.", true); });
 
@@ -7118,7 +7156,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261224s"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261224t"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -7273,12 +7311,24 @@ async function findMoment(engine, game, from, phase) {
   };
 }
 
-// You can play on while new games are analysed. Meanwhile a small note says how far the
-// analysis is: in the corner, on a phone between the logo and the buttons, where it covers nothing.
-const inDrop = () => Boolean(state.run && state.run.drop) && document.getElementById("app").dataset.view === "puzzle";
-function waitChip(text) {
+// You can use the whole site while new games are analysed. How far that is stands on the card of the
+// home page (`pct` of its bar), and everywhere else in a small note: in the corner, on a phone between
+// the logo and the buttons, where it covers nothing. Without a text the note goes.
+function waitChip(text, pct) {
+  waitText = text || "";
+  const line = text && document.getElementById("main-status");
+  if (line) {
+    // The seconds left are not read out by a screen reader, only the games.
+    if (line.textContent !== text) line.innerHTML = esc(text).replace(/ · about .*/, '<span aria-hidden="true">$&</span>');
+    if (pct !== undefined) {
+      document.getElementById("main-progress").hidden = false;
+      document.getElementById("main-bar").style.width = pct + "%";
+    }
+  }
   let chip = document.getElementById("wait-chip");
-  if (!text) { if (chip) chip.remove(); return; }
+  if (!text || line) { if (chip) chip.remove(); return; }
+  const count = /(\d+) of (\d+)/.exec(text), full = count ? `Analysing your games: ${count[1]} of ${count[2]}` : text;
+  if (chip && chip.title === full) return;
   if (!chip) {
     chip = document.createElement("div");
     chip.id = "wait-chip";
@@ -7286,9 +7336,8 @@ function waitChip(text) {
     chip.setAttribute("role", "status");
     document.querySelector(".top-right").before(chip);
   }
-  const count = /(\d+) of (\d+)/.exec(text);
-  chip.innerHTML = `<span class="full">${esc(text)}</span><span class="short" aria-hidden="true">${count
-    ? `${/good moves/.test(text) ? "Good moves" : "Games"} ${count[1]} of ${count[2]}` : "Your games…"}</span>`;
+  chip.title = full;
+  chip.innerHTML = `<span class="full">${esc(full)}</span><span class="short" aria-hidden="true">${count ? `Games ${count[1]} of ${count[2]}` : "Your games…"}</span>`;
 }
 
 // ------------------------------------------------- drop-in from Lichess
@@ -7902,7 +7951,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261224s";
+const ART_V = "20261224t";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -9467,7 +9516,6 @@ for (const [id, menuId] of MENUS) {
 
 function go(show) {
   closeTrainMenu();
-  if (state.importing) return toast("Stop the analysis first, or wait until it finishes.");
   const kept = state.coachGame && state.coachGame.kept;
   state.coachGame = null;   // leaving a coach game or a review stops it
   state.review = null;
@@ -9586,7 +9634,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  later(() => import("./statsview.js?v=20261224s"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261224t"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -9602,7 +9650,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261224s"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261224t"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -9680,7 +9728,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261224s"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261224t"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -9701,7 +9749,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261224s"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261224t"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -9727,7 +9775,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261224s"), ({ showBoard, setMoves }) => {
+  later(() => import("./board.js?v=20261224t"), ({ showBoard, setMoves }) => {
     if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
     showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -9756,7 +9804,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261224s"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261224t"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -9853,7 +9901,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261224s"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261224t"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
@@ -9889,7 +9937,12 @@ function openScout() {
     games: () => state.games,
     stats: () => state.stats,
     changed(what) {
-      if (what.reset) { state.run = null; state.seenBefore = null; }
+      if (what.reset) {
+        state.run = null;
+        state.seenBefore = null;
+        state.open.clear();
+        if (state.importing) state.importing.abort();       // those games belong to someone else
+      }
       fillOptions();
       if (!state.puzzle && !state.importing && document.querySelector('#app[data-view="home"]')) showHome();
     },
@@ -9911,7 +9964,8 @@ function openScout() {
   await early.free();
   if (account.snapshot().recovery) openAccount();
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
-  else if (!(await morning())) showHome();
+  else if (greetingDue()) morning().then(rememberSeenGames);
+  else showHome();
   rememberSeenGames();
   firstLinesNow();
   // A tab that was pressed before the app was there.

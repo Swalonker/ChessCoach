@@ -507,7 +507,7 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .hero:is(.busy, .stuck) .hero-text > * { grid-column: 1 / -1; }
 .hero:is(.busy, .stuck) .hero-text > #main-status { grid-column: 1; margin: 0; }
 .hero.busy .hero-text > .main-load, .hero:not(.stuck) #main-file { display: none; }
-.hero.busy .hero-text > #main-progress { margin-top: 14px; }
+.hero.busy .hero-text > #main-progress, [data-few-games] > #main-progress { margin-top: 14px; }
 .hero.busy .hero-text > #main-busy, .hero.stuck .hero-text > #main-file { grid-column: 2; }
 .hero #main-busy .btn, .hero #main-file { flex: none; margin: 0; padding: 8px 16px; min-height: 40px; }
 .hero.stuck .hero-text > .main-load { margin-bottom: 8px; }

@@ -1,8 +1,8 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224s";
-import { Position, replay, headersOf } from "./position.js?v=20261224s";
+import { Chess } from "./chess.js?v=20261224t";
+import { Position, replay, headersOf } from "./position.js?v=20261224t";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -398,16 +398,32 @@ function tagOf(fenBefore, before, after, fenAfter, sign) {
  * Analyse one finished game. Returns the archive record (summary plus the
  * player's mistakes), or null if `player` did not play in it.
  * `onPosition(done, total)` reports progress; `signal` aborts.
+ * `onMistake(record)` is called for each mistake as soon as it is sure: the record is the one
+ * returned at the end, still without `moves` and `avg_loss`.
  */
-export async function analyseGame(game, player, engine, nodes, { onPosition, signal } = {}) {
+export async function analyseGame(game, player, engine, nodes, { onPosition, onMistake, signal } = {}) {
   const h = game.headers;
   const colour = h.White === player ? "w" : h.Black === player ? "b" : null;
   if (!colour) return null;
   const sign = colour === "w" ? 1 : -1;
   const id = gameId(game);
+  const won = colour === "w" ? "1-0" : "0-1";
+  const mistakes = [], losses = [];
+  const record = {
+    id,
+    key: id,
+    date: isoDate(h.UTCDate || h.Date || ""),
+    when: gameWhen(game),
+    opponent: (colour === "w" ? h.Black : h.White) || "?",
+    colour: colour === "w" ? "White" : "Black",
+    result: h.Result === "1/2-1/2" ? "Draw" : h.Result === won ? "Win" : "Loss",
+    opening: h.Opening || h.ECO || "",
+    time_control: h.TimeControl || "",
+    pgn: game.pgn,
+    mistakes,
+  };
 
   let before = await evaluatePosition(engine, game.moves[0].before, nodes);
-  const mistakes = [], losses = [];
   let last = { uci: "", san: "" };
   for (let i = 0; i < game.moves.length; i++) {
     if (signal && signal.aborted) throw new DOMException("Analysis stopped", "AbortError");
@@ -446,6 +462,7 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, sig
             box: 1,
             due: today(),
           });
+          if (onMistake) onMistake(record);
         }
       }
     }
@@ -454,23 +471,11 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, sig
     if (onPosition) onPosition(i + 1, game.moves.length);
   }
 
-  const won = colour === "w" ? "1-0" : "0-1";
-  return {
-    id,
-    key: id,
-    date: isoDate(h.UTCDate || h.Date || ""),
-    when: gameWhen(game),
-    opponent: (colour === "w" ? h.Black : h.White) || "?",
-    colour: colour === "w" ? "White" : "Black",
-    result: h.Result === "1/2-1/2" ? "Draw" : h.Result === won ? "Win" : "Loss",
-    opening: h.Opening || h.ECO || "",
-    time_control: h.TimeControl || "",
+  // Average winning chances lost per move: lower is better.
+  return Object.assign(record, {
     moves: losses.length,
-    // Average winning chances lost per move: lower is better.
     avg_loss: losses.length ? Math.round((100 * losses.reduce((a, b) => a + b, 0)) / losses.length) / 100 : 0,
-    pgn: game.pgn,
-    mistakes,
-  };
+  });
 }
 
 /** Winning chances a training answer gives up, compared with the engine's move in the same run. */
