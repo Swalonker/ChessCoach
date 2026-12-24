@@ -2909,35 +2909,13 @@ details.fold .rep-num { white-space: normal; }
 @media (max-width: 1000px) { #app[data-view="puzzles"] .combo-col.best-col .mini-board { max-width: 300px; margin-left: auto; margin-right: auto; } }
 @media (max-width: 480px) { .drop-phases .btn { font-size: 0.88rem; } }
 
-/* Home: the picture across the top of the recommendations card. */
-.recommend { overflow: hidden; }
-.rec-banner { display: block; width: calc(100% + 2 * var(--rec-pad, 16px)); max-width: none; height: auto; aspect-ratio: 4 / 1; object-fit: cover;
-  margin: calc(-1 * var(--rec-pad, 16px)) calc(-1 * var(--rec-pad, 16px)) 0; }
-.recommend > .rec-ladder:first-child { margin-top: 20px; }
-@media (min-width: 900px) { .rec-banner { aspect-ratio: 5 / 1; } }
-.rec-banner { object-position: 50% 8%; }
-
-/* Home: the picture is the background of the whole recommendations card, the content sits on it. */
-.recommend { position: relative; isolation: isolate; }
-.recommend .rec-banner { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; object-fit: cover; object-position: 60% 30%; }
-.recommend:has(.rec-banner)::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(180deg, rgba(20, 16, 12, 0.12) 0%, rgba(20, 16, 12, 0.3) 50%, rgba(20, 16, 12, 0.55) 100%); }
-.recommend:has(.rec-banner) > .rec-ladder { margin-top: 26px; }
-.recommend:has(.rec-banner) .rec-ladder .rung { background: rgba(24, 19, 14, 0.72); color: #cdbfa6; }
-.recommend:has(.rec-banner) .rec-ladder .rung.now { background: rgba(70, 54, 24, 0.86); color: var(--text); }
-.recommend:has(.rec-banner) button.rec-tile { background: rgba(24, 19, 14, 0.78); }
-.recommend:has(.rec-banner) .rec-what { padding: 12px; border-radius: var(--radius); background: rgba(24, 19, 14, 0.62); }
-.recommend:has(.rec-banner) .rec-what .count { color: var(--text); }
 
 /* The rating ladder: each rung opens its practice; no rating marker above it. */
 .rec-ladder { margin-top: 4px; }
-.recommend:has(.rec-banner) > .rec-ladder, .recommend > .rec-ladder:first-child { margin-top: 0; }
+.rec-top > .rec-ladder { margin-top: 0; }
 button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; cursor: pointer; margin: 0; }
 @media (hover: hover) { button.rung:hover { color: var(--text); background: rgba(207, 168, 90, 0.2); } }
 .recommend:has(.rec-banner) button.rung:hover { background: rgba(70, 54, 24, 0.9); }
-/* The candlelit study: keep the desk, board and candle (right) in view; the picture is dark already. */
-.recommend .rec-banner { object-position: 85% 65%; }
-.recommend:has(.rec-banner)::before { background: linear-gradient(180deg, rgba(20, 16, 12, 0) 0%, rgba(20, 16, 12, 0.15) 60%, rgba(20, 16, 12, 0.4) 100%); }
 
 /* What each rung means, on hover (Sebastian, 2026-12-21). */
 .rec-ladder { overflow: visible; }
@@ -3015,25 +2993,33 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-bar .book-read[aria-pressed="true"] { background: var(--accent, #c9a24a); color: #1d1a14; }
 .book-bar .book-read .book-read-icon { display: block; width: 1.25em; height: 1.25em; margin: 0 auto; fill: currentColor; }      /* pause while the voice reads, play once paused */
 
-/* Phones get his tall study picture (art/recommend-banner-phone.webp, 2:3); keep its middle in view. */
-@media (max-width: 700px) { .recommend .rec-banner { object-position: 50% 55%; } }
-/* Phones: his tall spiral-staircase picture fills the card and shows between the panels
-   (Sebastian, 2026-12-21: "a visual feature ... so it does show something in between the cards");
-   a window at the top for the moonlit king, see-through panels, room between them. */
-@media (max-width: 700px) {
-  .recommend:has(.rec-banner) { padding-top: 64px; }
-  .recommend .rec-banner { object-position: 50% 0%; }
-  .recommend:has(.rec-banner)::before { background: linear-gradient(180deg, rgba(20, 16, 12, 0) 0%, rgba(20, 16, 12, 0.1) 40%, rgba(20, 16, 12, 0.3) 100%); }
-  .recommend:has(.rec-banner) .rec-main { margin-top: 18px; margin-bottom: 18px; }
-  .recommend:has(.rec-banner) .rec-what { background: rgba(24, 19, 14, 0.55); }
-  .recommend:has(.rec-banner) button.rec-tile { background: rgba(24, 19, 14, 0.55); }
-  .recommend:has(.rec-banner) .rec-ladder .rung { background: rgba(24, 19, 14, 0.6); }
+/* Home: his king behind "Recommended for you" (Sebastian, 2026-12-24: "more simple and modern").
+   The king never stands behind the ladder or a panel: on a computer he stands right of them, on a phone
+   above the ladder. The card takes the colour of the picture, so the picture has no edges. */
+.recommend { position: relative; isolation: isolate; overflow: hidden; }
+.recommend:has(.rec-banner) { background: #16140f; }
+.rec-top > picture { display: block; }
+.rec-banner { display: block; max-width: none; z-index: -1; pointer-events: none; }
+.recommend:has(.rec-banner) .rec-ladder .rung { background: rgba(37, 31, 23, 0.8); color: #cdbfa6; }
+.recommend:has(.rec-banner) .rec-ladder .rung.now { background: rgba(70, 54, 24, 0.9); color: var(--text); }
+.recommend:has(.rec-banner) .rec-what { padding: 12px; border-radius: var(--radius); background: rgba(37, 31, 23, 0.72); }
+.recommend:has(.rec-banner) .rec-what .count { color: var(--text); }
+.recommend:has(.rec-banner) button.rec-tile { background: rgba(37, 31, 23, 0.72); }
+/* Computer (and a phone on its side): the wide picture, as high as the ladder, the road and your biggest
+   gain together, stands at the right; they keep the room he needs (0.64 of that height) free. */
+@media (min-width: 960px), (max-height: 500px) and (orientation: landscape) {
+  .rec-top { position: relative; margin: -16px -16px 0; padding: 16px; }
+  .recommend:has(.rec-banner) .rec-top { padding-right: calc(40px + 0.64 * (139px + max(220px, calc(var(--page, 0px) * 0.2 - 28px)))); }
+  .rec-top > .rec-main { margin-bottom: 0; }
+  .rec-top .rec-banner { position: absolute; top: 0; right: 0; width: auto; height: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
 }
-/* Phones: no empty strip above the ladder; the picture moves up with the cards so the king
-   stays in the same place between them (Sebastian, 2026-12-21: "crop it a little bit from the top"). */
-@media (max-width: 700px) {
-  .recommend:has(.rec-banner) { padding-top: 16px; }
-  .recommend .rec-banner { top: -48px; bottom: auto; height: calc(100% + 48px); }
+/* Phone and tablet: the tall picture across the card. Its empty top is cut so the crown (8.6% down) sits
+   14px under the card's edge, and the ladder starts 12px under his board (43.8% down); the margins are
+   counted in the card's width, as the picture's height is (2133 / 1200 of it). */
+@media (max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait) {
+  .rec-top .rec-banner { position: relative; width: calc(100% + 32px); height: auto; margin: calc(-6.89px - 15.287%) -16px calc(-19.97px - 99.896%);
+    -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 }
 /* Book board pictures: who controls each square, the piece the text sends somewhere */
 .book-board .sq .book-heat { position: absolute; inset: 0; pointer-events: none; }
