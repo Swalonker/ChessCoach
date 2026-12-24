@@ -465,7 +465,16 @@ function read(ctx, chapter, end, more = {}) {
   } },
   title: chapter.name, eyebrow: chapter.as ? `You play ${chapter.as}` : "",
   onPage: (i) => { head.querySelector(".tr-n").textContent = `${i + 1} / ${chapter.pages.length}`; keepPlace(theme, (x) => { x.at[chapter.id] = i; }); },
-  book: (id, at, title) => app.book(id, at, theme.name, title), books: theme.books, ...more });
+  book: async (id, at, title) => { app.loading(); app.book(id, await chapterAt(id, at, title), theme.name); }, books: theme.books, ...more });
+}
+// A book can get new chapters after the course was written: then the title of the chapter counts, not its number.
+async function chapterAt(id, at, title) {
+  try {
+    const { chapters } = await loadCourse(id);
+    if (!title || (chapters[at] && chapters[at].title === title)) return at;
+    const found = chapters.findIndex((c) => c.title === title);
+    return found < 0 ? at : found;
+  } catch (err) { return at; }
 }
 // On to the step after this one, which is done with it.
 const onwards = (ctx, step) => { const next = ctx.after(step); return { label: `Next: ${next.name}`, go: () => { path.stepDone(AREA, ctx.theme.id, step); ctx.go(next.id); } }; };
