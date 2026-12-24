@@ -79,6 +79,7 @@ const modules = new Map(), NAMELESS = "-00000000.js";
     (how.includes("(") ? later : needs).add(other);
     return `${how}"./${other}${NAMELESS}"`;
   }).replaceAll(`= "${LABEL}"`, "= globalThis.e4c5Files").replaceAll(LABEL, label);
+  if (/\(\?<[=!]/.test(code)) throw new Error(`${name}.js: write that search without (?<=…) or (?<!…). An iPhone older than iOS 16.4 cannot read the file, and its page never opens there.`);
   modules.set(name, { code, needs: [...needs], later: [...later] });
   for (const other of [...needs, ...later]) find(other);
   return find;

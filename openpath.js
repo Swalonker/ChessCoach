@@ -608,7 +608,7 @@ function stepIdeas(body) {
     </div>` : ""}
   </div>${nextRow("ideas")}`;
   playBoard(document.getElementById("op-main"), o.side, lineFrames(main, o.side,
-    (bk.course.chapters[main.chapter].about || "").split(/(?<=[a-z0-9]\.) (?=[A-Z])/).slice(0, 2).join(" ")));
+    (bk.course.chapters[main.chapter].about || "").replace(/([a-z0-9]\.) (?=[A-Z])/g, "$1\n").split("\n").slice(0, 2).join(" ")));
   const setup = document.getElementById("op-setup"), from = document.getElementById("op-from");
   const drawSetup = (piece) => {
     const m = piece ? null : setupMarks(main, plies, o.side);
