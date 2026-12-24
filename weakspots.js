@@ -2,11 +2,13 @@
 // the winning chances each one costs you, with puzzles and a short plan for each.
 //
 // Every mistake goes into exactly one category. Mates come first, then pieces
-// you left hanging, then the kind of tactic the better move was (a fork, a pin,
-// a free piece), and quiet mistakes by phase of the game.
+// you left hanging, then the kind of tactic the better move was (taking back, a
+// capture that wins, a fork, a pin), and quiet mistakes by phase of the game.
 
-import { moveTheme } from "./advice.js?v=20261224t";
-import { drillIds } from "./strategy.js?v=20261224t";
+import { moveTheme } from "./advice.js?v=20261224u";
+import { drillIds } from "./strategy.js?v=20261224u";
+import { gainOf } from "./facts.js?v=20261224u";
+import { Position } from "./position.js?v=20261224u";
 
 // theme: the Lichess puzzle theme to practise; habit: one line to use in your own games.
 export const CATEGORIES = {
@@ -19,9 +21,12 @@ export const CATEGORIES = {
   hanging: { name: "Hanging pieces", icon: "♞", theme: "hangingPiece", themeName: "Hanging piece",
     what: "Your move left a piece loose or walked into losing material.",
     habit: "Blunder check: before you let go of the piece, see what your move leaves undefended." },
-  free: { name: "Free pieces you did not take", icon: "♟", theme: "hangingPiece", themeName: "Hanging piece",
-    what: "An enemy piece was loose and you did not take it.",
-    habit: "After each of their moves, look for anything of theirs that nothing defends." },
+  free: { name: "Captures you did not make", icon: "♟", theme: "hangingPiece", themeName: "Hanging piece",
+    what: "One capture would have won a piece or a pawn, and you did not make it.",
+    habit: "After each of their moves, look for anything of theirs that you can take for less than it is worth." },
+  takeback: { name: "Not taking back", icon: "⇄", theme: "hangingPiece", themeName: "Hanging piece",
+    what: "They took something of yours, and you did not take back.",
+    habit: "When they take something, look first at every way to take back." },
   fork: { name: "Missed forks", icon: "♘", theme: "fork", themeName: "Fork",
     what: "One move could have attacked two things at once.",
     habit: "Look at where your knights and queen can attack two pieces, or a piece and the king." },
@@ -29,16 +34,16 @@ export const CATEGORIES = {
     what: "Two enemy pieces stood on one line and you did not use it.",
     habit: "When two of their pieces share a line, file or diagonal, look for a bishop, rook or queen to hit it." },
   tactic: { name: "Other missed tactics", icon: "✦", theme: "discoveredAttack", themeName: "Discovered attack",
-    what: "A check, capture or threat won something and you missed it.",
+    what: "A check, capture or threat would have won something, and you missed it.",
     habit: "Checks, captures, threats: list all three for yourself before every move." },
   opening: { name: "Opening slips", icon: "♙", theme: "opening", themeName: "Opening",
-    what: "A quiet move in the first ten moves cost you.",
+    what: "In the first ten moves your position got worse, though nothing was lost at once.",
     habit: "Develop knights and bishops, castle, and do not move one piece twice without a reason." },
   middlegame: { name: "Quiet middlegame moves", icon: "♜", theme: "quietMove", themeName: "Quiet move",
-    what: "No tactic, but the move put a piece or pawn on a worse square.",
+    what: "Nothing was won or lost at once, but the move made your position worse.",
     habit: "When nothing is forcing, find your worst piece and improve it." },
   endgame: { name: "Endgame technique", icon: "♔", theme: "endgame", themeName: "Endgame",
-    what: "In the endgame, the move let the win or the draw slip.",
+    what: "In the endgame, the move made winning harder or losing easier.",
     habit: "In the endgame, bring your king forward and push your passed pawns." },
 };
 
@@ -53,10 +58,17 @@ export function categoryOf(m, me) {
   if (m.tag !== "Missed tactic") return m.phase === "Opening" ? "opening" : m.phase === "Endgame" ? "endgame" : "middlegame";
   const key = m.id + me;
   if (cache.has(key)) return cache.get(key);
-  let t = null;
-  try { t = moveTheme(m.fen, m.best, me, m.phase, m.last_move || ""); } catch (err) { t = null; }
-  const cat = t && t.theme === "fork" ? "fork" : t && t.theme === "pin" ? "pin"
-    : t && t.theme === "free" ? "free" : t && t.theme === "defend" ? "hanging" : "tactic";
+  let cat = "tactic";
+  try {
+    const best = new Position(m.fen).move(m.best);
+    const gain = best.captured ? gainOf(new Position(m.fen), best.from, best.to) : 0;
+    if (gain > 0 && /x/.test(m.last_san || "") && (m.last_move || "").slice(2, 4) === best.to) cat = "takeback";
+    else if (gain >= 3) cat = "free";
+    else {
+      const { theme } = moveTheme(m.fen, m.best, me, m.phase, m.last_move || "") || {};
+      cat = theme === "fork" || theme === "pin" ? theme : gain > 0 ? "free" : theme === "defend" ? "hanging" : "tactic";
+    }
+  } catch (err) { /* a position that cannot be read: a tactic all the same */ }
   cache.set(key, cat);
   return cat;
 }

@@ -132,6 +132,10 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "home", "Game review: every slip says what it cost, such as Nxd5 wins your pawn on d5: nothing of yours protects it"],
+  ["2026-12-24", "puzzles", "The coach's words about a position are checked against the board: loose pieces, forks, pins and threats"],
+  ["2026-12-24", "puzzles", "Weak spots: captures you did not make and not taking back have their own place"],
+  ["2026-12-24", "puzzles", "Your best move: the one that wins the most by force, and why"],
   ["2026-12-24", "", "Look around the whole site while your games are being analysed"],
   ["2026-12-24", "", "First visit: your first own puzzle is there a second or two after you load your games, from a PGN file too"],
   ["2026-12-24", "", "On a phone on its side every page is as wide as the screen: one low row of tabs, boards with their words beside them"],

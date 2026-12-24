@@ -5,10 +5,10 @@
 // games the engine has been through (core.analyseGame) and sorts the opponent's
 // mistakes into the weak-spot categories, each with examples to show on a board.
 
-import { Position } from "./position.js?v=20261224t";
-import { gameId } from "./core.js?v=20261224t";
-import { openingName, speedOf } from "./bots.js?v=20261224t";
-import { weakSpots, categoryOf } from "./weakspots.js?v=20261224t";
+import { Position } from "./position.js?v=20261224u";
+import { gameId } from "./core.js?v=20261224u";
+import { openingName, speedOf } from "./bots.js?v=20261224u";
+import { weakSpots, categoryOf } from "./weakspots.js?v=20261224u";
 
 export const SCOUT_GAMES = 200;      // games read for the openings
 const LINE_PLIES = 16;               // the common line is followed for 8 moves at most
@@ -180,7 +180,8 @@ export const SPOTS = {
   missedMate: { name: "Misses checkmates", tip: "A bad position against them is not lost yet. Keep playing." },
   allowedMate: { name: "Walks into mate", tip: "Aim pieces at their king. They overlook mate threats." },
   hanging: { name: "Leaves pieces hanging", tip: "After each of their moves, look for what is no longer defended." },
-  free: { name: "Does not take free pieces", tip: "A piece you leave loose often survives. Still, do not count on it." },
+  free: { name: "Misses captures that win", tip: "What you leave loose often survives. Still, do not count on it." },
+  takeback: { name: "Forgets to take back", tip: "After you take something, they do not always take back." },
   fork: { name: "Misses forks", tip: "They rarely punish two loose pieces. Set up your own forks instead." },
   pin: { name: "Misses pins and skewers", tip: "Put rooks and bishops on lines with two of their pieces." },
   tactic: { name: "Misses tactics", tip: "Keep the position sharp. Checks and captures go unnoticed." },

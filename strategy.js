@@ -4,7 +4,7 @@
 // The plans are general ideas for an opening family, written for study. They are
 // not engine analysis of your games; the drills built from your mistakes are.
 
-import { varied } from "./core.js?v=20261224t";
+import { varied } from "./core.js?v=20261224u";
 
 // Mistakes where the engine's move was a forcing one: a mate, a check or a capture.
 const ATTACK_TAGS = new Set(["Missed mate", "Missed tactic"]);
@@ -261,7 +261,7 @@ export function recommendations(games, size = 5) {
     .find((x) => x.hit);
   if (worst) {
     top.push({ name: worst.g.name + " puzzles", url: lichess(worst.hit[1]), share: null,
-      reason: `Positions from the opening that costs you most (${worst.g.avgLoss} lost per move as ${worst.g.colour})` });
+      reason: `Positions from the opening that costs you most (${worst.g.avgLoss.toFixed(1)} points lost per move as ${worst.g.colour})` });
   }
   return top;
 }

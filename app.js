@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.24t";
+const VERSION = "2026.12.24u";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,35 +12,36 @@ const VERSION = "2026.12.24t";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261224t";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224t";
-import * as asApp from "./install.js?v=20261224t";
-import * as core from "./core.js?v=20261224t";
-import { openArchive } from "./store.js?v=20261224t";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261224t";
-import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224t";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224t";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261224t";
-import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224t";
-import { playerProfile } from "./profile.js?v=20261224t";
-import { Chess } from "./chess.js?v=20261224t";
-import { gameMoves } from "./position.js?v=20261224t";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224t";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224t";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224t";
-import { buildBot } from "./bots.js?v=20261224t";
-import * as account from "./account.js?v=20261224t";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261224t";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224t";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224t";
-import * as quest from "./quest.js?v=20261224t";
-import * as aiCoach from "./coachaccess.js?v=20261224t";
-import * as own from "./mypuzzles.js?v=20261224t";
-import { BotEngine, chooseMove } from "./bots.js?v=20261224t";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224t";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224t";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224t";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224t";
+import { logAttempt } from "./traininglog.js?v=20261224u";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261224u";
+import * as asApp from "./install.js?v=20261224u";
+import * as core from "./core.js?v=20261224u";
+import { openArchive } from "./store.js?v=20261224u";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261224u";
+import { firstCard, loadForm, demoBoard, FAMOUS, early } from "./first.js?v=20261224u";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261224u";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261224u";
+import { BANDS, bandOf, gameRating, example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261224u";
+import { playerProfile } from "./profile.js?v=20261224u";
+import { Chess } from "./chess.js?v=20261224u";
+import { Position, gameMoves } from "./position.js?v=20261224u";
+import { threat, gainOf, swing } from "./facts.js?v=20261224u";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261224u";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261224u";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261224u";
+import { buildBot } from "./bots.js?v=20261224u";
+import * as account from "./account.js?v=20261224u";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261224u";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261224u";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261224u";
+import * as quest from "./quest.js?v=20261224u";
+import * as aiCoach from "./coachaccess.js?v=20261224u";
+import * as own from "./mypuzzles.js?v=20261224u";
+import { BotEngine, chooseMove } from "./bots.js?v=20261224u";
+import { createRoutine, doneToday, greeting } from "./routine.js?v=20261224u";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261224u";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261224u";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES } from "./advice.js?v=20261224u";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -210,6 +211,20 @@ function findMistake(id) {
 // Save a game after something happened to one of its puzzles. One that is still being analysed
 // is saved, with that, when its analysis is complete.
 const keepGame = (game) => state.open.has(game) ? Promise.resolve(true) : persist(() => state.store.saveGame(game));
+
+// The kinds of the mistakes in games from before 2026-12-24 (core.KINDS) are worked out anew,
+// once and one game at a time, while nothing else happens.
+async function renewKinds() {
+  for (const game of state.games.filter((g) => g.kinds !== core.KINDS)) {
+    await new Promise((go) => (window.requestIdleCallback || setTimeout)(() => go()));
+    if (!state.games.includes(game)) return;          // another person logged in meanwhile
+    for (const m of game.mistakes) {
+      try { m.tag = core.kindOf(m); } catch (err) { /* it keeps the kind it has */ }
+    }
+    game.kinds = core.KINDS;
+    await keepGame(game);
+  }
+}
 
 async function persist(action) {
   try {
@@ -916,7 +931,7 @@ async function homeRecommend() {
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
         <h2>${top.icon} ${esc(top.name)}</h2>
         <div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, top.share)}%"></i></div>
-          <div class="line"><span class="count">${top.share}% of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
+          <div class="line"><span class="count">${percent(top.share)} of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
         <button class="btn" id="rec-practise">Practise ${esc(top.name.toLowerCase())}</button></div>
     </div>` : ""}
     <div class="rec-tiles">${list.map((p) => {
@@ -1095,7 +1110,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261224t");
+const puzzlesView = () => import("./puzzlesview.js?v=20261224u");
 const lichessDeps = () => ({ stillBoard, start: quest.loadQuest().pr || questRating(), live: liveTactics });
 
 function showPuzzles() {
@@ -1231,9 +1246,9 @@ function openRun(id, back = null) {
 
 // ------------------------------------------------------ your best move
 // The strongest move you played: one the engine also picks as best, that wins
-// material or keeps a big edge, and preferably not a mate. Found once and kept.
+// material, and preferably not a mate. Found once and kept (the 2: a new way of finding it).
 const BEST_KEY = "chess-coach.best-move";
-const bestSig = () => state.games.length + ":" + (state.games.slice().sort(byNewest)[0] || {}).key;
+const bestSig = () => "2:" + state.games.length + ":" + (state.games.slice().sort(byNewest)[0] || {}).key;
 
 let bestMoves = { sig: "", list: [] };          // they are asked for twice when the page opens
 function bestMoveCandidates() {
@@ -1246,9 +1261,10 @@ function bestMoveCandidates() {
     const bad = new Set(g.mistakes.map((m) => plyOf(g, m.fen)));
     const lead = plies.map((m) => materialLead(m.after, me));                 // after each move
     plies.forEach((m, i) => {
-      if (i < 8 || m.color !== me || bad.has(i) || /#/.test(m.san)) return;
-      const gain = lead[Math.min(plies.length - 1, i + 3)] - lead[i - 1];
-      const sacrifice = (lead[i + 1] ?? lead[i]) < lead[i - 1] && gain >= 0;
+      if (i < 8 || m.color !== me || bad.has(i) || /[#=]/.test(m.san)) return;
+      const gain = lead[Math.min(plies.length - 1, i + 3)] - lead[i - 1], reply = plies[i + 1];
+      // Not every trade that they begin: what they take has to be a real loss, had you nothing better than to take back.
+      const sacrifice = gain >= 0 && lead[i + 1] < lead[i - 1] && gainOf(new Position(m.after), reply.uci.slice(0, 2), reply.uci.slice(2, 4)) >= 2;
       // A quiet move or a sacrifice that still wins is the most impressive kind.
       // Taking a loose piece is easy; material that only falls a few moves later
       // (a fork, a pin, a quiet threat) is what stronger players find.
@@ -1275,10 +1291,11 @@ function bestMoveBody(b) {
   const plies = gameMoves(g), m = plies[b.ply];
   if (!m) return "";
   const me = g.colour === "White" ? "w" : "b", no = Number(m.before.split(" ")[5]);
-  const what = b.sacrifice ? "A sacrifice that pays off" : b.gain >= 9 ? "Wins the queen" : b.gain >= 5 ? "Wins a rook" : b.gain >= 3 ? "Wins a piece" : "Wins material";
+  const what = b.checking ? "Checking it with the engine…" : b.why ? `${rich(b.why)} The engine's own first choice.`
+    : b.sacrifice ? "You gave up material first and got it back." : `In the game it won about ${b.gain} points of material.`;
   return `${stillBoard(m.after, me, squaresOf(m.uci))}
     <p class="best-line"><strong>${no}${me === "w" ? "." : "…"} ${esc(m.san)}!</strong> against ${esc(g.opponent)}</p>
-    <p class="muted">${what}.${b.verified ? " The engine's own first choice: a move strong players find." : b.checking ? " Checking it with the engine…" : ""}</p>
+    <p class="muted">${what}</p>
     <button class="btn quiet" data-game="${esc(g.key)}">Replay this game ▶</button>`;
 }
 
@@ -1289,10 +1306,15 @@ async function findBestMove() {
   try {
     await state.engine.start();
     for (const c of list) {
-      const g = state.games.find((x) => x.key === c.key), m = gameMoves(g)[c.ply];
-      const me = g.colour === "White" ? "w" : "b";
-      const r = await core.chancesFor(state.engine, m.before, me, DAILY_NODES);
-      if (r.best === m.uci) { pick = { ...c, verified: true }; break; }
+      const m = gameMoves(state.games.find((x) => x.key === c.key))[c.ply];
+      const line = (await core.evaluatePosition(state.engine, m.before, DAILY_NODES)).pv.slice(0, 7);
+      if (line[0] !== m.uci) continue;
+      // It has to win something against the best answer too, not only because they went wrong.
+      const idea = core.ideaOf({ fen: m.before, best: m.san, tag: "" }, line);
+      if (!/^(Win|Checkmate|Defence)/.test(idea.title)) continue;
+      // The more it wins the better, and a quiet move or a sacrifice is harder to find than a capture.
+      const worth = Math.min(9, swing(m.before, line)) + (idea.title === "Checkmate" ? 6 : 0) + (c.sacrifice ? 4 : 0) + (/x/.test(m.san) ? 0 : 3);
+      if (!pick || worth > pick.worth) pick = { ...c, why: idea.short, worth };
     }
   } catch (err) { pick = null; }
   pick = pick || list[0];
@@ -1308,11 +1330,14 @@ async function findBestMove() {
 // Your mistakes by category: where you make the most, and how to practise each.
 const TREND = { better: "↓ fewer lately", worse: "↑ more lately" };
 
+// A share next to a count: fifteen mistakes are never "0%" of anything.
+const percent = (n) => (n ? `${n}%` : "&lt;1%");
+
 function weakRow(c, i) {
   return `<div class="plan-row weak-row${i === 0 ? " first" : ""}">
     <div class="line"><span>${c.icon} ${esc(c.name)}</span>
       <span class="count weak-count">${c.count} mistake${c.count === 1 ? "" : "s"}${TREND[c.trend] ? ` · <em class="trend ${c.trend}">${TREND[c.trend]}</em>` : ""}</span>
-      <span class="count">${c.share}%</span></div>
+      <span class="count">${percent(c.share)}</span></div>
     <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
   </div>`;
 }
@@ -1420,7 +1445,7 @@ function showWeakSpots() {
   }
 
   html += `<div class="weak-top">${top.map((c, i) => `<div class="card weak-cat">
-      <p class="eyebrow">#${i + 1} weak spot · ${c.share}% of lost chances</p>
+      <p class="eyebrow">#${i + 1} weak spot · ${percent(c.share)} of lost chances</p>
       <h2>${c.icon} ${esc(c.name)}</h2>
       <p class="muted">${esc(c.what)}</p>
       <p class="weak-habit"><strong>In your games:</strong> ${esc(c.habit)}</p>
@@ -1455,7 +1480,7 @@ function mainCard(plan, saved, favButton, mistakes, compact = false) {
     const rows = plan.categories.filter((c) => c.chosen > 0).map((c) => `
       <div class="plan-row">
         <div class="line"><span>${esc(c.name)}</span>
-          <span class="count">${c.chosen} puzzle${c.chosen === 1 ? "" : "s"} · ${c.share}%</span></div>
+          <span class="count">${c.chosen} puzzle${c.chosen === 1 ? "" : "s"} · ${percent(c.share)}</span></div>
         <div class="bar"><i style="width:${Math.max(2, c.share)}%"></i></div>
       </div>`).join("");
     practise += `<button class="btn ${saved || fresh ? "secondary" : ""}" id="start">Practise ${plan.ids.length} puzzles from your mistakes</button>
@@ -2180,7 +2205,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224t"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261224u"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -2439,7 +2464,7 @@ function showStrategy() {
     const facts = [
       `${group.games} game${group.games === 1 ? "" : "s"}`,
       `${group.score}% score`,
-      `${group.avgLoss} lost per move`,
+      `${group.avgLoss.toFixed(1)} points lost per move`,
     ].join(" · ");
     html += `<details class="card opening" ${i === 0 ? "open" : ""}>
       <summary><span class="name">${esc(group.name)}</span>
@@ -2590,7 +2615,7 @@ function showProfile() {
       ${profile.skills.filter((sk) => sk.count).map((sk) => `
         <div class="plan-row">
           <div class="line"><span>${esc(sk.name)}</span>
-            <span class="count">${sk.count} mistake${sk.count === 1 ? "" : "s"} · ${sk.share}%</span></div>
+            <span class="count">${sk.count} mistake${sk.count === 1 ? "" : "s"} · ${percent(sk.share)}</span></div>
           <div class="bar"><i style="width:${Math.max(2, sk.share)}%"></i></div>
         </div>`).join("")}
     </div>`;
@@ -3651,14 +3676,9 @@ function replayWhy(r, at) {
       // Prefer the move the solution really plays next onto that square.
       const follow = r.moves[at + 1];
       const uci = follow && follow.uci.slice(2, 4) === target ? follow.uci.slice(0, 4) : item.from + target;
-      const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
-      const board = (() => { try { return new Chess(after); } catch (err) { return null; } })();
-      const hitter = board && board.get(uci.slice(0, 2)), victim = board && board.get(target);
-      const sound = hitter && victim && (follow && follow.uci.slice(0, 4) === uci || WORTH[hitter.type] <= WORTH[victim.type]);
-      if (!out.threat && item.kind !== "check" && mine && sound) {
-        const flipped = after.replace(/ ([wb]) /, (all, c) => ` ${c === "w" ? "b" : "w"} `).replace(/ [a-h][36] /, " - ");
-        let san = "";
-        try { san = new Chess(flipped).move({ from: uci.slice(0, 2), to: target, promotion: "q" }).san; } catch (err) { san = ""; }
+      // A threat is what the solution does next, or a capture that comes out ahead.
+      if (!out.threat && item.kind !== "check" && mine) {
+        const san = threat(new Position(after), uci.slice(0, 2), target, Boolean(follow) && follow.uci.slice(0, 4) === uci);
         if (san) {
           out.threat = { uci, san };
           out.rows.push({ key: "arrow", color: WRONG, text: `The threat: ${san} next (dashed red arrow, marked !).` });
@@ -5397,7 +5417,7 @@ async function coachGameMove(uci) {
 // A tap opens the review at that move (`open`).
 const keyMoments = (review, me) => boardRow(review.key_moments.map((i) => review.moves[i]).map((m) => ({ fen: m.fen_before, side: me,
   marks: [[m.uci, WRONG], [sanToUci(m.fen_before, m.best_san || ""), MINE]].filter(([uci]) => uci).map(([uci, color]) => ({ uci, color })),
-  word: `<b>${esc(m.number)} ${esc(m.san)}</b>${esc(m.explanation)}`, act: `data-moment="${m.ply}"` })), true);
+  word: `<b>${esc(m.number)} ${esc(m.san)}</b>${rich(core.slipOf(m, review.moves[m.ply + 1], true).allows)}`, act: `data-moment="${m.ply}"` })), true);
 function wireMoments(box, open) {
   for (const b of box.querySelectorAll("[data-moment]")) b.onclick = () => open(Number(b.dataset.moment) + 1);
 }
@@ -5827,13 +5847,14 @@ function reviewWhy(r, ply, open) {
   if (!open || !cell) return;
   const p = r.plies[ply - 1], m = r.review.moves[ply - 1], next = r.review.moves[ply];
   const info = CLASS_INFO[m.class];
-  const why = m.mine ? (m.explanation || "").trim() : "";
+  const why = core.slipOf(m, next, m.mine);
   const box = document.createElement("div");
   box.className = "rv-why";
   box.style.setProperty("--c", info.colour);
   box.innerHTML = `<p><b>${esc(m.number)} ${esc(p.san)}${info.mark}</b> <span class="rv-why-class">${info.name}</span></p>
-    ${why ? `<p>${esc(why)}</p>` : ""}
+    ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}
     ${reviewLine(p.before, m.best_line || [], "Better")}
+    ${why.better ? `<p>${rich(why.better)}</p>` : ""}
     ${next && next.best_line && next.best_line.length ? reviewLine(p.after, next.best_line, `After ${p.san}`) : ""}`;
   const last = ply % 2 ? cell.nextElementSibling : cell;      // the end of this row of the grid
   (last || cell).after(box);
@@ -5896,15 +5917,13 @@ async function renderReviewMove(r) {
   Board.show({ fen: p.after, legal: [], interactive: false, last: squaresOf(p.uci), arrows });
   const who = m.mine ? "You" : "Your opponent";
   const evalText = (cp) => Math.abs(cp) >= 1900 ? (cp > 0 ? "White mates" : "Black mates") : `${cp > 0 ? "+" : ""}${(cp / 100).toFixed(1)}`;
-  const explanation = m.mine ? m.explanation
-    : bad ? `${m.best_san ? `Better was ${m.best_san}.` : ""} ${m.class === "blunder" ? "A chance for you: look at what it allows." : ""}`
-      : "";
+  const why = bad ? core.slipOf(m, r.review.moves[i], m.mine) : { allows: "", better: "" };
   box.innerHTML = `<div class="card rv-now" style="--c:${info.colour}">
       <p class="eyebrow">Move ${Math.ceil(i / 2)} · ${who}${phaseOf(r, i - 1) ? ` · ${phaseOf(r, i - 1)}` : ""}</p>
       <h2><span class="rv-badge">${info.mark}</span> ${esc(m.number)} ${esc(p.san)} <small>${info.name}</small></h2>
       ${reviewPlayButton(r, i)}
-      ${explanation.trim() ? `<p>${esc(explanation.trim())}</p>` : ""}
-      ${bad && m.best_line.length ? `<p><strong>Better:</strong> ${esc(m.best_line.slice(0, 5).join(" "))} <span class="muted">(green arrow)</span></p>` : ""}
+      ${why.allows ? `<p>${rich(why.allows)}</p>` : ""}
+      ${bad && m.best_line.length ? `<p><strong>Better:</strong> ${esc(m.best_line.slice(0, 5).join(" "))} <span class="muted">(green arrow)</span>${why.better ? `<br>${rich(why.better)}` : ""}</p>` : ""}
       <p class="muted small">Evaluation ${evalText(r.review.evals[i - 1])} → ${evalText(r.review.evals[i])}</p>
     </div>`;
   const play = document.getElementById("rv-play");
@@ -7157,7 +7176,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261224t"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261224u"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -7952,7 +7971,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261224t";
+const ART_V = "20261224u";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -9635,7 +9654,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 function openStats() {
   state.puzzle = null;
   track("view-stats");
-  later(() => import("./statsview.js?v=20261224t"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
+  later(() => import("./statsview.js?v=20261224u"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     gameCount: () => state.games.length,
     games: () => state.games,
@@ -9651,7 +9670,7 @@ function openStats() {
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261224t"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261224u"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself.
     myGames: () => {
@@ -9729,7 +9748,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261224t"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261224u"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -9750,7 +9769,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261224t"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261224u"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -9776,7 +9795,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261224t"), ({ showBoard, setMoves }) => {
+  later(() => import("./board.js?v=20261224u"), ({ showBoard, setMoves }) => {
     if (given && Array.isArray(given.moves)) setMoves(given.moves, Boolean(given.flipped));
     showBoard({ view, setNav, Board, toast, track, MINE, THEIRS,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -9805,7 +9824,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261224t"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261224u"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -9902,7 +9921,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261224t"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261224u"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
@@ -9972,4 +9991,5 @@ function openScout() {
   // A tab that was pressed before the app was there.
   if (early.tap) { const tap = early.tap; early.tap = null; tap.click(); }
   setTimeout(() => (window.requestIdleCallback || setTimeout)(() => coursesView().catch(() => {})), 2000);
+  setTimeout(renewKinds, 4000);
 })();

@@ -203,13 +203,13 @@ export function walkthrough(insight, me) {
   });
   const yours = insight.loose.filter((p) => mine(p.color));
   const theirs = insight.loose.filter((p) => !mine(p.color));
-  const describe = (p) => `${PIECE[p.piece]} on ${p.square} (${p.attackers} attacker${p.attackers === 1 ? "" : "s"}, ${p.defenders} defender${p.defenders === 1 ? "" : "s"}${p.hanging ? ": it can be taken" : ""})`;
+  const describe = (p) => `${PIECE[p.piece]} on ${p.square} (${p.attackers} attacker${p.attackers === 1 ? "" : "s"}, ${p.defenders} defender${p.defenders === 1 ? "" : "s"}${p.hanging ? ": it can be won" : ""})`;
   steps.push({
     title: `${steps.length + 1}. Loose pieces`,
     layers: ["loose"],
     text: (yours.length ? `Your attacked pieces: ${list(yours.map(describe))}. ` : "None of your pieces is attacked. ")
       + (theirs.length ? `Their attacked pieces: ${list(theirs.map(describe))}. ` : "None of theirs is attacked yet. ")
-      + (yours.length || theirs.length ? "The badges count it for you: \"⚔2 vs 1\" means two attackers against one defender, and \"hanging!\" means it can simply be taken. More attackers than defenders, or a cheaper attacker, means it is in trouble." : ""),
+      + (yours.length || theirs.length ? "The badges count it for you: \"⚔2 vs 1\" means two attackers against one defender, and \"hanging!\" means that taking it wins something: nothing protects it, a cheaper piece attacks it, or it has too few defenders." : ""),
   });
   if (insight.pins.length) {
     steps.push({
