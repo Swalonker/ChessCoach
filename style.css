@@ -458,6 +458,8 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 .btn, .nav button, a.recommend, .replay button, .brand {
   transition: filter 120ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
+/* What can be clicked shows the hand; how it answers to the mouse stands at the end of this file. */
+:where(button:not(:disabled), summary, select) { cursor: pointer; }
 @media (hover: hover) {
   .btn:not(:disabled):hover { filter: brightness(1.07); }
   .btn.secondary:not(:disabled):hover { border-color: var(--accent); }
@@ -1848,7 +1850,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 /* Wide screens: the whole banner across the page; one panel on its left holds the era menu and a small
    opening board (Sebastian, 2026-12-17: "i want everything in there including the dropdown with the timeline.
    so only the banner and the quests remain"). The coach and the symbols guide open beside the panel. */
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   .tmap-page { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; --bw: calc(var(--page) - 32px); }
   .tmap-page > * { width: 100%; max-width: 560px; }
   .tmap-page > .tmap-banner { grid-row: 1; grid-column: 1; max-width: none; aspect-ratio: 3 / 1; align-self: stretch; min-height: 400px; margin: 0 0 16px; }
@@ -1857,7 +1859,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   .tmap-page > .tmap-panel { grid-row: 1; grid-column: 1; align-self: stretch; max-width: none; margin: 0 0 16px; position: relative; z-index: 12; pointer-events: none; }
   .tmap-page .tmap-panel > .card { position: absolute; margin: 0; pointer-events: auto; border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
   .tmap-page .tmap-panel > .tmap-side { left: 16px; top: 50%; transform: translateY(-50%); width: max(312px, calc(var(--bw) / 3 - 100px)); padding: 12px; }
-  .tmap-page .tmap-panel > .tmap-head { top: 16px; left: 50%; transform: translateX(-50%); width: 360px; padding: 10px; }
+  .tmap-page .tmap-panel > .tmap-head { top: 16px; left: 50%; transform: translateX(-50%); width: min(360px, calc(var(--bw) - 680px)); padding: 10px; }
   .tmap-panel .tmap-bar { gap: 6px; }
   .tmap-panel .q-era { flex: 1 1 auto; }
   .tmap-panel .q-era select { width: 100%; margin: 0; font-size: 0.86rem; padding: 6px 28px 6px 10px; text-overflow: ellipsis; }
@@ -1874,7 +1876,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
     border: 1px solid var(--card-edge); border-radius: var(--radius); background: rgba(33, 27, 21, 0.94); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
   /* The reason for a move is the champion's speech bubble: it sits left of him on the banner, tail towards him
      (Sebastian, 2026-12-17: "make it so that it looks like the champ is giving you the advice"). */
-  .tmap-panel .q-ex-coach { position: absolute; left: calc(var(--bw) * 0.64 - 308px); top: 150px; width: 300px; margin: 0; padding: 0; background: none; border: 0; }
+  .tmap-panel .q-ex-coach { position: absolute; left: max(340px, calc(var(--bw) * 0.64 - 308px)); top: 150px; width: 300px; margin: 0; padding: 0; background: none; border: 0; }
   .tmap-panel .q-ex-coach .course-who { display: none; }
   .tmap-panel .q-ex-coach .walk-say { margin: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
   .tmap-panel .q-ex-coach .walk-say::before { top: 26px; left: auto; right: -13px; width: 14px; height: 18px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -2021,7 +2023,7 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
   border: 1px solid var(--card-edge); background: var(--bg); color: var(--text); font: 700 1.05rem / 1.2 var(--display, var(--body)); cursor: pointer;
   text-overflow: ellipsis; }
 /* Phone: the menu fills the row beside the i so "year · champion · opening" fits. */
-@media (max-width: 1099px) {
+@media (max-width: 999px) {
   .tmap-page .tmap-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
   .tmap-head .tmap-bar { display: contents; }
   .tmap-head .q-era { flex: 1 1 0; min-width: 0; }
@@ -2211,6 +2213,17 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
 .q-ex-mv.on { background: var(--accent); color: var(--accent-ink); }
 .q-explore .pair .btn { margin: 0; }
 .tmap-info.flat { position: static; }
+/* On a computer the card of a tile stands beside the map and covers nothing of it, at the height where you look. */
+.tmap-beside { display: contents; }
+@media (min-width: 1000px) {
+  .tmap-page { --map: min(560px, 100% - 472px); }
+  .tmap-page > :is(.tmap, .tmap-beside) { grid-row: 2; grid-column: 1; }
+  .tmap-page > .tmap { max-width: var(--map); }
+  .tmap-page > .tmap-beside { display: flex; align-items: flex-end; align-self: stretch; justify-self: end; width: calc((100% - var(--map)) / 2 - 16px); }
+  .tmap-beside > :is(.tmap-info, .tmap-info.flat) { flex: 1 1 0; min-width: 0; max-width: 320px; position: sticky; bottom: max(16px, min(50dvh - 160px, 100dvh - 600px)); margin: 0; }
+  .tmap-info .q-story { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tmap-info .q-story img { width: 96px; }
+}
 .an-pick { display: block; width: 100%; margin: 0 0 10px; font: inherit; font-size: 1rem; font-weight: 600; color: var(--text);
   background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); padding: 10px 12px; }
 .an-pick:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -3516,4 +3529,12 @@ button.upd-row { cursor: pointer; }
   .book-body > h2 { font-size: 1.25rem; margin-bottom: 8px; }
   .book-folio { padding: 0 8px 2px; }
   .book-flip { height: 34px; }
+}
+
+/* One answer to the mouse, everywhere: a gold edge for what has an edge, gold words for a row or a fold, a little more
+   light for the rest. The last block, so that it stands above the plain look of each part; a part with its own answer keeps it. */
+@media (hover: hover) {
+  :where(button:not(:disabled, .btn)):hover, select:hover, .open-trunk .open-flip:hover { border-color: var(--accent); }
+  details > summary:hover, summary:hover > .fold-name, .rep-row:hover b, .course-top:hover :is(h2, h3, b), .end-stage:hover .end-stage-name b { color: var(--accent); }
+  :is(.brand, .link, .replay .chip, .replay .step, .battle-moves .chip, .battle-controls .step, .book-flip:not(:disabled)):hover { filter: brightness(1.18); }
 }

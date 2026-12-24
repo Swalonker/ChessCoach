@@ -7,12 +7,12 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225b";
-import { ENDLINES } from "./endlines.js?v=20261225b";
-import { Chess } from "./chess.js?v=20261225b";
-import { PIECES } from "./pieces.js?v=20261225b";
-import { newTag } from "./whatsnew.js?v=20261225b";
-import * as LP from "./learnpath.js?v=20261225b";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261225c";
+import { ENDLINES } from "./endlines.js?v=20261225c";
+import { Chess } from "./chess.js?v=20261225c";
+import { PIECES } from "./pieces.js?v=20261225c";
+import { newTag } from "./whatsnew.js?v=20261225c";
+import * as LP from "./learnpath.js?v=20261225c";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
@@ -317,8 +317,8 @@ function ideaStep(sc, body, open) {
     document.getElementById("end-say").innerHTML = sc.ideas.map((text, i) => `<span class="${i === idea ? "on" : ""}">${esc(text)}</span>`).join("");
     document.getElementById("end-dots").innerHTML = sc.ideas.map((_, i) => `<i class="${i === idea ? "on" : ""}">${i + 1}</i>`).join("");
     const ctl = document.getElementById("end-ctl");
-    ctl.innerHTML = `<button class="btn quiet" id="end-back"${k ? "" : " disabled"} aria-label="Back">&#8249;</button>
-      ${over ? LP.nextButton(STEPS[1][1]) : `<button class="btn" id="end-next">${k ? "Next move" : "Show me"} &#8250;</button>`}
+    ctl.innerHTML = `<button class="btn quiet" id="end-back" data-key="-1"${k ? "" : " disabled"} aria-label="Back">&#8249;</button>
+      ${over ? LP.nextButton(STEPS[1][1]) : `<button class="btn" id="end-next" data-key="1">${k ? "Next move" : "Show me"} &#8250;</button>`}
       <span class="end-count">${Math.ceil(k / 2)}/${Math.ceil(total / 2)}</span>`;
     document.getElementById("end-back").onclick = () => { clearTimeout(mine.timer); mine.at = Math.max(0, k % 2 ? k - 1 : k - 2); draw(); };
     const next = document.getElementById("end-next");

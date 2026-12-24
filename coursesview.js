@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261225b";
-import * as aiCoach from "./coachaccess.js?v=20261225b";
-import { BOOKS } from "./authors.js?v=20261225b";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225b";
-import { boardSay as onBoard } from "./boardsay.js?v=20261225b";
-import { logAttempt } from "./traininglog.js?v=20261225b";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225b";
+import * as core from "./core.js?v=20261225c";
+import * as aiCoach from "./coachaccess.js?v=20261225c";
+import { BOOKS } from "./authors.js?v=20261225c";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225c";
+import { boardSay as onBoard } from "./boardsay.js?v=20261225c";
+import { logAttempt } from "./traininglog.js?v=20261225c";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225c";
 
-const V = "20261225b";
+const V = "20261225c";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -1272,7 +1272,7 @@ function showBook(course, questions, to = null, at = null) {
   let wide = window.innerWidth, tall = window.innerHeight, timer = 0;
   const onKey = (ev) => {
     if (!stage.isConnected) { bookEvents(); bookEvents = null; return; }
-    if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.target.closest && ev.target.closest("input, textarea, select"))) return;
     if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); flip(1); }
     if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); flip(-1); }
   };
@@ -2189,8 +2189,8 @@ function step(o) {
     const end = page >= lastPage;
     // A mistake of theirs opened from the main line ends back on the main line.
     const home = () => backToLine(o);
-    dock(`<div class="pair"><button class="btn quiet" id="step-back" ${page <= first && !o.parent ? "disabled" : ""}>Back</button>
-      <button class="btn" id="step-next">${end ? (o.parent ? "Back to the line" : "Practise it") : "Next"}</button></div>`, {
+    dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1" ${page <= first && !o.parent ? "disabled" : ""}>Back</button>
+      <button class="btn" id="step-next"${end ? "" : ` data-key="1"`}>${end ? (o.parent ? "Back to the line" : "Practise it") : "Next"}</button></div>`, {
       "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } else if (o.parent) home(); },
       "step-next": () => { if (end) return o.parent ? home() : drill(o); o.page += 1; show(true); },
     });
@@ -2219,7 +2219,7 @@ function thinkShow(o, k, show) {
   moved();
   const solve = () => { o.solved.add(k); show(true); };
   o.thinkSolve = solve;
-  dock(`<div class="pair"><button class="btn quiet" id="step-back" ${o.page <= o.prefix + 1 && !o.parent ? "disabled" : ""}>Back</button>
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1" ${o.page <= o.prefix + 1 && !o.parent ? "disabled" : ""}>Back</button>
     <button class="btn quiet" id="think-show">Show me</button></div>`, {
     "step-back": () => { o.page -= 1; if (o.page < o.prefix + 1 && o.parent) return backToLine(o); show(false); },
     "think-show": solve,
@@ -2259,7 +2259,7 @@ function offMap(o, leave) {
   document.getElementById("so-far").textContent = "";
   app.setNote("");
   coach(`They play ${them.label}`, them.say);
-  dock(`<div class="pair"><button class="btn quiet" id="step-back">Back</button>
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Back</button>
     <button class="btn quiet" id="think-show">Show me</button></div>`, {
     "step-back": () => { if (t.i) { t.i -= 1; offMap(o, leave); } else { setPhase("Learn"); leave(); } },
     "think-show": () => offAnswer(o, p, p.good[0].uci),
@@ -2284,7 +2284,7 @@ function offAnswer(o, p, uci) {
   const others = p.good.filter((x) => x.uci !== uci).map((x) => x.san);
   coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
   const t = o.offMap;
-  dock(`<div class="pair"><button class="btn quiet" id="step-back">Again</button><button class="btn" id="step-next">${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Again</button><button class="btn" id="step-next"${t.i + 1 < o.line.test.length ? ` data-key="1"` : ""}>${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
     "step-back": () => offMap(o),
     "step-next": () => { t.i += 1; if (t.i < o.line.test.length) return offMap(o); o.tested = true; setPhase("Learn"); drill(o); },
   });
@@ -2323,8 +2323,8 @@ function planShow(o, leave) {
   app.setNote("");
   const token = (w.token = (w.token || 0) + 1);
   if (s && s.them) setTimeout(() => { if (still(o) && o.walk === w && w.token === token) { w.i += 1; planShow(o, leave); } }, 900);
-  dock(`<div class="pair"><button class="btn quiet" id="step-back">Back</button>
-    <button class="btn" id="step-next" ${s && s.them ? "disabled" : ""}>${done ? "Practise it" : "Show me"}</button></div>`, {
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Back</button>
+    <button class="btn" id="step-next"${done ? "" : ` data-key="1"`} ${s && s.them ? "disabled" : ""}>${done ? "Practise it" : "Show me"}</button></div>`, {
     "step-back": () => {
       let j = w.i - 1;
       while (j >= 0 && steps[j].them) j -= 1;

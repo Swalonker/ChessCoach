@@ -7,14 +7,14 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261225b";
-import { Chess } from "./chess.js?v=20261225b";
-import { Position } from "./position.js?v=20261225b";
-import { british } from "./pieces.js?v=20261225b";
-import { ideas } from "./advice.js?v=20261225b";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261225b";
+import * as core from "./core.js?v=20261225c";
+import { Chess } from "./chess.js?v=20261225c";
+import { Position } from "./position.js?v=20261225c";
+import { british } from "./pieces.js?v=20261225c";
+import { ideas } from "./advice.js?v=20261225c";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261225c";
 
-const V = "20261225b";
+const V = "20261225c";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -198,8 +198,8 @@ export function showBoard(deps) {
       <div class="an-lines" id="an-lines"></div>
     </div>
     </div><div class="dock"><div><div class="pair an-dock">
-      <button class="btn quiet" id="an-back" aria-label="Back">&#8249;</button>
-      <button class="btn quiet" id="an-next" aria-label="Forward">&#8250;</button>
+      <button class="btn quiet" id="an-back" data-key="-1" aria-label="Back">&#8249;</button>
+      <button class="btn quiet" id="an-next" data-key="1" aria-label="Forward">&#8250;</button>
       <button class="btn quiet" id="an-flip">Flip</button>
       <button class="btn quiet" id="an-reset">Reset</button>
     </div></div></div></div></div>`;

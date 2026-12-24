@@ -18,14 +18,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261225b";
-import { Chess } from "./chess.js?v=20261225b";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261225b";
-import { miniArrow } from "./pieces.js?v=20261225b";
-import * as path from "./learnpath.js?v=20261225b";
-import { OPENINGS } from "./openingsdata.js?v=20261225b";
+import * as core from "./core.js?v=20261225c";
+import { Chess } from "./chess.js?v=20261225c";
+import { loadCourse, known, shortWait, START } from "./courses.js?v=20261225c";
+import { miniArrow } from "./pieces.js?v=20261225c";
+import * as path from "./learnpath.js?v=20261225c";
+import { OPENINGS } from "./openingsdata.js?v=20261225c";
 
-const V = "20261225b";
+const V = "20261225c";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -707,8 +707,8 @@ function showMaster(n) {
       <div class="open-moves" id="om-moves"></div>
     </div>
     </div><div class="dock"><div><div class="pair open-dock" id="om-dock">
-      <button class="btn quiet" id="om-back" aria-label="Back one move">&#8249;</button>
-      <button class="btn quiet" id="om-next" aria-label="Forward one move">&#8250;</button>
+      <button class="btn quiet" id="om-back" data-key="-1" aria-label="Back one move">&#8249;</button>
+      <button class="btn quiet" id="om-next" data-key="1" aria-label="Forward one move">&#8250;</button>
       <button class="btn quiet" id="om-play" aria-label="Play">▶</button>
       <button class="btn" id="om-mode">Guess</button>
       <button class="btn quiet" id="om-out">Games</button>

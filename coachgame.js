@@ -6,11 +6,11 @@
 // This module is the plumbing: the worker, what is remembered between games
 // (localStorage chess-coach.coach), and the player profile the engine reads.
 
-import { Position } from "./position.js?v=20261225b";
-import { counted } from "./facts.js?v=20261225b";
+import { Position } from "./position.js?v=20261225c";
+import { counted } from "./facts.js?v=20261225c";
 
 const KEY = "chess-coach.coach";
-const V = "20261225b";
+const V = "20261225c";
 const MAX_PUZZLES = 150;
 
 let worker = null;
@@ -27,6 +27,7 @@ function startWorker() {
     else job.resolve(e.data.result);
   };
   worker.onerror = (e) => {
+    if (globalThis.e4c5Fault) globalThis.e4c5Fault("coach-engine");
     for (const job of pending.values()) job.reject(new Error(e.message || "The coach engine failed to load."));
     pending.clear();
     worker = null;

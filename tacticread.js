@@ -5,9 +5,9 @@
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
-import { Position } from "./position.js?v=20261225b";
-import { legalMoves } from "./core.js?v=20261225b";
-import { boardSay } from "./boardsay.js?v=20261225b";
+import { Position } from "./position.js?v=20261225c";
+import { legalMoves } from "./core.js?v=20261225c";
+import { boardSay } from "./boardsay.js?v=20261225c";
 
 const OWN = "#4a8fd6", OTHER = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -270,7 +270,7 @@ export function readChapter(host, chapter, o) {
   });
   const keys = (e) => {
     if (!wrap.isConnected) return window.removeEventListener("keydown", keys);
-    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target.closest && e.target.closest("input, textarea, select"))) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const b = [...dock.querySelectorAll("button")], to = e.key === "ArrowLeft" ? b[0] : b.length === 2 ? b[1] : null;
     if (to && !to.disabled && to.textContent !== "Show me") { e.preventDefault(); to.click(); }
