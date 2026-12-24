@@ -136,7 +136,7 @@ export const NEW = [
   { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
   { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
   { id: "board-paste", date: "2026-12-24", view: "board", title: "Analysis board: paste a game, a position or a link from Lichess or Chess.com" },
-  { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: you feel your move, and a wrong move twice. You can switch it off under Options" },
+  { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
