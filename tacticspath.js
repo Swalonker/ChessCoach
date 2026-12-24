@@ -252,6 +252,49 @@ const between = (a, b, c) => {            // is square b on the line from a to c
   return false;
 };
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+const uciMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+// The three below follow the rules by which Lichess names the theme of a puzzle, so that this page and
+// Puzzles mean the same by a word. A piece stands badly when it can be taken and nobody guards it, or
+// something cheaper can take it.
+function standsBadly(board, sq, owner) {
+  const by = attackers(board, sq, owner === "w" ? "b" : "w");
+  return by.length > 0 && (!attackers(board, sq, owner).length || by.some((x) => WORTH[board.get(x).type] < WORTH[board.get(sq).type]));
+}
+const worthOf = (board, colour) => board.pieces(colour).reduce((n, p) => n + (p.type === "k" ? 0 : WORTH[p.type]), 0);
+// Your best move takes a piece and nobody can take back, now or a move later. When their last move took
+// something on that same square (the clock in the position then stands at 0), it is only an exchange.
+function hangs(after, mv, pv, me, m) {
+  const them = me === "w" ? "b" : "w", ahead = (board) => worthOf(board, me) - worthOf(board, them);
+  if (!mv.captured || mv.captured === "p" || attackers(after, mv.to, them).length) return false;
+  if ((m.last_move || "").slice(2, 4) === mv.to && m.fen.split(" ")[4] === "0") return false;
+  const board = new Position(after.fen());
+  for (const u of pv.slice(1, 3)) board.move(uciMove(u));
+  return ahead(board) >= ahead(after);
+}
+// The pawn on f2 or f7 is taken (now or with the next move) while their king stands at home beside it.
+function homePawn(before, after, mv, pv, them) {
+  const pawn = them === "b" ? "f7" : "f2";
+  const home = (board) => { const king = board.get(them === "b" ? "e8" : "e1"), on = board.get(pawn); return Boolean(king && king.type === "k" && king.color === them && on && on.color === them); };
+  if (mv.to === pawn) return home(before);
+  if (!pv[2] || pv[2].slice(2, 4) !== pawn) return false;
+  const board = new Position(after.fen());
+  board.move(uciMove(pv[1]));
+  return home(board);
+}
+// After your best move one of their pieces stands badly and has no good square, and your next move takes it.
+function shutIn(after, reply, next, them) {
+  if (!reply || !next || after.inCheck()) return false;
+  const to = next.slice(2, 4), sq = reply.slice(2, 4) === to ? reply.slice(0, 2) : to, on = after.get(sq);
+  if (!on || on.color !== them || "pk".includes(on.type) || !standsBadly(after, sq, them)) return false;
+  const king = after.board().flat().find((p) => p && p.type === "k" && p.color === them);
+  const line = attackers(after, sq, them === "w" ? "b" : "w").some((x) => between(x, sq, king.square) && "brq".includes(after.get(x).type));
+  if (line) return false;                                                             // pinned to the king: another tactic
+  const fen = after.fen();
+  return after.moves().filter((u) => u.startsWith(sq)).every((u) => {
+    const board = new Position(fen), m = board.move(uciMove(u));
+    return !(m.captured && WORTH[m.captured] >= WORTH[on.type]) && standsBadly(board, m.to, them);
+  });
+}
 export function themesOf(m, me) {
   const found = new Set();
   const them = me === "w" ? "b" : "w";
@@ -263,6 +306,7 @@ export function themesOf(m, me) {
   if (!mv) return found;
   const pv = Array.isArray(m.best_pv) ? m.best_pv : [];
   if (m.tag !== "Missed tactic" && m.tag !== "Missed mate") return found;
+  try { if (homePawn(before, after, mv, pv, them)) found.add("f7"); } catch (err) { /* the line stops early */ }
   if (m.tag === "Missed mate") {
     found.add("mates");
     try {
@@ -293,6 +337,10 @@ export function themesOf(m, me) {
     if (now.some((sq) => sq !== mv.to && !was.has(sq) && between(sq, mv.from, p.square)
       && (p.type === "k" || loose || WORTH[p.type] > WORTH[after.get(sq).type]))) found.add("discovered");
   }
+  try {
+    if (hangs(after, mv, pv, me, m)) found.add("hanging");
+    if (shutIn(after, pv[1], pv[2], them)) found.add("trapped");
+  } catch (err) { /* the line stops early */ }
   // The best move took a piece, and the next one takes what that piece guarded.
   if (mv.captured && pv[2] && pv[2].slice(2, 4) !== mv.to) {
     const target = pv[2].slice(2, 4), on = before.get(target);
@@ -316,7 +364,7 @@ function missed() {
   }
   return out;
 }
-const DETECTED = new Set(["fork", "pin", "skewer", "discovered", "doublecheck", "defender", "backrank", "mates"]);
+const DETECTED = new Set(["fork", "pin", "skewer", "discovered", "doublecheck", "defender", "hanging", "trapped", "f7", "backrank", "mates"]);
 
 // ------------------------------------------------------------ the steps of a theme
 function stepsOf(theme) {
