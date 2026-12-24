@@ -2258,7 +2258,7 @@ const LEARN = ["openings", "courses", "middlegame", "endgames", "books", "quest"
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
 const TRAIN = ["puzzles", "routine", "practice", "board", "coach"];
-const ME = ["profile", "stats"];          // Stats sits under Profile (Sebastian, 2026-12-22)
+const ME = ["profile", "stats", "import"]; // Stats sits under Profile (Sebastian, 2026-12-22), and so does Import games (2026-12-24)
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["profile-tab", "profile-menu", ME]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
@@ -10092,6 +10092,8 @@ document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRout
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
 document.querySelector('#nav [data-view="stats"]').onclick = () => go(openStats);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
+// Import games has no address of its own (it is the home page's import), so opening it is what takes its "New" away.
+document.querySelector('#nav [data-view="import"]').onclick = () => { openedView("import"); go(showImport); };
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
