@@ -10,9 +10,9 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Position, replay, gameMoves } from "./position.js?v=20261224z";
-import { isAttack, openingOf } from "./strategy.js?v=20261224z";
-import { VALUE, exchange, forkBy, linesBy, risk } from "./facts.js?v=20261224z";
+import { Position, replay, gameMoves } from "./position.js?v=20261225a";
+import { isAttack, openingOf } from "./strategy.js?v=20261225a";
+import { VALUE, exchange, forkBy, linesBy, risk } from "./facts.js?v=20261225a";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -938,8 +938,13 @@ function moreLessons(games, used) {
   return out.sort((a, b) => b.cost - a.cost);
 }
 
-/** Lessons with boards, drawn from the archive: the main three, then every other pattern your games show. */
-export function lessons(games) {
+// Lessons and good moves come from your newest games: that is how you play now, and years of games would keep a phone busy for seconds.
+export const LATEST = 300;
+const latest = (games) => (games.length > LATEST ? games.slice().sort(byDate).slice(0, LATEST) : games);
+
+/** Lessons with boards, drawn from your latest games: the main three, then every other pattern they show. */
+export function lessons(all) {
+  const games = latest(all);
   if (!games.length) return [];
   const out = [];
   for (const make of [attackLesson, queenLesson, (g) => ownTrapLesson(g) || knownTrapLesson(g)]) {
@@ -1143,7 +1148,7 @@ const phaseOfFen = (fen) => {
  * (or, before any, from all your puzzles). {counts, tried: boolean}.
  */
 export function practisedThemes(games) {
-  const mistakes = games.flatMap((g) => g.mistakes.map((m) => ({ m, me: colourOf(g) })));
+  const mistakes = latest(games).flatMap((g) => g.mistakes.map((m) => ({ m, me: colourOf(g) })));
   const tried = mistakes.filter((x) => x.m.seen);
   const pool = tried.length ? tried : mistakes;
   const counts = {};

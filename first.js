@@ -2,9 +2,9 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES } from "./pieces.js?v=20261224z";
+import { PIECES } from "./pieces.js?v=20261225a";
 
-const V = "20261224z";
+const V = "20261225a";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -139,7 +139,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
-  import("./coursesview.js?v=20261224z").catch(() => {});
+  import("./coursesview.js?v=20261225a").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
@@ -218,13 +218,31 @@ if (page.firstElementChild || window.e4c5Drawing) {          // e4c5Drawing: the
   }).observe(page, { childList: true });
 }
 
+// What this browser remembers under a name of ours.
+const kept = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (err) { return null; } };
+
+// The account's button, as the app draws it (mountAccountButton): with the name of a login that is remembered.
+function accountButton() {
+  const name = kept("e4c5.auth") ? (kept("e4c5.sync") || {}).username || "Account" : "";
+  let button = document.getElementById("account-button");
+  if (button && !name) return;               // "Log in" stands there
+  if (!button) {
+    button = document.createElement("button");
+    button.id = "account-button";
+    button.className = "options-button account-button";
+    document.getElementById("options-button").before(button);
+  }
+  button.innerHTML = `<span class="acct-dot${name ? " on" : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name || "Log in")}</span>`;
+}
+
+const atHome = window.e4c5Routes && location.pathname === "/" && !/[#&?](access_token|code|error_description|token_hash)=/.test(location.hash + location.search);
+
 // The home page, in a browser that has never been here (nothing is saved under our name).
 function newcomer() {
-  if (!window.e4c5Routes || location.pathname !== "/" || /[#&?](access_token|code|error_description|token_hash)=/.test(location.hash + location.search)) return false;
   try { return !Object.keys(localStorage).some((key) => key.startsWith("chess-coach.")); } catch (err) { return false; }
 }
 
-if (newcomer()) {
+if (atHome && newcomer()) {
   const view = document.getElementById("view");
   document.getElementById("app").dataset.view = "home";
   view.innerHTML = firstCard(loadForm());
@@ -233,11 +251,7 @@ if (newcomer()) {
 
   // The tabs and "Log in" stand there from the start too, so that nothing moves later on.
   document.getElementById("nav").hidden = false;
-  const login = document.createElement("button");
-  login.id = "account-button";
-  login.className = "options-button account-button";
-  login.innerHTML = '<span class="acct-dot" aria-hidden="true"></span><span class="acct-name">Log in</span>';
-  document.getElementById("options-button").before(login);
+  accountButton();
   rememberTaps();
 
   const button = document.getElementById("main-load"), user = document.getElementById("main-user");
@@ -248,4 +262,14 @@ if (newcomer()) {
     if (!early.go) user.focus();
   };
   user.onkeydown = (event) => { if (event.key === "Enter") button.click(); };
-}
+} else if (atHome) {
+  // Someone who was here before: their home page comes with its tabs. The greeting of a new day has none.
+  accountButton();
+  page.innerHTML = '<div class="card" data-waiting><p class="muted">Loading your archive…</p></div>';
+  const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (kept("chess-coach.daily") === today) {
+    document.getElementById("app").dataset.view = "home";
+    document.getElementById("nav").hidden = false;
+    rememberTaps();
+  }
+} else if (early.page) accountButton();

@@ -4,7 +4,7 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261224z";
+import * as account from "./account.js?v=20261225a";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
@@ -278,9 +278,9 @@ export function mountAccountButton(open) {
   button.onclick = open;
   if (!there) options.parentNode.insertBefore(button, options);
   const label = (snap) => {
-    const name = snap.signedIn ? (snap.username || "Account") : "Log in";
-    button.innerHTML = `<span class="acct-dot${snap.signedIn ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;
-    button.setAttribute("aria-label", snap.signedIn ? `Your account: ${name}` : "Log in or create an account");
+    const known = snap.signedIn || snap.waiting, name = known ? (snap.username || "Account") : "Log in";
+    button.innerHTML = `<span class="acct-dot${known ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;
+    button.setAttribute("aria-label", known ? `Your account: ${name}` : "Log in or create an account");
     button.classList.toggle("attention", snap.signedIn && snap.needsUsername);
   };
   account.subscribe(label);

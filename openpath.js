@@ -18,14 +18,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261224z";
-import { Chess } from "./chess.js?v=20261224z";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261224z";
-import { miniArrow } from "./pieces.js?v=20261224z";
-import * as path from "./learnpath.js?v=20261224z";
-import { OPENINGS } from "./openingsdata.js?v=20261224z";
+import * as core from "./core.js?v=20261225a";
+import { Chess } from "./chess.js?v=20261225a";
+import { loadCourse, known, shortWait, START } from "./courses.js?v=20261225a";
+import { miniArrow } from "./pieces.js?v=20261225a";
+import * as path from "./learnpath.js?v=20261225a";
+import { OPENINGS } from "./openingsdata.js?v=20261225a";
 
-const V = "20261224z";
+const V = "20261225a";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -791,9 +791,15 @@ function showMaster(n) {
   document.getElementById("om-play").onclick = play;
   document.getElementById("om-out").onclick = () => { stop(); top(); showOpening(o, "masters"); };
   document.getElementById("om-moves").onclick = (e) => { const b = e.target.closest("[data-at]"); if (b) { stop(); go(Number(b.dataset.at)); reply(); } };
+  // On a computer the coach speaks beside the board, over the moves. A tablet can be turned while a game is on it.
+  const wide = window.matchMedia("(min-width: 960px)"), words = document.getElementById("om-say"), above = words.previousElementSibling;
+  const seat = () => {
+    if (!words.isConnected) return wide.removeEventListener("change", seat);
+    if (wide.matches) document.getElementById("om-moves").before(words); else above.after(words);
+  };
+  wide.addEventListener("change", seat);
+  seat();
   // Guess: the opening is played for you, then you find the moves of the side you are learning. Watch: back to the start.
-  // On a computer the coach speaks beside the board, over the moves.
-  if (window.matchMedia("(min-width: 960px)").matches) document.getElementById("om-moves").before(document.getElementById("om-say"));
   document.getElementById("om-mode").onclick = (e) => {
     stop();
     s.guess = !s.guess;

@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224z";
-import * as aiCoach from "./coachaccess.js?v=20261224z";
-import { BOOKS } from "./authors.js?v=20261224z";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224z";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224z";
-import { logAttempt } from "./traininglog.js?v=20261224z";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224z";
+import * as core from "./core.js?v=20261225a";
+import * as aiCoach from "./coachaccess.js?v=20261225a";
+import { BOOKS } from "./authors.js?v=20261225a";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261225a";
+import { boardSay as onBoard } from "./boardsay.js?v=20261225a";
+import { logAttempt } from "./traininglog.js?v=20261225a";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261225a";
 
-const V = "20261224z";
+const V = "20261225a";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -855,7 +855,7 @@ function showBook(course, questions, to = null, at = null) {
     const top = desk.getBoundingClientRect().top + window.scrollY;
     const bar = document.querySelector(".book-bar");
     const beside = !two && panel.box.offsetWidth > 0 && stage.offsetLeft > panel.box.offsetLeft + 100;      // a phone on its side: the page stands beside the board (style.css)
-    const high = two ? Math.max(window.innerHeight - Math.max(top - window.scrollY, 0) - 10, 520)
+    const high = two ? Math.max(window.innerHeight - Math.max(top - window.scrollY, 0) - 26, 420)
       : beside ? panel.box.offsetHeight
       : Math.max(window.innerHeight - panel.box.offsetHeight - (bar ? bar.offsetHeight : 0) - 34, 260);
     stage.style.setProperty("--book-h", `${Math.round(high)}px`);

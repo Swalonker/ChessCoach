@@ -7,14 +7,14 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261224z";
-import { Chess } from "./chess.js?v=20261224z";
-import { Position } from "./position.js?v=20261224z";
-import { british } from "./pieces.js?v=20261224z";
-import { ideas } from "./advice.js?v=20261224z";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261224z";
+import * as core from "./core.js?v=20261225a";
+import { Chess } from "./chess.js?v=20261225a";
+import { Position } from "./position.js?v=20261225a";
+import { british } from "./pieces.js?v=20261225a";
+import { ideas } from "./advice.js?v=20261225a";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261225a";
 
-const V = "20261224z";
+const V = "20261225a";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening }
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
@@ -145,6 +145,22 @@ function play(uci) {
 }
 
 // ------------------------------------------------------------ the page
+// A window too low for five rows and the whole board: three rows. (On a phone beside the list of openings, on a computer it always is.)
+let measured = 0;
+function measure() {
+  measured = window.innerWidth;
+  const wide = measured >= 960;
+  low = wide ? window.innerHeight < 860 : measured < 700 && window.innerHeight < measured + 382;
+  return low ? (wide ? "laptop" : "low") : "";
+}
+// Again when a tablet is turned or the window pulled. The address bar of a phone, which slides away while you scroll, is no new size.
+window.addEventListener("resize", () => {
+  if (!here() || (window.innerWidth === measured && measured < 960)) return;
+  const before = low, room = measure(), page = document.getElementById("an-board");
+  page.classList.toggle("laptop", room === "laptop");
+  page.classList.toggle("low", room === "low");
+  if (low !== before) tree();
+});
 /** deps: { view, setNav, Board, toast, track, MINE, THEIRS, openCourse(id) } */
 export function showBoard(deps) {
   app = deps;
@@ -152,11 +168,9 @@ export function showBoard(deps) {
   app.setNav("board");
   document.getElementById("app").dataset.view = "puzzle";
   app.track("view-board");
-  // A window too low for five rows and the whole board: three rows. (On a phone beside the list of openings, on a computer it always is.)
-  const wide = window.innerWidth >= 960;
-  low = wide ? window.innerHeight < 860 : window.innerWidth < 700 && window.innerHeight < window.innerWidth + 382;
+  const room = measure();
   const option = (o) => `<option value="${o.id}"${o.id === b.opening ? " selected" : ""}>${esc(o.label)}</option>`;
-  app.view.innerHTML = `<div class="puzzle analysis-board${low ? (wide ? " laptop" : " low") : ""}" id="an-board"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle analysis-board ${room}" id="an-board"><div class="stage">
     <select class="an-pick" id="an-opening" aria-label="Opening">
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
@@ -296,7 +310,7 @@ function draw() {
 // fork holds Stockfish's moves, so the tree never ends.
 let treeOpen = "";    // the position whose "+N more" was opened
 let treeAt = "";      // the position the tree last scrolled to
-let low = false;      // a low window, measured when the page opens
+let low = false;      // a low window (measure)
 // The tree folds away to its trunk and back, and "+N more" closes again
 // (Sebastian, 2026-12-21: "it can pop back, it can collapse as well").
 const FOLD_KEY = "chess-coach.board-tree-folded";
