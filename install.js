@@ -29,7 +29,7 @@ export const closeCard = () => { try { localStorage.setItem(CLOSED, "1"); } catc
 /** The card on the home page: phones only, and only for someone who has games here. */
 export const card = (games) => (games && (iphone || android) && !closed() && way() ? `<div class="card wide install-card" id="install-card">
     <img src="icon-192.png?v=2" width="48" height="48" alt="">
-    <div><strong>Put e4c5 on your home screen</strong><small>It opens like an app, also without a connection.</small></div>
+    <div><strong>Put e4c5 on your home screen</strong><small>${android ? "Share a game with it from Lichess or Chess.com, and its review opens." : "It opens like an app, also without a connection."}</small></div>
     <button class="btn secondary" data-install>Add</button>
     <button class="install-close" id="install-close" aria-label="Close">&times;</button></div>` : "");
 

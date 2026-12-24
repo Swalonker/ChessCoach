@@ -14,13 +14,13 @@
 // signed-in accounts only, and only those the function lets in. coachaccess.js
 // knows who that is and loads this module for them; nobody else downloads it.
 
-import { AI_COACH_PUBLIC } from "./config.js?v=20261225v";
-import * as account from "./account.js?v=20261225v";
-import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261225v";
-import { Engine } from "./core.js?v=20261225v";
-import { Chess } from "./chess.js?v=20261225v";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261225v";
-import { ask as engineAsk } from "./coachgame.js?v=20261225v";
+import { AI_COACH_PUBLIC } from "./config.js?v=20261225x";
+import * as account from "./account.js?v=20261225x";
+import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261225x";
+import { Engine } from "./core.js?v=20261225x";
+import { Chess } from "./chess.js?v=20261225x";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261225x";
+import { ask as engineAsk } from "./coachgame.js?v=20261225x";
 
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
@@ -301,7 +301,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const V = "20261225v";
+const V = "20261225x";
 const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
 
 function render(g) {
@@ -611,6 +611,7 @@ export function reviewMove(r) {
   const ai = r.ai;
   if (!ai || !ai.ready || !r.review || !live(r)) return;
   clearTimeout(ai.timer);
+  if (r.own) return;                 // a move you try yourself: the card is away until you are back in the game
   const i = r.index;
   const log = ai.threads[i] || (ai.threads[i] = []);
   if (i > 0 && !log.some((m) => m.explains)) {
