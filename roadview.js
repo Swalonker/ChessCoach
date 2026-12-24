@@ -2,7 +2,7 @@
 // order to learn it at your rating.
 //
 // roaddata.js holds the six stages and their stops; road.js places a player on them by the
-// rating of their own site and speed. This file reads how far someone is with each stop from
+// rating of their own site. This file reads how far someone is with each stop from
 // what the other pages keep (the learning paths, the endings played out, the lines of a course,
 // the puzzle themes), draws the page and opens a stop's own page when it is tapped.
 //
@@ -21,6 +21,8 @@ import { loadIndex, status } from "./courses.js?v=20261225l";
 import { progress, started } from "./learnpath.js?v=20261225l";
 import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261225l";
 import * as road from "./road.js?v=20261225l";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261225l";
+import { siteSwitch } from "./first.js?v=20261225l";
 
 const V = "20261225l";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -263,7 +265,8 @@ function build() {
 }
 
 // ------------------------------------------------------------ the page
-const pool = (m) => (m.place ? { site: m.place.site, speed: m.place.speed } : { site: "chess.com", speed: "rapid" });
+// The numbers on the signs are those of the player's site; without one they are Chess.com's.
+const siteOf = (m) => (m.place ? m.place.site : "");
 const rangeOf = (signs, i) => (i ? `${signs[i - 1]} to ${signs[i]}` : `under ${signs[0]}`);
 const bar = (part, done) => `<span class="road-bar"><i style="width:${done ? 100 : Math.round(part * 100)}%"></i></span>`;
 const face = (src) => (src ? `<img class="road-face" src="${esc(src)}?v=${V}" alt="" loading="lazy" width="96" height="96">` : "");
@@ -317,7 +320,7 @@ function wayPath(from, to) {
 }
 // The staircase: his painting with the way up its stairs, and beside it the goal and the six stages, the last on top.
 function mapHtml(m, open, signs) {
-  const last = WAY.length - 1, top = Boolean(m.place) && m.place.road >= road.EDGES[road.EDGES.length - 1];
+  const last = WAY.length - 1, top = Boolean(m.place) && m.place.top;
   const now = m.place ? m.place.stage : -1, here = top ? last : WAY.findIndex((point) => point[2] === now);
   const spots = WAY.map((point, k) => ({ k, x: point[0], y: point[1], stage: point[2] })).filter((spot) => spot.stage !== undefined);
   const goal = signs[signs.length - 1];
@@ -335,34 +338,29 @@ function mapHtml(m, open, signs) {
       </button></li>`).join("")}</ol>
     </div>`;
 }
+// "Lichess blitz · 1520": the site and the speed the rating is from. A rating typed by hand has no speed.
 function meHtml(m) {
-  const p = m.place;
-  return `<button class="road-me${p ? "" : " bare"}" id="road-me" aria-expanded="false" aria-controls="road-set">${p ? `<span class="road-me-piece">${PIECES.P}</span>${esc(road.poolName(p))} · <b>${p.rating}</b>` : "Your rating"}<span class="caret">▾</span></button>`;
+  const p = m.place, from = p ? `${siteName(p.site)} ${p.speed}`.trim() : "";
+  return `<button class="road-me${p ? "" : " bare"}" id="road-me" aria-expanded="false" aria-controls="road-set">${p ? `<span class="road-me-piece">${PIECES.P}</span>${from ? `${esc(from)} · ` : ""}<b>${p.rating}</b>` : "Your rating"}<span class="caret">▾</span></button>`;
 }
-// Site, speed and rating, for someone without games or with another rating in mind; under it the six signs in both scales.
+// Site and rating, for someone without games or with another rating in mind; under it the six signs as both sites count them.
 function setHtml(m) {
-  const p = m.place || { site: "chess.com", speed: "rapid", rating: "" };
-  const options = (list, at) => list.map(([id, name]) => `<option value="${id}"${id === at ? " selected" : ""}>${name}</option>`).join("");
+  const p = m.place || { site: "chesscom", rating: "" };
   return `<form class="road-set card" id="road-set" hidden>
       <div class="road-set-row">
-        <select id="road-site" aria-label="Site">${options(road.SITES, p.site)}</select>
-        <select id="road-speed" aria-label="Speed">${options(road.speedsOf(p.site), p.speed === "daily" ? (p.site === "lichess" ? "classical" : "rapid") : p.speed)}</select>
+        ${siteSwitch("road-site", p.site === "lichess" ? "lichess" : "chesscom")}
         <input id="road-rating" type="number" inputmode="numeric" min="100" max="3500" step="1" placeholder="Rating" aria-label="Your rating" value="${p.rating}">
         <button class="btn" type="submit">Save</button>
       </div>
       <div class="road-scale" id="road-scale"></div>
-      <div class="road-set-foot">${m.place && m.place.from === "you" && road.pools(app.games()).length ? '<button class="btn quiet" type="button" id="road-auto">Use my games</button>' : "<span></span>"}
-        <a href="https://chessgoals.com/rating-comparison/" target="_blank" rel="noopener">Ratings compared by ChessGoals</a></div>
+      <div class="road-set-foot">${m.place && m.place.from === "you" && yourRating(app.games()) ? '<button class="btn quiet" type="button" id="road-auto">Use my games</button>' : "<span></span>"}
+        <a href="https://chessgoals.com/rating-comparison/" target="_blank" rel="noopener">How the two sites compare</a></div>
     </form>`;
 }
-function scaleHtml(p) {
-  const base = { site: "chess.com", speed: "rapid" }, same = p.site === base.site && p.speed === base.speed;
-  const row = (q, mine) => `<tr${mine ? ' class="mine"' : ""}><th>${esc(road.poolName(q))}</th>${road.signs(q).map((n) => `<td>${n}</td>`).join("")}</tr>`;
-  return `<table>${same ? "" : row(base, false)}${row(p, true)}</table>`;
-}
+const scaleHtml = (mine) => `<table>${["chesscom", "lichess"].map((site) => `<tr${site === mine ? ' class="mine"' : ""}><th>${siteName(site)}</th>${road.signs(site).map((n) => `<td>${n}</td>`).join("")}</tr>`).join("")}</table>`;
 
 function draw(keep = false) {
-  const m = build(), signs = road.signs(pool(m));
+  const m = build(), signs = road.signs(siteOf(m));
   let open = Number.NaN;
   try { open = Number.parseInt(sessionStorage.getItem(STAGE_KEY), 10); } catch (err) { /* the stage of your rating */ }
   if (!(open >= 0 && open < m.stages.length)) open = m.place ? m.place.stage : 0;
@@ -407,25 +405,21 @@ function draw(keep = false) {
 
 function wireSet(m) {
   const form = document.getElementById("road-set"), me = document.getElementById("road-me");
-  const site = document.getElementById("road-site"), speed = document.getElementById("road-speed"), rating = document.getElementById("road-rating");
-  const picked = () => ({ site: site.value, speed: speed.value });
-  const scale = () => { document.getElementById("road-scale").innerHTML = scaleHtml(picked()); };
-  // The rating someone's games show at the site and speed that are picked, when they have one there.
-  const fill = () => { const found = road.pools(app.games()).find((p) => p.site === site.value && p.speed === speed.value); if (found) rating.value = found.rating; };
+  const site = siteBox("road-site"), rating = document.getElementById("road-rating");
+  const scale = () => { document.getElementById("road-scale").innerHTML = scaleHtml(site.value); };
   scale();
   me.onclick = () => { form.hidden = !form.hidden; me.setAttribute("aria-expanded", String(!form.hidden)); };
   site.onchange = () => {
-    const was = speed.value, list = road.speedsOf(site.value);
-    speed.innerHTML = list.map(([id, name]) => `<option value="${id}"${id === was ? " selected" : ""}>${name}</option>`).join("");
-    fill();
+    // The rating of someone's games, when they are from the site that is picked.
+    const now = yourRating(app.games());
+    if (now && now.site === site.value) rating.value = now.rating;
     scale();
   };
-  speed.onchange = () => { fill(); scale(); };
   form.onsubmit = (e) => {
     e.preventDefault();
     const value = Math.round(Number(rating.value));
     if (!(value >= 100 && value <= 3500)) { rating.focus(); return; }
-    road.save({ ...picked(), rating: value });
+    road.save({ site: site.value, rating: value });
     try { sessionStorage.removeItem(STAGE_KEY); } catch (err) { /* nothing kept */ }
     app.track("road-rating");
     draw(true);
