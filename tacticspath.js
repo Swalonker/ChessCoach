@@ -84,7 +84,7 @@ function linesOf(theme) {
       const course = courses[id], chapter = course && course.chapters.find((c) => c.title === title);
       return chapter ? chapter.lines.map((line) => { line.course = course; return line; }) : [];
     }).sort((a, b) => (a.rating || 0) - (b.rating || 0));
-    const first = theme.from[0], course = courses[first[0]], chapter = course && course.chapters.find((c) => c.title === first[1]);
+    const first = theme.from[0], course = first && courses[first[0]], chapter = course && course.chapters.find((c) => c.title === first[1]);
     theme.about = (chapter && chapter.about) || "";
   }
   return theme.lines;
@@ -103,7 +103,8 @@ async function loadChapters(theme) {
   if (!theme.course || theme.chapters) return;
   const got = await fetch(new URL(`./courses/tactics/${theme.id}.json?v=${V}`, import.meta.url));
   if (!got.ok) throw new Error(`${theme.id}: ${got.status}`);
-  theme.chapters = (await got.json()).chapters;
+  const course = await got.json();
+  Object.assign(theme, { chapters: course.chapters, names: course.names || {}, books: course.books || {} });
 }
 function places() { try { return JSON.parse(localStorage.getItem(PLACE)) || {}; } catch (err) { return {}; } }
 const placeIn = (theme) => ({ at: {}, done: [], open: null, test: {}, ...places()[theme.id] });
@@ -318,7 +319,10 @@ const DETECTED = new Set(["fork", "pin", "skewer", "discovered", "doublecheck", 
 
 // ------------------------------------------------------------ the steps of a theme
 function stepsOf(theme) {
-  if (theme.course) return [{ id: "theory", name: "Theory" }, { id: "openings", name: "Openings" }, { id: "classic", name: "Classic" }, { id: "test", name: "Test" }, { id: "games", name: "Your games" }];
+  if (theme.course) {
+    const names = { theory: "Theory", openings: "Openings", classic: "Classic", test: "Test", ...theme.names };
+    return [...Object.entries(names).map(([id, name]) => ({ id, name })), ...(DETECTED.has(theme.id) ? [{ id: "games", name: "Your games" }] : [])];
+  }
   const list = [{ id: "idea", name: "Idea" }];
   if (theme.classic) list.push({ id: "classic", name: "Classic" });
   list.push({ id: "practise", name: "Practise" });
@@ -422,7 +426,7 @@ async function openTheme(id, at = null) {
     path.stepAt(AREA, id, step);
     if (theme.course) keepPlace(theme, (x) => { x.open = chapter; });
     const inside = chapter && theme.chapters.find((c) => c.id === chapter);
-    app.view.innerHTML = path.shell({ back: inside ? "Openings" : "Tactics", pic: themePic(theme), eyebrow: inside ? theme.name : "Middlegame tactics", title: inside ? inside.name : theme.name,
+    app.view.innerHTML = path.shell({ back: inside ? list.find((s) => s.id === "openings").name : "Tactics", pic: themePic(theme), eyebrow: inside ? theme.name : "Middlegame tactics", title: inside ? inside.name : theme.name,
       steps: stepPics(theme, list, mine), at: step });
     app.view.querySelector(".path").classList.add(...(theme.course ? ["seeing", "tp-course"] : ["tp-page"]));      // the steps in one row, so that the board is in view
     document.getElementById("app").dataset.layout = "theme";
@@ -458,7 +462,7 @@ function read(ctx, chapter, end, more = {}) {
   } },
   title: chapter.name, eyebrow: chapter.as ? `You play ${chapter.as}` : "",
   onPage: (i) => { head.querySelector(".tr-n").textContent = `${i + 1} / ${chapter.pages.length}`; keepPlace(theme, (x) => { x.at[chapter.id] = i; }); },
-  book: (id, at) => app.book(id, at, theme.name), ...more });
+  book: (id, at, title) => app.book(id, at, theme.name, title), books: theme.books, ...more });
 }
 // On to the step after this one, which is done with it.
 const onwards = (ctx, step) => { const next = ctx.after(step); return { label: `Next: ${next.name}`, go: () => { path.stepDone(AREA, ctx.theme.id, step); ctx.go(next.id); } }; };
@@ -472,8 +476,9 @@ function stepOpenings(ctx) {
   const { theme, body } = ctx, all = theme.chapters.filter((c) => c.step === "openings"), place = placeIn(theme);
   if (ctx.chapter) {
     const left = all.find((c) => c !== ctx.chapter && !place.done.includes(c.id));
-    return read(ctx, ctx.chapter, left ? { label: "Next opening", go: () => ctx.go("openings", left.id) } : onwards(ctx, "openings"),
-      { up: { label: "Openings", go: () => ctx.go("openings") } });
+    const plural = ctx.list.find((s) => s.id === "openings").name;
+    return read(ctx, ctx.chapter, left ? { label: `Next ${plural.toLowerCase().replace(/s$/, "")}`, go: () => ctx.go("openings", left.id) } : onwards(ctx, "openings"),
+      { up: { label: plural, go: () => ctx.go("openings") } });
   }
   const tag = (c) => (place.done.includes(c.id) ? "✓ Done" : place.at[c.id] ? `${place.at[c.id] + 1} of ${c.pages.length}` : `You play ${c.as}`);
   body.innerHTML = path.tiles(all.map((c) => ({ id: c.id, name: c.name, sub: c.sub, pic: chapterPic(c), tag: tag(c) })))
