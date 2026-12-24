@@ -10075,10 +10075,12 @@ function leaveBook() {
 // Learn > Endgames: the endgame path (endpath.js). The list it replaced, showEndgames,
 // is still one button away on that page (e4c5.org/endgames/courses).
 function endDeps() {
+  const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
   return { view, loading, setNav, track, stillBoard, overlay, MINE, THEIRS, WRONG, canFetch, V: VERSION.replace(/\./g, ""),
     games: () => state.games, plies: gameMoves, courseIndex,
     review: (game, at, back) => reviewLoadedGame(game, { at, back, backLabel: "Back to the ending" }),
     play: (index, back) => showEndgame(index, { back }),
+    runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
     puzzles: (type, back) => startTactics(type.puzzles, type.name, back),
     oldPage: () => go(showEndgames), home: () => go(showHome),
     openCourse: (id) => showCourse(courseDeps(), id) };

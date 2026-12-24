@@ -129,6 +129,7 @@ export const NEW = [
   { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
   { id: "stats-sites", date: "2026-12-24", view: "stats", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
   { id: "coach-face", date: "2026-12-24", view: "courses", title: "The coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
+  { id: "endgame-classics", date: "2026-12-24", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

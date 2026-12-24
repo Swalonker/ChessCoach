@@ -47,7 +47,7 @@ export const END_CLASSICS = {
     fen: "r4knr/p1p3pp/1p2bp2/2q3B1/3Q1P2/6N1/P5PP/3RR2K w - - 2 21",
     moves: "Qxc5+ bxc5 Rxe6 fxg5 fxg5 g6 h4 Kf7 Re5 h6 Ne4 hxg5 Nxg5+ Kf6 Re6+ Kf5 Rd5+ Kf4 Re4+ Kg3 Rd3+ Kf2 Rf3#",
     ask: ["The king stands alone in the open. Your two rooks take turns.", ["s:f6"]],
-    asks: { 20: ["Kipping gave up here. Finish the ladder.", []] },
+    asks: { 20: ["Kipping had already given up. Finish the ladder.", []] },
     notes: {
       14: ["The knight guards the rook. If the king goes back to g7, the other rook comes in on d7.", ["w:g5e6", "xw:d1d7"]],
       16: ["One rook holds the sixth rank, the other checks on the fifth: a ladder, step by step.", ["w:e6f6", "w:d5f5"]],
@@ -70,7 +70,7 @@ export const END_CLASSICS = {
   "bishop-knight": { name: "The hardest mate, from corner to corner", who: "Ivanchuk against Morozevich", where: "Reggio Emilia 2011", by: "Ivanchuk", me: "w", from: 11,
     fen: "8/8/4K2B/4N3/8/8/2k5/8 b - - 0 50",
     moves: "Kd1 Kd5 Ke2 Ke4 Kf1 Kf3 Kg1 Bf4 Kh1 Nd3 Kg1 Nf2 Kf1 Bh2 Ke1 Ne4 Kf1 Nd2+ Ke1 Ke3 Kd1 Kd3 Ke1 Bg3+ Kd1 Nc4 Kc1 Bh4 Kd1 Nb2+ Kc1 Kc3 Kb1 Kb3 Kc1 Bg5+ Kb1 Nc4 Ka1 Bh6 Kb1 Na3+ Ka1 Bg7#",
-    ask: ["The king hides near h1, a light corner. Your dark bishop can only mate on a1 or h8.", ["s:a1", "s:h8"]],
+    ask: ["The king hides near h1, a light corner. Your dark bishop can only force mate on a1 or h8.", ["s:a1", "s:h8"]],
     notes: {
       11: ["The knight takes h1 away. Now the king has to leave the corner.", ["w:f2h1"]],
       13: ["The bishop closes g1 behind it.", ["w:h2g1"]],
@@ -151,7 +151,7 @@ export const END_CLASSICS = {
     ask: ["White's bishop and pawn guard each other. How does Lasker break in?", ["w:f3g2", "w:g2f3"]],
     asks: { 23: ["One square wins. From which side does the king guard its pawn?", []] },
     notes: {
-      19: ["The rook lines up against the bishop. Lasker is ready to give it back at the right moment.", ["b:c3f3"]],
+      19: ["The rook lines up against the bishop. Lasker will give it up at the right moment.", ["b:c3f3"]],
       21: ["The right moment: after the trade one pawn each is left, and they block each other.", ["w:g2f3", "s:f4"]],
       23: ["Both kings guard one pawn and attack the other. White has to move, and loses his.", ["w:g4f3", "b:e3f4", "w:g4f4", "b:e3f3"]] },
     end: ["Voigt gave up. Lasker was playing many other boards at the same time.", []] },
@@ -174,7 +174,7 @@ export const END_CLASSICS = {
     ask: ["Firouzja's rook holds the sixth rank: neither king nor pawn gets past it.", ["b:b6g6"]],
     asks: {
       12: ["If it were Black's move here, he would be lost. How do you hand it over?", []],
-      16: ["Firouzja gave up here. Take the last step yourself.", []] },
+      16: ["Firouzja had already given up. Take the last step yourself.", []] },
     notes: {
       4: ["Carlsen offers the rooks. Firouzja took, and that was the losing move.", ["w:d6b6"]],
       8: ["Guard the pawn and keep Black's king away from f6.", ["w:e5f5", "w:e5f6"]],
@@ -240,7 +240,7 @@ export const END_CLASSICS = {
     fen: "8/7R/2k5/4r1PK/8/8/8/8 w - - 0 55",
     moves: "Kh6 Kd6 g6 Re1 Rf7 Ke6 Rf2 Ra1 g7 Rh1+ Kg6 Rg1+ Kh7 Rh1+ Kg8 Ke7 Re2+ Kd7 Re4 Rh2 Kf7 Rf2+ Kg6 Rg2+ Kf6 Rf2+ Kg5 Rg2+ Rg4",
     ask: ["Your king is stuck in front of its pawn, and Black's rook guards the h-file.", ["b:h1h8"]],
-    asks: { 22: ["Boleslavsky gave up here. Walk through his checks yourself.", []] },
+    asks: { 22: ["Boleslavsky had already given up. Walk through his checks yourself.", []] },
     notes: {
       16: ["First drive Black's king away from the pawn.", ["w:e2e7"], ["Rf4", "Rf5"]],
       18: ["The bridge: from the fourth rank the rook will shield the king later.", ["w:e4g4"], ["Re5"]],
@@ -557,7 +557,7 @@ export const END_CLASSICS = {
     ask: ["Two pawns, and both are close to queening.", ["b:h2h1", "b:e3e1"]],
     asks: {
       26: ["Black's king stands beside its pawn. Bring the queen closer.", []],
-      28: ["Grischuk gave up here. Can you finish it?", []] },
+      28: ["Grischuk had already given up. Can you finish it?", []] },
     notes: {
       16: ["First the pawn that is closest: the queen sits in front of it.", ["s:h1", "s:h2"], ["Kf4"]],
       18: ["One pawn gone, and check.", ["w:h2f2", "s:h2"]],
