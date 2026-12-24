@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261225z";
-import { Position, replay, headersOf } from "./position.js?v=20261225z";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261225z";
+import { Chess } from "./chess.js?v=20261226c";
+import { Position, replay, headersOf } from "./position.js?v=20261226c";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261226c";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -684,15 +684,18 @@ export function reviewByOwn(plies, me, review, known = null) {
   }), known);
 }
 
-/** Winning chances a training answer gives up, compared with the engine's move in the same run, and why it is not the move (whyNot). */
-export async function scoreAttempt(engine, fen, san, bestSan, nodes) {
+/**
+ * Winning chances a training answer gives up, compared with the engine's move in the same run, and why it is not the move
+ * (whyNot). `now`: what the engine sees after the answer. `maxMs`: the engine answers with what it has by then.
+ */
+export async function scoreAttempt(engine, fen, san, bestSan, nodes, maxMs = 0) {
   if (san === bestSan) return { loss: 0 };
   const sign = toMove(fen) === "w" ? 1 : -1, right = play(fen, bestSan), tried = play(fen, san);
-  const there = await evaluatePosition(engine, right.board.fen(), nodes);
-  const now = await evaluatePosition(engine, tried.board.fen(), nodes);
+  const there = await evaluatePosition(engine, right.board.fen(), nodes, maxMs);
+  const now = await evaluatePosition(engine, tried.board.fen(), nodes, maxMs);
   // `slower`: the right move forces mate, this one does not, or takes longer.
   const slower = there.mate !== null && sign * there.cp > 0 && !(now.mate !== null && sign * now.cp > 0 && Math.abs(now.mate) <= Math.abs(there.mate));
-  return { loss: Math.max(0, winPct(sign * there.cp) - winPct(sign * now.cp)), slower, get why() { return whyNot(fen, tried.uci, now, right.uci, there); } };
+  return { loss: Math.max(0, winPct(sign * there.cp) - winPct(sign * now.cp)), slower, now, get why() { return whyNot(fen, tried.uci, now, right.uci, there); } };
 }
 
 // ---------------------------------------------------------------- coach
@@ -1004,30 +1007,39 @@ export function planSession(mistakes, size = SESSION_SIZE) {
 }
 
 // ------------------------------------------------------------- training
-const EXCELLENT = 2, GOOD = 5;   // points; anything below the mistake threshold still passes
+// Points of winning chances. Up to BEST_LOSS a move is as good as the engine's own (the Best badge), up to GOOD it is still a
+// good move; from 5 (the inaccuracy) on the badges below say what it is.
+export const BEST_LOSS = 0.5;
+const EXCELLENT = 2, GOOD = 5;
 
-function grade(loss) {
-  if (loss <= EXCELLENT) return ["Excellent", true];
-  if (loss <= GOOD) return ["Good", true];
-  if (loss < MISTAKE_DROP) return ["Playable", true];
-  if (loss < BLUNDER_DROP) return ["Mistake", false];
+/**
+ * Only the best move takes a puzzle on (Sebastian, 2026-12-24: "Only proceed with the puzzles when you make the best
+ * move"). A try is the best when it is the engine's move `bestSan`, when it mates, or when Stockfish rates it as good (the
+ * Best badge) and, if the engine's move forces mate, it mates as quickly. `close`: a good move all the same (under 5 points
+ * lost), which is no wrong try but does not take the puzzle on either; `slowMate`: it mates too, only not as quickly. Also
+ * gives scoreAttempt's answer.
+ */
+export async function bestTry(engine, fen, san, bestSan, nodes, maxMs = 0) {
+  const scored = await scoreAttempt(engine, fen, san, bestSan, nodes, maxMs), sign = toMove(fen) === "w" ? 1 : -1;
+  const best = scored.loss <= BEST_LOSS && !scored.slower, now = scored.now;
+  return Object.assign(scored, { best, close: !best && scored.loss <= GOOD,
+    slowMate: Boolean(scored.slower && now && now.mate !== null && sign * now.cp > 0) });
+}
+
+function grade(scored) {
+  if (scored.best) return ["Best", true];
+  if (scored.close) return ["Good", false];
+  if (scored.loss < MISTAKE_DROP) return ["Inaccuracy", false];
+  if (scored.loss < BLUNDER_DROP) return ["Mistake", false];
   return ["Blunder", false];
 }
 
-function verdict(puzzle, answer, loss, label, why) {
-  const lost = Math.round(loss), best = puzzle.best;
-  if (label === "Excellent") {
-    const tail = answer === best ? "the engine's choice." : `as good as the engine's choice, ${best}.`;
-    return ["success", `**Excellent.** ${answer} is ${tail}`];
-  }
-  if (label === "Good") {
-    return ["success", `**Good.** ${answer} gives up only ${lost} points. The engine slightly prefers ${best}.`];
-  }
-  if (label === "Playable") {
-    return ["info", `**Playable.** ${answer} gives up ${lost} points, which is below the level of a mistake, so it passes. ${best} is stronger.`];
-  }
+function verdict(puzzle, answer, scored, label, why) {
+  const best = puzzle.best;
+  if (label === "Best") return ["success", `**Best move.** ${answer} is ${answer === best ? "the engine's choice." : `as good as the engine's choice, ${best}.`}`];
+  if (label === "Good") return ["info", `**${answer} is good, but not the best move.** ${scored.slowMate ? `${best} mates sooner.` : `${best} is better.`}`];
   if (label === "Same as the game") return ["error", `**${answer}, as in your game.** ${why.full}`];
-  return [label === "Mistake" ? "warning" : "error", `**Not ${answer}.** ${why.full}`];
+  return [label === "Blunder" ? "error" : "warning", `**Not ${answer}.** ${why.full}`];
 }
 
 /** Reschedule a puzzle after an attempt. Returns the new {box, due}. */
@@ -1048,11 +1060,11 @@ export async function checkAnswer(engine, puzzle, uci, nodes) {
   const made = play(puzzle.fen, uci);
   if (!made) throw new Error("That move is not legal in this position.");
   const answer = made.move.san;
-  const scored = await scoreAttempt(engine, puzzle.fen, answer, puzzle.best, nodes), { loss } = scored;
-  let [label, correct] = grade(loss);
-  if (answer === puzzle.played) { label = "Same as the game"; correct = false; }
-  const why = correct ? null : scored.why, [level, message] = verdict(puzzle, answer, loss, label, why);
-  return { answer, loss, correct, why, grade: label, level, message, answer_uci: made.uci, best_uci: play(puzzle.fen, puzzle.best).uci };
+  const scored = await bestTry(engine, puzzle.fen, answer, puzzle.best, nodes), { loss, slowMate } = scored;
+  let [label, correct] = grade(scored), close = scored.close;
+  if (answer === puzzle.played) { label = "Same as the game"; correct = false; close = false; }
+  const why = correct ? null : scored.why, [level, message] = verdict(puzzle, answer, scored, label, why);
+  return { answer, loss, correct, close, slowMate, why, grade: label, level, message, answer_uci: made.uci, best_uci: play(puzzle.fen, puzzle.best).uci };
 }
 
 /**
@@ -1070,7 +1082,7 @@ export const BADGES = {
 };
 export function moveBadge(loss, best, forced = false) {
   if (forced) return "Forced";
-  if (best || loss <= 0.5) return "Best";
+  if (best || loss <= BEST_LOSS) return "Best";
   if (loss <= EXCELLENT) return "Excellent";
   if (loss <= GOOD) return "Good";
   if (loss < MISTAKE_DROP) return "Inaccuracy";
