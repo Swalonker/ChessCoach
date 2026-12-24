@@ -65,10 +65,11 @@ self.addEventListener("fetch", (event) => {
 // (tools/build_site.mjs); someone who has been here gets the home page, and the app opens the address.
 const PLACES = /^\/(puzzles|routine|openings|courses|middlegame|books|endgames|analysis|coach|story|scout|strategy|stats|profile|media|account)(\/[a-z0-9-]*)?$/;
 
-async function page(event, { pathname }) {
+async function page(event, { pathname, search }) {
   const req = event.request, cache = await caches.open(PAGES);
   const home = pathname === "/" || PLACES.test(pathname);
-  const fresh = fetch(home && pathname !== "/" ? new Request("/", { cache: req.cache }) : req).then((res) => {
+  // What stands behind the "?" is for the app (a shared game, for example) and can be longer than a server takes.
+  const fresh = fetch(home && pathname + search !== "/" ? new Request("/", { cache: req.cache }) : req).then((res) => {
     if (home && res.ok) event.waitUntil(cache.put("/", res.clone()));
     return res;
   });

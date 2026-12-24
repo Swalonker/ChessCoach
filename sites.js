@@ -191,6 +191,23 @@ export async function chesscomMonths(download, name) {
   return (Array.isArray(list.archives) ? list.archives : []).filter((url) => typeof url === "string" && MONTH_URL.test(url)).reverse();
 }
 
+/**
+ * A game of Chess.com by its number, as PGN. The site hands out whole months of a player and no single games, so
+ * it is looked for in the newest `months` of these players; "" if it is in none of them.
+ */
+export async function chesscomById(download, names, id, report, months = 3) {
+  for (const name of names) {
+    report(`Looking for that game among those of ${name}…`);
+    for (const url of (await chesscomMonths(download, name)).slice(0, months)) {
+      const text = await download(url + "/pgn"), at = text.search(new RegExp(`^\\[Link "[^"]*/${id}"\\]`, "m"));
+      if (at < 0) continue;
+      const next = text.indexOf("\n[Event ", at);
+      return text.slice(text.lastIndexOf("[Event ", at), next < 0 ? undefined : next);
+    }
+  }
+  return "";
+}
+
 /** Someone else's newest games from either site, at least `max` where there are as many, no more than `months` of Chess.com. */
 export async function gamesOf(download, site, name, { max, months }, report) {
   if (site === "lichess") return lichessGames(download, name, { max, speeds: USUAL }, report);

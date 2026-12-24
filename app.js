@@ -22,7 +22,7 @@ import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./fir
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261225n";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261225n";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261225n";
-import { USERNAME, accountsIn, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225n";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPlayer, lichessUrl, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261225n";
 import { playerProfile } from "./profile.js?v=20261225n";
 import { Chess } from "./chess.js?v=20261225n";
 import { Position, gameMoves } from "./position.js?v=20261225n";
@@ -1658,7 +1658,7 @@ async function quickLoad() {
   const box = siteBox("main-site"), user = document.getElementById("main-user");
   const typed = core.nameFrom(user.value), username = typed.name;
   if (typed.site) box.value = typed.site;
-  if (typed.game !== undefined) return openGameLink(typed.game, typed.side, (text) => waitChip(text), button);
+  if (typed.game) return openGameLink(typed, (text) => waitChip(text), button);
   user.value = username;
   const site = box.value;
   const first = !state.games.length;
@@ -1746,31 +1746,60 @@ async function quickLoad() {
   }
 }
 
-// A link to one game: Lichess hands the game out, and its review opens. Only when none of your names is in it, the
-// import page asks who you are; the link of someone who played Black says so. Chess.com gives out games by the
-// player's name only.
-async function openGameLink(id, side, say, button) {
-  if (!id) return say("Chess.com gives out games by username only: type yours.");
+// A link to one game (core.nameFrom read it): its review opens. Lichess hands the game out by its id; one of Chess.com
+// is found among the games of the player in the link, or your own.
+async function openGameLink({ site, game: id, side, name }, say, button) {
   if (state.importing) return say("Your games are already being analysed.");
-  button.disabled = true;
-  say("Getting that game from Lichess…");
+  const names = site === "chesscom" ? [...new Set([name, siteUser("chesscom")].filter((one) => USERNAME.test(one)))] : [];
+  if (site === "chesscom" && !names.length) return say("Chess.com gives out games by username only: type yours first, then links work too.");
+  if (button) button.disabled = true;
+  say(`Getting that game from ${siteName(site)}…`);
   try {
-    const text = await lichessById(download, [id], say);
-    const [game] = core.listGames(text);
-    if (!game) return say("Lichess has no game at that link.");
+    const text = site === "lichess" ? await lichessById(download, [id], say) : await chesscomById(download, names, id, say);
+    if (!core.listGames(text).length) {
+      return say(site === "lichess" ? "Lichess has no game at that link." : `That game is not among the ones ${names.join(" or ")} played on Chess.com in the last months.`);
+    }
     say(null);
     track("import-link");
-    const known = state.games.find((g) => g.id === core.gameId(game));
-    if (known) return showLoadedGame(known);
-    const [player] = core.isFinished(game) ? yoursAmong(core.playerNames([game])) : [];
-    if (player) return await runImport(await core.readMany([game.pgn]), player, SPEEDS.fast);
-    if (!document.getElementById("import-step")) showImport();
-    offerGames(text, side && game.headers[side]);
+    await openOneGame(text, side, name);
   } catch (err) {
     say("The download did not work" + (err && err.message ? ": " + err.message.slice(0, 200) : "."));
   } finally {
-    if (button.isConnected) button.disabled = false;
+    if (button && button.isConnected) button.disabled = false;
   }
+}
+
+// One game as PGN: at once if it is here already, else after its analysis. Only when none of your names is in it, the
+// import page asks who you are; a link can say that by the `side` or the `name` of whoever copied it.
+async function openOneGame(text, side = null, name = "") {
+  const [game] = core.listGames(text), known = state.games.find((g) => g.id === core.gameId(game));
+  if (known) return showLoadedGame(known);
+  const [player] = core.isFinished(game) ? yoursAmong(core.playerNames([game])) : [];
+  if (player) return runImport(await core.readMany([game.pgn]), player, SPEEDS.fast);
+  if (!document.getElementById("import-step")) showImport();
+  offerGames(text, side ? game.headers[side] : name);
+}
+
+// What another app shares with this one (share_target in manifest.webmanifest): the link of a game, or its moves.
+function sharedText() {
+  const given = new URLSearchParams(location.search), text = ["share-url", "share-text", "share-title"].map((part) => given.get(part)).filter(Boolean).join("\n");
+  if (text) history.replaceState(history.state, "", location.pathname);
+  return text;
+}
+async function openShared(text) {
+  track("shared");
+  showHome();
+  if (/^\[White "/m.test(text)) {
+    if (state.importing) return toast("Your games are already being analysed.", true);
+    if (core.listGames(text).length === 1) return openOneGame(text);
+    showImport();
+    return offerGames(text);
+  }
+  const link = core.nameFrom(text);
+  if (!link.game) return toast("There is no game in what you shared. A link to a game of Lichess or Chess.com works, or its PGN.", true);
+  let last = "";
+  await openGameLink(link, (line) => waitChip(last = line || ""));
+  if (last) { waitChip(null); toast(last, true); }             // it ended with a reason, not with a game
 }
 
 // The review of a game that was brought here by itself: from there it goes on to your games.
@@ -2927,7 +2956,7 @@ async function importByUsername() {
   const report = (text) => { status.textContent = text; };
   const typed = core.nameFrom(user.value), username = typed.name;
   if (typed.site) box.value = typed.site;
-  if (typed.game !== undefined) return openGameLink(typed.game, typed.side, report, button);
+  if (typed.game) return openGameLink(typed, report, button);
   user.value = username;
   user.dispatchEvent(new Event("input"));                      // the download links follow
   const site = box.value;
@@ -2989,7 +3018,7 @@ function showImport() {
         the games arrive as a file.</div>`;
   const fields = `
       ${siteSwitch("site", site)}
-      <label class="field">${direct ? "Username, or the link of one Lichess game" : "Username"}
+      <label class="field">${direct ? "Username, or the link of a game" : "Username"}
         <input type="text" id="username" value="${esc(username)}" autocomplete="off" enterkeyhint="go"
                autocapitalize="none" spellcheck="false" maxlength="120"></label>`;
   const manual = `
@@ -10460,8 +10489,10 @@ function openScout() {
   // Someone who opens the address of a page gets that page.
   if (early.page && routes.here.view === "endgames") await Promise.all([courseIndex(), coursesView()]).catch(() => {});       // its courses are drawn with it
   await early.free();
+  const shared = sharedText();
   if (account.snapshot().recovery) openAccount();
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
+  else if (shared) openShared(shared);
   else if (greetingDue()) morning(synced).then(rememberSeenGames);
   else showHome();
   if (document.getElementById("app").dataset.view !== "greeting") synced.then(rememberSeenGames);

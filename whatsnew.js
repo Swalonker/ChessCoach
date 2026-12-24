@@ -134,7 +134,8 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
-  ["2026-12-24", "home", "Type the link of a Lichess game where your username goes, and its review opens"],
+  ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
+  ["2026-12-24", "home", "Type the link of a game where your username goes, from Lichess or Chess.com, and its review opens"],
   ["2026-12-24", "home", "From a review one tap brings you to that game on Lichess, at the same move, or on Chess.com"],
   ["2026-12-24", "home", "Lichess ratings are counted as Lichess ratings: in the ladder, the courses picked for you and the reviews"],
   ["2026-12-24", "home", "Loading games from Lichess: you see how many are in, and a name from the other site is found there"],
