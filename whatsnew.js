@@ -127,6 +127,8 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "", "On a phone on its side every page is as wide as the screen: one low row of tabs, boards with their words beside them"],
+  ["2026-12-24", "books", "Books on a phone on its side: the board, its moves and the page in one view"],
   ["2026-12-24", "", "Turn your phone on its side: the whole board stays in view, with the words and the buttons beside it"],
   ["2026-12-24", "", "On a phone the screen stays on while you think about a move"],
   ["2026-12-24", "", "Import: a PGN file from any chess program, also a game without names"],

@@ -3129,6 +3129,63 @@ button.upd-row { cursor: pointer; }
   [data-board] .board-say { gap: 8px; padding: 6px 10px 7px 6px; border-radius: 13px; }
   [data-board] .board-say .bs-face { width: 30px; height: 30px; }
   [data-board] .board-say .bs-text { font-size: 0.78rem; line-height: 1.28; }
-  /* Other pages: no board is higher than the window. */
-  .open-pick .board-wrap, .tp-now .board-wrap, .open-play .mini { max-width: calc(100vh - 28px); margin-left: auto; margin-right: auto; }
+
+  /* Every other page: the logo, the tabs and the buttons in one row, the page as wide as the window, and no board higher than it. */
+  #app { --high: 100vh; }
+  @supports (height: 1svh) { #app { --high: 100svh; } }
+  #app:not([data-board]) { --tall: min(calc(var(--high) - 28px), 50vw); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; column-gap: 12px;
+    max-width: none; padding-top: 6px; }
+  #app:not([data-board]) > .top { display: contents; }
+  #app:not([data-board]) > .top::after { position: static; grid-area: 2 / 1 / 3 / -1; margin: 6px 0 10px; }
+  #app:not([data-board]) .brand { grid-area: 1 / 1; }
+  #app:not([data-board]) .brand-logo { width: 38px; height: 38px; }
+  #app:not([data-board]) .engine { display: none; }
+  #app:not([data-board]) .top-right { grid-area: 1 / 3; }
+  #app:not([data-board]) .options { top: 50px; right: max(16px, env(safe-area-inset-right)); max-height: calc(var(--high) - 60px); overflow-y: auto; }
+  #app:not([data-board]) > .nav { grid-area: 1 / 2; align-self: center; margin: 0; padding: 2px; }
+  #app:not([data-board]) > .nav > button { padding-top: 7px; padding-bottom: 7px; }
+  #app:not([data-board]) > .nav:not([hidden]) { display: grid; }
+  #app:not([data-board]) > #view { grid-column: 1 / -1; min-width: 0; }
+  #app:not([data-board]) :is(.open-pick .board-wrap, .tp-now .board-wrap, .mini, .open-big) { max-width: var(--tall); margin-left: auto; margin-right: auto; }
+  :is(.tp-page, .path.seeing) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; align-items: center; margin: 0; }
+  :is(.tp-page, .path.seeing) > :is(.path-head, .path-steps) { max-width: none; margin: 0; }
+  :is(.tp-page, .path.seeing) > .path-body { grid-column: 1 / -1; min-width: 0; }
+  :is(.tp-page, .path.seeing) :is(.path-head-pic, .path-step-pic, .path-name .eyebrow) { display: none; }
+  :is(.tp-page, .path.seeing) .path-name h2 { font-size: 1.2rem; }
+  :is(.tp-page, .path.seeing) .path-steps { display: flex; gap: 6px; }
+  :is(.tp-page, .path.seeing) .path-steps li { flex: 1 1 auto; }
+  :is(.tp-page, .path.seeing) .path-step { justify-content: center; padding: 6px 5px; }
+  :is(.tp-page, .path.seeing) .path-num { position: static; flex: none; width: 18px; height: 18px; font-size: 0.68rem; }
+  :is(.tp-page, .path.seeing) .path-step b { font-size: 0.76rem; white-space: nowrap; }
+  .path-pick.with-board, .tp-stage { grid-template-columns: var(--tall) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .path-pick.with-board .path-pick-board { position: sticky; top: 10px; }
+  .path-pick.with-board .path-pick-board:has(.open-pick-head) { top: -30px; }      /* its heading gives way to the board */
+  .tp-page .tp-board .board-wrap, .tp-page .tp-still { max-width: none; }
+  .open-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .open-ideas > .open-plans { grid-column: 2; grid-row: 2 / span 2; }
+  .open-ideas > .card:nth-child(-n+2) { align-self: stretch; }
+  .open-ideas .open-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .open-play-card { display: grid; grid-template: 1fr auto auto 1fr / max(168px, calc(var(--high) - 172px)) minmax(0, 1fr); gap: 10px 20px; }
+  #app .open-play-card > .open-big { grid-area: 1 / 1 / -1; width: calc(100% - 8px); max-width: none; margin: 4px; }
+  .open-play-card > :nth-child(2) { grid-area: 2 / 2; margin: 0; }
+  .open-play-card > :nth-child(3) { grid-area: 3 / 2; margin: 0; }
+  .account { max-width: 608px; margin-left: auto; margin-right: auto; }
+  .routine-start { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; }
+  .routine-start > .routine-say { display: contents; }
+  .routine-start .course-who { grid-area: 1 / 1 / span 4; margin: 0; }
+  .routine-start > *, .routine-start .walk-say { grid-column: 2; }
+  .routine-start .walk-say { margin: 0; justify-self: start; }
+  .routine-start .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
+  #app:not([data-board]) .wait-chip { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 12px; z-index: 20; margin: 0; }
+  /* A book: the board, its buttons beside it, and the page of the book, all in one view. */
+  .book-desk:not(.bare) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .book-desk:not(.two) .book-panel { grid-template: "board where" auto "board ." auto "board note" minmax(0, 1fr) "board ctl" auto "mem mem" auto / calc(var(--high) - 88px) 116px; }
+  .book-desk:not(.two) .book-panel .book-note { height: auto; max-height: calc(var(--high) - 210px); font-size: 0.8rem; }
+  .book-run { padding: 6px 16px 0; }
+  .book-body { padding: 6px 16px 0; }
+  .book-body > p { font-size: 0.98rem; line-height: 1.5; margin-bottom: 0.6em; }
+  .book-body > p.eyebrow { font-size: 0.64rem; letter-spacing: 0.08em; line-height: 1.4; }
+  .book-body > h2 { font-size: 1.25rem; margin-bottom: 8px; }
+  .book-folio { padding: 0 8px 2px; }
+  .book-flip { height: 34px; }
 }

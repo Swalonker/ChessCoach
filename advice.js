@@ -10,8 +10,8 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Position, replay, gameMoves } from "./position.js?v=20261224p";
-import { isAttack, openingOf } from "./strategy.js?v=20261224p";
+import { Position, replay, gameMoves } from "./position.js?v=20261224q";
+import { isAttack, openingOf } from "./strategy.js?v=20261224q";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -406,7 +406,7 @@ function attackLesson(games) {
     id: m.id,
     eyebrow: "Attack · from your games",
     title: piece === "q" ? "Swing your queen toward the king" : `Think of your ${pieceName} to start the attack`,
-    text: `In ${plural(games_, "game")}, the enemy king sat castled on the kingside and the best move was an attack on it. You missed ${plural(found.length, "chance")} like that, costing **${cost} points** of winning chances, and ${byPiece[piece] === found.length ? "every one" : `${byPiece[piece]} of them`} started with a **${pieceName} move**.`,
+    text: `In ${plural(games_, "game")}, the enemy king sat castled on the kingside and the best move was an attack on it. You missed ${plural(found.length, "chance")} like that. ${found.length > 1 ? "Each cost you about" : "It cost you"} **${Math.round(cost / found.length)} points** of winning chances, and ${byPiece[piece] === found.length ? "every one" : `${byPiece[piece]} of them`} started with a **${pieceName} move**.`,
     example: `Here, ${where(game, m)}, you played **${m.played}**. **${m.best}** brings the ${pieceName} into the attack, with your queen and the pieces ringed in blue ready to follow.`,
     habit: `Before a quiet move, look at the enemy king and ask: which of my pieces could point at it, and which one is not helping yet?`,
     orientation: me,
@@ -803,7 +803,7 @@ function patternLesson(hits, used, { kind, eyebrow, title, intro, example, habit
   return {
     kind, eyebrow, title,
     cost,
-    text: `${intro(hits.length, games_)} Together that cost you **${cost} points** of winning chances.`,
+    text: `${intro(hits.length, games_)} ${hits.length > 1 ? "Each time that cost you about" : "That cost you"} **${Math.round(cost / hits.length)} points** of winning chances.`,
     example: `Here, ${where(game, m)}, you played **${m.played}**. ${example(hit, played, best)}`,
     habit,
     orientation: me,

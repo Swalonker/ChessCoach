@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224p";
-import * as aiCoach from "./coachaccess.js?v=20261224p";
-import { BOOKS } from "./authors.js?v=20261224p";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224p";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224p";
-import { logAttempt } from "./traininglog.js?v=20261224p";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224p";
+import * as core from "./core.js?v=20261224q";
+import * as aiCoach from "./coachaccess.js?v=20261224q";
+import { BOOKS } from "./authors.js?v=20261224q";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224q";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224q";
+import { logAttempt } from "./traininglog.js?v=20261224q";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224q";
 
-const V = "20261224p";
+const V = "20261224q";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -847,12 +847,14 @@ function showBook(course, questions, to = null, at = null) {
     for (const el of rest) el.remove();
     rest = [];
     for (const el of blocks) { el._moved = false; if (el._cut) { el.innerHTML = el._html || el._words.join(" "); el._cut = false; } }
-    const two = desk.clientWidth >= 860;               // wide: the board on the left, the page on the right
+    const two = desk.clientWidth >= 860 && window.innerHeight > 500;      // wide: the board on the left, the page on the right
     desk.classList.toggle("two", two);
     per = 1;
     const top = desk.getBoundingClientRect().top + window.scrollY;
     const bar = document.querySelector(".book-bar");
+    const beside = !two && panel.box.offsetWidth > 0 && stage.offsetLeft > panel.box.offsetLeft + 100;      // a phone on its side: the page stands beside the board (style.css)
     const high = two ? Math.max(window.innerHeight - Math.max(top - window.scrollY, 0) - 10, 520)
+      : beside ? panel.box.offsetHeight
       : Math.max(window.innerHeight - panel.box.offsetHeight - (bar ? bar.offsetHeight : 0) - 34, 260);
     stage.style.setProperty("--book-h", `${Math.round(high)}px`);
     stage.style.setProperty("--book-w", `${stage.clientWidth}px`);
