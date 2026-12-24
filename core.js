@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261225m";
-import { Position, replay, headersOf } from "./position.js?v=20261225m";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261225m";
+import { Chess } from "./chess.js?v=20261225n";
+import { Position, replay, headersOf } from "./position.js?v=20261225n";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261225n";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -323,10 +323,17 @@ export async function readMany(source, onProgress = () => {}) {
   return games;
 }
 
-/** A username as it was typed, or out of a pasted profile link, which also names the site. */
+/**
+ * A username as it was typed, or out of a pasted profile link, which also names the site. A link to one game gives
+ * its id as `game` and, when it says so, the `side` whoever copied it had. Chess.com hands out no single games: "".
+ */
 export function nameFrom(typed) {
   const link = /chess\.com\/member\/([\w-]{2,30})|lichess\.org\/@\/([\w-]{2,30})/i.exec(typed);
   if (link) return { name: link[1] || link[2], site: link[1] ? "chesscom" : "lichess" };
+  // The first eight letters are the game; a player's own link has four more, which are nobody else's business.
+  const game = /lichess\.org\/(?!(?:training|analysis|practice|streamer|timeline|insights|features)\b)(\w{8})(?:\w{4})?(?:\/(white|black))?\/?(?![\w/])/i.exec(typed);
+  if (game) return { name: "", site: "lichess", game: game[1], side: /black/i.test(game[2]) ? "Black" : game[2] ? "White" : null };
+  if (/chess\.com\/(?:[a-z-]+\/)*(?:game|live|daily)\/(?:[a-z-]+\/)*\d+/i.test(typed)) return { name: "", site: "chesscom", game: "", side: null };
   return { name: typed.trim().replace(/^@/, ""), site: null };
 }
 
