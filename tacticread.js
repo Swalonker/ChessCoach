@@ -258,7 +258,8 @@ export function readChapter(host, chapter, o) {
   let fresh = false;
   wrap.addEventListener("pointerdown", () => { fresh = mode === "again"; }, true);
   wrap.addEventListener("pointerup", (e) => {
-    const el = document.elementFromPoint(e.clientX, e.clientY), sq = el && el.closest(".sq");
+    // Through the coach's words and his face (boardsay.js): a square under them takes the tap.
+    const el = document.elementsFromPoint(e.clientX, e.clientY).find((x) => !x.closest(".board-say, .say-chip")), sq = el && el.closest(".sq");
     if (!sq) return;
     if (mode === "again" && fresh && retry) return retry();
     if (mode !== "tap") return;

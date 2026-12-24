@@ -351,6 +351,8 @@ const Board = (() => {
   function draw() {
     const files = config.flipped ? "hgfedcba" : "abcdefgh", goals = (selected && targets[selected]) || [];
     if (boardEl.children.length !== 64) boardEl.innerHTML = "";         // new, or with something laid over it
+    // A piece picked up: the coach's words let the tap on its square through (style.css).
+    if (boardEl.parentElement) boardEl.parentElement.classList.toggle("picking", Boolean(selected));
     for (let i = 0; i < 64; i++) {
       const row = i >> 3, col = i % 8, rank = config.flipped ? row + 1 : 8 - row, name = files[col] + rank;
       const symbol = position[name] || "", there = boardEl.children[i];
@@ -413,8 +415,9 @@ const Board = (() => {
     setTimeout(() => wrap.classList.remove(kind), 650);
   }
 
+  // The coach's words and his face on the board (boardsay.js) let a piece through to the square under them.
   function squareAt(x, y) {
-    const el = document.elementFromPoint(x, y);
+    const el = document.elementsFromPoint(x, y).find((e) => !(e.closest && e.closest(".board-say, .say-chip")));
     const sq = el && el.closest ? el.closest(".sq") : null;
     return sq && boardEl.contains(sq) ? sq.dataset.sq : null;
   }

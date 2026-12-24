@@ -133,6 +133,7 @@ export const NEW = [
   { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
   { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
   { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
+  { id: "coach-drag", date: "2026-12-24", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
