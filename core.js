@@ -1,8 +1,8 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261224o";
-import { Position, replay, headersOf } from "./position.js?v=20261224o";
+import { Chess } from "./chess.js?v=20261224p";
+import { Position, replay, headersOf } from "./position.js?v=20261224p";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -289,6 +289,23 @@ export function readGames(text) {
 export function listGames(text) {
   // Moves without headers: the result stands behind the last one.
   return splitGames(text).flatMap((chunk) => (/^\s*\[Result\s+"[^"]/m.test(chunk) ? [{ headers: headersOf(chunk), pgn: chunk.trim() }] : readGames(chunk)));
+}
+
+/**
+ * listGames for a file or a pasted text out of any chess program: comments that run to the end of their line are
+ * left out, and a game without names has the players "White" and "Black".
+ */
+export function listAnyGames(text) {
+  const plain = text.replace(/^\ufeff/, "").replace(/\{[^}]*\}|^\[.*$|^%.*$|;.*$/gm, (part) => ("{[".includes(part[0]) ? part : ""));
+  const named = (name) => Boolean(name) && name !== "?";
+  return listGames(plain).map((game) => {
+    if (named(game.headers.White) || named(game.headers.Black)) return game;
+    // gameId goes by the names, the date and the round: the moves stand in for the round, or two such games would be one.
+    const rest = game.pgn.replace(/^\[(White|Black|Round) .*\n?/gm, "");
+    const Round = [...rest].reduce((sum, c) => (Math.imul(sum, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
+    return { headers: { ...game.headers, White: "White", Black: "Black", Round },
+      pgn: `[White "White"]\n[Black "Black"]\n[Round "${Round}"]\n${rest.startsWith("[") ? "" : "\n"}${rest}` };
+  });
 }
 
 /**
