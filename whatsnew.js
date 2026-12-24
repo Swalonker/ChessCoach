@@ -123,6 +123,7 @@ export const NEW = [
   { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
   { id: "endgame-path", date: "2026-12-24", view: "endgames", title: "Endgames: see the idea, play it out, find it in your games" },
   { id: "coach-on-board", date: "2026-12-24", view: "courses", title: "Courses: the coach talks on the board, and The slow Italian is taught idea first" },
+  { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

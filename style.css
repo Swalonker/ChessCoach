@@ -1575,6 +1575,74 @@ button.rep-row:last-child { border-bottom: 0; }
   .tp-stage { grid-template-columns: clamp(360px, calc(100dvh - 268px), 620px) minmax(0, 1fr); gap: 24px; align-items: start; }
   .tp-board .board-wrap, .tp-still { max-width: none; }
 }
+/* A theme with a full course (tacticread.js): one page at a time, the board, the coach on it or right under it, and
+   two buttons. On a phone the room for his words is always kept, so that nothing moves from page to page. */
+.path.seeing.tp-course > .path-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.tr-n { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tr-line { height: 3px; margin: 0 0 8px; border-radius: 2px; background: var(--card-edge); overflow: hidden; }
+.tr-line i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 220ms ease; }
+.tr-board .board-wrap { width: 100%; max-width: var(--tr-size); margin: 0 auto; }
+.tr-board { --tr-size: min(100%, 440px, max(250px, calc(100svh - 336px))); }
+.tr-heat { position: absolute; inset: 0; z-index: 4; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); pointer-events: none; }
+.tr-heat i { display: grid; place-items: center; background: rgba(74, 143, 214, calc(0.18 + 0.72 * var(--h))); color: #fff; font-style: normal; font-weight: 700;
+  font-size: clamp(0.72rem, 2.1vw, 1.05rem); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
+.tr .board-say .bs-move { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+.tr :is(.bs-text, .walk-say) a { color: #7a4a12; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.tr-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tr-buttons[data-n="3"] { grid-template-columns: 46px 1fr 1fr; gap: 8px; }
+.tr-buttons .btn { margin: 0; padding-inline: 8px; }
+.tr-buttons[data-n="3"] .btn { padding-inline: 4px; }
+.tr-side { margin: 0; }
+.tr-list { list-style: none; margin: 0; padding: 0; }
+.tr-list button { width: 100%; display: flex; gap: 10px; align-items: baseline; padding: 5px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 0.93rem; text-align: left; cursor: pointer; }
+.tr-list { counter-reset: page; }
+.tr-list li { counter-increment: page; }
+.tr-list button::before { content: counter(page); min-width: 1.3em; text-align: right; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.tr-list button.past::before { content: "✓"; color: var(--good); }
+.tr-list button.on { background: var(--card-edge); color: var(--text); font-weight: 600; }
+@media (hover: hover) { .tr-list button:hover { color: var(--text); } }
+.tr-result { margin-bottom: 12px; }
+.tr-result h3 { margin: 2px 4px 10px; font-family: var(--display); font-size: 1.25rem; }
+.tr-result .path-next { margin: 0; }
+.visit-back { width: auto; margin: 0 0 8px; padding: 9px 16px; }
+@media (max-width: 899px) {
+  /* On the book's portrait, and it stays there: a book opens scrolled to its page. */
+  .visit-back { position: sticky; top: 6px; z-index: 20; display: block; width: 44px; height: 44px; margin: 0 0 -44px 2px; padding: 0; font-size: 1.5rem; line-height: 1; }
+  .visit-back span { display: none; }
+  .path.seeing.tp-course .path-name h2 { font-size: clamp(1rem, 4.8vw, 1.2rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Five names in one low row: a tick in place of the numbers. */
+  .path.seeing.tp-course .path-steps { margin-bottom: 8px; gap: 4px; }
+  .path.seeing.tp-course .path-num { display: none; }
+  .path.seeing.tp-course .path-step { min-height: 30px; padding: 4px 3px; }
+  .path.seeing.tp-course .path-step.done b::before { content: "✓ "; color: var(--good); }
+  .tr-board { min-height: calc(var(--tr-room) + 108px); --tr-room: min(100vw - 40px, 440px, max(250px, calc(100svh - 336px))); }
+  .tr-side { display: contents; }
+  .tr-side > :not(.tr-dock) { display: none; }
+  .tr-dock { position: sticky; bottom: 0; z-index: 5; padding: 4px 0 calc(env(safe-area-inset-bottom) + 10px); background: var(--bg); }
+  .tr-dock .btn { padding-top: 12px; padding-bottom: 12px; }
+}
+@media (min-width: 900px) {
+  .tr-n, .tr-line { display: none; }
+  .path.seeing.tp-course .path-step { gap: 8px; }
+  .path.seeing.tp-course .path-step-pic { width: 44px; }
+  .path.seeing.tp-course .path-step b { font-size: 0.9rem; overflow-wrap: normal; hyphens: none; }
+  .tp-course .path-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .tp-course .tr-result ~ .path-tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .tr-stage { display: grid; grid-template-columns: clamp(360px, calc(100dvh - 268px), 620px) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .tr-board { --tr-size: none; }
+  .tr-side { display: flex; flex-direction: column; min-height: 0; }
+  .tr-side .course-coach { margin: 0 0 12px; --coach-face: 84px; display: grid; grid-template: auto 1fr / auto minmax(0, 1fr); column-gap: 16px; }
+  .tr-side .course-coach[hidden] { display: none; }
+  .tr-side .course-who { display: contents; }
+  .tr-side .course-face { grid-row: 1 / -1; align-self: start; }
+  .tr-side .course-move { margin: 0 0 4px; }
+  .tr-side .walk-say { margin: 0; padding: 10px 14px; font-size: 1rem; line-height: 1.45; align-self: start; }
+  .tr-side .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
+  .tr-about h2 { margin: 0 0 10px; }
+  .tr-list { flex: 1 1 0; min-height: 90px; overflow-y: auto; position: relative; }
+  .tr-dock { margin-top: 14px; }
+}
+@media (min-width: 900px) and (max-width: 1120px) { .path.seeing.tp-course .path-step-pic { display: none; } .path.seeing.tp-course .path-step { padding: 10px 8px; } }
 @media (min-width: 900px) and (max-width: 959px) { #app:is([data-view="middlegame"], [data-view="openings"]) { max-width: 1040px; } }
 /* The column beside a board begins 12px above its first card's edge: the coach at the end of a line too. */
 @media (min-width: 960px) { .course-board #result > .routine-say:first-child { margin-top: 12px; } }

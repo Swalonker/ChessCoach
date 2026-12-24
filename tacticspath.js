@@ -5,22 +5,30 @@
 // where you missed it. The list of courses this page took the place of is one
 // button away ("All middlegame courses", /middlegame/courses).
 //
+// A theme with `course` in tacticsdata.js is a full course instead: the theory of
+// the tactic, the openings where it arises, a classic, a test, then your own games.
+// Its chapters are courses/tactics/<theme>.json (tools/build_tactics.mjs), and
+// tacticread.js shows them page by page.
+//
 // The page shell (pick tiles, numbered steps, what is done) is learnpath.js,
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261224j";
-import { legalMoves } from "./core.js?v=20261224j";
-import * as path from "./learnpath.js?v=20261224j";
-import { loadCourse, known, START } from "./courses.js?v=20261224j";
-import { miniArrow } from "./pieces.js?v=20261224j";
-import { moveTheme } from "./advice.js?v=20261224j";
-import { newTag } from "./whatsnew.js?v=20261224j";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261224j";
+import { Position } from "./position.js?v=20261225d";
+import { legalMoves } from "./core.js?v=20261225d";
+import * as path from "./learnpath.js?v=20261225d";
+import { loadCourse, known, START } from "./courses.js?v=20261225d";
+import { miniArrow } from "./pieces.js?v=20261225d";
+import { moveTheme } from "./advice.js?v=20261225d";
+import { newTag } from "./whatsnew.js?v=20261225d";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261225d";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261225d";
 
+const V = "20261225d";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
+const FACE = `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const wide = () => window.matchMedia("(min-width: 900px)").matches;
@@ -89,26 +97,42 @@ async function load() {
   for (const t of THEMES) linesOf(t);
 }
 
-// ------------------------------------------------------------ pictures
-function marks(draw, me) {
-  return (draw || []).map((d) => {
-    const [kind, v] = d.split(":");
-    if (kind === "s") return { square: v, color: SPOT };
-    const dashed = kind[0] === "x";
-    return { uci: v, color: kind.slice(-1) === me ? IDEA : THREAT, dashed, opacity: dashed ? 0.7 : 0.85 };
-  });
+// The full course of a theme that has one, and how far you are in it.
+const PLACE = "chess-coach.tactic-course";   // { <theme>: { at: { <chapter>: page }, done: [chapters], open: chapter, test: { <page>: right at the first try } } }
+async function loadChapters(theme) {
+  if (!theme.course || theme.chapters) return;
+  const got = await fetch(new URL(`./courses/tactics/${theme.id}.json?v=${V}`, import.meta.url));
+  if (!got.ok) throw new Error(`${theme.id}: ${got.status}`);
+  theme.chapters = (await got.json()).chapters;
 }
+function places() { try { return JSON.parse(localStorage.getItem(PLACE)) || {}; } catch (err) { return {}; } }
+const placeIn = (theme) => ({ at: {}, done: [], open: null, test: {}, ...places()[theme.id] });
+function keepPlace(theme, change) {
+  const all = places(), now = placeIn(theme);
+  change(now);
+  all[theme.id] = now;
+  try { localStorage.setItem(PLACE, JSON.stringify(all)); } catch (err) { /* this visit only */ }
+  return now;
+}
+
+// ------------------------------------------------------------ pictures
 // A small still board of a line after `k` moves, with that move's drawings, or with `draw` in their place.
 function picture(line, k, draw = null) {
-  const fen = fensOf(line)[k], flipped = line.me === "b", m = k ? line.moves[k - 1] : null;
+  const m = k ? line.moves[k - 1] : null;
   let list = marks(draw || (m && m.draw), line.me);
   if (!draw && m && !list.length) list = [{ uci: m.uci, color: mineAt(line, k - 1) ? IDEA : THEIRS }];
-  const svg = list.map((a) => {
+  return still(fensOf(line)[k], line.me, m, list);
+}
+// The same of a page of a course chapter, as it stands before its question is answered.
+const pagePic = (chapter, page) => { const me = page.me || chapter.me; return still(endOf(page), me, page.moves && page.moves[page.moves.length - 1], marks(page.draw, me)); };
+const chapterPic = (chapter) => pagePic(chapter, chapter.pages[chapter.key || 0]);
+function still(fen, me, m, list) {
+  const flipped = me === "b", svg = list.map((a) => {
     if (a.uci) return miniArrow(a.uci, a.color, flipped, a.dashed);
     const f = "abcdefgh".indexOf(a.square[0]), r = Number(a.square[1]);
     return `<circle cx="${(flipped ? 7 - f : f) + 0.5}" cy="${(flipped ? r - 1 : 8 - r) + 0.5}" r="0.42" fill="none" stroke="${a.color}" stroke-width="0.12"/>`;
   }).join("");
-  return app.stillBoard(fen, line.me, m ? [m.uci.slice(0, 2), m.uci.slice(2, 4)] : []) + (svg ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${svg}</svg>` : "");
+  return app.stillBoard(fen, me, m ? [m.uci.slice(0, 2), m.uci.slice(2, 4)] : []) + (svg ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${svg}</svg>` : "");
 }
 // The move of a line that shows its idea best: your first move with a note.
 function keyPly(line) {
@@ -294,6 +318,7 @@ const DETECTED = new Set(["fork", "pin", "skewer", "discovered", "doublecheck", 
 
 // ------------------------------------------------------------ the steps of a theme
 function stepsOf(theme) {
+  if (theme.course) return [{ id: "theory", name: "Theory" }, { id: "openings", name: "Openings" }, { id: "classic", name: "Classic" }, { id: "test", name: "Test" }, { id: "games", name: "Your games" }];
   const list = [{ id: "idea", name: "Idea" }];
   if (theme.classic) list.push({ id: "classic", name: "Classic" });
   list.push({ id: "practise", name: "Practise" });
@@ -304,7 +329,9 @@ function stepPics(theme, list, mine) {
   const p = path.progress(AREA, theme.id);
   return list.map((s) => {
     let pic = "";
-    if (s.id === "idea") pic = themePic(theme);
+    const chapter = s.id !== "games" && theme.chapters && theme.chapters.find((c) => c.step === s.id);
+    if (chapter) pic = chapterPic(chapter);
+    else if (s.id === "idea") pic = themePic(theme);
     else if (s.id === "classic") { const line = classicLine(theme); pic = picture(line, line.lead, line.ask[1]); }
     else if (s.id === "practise") { const lines = linesOf(theme), line = lines[Math.min(1, lines.length - 1)]; pic = picture(line, 1); }
     else if (mine && mine.length) pic = minePic(mine[0]);
@@ -349,7 +376,7 @@ export async function showTactics(theme, deps) {
   const list = THEMES.map((t) => {
     const n = doneCount(t), all = stepsOf(t).length, miss = (mine[t.id] || []).length;
     return { id: t.id, name: t.name, sub: t.say, pic: themePic(t), on: t.id === picked,
-      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : miss ? `Missed ${miss}× in your games` : "" };
+      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? `Full course${newTag("tactic-course")}` : miss ? `Missed ${miss}× in your games` : "" };
   });
   app.view.innerHTML = `<div class="path-pick with-board tp-pick">
     <div class="path-pick-board"><div class="card tp-now">
@@ -384,25 +411,29 @@ async function openTheme(id, at = null) {
   if (!theme) return showTactics(null, app);
   const me = (turn += 1);
   app.setNav(VIEW, { sub: id, name: theme.name });
-  try { await load(); } catch (err) { return showTactics(null, app); }
+  try { await Promise.all([load(), loadChapters(theme)]); } catch (err) { return showTactics(null, app); }
   if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
   window.scrollTo(0, 0);
   const mine = missed()[id] || [];
   const list = stepsOf(theme), p = path.progress(AREA, id);
   const open = at || (list.some((s) => s.id === p.at) ? p.at : null) || (list.find((s) => !p.done.includes(s.id)) || list[0]).id;
-  const draw = (step) => {
+  // `chapter`: the opening that is read, in the step of the openings.
+  const draw = (step, chapter = null) => {
     path.stepAt(AREA, id, step);
-    app.view.innerHTML = path.shell({ back: "Tactics", pic: themePic(theme), eyebrow: "Middlegame tactics", title: theme.name, steps: stepPics(theme, list, mine), at: step });
-    app.view.querySelector(".path").classList.add("tp-page");      // the steps in one row, so that the board is in view
+    if (theme.course) keepPlace(theme, (x) => { x.open = chapter; });
+    const inside = chapter && theme.chapters.find((c) => c.id === chapter);
+    app.view.innerHTML = path.shell({ back: inside ? "Openings" : "Tactics", pic: themePic(theme), eyebrow: inside ? theme.name : "Middlegame tactics", title: inside ? inside.name : theme.name,
+      steps: stepPics(theme, list, mine), at: step });
+    app.view.querySelector(".path").classList.add(...(theme.course ? ["seeing", "tp-course"] : ["tp-page"]));      // the steps in one row, so that the board is in view
     document.getElementById("app").dataset.layout = "theme";
-    path.wireShell(app.view, (s) => { turn += 1; draw(s); }, () => showTactics(null, app));
+    path.wireShell(app.view, (s) => { turn += 1; draw(s); }, () => (inside ? ctx.go("openings") : showTactics(null, app)));
     const body = document.getElementById("path-body");
-    const ctx = { theme, list, mine, body, go: (s) => { turn += 1; draw(s); },
+    const ctx = { theme, list, mine, body, chapter: inside, go: (s, c) => { turn += 1; draw(s, c); },
       done: (s) => { path.stepDone(AREA, id, s); path.drawSteps(app.view, stepPics(theme, list, mine), step, (x) => { turn += 1; draw(x); }); },
       after: (s) => list[list.findIndex((x) => x.id === s) + 1] || null };
-    ({ idea: stepIdea, classic: stepClassic, practise: stepPractise, games: stepGames })[step](ctx);
+    ({ idea: stepIdea, classic: theme.course ? stepGame : stepClassic, practise: stepPractise, games: stepGames, theory: stepTheory, openings: stepOpenings, test: stepTest })[step](ctx);
   };
-  draw(open);
+  draw(open, open === "openings" && theme.course ? placeIn(theme).open : null);
 }
 
 // The end of a step: on to the next one, or back to the themes.
@@ -416,6 +447,64 @@ function wireNext(ctx, step) {
   if (b) b.onclick = () => (next ? ctx.go(next.id) : showTactics(null, app));
 }
 
+// ---- A full course: the chapters of its steps, each read page by page (tacticread.js).
+function read(ctx, chapter, end, more = {}) {
+  const { theme, body } = ctx, head = app.view.querySelector(".path-head"), place = placeIn(theme);
+  head.insertAdjacentHTML("beforeend", `<span class="tr-n"></span>`);
+  app.track("tactics-course");
+  readChapter(body, chapter, { Board: app.Board, face: FACE, at: place.at[chapter.id], end: { label: end.label, go: () => {
+    keepPlace(theme, (x) => { x.at[chapter.id] = 0; if (!x.done.includes(chapter.id)) x.done.push(chapter.id); });
+    end.go();
+  } },
+  title: chapter.name, eyebrow: chapter.as ? `You play ${chapter.as}` : "",
+  onPage: (i) => { head.querySelector(".tr-n").textContent = `${i + 1} / ${chapter.pages.length}`; keepPlace(theme, (x) => { x.at[chapter.id] = i; }); },
+  book: (id, at) => app.book(id, at, theme.name), ...more });
+}
+// On to the step after this one, which is done with it.
+const onwards = (ctx, step) => { const next = ctx.after(step); return { label: `Next: ${next.name}`, go: () => { path.stepDone(AREA, ctx.theme.id, step); ctx.go(next.id); } }; };
+const chapterOf = (ctx, step) => ctx.theme.chapters.find((c) => c.step === step);
+
+function stepTheory(ctx) { read(ctx, chapterOf(ctx, "theory"), onwards(ctx, "theory")); }
+function stepGame(ctx) { read(ctx, chapterOf(ctx, "classic"), onwards(ctx, "classic")); }
+
+// The openings where the tactic arises: pick one, or go on to the next you have not read.
+function stepOpenings(ctx) {
+  const { theme, body } = ctx, all = theme.chapters.filter((c) => c.step === "openings"), place = placeIn(theme);
+  if (ctx.chapter) {
+    const left = all.find((c) => c !== ctx.chapter && !place.done.includes(c.id));
+    return read(ctx, ctx.chapter, left ? { label: "Next opening", go: () => ctx.go("openings", left.id) } : onwards(ctx, "openings"),
+      { up: { label: "Openings", go: () => ctx.go("openings") } });
+  }
+  const tag = (c) => (place.done.includes(c.id) ? "✓ Done" : place.at[c.id] ? `${place.at[c.id] + 1} of ${c.pages.length}` : `You play ${c.as}`);
+  body.innerHTML = path.tiles(all.map((c) => ({ id: c.id, name: c.name, sub: c.sub, pic: chapterPic(c), tag: tag(c) })))
+    + (all.every((c) => place.done.includes(c.id)) ? nextRow(ctx, "openings") : "");
+  path.wirePick(body, (id) => ctx.go("openings", id));
+  wireNext(ctx, "openings");
+}
+
+// The test: a mixed round of positions; then how it went, with every position to look at again.
+function stepTest(ctx) {
+  const { theme, body } = ctx, chapter = chapterOf(ctx, "test"), place = placeIn(theme);
+  const again = (at) => {
+    if (at === 0) keepPlace(theme, (x) => { x.test = {}; });
+    keepPlace(theme, (x) => { x.at.test = at; x.done = x.done.filter((c) => c !== "test"); });
+    ctx.go("test");
+  };
+  if (!place.done.includes("test")) {
+    return read(ctx, chapter, { label: "Your result", go: () => { path.stepDone(AREA, theme.id, "test"); ctx.go("test"); } },
+      { onSolved: (i, first) => keepPlace(theme, (x) => { if (!(i in x.test)) x.test[i] = first; }) });
+  }
+  const right = chapter.pages.filter((p, k) => place.test[k]).length;
+  body.innerHTML = `<div class="tr-result"><h3>${right} of ${chapter.pages.length} at the first try</h3>
+      <div class="pair tp-actions"><button class="btn quiet" id="tp-fresh">New puzzles</button>${nextRow(ctx, "test")}</div></div>
+    ${path.tiles(chapter.pages.map((p, k) => ({ id: String(k), name: p.head, pic: pagePic(chapter, p), tag: place.test[k] ? "✓" : "Look again" })))}
+    <button class="btn quiet tp-old" id="tp-again">Take the test again</button>`;
+  wireNext(ctx, "test");
+  path.wirePick(body, (k) => again(Number(k)));
+  document.getElementById("tp-again").onclick = () => again(0);
+  document.getElementById("tp-fresh").onclick = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
+}
+
 // ---- 1. The idea: it plays itself on a small position, then you play it.
 async function stepIdea(ctx) {
   const { theme, body } = ctx, line = demoLine(theme);
@@ -423,7 +512,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261224j" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261225d" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}

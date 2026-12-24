@@ -127,7 +127,8 @@ export function pages() {
       if (move.color !== me || !note) continue;
       const by = (side) => draw.filter((d) => d.replace("x", "").startsWith(`${side}:`)).map((d) => d.split(":")[1]);
       return { path: `/middlegame/${t.id}`, name: t.name, title: `${t.name}: chess tactics · e4c5`, picture: `tactic-${t.id}`, kicker: "Chess tactic", facts: t.say,
-        about: `${t.say} See it on a board, ${t.classic ? "find it in a famous game, " : ""}then practise it until you spot it by yourself.`,
+        about: t.course ? `${t.say} A full course: the theory behind it, the openings where it comes up, a famous game and a test.`
+          : `${t.say} See it on a board, ${t.classic ? "find it in a famous game, " : ""}then practise it until you spot it by yourself.`,
         board: { fen: chess.fen(), side: me, last: [move.from, move.to], arrows: by(me), theirs: by(me === "w" ? "b" : "w") } };
     }
     throw new Error(`${t.id}: no move with a note`);
