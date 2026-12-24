@@ -4,15 +4,15 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261224x";
-import * as aiCoach from "./coachaccess.js?v=20261224x";
-import { BOOKS } from "./authors.js?v=20261224x";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224x";
-import { boardSay as onBoard } from "./boardsay.js?v=20261224x";
-import { logAttempt } from "./traininglog.js?v=20261224x";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224x";
+import * as core from "./core.js?v=20261224y";
+import * as aiCoach from "./coachaccess.js?v=20261224y";
+import { BOOKS } from "./authors.js?v=20261224y";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261224y";
+import { boardSay as onBoard } from "./boardsay.js?v=20261224y";
+import { logAttempt } from "./traininglog.js?v=20261224y";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261224y";
 
-const V = "20261224x";
+const V = "20261224y";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -2796,13 +2796,7 @@ function played(uci) {
   o.tries += 1;
   if (run.routine && run.routine.strict) {
     slip(o);
-    // One try: the result says why the line's move, and why not yours when the course knows.
-    o.riftMiss = { right: numbered(fen, m.san), note: m.note || "", mine: numbered(fen, san), bad: (m.bad || []).find((b) => b.uci === uci) };
-    app.Board.react("bad");
-    o.revealed = true;
-    app.Board.show({ fen, legal: [], interactive: false, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
-      arrows: [{ uci: m.uci, color: app.MINE }] });
-    return routineFinish(o);
+    return oneTry(o, fen, uci);
   }
   const bad = (m.bad || []).find((b) => b.uci === uci);
   if (bad) { coach(numbered(fen, bad.san) + (bad.mark || "?"), bad.why); o.why = true; }
@@ -2812,6 +2806,26 @@ function played(uci) {
   app.Board.show({ fen, legal: freeMoves(fen, line, o.at), interactive: true, both: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null, arrows: hintMarks(o) });
   app.setNote(`Not ${san}. One more try.`);
   if (!bad) sayWhy(o, fen, uci);
+}
+
+// The Story's time rift has one try: the result says why the line's move, and why not yours. When the course has no words
+// for it, Stockfish has.
+async function oneTry(o, fen, uci) {
+  const { line, at } = o, m = line.moves[at], bad = (m.bad || []).find((b) => b.uci === uci);
+  const onBoard = (reply) => app.Board.show({ fen, legal: [], interactive: false, last: at ? squares(line.moves[at - 1].uci) : null,
+    arrows: [{ uci: m.uci, color: app.MINE }, ...app.tryArrows(uci, reply)] });
+  o.riftMiss = { right: numbered(fen, m.san), note: m.note || "", mine: numbered(fen, core.sanOf(fen, uci)), why: bad ? bad.why : "…" };
+  app.Board.react("bad");
+  o.revealed = true;
+  coach("", "");                               // his last words were about the move before, and they stand on the board
+  onBoard(null);
+  routineFinish(o);
+  if (bad) return;
+  const got = await lookAtTry(fen, uci, m.uci), row = document.getElementById("rift-why");
+  if (!row || row.textContent !== "…") return;           // gone on already
+  if (!got) return row.parentElement.remove();
+  row.textContent = got.mark ? got.text : "It is good too, but the line goes another way.";
+  if (got.reply) onBoard(got.reply);
 }
 
 // How bad a wrong try is, as Stockfish sees it: { mark: "?!", "?" or "??", text, reply }. The words keep the right move a secret.
@@ -3036,7 +3050,7 @@ function routineFinish(o) {
       <p class="muted">${written(line, line.moves.length, true)}</p>
       ${told && !h.eyebrow ? `<p class="course-plan"><b>Why ${esc(told.label)}</b> ${esc(told.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
-      ${o.riftMiss && o.riftMiss.bad ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> ${esc(o.riftMiss.bad.why)}</p>` : ""}
+      ${o.riftMiss ? `<p class="course-plan"><b>Why not ${esc(o.riftMiss.mine)}</b> <span id="rift-why">${esc(o.riftMiss.why)}</span></p>` : ""}
       ${line.plan ? `<p class="course-plan"><b>The plan</b> ${esc(line.plan.text)}</p>${planList(line)}` : ""}
     </div>`;
   const r = run;
