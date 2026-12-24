@@ -4,8 +4,8 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: puzzles, routine, openings, courses,
-//         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news; or
+//   view  the page it lives on (a data-view of a #nav button: road, puzzles, routine, openings, courses,
+//         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
 //         for one change: give only one of them a title.
@@ -129,11 +129,27 @@ export const NEW = [
   { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
   { id: "stats-sites", date: "2026-12-24", view: "stats", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
   { id: "coach-face", date: "2026-12-24", view: "courses", title: "The coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
+  { id: "profile-import", date: "2026-12-24", view: "import", title: "Import your games from the Profile menu" },
+  { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
+  { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
+  { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
+  { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
+  { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
+  { id: "course-dragon-ideas", date: "2026-12-24", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-24", "puzzles", "Puzzles go on only with the best move, and Play the solution plays best moves only"],
+  ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
+  ["2026-12-24", "home", "Game review on a phone: the board stays in view while you read on, and a move you tap shows on it at once"],
+  ["2026-12-24", "home", "Your game history says where each game was played, if you play on Lichess and on Chess.com"],
+  ["2026-12-24", "home", "Type the link of a game where your username goes, from Lichess or Chess.com, and its review opens"],
+  ["2026-12-24", "home", "From a review one tap brings you to that game on Lichess, at the same move, or on Chess.com"],
+  ["2026-12-24", "home", "Lichess ratings are counted as Lichess ratings: in the ladder, the courses picked for you and the reviews"],
+  ["2026-12-24", "home", "Loading games from Lichess: you see how many are in, and a name from the other site is found there"],
+  ["2026-12-24", "puzzles", "Your puzzles start at your puzzle rating on Lichess"],
   ["2026-12-24", "", "On a computer: the arrow keys step through every board, and the space bar goes on to the next puzzle"],
   ["2026-12-24", "quest", "Story: the card of a lesson stands beside the map on a computer and covers nothing of it"],
   ["2026-12-24", "", "Bigger boards on every computer: the page grows with your screen, and the logo, the tabs and the buttons share one row"],
