@@ -1,8 +1,8 @@
 // What someone puts on the Analysis board (board.js) by pasting it: the moves of a game (PGN), a position (FEN), or a
 // link from Lichess or Chess.com with one of them behind it.
 
-import { nameFrom, listAnyGames } from "./core.js?v=20261229a";
-import { Position, replay } from "./position.js?v=20261229a";
+import { nameFrom, listAnyGames } from "./core.js?v=20261229d";
+import { Position, replay } from "./position.js?v=20261229d";
 
 export const START = new Position().fen();
 const FEN = /(?:^|[^A-Za-z0-9])((?:[1-8pnbrqk]{1,8}\/){7}[1-8pnbrqk]{1,8})(?![A-Za-z0-9/])(?:[ _+]+([wb])(?![A-Za-z0-9])(?:[ _+]+([KQkq]{1,4}|-)(?:[ _+]+([a-h][36]|-)(?:[ _+]+(\d{1,3})(?:[ _+]+(\d{1,3}))?)?)?)?)?/i;

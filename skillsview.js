@@ -8,22 +8,22 @@
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261229a";
-import { drillIds, openingOf } from "./strategy.js?v=20261229a";
-import { example, openingCourse } from "./recommend.js?v=20261229a";
-import { OPENINGS } from "./openingsdata.js?v=20261229a";
-import { THEMES } from "./tacticsdata.js?v=20261229a";
-import { SCENARIOS } from "./endgames.js?v=20261229a";
-import { kindOf } from "./endpath.js?v=20261229a";
-import { puzzleThemes } from "./quest.js?v=20261229a";
-import { loadIndex } from "./courses.js?v=20261229a";
-import { shapesOf } from "./planshape.js?v=20261229a";
-import { planOf } from "./planskinds.js?v=20261229a";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261229a";
-import { ratingTiles } from "./skilltiles.js?v=20261229a";
-import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261229a";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261229d";
+import { drillIds, openingOf } from "./strategy.js?v=20261229d";
+import { example, openingCourse } from "./recommend.js?v=20261229d";
+import { OPENINGS } from "./openingsdata.js?v=20261229d";
+import { THEMES } from "./tacticsdata.js?v=20261229d";
+import { SCENARIOS } from "./endgames.js?v=20261229d";
+import { kindOf } from "./endpath.js?v=20261229d";
+import { puzzleThemes } from "./quest.js?v=20261229d";
+import { loadIndex } from "./courses.js?v=20261229d";
+import { shapesOf } from "./planshape.js?v=20261229d";
+import { planOf } from "./planskinds.js?v=20261229d";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261229d";
+import { ratingTiles } from "./skilltiles.js?v=20261229d";
+import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261229d";
 
-const V = "20261229a";
+const V = "20261229d";
 const WRONG = "#c94f4f", RIGHT = "#2e9e5b";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
