@@ -4,16 +4,16 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261226h";
-import * as aiCoach from "./coachaccess.js?v=20261226h";
-import { BOOKS } from "./authors.js?v=20261226h";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261226h";
-import { boardSay as onBoard } from "./boardsay.js?v=20261226h";
-import { logAttempt } from "./traininglog.js?v=20261226h";
-import { follow } from "./bookfollow.js?v=20261226h";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261226h";
+import * as core from "./core.js?v=20261226x";
+import * as aiCoach from "./coachaccess.js?v=20261226x";
+import { BOOKS } from "./authors.js?v=20261226x";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261226x";
+import { boardSay as onBoard } from "./boardsay.js?v=20261226x";
+import { logAttempt } from "./traininglog.js?v=20261226x";
+import { follow } from "./bookfollow.js?v=20261226x";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261226x";
 
-const V = "20261226h";
+const V = "20261226x";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -680,8 +680,15 @@ let bookEvents = null;                                 // the open book's key an
 let bookReading = false;                               // the voice goes on reading in the next section
 
 function showBook(course, questions, to = null, at = null) {
-  const posKey = `${bookKey(course)}.at`;
+  const posKey = `${bookKey(course)}.at`, readKey = `${bookKey(course)}.read`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
+  // A section that was read to its end is remembered: the Road to 2000 counts a chapter by them.
+  const sectionRead = (n) => {
+    try {
+      const list = JSON.parse(localStorage.getItem(readKey) || "[]");
+      if (Array.isArray(list) && !list.includes(n)) localStorage.setItem(readKey, JSON.stringify(list.concat(n).sort((x, y) => x - y)));
+    } catch (e) { /* private mode */ }
+  };
   app.setNav("books", { sub: course.id, name: course.title });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
@@ -1131,12 +1138,14 @@ function showBook(course, questions, to = null, at = null) {
     panel.board._vis = v;
     bookVis(panel.board);
   };
-  // When the text names a piece going there ("the knight comes to f6"), an arrow shows which piece.
+  // A square the text names turns red and a piece it names gets a ring (bookVis): while the voice reads,
+  // the sentence's marks do that; pointing at a square in the text does it for that square. When the text
+  // sends a piece there ("the knight comes to f6") and the board has not just played that move, one arrow
+  // shows which piece. Arrows from every piece that reaches the square come only with their board aid.
   const light = (name, pc = "", jump = true) => {
     const b = panel.board;
-    for (const x of b.querySelectorAll(".sq.book-say, .sq.book-from")) x.classList.remove("book-say", "book-from");
     b.querySelector(".book-arrow")?.remove();
-    if (!name) return;
+    if (!name) { if (b._point) { b._point = null; bookVis(b); } return; }
     // If the game on the board has that piece going there, show the board right after that move.
     // When it stands there already ("the knight on c6"), the text is about this position: the board stays.
     const o = panel.owner;
@@ -1146,14 +1155,13 @@ function showBook(course, questions, to = null, at = null) {
       const to = hits.find((i) => i >= o.at) || hits[hits.length - 1];
       if (to && to !== o.at) { if (o.take) o.take(0); o.go(to); }
     }
-    b.querySelector(`[data-sq="${name}"]`)?.classList.add("book-say");
-    const fen = b.dataset.fen;
+    if (!reader.on) { b._point = [[name, pc]]; bookVis(b); }
+    const fen = b.dataset.fen, opt = bookShow();
     if (!fen) return;
-    // The piece the text sends there, or else every piece that reaches the square: White's in blue, Black's in red.
-    const uci = pc && bookArrow(fen, b.dataset.last, name, pc);
-    const list = uci ? [[uci, IDEA]] : bookShow().text ? bookReach(fen, name, pc) : [];
+    // White's arrows are blue, Black's red.
+    const uci = opt.text && pc && bookArrow(fen, b.dataset.last, name, pc), at = uci && boardOf(fen)[uci.slice(0, 2)];
+    const list = uci && uci !== (b.dataset.last || "").slice(0, 4) ? [[uci, at && at === at.toUpperCase() ? IDEA : THREAT]] : opt.aim ? bookReach(fen, name, pc) : [];
     if (!list.length) return;
-    for (const [u] of list) b.querySelector(`[data-sq="${u.slice(0, 2)}"]`)?.classList.add("book-from");
     const grid = b.querySelector(".mini-board") || b;
     grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-arrow" viewBox="0 0 8 8" preserveAspectRatio="none">${list.map(([u, c]) => miniArrow(u, c, b.dataset.side === "b")).join("")}</svg>`);
   };
@@ -1229,14 +1237,16 @@ function showBook(course, questions, to = null, at = null) {
     }
     const mv = !told && (span.querySelector(".book-mv") || (span.matches(".book-mv") ? span : null));
     if (mv) point(mv);
-    // While a sentence is read, every square it names turns red and every piece it names gets a circle.
+    // A square the sentence names turns red and a piece it names gets a circle when the voice says it,
+    // never before. They stay until the sentence ends.
     const raw = paraRaw[Number(para.dataset.para)];
     if (raw) {
       const end = (k) => /[.!?:]['”")]*$/.test(raw[k]) && !/^\d+\.+$/.test(raw[k]);
       let a = w; while (a > 0 && !end(a - 1)) a--;
       let b = w; while (b < raw.length - 1 && !end(b)) b++;
-      const key = `${p}:${a}`;
-      if (reader.sent !== key) { reader.sent = key; panel.board._marks = sentenceMarks(raw.slice(a, b + 1)); bookVis(panel.board); }
+      const marks = sentenceMarks(raw.slice(a, b + 1)).filter(([, , k]) => a + k <= w);
+      const key = `${p}:${a}:${marks.length}`;
+      if (reader.sent !== key) { reader.sent = key; panel.board._marks = marks; bookVis(panel.board); }
     }
     if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc, !told); reader.lit = { p, w }; }
     else if (reader.lit && (reader.lit.p !== p || w - reader.lit.w > 5)) { light(null); reader.lit = null; }     // a square stays lit for a few words
@@ -1292,6 +1302,7 @@ function showBook(course, questions, to = null, at = null) {
       reader.audio.preload = "auto";
       reader.audio.onended = () => {
         setRead(false);
+        sectionRead(c);
         if (!lastSection && stage.isConnected) { bookReading = true; showBook(course, questions, c + 1, 0); }
       };
       reader.from(pages[cur].querySelector("[data-para] .w"));
@@ -1316,10 +1327,11 @@ function showBook(course, questions, to = null, at = null) {
     page.querySelector('[data-flip="-1"]').disabled = cur === 0 && c === 0;
     page.querySelector('[data-flip="1"]').disabled = cur + 1 >= pages.length && lastSection;
     try { localStorage.setItem(posKey, JSON.stringify({ c, i: first(pages[cur]) })); } catch (e) { /* private mode */ }
+    if (lastSection && cur + 1 >= pages.length) sectionRead(c);
   };
   const flip = (dir) => {
     const n = cur + dir;
-    if (n >= pages.length) { if (!lastSection) showBook(course, questions, c + 1, 0); return; }
+    if (n >= pages.length) { sectionRead(c); if (!lastSection) showBook(course, questions, c + 1, 0); return; }
     if (n < 0) { if (c > 0) showBook(course, questions, c - 1, "end"); return; }
     show(n, dir);
     if (reader.on) reader.from(pages[cur].querySelector("[data-para] .w"));          // the voice follows a page you turn
@@ -1376,28 +1388,53 @@ function bookSquares(fen, side, last) {
 
 // A still board in `el` for `fen`, seen from `side`, with each square named in data-sq.
 function bookDraw(el, fen, side, last = []) {
+  el._point = null;
   el.innerHTML = bookSquares(fen, side, last);
   Object.assign(el.dataset, { fen, side, last: last.join("") });
   const grid = el.querySelector(".mini-board") || el;
   if (last.length === 2) grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows book-last" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(last.join(""), BRANCH, side === "b")}</svg>`);
   setTimeout(() => bookVis(el), 0);
 }
-// Which pictures a sentence asks for: "h" a heat map of control, "t" the pieces under attack.
-const HEAT_WORDS = /^(control\w*|command\w*|cover\w*|centre|center|central\w*|space|mobil\w*|squares?|influence|cramp\w*|freedom|free|outposts?|files?|diagonals?|ranks?|develop\w*|activ\w*|tension|mobilisation|mobilization|domina\w*|occup\w*|blockade\w*|grip|strong|weak\w*|holes?)$/i;
-const THREAT_WORDS = /^(attack\w*|threat\w*|win\w*|won|captur\w*|take|takes|taking|took|hang\w*|tactic\w*|fork\w*|pin\w*|pinned|trap\w*|check|mate|checkmate|lose|loses|losing|lost|grab\w*|snatch\w*|hunt\w*|danger\w*|exchange\w*|trade\w*|traded|defen\w*|protect\w*|guard\w*|undefended|loose)$/i;
+// What a sentence has said so far, at each of its words, for the arrows that show it: "t" if it speaks of
+// an attack or a threat, "c" if of what a piece covers, "s" if the part of the sentence with that word
+// (up to a comma) names a square; then the kinds of piece named before that word ("the bishop attacks"),
+// after it ("attacks the knight") and after "with" or "by" ("covers it with the bishop"); then the squares
+// that part has named so far, before the verb ("the pawn on d4 attacks") and after it ("... the knight on
+// c5"). A question or a sentence that only supposes ("if", "would", "Shall I ...?") draws nothing. The
+// board shows only what the voice has said: each word adds to its sentence when it is read.
+const THREAT_WORDS = /^(attack\w*|threat\w*|win|wins|winning|hang\w*|fork\w*|pin|pins|pinned|pinning|trap\w*|danger\w*|undefended|unprotected|loose)$/i;
 const COVER_WORDS = /^(cover\w*|control\w*|guard\w*|protect\w*|defend\w*|watch\w*|aim\w*|eye\w*|rak\w*|sweep\w*|command\w*|bear|bears|bearing|hit|hits|x-ray\w*|pin\w*|attack\w*|see|sees)$/i;
+const SUPPOSE_WORDS = /^(if|would|could|might|unless|suppose|imagine|should|shall|wouldnt|couldnt)$/i;
 const PIECE_LETTER = { knight: "n", knights: "n", bishop: "b", bishops: "b", rook: "r", rooks: "r", queen: "q", queens: "q", king: "k", pawn: "p", pawns: "p" };
 function sentenceVis(raw) {
-  const out = new Array(raw.length).fill("");
+  const out = [], square = (w) => (w.match(/^[("“]*([a-h][1-8])[.,;:!?)”"]*$/) || [])[1];
+  const bare = (w) => w.replace(/[^A-Za-z]/g, "");
   let from = 0;
-  for (let k = 0; k <= raw.length; k++) {
-    if (k < raw.length && !/[.!?]["”)]*$/.test(raw[k])) continue;
-    const words = raw.slice(from, k + 1).map((w) => w.replace(/[^A-Za-z]/g, ""));
-    const pcs = words.some((w) => COVER_WORDS.test(w)) ? [...new Set(words.map((w) => PIECE_LETTER[w.toLowerCase()]).filter((x) => x && x !== "k" && x !== "p"))].join("") : "";
-    const sqs = raw.slice(from, k + 1).map((w) => (w.match(/^[("“]*([a-h][1-8])[.,;:!?)”"]*$/) || [])[1]).filter(Boolean).join("");
-    const v = (words.some((w) => HEAT_WORDS.test(w)) ? "h" : "") + (words.some((w) => THREAT_WORDS.test(w)) ? "t" : "") + (pcs ? `c${pcs}` : "") + (sqs ? `|${sqs}` : "");
-    for (let j = from; j <= Math.min(k, raw.length - 1); j++) out[j] = v;
-    from = k + 1;
+  while (from < raw.length) {
+    let to = from;
+    while (to < raw.length - 1 && !/[.!?]["”)]*$/.test(raw[to])) to++;
+    const words = raw.slice(from, to + 1).map(bare);
+    const supposes = /\?["”)]*$/.test(raw[to]) || words.some((w) => SUPPOSE_WORDS.test(w)) || /^(had|were|never|avoid|dont)$/i.test(words[0] || "") || /^do$/i.test(words[0] || "") && /^not$/i.test(words[1] || "");
+    // The verb and the part of the sentence it stands in.
+    const at = supposes ? -1 : words.findIndex((w) => THREAT_WORDS.test(w) || COVER_WORDS.test(w)), verb = at < 0 ? -1 : from + at;
+    const pause = (k) => /[,;:—]["”)]*$/.test(raw[k]);
+    let cs = verb, ce = verb;
+    if (verb >= 0) { while (cs > from && !pause(cs - 1)) cs--; while (ce < to && !pause(ce)) ce++; }
+    const names = verb >= 0 && raw.slice(cs, ce + 1).some(square);
+    const pre = new Set(), post = new Set(), by = new Set(), before = [], after = [];
+    let flags = "";
+    for (let k = from; k <= to; k++) {
+      const w = words[k - from], kind = PIECE_LETTER[w.toLowerCase()];
+      if (verb >= 0 && k >= verb && THREAT_WORDS.test(w) && !flags.includes("t")) flags += "t";
+      if (verb >= 0 && k >= verb && COVER_WORDS.test(w) && !flags.includes("c")) flags += "c";
+      if (kind) {
+        if (verb < 0 || k < verb) pre.add(kind);
+        else if (k > verb) { post.add(kind); if (/^(with|by)$/i.test(words[k - from - 1] || "") || /^(with|by)$/i.test(words[k - from - 2] || "")) by.add(kind); }
+      }
+      if (k >= cs && k <= ce && square(raw[k])) (k < verb ? before : after).push(square(raw[k]));
+      out[k] = flags ? `${flags}${names ? "s" : ""}:${[...pre].join("")}:${[...post].join("")}:${[...by].join("")}|${before.join("")}/${after.join("")}` : "";
+    }
+    from = to + 1;
   }
   return out;
 }
@@ -1405,9 +1442,11 @@ function sentenceVis(raw) {
 // Draw the pictures the board's _vis asks for (see sentenceVis) over the board `el`.
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 // Board aids. "text" = arrows for what the sentence talks about; the rest are extra pictures you
-// switch on yourself. Only the quiet ones are on by default.
+// switch on yourself. By default the board shows only what the text says, so a ring or a red square
+// always means the text names it. (Saves made before v 2 had Loose pieces on by default: it goes off.)
 const BOOK_AIDS = [
   ["text", "Text arrows"],
+  ["aim", "Arrows to named squares"],
   ["danger", "Loose pieces"],
   ["heat", "Control"],
   ["count", "Attackers"],
@@ -1419,7 +1458,8 @@ const BOOK_AIDS = [
 const bookShow = () => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("chess-coach.book-aids") || "{}"); } catch (e) { /* none */ }
-  return { text: true, danger: true, heat: false, count: false, king: false, hits: false, pins: false, reach: false, ...saved };
+  if (saved.v !== 2) delete saved.danger;
+  return { text: true, aim: false, danger: false, heat: false, count: false, king: false, hits: false, pins: false, reach: false, ...saved, v: 2 };
 };
 const boardOf = (fen) => {
   const at = {};
@@ -1440,6 +1480,7 @@ function rays(cover, sq, white, knight) {
 const fat = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.24"').replace('opacity="0.92"', 'opacity="0.7"');
 const thin = (svg) => svg.replace('stroke-width="0.17"', 'stroke-width="0.1"').replace('opacity="0.92"', 'opacity="0.55"');
 // The squares and pieces a sentence names: "e4" -> a square; "the e4 pawn", "the knight on c6" -> a piece.
+// Each one as [square, piece or "", the number of the word that names it].
 const PIECE_WORD = { knight: "n", bishop: "b", rook: "r", queen: "q", king: "k", pawn: "p" };
 function sentenceMarks(raw) {
   const out = [], word = (t) => (t || "").toLowerCase().replace(/[^a-z-]/g, "");
@@ -1449,18 +1490,19 @@ function sentenceMarks(raw) {
     if (!m || (!m[2] && /^[("“]*(\d+\.+|\.\.\.)?([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x?[a-h]?[1-8]|O-O)[+#!?]*,?$/.test(raw[k - 1] || "") && /\d\.|[KQRBNO]/.test(raw[k - 1]))) return;     // "1.e4 e5": a move, not a square
     let pc = m[2] ? "p" : piece(raw[k + 1]);
     if (!pc && /^(on|at|from)$/.test(word(raw[k - 1]))) pc = piece(raw[k - 2]);
-    out.push([m[1], pc]);
+    out.push([m[1], pc, k]);
   });
   return out;
 }
 
 function bookVis(el) {
   for (const x of el.querySelectorAll(".book-mark")) x.remove();
-  if (el._marks && el._marks.length && el.dataset.fen) {
+  const said = [...(el._marks || []), ...(el._point || [])];
+  if (said.length && el.dataset.fen) {
     const at = boardOf(el.dataset.fen), flip = el.dataset.side === "b", grid = el.querySelector(".mini-board") || el;
     const xy = (sq) => { const x = "abcdefgh".indexOf(sq[0]), y = 8 - Number(sq[1]); return flip ? [7 - x, 7 - y] : [x, y]; };
     // A piece that is not on the board yet (the board still shows the last example) waits for its board.
-    const shapes = el._marks.filter(([sq, pc]) => !pc || (at[sq] || "").toLowerCase() === pc).map(([sq, pc]) => {
+    const shapes = said.filter(([sq, pc]) => !pc || (at[sq] || "").toLowerCase() === pc).map(([sq, pc]) => {
       const [x, y] = xy(sq);
       return pc
         ? `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.44" class="book-ring"/>`
@@ -1470,7 +1512,7 @@ function bookVis(el) {
   }
   for (const x of el.querySelectorAll(".book-heat, .book-threat, .book-cover, .book-danger, .book-count, .book-kz, .book-aid")) x.remove();
   for (const x of el.querySelectorAll(".sq.book-check")) x.classList.remove("book-check");
-  const [flags = "", named = ""] = (el._vis || "").split("|"), fen = el.dataset.fen, opt = bookShow();
+  const [head = "", named = ""] = (el._vis || "").split("|"), [flags = "", pre = "", post = "", by = ""] = head.split(":"), fen = el.dataset.fen, opt = bookShow();
   if (!fen) return;
   let cover;
   try { cover = core.coverage(fen); } catch { return; }
@@ -1479,15 +1521,15 @@ function bookVis(el) {
   const flipped = el.dataset.side === "b", grid = el.querySelector(".mini-board") || el;
   const box = (sq) => el.querySelector(`[data-sq="${sq}"]`);
   const svg = (cls, arrows) => arrows.length && grid.insertAdjacentHTML("beforeend", `<svg class="mini-arrows ${cls}" viewBox="0 0 8 8" preserveAspectRatio="none">${arrows.join("")}</svg>`);
-  // Loose pieces: a thin red ring on a piece that can be taken for free (or by a cheaper piece), a red glow on a king in check.
-  if (opt.danger) {
-    for (const [sq, c] of Object.entries(pieceAt)) {
-      const white = isWhite(sq), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
-      if (!them.length) continue;
-      if (kind(sq) === "k") { box(sq)?.classList.add("book-check"); continue; }
-      const cheap = Math.min(...them.map((s) => WORTH[kind(s)]));
-      if (!us.length || cheap < WORTH[c.toLowerCase()]) box(sq)?.insertAdjacentHTML("beforeend", `<i class="book-danger"></i>`);
-    }
+  // A red glow on a king in check. Loose pieces, when switched on: a thin red ring on a piece that can be
+  // taken for free, or by a cheaper piece.
+  for (const [sq, c] of Object.entries(pieceAt)) {
+    const white = isWhite(sq), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
+    if (!them.length) continue;
+    if (kind(sq) === "k") { box(sq)?.classList.add("book-check"); continue; }
+    if (!opt.danger) continue;
+    const cheap = Math.min(...them.map((s) => WORTH[kind(s)]));
+    if (!us.length || cheap < WORTH[c.toLowerCase()]) box(sq)?.insertAdjacentHTML("beforeend", `<i class="book-danger"></i>`);
   }
   // Control: a heat map, blue where White has more pieces on a square, red where Black has.
   if (opt.heat) {
@@ -1559,37 +1601,48 @@ function bookVis(el) {
     svg("book-aid", out);
   }
   if (!opt.text) return;
-  // What the sentence talks about. "The bishop covers ...": big arrows along the lines of THAT bishop:
+  // What the sentence has said so far, in few arrows: three at most, none that the last move's arrow
+  // already shows, and none twice. A sentence that names a square draws nothing before the voice says it.
+  const [here = "", there = ""] = named.split("/"), subject = here.match(/[a-h][1-8]/g) || [], objects = there.match(/[a-h][1-8]/g) || [];
+  const sqs = [...subject, ...objects], last = (el.dataset.last || "").slice(0, 4), drawn = new Set([last]);
+  if (!sqs.length && flags.includes("s")) return;
+  let room = 3;
+  const add = (u, colour, out, look = (x) => x) => { if (room > 0 && !drawn.has(u)) { drawn.add(u); room--; out.push(look(miniArrow(u, colour, flipped))); } };
+  // "The bishop covers ..." or "... covers it with the bishop": big arrows along the lines of THAT bishop:
   // the one that just moved, or the one that reaches the square the sentence names, or the only one there is.
-  const cv = flags.match(/c([nbrq]+)/);
+  const cv = flags.includes("c") && (pre + by).replace(/[kp]/g, "");
   if (cv) {
-    const of = Object.keys(pieceAt).filter((s) => cv[1].includes(kind(s)));
-    const last = el.dataset.last && el.dataset.last.slice(2, 4);
-    const sqs = named.match(/[a-h][1-8]/g) || [];
-    let pick = of.filter((s) => s === last);
+    const of = Object.keys(pieceAt).filter((s) => cv.includes(kind(s)));
+    let pick = of.filter((s) => s === last.slice(2, 4));
     if (!pick.length && sqs.length) pick = of.filter((s) => sqs.some((t) => t === s || cover[t] && cover[t][isWhite(s) ? 0 : 1].includes(s)));
     if (!pick.length && of.length === 1) pick = of;
-    const out = [];
-    // With squares named, only the arrows to those squares; otherwise every line of that one piece.
+    // With squares named, only the arrows to those squares; otherwise the two longest lines of that one piece.
     const to = (sq) => sqs.filter((t) => t !== sq && cover[t] && cover[t][isWhite(sq) ? 0 : 1].includes(sq));
+    const far = (u) => Math.max(Math.abs(u.charCodeAt(2) - u.charCodeAt(0)), Math.abs(u.charCodeAt(3) - u.charCodeAt(1)));
+    const out = [];
     for (const sq of pick.slice(0, 2)) {
-      const list = sqs.length ? to(sq).map((t) => sq + t) : pick.length === 1 ? rays(cover, sq, isWhite(sq), kind(sq) === "n") : [];
-      for (const u of list.slice(0, 8)) out.push(fat(miniArrow(u, isWhite(sq) ? IDEA : THREAT, flipped)));
+      const list = sqs.length ? to(sq).map((t) => sq + t) : pick.length === 1 ? rays(cover, sq, isWhite(sq), kind(sq) === "n").sort((x, y) => far(y) - far(x)).slice(0, 2) : [];
+      for (const u of list) add(u, isWhite(sq) ? IDEA : THREAT, out, fat);
     }
     svg("book-cover", out);
   }
-  // "... attacks / wins / threatens ...": the two most valuable pieces that can be won, with the arrow of the piece that wins them.
+  // "... attacks / threatens / wins ...": an arrow onto what the sentence names after the verb: a piece on
+  // a square it names, from its attacker on a square named before the verb ("the pawn on d4 attacks"), or
+  // of the kind named before it ("the bishop attacks"), or else its cheapest; or a piece of the kind named
+  // after the verb that the piece which just moved now attacks. Two at most, the most valuable first.
   if (flags.includes("t")) {
-    const arrows = [];
-    for (const [sq, c] of Object.entries(pieceAt)) {
-      const white = isWhite(sq), them = cover[sq][white ? 1 : 0], us = cover[sq][white ? 0 : 1];
-      if (!them.length || kind(sq) === "k") continue;
-      const cheap = them.reduce((m, s) => (WORTH[kind(s)] < WORTH[kind(m)] ? s : m));
-      const worth = WORTH[c.toLowerCase()];
-      if (!us.length || WORTH[kind(cheap)] < worth) arrows.push([cheap + sq, worth]);
-    }
-    arrows.sort((a, b) => b[1] - a[1]);
-    svg("book-threat", arrows.slice(0, 2).map(([u]) => miniArrow(u, THREAT, flipped)));
+    const who = pre + by, prey = [...post].filter((k) => !by.includes(k)).join("");
+    const attacker = (sq) => {
+      const them = cover[sq][isWhite(sq) ? 1 : 0];
+      const list = [them.filter((s) => subject.includes(s)), them.filter((s) => who.includes(kind(s))), them].find((x) => x.length) || [];
+      return list.length ? list.reduce((m, s) => (WORTH[kind(s)] < WORTH[kind(m)] ? s : m)) : "";
+    };
+    const mover = last.slice(2, 4);
+    let hits = [...new Set(objects)].filter((s) => pieceAt[s] && kind(s) !== "k" && attacker(s)).map((s) => [attacker(s), s]);
+    if (!hits.length && pieceAt[mover]) hits = Object.keys(pieceAt).filter((s) => prey.includes(kind(s)) && kind(s) !== "k" && isWhite(s) !== isWhite(mover) && cover[s][isWhite(mover) ? 0 : 1].includes(mover)).map((s) => [mover, s]);
+    const out = [];
+    for (const [f, s] of hits.sort((x, y) => WORTH[kind(y[1])] - WORTH[kind(x[1])]).slice(0, 2)) add(f + s, THREAT, out);
+    svg("book-threat", out);
   }
 }
 

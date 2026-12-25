@@ -219,6 +219,12 @@ export async function chesscomById(download, names, id, report, months = 3) {
   return "";
 }
 
+/** What else Lichess hands out by its link: a chapter of a study as PGN, or the moves that lead to a puzzle. */
+export async function lichessPath(download, path) {
+  const text = await download(`https://lichess.org/api/${path}`);
+  return path.startsWith("puzzle") ? JSON.parse(text).game.pgn : text;
+}
+
 /** Someone else's newest games from either site, at least `max` where there are as many, no more than `months` of Chess.com. */
 export async function gamesOf(download, site, name, { max, months }, report) {
   if (site === "lichess") return lichessGames(download, name, { max, speeds: USUAL }, report);

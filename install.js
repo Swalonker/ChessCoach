@@ -40,7 +40,7 @@ function steps() {
   // An iPhone keeps the app's storage apart from Safari's.
   const apart = iphone ? `<p class="muted">The app starts empty on an iPhone. Log in there, or load your games again.</p>` : "";
   const box = document.createElement("dialog");
-  box.className = "card install-steps";
+  box.className = "card window install-steps";
   box.setAttribute("aria-labelledby", "install-title");
   box.innerHTML = `<h2 id="install-title">Add e4c5 to your home screen</h2>
     <ol>${list.filter(Boolean).map((s) => `<li>${s}</li>`).join("")}</ol>${apart}<button class="btn" autofocus>Got it</button>`;
