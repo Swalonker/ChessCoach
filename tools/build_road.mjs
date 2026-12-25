@@ -6,8 +6,9 @@
 // A book is a list of sections; a section that begins a chapter says so (`part`). The road
 // puts a book on its way chapter by chapter, and a chapter is done when its lines are learnt.
 // To know which lines belong to a chapter without loading a whole book, the page reads
-// courses/road.json: per book its chapters, each with the section it opens at (`at`), how many
-// lines it has (`n`, in the order of courses/index.json) and a picture (a diagram of its first line).
+// courses/road.json: per book its chapters, each with the section it opens at (`at`) and the one after its
+// last (`to`), how many lines it has (`n`, in the order of courses/index.json) and a picture (a diagram of
+// its first line). A chapter is also done when its sections were read to their end.
 //
 // It runs with every build of the courses. When courses/road.json does not fit a book any more, the
 // page shows that book as one stop; a chapter that roaddata.js does not name follows the book's last stop.
@@ -43,14 +44,14 @@ function picture(course, lines) {
   return lines.length ? at(course, lines[0], Math.round((lines[0].moves.length * 2) / 3)) : {};
 }
 
-/** The chapters of one book: [{ title, of, no, at, n, fen, side, last }]. */
+/** The chapters of one book: [{ title, of, no, at, to, n, fen, side, last }]. */
 export function chaptersOf(id) {
   const course = read(`courses/${id}.json`), out = [];
   course.chapters.forEach((section, at) => {
     if (section.part || !out.length) out.push({ title: (section.part && section.part.title) || section.title, of: (section.part && section.part.of) || "", no: (section.part && section.part.no) || "", at, lines: [] });
     out[out.length - 1].lines.push(...section.lines);
   });
-  return out.map(({ lines, ...chapter }) => ({ ...chapter, n: lines.length, ...picture(course, lines) }));
+  return out.map(({ lines, ...chapter }, i) => ({ ...chapter, to: out[i + 1] ? out[i + 1].at : course.chapters.length, n: lines.length, ...picture(course, lines) }));
 }
 
 /** courses/road.json as it should be now. */
