@@ -144,6 +144,7 @@ export const NEW = [
   { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4, London, Ruy Lopez: they leave the book, you find the answer" },
   { id: "board-share", date: "2026-12-25", view: "board", title: "Analysis board: share your position as a link, or copy it for Lichess and Chess.com" },
   { id: "endgame-classics", date: "2026-12-25", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
+  { id: "habits", date: "2026-12-25", view: "puzzles", title: "Your habits: the thinking mistake behind your lost points, with a lesson from your own games" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
