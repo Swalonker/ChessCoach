@@ -1,30 +1,37 @@
-// The endgame path (Learn > Endgames): pick an ending on a board, then four
+// The endgame path (Learn > Endgames): pick an ending on a board, then five
 // steps for it. 1 The idea: the ending played through on a board, the coach
 // saying why. 2 A famous game with this ending, in which you find the moves
 // (the board of coursesview.js routineLine). 3 Play it out against the engine
-// (the board of app.js showEndgame). 4 Your games: where endings of this kind
-// came up in your own games.
+// (the board of app.js showEndgame). 4 The test: boards you have not seen, some
+// of them look-alikes where the idea does not work (the reader of the tactics
+// courses, tacticread.js). 5 Your games: where endings of this kind came up in
+// your own games.
 // The positions and their ideas are endgames.js, the lines endlines.js (built
 // and engine-checked by tools/build_endlines.mjs), the games endclassics.js
-// (tools/check_endclassics.mjs), the look learnpath.js.
+// (tools/check_endclassics.mjs), the tests courses/endtests/<id>.json (written in
+// tools/endtests/, built by tools/build_endtests.mjs), the look learnpath.js.
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261227m";
-import { ENDLINES } from "./endlines.js?v=20261227m";
-import { END_CLASSICS } from "./endclassics.js?v=20261227m";
-import { Chess } from "./chess.js?v=20261227m";
-import { PIECES } from "./pieces.js?v=20261227m";
-import { newTag } from "./whatsnew.js?v=20261227m";
-import * as LP from "./learnpath.js?v=20261227m";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261227p";
+import { ENDLINES } from "./endlines.js?v=20261227p";
+import { END_CLASSICS } from "./endclassics.js?v=20261227p";
+import { Chess } from "./chess.js?v=20261227p";
+import { PIECES } from "./pieces.js?v=20261227p";
+import { newTag } from "./whatsnew.js?v=20261227p";
+import * as LP from "./learnpath.js?v=20261227p";
+import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261227p";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
 const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
   "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
-const V = "20261227m";
-const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["games", "Your games"]];
+const V = "20261227p";
+const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
+const TESTED = ["mates", "pawns", "rooks"];      // the kinds of endings that have a test so far
+const stepsOf = (sc) => STEPS.filter(([id]) => id !== "test" || TESTED.includes(scenario(sc.id).type.id));    // the tiles of a kind come without their type
+const stepAfter = (sc, id) => { const list = stepsOf(sc); return list[list.findIndex((s) => s[0] === id) + 1]; };
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
 const END_WORDS = { mate: "Checkmate.", draw: "A draw.", queen: "The pawn queens.", bare: "Only a basic mate is left.",
   ahead: "Material is won.", held: "They get nowhere: a draw.", more: "From here it is the same work to the end." };
@@ -151,9 +158,9 @@ export function showEndpath(deps, kind) {
       <div class="end-list">
         <h2 class="section">${esc(type.name)}${newTag("endgame-path") || newTag("endgame-classics")}</h2>
         ${LP.tiles(type.items.map((sc) => {
-          const p = LP.progress(AREA, sc.id), n = STEPS.filter(([id]) => (id === "play" ? done[sc.id] : p.done.includes(id))).length;
+          const p = LP.progress(AREA, sc.id), steps = stepsOf(sc), n = steps.filter(([id]) => (id === "play" ? done[sc.id] : p.done.includes(id))).length;
           return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === next.id,
-            tag: n === STEPS.length ? "✓ Done" : n ? `${n} of ${STEPS.length}` : sc.goal === "win" ? "Win" : "Draw" };
+            tag: n === steps.length ? "✓ Done" : n ? `${n} of ${steps.length}` : sc.goal === "win" ? "Win" : "Draw" };
         }))}
         ${games.length ? `<h3 class="section">In your games</h3>${gamesBar(games)}${gameTiles(games.slice(0, 4))}` : ""}
         <div class="end-more">
@@ -208,9 +215,11 @@ function stepList(sc) {
   const p = LP.progress(AREA, sc.id), played = endgameProgress()[sc.id], line = frames(sc);
   const mine = yourEndings().find((e) => e.kind === sc.type.id);
   const end = line[line.length - 1];
+  const half = line[Math.floor(line.length / 2)];
   const pics = { idea: () => startPicture(sc, "s1"), classic: () => momentPicture(sc, "s2"), play: () => picture(end.fen, sideOf(sc), [], end.last),
+    test: () => picture(half.fen, sideOf(sc), [], half.last),
     games: () => (mine ? picture(mine.fen, mine.game.colour === "Black" ? "b" : "w", [], mine.last) : picture(sc.fen, sideOf(sc))) };
-  return STEPS.map(([id, name]) => ({ id, name, pic: pics[id](), done: id === "play" ? Boolean(played) : p.done.includes(id) }));
+  return stepsOf(sc).map(([id, name]) => ({ id, name, pic: pics[id](), done: id === "play" ? Boolean(played) : p.done.includes(id) }));
 }
 
 /** One ending: its steps, the open one below them. `step` opens that step. */
@@ -221,7 +230,8 @@ export function showPath(deps, id, step) {
   if (!sc) return showEndpath(deps);
   app.setNav("endgames", { sub: sc.id, name: sc.name });
   const p = LP.progress(AREA, sc.id);
-  let at = STEPS.some((s) => s[0] === step) ? step : STEPS.some((s) => s[0] === p.at) ? p.at : "idea";
+  const has = (x) => stepsOf(sc).some((s) => s[0] === x);
+  let at = has(step) ? step : has(p.at) ? p.at : "idea";
   app.view.innerHTML = LP.shell({ back: "Endgames", pic: startPicture(sc, "head"), eyebrow: `${sc.type.name} · ${sc.goal === "win" ? "win" : "draw"}`,
     title: sc.name, steps: stepList(sc), at });
   app.view.querySelector(".path").classList.add("end-path", "seeing");
@@ -232,9 +242,11 @@ export function showPath(deps, id, step) {
     LP.stepAt(AREA, sc.id, to);
     LP.drawSteps(app.view, stepList(sc), at, open);
     const body = document.getElementById("path-body");
+    testLook(false);
     if (to === "idea") ideaStep(sc, body, open);
     else if (to === "classic") classicStep(sc, body, open);
     else if (to === "play") playStep(sc, body);
+    else if (to === "test") testStep(sc, body, open);
     else gamesStep(sc, body, open);
   };
   LP.wireShell(app.view, open, () => { window.scrollTo(0, 0); showEndpath(app, sc.type.id); });
@@ -431,18 +443,86 @@ function playStep(sc, body) {
         <ol class="end-ideas">${sc.ideas.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>
         ${played ? `<p class="end-state">${played.clean ? "✓ Done without a slip" : "✓ Done with help"}</p>` : ""}
         <button class="btn" id="end-play">${played ? "Play it again" : "Play against the engine"}</button>
-        ${played ? LP.nextButton(stepName("games")) : ""}
+        ${played ? LP.nextButton(stepAfter(sc, "play")[1]) : ""}
       </div></div>`;
   document.getElementById("end-play").onclick = () => {
     window.scrollTo(0, 0);
     app.track("endgame-path-play");
-    app.play(SCENARIOS.findIndex((x) => x.id === sc.id), (to) => showPath(app, sc.id, to || "play"));
+    app.play(SCENARIOS.findIndex((x) => x.id === sc.id), stepAfter(sc, "play"), (to) => showPath(app, sc.id, to || "play"));
   };
   const next = document.getElementById("path-next");
-  if (next) next.onclick = () => { window.scrollTo(0, 0); showPath(app, sc.id, "games"); };
+  if (next) next.onclick = () => { window.scrollTo(0, 0); showPath(app, sc.id, stepAfter(sc, "play")[0]); };
 }
 
-// ---- step 4: your games ------------------------------------------------------
+// ---- step 4: the test --------------------------------------------------------
+// Four to six boards in a row, one question each; then how it went, with every board to look at again.
+const TEST = "chess-coach.endtests";   // { <ending>: { at: page, done, right: { <page>: at the first try } } }
+const places = () => { try { return JSON.parse(localStorage.getItem(TEST)) || {}; } catch (err) { return {}; } };
+const placeIn = (id) => ({ at: 0, done: false, right: {}, ...places()[id] });
+function keepPlace(id, change) {
+  const now = { ...placeIn(id), ...change };
+  try { localStorage.setItem(TEST, JSON.stringify({ ...places(), [id]: now })); } catch (err) { /* this visit only */ }
+}
+const tests = new Map();
+let reader = null;             // the test on the board, to stop when you leave it
+async function loadTest(id) {
+  if (!tests.has(id)) {
+    const res = await fetch(new URL(`./courses/endtests/${id}.json?v=${V}`, import.meta.url));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    tests.set(id, await res.json());
+  }
+  return tests.get(id);
+}
+// While a board of the test is open the page looks like a tactics course: "3 / 5" beside the title.
+function testLook(on) {
+  if (reader) { reader.stop(); reader = null; }
+  const path = app.view.querySelector(".path"), n = path.querySelector(".tr-n");
+  path.classList.toggle("tp-course", on);
+  if (n) n.remove();
+  if (on) path.querySelector(".path-head").insertAdjacentHTML("beforeend", `<span class="tr-n"></span>`);
+}
+async function testStep(sc, body, open) {
+  let test;
+  body.innerHTML = "";
+  try { test = await loadTest(sc.id); } catch (err) {
+    if (!body.isConnected) return;
+    body.innerHTML = `<div class="card end-none"><h2>The test did not load</h2><button class="btn" id="end-again">Try again</button></div>`;
+    document.getElementById("end-again").onclick = () => open("test");
+    return;
+  }
+  if (!body.isConnected || body.innerHTML || LP.progress(AREA, sc.id).at !== "test") return;      // another step was opened meanwhile
+  const place = placeIn(sc.id), pages = test.pages;
+  if (place.done) return testResult(sc, body, open, test, place);
+  testLook(true);
+  const count = app.view.querySelector(".tr-n");
+  reader = readChapter(body, test, { Board: app.Board, face: `<img src="art/ai-coach.webp?v=${app.V}" alt="Coach">`, at: place.at, title: stepName("test"),
+    onPage: (i) => { count.textContent = `${i + 1} / ${pages.length}`; keepPlace(sc.id, { at: i }); },
+    onSolved: (i, first) => { const { right } = placeIn(sc.id); if (!(i in right)) keepPlace(sc.id, { right: { ...right, [i]: first } }); },
+    end: { label: "Your result", go: () => {
+      keepPlace(sc.id, { at: 0, done: true });
+      LP.stepDone(AREA, sc.id, "test");
+      app.track("endgame-test");
+      window.scrollTo(0, 0);
+      open("test");
+    } } });
+}
+function testResult(sc, body, open, test, place) {
+  const right = test.pages.filter((p, k) => place.right[k]).length, next = stepAfter(sc, "test");
+  body.innerHTML = `<div class="tr-result"><h3>${right} of ${test.pages.length} at the first try</h3></div>
+    ${LP.tiles(test.pages.map((p, k) => ({ id: String(k), name: p.head, tag: place.right[k] ? "✓" : "Look again", pic: testPicture(test, p, k) })))}
+    <div class="end-more"><button class="btn quiet" id="end-again">Take the test again</button>${LP.nextButton(next[1])}</div>`;
+  const again = (change) => { keepPlace(sc.id, { done: false, ...change }); window.scrollTo(0, 0); open("test"); };
+  LP.wirePick(body, (k) => again({ at: Number(k) }));
+  document.getElementById("end-again").onclick = () => again({ at: 0, right: {} });
+  document.getElementById("path-next").onclick = () => { window.scrollTo(0, 0); open(next[0]); };
+}
+function testPicture(test, page, k) {
+  const me = page.me || test.me, last = page.moves ? page.moves[page.moves.length - 1].uci : "";
+  return picture(endOf(page), me, drawn(page.draw, me).map((d) => ({ ...d, from: d.square || d.uci.slice(0, 2), to: d.square || d.uci.slice(2, 4) })),
+    last ? [last.slice(0, 2), last.slice(2, 4)] : [], `test${k}`);
+}
+
+// ---- step 5: your games ------------------------------------------------------
 function gamesStep(sc, body, open) {
   const type = sc.type, games = yourEndings().filter((e) => e.kind === type.id);
   const k = type.items.findIndex((x) => x.id === sc.id), next = type.items[k + 1];
