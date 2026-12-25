@@ -12,7 +12,7 @@
 // A type has the courses and books that explain it (`learn`, course ids) and,
 // where Lichess has one, a puzzle theme for more positions of the kind.
 
-import { logAttempt } from "./traininglog.js?v=20261229l";
+import { logAttempt } from "./traininglog.js?v=20261229q";
 export const ENDGAME_TYPES = [
 { id: "mates", name: "Checkmates",
   about: "The mates with nothing else on the board. Every won ending comes down to one of them, so they have to be automatic.",
@@ -298,7 +298,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "knights", name: "Knight endings",
   about: "Knight endings are played like pawn endings: the king has to be active, and a passed pawn far away usually decides. A knight is slow, and worst against a pawn on the edge.",
-  learn: ["book-endgame"], puzzles: "knightEndgame",
+  learn: ["book-endgame", "endgame-pieces"], puzzles: "knightEndgame",
   items: [
   { id: "knight-pawn", name: "Knight and pawn: guard from behind", goal: "win", until: "promote", cap: 30,
     fen: "8/8/8/1Pk5/8/8/4N3/7K w - - 0 1",
@@ -368,7 +368,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "rook-minor", name: "Rook against bishop or knight",
   about: "Without pawns, a rook against a bishop or a knight is a draw if the defender knows where to stand. With pawns on both sides the rook usually wins.",
-  learn: ["book-endgame"], puzzles: null,
+  learn: ["book-endgame", "endgame-pieces"], puzzles: null,
   items: [
   { id: "rook-v-bishop-hold", name: "Bishop against rook: the safe corner", goal: "draw", hold: 10,
     fen: "8/8/8/8/3B4/5k2/r7/6K1 w - - 0 1",
@@ -407,7 +407,7 @@ export const ENDGAME_TYPES = [
 ] },
 { id: "queens", name: "Queen endings",
   about: "The queen wins against almost anything, but a pawn one step from queening or a rook next to its king can still make it hard.",
-  learn: ["book-endgame", "endgame-essentials"], puzzles: "queenEndgame",
+  learn: ["book-endgame", "endgame-essentials", "endgame-pieces"], puzzles: "queenEndgame",
   items: [
   { id: "queen-v-pawn", name: "Queen against a pawn on the 7th", goal: "win", until: "promote", cap: 25,
     fen: "8/8/8/1K6/8/8/3pk3/6Q1 w - - 0 1",

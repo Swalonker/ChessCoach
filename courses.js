@@ -10,9 +10,9 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-import { logAttempt } from "./traininglog.js?v=20261229l";
-import { british } from "./pieces.js?v=20261229l";
-const V = "20261229l";
+import { logAttempt } from "./traininglog.js?v=20261229q";
+import { british } from "./pieces.js?v=20261229q";
+const V = "20261229q";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -96,6 +96,13 @@ export function status(course, now = Date.now()) {
   }
   due.sort((a, b) => all[a.id].d - all[b.id].d);
   return { total: course.lines.length, learned: course.lines.length - fresh.length, fresh, due, next };
+}
+
+/** A course as a tile of a pick page (tiles in learnpath.js). `board` = its cover as html. */
+export function courseTile(course, board, sub = "") {
+  const s = status(course);
+  return { id: `course:${course.id}`, name: course.title, sub, pic: board,
+    tag: s.due.length ? `Review ${s.due.length}` : s.learned ? (s.fresh.length ? `${s.learned}/${s.total} lines` : "✓ Done") : `${s.total} lines` };
 }
 
 /** Lines due across every course you have started, without loading any course. */
