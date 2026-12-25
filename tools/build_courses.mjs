@@ -507,13 +507,15 @@ function drawings(before, uci, note, book = false) {
     if (!book && pinned.length > FEW) console.log(`   (a note with ${pinned.length} marks of its own, more than ${FEW}: "${text.slice(0, 50)}")`);
     return { text, draw: pinned };
   }
+  // "The same idea as against 2.c3": a move of another opening, not of this board.
+  const words = book ? text : text.replace(/\b(?:as|like) (?:against|after) \d.*?(?=[,;:]|[.!?](?:\s|$)|$)/g, (m) => " ".repeat(m.length));
   // Every mark with the place in the text where it is named.
   const named = [], seen = new Set();
   const add = (v, at, ring = false) => { const k = v.replace(/^x/, ""); if (!seen.has(k)) { seen.add(k); named.push({ v, at, ring }); } };
   // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow.
   let offset = 0;
-  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-    const from = text.indexOf(sentence, offset);
+  for (const sentence of words.split(/(?<=[.!?])\s+/)) {
+    const from = words.indexOf(sentence, offset);
     offset = from + sentence.length;
     if (/\binstead of\b/i.test(sentence)) continue;     // what is not played
     const re = /(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g;
@@ -545,12 +547,12 @@ function drawings(before, uci, note, book = false) {
   }
   // "Hit", "pin", "pressure": what the moved piece now attacks. Outside the books one arrow, and
   // only at what the words name, where they name it (see hitsNamed).
-  const word = text.match(HITS) || (!book && text.match(FORK));
+  const word = words.match(HITS) || (!book && words.match(FORK));
   if (!named.some((n) => !n.ring) && word) {
     const reach = new Chess(flipTurn(after)).moves({ square: to, verbose: true }).filter((m) => m.captured);
     reach.sort((a, b) => VALUE[b.captured] - VALUE[a.captured]);
     if (book) for (const m of reach.slice(0, 2)) add(`${mover}:${to}${m.to}`, word.index);
-    else for (const { m, at } of hitsNamed(text, reach, made)) add(`${mover}:${to}${m.to}`, at);
+    else for (const { m, at } of hitsNamed(words, reach, made)) add(`${mover}:${to}${m.to}`, at);
   }
   // One arrow per pawn: "...d6 or ...d5" shows the first.
   const pawns = new Set();
