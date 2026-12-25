@@ -131,7 +131,7 @@ function cardOf(h) {
   return { games: h.games, sites: { lichess: h.sites.lichess || 0, chesscom: h.sites.chesscom || 0 },
     tilt: t && list.some((x) => x.key === "tilt") ? { score: t.score, other: t.other, rest: t.rest, after: t.after, two: t.two, twice: t.twice } : null,
     list: list.map((x, i) => ({ key: x.key, name: x.name, title: x.title, share: x.share, count: x.count, games: x.games,
-      versus: x.usual && h.known ? { mine: (10 * x.count) / h.games, theirs: (10 * x.usual) / h.games, rated } : null,
+      versus: x.usual ? { mine: (10 * x.yours) / h.compared, theirs: (10 * x.usual) / h.compared, rated } : null,
       pics: x.key === "tilt" ? [] : examplesOf(x, i ? 1 : 3).map((r) => pictureOf(r, x.key)) })) };
 }
 

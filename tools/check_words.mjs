@@ -144,20 +144,6 @@ function inLine(board, from, front, back) {
   const piece = board.get(from).type, straight = from[0] === back[0] || from[1] === back[1];
   return (piece === "q" || piece === (straight ? "r" : "b")) && [...near, ...far].every((sq) => !board.get(sq));
 }
-/** What a move wins at least, whatever the answer: what it takes, less what the answer takes, and the best capture after that. It stops counting below `need`. */
-function winsWhatever(board, move, need = 1) {
-  const next = made(board, move), answers = next.moves({ verbose: true });
-  let least = answers.length ? Infinity : 0;
-  for (const answer of answers) {
-    const then = made(next, answer), after = then.moves({ verbose: true }), targets = new Set(after.filter((m) => m.captured).map((m) => m.to));
-    const mate = after.some((m) => made(then, m).isCheckmate());
-    // A pawn that queens without taking is worth as much as it stays worth on that square.
-    const queens = after.filter((m) => m.promotion === "q" && !m.captured).map((m) => 8 - most(made(then, m), m.to));
-    least = Math.min(least, (VALUE[move.captured] || 0) - (VALUE[answer.captured] || 0) - (answer.promotion ? 8 : 0) + (mate ? 100 : Math.max(0, ...queens, ...[...targets].map((sq) => most(then, sq)))));
-    if (least < need) break;
-  }
-  return least;
-}
 /** A board with the other side to move: without the pieces that give check, and once with each of them left to strike. */
 const turned = (board) => [flip(board), ...checkers(board).map((only) => flip(board, only))];
 /** The moves that a written move can be on a board: itself, or with `anyhow` every move of such a piece to that square. */
@@ -172,7 +158,7 @@ function meant(board, san, anyhow) {
  * "**Rxe5 dxe5 Qxd8**, which takes your queen" (with the answer in the middle), "..., and mate next move" and so on.
  * `anyhow`: the same blow by such a piece from any square (was it there a move earlier, when the piece stood elsewhere?).
  */
-function strikes(board, words, anyhow = false, least = 1) {
+function strikes(board, words, anyhow = false) {
   const said = /^\*\*([^*]+)\*\*(?: (mate)|, (.+))$/.exec(words);
   if (!said) return false;
   const sans = said[1].split(" "), tail = said[2] || said[3], at = copy(board);
@@ -183,30 +169,34 @@ function strikes(board, words, anyhow = false, least = 1) {
     if (!first || first.san.includes("+") !== sans[0].includes("+")) return false;
     at.move(first);
     const answers = at.moves({ verbose: true });
-    return most(at, first.to) === 0 && answers.length > 0 && answers.every((answer) => { const then = made(at, answer); return meant(then, sans[2], true).some((move) => does(then, move, tail, least)); });
+    return most(at, first.to) === 0 && answers.length > 0 && answers.every((answer) => { const then = made(at, answer); return meant(then, sans[2], true).some((move) => does(then, move, tail)); });
   }
   for (const san of sans.slice(0, -1)) { const one = named(at, san); if (!one) return false; at.move(one); }
-  return meant(at, sans[sans.length - 1], anyhow).some((move) => does(at, move, tail, least));
+  return meant(at, sans[sans.length - 1], anyhow).some((move) => does(at, move, tail));
 }
-/** How much the move that is named wins whatever the answer (for "which wins material"). */
-function amount(board, words) {
-  const said = /^\*\*([^* ]+)\*\*/.exec(words), move = said && named(board, said[1]);
-  return move ? winsWhatever(board, move, -Infinity) : 0;
+/** In the engine's line after your move: is `next` their answer, and `later` their move after yours to that? */
+function comes(at, next, later) {
+  const board = copy(at.then), sans = at.line.slice(0, 3).map((uci) => board.move(step(uci)).san);
+  return sans.length === 3 && sans[0] === next && sans[2] === later;
 }
-function does(at, move, tail, least = 1) {
+function does(at, move, tail) {
   const me = move.color, them = me === "w" ? "b" : "w", next = made(at, move), again = flip(next, move.to);
   if (tail === "mate") return next.isCheckmate();
   if (tail === "and mate next move") return !next.isCheckmate() && next.moves().length > 0
     && next.moves({ verbose: true }).every((answer) => { const then = made(next, answer); return then.moves({ verbose: true }).some((last) => made(then, last).isCheckmate()); });
-  if (tail === "which wins material") return winsWhatever(at, move, least) >= least;
   let found = /^which takes (?:your|their) (\w+)$/.exec(tail);
   if (found) return move.captured === TYPE[found[1]] && wins(at, move) > 0;
   // The rest is done by the piece where it lands: it has to stay there. Not when taking it pays, nor when a piece that is worth no more can trade itself for it.
   const worth = VALUE[next.get(move.to).type];
   if (most(next, move.to) > 0 || takes(next, move.to).some((m) => m.piece !== "k" && VALUE[m.piece] <= worth)) return false;
   const hits = (name, sq) => (name === "king" ? checkers(next).includes(move.to) : winsWith(again, move.to, sq) > 0);
-  found = /^a fork of (\w+) and (\w+)$/.exec(tail);
-  if (found) return standing(next, them, found[1]).some((a) => hits(found[1], a) && standing(next, them, found[2]).some((b) => b !== a && hits(found[2], b)));
+  found = /^a fork of (\w+(?:, \w+)*) and (\w+)$/.exec(tail);
+  if (found) {
+    // Each piece that is named is another one that it hits.
+    const names = [...found[1].split(", "), found[2]], each = (i, taken) => i === names.length
+      || standing(next, them, names[i]).some((sq) => !taken.includes(sq) && hits(names[i], sq) && each(i + 1, [...taken, sq]));
+    return each(0, []);
+  }
   const skewer = /^a skewer of (\w+) and (\w+)$/.exec(tail);
   found = skewer || /^which pins the (\w+) to the (\w+)$/.exec(tail);
   if (!found) return false;
@@ -323,16 +313,13 @@ const CLAIMS = [
   // your move had they been to move; what a move "threatens" or "allows" was not there a move earlier (while they
   // stood in check nothing of yours was there: they had to answer the check).
   [/^(?:\*\*(\S+)\*\* threatens|They threaten) (.+)\.$/, ([, san, blow], at) => {
-    const boards = turned(at.before);
-    if (!boards.some((board) => strikes(board, blow))) return false;
-    if (!san) return true;
-    // "Wins material" was there a move earlier only when it won about as much then.
-    const now = blow.endsWith("which wins material") ? Math.max(...boards.map((board) => amount(board, blow))) : 1;
-    return san === at.last.san && !strikes(at.earlier, blow, true, Math.max(1, now - 1));
+    // In check you had the check to answer: nothing else is called a threat there.
+    if (at.before.inCheck() || !turned(at.before).some((board) => strikes(board, blow))) return false;
+    return !san || (san === at.last.san && !strikes(at.earlier, blow, true));
   }, "habit"],
   [/^(?:\*\*(\S+)\*\* allows|You have) (.+)\.$/, ([, san, blow], at) => strikes(at.before, blow) && (!san || (san === at.last.san && (at.earlier.inCheck() || !turned(at.earlier).some((board) => strikes(board, blow, true))))), "habit"],
-  [/^You played \*\*(\S+)\*\*, and \*\*(\S+)\*\* followed\.$/, ([, san, next], at) => san === at.mine.san && Boolean(at.reply) && at.reply.san === next, "habit"],
-  [/^You played \*\*(\S+)\*\*\. They could play \*\*(\S+)\*\*\.$/, ([, san, next], at) => san === at.mine.san && Boolean(named(at.then, next)), "habit"],
+  [/^You played \*\*(\S+)\*\*, and \*\*(\S+)\*\* followed(?:, with \*\*(\S+)\*\* next)?\.$/, ([, san, next, later], at) => san === at.mine.san && Boolean(at.reply) && at.reply.san === next && (!later || comes(at, next, later)), "habit"],
+  [/^You played \*\*(\S+)\*\*\. They could play \*\*(\S+)\*\*(?:, with \*\*(\S+)\*\* next)?\.$/, ([, san, next, later], at) => san === at.mine.san && Boolean(named(at.then, next)) && (!later || comes(at, next, later)), "habit"],
   [/^You played \*\*(\S+)\*\*\.$/, ([, san], at) => san === at.mine.san, "habit"],
   [/^\*\*(\S+)\*\* takes the (\w+) there\.$/, ([, san, name], at) => { const m = named(at.then, san); return Boolean(m) && m.to === at.mine.to && m.captured === TYPE[name] && wins(at.then, m) > 0; }, "habit"],
   [/^On (\w\d) the (\w+) runs into (.+)\.$/, ([, sq, name, blow], at) => at.mine.to === sq && at.then.get(sq).type === TYPE[name] && strikes(at.then, blow), "habit"],

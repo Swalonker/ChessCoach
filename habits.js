@@ -11,7 +11,7 @@
 // is read from the game, and a habit only counts when it shows in enough of your games.
 
 import { Position, gameMoves, headersOf } from "./position.js?v=20261226t";
-import { VALUE, passed, gainOf, exchange, forkBy, linesBy, swing } from "./facts.js?v=20261226t";
+import { VALUE, passed, gainOf, forkBy, linesBy, swing } from "./facts.js?v=20261226t";
 import { onChesscom, onLichess, siteOf } from "./sites.js?v=20261226t";
 
 const FILES = "abcdefgh";
@@ -87,43 +87,19 @@ export function blow(board, line) {
   return { ...two, gain: net, steps: 2, first: { from, to, piece: step.made.piece, check: step.made.san.includes("+"), takes: Boolean(step.made.captured) } };
 }
 
-/** The most that the side to move wins with one capture, or with a pawn that queens. */
-function prize(board) {
-  const me = board.turn(), last = me === "w" ? "7" : "2";
-  const takes = board.pieces(other(me)).reduce((most, p) => (p.type === "k" || !board.attackers(p.square).length ? most : Math.max(most, exchange(board, p.square))), 0);
-  const queens = board.pieces(me).filter((p) => p.type === "p" && p.square[1] === last)
-    .map((p) => gainOf(board, p.square, p.square[0] + (me === "w" ? "8" : "1")));
-  return Math.max(takes, ...queens);
-}
-
-/** Can the side to move mate at once? */
-const matesNow = (board) => board.moves().some((move) => after(board, move).next.isCheckmate());
-
 /**
  * The same blow on another board, one the engine's line was not made for (the board before your move with the
  * other side to move, or a move earlier): as much as there, or null. A blow of two steps counts when its second
- * move can be played there at once, or when the first pays whatever the answer is: the engine's answer belongs
- * to the other board.
+ * move can be played there at once, or when the first mates in two whatever the answer is: the engine's answer
+ * belongs to the other board.
  */
 function stoodOn(board, line, hit) {
-  if (hit.two) return matesInTwo(board, line[0]) ? { ...hit, uci: line[0] } : null;
-  // The same move may do it another way there (a fork where it now takes): what counts is that it wins as much.
-  const fits = (one, uci) => (one && hit.gain <= one.gain + 1 ? { ...one, uci } : null);
+  const two = () => (matesInTwo(board, line[0]) ? { ...hit, two: true, uci: line[0] } : null);
+  if (hit.two) return two();
+  // The same move may do it another way there (a fork where it now takes): what counts is that it wins as much, or takes the same piece.
+  const fits = (one, uci) => (one && (hit.gain <= one.gain + 1 || (hit.how === "takes" && one.how === "takes" && hit.to === one.to)) ? { ...one, uci } : null);
   if (hit.steps === 1) return fits(strike(board, line[0], line[2]), line[0]);
-  const direct = fits(strike(board, line[2], line[4]), line[2]);
-  if (direct) return direct;
-  const step = after(board, line[0]);
-  if (!step) return null;
-  const first = VALUE[step.made.captured] || 0, answers = step.next.moves();
-  let least = Infinity;
-  for (const answer of answers) {
-    const { next, made } = after(step.next, answer);
-    const then = strike(next, line[2], line[4]);
-    const gain = first - (VALUE[made.captured] || 0) - (made.promotion ? 8 : 0) + (then ? then.gain : hit.how === "mate" ? (matesNow(next) ? 100 : 0) : prize(next));
-    if (gain < least) least = gain;
-    if (least < 1) return null;
-  }
-  return answers.length && hit.gain <= least + 1 ? { ...hit, gain: least, uci: line[0], proof: true } : null;
+  return fits(strike(board, line[2], line[4]), line[2]) || (hit.how === "mate" ? two() : null);
 }
 
 /** Does `uci` mate in two whatever the answer? */
@@ -154,8 +130,9 @@ const known = new WeakMap();
 /**
  * What a game says besides its moves: {me, site, clock: {base, inc, est, speed} | null, start (ms) | null, rating,
  * theirs, flagged (lost on time), ranOut (lost on time with little of it left: not a game that was left to run
- * out), plies: index of each of your moves, spent: seconds on each, left: seconds after
- * each, pace (your usual seconds for a move in this game), at: the index in gameMoves of the position of a FEN}.
+ * out), plies: index of each of your moves, had: seconds on your clock when it was your move, spent: seconds on
+ * each, left: seconds after each, pace (your usual seconds for a move in this game), at: the index in gameMoves
+ * of the position of a FEN}.
  */
 export function gameFacts(game) {
   if (known.has(game)) return known.get(game);
@@ -169,7 +146,7 @@ export function gameFacts(game) {
     rating: Number(h[me === "w" ? "WhiteElo" : "BlackElo"]) || null,
     theirs: Number(h[me === "w" ? "BlackElo" : "WhiteElo"]) || null,
     flagged: game.result === "Loss" && /time forfeit|on time/i.test(h.Termination || ""),
-    plies: [], spent: [], left: [], pace: null, where: new Map(),
+    plies: [], had: [], spent: [], left: [], pace: null, where: new Map(),
   };
   let before = clock ? clock.base : null;
   moves.forEach((m, i) => {
@@ -178,6 +155,7 @@ export function gameFacts(game) {
     facts.where.set(m.before.split(" ").slice(0, 4).join(" "), i);
     facts.plies.push(i);
     const timed = clock && m.clock != null && before != null;
+    facts.had.push(timed ? before : null);
     facts.left.push(clock && m.clock != null ? m.clock : null);
     facts.spent.push(timed ? Math.max(0, before - m.clock + clock.inc) : null);
     if (m.clock != null) before = m.clock;
@@ -187,7 +165,7 @@ export function gameFacts(game) {
   facts.ranOut = facts.flagged && clock != null && last != null && last <= 2 * lowClock(clock);
   // Your usual time for a move: the middle one, the first moves (book) and the last seconds left out.
   if (clock) {
-    const usual = facts.spent.filter((s, n) => s != null && n >= 6 && facts.left[n] > lowClock(clock)).sort((a, b) => a - b);
+    const usual = facts.spent.filter((s, n) => s != null && n >= 6 && facts.had[n] > lowClock(clock)).sort((a, b) => a - b);
     if (usual.length >= 8) facts.pace = usual[Math.floor(usual.length / 2)];
   }
   known.set(game, facts);
@@ -196,7 +174,7 @@ export function gameFacts(game) {
 
 const MARKS = [10, 20, 30, 40];
 /**
- * How a game's clock ran: {moves (yours from the 7th on that have a time), low (those with little time left), out (you ran out of time),
+ * How a game's clock ran: {moves (yours from the 7th on that have a time), low (those you had little time for), out (you ran out of time),
  * left: [the share of the game's time that was left after your move 10, 20, 30 and 40, null where it ended before]},
  * or null without a clock.
  */
@@ -204,10 +182,10 @@ export function clockRun(facts) {
   if (!facts.clock || !facts.left.some((s) => s != null)) return null;
   const mark = lowClock(facts.clock);
   let moves = 0, low = 0;
-  facts.left.forEach((left, n) => {
-    if (left == null || n < 6) return;
+  facts.had.forEach((had, n) => {
+    if (had == null || n < 6) return;
     moves += 1;
-    if (left <= mark) low += 1;
+    if (had <= mark) low += 1;
   });
   return { moves, low, out: facts.ranOut, left: MARKS.map((n) => (facts.left[n - 1] == null ? null : Math.min(1, facts.left[n - 1] / facts.clock.base))) };
 }
@@ -237,13 +215,14 @@ const moments = new WeakMap();
  *   uci      your move, reply: what they played in the game (or ""), last: their move before yours
  *   state    "winning" | "ahead" | "level" | "behind" | "losing" (before the move)
  *   since    your moves since your last mistake in this game (null: the first one)
- *   spent    seconds you took, left: seconds left after it, low: short of time, pace: your usual seconds
+ *   had      seconds on your clock when it was your move, low: short of time, spent: seconds you took,
+ *            left: seconds left after it, pace: your usual seconds
  *   quick    at once: much faster than your usual move, with time on the clock
  */
 export function momentOf(m, game) {
   if (moments.has(m)) return moments.get(m);
   const out = { kind: "quiet", fresh: false, how: "", blow: null, let: "", uci: "", reply: "", last: m.last_move || "",
-    state: stateOf(m.wp_before), since: null, spent: null, left: null, low: false, pace: null, quick: false, slow: false, lost: 0, won: 0, side: "" };
+    state: stateOf(m.wp_before), since: null, had: null, spent: null, left: null, low: false, pace: null, quick: false, slow: false, lost: 0, won: 0, side: "" };
   moments.set(m, out);
   try { read(m, game, out); } catch (err) { /* a position that cannot be read: a quiet mistake */ }
   return out;
@@ -262,8 +241,8 @@ function read(m, game, out) {
   const at = placeOf(facts, m.fen);
   const n = at == null ? -1 : facts.plies.indexOf(at);
   if (n >= 0) {
-    out.spent = facts.spent[n]; out.left = facts.left[n]; out.pace = facts.pace;
-    out.low = facts.clock != null && out.left != null && out.left <= lowClock(facts.clock);
+    out.had = facts.had[n]; out.spent = facts.spent[n]; out.left = facts.left[n]; out.pace = facts.pace;
+    out.low = out.had != null && out.had <= lowClock(facts.clock);
     if (out.spent != null && facts.pace != null && !out.low && n >= 6) {
       out.quick = out.spent <= Math.max(1, facts.pace * 0.4);
       out.slow = out.spent >= Math.max(10, facts.pace * 3);
@@ -311,13 +290,16 @@ function read(m, game, out) {
 
   if (side === "theirs") {
     // Was it there before you moved, and is it all that happens? Then your move did not answer it; else your move let it in.
-    const turned = passed(before, mover), stood = stoodOn(turned, line, hit);
+    // In check you had the check to answer, so nothing else counts as a threat you overlooked.
+    const turned = passed(before, mover), stood = before.inCheck() ? null : stoodOn(turned, line, hit);
     if (stood && (hit.how === "mate" || out.lost <= Math.max(stood.gain, swing(turned.fen(), line)) + 1)) {
       out.kind = "threat";
       out.stood = stood;
       out.fresh = fresh(earlier && stoodBefore(earlier, line));
       return;
     }
+    // They take back what you took: a trade, not something you left hanging. What it cost lies further on.
+    if (hit.how === "takes" && hit.to === mine.to && hit.gain <= (VALUE[mine.captured] || 0)) { out.kind = "deep"; return; }
     // Your move let it in, when the board shows how: the piece you moved is what falls, it guarded what falls, or it stood in the way.
     const taken = (hit.how === "takes" && hit.to === mine.to) || (hit.targets || []).includes(mine.to);
     const guarded = hit.to !== mine.to && before.attackers(hit.to, me).includes(mine.from) && !then.attackers(hit.to, me).includes(mine.to);
@@ -389,10 +371,12 @@ const spread = (list, m) => (list.length > 1 ? list.reduce((sum, v) => sum + (v 
  * {games, mistakes, lost, moves, sites: {lichess, chesscom, other}, rating (as on Lichess), rated (your rating as you
  *  know it: on the site where you play most, to the nearest hundred), clocked, known (there is a usual for most of your games),
  *  list: [{key, ...HABITS[key], own: [{m, game, x}] (costliest first), count, lost, share (of all you lost, %),
- *          games (in how many), usual (how often players of your rating do it in as many moves, or null),
- *          ratio (yours against theirs, 1 = the same), beyond (the same, after what you make more mistakes of
- *          any kind), ids (puzzles), score, sure}],     the first is your habit
- *  clock: {low, quick, usual, slow: {moves, mistakes, rate}, timed, flagged, usualFlagged, games: [{flagged, low}],
+ *          games (in how many), yours, usual (in the games that can be compared: how often you do it, and players
+ *          of your rating in as many moves; or null), ratio (yours against theirs, 1 = the same), beyond (the
+ *          same, after what you make more mistakes of any kind), ids (puzzles), score, sure}],     the first is your habit
+ *  compared (how many games those are: with a usual for their speed and your rating),
+ *  clock: {low, quick, usual, slow: {moves, mistakes, rate}, timed (games with a clock, only the comparable ones when
+ *          they are most of them), flagged, usualFlagged, games: [{flagged, low}],
  *          share (of your moves short of time), usualShare, marks: [10, 20, 30, 40], left: [share of your time left
  *          after those moves], usualLeft} | null,
  *  tilt: {after, score, rest, other, gap, usualGap, two (games after two losses in a row), twice (your score in them),
@@ -410,27 +394,28 @@ export function habits(games, usual = null) {
   const ratings = facts.map((f) => likeLichess(f.rating, f.site)).filter(Boolean).sort((a, b) => a - b);
 
   // How often players of your rating do the same in as many moves as you played: every game has its own row.
-  const expected = {};
+  // A game without one (bullet, or no rating) has nothing to stand beside, so it stays out on both sides.
+  const expected = {}, beside = new Set();
   let covered = 0;
   if (usual) played.forEach((game, i) => {
     const row = cells[i] && cells[i].rates && usual.rates[cells[i].rates];
     if (!row) return;
-    covered += game.moves || 0;
+    beside.add(game); covered += game.moves || 0;
     for (const key of [...RATED, "mistakes"]) expected[key] = (expected[key] || 0) + (row[key] * (game.moves || 0)) / 100;
   });
-  const known = Boolean(usual) && covered >= moves * 0.6;
+  const known = Boolean(usual) && covered >= moves * 0.6, compared = (own) => own.filter((r) => beside.has(r.game)).length;
   // How many more mistakes of any kind you make than they do. A habit is what stands out beyond that.
-  const overall = known && expected.mistakes ? rows.length / (expected.mistakes * (moves / covered)) : null;
+  const overall = known && expected.mistakes ? compared(rows) / expected.mistakes : null;
 
   const make = (key, own, extra = {}) => {
     own.sort((a, b) => b.m.drop - a.m.drop);
     const cost = own.reduce((sum, r) => sum + r.m.drop, 0), inGames = new Set(own.map((r) => r.game)).size;
-    const theirs = known && expected[key] ? expected[key] * (moves / covered) : null;
-    const ratio = theirs ? own.length / theirs : null;
+    const theirs = known && expected[key] ? expected[key] : null, yours = theirs ? compared(own) : null;
+    const ratio = theirs ? yours / theirs : null;
     // Short of time is a habit by itself. Two mistakes in a row come with the square of how many you make.
     const beyond = ratio == null || !overall || key === "clock" ? ratio : ratio / (key === "again" ? overall ** 2 : overall);
     return { key, ...HABITS[key], own, count: own.length, lost: cost, share: Math.round((100 * cost) / lost), games: inGames,
-      usual: theirs, ratio, beyond, ids: own.map((r) => r.m.id).filter(Boolean), ...extra };
+      yours, usual: theirs, ratio, beyond, ids: own.map((r) => r.m.id).filter(Boolean), ...extra };
   };
 
   const list = [
@@ -452,28 +437,27 @@ export function habits(games, usual = null) {
       if (f.pace == null) continue;
       f.spent.forEach((spent, n) => {
         if (spent == null || n < 6) return;
-        const key = f.left[n] <= lowClock(f.clock) ? "low" : spent <= Math.max(1, f.pace * 0.4) ? "quick" : spent >= Math.max(10, f.pace * 3) ? "slow" : "usual";
+        const key = f.had[n] <= lowClock(f.clock) ? "low" : spent <= Math.max(1, f.pace * 0.4) ? "quick" : spent >= Math.max(10, f.pace * 3) ? "slow" : "usual";
         clock[key].moves += 1;
       });
     }
     for (const r of rows) if (r.x.spent != null && r.x.pace != null) clock[r.x.low ? "low" : r.x.quick ? "quick" : r.x.slow ? "slow" : "usual"].mistakes += 1;
     for (const part of Object.values(clock)) part.rate = part.moves ? part.mistakes / part.moves : null;
     // Games in which you ran out of time, and how many of as many games players of your rating lose that way.
-    const timed = played.map((game, i) => ({ game, f: facts[i], cell: cells[i], run: clockRun(facts[i]) })).filter((g) => g.run);
-    const rated = timed.filter((g) => g.cell && g.cell.rates && usual && usual.rates[g.cell.rates] && usual.rates[g.cell.rates].out != null);
+    // Bullet, where everyone runs short, stays out of both.
+    const every = played.map((game, i) => ({ game, f: facts[i], row: beside.has(game) ? usual.rates[cells[i].rates] : null, run: clockRun(facts[i]) })).filter((g) => g.run);
+    const rated = every.filter((g) => g.row), enough = rated.length > 0 && rated.length >= every.length * 0.6, timed = enough ? rated : every;
     clock.timed = timed.length;
     clock.flagged = timed.filter((g) => g.run.out).length;
-    clock.usualFlagged = rated.length >= timed.length * 0.6 && timed.length ? (rated.reduce((sum, g) => sum + usual.rates[g.cell.rates].out / 100, 0) * timed.length) / rated.length : null;
+    clock.usualFlagged = enough ? timed.reduce((sum, g) => sum + g.row.out / 100, 0) : null;
     clock.games = timed.slice().sort((a, b) => (a.f.start || 0) - (b.f.start || 0)).map((g) => ({ flagged: g.run.out, low: g.run.low > 0 }));
     // How many of your moves you play short of time, and what is left of your time after move 10, 20, 30 and 40:
     // yours, and the same for players of your rating in the same kinds of game.
-    const rows100 = timed.filter((g) => g.cell && g.cell.rates && usual && usual.rates[g.cell.rates] && usual.rates[g.cell.rates].left);
-    const all = timed.reduce((sum, g) => sum + g.run.moves, 0), enough = rows100.length >= timed.length * 0.6;
+    const all = timed.reduce((sum, g) => sum + g.run.moves, 0), reached = MARKS.map((n, k) => timed.filter((g) => g.run.left[k] != null));
     clock.share = all ? timed.reduce((sum, g) => sum + g.run.low, 0) / all : null;
-    const theirMoves = rows100.reduce((sum, g) => sum + g.run.moves, 0);
-    clock.usualShare = enough && theirMoves ? rows100.reduce((sum, g) => sum + usual.rates[g.cell.rates].short * g.run.moves, 0) / theirMoves / 100 : null;
-    clock.left = MARKS.map((n, k) => { const got = timed.filter((g) => g.run.left[k] != null); return got.length >= 10 ? mean(got.map((g) => g.run.left[k])) : null; });
-    clock.usualLeft = MARKS.map((n, k) => { const got = rows100.filter((g) => g.run.left[k] != null); return enough && got.length >= 10 ? mean(got.map((g) => usual.rates[g.cell.rates].left[k])) : null; });
+    clock.usualShare = enough && all ? timed.reduce((sum, g) => sum + g.row.short * g.run.moves, 0) / all / 100 : null;
+    clock.left = reached.map((got, k) => (got.length >= 10 ? mean(got.map((g) => g.run.left[k])) : null));
+    clock.usualLeft = reached.map((got, k) => (enough && got.length >= 10 ? mean(got.map((g) => g.row.left[k])) : null));
     clock.marks = MARKS;
   }
 
@@ -537,7 +521,7 @@ export function habits(games, usual = null) {
   // Your rating as you know it: on the scale of the site where you play most, to the nearest hundred.
   const rating = ratings.length ? ratings[Math.floor(ratings.length / 2)] : null;
   return { games: played.length, mistakes: rows.length, lost, moves, sites, clocked, rating, rated: rating && Math.round((sites.chesscom > sites.lichess ? onChesscom(rating, "lichess") : rating) / 100) * 100,
-    known, overall, list, clock, tilt };
+    known, overall, compared: beside.size, list, clock, tilt };
 }
 
 /** The habit a mistake belongs to first: the board habit when there is one, else the state you were in. "" when none. */
@@ -555,8 +539,8 @@ const secs = (n) => (n < 1 ? "less than a second" : `${Math.round(n)} second${Ma
 
 /**
  * A blow as the words and the arrows need it: the moves that are named, played from `board`, and what the last
- * of them does. kind: "one" (one move does it), "two" (mate follows whatever the answer), "proof" (it wins
- * material whatever the answer), "line" (first move, answer, blow: the engine's line).
+ * of them does. kind: "one" (one move does it), "two" (mate follows whatever the answer), "line" (first move,
+ * answer, blow: the engine's line).
  */
 function told(board, ucis, hit, whose, kind) {
   const moves = [];
@@ -576,10 +560,9 @@ function told(board, ucis, hit, whose, kind) {
 function what(b) {
   const name = b.moves.map((move) => move.san).join(" ");
   if (b.kind === "two") return `**${name}**, and mate next move`;
-  if (b.kind === "proof") return `**${name}**, which wins material`;
   if (b.how === "mate") return `**${name.replace(/#$/, "")}** mate`;
   if (b.how === "takes") return `**${name}**, which takes ${b.whose} ${b.prize}`;
-  if (b.how === "fork") return `**${name}**, a fork of ${b.targets[0]} and ${b.targets[1]}`;
+  if (b.how === "fork") return `**${name}**, a fork of ${b.targets.slice(0, -1).join(", ")} and ${b.targets[b.targets.length - 1]}`;
   if (b.how === "pin") return `**${name}**, which pins the ${b.targets[0]} to the ${b.targets[1]}`;
   return `**${name}**, a skewer of ${b.targets[0]} and ${b.targets[1]}`;
 }
@@ -591,6 +574,7 @@ const scenes = new WeakMap();
  * {me, x (its moment), fen (you to move), then (after your move), turned (before your move, they to move),
  *  no ("23."), last: {uci, san} | null, mine: {uci, san, piece, from, to}, best: {uci, san} | null,
  *  answer: {uci, san} | null (the engine's answer to your move), came (they played it in the game),
+ *  next: {uci, san} | null (a threat that comes only after that answer),
  *  blow: null | {kind, how, whose, moves: [{uci, san}], prize, targets, square, gain} (as it is told on the
  *  board where it is shown: for a threat the board before your move with them to move)}
  */
@@ -615,13 +599,16 @@ function look(m, game) {
   const scene = { me: facts.me, x, fen: m.fen, then: then.fen(), turned: "", no: numberOf(m.fen), ply: at == null ? -1 : at,
     last: m.last_move ? { uci: m.last_move, san: m.last_san || (lastMove ? lastMove.san : ""), no: lastMove ? numberOf(lastMove.before) : "" } : null,
     mine: { uci: x.uci, san: made.made.san, piece: made.made.piece, from: made.made.from, to: made.made.to },
-    best, answer: answer ? { uci: line[0], san: answer.made.san } : null, came: Boolean(x.reply) && x.reply === line[0], blow: null };
+    best, answer: answer ? { uci: line[0], san: answer.made.san } : null, came: Boolean(x.reply) && x.reply === line[0], next: null, blow: null };
   const hit = x.blow;
   if (!hit) return scene;
   if (x.kind === "threat") {
     const turned = passed(before, (hit.first || hit).from), stood = x.stood;
     scene.turned = turned.fen();
-    scene.blow = told(turned, [stood.uci], stood, "your", stood.two || (stood.proof && stood.how === "mate") ? "two" : stood.proof ? "proof" : "one");
+    scene.blow = told(turned, [stood.uci], stood, "your", stood.two ? "two" : "one");
+    // They had something better first, and the threat came after it.
+    const reply = stood.uci !== line[0] && answer ? after(answer.next, line[1]) : null, later = reply && after(reply.next, line[2]);
+    if (later) scene.next = { uci: line[2], san: later.made.san };
   } else if (x.side === "theirs") {
     scene.blow = hit.two ? told(then, [line[0]], hit, "your", "two") : hit.first ? told(then, line.slice(0, 3), hit, "your", "line") : told(then, [line[0]], hit, "your", "one");
   } else {
@@ -653,7 +640,8 @@ export function framesOf(row, key) {
 
   if (key === "threat" && blow) {
     before(s.last && x.fresh ? `**${s.last.san}** threatens ${what(blow)}.` : `They threaten ${what(blow)}.`, [...theirs, { uci: blow.moves[0].uci, color: RED }]);
-    if (s.answer) mine(s.came ? `You played **${s.mine.san}**, and **${s.answer.san}** followed.` : `You played **${s.mine.san}**. They could play **${s.answer.san}**.`);
+    const next = s.next ? `, with **${s.next.san}** next` : "", more = s.next ? [{ uci: s.next.uci, color: GOLD, dashed: true, label: "3" }] : [];
+    if (s.answer) mine(s.came ? `You played **${s.mine.san}**, and **${s.answer.san}** followed${next}.` : `You played **${s.mine.san}**. They could play **${s.answer.san}**${next}.`, [slip, ...answer, ...more]);
   } else if (key === "own" && blow) {
     mine(`You played **${s.mine.san}**.`, [slip]);
     mine(x.let === "into" ? (blow.kind === "one" && blow.how === "takes" ? `**${blow.moves[0].san}** takes the ${stands} there.` : `On ${s.mine.to} the ${stands} runs into ${what(blow)}.`)
@@ -677,7 +665,7 @@ export function framesOf(row, key) {
     before(s.last ? `They played **${s.last.san}**.` : "");
     mine(`You answered in ${secs(x.spent)}. Your usual move took ${secs(x.pace)}.`, [slip, ...answer], { seconds: { spent: x.spent, pace: x.pace } });
   } else if (key === "clock") {
-    before(`${secs(x.left)} left on your clock.`, theirs, { left: x.left });
+    before(`${secs(x.had)} left on your clock.`, theirs, { left: x.had });
     mine(`You played **${s.mine.san}**.`, [slip, ...answer], { left: x.left });
   } else if (key === "repeat") {
     frames.push({ fen: s.fen, last: squares(s.last && s.last.uci), arrows: [{ uci: s.mine.uci, color: SLIP }, ...(s.best ? [{ uci: s.best.uci, color: GREEN }] : [])],
@@ -700,14 +688,16 @@ const BOARD = new Set(["threat", "own", "chance"]);
 export function examplesOf(h, n = 5) {
   if (h.key === "repeat") return (h.places || []).slice(0, n).map((set) => ({ ...set[0], n: new Set(set.map((r) => r.game)).size }));
   const plain = (r) => { const s = sceneOf(r.m, r.game); return Boolean(s && s.blow && s.blow.kind === "one"); };
-  const able = h.own.filter((r) => framesOf(r, h.key).length);
-  const pool = BOARD.has(h.key) ? [...able.filter(plain), ...able.filter((r) => !plain(r))] : able;
   const seen = new Set(), out = [];
-  for (const r of pool) {
-    if (seen.has(r.game)) continue;
-    seen.add(r.game); out.push(r);
-    if (out.length === n) break;
-  }
+  const take = (fits) => {
+    for (const r of h.own) {
+      if (out.length === n) return;
+      if (seen.has(r.game) || !fits(r) || !framesOf(r, h.key).length) continue;
+      seen.add(r.game); out.push(r);
+    }
+  };
+  if (BOARD.has(h.key)) take(plain);
+  take(() => true);
   return out;
 }
 
