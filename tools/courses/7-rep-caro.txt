@@ -55,7 +55,7 @@ blurb: A solid answer to 1.e4 for Black: 1...c6 and 2...d5, with ...Bf5 against 
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. N1e2 {White wants Nf4 to hit your bishop.} 6... Nf6 {Develop. Make sure your bishop has a retreat before h4-h5.} 7. h4 h6 {Make room for the bishop on h7.} 8. Nf4 Bh7 {Step back. The bishop is safe, and your position is solid.}
 
 ## 5.Nc5
-1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Nc5 {White hits b7.} 5... e6 {Protect yourself and open the bishop. If Nxb7, ...Qb6 traps the knight.}
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Nc5 {White hits b7.} 5... e6 {Hit the knight and open the f8 bishop. After Nxb7 Qb6 the knight has to go back to c5, where you swap it off and win the pawn back.}
 
 ## 3.Nd2
 1. e4 c6 2. d4 d5 3. Nd2 {Another way to protect e4.} 3... dxe4 {Take. The knight must take back.} 4. Nxe4 Bf5 {The same Classical setup as against 3.Nc3.} 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 {Develop and stop Ne5.}

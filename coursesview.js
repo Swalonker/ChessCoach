@@ -4,16 +4,16 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261227r";
-import * as aiCoach from "./coachaccess.js?v=20261227r";
-import { BOOKS } from "./authors.js?v=20261227r";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261227r";
-import { boardSay as onBoard } from "./boardsay.js?v=20261227r";
-import { logAttempt } from "./traininglog.js?v=20261227r";
-import { follow } from "./bookfollow.js?v=20261227r";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261227r";
+import * as core from "./core.js?v=20261227t";
+import * as aiCoach from "./coachaccess.js?v=20261227t";
+import { BOOKS } from "./authors.js?v=20261227t";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261227t";
+import { boardSay as onBoard } from "./boardsay.js?v=20261227t";
+import { logAttempt } from "./traininglog.js?v=20261227t";
+import { follow } from "./bookfollow.js?v=20261227t";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261227t";
 
-const V = "20261227r";
+const V = "20261227t";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -2417,7 +2417,8 @@ function offMap(o, leave) {
 
 // What stands on the board with their new move.
 function offMarks(o, p) {
-  const { line } = o, own = Number.isInteger(p.at) && line.moves[p.at];
+  // Never more than two marks beside their move (Sebastian, 2026-12-24: "too many arrows"): the lesson's own move steps back first.
+  const { line } = o, own = (p.them.draw || []).length < 2 && Number.isInteger(p.at) && line.moves[p.at];
   return [{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...(own ? [{ uci: own.uci, color: MAIN, dashed: true, opacity: 0.9 }] : []), ...marksOf(p.them.draw, line.me)];
 }
 

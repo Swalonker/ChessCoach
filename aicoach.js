@@ -14,13 +14,13 @@
 // signed-in accounts only, and only those the function lets in. coachaccess.js
 // knows who that is and loads this module for them; nobody else downloads it.
 
-import { AI_COACH_PUBLIC } from "./config.js?v=20261227r";
-import * as account from "./account.js?v=20261227r";
-import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261227r";
-import { Engine } from "./core.js?v=20261227r";
-import { Chess } from "./chess.js?v=20261227r";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261227r";
-import { ask as engineAsk } from "./coachgame.js?v=20261227r";
+import { AI_COACH_PUBLIC } from "./config.js?v=20261227t";
+import * as account from "./account.js?v=20261227t";
+import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261227t";
+import { Engine } from "./core.js?v=20261227t";
+import { Chess } from "./chess.js?v=20261227t";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261227t";
+import { ask as engineAsk } from "./coachgame.js?v=20261227t";
 
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
@@ -306,7 +306,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const V = "20261227r";
+const V = "20261227t";
 const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
 
 function render(g) {
