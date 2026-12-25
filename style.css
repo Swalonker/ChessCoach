@@ -2697,6 +2697,66 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .spar-card .tree-why b { color: var(--text); }
 .spar-card .wdl { margin-top: 6px; }
 
+/* The Coach page. A phone has one card under the other; a computer has it like the Puzzles page:
+   a new game beside your last one, a board per move of your opponents, then your games as boards. */
+.coach-top { display: contents; }
+.coach-new > .pz-next { display: none; }
+@media (min-width: 960px) {
+  #app[data-layout="coach"] #view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: none; margin-top: 12px; }
+  #app[data-layout="coach"] #view > * { margin: 0; }
+  #app[data-layout="coach"] #view > .own-list { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: 14px; }
+  #app[data-layout="coach"] #view > :is(.spar-fold, .spar-fold + .own-list:last-child) { grid-column: 1 / -1; }      /* one list alone: the whole width */
+  .coach-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px;
+    background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--radius); }
+  .coach-top > .card { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .coach-top:not(.one) > .card:first-child { padding-right: 24px; }
+  .coach-top > .card + .card { border-left: 1px solid var(--card-edge); padding-left: 24px; }
+  .coach-top.one { grid-template-columns: minmax(0, 1fr); }
+  .coach-top .coach-new { display: grid; grid-template-columns: minmax(0, 48%) minmax(0, 1fr); gap: 20px; }
+  .coach-top.one .coach-new { grid-template-columns: 320px minmax(0, 1fr); gap: 28px; }
+  .coach-top .coach-new > .pz-next { display: block; grid-area: auto; }
+  .coach-top .pz-half { grid-template-columns: minmax(0, 48%) minmax(0, 1fr); height: 100%; }
+  .coach-form { display: flex; flex-direction: column; }
+  .coach-form > .btn { margin-top: auto; }
+  .coach-form .colour-pick { flex-direction: row; justify-content: center; padding: 9px 4px; font-size: 0.92rem; }
+  .coach-form .colour-swatch { width: 16px; height: 16px; }
+  .coach-form .colour-pick { gap: 5px; min-width: 0; }
+
+  .spar-fold > .spar-card { display: grid; grid-template-columns: 260px minmax(0, 1fr) 260px; gap: 12px 16px; align-items: center; }
+  .spar-card > * { margin: 0; grid-column: 1 / -1; }
+  .spar-card > .colour-picks { grid-area: 1 / 1; margin: 0; }
+  .spar-card > .btn { grid-area: 1 / 3; margin: 0; }
+  .spar-card > .tree-sofar { grid-area: 1 / 2; margin: 0; }
+  .spar-card > .tree-crumbs { margin: 0; }
+  .spar-card .tree-opts { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; margin: 0; }
+  .spar-card .tree-opt { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0; border: 0; }
+  .spar-card .tree-opt .tree-board { margin: 2px; }
+  .spar-card .tree-move small { min-height: 2lh; }      /* one line or two: the bars under it stand level */
+
+  .own-list > * { grid-column: 1 / -1; margin: 0; }
+  .own-list > h2 { grid-area: 1 / 1; margin: 0 !important; line-height: 40px; }
+  .own-list > .btn { grid-area: 1 / 2; width: auto; margin: 0; height: 40px; padding: 0 22px; }
+  .own-list .own-rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; }
+  .spar-fold + .own-list:last-child .own-rows { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .own-list .more-games .own-rows { margin-top: 14px; }
+  .own-list .game-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-content: start; align-items: start; height: 100%; margin: 0; padding: 0; border: 0; background: none; }
+  .own-list .row-pic { display: block; grid-column: 1 / -1; margin: 2px 2px 8px; }
+  .own-list .row-pic .mini-board { box-shadow: 0 0 0 2px #4a3524; }
+  .own-list .game-row .mark { width: 22px; height: 22px; margin-left: 2px; font-size: 0.75rem; }
+  .own-list .game-row .who { font-size: 0.86rem; font-weight: 600; line-height: 1.35; }
+  .own-list .game-row .who small { font-weight: 400; white-space: normal; }
+  .own-list .game-row .count { display: none; }
+  .own-list .own-row { position: relative; display: block; }
+  .own-list .own-x { position: absolute; top: 6px; right: 6px; min-width: 24px; height: 24px; margin: 0; padding: 0 6px; color: #fff; background: #5b4a3a; border: 0; border-radius: 6px; }
+  .own-list .own-x.sure { background: #a8443a; }
+}
+/* Narrow: the board shows the colour, so its name is enough. */
+@media (min-width: 960px) and (max-width: 1239px) { .coach-top:not(.one) .colour-swatch { display: none; } }
+@media (min-width: 960px) and (hover: hover) {
+  .own-list .game-row:hover .mini-board, .spar-card .tree-opt:hover .mini-board, #setup-board:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+  .own-list .own-row:not(:hover, :focus-within) .own-x:not(.sure) { opacity: 0; }
+}
+
 /* Game review: the phases of the game, and the drop-down under a slip */
 .rv-phases { display: flex; gap: 2px; margin: 0 0 6px; }
 .rv-phase { flex: 1 1 0; min-width: 0; font: inherit; font-size: 0.72rem; font-weight: 600; padding: 4px 2px; cursor: pointer; overflow: hidden;
@@ -4133,6 +4193,20 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   button.skill:first-child:hover::after { left: 0; transform: none; }
   button.skill:last-child:hover::after { left: auto; right: 0; transform: none; }
 }
+.skill-games { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -10px; }
+.rec-top .skill-games { margin-top: -10px; }
+.skill-games .skill-bar { position: relative; }
+.skill-bar u { position: absolute; top: 0; width: 2px; height: 100%; margin-left: -1px; background: #fff; }
+.imp-sum { display: flex; align-items: center; gap: 14px; margin: 0; }
+.imp-sum strong { font-family: var(--display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.imp-games h3 { margin: 14px 0 8px; }
+.imp-boards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.imp-game { display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; text-align: left; color: var(--text); background: none; cursor: pointer; }
+.imp-game .imp-board { grid-area: auto; margin-bottom: 4px; }
+.imp-game b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+.imp-game small { color: var(--muted); }
+@media (max-width: 599px) { .imp-boards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (hover: hover) { .imp-game:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); } }
 @media (min-width: 700px) { .skill b { font-size: 0.86rem; } .skill strong { font-size: 1.4rem; } button.skill { padding: 8px 12px 9px; } }
 
 .imp-top { padding-bottom: 0; }
@@ -4149,6 +4223,16 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .imp-what { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .imp-what h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
 .imp-what h2 small { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+.imp-what h2 { position: relative; }
+.imp-name { display: flex; align-items: baseline; width: 100%; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; background: none; cursor: help; }
+.imp-name .imp-no { flex: none; }
+.imp-ask { flex: none; margin-left: 8px; width: 1.4em; height: 1.4em; border: 1px solid var(--card-edge); border-radius: 50%; font: 700 0.7rem/1.4em var(--display); text-align: center; color: var(--muted); }
+.imp-tip { position: absolute; z-index: 6; top: calc(100% + 8px); left: 0; display: none; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; box-sizing: border-box; width: 100%; min-width: 300px; padding: 12px;
+  border: 1px solid var(--accent); border-radius: 12px; font: 400 0.88rem/1.4 var(--body, inherit); color: var(--text); background: #1d1813; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); }
+.imp-tip.up { top: auto; bottom: calc(100% + 8px); }
+.imp-tip .imp-board { grid-area: auto; }
+.imp-name[aria-expanded="true"] + .imp-tip { display: grid; }
+@media (hover: hover) { .imp-name:hover + .imp-tip, .imp-name:focus-visible + .imp-tip { display: grid; } .imp-name:hover .imp-ask { color: var(--accent); border-color: var(--accent); } }
 .imp-no { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; font: 700 0.8em/1 var(--display); color: var(--accent-ink); background: var(--accent); }
 .imp-piece.first .imp-no { color: #2b0f0b; background: var(--bad); }
 .imp-piece .bar i { background: var(--bad); }
@@ -4173,6 +4257,10 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .imp-work small { grid-column: 2 / -1; }
 @media (max-width: 599px) {
   .imp-piece { grid-template: "board what" auto "ways ways" auto / 124px minmax(0, 1fr); gap: 12px; }
+  .imp-piece { position: relative; }
+  .imp-what h2 { position: static; }
+  .imp-tip { top: 146px; left: 12px; right: 12px; width: auto; min-width: 0; }
+  .imp-tip.up { top: auto; }
 }
 @media (min-width: 960px) {
   .imp:has(.imp-works) { grid-template-columns: minmax(0, 1fr) 320px; }

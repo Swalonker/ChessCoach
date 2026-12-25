@@ -9,7 +9,7 @@
 //   signs: [pieces, kings, room, pawns] in pawns, + is good for you, line: how it goes on }.
 // The arrows, rings and squares belong to the answer: they give it away.
 
-const V = "20261229b";
+const V = "20261229n";
 const KEY = "chess-coach.winning";       // { set, seen: { id: [right the last time: 1 or 0, when (ms)] } }
 
 export const CHOICES = ["You're winning", "Even", "You're losing"];

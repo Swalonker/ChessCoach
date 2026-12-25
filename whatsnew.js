@@ -154,6 +154,8 @@ export const NEW = [
   { id: "plans-carlsbad", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Carlsbad pawns, both sides of your Queen's Gambit" },
   { id: "plans-french", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the pawn chain, from your French and Caro-Kann Advance" },
   { id: "skill-ratings", date: "2026-12-25", view: "home", title: "Your rating in openings, loose pieces, tactics, plans and endgames, and what to study to improve each" },
+  { id: "won-games", date: "2026-12-25", view: "home", title: "How many of your won games you win, how many bad ones you save, and how often you have time to think" },
+  { id: "mixed-run", date: "2026-12-25", view: "home", title: "What to improve: puzzles from Lichess and your games mixed, and every piece explained" },
   { id: "plan-kinds", date: "2026-12-25", view: "home", title: "Your plans, sorted by what they were about: open files, pawn breaks, strong squares, trades, the king and more" },
   { id: "tactic-courses-3", date: "2026-12-25", view: "middlegame", title: "Middlegame: five more full courses, on the fork, the pin, the skewer, the double check and capturing the defender" },
   { id: "plans-maroczy", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Maroczy bind, against your Accelerated Dragon" },
@@ -161,12 +163,14 @@ export const NEW = [
   { id: "opening-courses", date: "2026-12-25", view: "openings", title: "Openings: tap one and its course opens, with ideas, master games, your games and play beside it" },
   { id: "tactic-courses-5", date: "2026-12-25", view: "middlegame", title: "Middlegame: a full course for all 26 tactics now, with nine new ones, from the quiet move and zugzwang to the back rank and checkmates" },
   { id: "plans-dragon", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Dragon pawns, a race or ...d5 from your Accelerated Dragon" },
+  { id: "plans-hole", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the hole on d5, trade its guards and sit there" },
   { id: "plans-caro", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Caro structure, hold d5 and free yourself with ...c5" },
   { id: "plans-nimzo", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the doubled c-pawns, hunt c4 and shut out his two bishops" },
   { id: "plans-kid", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the King's Indian chain, your storm against his c5" },
   { id: "plans-italian", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the quiet Italian, your knight on f5 and the right moment for d4" },
   { id: "who-is-winning", date: "2026-12-25", view: "winning", title: "Who is winning? Look at a board, say it, see why" },
   { id: "routine-quiz", date: "2026-12-25", view: "routine", title: "Daily routine: a mixed quiz at your level, and you can stop and go on later" },
+  { id: "coach-desktop", date: "2026-12-25", view: "coach", title: "Coach: a page made for a computer, with your games as boards" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
