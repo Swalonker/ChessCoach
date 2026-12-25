@@ -6,8 +6,8 @@
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Nothing is worked out in the browser except the drawing.
 
-import { loadIndex } from "./courses.js?v=20261227g";
-import { british, dayText } from "./pieces.js?v=20261227g";
+import { loadIndex } from "./courses.js?v=20261227h";
+import { british, dayText } from "./pieces.js?v=20261227h";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");

@@ -141,6 +141,7 @@ export const NEW = [
   { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
   { id: "coach-drag", date: "2026-12-25", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
   { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
+  { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
