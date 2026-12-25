@@ -237,7 +237,12 @@ export async function showImprove(deps, key = null) {
   // A mouse only has to rest on a name; a finger taps it, and taps anywhere to close it.
   const names = [...deps.view.querySelectorAll("[data-about]")];
   const only = (one) => { for (const b of names) b.setAttribute("aria-expanded", String(b === one && b.getAttribute("aria-expanded") !== "true")); };
-  for (const b of names) b.onclick = (e) => { e.stopPropagation(); only(b); };
+  // Under the name, or above it where the screen ends first.
+  const place = (b) => { const tip = b.nextElementSibling; tip.classList.remove("up"); tip.classList.toggle("up", tip.getBoundingClientRect().bottom > innerHeight); };
+  for (const b of names) {
+    b.onclick = (e) => { e.stopPropagation(); only(b); place(b); };
+    b.onpointerenter = b.onfocus = () => place(b);
+  }
   deps.view.querySelector(".imp").onclick = () => only(null);
   for (const b of deps.view.querySelectorAll("[data-way]")) b.onclick = () => {
     const [i, k] = b.dataset.way.split(":"), p = pieces[Number(i)], [what, ...rest] = p.ways[k].open;
