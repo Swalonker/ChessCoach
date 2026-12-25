@@ -16,13 +16,14 @@
 // face, buzz, legalMoves, fenAfter, sanOf, pack(theme, level), ready(puzzle),
 // words(fen, uci, me) }.
 
-import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261229q";
-import { boardRow, stillBoard } from "./pieces.js?v=20261229q";
-import { logAttempt } from "./traininglog.js?v=20261229q";
-import { marks } from "./tacticread.js?v=20261229q";
-import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261229q";
+import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261229t";
+import { boardRow, stillBoard } from "./pieces.js?v=20261229t";
+import { logAttempt } from "./traininglog.js?v=20261229t";
+import { marks } from "./tacticread.js?v=20261229t";
+import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261229t";
+import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261229t";
 
-const V = "20261229q";
+const V = "20261229t";
 const KEY = "chess-coach.daily-quiz";    // { missed: [{ q (the question), t }], seen: { id: when } }
 export const SIZE = 8;
 const KEEP = 20, SEEN = 200, BACK = 2;   // missed questions kept, questions remembered, missed ones asked again per day
@@ -200,8 +201,14 @@ function laneSquares(text) {
   });
 }
 
-// Who stands better: winning.js has the positions and the words. (Not there yet: no such question.)
-const winningQuestion = async () => null;
+// Who stands better: winning.js has the positions, the words and the marks. One you missed or had there counts here too.
+async function winningQuestion(rating, seen) {
+  const [p] = await winningQuestions({ rating, count: 1, skip: Object.keys(seen).filter((id) => id.startsWith("win-")).map((id) => id.slice(4)) });
+  if (!p) return null;
+  const last = ends(p.last), { arrows, lane } = marksOf(p);
+  return { id: `win-${p.id}`, position: p.id, kind: "winning", say: `You're ${sideName(p.me)}, and it is ${turnOf(p.fen) === p.me ? "your" : "their"} move. Who is winning?`, fen: p.fen, side: p.me, last,
+    options: CHOICES.map((t) => ({ t })), right: p.answer, short: 3, yes: p.text, no: `${CHOICES[p.answer]}. ${p.text}`, then: { fen: p.fen, last, arrows, lane } };
+}
 
 // ------------------------------------------------------------ the mix
 /** Whether the names of the squares belong in the quiz, for who has not said so: under about 1400, until you know them. */
@@ -333,7 +340,7 @@ function ask(r) {
     if (right) r.right += 1; else r.missed.push(q);
     record(q, right);
     if (q.square) markSquare(q.square, q.side, !right ? "missed" : Date.now() - since > (q.play ? 9000 : 5000) ? "slow" : "quick");
-    if (q.kind === "winning" && app.winning) app.winning.remember(q.id, right);
+    if (q.kind === "winning") remember(q.position, right);
     page.classList.remove("dq-blind");
     if (q.then) {
       const { fen, last, arrows = [], lane, film } = q.then;
