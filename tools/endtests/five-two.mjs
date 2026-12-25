@@ -1,0 +1,22 @@
+// Two pieces each and a pawn up: which trades win, and which ones give the win away.
+export default { me: "w", pages: [
+  { head: "Shall you take?", say: "You are a pawn up, and you can take the bishop on d7. Is that a good trade?",
+    fen: "8/3b4/1n1k2p1/2N4p/P6P/3BK1P1/8/8 w - - 0 1", truth: "win", draw: ["w:c5d7"],
+    ask: { pick: ["Take it", "Better not"], right: 0,
+      yes: "Your bishop against their knight, with a pawn far away on the a-file: that is the ending you want.",
+      no: "Take it. Then your bishop plays against their knight, with a pawn far away on the a-file.", draw: ["s:d3", "s:a4"] } },
+  { head: "The wrong pieces left", say: "The knights have come off, and these bishops are left. You are a pawn up. What is it worth?",
+    fen: "8/5k2/5bp1/7p/P6P/3BK1P1/8/8 w - - 0 1", truth: "draw", draw: ["s:d3", "s:f6"],
+    ask: { pick: ["It wins", "Only a draw"], right: 1,
+      yes: "Opposite colours. They hold the dark squares in front of your pawns, and your bishop never sees those.",
+      no: "It is a draw. The bishops run on opposite colours: they hold the dark squares, and yours never sees those." } },
+  { head: "The last pawn", say: "You can trade the knights. Your bishop runs on the light squares. Is it a good idea?",
+    fen: "8/5k2/5n2/8/4NK1P/8/2B5/8 w - - 0 1", truth: "win", draw: ["w:e4f6"],
+    ask: { pick: ["Trade them", "Keep the knight"], right: 1,
+      yes: "After the trade their king goes to h8, and your bishop never sees that corner. The knight can.",
+      no: "Keep the knight. After the trade their king goes to h8, and your bishop never sees that corner." } },
+  { head: "Now you are Black", say: "Two knights against one, and White has a pawn. What do you do?",
+    me: "b", fen: "8/8/5N2/2N1k3/4P3/5Kn1/8/8 b - - 0 1", truth: "draw", draw: ["s:e4"],
+    ask: { play: "Nxe4", yes: "Your knight for the last pawn. Two knights alone cannot force mate, so it is a draw.",
+      no: { "*": "White keeps the pawn, and it will queen. What happens if there is no pawn left?" } } },
+] };

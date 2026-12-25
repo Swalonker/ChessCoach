@@ -3007,7 +3007,9 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-body .book-game.onboard .book-tag::after, .book-body .book-line.onboard .book-tag::after { content: " · on the board"; }
 .book-body .book-line .book-cap { margin: 0 0 4px; font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
 .book-body .book-line .book-score, .book-body .book-game .book-score { margin: 0 !important; }
-.book-body .book-puzzle.onboard { box-shadow: inset 4px 0 0 #3f7d4a; padding-left: 12px; }
+/* The room for the green line is always there: the text is cut into pages before a question is on the board. */
+.book-body .book-puzzle { padding-left: 12px; }
+.book-body .book-puzzle.onboard { box-shadow: inset 4px 0 0 #3f7d4a; }
 .book-line .book-mv.on, .book-game .book-mv.on { background: var(--accent); color: var(--accent-ink); }
 .book-line .book-mv.on { background: #c46a2b; color: #fff; }
 .book-body .book-puzzle .book-move { display: none; }
@@ -3578,8 +3580,9 @@ button.upd-row { cursor: pointer; }
   .path.seeing.end-path { grid-template-columns: auto minmax(372px, 1fr); }
   .path.end-path > .path-steps { container-type: inline-size; }
   .path.end-path .path-step b { overflow-wrap: normal; }
-  @container (max-width: 599px) { .path.end-path .path-step { gap: 8px; } .path.end-path .path-step-pic { width: 44px; } }
-  @container (max-width: 499px) { .path.end-path .path-step { min-height: 44px; padding: 8px 12px; } .path.end-path .path-step-pic { display: none; } }
+  .path.end-path .tr-result ~ .path-tiles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }      /* the boards of the test in one row */
+  @container (max-width: 769px) { .path.end-path .path-step { gap: 8px; } .path.end-path .path-step-pic { width: 44px; } }
+  @container (max-width: 649px) { .path.end-path .path-step { min-height: 44px; padding: 8px 12px; } .path.end-path .path-step-pic { display: none; } }
 }
 @media (min-width: 900px) {
   /* The kinds in one row; under them the board with its name, all of it in view on a low window, and the list. */

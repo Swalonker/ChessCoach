@@ -1,0 +1,22 @@
+// When the rooks should come off, and when not yet.
+export default { me: "w", pages: [
+  { head: "Make it simple", say: "Their rook attacks your pawn from behind. What is the clearest way to win?",
+    fen: "5k2/8/2P5/1R6/1K6/8/8/2r5 w - - 0 1", truth: "win", draw: ["b:c1c6"],
+    ask: { play: "Rc5", yes: "It guards the pawn and offers the trade. After ...Rxc5 your king takes back and walks ahead of the pawn.",
+      no: { "*": "The pawn falls, or their king gets in front of it. Your rook can guard it and offer a trade at once." }, after: "Rxc5 Kxc5" } },
+  { head: "Trade at once?", say: "You can take on g8. Is that the best way to win?",
+    fen: "5kr1/8/6R1/8/4K1P1/8/8/8 w - - 0 1", truth: "win",
+    ask: { play: "Kf5", yes: "Let them take. After ...Rxg6 your king takes back and stands in front of its pawn, and that wins.",
+      no: { "Rxg8+": "Only a draw. Their king takes back and stands in front of your pawn, while yours is still behind.",
+        "*": "That loses the rook on g6 or the pawn on g4." }, after: "Rxg6 Kxg6" } },
+  { head: "Which trade is the right one?", say: "The rooks face each other on the d-file. How do you win?",
+    fen: "3r4/4k3/2P5/8/2KR4/8/8/8 w - - 0 1", truth: "win",
+    ask: { play: "Rd5", yes: "If they take now, your king takes back on d5 and is one step further. That step decides the pawn ending.",
+      no: { "Rxd8": "Only a draw. Their king takes back and gets in front of the pawn before yours comes near.",
+        "*": "They keep the rooks on or win the pawn. The trade is right, but your king has to gain by it." }, after: "Rxd5 Kxd5" } },
+  { head: "Now you are Black", say: "White offers the trade. You are a pawn down. What do you do?",
+    me: "b", fen: "8/4k3/2P5/2R4r/1K6/8/8/8 b - - 0 1", truth: "draw", draw: ["w:c5h5"],
+    ask: { play: "Rh4+", yes: "Keep the rooks on. With checks from the side you hold the draw.",
+      no: { "Rxc5": "White's king takes back and walks in front of the pawn. The pawn ending is lost.",
+        "*": "White takes your rook, or trades it. You need a check." } } },
+] };

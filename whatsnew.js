@@ -141,10 +141,12 @@ export const NEW = [
   { id: "coach-drag", date: "2026-12-25", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
   { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
   { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
-  { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4, London, Ruy Lopez: they leave the book, you find the answer" },
+  { id: "unseen-moves", date: "2026-12-25", view: "courses", title: "Every opening course: they leave the book, you find the answer" },
   { id: "board-share", date: "2026-12-25", view: "board", title: "Analysis board: share your position as a link, or copy it for Lichess and Chess.com" },
   { id: "endgame-classics", date: "2026-12-25", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
   { id: "habits", date: "2026-12-25", view: "puzzles", title: "Your habits: the thinking mistake behind your lost points, with a lesson from your own games" },
+  { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
+  { id: "endgame-tests", date: "2026-12-25", view: "endgames", title: "Endgames: test yourself on boards you have not seen, in all 45 endings" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
