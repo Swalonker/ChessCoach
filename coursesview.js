@@ -4,18 +4,20 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import * as core from "./core.js?v=20261229i";
-import * as aiCoach from "./coachaccess.js?v=20261229i";
-import { BOOKS } from "./authors.js?v=20261229i";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229i";
-import { boardSay as onBoard } from "./boardsay.js?v=20261229i";
-import { logAttempt } from "./traininglog.js?v=20261229i";
-import { follow } from "./bookfollow.js?v=20261229i";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261229i";
-import * as bookEdits from "./bookedits.js?v=20261229i";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229i";
+import { OPENINGS } from "./openingsdata.js?v=20261229n";
+import * as core from "./core.js?v=20261229n";
+import * as aiCoach from "./coachaccess.js?v=20261229n";
+import { BOOKS } from "./authors.js?v=20261229n";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229n";
+import { boardSay as onBoard } from "./boardsay.js?v=20261229n";
+import { logAttempt } from "./traininglog.js?v=20261229n";
+import { routineStrip } from "./routine.js?v=20261229n";
+import { follow } from "./bookfollow.js?v=20261229n";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261229n";
+import * as bookEdits from "./bookedits.js?v=20261229n";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229n";
 
-const V = "20261229i";
+const V = "20261229n";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -55,25 +57,25 @@ const mineAt = (line, at) => fenAt(line, at).split(" ")[1] === line.me;
 function written(line, upTo, html = false) {
   const black = line.start.split(" ")[1] === "b";
   let no = Number(line.start.split(" ")[5]) || 1;
-  const out = [], br = html ? line.branch : null;
+  const out = [], turns = html ? line.branches || [] : [];
   line.moves.slice(0, upTo).forEach((m, i) => {
     const white = (i % 2 === 0) !== black;
     const san = m.san + (m.mark || "");
     let move = white ? `${no}. ${san}` : i === 0 ? `${no}... ${san}` : san;
     if (!white) no += 1;
-    if (html) move = br && br.at === i ? `<b class="branch-move">${esc(move)}</b>` : esc(move);
+    if (html) move = turns.some((b) => b.at === i) ? `<b class="branch-move">${esc(move)}</b>` : esc(move);
     out.push(move);
   });
   return out.join(" ");
 }
-// The moves so far under the board, with the move where this line leaves the main line marked.
+// The moves so far under the board, with the moves that start a variation marked.
 function soFar(line, upTo) {
   const el = document.getElementById("so-far");
   if (el) el.innerHTML = written(line, upTo, true);
 }
 
 // ---- What the board shows with a move.
-const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", BRANCH = "#e8913a", MAIN = "#a89c8a";
+const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", BRANCH = "#e8913a", TURN = "#e23b32";
 
 // The drawings for move `at` of the line (built from its note): your ideas in
 // blue, the other side's in red, stopped ideas dashed, squares that matter ringed.
@@ -82,61 +84,63 @@ function drawn(line, at) {
   return m ? marksOf(m.draw, line.me) : [];
 }
 
-// Where a line leaves the main line: the first move that differs from the
-// earlier line of the course it shares the most moves with.
-function branchOf(course, line) {
-  if (line.branch !== undefined) return line.branch;
-  let best = null;
-  for (const other of course.lines) {
-    if (other === line) break;
-    if (other.start !== line.start) continue;
-    let n = 0;
-    while (n < line.moves.length && n < other.moves.length && line.moves[n].uci === other.moves[n].uci) n += 1;
-    if (n >= line.moves.length || n >= other.moves.length) continue;
-    if (!best || n > best.at) best = { at: n, main: other.moves[n], label: moveNo(other, n) };
-  }
-  line.branch = best;
-  return best;
+// The lines a line is compared with, its opening's main line first. A course can hold several
+// openings (openingsdata.js): each has its own main line, and the moves that lead to it (`from`)
+// are no variation.
+function family(course, line) {
+  const starts = (l, ucis) => l.moves.map((m) => m.uci).join(" ").startsWith(ucis);
+  const own = OPENINGS.filter((o) => o.course === course.id && starts(line, o.key)).sort((a, b) => b.key.length - a.key.length)[0];
+  const list = course.lines.filter((l) => l.start === line.start && (!own || starts(l, own.key)));
+  const main = own && own.main ? list.find((l) => l.moves.map((m) => m.san).join(" ").startsWith(own.main)) : null;
+  return { list: main ? [main, ...list.filter((l) => l !== main)] : list, from: own && own.key ? own.key.split(" ").length : 0 };
 }
 
-// With `k` moves on the board: while the move that leaves the main line is the last one,
-// the main line's move as a grey dashed arrow; and an orange ring on the piece it moved,
-// until you have answered it (not under their orange arrow, which ends there: `arrow`).
-function branchMarks(line, k, arrow = false) {
-  const br = line.branch;
-  if (!br || k < br.at + 1 || k > br.at + 2) return [];
-  const out = [];
-  const there = arrow && !mineAt(line, br.at), it = line.moves[br.at].uci;
-  if (k === br.at + 1 && !(there && sameWay(br.main.uci, it))) out.push({ uci: br.main.uci, color: MAIN, dashed: true, opacity: 0.9 });
-  if (k > br.at + 1 || !there) out.push({ square: it.slice(2, 4), color: BRANCH });
+// Where a line is a variation: every move at which it leaves the first line of its opening that
+// came this far. The first of these leaves the main line, the next ones that variation.
+function branchesOf(course, line) {
+  if (line.branches) return line.branches;
+  const { list, from } = family(course, line), out = [];
+  let same = list;                 // the lines with the same moves up to here
+  line.moves.forEach((m, i) => {
+    const first = same.find((l) => l.moves.length > i);
+    if (i >= from && first && first.moves[i].uci !== m.uci) out.push({ at: i, label: moveNo(first, i) });
+    same = same.filter((l) => l.moves.length > i && l.moves[i].uci === m.uci);
+  });
+  // The main line leaves nothing, so its own move gets the circle: the one no other line has
+  // (Sebastian, 2026-12-25: "you have to highlight it so that like, oh, it's this line").
+  if (!out.length) {
+    const shared = (l) => { let n = 0; while (n < line.moves.length && n < l.moves.length && l.moves[n].uci === line.moves[n].uci) n += 1; return n; };
+    // The lines that punish a mistake of theirs hang on another line: they set nothing apart.
+    const at = Math.max(0, ...list.filter((l) => l !== line && !l.moves.some((m) => m.mark)).map(shared));
+    if (at > from && at < line.moves.length) out.push({ at, label: "" });
+  }
+  line.branches = out;
   return out;
 }
-// Two moves of one piece in one direction (...d6 and ...d5): their arrows would lie on each other.
-function sameWay(a, b) {
-  if (a.slice(0, 2) !== b.slice(0, 2)) return false;
-  const way = (m) => [m.charCodeAt(2) - m.charCodeAt(0), m[3] - m[1]], [ax, ay] = way(a), [bx, by] = way(b);
-  return ax * by === ay * bx && ax * bx + ay * by > 0;
-}
+const branchAt = (line, at) => (line.branches || []).find((b) => b.at === at);
+
+// A small red circle on the square of the move that starts a variation, while that move is the
+// last one on the board (Sebastian, 2026-12-25: "just a red circle around. Like okay, you have to
+// pay attention"). No other circle in a lesson is red. `k` = moves on the board.
+const turnRing = (uci) => ({ square: uci.slice(2, 4), color: TURN });
+const branchMarks = (line, k) => (k > 0 && branchAt(line, k - 1) ? [turnRing(line.moves[k - 1].uci)] : []);
+// Drawings with that circle, which takes the place of another one on its square.
+const withRing = (marks, ring) => (ring.length ? [...marks.filter((m) => m.square !== ring[0].square), ...ring] : marks);
 
 // The other side's last move as an orange arrow, so you see which piece went where
 // (Sebastian, 2026-12-21). `k` = moves on the board.
 const theirArrow = (line, k) => (k > 0 && !mineAt(line, k - 1) ? [{ uci: line.moves[k - 1].uci, color: BRANCH, opacity: 0.85 }] : []);
 
-// A page of the lesson with its note: that arrow and two marks at most besides it (Sebastian,
-// 2026-12-24: "I think there's too many arrows now"): what the coach names, and where a line
-// leaves the main line only while there is room.
-function pageMarks(line, k) {
-  const said = drawn(line, k - 1);
-  return [...theirArrow(line, k), ...said, ...branchMarks(line, k, true).slice(0, Math.max(0, 2 - said.length))];
-}
+// A page of the lesson with its note: that arrow and what the coach names, two marks at most
+// (Sebastian, 2026-12-24: "I think there's too many arrows now"), and the circle of a variation.
+const pageMarks = (line, k) => withRing([...theirArrow(line, k), ...drawn(line, k - 1)], branchMarks(line, k));
 
-// "instead of 6.Be2" on the move that leaves the main line, "against 6.Be3" on your answer.
+// "instead of 6.Be2" on the move that starts a variation, "against 6.Be3" on your answer.
 function branchTag(line, at) {
-  const br = line.branch;
-  if (!br) return "";
-  if (at === br.at) return `instead of ${br.label}`;
-  if (at === br.at + 1 && mineAt(line, at) && !mineAt(line, br.at)) return `against ${moveNo(line, br.at)}`;
-  return "";
+  const here = branchAt(line, at);
+  if (here) return here.label ? `instead of ${here.label}` : "";
+  const before = branchAt(line, at - 1);
+  return before && before.label && mineAt(line, at) ? `against ${moveNo(line, at - 1)}` : "";
 }
 
 function stop() {
@@ -626,7 +630,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261229i");
+const editorCode = () => import("./bookeditor.js?v=20261229n");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2175,12 +2179,6 @@ export async function learnLines(deps, courseId, lineIds, home) {
   if (run) run.home = home;
 }
 
-// The routine's steps as dots over the board: done, now, still to come.
-function routineStrip(h) {
-  return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
-    `<li class="${i < h.stage ? "done" : i === h.stage ? "now" : ""}"><i></i><span>${esc(name)}</span></li>`).join("")}</ol>`;
-}
-
 // How many moves of `line` match a line of the course you have already learned.
 function knownPrefix(course, line) {
   let best = 0;
@@ -2198,7 +2196,7 @@ function showLine() {
   if (run.pos >= run.lines.length) return summary();
   const { course } = run, line = run.lines[run.pos];
   const chapter = course.chapters[line.chapter];
-  branchOf(course, line);
+  branchesOf(course, line);
   const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "step" : "play", prefix: knownPrefix(course, line), times: [], hints: 0 };
   run.current = o;
   app.setNav(null);
@@ -2209,7 +2207,7 @@ function showLine() {
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `${esc(run.routine.eyebrow || "Daily routine")} · ${esc(run.routine.label)}`
+    <p class="category">${run.routine && run.tactics ? [run.routine.eyebrow, run.routine.label].filter(Boolean).map(esc).join(" · ")
       : `${esc(course.title)} · <span class="cat-chapter">${esc(chapter.title)}</span><b class="cat-line">${esc(line.name)}</b>`}</p>
     <div class="board-wrap">
       <div id="board"></div>
@@ -2243,14 +2241,14 @@ function showLine() {
 // the same order as a new one (Sebastian, 2026-12-21: "At the beginning, show it,
 // and then at the end, after you've done all the positions again and again, then
 // ask to do the whole line from memory"): the line plays itself once with its
-// arrows, then the random positions, then the whole line, which is what counts.
+// arrows, then you play it, then the random positions, then the whole line, which is what counts.
 const showsFirst = () => !run.routine && !run.tactics && run.course.group !== "book" && !run.course.endgames && !run.current.line.fen;
 
 async function showFirst(o) {
   const { line } = o;
   o.phase = "show";
   setPhase("Watch");
-  dock(`<div><button class="btn" id="show-skip">Practise it</button></div>`, { "show-skip": () => { if (still(o) && o.phase === "show") drill(o); } });
+  dock(`<div><button class="btn" id="show-skip">Play it</button></div>`, { "show-skip": () => { if (still(o) && o.phase === "show") practise(o); } });
   for (let k = 1; k <= line.moves.length; k += 1) {
     await wait(k === 1 ? 500 : mineAt(line, k - 2) && noteFor(line, k - 2) ? 1500 : 700);
     if (!still(o) || o.phase !== "show") return;
@@ -2422,9 +2420,9 @@ function step(o) {
     // A mistake of theirs opened from the main line ends back on the main line.
     const home = () => backToLine(o);
     dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1" ${page <= first && !o.parent ? "disabled" : ""}>Back</button>
-      <button class="btn" id="step-next"${end ? "" : ` data-key="1"`}>${end ? (o.parent ? "Back to the line" : "Practise it") : "Next"}</button></div>`, {
+      <button class="btn" id="step-next"${end ? "" : ` data-key="1"`}>${end ? (o.parent ? "Back to the line" : practiseWord(o)) : "Next"}</button></div>`, {
       "step-back": () => { if (o.page > first) { o.page -= 1; show(false); } else if (o.parent) home(); },
-      "step-next": () => { if (end) return o.parent ? home() : drill(o); o.page += 1; show(true); },
+      "step-next": () => { if (end) return o.parent ? home() : practise(o); o.page += 1; show(true); },
     });
   };
   o.page = first;
@@ -2489,7 +2487,7 @@ function offMap(o, leave) {
   o.think = -1;
   o.offPos = p;
   // Their move is played in front of you from the position the lesson showed: the new
-  // move as an orange arrow, the lesson's own move as a grey dashed one.
+  // move as an orange arrow, with the circle of a variation where it lands.
   const from = Number.isInteger(p.at) && line.moves[p.at] ? p.at : -1;
   app.Board.mount({ fen: from < 0 ? fen : fenAt(line, from), legal: [], flipped: line.me === "b", interactive: false, onMove: played,
     last: from < 0 ? squares(them.uci) : from ? squares(line.moves[from - 1].uci) : null });
@@ -2509,9 +2507,7 @@ function offMap(o, leave) {
 
 // What stands on the board with their new move.
 function offMarks(o, p) {
-  // Never more than two marks beside their move (Sebastian, 2026-12-24: "too many arrows"): the lesson's own move steps back first.
-  const { line } = o, own = (p.them.draw || []).length < 2 && Number.isInteger(p.at) && line.moves[p.at];
-  return [{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...(own ? [{ uci: own.uci, color: MAIN, dashed: true, opacity: 0.9 }] : []), ...marksOf(p.them.draw, line.me)];
+  return withRing([{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...marksOf(p.them.draw, o.line.me)], [turnRing(p.them.uci)]);
 }
 
 function offMove(o, uci) {
@@ -2521,9 +2517,9 @@ function offMove(o, uci) {
   if (!san) return;
   app.Board.react("bad");
   const bad = (p.bad || []).find((b) => b.uci === uci), tries = (o.offTries = (o.offTries || 0) + 1);
-  // Their move and the question's drawings stay; the lesson's own move has been seen by now.
+  // Their move and the question's drawings stay.
   app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: squares(p.them.uci),
-    arrows: [{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...marksOf(p.them.draw, o.line.me)] });
+    arrows: offMarks(o, p) });
   coach(`Not ${numbered(fen, san)}`, bad ? bad.why : p.hint);
   // Your move and the answer to it stand on the board until you touch it (the way a puzzle shows a wrong try).
   if (bad) { if (bad.reply) app.Board.pass(app.tryArrows(uci, bad.reply), fen); return; }
@@ -2548,9 +2544,9 @@ function offAnswer(o, p, uci, shown = false) {
   if (g) coach(`${g.san}${others.length ? ` · also good: ${others.join(", ")}` : ""}`, g.why);
   else coach(`${numbered(fen, core.sanOf(fen, uci))} is sound too`, `The ideas point to ${main.san}. ${main.why}`);
   const t = o.offMap;
-  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Again</button><button class="btn" id="step-next"${t.i + 1 < o.line.test.length ? ` data-key="1"` : ""}>${t.i + 1 < o.line.test.length ? "Next" : "Practise the line"}</button></div>`, {
+  dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Again</button><button class="btn" id="step-next"${t.i + 1 < o.line.test.length ? ` data-key="1"` : ""}>${t.i + 1 < o.line.test.length ? "Next" : practiseWord(o)}</button></div>`, {
     "step-back": () => offMap(o),
-    "step-next": () => { t.i += 1; if (t.i < o.line.test.length) return offMap(o); o.tested = true; setPhase("Learn"); drill(o); },
+    "step-next": () => { t.i += 1; if (t.i < o.line.test.length) return offMap(o); o.tested = true; setPhase("Learn"); practise(o); },
   });
 }
 
@@ -2588,7 +2584,7 @@ function planShow(o, leave) {
   const token = (w.token = (w.token || 0) + 1);
   if (s && s.them) setTimeout(() => { if (still(o) && o.walk === w && w.token === token) { w.i += 1; planShow(o, leave); } }, 900);
   dock(`<div class="pair"><button class="btn quiet" id="step-back" data-key="-1">Back</button>
-    <button class="btn" id="step-next"${done ? "" : ` data-key="1"`} ${s && s.them ? "disabled" : ""}>${done ? "Practise it" : "Show me"}</button></div>`, {
+    <button class="btn" id="step-next"${done ? "" : ` data-key="1"`} ${s && s.them ? "disabled" : ""}>${done ? practiseWord(o) : "Show me"}</button></div>`, {
     "step-back": () => {
       let j = w.i - 1;
       while (j >= 0 && steps[j].them) j -= 1;
@@ -2598,7 +2594,7 @@ function planShow(o, leave) {
     },
     "step-next": () => {
       if (done && Array.isArray(o.line.test) && o.line.test.length && !o.parent && !o.tested) { o.walk = null; o.page += 1; return o.stepShow(true); }
-      if (done) return drill(o);
+      if (done) return practise(o);
       w.i += 1;
       planShow(o, leave);
     },
@@ -2711,7 +2707,7 @@ function offLine(o, k, entry) {
   const line = run.course.lines.find((l) => l.id === entry.id);
   if (!line || !still(o)) return;
   app.track("course-punish");
-  branchOf(run.course, line);
+  branchesOf(run.course, line);
   const at = line.moves.findIndex((m) => m.mark);
   const sub = { line, at: 0, tries: 0, slips: 0, phase: "step", prefix: Math.max(0, at), times: [], hints: 0, parent: o, parentPage: o.page, lineTip: true };
   o.aside = true;
@@ -2739,7 +2735,26 @@ function replay(o) {
 }
 const line0 = (o) => o.line.start;
 
-// ---- Learn, part two: random positions from the line (Sebastian, 2026-12-16:
+// ---- Learn, part two: you play all of it once, with a Hint that lights
+// up the piece (Sebastian, 2026-12-25: "The first time you do it, you have to play the whole
+// thing, so it's clear what it looks like"). Then the random positions, then the whole line again.
+// The same in every course, when there is a line to play: with one or two moves of yours the
+// positions are the line. Books and the paths' tactics keep their own way.
+const hasFirst = (o) => !run.tactics && run.course.group !== "book" && o.line.moves.filter((m, i) => mineAt(o.line, i)).length > 2;
+const practise = (o) => (hasFirst(o) ? firstGo(o) : drill(o));
+const practiseWord = (o) => (hasFirst(o) ? "Play it" : "Practise it");
+
+function firstGo(o) {
+  o.first = true;
+  o.walk = null;
+  toStart(o);
+}
+// Played through: the positions wait for you, so there is time to read the last why.
+function firstDone(o) {
+  dock(`<div><button class="btn" id="first-next">Random positions</button></div>`, { "first-next": () => { if (still(o) && o.first) drill(o); } });
+}
+
+// ---- Learn, part three: random positions from the line (Sebastian, 2026-12-16:
 // "after you went through the line make sure you get random positions so you
 // really drill the position"). The board jumps to a random spot of the line and
 // you play the next PART_MOVES moves of yours from there. Every one of your moves
@@ -2748,12 +2763,13 @@ const line0 = (o) => o.line.start;
 // In a Review, the moves you slipped on come back the same way after the line.
 // (Sebastian, 2026-12-21: one position at a time, back to back, never the same
 // one or the one right after it twice running, and no button between them.)
-const PART_MOVES = 1, MIN_PARTS = 3, PART_PAUSE = 1100;
+const PART_MOVES = 1, MIN_PARTS = 3, PART_PAUSE = 700;
 
 /** `only`: the moves to drill (a Review's slips); all of yours when left out. */
 function drill(o, only = null) {
   const { line } = o;
   o.phase = "drill";
+  if (o.first) { o.first = false; o.slips = 0; }      // the first go counts for nothing
   o.mine = line.moves.map((m, i) => i).filter((i) => mineAt(line, i));
   o.ticked = new Set(only ? o.mine.filter((i) => !only.has(i)) : []);
   o.minParts = only ? 0 : MIN_PARTS;
@@ -2790,8 +2806,9 @@ async function nextPart(o) {
   const apart = pool.filter((i) => !near(i)), other = pool.filter((i) => i !== o.lastFrom);
   const choices = apart.length ? apart : other.length ? other : pool;
   const own = choices[Math.floor(Math.random() * choices.length)];
-  // Start on the opponent's move before it, when there is one, so you see what you answer.
-  const from = own > 0 && !mineAt(line, own - 1) ? own - 1 : own;
+  // Their move before it is already on the board, with its arrow: nothing moves until you do
+  // (Sebastian, 2026-12-25: "immediately already some pieces move. I don't like that").
+  const from = own, theirs = own > 0 && !mineAt(line, own - 1) ? line.moves[own - 1] : null;
   const after = mine.filter((i) => i >= own).slice(0, PART_MOVES);
   o.lastFrom = own;
   o.from = from;
@@ -2803,6 +2820,7 @@ async function nextPart(o) {
   o.hintAt = null;
   drillLabel(o);
   leaveSpot(o);
+  if (theirs && theirs.note && !run.tactics && !document.getElementById("say").textContent) coach("", `${moveNo(line, own - 1)}: ${theirs.note}`);
   dock("");
   app.setNote("");
   app.Board.mount({ fen: fenAt(line, from), legal: [], flipped: line.me === "b",
@@ -2822,13 +2840,13 @@ function partDone(o) {
   drillLabel(o);
   const done = drillDone(o);
   app.setNote(clean ? "Right." : "That one comes back.");
-  // The next spot waits for you, so there is time to read the coach's why.
   const part = o.from, n = o.parts;
   const then = done ? (o.review ? reviewDone : wholeLine) : nextPart;
   const go = () => { if (still(o) && o.from === part && o.parts === n && o.phase === "drill") then(o); };
-  // Right: straight on to the next position. A slip waits for you, so you can read why.
-  if (clean) { dock(""); setTimeout(go, PART_PAUSE); return; }
-  dock(`<div><button class="btn" id="part-next">${done ? (o.review ? "Done" : "Whole line") : "Next position"}</button></div>`, { "part-next": go });
+  // Straight on to the next position, with no button (Sebastian, 2026-12-25: "Immediately it goes
+  // to the next one"); the why of the move you just played stays beside it.
+  dock("");
+  setTimeout(go, PART_PAUSE);
 }
 
 // A Review with slips: those moves again from random spots, then the result as it was.
@@ -2847,22 +2865,28 @@ function reviewDone(o) {
   finish(o);
 }
 
-// ---- Learn, part three: after the parts, the whole line once from the first move.
+// ---- Learn, part four: after the parts, the whole line once from the first move.
 function wholeLine(o) {
-  const { line } = o;
-  o.phase = "play";
   o.full = true;
-  o.at = 0;
-  o.tries = 0;
   // In the routine only the whole line is graded; a slip in the parts counts once.
-  o.hintAt = null;
   o.practiceSlips = o.slips;
   o.slips = 0;
   o.drilled = true;       // the whole line is the end: no more positions after it
   o.missed = new Set();
   o.hints = 0;
   o.times = [];
+  toStart(o);
+}
+
+// The first position on the board, and the line is yours to play.
+function toStart(o) {
+  const { line } = o;
+  o.phase = "play";
+  o.at = 0;
+  o.tries = 0;
+  o.hintAt = null;
   leaveSpot(o);
+  whyChips(o, 0);
   dock("");
   app.setNote("");
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
@@ -2879,10 +2903,10 @@ async function play(o) {
   const { line } = o;
   const drilling = o.phase === "drill";
   const end = drilling ? o.to : line.moves.length;
-  if (!drilling) { setPhase(o.full ? "Whole line" : run.routine && run.tactics ? "" : "From memory"); dock(""); }
+  if (!drilling) { setPhase(o.first ? "Play the line" : o.full ? "Whole line" : run.routine && run.tactics ? "" : "From memory"); dock(""); }
   // In a review, a move you already found earlier in the session is played for
   // you when that option is on.
-  const auto = (at) => !drilling && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
+  const auto = (at) => !drilling && !o.first && !o.full && !o.restarted && !run.again && app.autoPlay() && run.seen.has(keyAt(line, at));
   // A famous game (the tactics path) is played for you up to its moment: `lead` plies.
   // "Skip" goes straight to the position before that moment.
   const lead = (at) => !drilling && at < (line.lead || 0);
@@ -2903,7 +2927,7 @@ async function play(o) {
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
     o.at += 1;
-    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: [...theirArrow(line, o.at), ...branchMarks(line, o.at, true)] });
+    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: [...theirArrow(line, o.at), ...branchMarks(line, o.at)] });
     soFar(line, o.at);
     // From memory too, the coach says why: your move's reason stays, and the
     // reply's reason comes under it (Sebastian, 2026-12-16: know why, not just the lines).
@@ -2915,7 +2939,7 @@ async function play(o) {
     moved();
   }
   if (!still(o)) return;
-  if (o.at >= end) return drilling ? partDone(o) : finish(o);
+  if (o.at >= end) return drilling ? partDone(o) : o.first ? firstDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
   const words = momentAt(line, o.at);
@@ -2950,8 +2974,9 @@ function ask(o) {
   if (run.routine && run.routine.strict) return dock("");
   // In the routine's opening line you can go back to the first move and play it again.
   const reset = run.routine && !run.tactics && o.phase === "play" && o.at > 0;
-  // The Warm up's opening and the Story's lines have a hint: the piece to move lights up.
-  if (run.teach || (run.routine && run.routine.hintButton)) {
+  // A hint lights up the piece to move: the first time through a line, at the random positions,
+  // and all along in the Warm up's opening and the Story's lines.
+  if (o.first || o.phase === "drill" || run.teach || (run.routine && run.routine.hintButton)) {
     const buttons = [reset && `<button class="btn quiet" id="line-reset">Start again</button>`,
       `<button class="btn quiet" id="line-hint">Hint</button>`, `<button class="btn quiet" id="show-move">Show me</button>`].filter(Boolean);
     dock(`<div class="pair${buttons.length > 2 ? " three" : ""}">${buttons.join("")}</div>`,
@@ -2969,7 +2994,7 @@ function ask(o) {
 // The board's drawings while you look for a move, with the hint's ring once asked.
 function hintMarks(o) {
   const words = momentAt(o.line, o.at), moment = words ? marksOf(words[1], o.line.me) : [];
-  const marks = [...theirArrow(o.line, o.at), ...moment, ...branchMarks(o.line, o.at, true)];
+  const marks = withRing([...theirArrow(o.line, o.at), ...moment], branchMarks(o.line, o.at));
   return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
 }
 
@@ -3254,7 +3279,7 @@ function reveal(o, lead = "") {
   if (!o.tries) slip(o);
   o.tries = TRIES;
   o.asking = false;
-  if (o.phase !== "drill") o.revealed = true;
+  if (o.phase !== "drill" && !o.first) o.revealed = true;
   clearTimeout(o.nudge);
   app.Board.show({ fen, legal: [m.uci], interactive: true, last: o.at ? squares(line.moves[o.at - 1].uci) : null,
     arrows: [...branchMarks(line, o.at), { uci: m.uci, color: app.MINE }] });
