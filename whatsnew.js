@@ -139,7 +139,8 @@ export const NEW = [
   { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4 courses: they leave the book, you find the answer" },
   { id: "board-paste", date: "2026-12-24", view: "board", title: "Analysis board: paste a game, a position or a link from Lichess or Chess.com" },
   { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
-  { id: "tactic-courses-2", date: "2026-12-24", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
+  { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
+  { id: "tactic-courses-2", date: "2026-12-25", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
