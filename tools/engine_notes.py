@@ -264,14 +264,14 @@ def after_text(v, mover, other):
     """What the book's move gives, from the mover's side."""
     if v <= -(MATE - 400):
         n = MATE + v
-        return f"this move allows mate in {n}" if 0 < n <= 12 else f"after this move {other} wins by force"
+        return f"this move allows mate in {n}" if 0 < n <= 12 else f"now {other} wins by force"
     if v <= -400:
-        return f"after this move {other} is winning"
+        return f"now {other} is winning"
     if v <= -200:
-        return f"after this move {other} is clearly better"
+        return f"now {other} is clearly better"
     if v < 80:
-        return "after this move the game is about level" if v > -80 else f"after this move {other} is better"
-    return f"after this move {mover} keeps only part of the advantage"
+        return "now the game is about level" if v > -80 else f"now {other} is better"
+    return f"now {mover} keeps only part of the advantage"
 
 
 def sentence(fen, uci_best, best_cp, book_cp, tb):
@@ -279,7 +279,6 @@ def sentence(fen, uci_best, best_cp, book_cp, tb):
     mover, other = side(b.turn), side(not b.turn)
     best = chess.Move.from_uci(uci_best)
     words = say(b, best)
-    words += "" if "," in words else " instead"
     if tb:
         res = {2: "which wins", 0: "which draws"}[tb[0]]
         got = {0: "this move only draws", -2: "this move loses"}[tb[1]]
