@@ -701,6 +701,7 @@ function showBook(course, questions, to = null, at = null) {
   const sectionRead = (n) => {
     try {
       const list = JSON.parse(localStorage.getItem(readKey) || "[]");
+      if (Array.isArray(list) && !list.includes(n)) logAttempt("read", `${course.id}/${n}`, true);
       if (Array.isArray(list) && !list.includes(n)) localStorage.setItem(readKey, JSON.stringify(list.concat(n).sort((x, y) => x - y)));
     } catch (e) { /* private mode */ }
   };

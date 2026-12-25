@@ -1,5 +1,5 @@
 // The training log: one entry per puzzle, course line, drill, quiz question,
-// endgame or Daily routine stage, so the Stats page can set what you practised
+// endgame, step of a learning path ("path"), section of a book ("read") or Daily routine stage, so the Stats page can set what you practised
 // next to how your games went.
 //
 // Kept in localStorage, one list per month (chess-coach.log-YYYY-MM), so the

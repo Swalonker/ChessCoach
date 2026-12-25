@@ -338,7 +338,7 @@ function trainingCard(t, s) {
   const weeks = (t.weeks || []).slice(-12);
   const kinds = t.kinds || [];
   const names = { puzzle: "Puzzles", course: "Course reviews", learn: "New course lines", quiz: "Quiz questions",
-    routine: "Daily routine", endgame: "Endgames", drill: "Drills", book: "Book puzzles" };
+    routine: "Daily routine", endgame: "Endgames", drill: "Drills", book: "Book puzzles", path: "Lessons", read: "Book sections" };
   if (!kinds.length) {
     return `<div class="card wide st-card"><h3>Training</h3><p class="muted">Nothing logged yet.</p></div>`;
   }
