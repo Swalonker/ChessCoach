@@ -439,7 +439,7 @@ export async function showTactics(theme, deps) {
       <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(why)}</p><h2 id="tp-name">${esc(first.name)}</h2></div>
         <button class="btn" id="tp-go">${doneCount(first) ? "Continue" : "Start"}</button></div>
     </div></div>
-    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-courses-2") || newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
+    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-courses-3") || newTag("tactic-courses-2") || newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
       <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
   if (app.wirePills) app.wirePills(app.view);
