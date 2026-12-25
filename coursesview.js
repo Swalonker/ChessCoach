@@ -11,6 +11,7 @@ import { BOOKS } from "./authors.js?v=20261229q";
 import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229q";
 import { boardSay as onBoard } from "./boardsay.js?v=20261229q";
 import { logAttempt } from "./traininglog.js?v=20261229q";
+import { routineStrip } from "./routine.js?v=20261229q";
 import { follow } from "./bookfollow.js?v=20261229q";
 import { bar, wireBar, kindAt } from "./learnpath.js?v=20261229q";
 import * as bookEdits from "./bookedits.js?v=20261229q";
@@ -2178,12 +2179,6 @@ export async function learnLines(deps, courseId, lineIds, home) {
   if (run) run.home = home;
 }
 
-// The routine's steps as dots over the board: done, now, still to come.
-function routineStrip(h) {
-  return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
-    `<li class="${i < h.stage ? "done" : i === h.stage ? "now" : ""}"><i></i><span>${esc(name)}</span></li>`).join("")}</ol>`;
-}
-
 // How many moves of `line` match a line of the course you have already learned.
 function knownPrefix(course, line) {
   let best = 0;
@@ -2212,7 +2207,7 @@ function showLine() {
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `${esc(run.routine.eyebrow || "Daily routine")} · ${esc(run.routine.label)}`
+    <p class="category">${run.routine && run.tactics ? [run.routine.eyebrow, run.routine.label].filter(Boolean).map(esc).join(" · ")
       : `${esc(course.title)} · <span class="cat-chapter">${esc(chapter.title)}</span><b class="cat-line">${esc(line.name)}</b>`}</p>
     <div class="board-wrap">
       <div id="board"></div>
