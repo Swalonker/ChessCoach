@@ -169,8 +169,9 @@ export function placeSay(wrap) {
   el.classList.toggle("below", below);
   el.classList.toggle("away", !fits && !below);
   wrap.style.marginBottom = below ? `${h + 14}px` : "";
+  // Out of sight they stay behind the board: under it they would still make the page longer than the window.
   el.style.top = fits ? `${board.offsetTop + best.top}px`
-    : `${board.offsetTop + board.clientHeight + 8}px`;
+    : `${board.offsetTop + (below ? board.clientHeight + 8 : 0)}px`;
   el.classList.toggle("over", fits);
   settle(wrap, el, fits);
   lift(wrap);
