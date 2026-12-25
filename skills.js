@@ -2,7 +2,8 @@
 //
 // Every mistake of the archive belongs to one part: the first ten moves are the opening, and
 // once few pieces are left it is the endgame; what goes wrong between them is a loose piece, a
-// tactic or a plan (weakspots.js says which). What a part costs you per move is set against what
+// tactic or a plan (weakspots.js says which). Only moves from a position where neither side is far ahead
+// in material count: what someone does in a decided game says little about their level. What a part costs you per move is set against what
 // it costs players of every rating at the same speed (skillsusual.js, counted on Lichess), and
 // where the two meet is your rating in that part. Few games say little: then it stays close to
 // the rating you have.
@@ -29,6 +30,13 @@ const phaseOf = (fen) => {
   if (Number(full) <= 10) return "Opening";
   return (placement.match(/[nbrq]/gi) || []).length <= 6 ? "Endgame" : "Middlegame";
 };
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+const FAR = 3;               // points of material: with more than this between the sides the game is decided
+function open(fen) {
+  let lead = 0;
+  for (const c of fen.slice(0, fen.indexOf(" "))) { const worth = VALUE[c.toLowerCase()]; if (worth) lead += c < "a" ? worth : -worth; }
+  return Math.abs(lead) <= FAR;
+}
 const LOOSE = new Set(["hanging", "free", "takeback"]);
 /** The part a mistake belongs to. `colour` is the game's: "White" or "Black". */
 export function partOfMistake(m, colour) {
@@ -48,8 +56,8 @@ function factsOf(game) {
   const own = game.mistakes.filter((m) => !m.lichess), had = read.get(game);
   if (had && had.count === own.length) return had;
   const me = game.colour === "Black" ? "b" : "w", moves = { Opening: 0, Middlegame: 0, Endgame: 0 }, lost = {};
-  for (const m of gameMoves(game)) if (m.color === me) moves[phaseOf(m.before)] += 1;
-  for (const m of own) { const part = partOfMistake(m, game.colour); lost[part] = (lost[part] || 0) + m.drop; }
+  for (const m of gameMoves(game)) if (m.color === me && open(m.before)) moves[phaseOf(m.before)] += 1;
+  for (const m of own) if (open(m.fen)) { const part = partOfMistake(m, game.colour); lost[part] = (lost[part] || 0) + m.drop; }
   const site = siteOf(game.pgn), side = game.colour === "Black" ? "Black" : "White", speed = speedOf(tag(game.pgn, "TimeControl"), "lichess");
   const facts = { count: own.length, moves, lost, speed: COST[speed] ? speed : "classical", elo: onLichess(Number(tag(game.pgn, `${side}Elo`)) || 0, site) };
   read.set(game, facts);
