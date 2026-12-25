@@ -4,16 +4,16 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261227l";
-import * as aiCoach from "./coachaccess.js?v=20261227l";
-import { BOOKS } from "./authors.js?v=20261227l";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261227l";
-import { boardSay as onBoard } from "./boardsay.js?v=20261227l";
-import { logAttempt } from "./traininglog.js?v=20261227l";
-import { follow } from "./bookfollow.js?v=20261227l";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261227l";
+import * as core from "./core.js?v=20261227r";
+import * as aiCoach from "./coachaccess.js?v=20261227r";
+import { BOOKS } from "./authors.js?v=20261227r";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261227r";
+import { boardSay as onBoard } from "./boardsay.js?v=20261227r";
+import { logAttempt } from "./traininglog.js?v=20261227r";
+import { follow } from "./bookfollow.js?v=20261227r";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261227r";
 
-const V = "20261227l";
+const V = "20261227r";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -2794,14 +2794,19 @@ async function play(o) {
   // A famous game (the tactics path) is played for you up to its moment: `lead` plies.
   // "Skip" goes straight to the position before that moment.
   const lead = (at) => !drilling && at < (line.lead || 0);
+  // Later in it, moves that ask nothing of you are played as well (`given`).
+  const given = (at) => !drilling && Boolean(line.moves[at].given);
+  // A famous ending (`calm`): the drawings to your move stay until you had time for the coach's words.
+  const calm = line.calm && !drilling && o.at < end && o.told && o.told.at === o.at - 1;
+  if (calm) { await timeToRead(o); if (!still(o)) return; }
   if (lead(o.at) && line.lead > 2) dock(`<div><button class="btn quiet" id="lead-skip">Skip to the moment</button></div>`, { "lead-skip": () => { o.skipLead = true; } });
-  while (o.at < end && (!mineAt(line, o.at) || auto(o.at) || lead(o.at))) {
+  while (o.at < end && (!mineAt(line, o.at) || auto(o.at) || lead(o.at) || given(o.at))) {
     if (o.skipLead && lead(o.at) && o.at < line.lead - 1) {
       o.at = line.lead - 1;
       app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(line.moves[o.at - 1].uci), arrows: [] });
       soFar(line, o.at);
     }
-    await wait(o.at === 0 ? 450 : lead(o.at) ? (o.skipLead ? 420 : line.lead - o.at > 6 ? 220 : 420) : auto(o.at) ? 260 : 550);
+    await wait(o.at === 0 ? 450 : calm && o.told && o.told.at === o.at - 1 ? 200 : lead(o.at) ? (o.skipLead ? 420 : line.lead - o.at > 6 ? 220 : 420) : auto(o.at) ? 260 : 550);
     if (!still(o)) return;
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
@@ -2821,10 +2826,26 @@ async function play(o) {
   if (o.at >= end) return drilling ? partDone(o) : finish(o);
   const fen = fenAt(line, o.at);
   o.tries = 0;
-  if (line.ask && o.at === line.lead) coach("Your move", line.ask[0]);      // the moment of a famous game
+  const words = momentAt(line, o.at);
+  if (words) coach("Your move", words[0]);      // the moment of a famous game
   ask(o);
   o.askedAt = Date.now();
   if (run.routine) nudge(o, o.at);
+}
+
+// What the coach says before you look for this move, and what he draws: at the moment of a
+// famous game (`ask`), and where he has a word again further on (`asks`, by ply).
+const momentAt = (line, at) => (line.asks && line.asks[at]) || (at === line.lead ? line.ask : null) || null;
+
+// Time for the coach's words to your move, before the answer comes; Next goes on at once. New words
+// come right after the answer: then there is time for all of these.
+async function timeToRead(o) {
+  const words = o.told.note.split(/\s+/).length, all = Boolean(momentAt(o.line, o.at + 1));
+  await new Promise((go) => {
+    dock(`<div><button class="btn quiet" id="line-on" data-key="1">Next</button></div>`, { "line-on": go });
+    setTimeout(go, all ? 1800 + words * 230 : 1200 + words * 110);
+  });
+  if (still(o)) dock("");
 }
 
 // Your move: the board takes your move, or one of theirs to see what it would do.
@@ -2855,7 +2876,7 @@ function ask(o) {
 
 // The board's drawings while you look for a move, with the hint's ring once asked.
 function hintMarks(o) {
-  const moment = o.line.ask && o.at === o.line.lead ? marksOf(o.line.ask[1], o.line.me) : [];
+  const words = momentAt(o.line, o.at), moment = words ? marksOf(words[1], o.line.me) : [];
   const marks = [...theirArrow(o.line, o.at), ...moment, ...branchMarks(o.line, o.at, true)];
   return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
 }
@@ -2926,6 +2947,9 @@ function unslip(o) {
   if (o.phase === "drill") o.partMissed.delete(o.at);
 }
 
+// A famous game (`by`: whose moves you play): was this move really played, or is it how the game would have gone on (`gone`)?
+const inGame = (line, at) => Boolean(line.by) && !(at >= line.gone);
+
 function played(uci) {
   const o = run && run.current;
   if (!o) return;
@@ -2954,11 +2978,12 @@ function played(uci) {
     o.at += 1;
     // Right after your move the coach says why it is played (Sebastian, 2026-12-16:
     // "knowing the maths instead of remembering the equation").
-    const why = Boolean(m.note && uci === m.uci);
+    // In a famous game also when yours was another good move: the board goes on with the game's.
+    const why = Boolean(m.note && (uci === m.uci || line.by));
     app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci),
       arrows: why ? drawn(line, o.at - 1) : [] });
     soFar(line, o.at);
-    app.setNote(uci === m.uci ? "" : `${san} works too. The course plays ${m.san}.`);
+    app.setNote(uci === m.uci ? "" : `${san} works too. ${inGame(line, o.at - 1) ? `${line.by} played` : line.by ? "We go on with" : "The course plays"} ${m.san}.`);
     if (san.endsWith("#") && app.mateBanner) app.mateBanner(document.querySelector(".course-board .board-wrap"), fenAt(line, o.at));
     if (why) { o.told = { at: o.at - 1, label: numbered(fen, m.san), note: m.note }; coach(moveLabel(line, o.at - 1), m.note); }
     else if (o.why) coach("", "");
@@ -3015,14 +3040,17 @@ async function lookAtTry(fen, uci, right) {
 // A wrong move the course has no words for: the coach says what is wrong with it, and the board shows the answer to it until
 // you touch it. A move that is as good is called that.
 async function sayWhy(o, fen, uci) {
-  const { line, at, tries } = o, san = core.sanOf(fen, uci), got = await lookAtTry(fen, uci, line.moves[at].uci);
+  // The endgame path has the answers from the endgame tables (`judge`); elsewhere, and for what it does not know, Stockfish looks.
+  const { line, at, tries } = o, san = core.sanOf(fen, uci), sure = run.routine && run.routine.judge && run.routine.judge(line, at, uci);
+  const got = sure || await lookAtTry(fen, uci, line.moves[at].uci);
   if (!got || !still(o) || o.at !== at || o.tries !== tries || !o.asking) return;
   if (!got.mark) {
     // In an ending or a tactic (a line with its own first position) that is no slip. In an opening it is the line you want to know.
     const fine = Boolean(line.fen);
     if (fine) unslip(o);
+    if (inGame(line, at)) return app.setNote(`${san} ${got.word || "is good"} too. Find the move ${line.by} played.`);
     return app.setNote(got.slower ? `${san} wins too, but there is a quicker mate. Find it.`
-      : `${san} is good too, but the line goes another way. ${fine ? "Find its move." : "One more try."}`);
+      : `${san} ${got.word || "is good"} too, but the line goes another way. ${fine ? "Find its move." : "One more try."}`);
   }
   coach(numbered(fen, san) + got.mark, got.text);
   o.why = true;
@@ -3212,7 +3240,11 @@ function routineFinish(o) {
   const told = run.tactics && o.told && o.told.at >= line.moves.length - 2 ? o.told : null;
   const result = { slips: o.slips + (o.practiceSlips ? 1 : 0), revealed: Boolean(o.revealed), hints: o.hints, moves: o.times.length,
     slow: o.times.some((t) => t > h.slowAfter), told };
-  const words = h.done(result);
+  // A famous game has a last word (`close`): the coach says it, with its drawings. When he has just explained your
+  // last move, that stays on the board, and the last word stands with the game.
+  const said = h.done(result), end = line.close, kept = end && told && told.at === line.moves.length - 1;
+  const words = kept ? told.note : end ? end[0] : said;
+  if (end && !kept) app.Board.show({ fen: fenAt(line, line.moves.length), legal: [], interactive: false, last: squares(line.moves[line.moves.length - 1].uci), arrows: marksOf(end[1], line.me) });
   document.getElementById("prompt").remove();
   app.setNote("");
   document.getElementById("result").innerHTML = `
@@ -3221,6 +3253,7 @@ function routineFinish(o) {
     <div class="card">
       <p class="eyebrow">${esc(run.course.chapters[line.chapter].title)}</p>
       <h2>${esc(line.name)}</h2>
+      ${kept ? `<p>${esc(end[0])}</p>` : ""}
       <p class="muted">${written(line, line.moves.length, true)}</p>
       ${told && !h.eyebrow ? `<p class="course-plan"><b>Why ${esc(told.label)}</b> ${esc(told.note)}</p>` : ""}
       ${o.riftMiss && o.riftMiss.note ? `<p class="course-plan"><b>Why ${esc(o.riftMiss.right)}</b> ${esc(o.riftMiss.note)}</p>` : ""}
@@ -3229,7 +3262,7 @@ function routineFinish(o) {
     </div>`;
   // One coach (Sebastian, 2026-12-24: "Shows the coach twice now"): his closing words take the
   // place of the last note on the board; the coach under the board speaks only when they don't fit.
-  boardSay("", words);
+  boardSay(kept ? moveLabel(line, told.at) : "", words);
   const r = run;
   routineFinishDock(r, h);
   sayInView(document.querySelector("#result .walk-say"));
