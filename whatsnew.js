@@ -174,6 +174,7 @@ export const NEW = [
   { id: "books-bar", date: "2026-12-25", view: "books", title: "Books: pick by what they teach" },
   { id: "quest-tab", date: "2026-12-25", view: "road", title: "A new Quest tab, with the Road to 2000 and the Story" },
   { id: "coach-desktop", date: "2026-12-25", view: "coach", title: "Coach: a page made for a computer, with your games as boards" },
+  { id: "routine-tiles", date: "2026-12-25", view: "routine", title: "Daily routine: a new look, with today's six steps on boards, in any order you like" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
