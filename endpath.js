@@ -29,9 +29,7 @@ const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishop
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
 const V = "20261227p";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
-const TESTED = ["bishop-knight", "bishops", "knights", "mates", "pawns", "rooks"];      // the kinds of endings that have a test so far
-const stepsOf = (sc) => STEPS.filter(([id]) => id !== "test" || TESTED.includes(scenario(sc.id).type.id));    // the tiles of a kind come without their type
-const stepAfter = (sc, id) => { const list = stepsOf(sc); return list[list.findIndex((s) => s[0] === id) + 1]; };
+const stepAfter = (id) => { return STEPS[STEPS.findIndex((s) => s[0] === id) + 1]; };
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
 const END_WORDS = { mate: "Checkmate.", draw: "A draw.", queen: "The pawn queens.", bare: "Only a basic mate is left.",
   ahead: "Material is won.", held: "They get nowhere: a draw.", more: "From here it is the same work to the end." };
@@ -158,7 +156,7 @@ export function showEndpath(deps, kind) {
       <div class="end-list">
         <h2 class="section">${esc(type.name)}${newTag("endgame-path") || newTag("endgame-classics")}</h2>
         ${LP.tiles(type.items.map((sc) => {
-          const p = LP.progress(AREA, sc.id), steps = stepsOf(sc), n = steps.filter(([id]) => (id === "play" ? done[sc.id] : p.done.includes(id))).length;
+          const p = LP.progress(AREA, sc.id), steps = STEPS, n = steps.filter(([id]) => (id === "play" ? done[sc.id] : p.done.includes(id))).length;
           return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === next.id,
             tag: n === steps.length ? "✓ Done" : n ? `${n} of ${steps.length}` : sc.goal === "win" ? "Win" : "Draw" };
         }))}
@@ -219,7 +217,7 @@ function stepList(sc) {
   const pics = { idea: () => startPicture(sc, "s1"), classic: () => momentPicture(sc, "s2"), play: () => picture(end.fen, sideOf(sc), [], end.last),
     test: () => picture(half.fen, sideOf(sc), [], half.last),
     games: () => (mine ? picture(mine.fen, mine.game.colour === "Black" ? "b" : "w", [], mine.last) : picture(sc.fen, sideOf(sc))) };
-  return stepsOf(sc).map(([id, name]) => ({ id, name, pic: pics[id](), done: id === "play" ? Boolean(played) : p.done.includes(id) }));
+  return STEPS.map(([id, name]) => ({ id, name, pic: pics[id](), done: id === "play" ? Boolean(played) : p.done.includes(id) }));
 }
 
 /** One ending: its steps, the open one below them. `step` opens that step. */
@@ -230,7 +228,7 @@ export function showPath(deps, id, step) {
   if (!sc) return showEndpath(deps);
   app.setNav("endgames", { sub: sc.id, name: sc.name });
   const p = LP.progress(AREA, sc.id);
-  const has = (x) => stepsOf(sc).some((s) => s[0] === x);
+  const has = (x) => STEPS.some((s) => s[0] === x);
   let at = has(step) ? step : has(p.at) ? p.at : "idea";
   app.view.innerHTML = LP.shell({ back: "Endgames", pic: startPicture(sc, "head"), eyebrow: `${sc.type.name} · ${sc.goal === "win" ? "win" : "draw"}`,
     title: sc.name, steps: stepList(sc), at });
@@ -443,15 +441,15 @@ function playStep(sc, body) {
         <ol class="end-ideas">${sc.ideas.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>
         ${played ? `<p class="end-state">${played.clean ? "✓ Done without a slip" : "✓ Done with help"}</p>` : ""}
         <button class="btn" id="end-play">${played ? "Play it again" : "Play against the engine"}</button>
-        ${played ? LP.nextButton(stepAfter(sc, "play")[1]) : ""}
+        ${played ? LP.nextButton(stepAfter("play")[1]) : ""}
       </div></div>`;
   document.getElementById("end-play").onclick = () => {
     window.scrollTo(0, 0);
     app.track("endgame-path-play");
-    app.play(SCENARIOS.findIndex((x) => x.id === sc.id), stepAfter(sc, "play"), (to) => showPath(app, sc.id, to || "play"));
+    app.play(SCENARIOS.findIndex((x) => x.id === sc.id), stepAfter("play"), (to) => showPath(app, sc.id, to || "play"));
   };
   const next = document.getElementById("path-next");
-  if (next) next.onclick = () => { window.scrollTo(0, 0); showPath(app, sc.id, stepAfter(sc, "play")[0]); };
+  if (next) next.onclick = () => { window.scrollTo(0, 0); showPath(app, sc.id, stepAfter("play")[0]); };
 }
 
 // ---- step 4: the test --------------------------------------------------------
@@ -507,7 +505,7 @@ async function testStep(sc, body, open) {
     } } });
 }
 function testResult(sc, body, open, test, place) {
-  const right = test.pages.filter((p, k) => place.right[k]).length, next = stepAfter(sc, "test");
+  const right = test.pages.filter((p, k) => place.right[k]).length, next = stepAfter("test");
   body.innerHTML = `<div class="tr-result"><h3>${right} of ${test.pages.length} at the first try</h3></div>
     ${LP.tiles(test.pages.map((p, k) => ({ id: String(k), name: p.head, tag: place.right[k] ? "✓" : "Look again", pic: testPicture(test, p, k) })))}
     <div class="end-more"><button class="btn quiet" id="end-again">Take the test again</button>${LP.nextButton(next[1])}</div>`;
