@@ -4022,3 +4022,34 @@ button.upd-row { cursor: pointer; }
 .fp-games { display: flex; gap: 5px; margin: -4px 0 6px; }
 .fp-game { width: 14px; height: 14px; border-radius: 3px; background: #4a423b; }
 .fp-game.ok { background: #7fb069; } .fp-game.warn { background: #e2b33c; } .fp-game.bad { background: #e0705a; }
+/* The Squares page (squaresview.js): the names of the squares. */
+.sqr-top { height: 62px; margin-bottom: 10px; }
+.sqr-top .pz-tabs { margin: 0; padding-top: 12px; flex-wrap: nowrap; }
+.sqr-done { color: var(--good); }
+.sqr-run { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 52px; }
+.sqr-run strong { font-family: var(--display); font-size: 3rem; line-height: 52px; color: var(--accent); }
+.sqr-side { display: grid; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sqr-side:last-child { text-align: right; }
+.sqr-side b { font-size: 1.35rem; }
+.sqr-side small { font-size: 0.75rem; color: var(--muted); }
+.sqr-track { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--card-edge); overflow: hidden; }
+.sqr-track i { display: block; width: 100%; height: 100%; background: var(--accent); }
+.sqr .sq { cursor: pointer; }
+.sqr-name, .sqr-count { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-style: normal; pointer-events: none; }
+.sqr-name { font-size: clamp(0.9rem, 4.4vw, 1.4rem); font-weight: 700; color: #2a1a0c; }
+.sq.dark .sqr-name { color: #fff8e8; }
+.sq[class*="sqr-"] .sqr-name { color: #1d1508; }
+.sqr-count { font-size: clamp(0.8rem, 3.6vw, 1.1rem); font-weight: 700; color: #10304f; }
+.sq.sqr-gold { background: #e6bd57; } .sq.sqr-gold.dark { background: #d6a63c; }
+.sq.sqr-blue { background: #a9c8e2; } .sq.sqr-blue.dark { background: #84a9c8; }
+.sq.sqr-lane { background: #b9d3e8; } .sq.sqr-lane.dark { background: #93b6d3; }
+.sq.sqr-quick, .legend i.sqr-quick { background: #7fc089; }
+.sq.sqr-slow, .legend i.sqr-slow { background: #e6b04f; }
+.sq.sqr-missed, .legend i.sqr-missed { background: #e0705f; }
+.sqr-found { animation: sqr-found 0.7s ease-out forwards; background: rgba(127, 192, 137, 0.95); }
+.sq .sqr-name.sqr-found { color: #1d1508; }
+@keyframes sqr-found { 50% { opacity: 1; } to { opacity: 0; } }
+.sqr-card h2 { font-size: 1.35rem; margin-bottom: 4px; }
+.sqr-card p { margin: 0; }
+.sqr-card .legend { justify-content: flex-start; margin: 6px 0; }
+@media (min-width: 960px) { .sqr-name { font-size: 1.6rem; } .sqr-count { font-size: 1.3rem; } }
