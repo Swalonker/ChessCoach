@@ -66,7 +66,7 @@ const view = document.getElementById("view");
 // On wide screens the overview pages are a two-column grid. Cards sit in pairs,
 // row by row, so their tops and bottoms line up. A card left alone at the end of
 // a run takes the whole row instead of leaving a hole beside it.
-const FULL = ".wide, .progress-card, .lessons-teaser, .hero, .verdict";
+const FULL = ".spar-fold, .wide, .progress-card, .lessons-teaser, .hero, .verdict";
 // The overview pages open with their four most important cards. The rest wait
 // behind a "Show more" button, and each page remembers whether it was opened.
 const SHOWN = 4, OVERVIEWS = ["home", "strategy", "profile"];
@@ -4061,6 +4061,7 @@ const ENDED = '<div id="verdict"></div><div id="replay"></div>';
 const onWide = () => matchMedia("(min-width: 960px)").matches;
 // A tablet that is turned, or a window pulled wider, with a puzzle on it: they change places too.
 matchMedia("(min-width: 960px)").addEventListener("change", ({ matches }) => {
+  if (document.getElementById("app").dataset.layout === "coach") { showCoachSetup(); return; }
   const verdict = document.getElementById("verdict"), page = verdict && verdict.closest(".puzzle");
   if (!page) return;
   const prompt = document.getElementById("prompt"), hints = document.getElementById("hints"), both = [verdict, document.getElementById("replay")];
@@ -5004,25 +5005,29 @@ function aidLayers() {
   return [...DEFAULT_LAYERS];
 }
 
-// The Coach tab: strength, colour, play.
+// The Coach tab: strength, colour, play. On a phone one card under the other; from 960px it is laid out like the
+// Puzzles page (Sebastian, 2026-12-25: "the layout of puzzles I really like"): a new game beside the one that is
+// not over yet or your last one, then a board for each of your opponents' moves, your games and your own puzzles.
 function showCoachSetup() {
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
   setNav("coach");
+  document.getElementById("app").dataset.layout = "coach";
   const saved = loadCoach();
   const pref = saved.colour || "w";
   const pick = (v, label) => `<button class="colour-pick${pref === v ? " on" : ""}" data-colour="${v}" aria-pressed="${pref === v}">
       <span class="colour-swatch ${v}"></span>${label}</button>`;
-  const left = openGame();
-  view.innerHTML = `${left ? openGameCard(left) : ""}<div class="card coach-card coach-setup">
-      <p class="eyebrow">Coach</p>
+  const left = openGame(), last = !left && onWide() ? own.coachGames()[0] : null;
+  view.innerHTML = `<div class="coach-top${left || last ? "" : " one"}">${left ? openGameCard(left) : ""}<div class="card coach-card coach-setup coach-new">
+      <button class="pz-next" id="setup-board" aria-label="Start the game">${stillBoard(new Chess().fen(), pref === "b" ? "b" : "w")}</button>
+      <div class="coach-form"><p class="eyebrow">Coach</p>
       <h2>A game at your level</h2>
       ${levelPicker("setup", coachLevel())}
       <p class="setup-label">Play as</p>
       <div class="colour-picks">${pick("w", "White")}${pick("b", "Black")}${pick("random", "Random")}</div>
-      <button class="btn" id="coach-play">Play</button>
-    </div>${sparCard()}${ownPuzzlesCard()}${coachGamesCard()}`;
+      <button class="btn" id="coach-play">Play</button></div>
+    </div>${last ? lastGameCard(last) : ""}</div>${sparCard()}${ownPuzzlesCard()}${coachGamesCard()}`;
   wireSpar();
   wireOwnLists(showCoachSetup, "Coach menu");
   wireLevelPicker("setup", () => showCoachSetup());
@@ -5030,7 +5035,7 @@ function showCoachSetup() {
     saveCoach({ ...loadCoach(), colour: b.dataset.colour });
     showCoachSetup();
   };
-  document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+  for (const id of ["coach-play", "setup-board"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
   if (left) for (const id of ["open-board", "open-go"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0);
     showCoachGame(null, null, null, null, left.from ? { ...left.from, back: showCoachSetup, backLabel: "Coach menu" } : null, left); };
 }
@@ -5052,6 +5057,16 @@ function openGameCard(o) {
       <div class="pz-what"><p class="eyebrow">${o.from ? "From your game" : `Your game${o.title ? ` · ${esc(o.title)}` : ""}`}</p><h2>Move ${Math.floor(o.moves.length / 2) + 1}</h2>
         <p class="pz-level">Level <b>${o.elo}</b></p></div>
       <button class="btn" id="open-go">Continue</button>
+    </div></div>`;
+}
+// Your last game, beside a new one on a computer: how it ended, and its review.
+function lastGameCard(g) {
+  const moves = own.gameMoves(g), { fen, last } = gameEnd(g);
+  return `<div class="card coach-setup"><div class="pz-half">
+      <button class="pz-next" data-coach-game="${esc(g.id)}" aria-label="Review your last game">${stillBoard(fen, g.me, last)}</button>
+      <div class="pz-what"><p class="eyebrow">Your last game</p><h2>${g.score === 1 ? "Won" : g.score === 0 ? "Lost" : "Drawn"} in ${Math.ceil(moves.length / 2)} moves</h2>
+        <p class="pz-level">${esc(g.who || "Coach")} · <b>${g.elo}</b></p></div>
+      <button class="btn secondary" data-coach-game="${esc(g.id)}">Review</button>
     </div></div>`;
 }
 function keepOpenGame(g) {
@@ -5083,7 +5098,8 @@ function sparArrow(uci, color, flipped) {
     <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
 }
 const SPAR_THEIRS = "#e8913a", SPAR_MINE = "#6fa8e6", SPAR_SHOWN = 6;
-const SPAR_OPEN_KEY = "chess-coach.spar-open";
+// On a computer there is room for the boards: it starts open there, and remembers that apart from the phone's layout.
+const sparOpenKey = () => (onWide() ? "chess-coach.spar-open-wide" : "chess-coach.spar-open");
 function sparCard() {
   if (!sparAt.me) sparAt.me = (loadCoach().colour || "w") === "b" ? "b" : "w";
   const me = sparAt.me, data = sparFor(me), flipped = me === "b";
@@ -5091,7 +5107,7 @@ function sparCard() {
       <span class="colour-swatch ${v}"></span>${text}</button>`;
   // The card folds away to its title and opens again (Sebastian, 2026-12-23: "make it
   // collapsible"); shut until you open it, and it stays the way you left it.
-  const head = `<details class="fold spar-fold" id="spar-fold"${readJson(SPAR_OPEN_KEY, false) === true ? " open" : ""}>
+  const head = `<details class="fold spar-fold" id="spar-fold"${readJson(sparOpenKey(), onWide() && state.games.length > 0) === true ? " open" : ""}>
       <summary><span class="fold-name"><span class="eyebrow">Sparring</span>Your opponents' openings${newTag("spar")}</span><span class="fold-caret" aria-hidden="true">▾</span></summary>
       <div class="card spar-card" id="spar-card">`;
   const foot = `</div></details>`;
@@ -5121,7 +5137,7 @@ function sparCard() {
       ${sofar.length ? `<p class="tree-sofar">${esc(sparWritten(sofar))}</p>` : ""}
       ${crumbs.length ? `<div class="tree-crumbs"><button class="chip" data-spar-crumb="-1">Start</button>${crumbs.map((n, i) =>
         `<button class="chip${i === crumbs.length - 1 ? " on" : ""}" data-spar-crumb="${i}">${esc(sparLabel(n))}</button>`).join("")}</div>` : ""}
-      <div class="tree-opts">${kids.map(option).join("")}</div>
+      <div class="tree-opts" style="--n:${Math.max(4, kids.length)}">${kids.map(option).join("")}</div>
       <button class="btn spaced" id="spar-play">${sparAt.moves.length ? "Play from here" : "Play"}</button>
     ${foot}`;
 }
@@ -5129,7 +5145,7 @@ function wireSpar() {
   const card = document.getElementById("spar-card");
   if (!card) return;
   const fold = document.getElementById("spar-fold");
-  fold.ontoggle = () => writeJson(SPAR_OPEN_KEY, fold.open);
+  fold.ontoggle = () => writeJson(sparOpenKey(), fold.open);
   const redraw = () => {
     const y = window.scrollY;
     showCoachSetup();
@@ -7330,6 +7346,19 @@ function ownPuzzlesDone(run, results) {
 
 
 // Your own puzzles as a card: play them all, play one, or remove one.
+// On a computer both lists are boards, like the themes on the Puzzles page; on a phone they are rows.
+const OWN_WIDE = 8;                       // boards in view, the others are behind "All …"
+const rowPic = (fen, side, last) => (onWide() ? `<span class="row-pic">${stillBoard(fen, side, last)}</span>` : "");
+function gameEnd(g) {
+  const moves = own.gameMoves(g);
+  return { fen: core.fenAfter(new Chess().fen(), moves), last: squaresOf(moves[moves.length - 1]) };
+}
+function ownList(rows, shown, all) {
+  const n = onWide() ? OWN_WIDE : shown;
+  return `<div class="own-rows">${rows.slice(0, n).join("")}</div>
+    ${rows.length > n ? `<details class="more-games"><summary>${all}</summary><div class="own-rows">${rows.slice(n).join("")}</div></details>` : ""}`;
+}
+
 function ownPuzzlesCard() {
   const list = own.myPuzzles();
   if (!list.length) return "";
@@ -7337,15 +7366,14 @@ function ownPuzzlesCard() {
     const n = own.puzzleLength(p);
     let first = "";
     try { first = core.sanOf(p.fen, p.sol[0]); } catch (err) { first = ""; }
-    return `<div class="own-row"><button class="game-row" data-own="${esc(p.id)}">
+    return `<div class="own-row"><button class="game-row" data-own="${esc(p.id)}">${rowPic(p.fen, p.fen.split(" ")[1])}
         <span class="mark${p.clean ? " win" : ""}">${p.clean ? "✓" : "✂"}</span>
         <span class="who"><span>Move ${p.move} · ${n} ${n === 1 ? "move" : "moves"}</span><small>${esc(p.source)}</small></span>
       </button><button class="own-x" data-own-remove="${esc(p.id)}" aria-label="Remove this puzzle">✕</button></div>`;
   };
   return `<div class="card coach-setup own-list"><h2>Your own puzzles</h2>
     <button class="btn" id="own-play">Play ${list.length === 1 ? "it" : `all ${list.length}`}</button>
-    ${list.slice(0, 4).map(row).join("")}
-    ${list.length > 4 ? `<details class="more-games"><summary>All ${list.length}</summary>${list.slice(4).map(row).join("")}</details>` : ""}
+    ${ownList(list.map(row), 4, `All ${list.length}`)}
   </div>`;
 }
 
@@ -7358,15 +7386,15 @@ function coachGamesCard() {
   const row = (g) => {
     const res = g.score === 1 ? "Win" : g.score === 0 ? "Loss" : "Draw";
     const n = Math.ceil(own.gameMoves(g).length / 2), cut = made.get(g.id) || 0;
-    return `<button class="game-row" data-coach-game="${esc(g.id)}">
+    const end = onWide() ? gameEnd(g) : null;
+    return `<button class="game-row" data-coach-game="${esc(g.id)}">${end ? rowPic(end.fen, g.me, end.last) : ""}
       <span class="mark ${res.toLowerCase()}">${RESULT_MARK[res]}</span>
       <span class="who"><span>${esc(g.who || "Coach")} · ${g.elo}</span>
         <small>${g.me === "w" ? "White" : "Black"} · ${n} moves · ${dayText(g.at)}</small></span>
       <span class="count">${cut ? `✂ ${cut}` : "›"}</span></button>`;
   };
   return `<div class="card coach-setup own-list"><h2>Your games</h2>
-    ${games.slice(0, 5).map(row).join("")}
-    ${games.length > 5 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(5).map(row).join("")}</details>` : ""}
+    ${ownList(games.map(row), 5, `All ${games.length} games`)}
   </div>`;
 }
 
