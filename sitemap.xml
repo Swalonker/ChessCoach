@@ -3,12 +3,12 @@
   <url><loc>https://e4c5.org/</loc></url>
   <url><loc>https://e4c5.org/road</loc></url>
   <url><loc>https://e4c5.org/openings</loc></url>
-  <url><loc>https://e4c5.org/courses</loc></url>
   <url><loc>https://e4c5.org/middlegame</loc></url>
   <url><loc>https://e4c5.org/endgames</loc></url>
   <url><loc>https://e4c5.org/books</loc></url>
   <url><loc>https://e4c5.org/story</loc></url>
   <url><loc>https://e4c5.org/puzzles</loc></url>
+  <url><loc>https://e4c5.org/winning</loc></url>
   <url><loc>https://e4c5.org/squares</loc></url>
   <url><loc>https://e4c5.org/routine</loc></url>
   <url><loc>https://e4c5.org/analysis</loc></url>
@@ -56,7 +56,6 @@
   <url><loc>https://e4c5.org/middlegame/queenside</loc></url>
   <url><loc>https://e4c5.org/middlegame/backrank</loc></url>
   <url><loc>https://e4c5.org/middlegame/mates</loc></url>
-  <url><loc>https://e4c5.org/middlegame/courses</loc></url>
   <url><loc>https://e4c5.org/middlegame/plans</loc></url>
   <url><loc>https://e4c5.org/middlegame/plan-iqp</loc></url>
   <url><loc>https://e4c5.org/middlegame/plan-carlsbad</loc></url>
@@ -67,6 +66,7 @@
   <url><loc>https://e4c5.org/middlegame/plan-kid</loc></url>
   <url><loc>https://e4c5.org/middlegame/plan-nimzo</loc></url>
   <url><loc>https://e4c5.org/middlegame/plan-caro</loc></url>
+  <url><loc>https://e4c5.org/middlegame/plan-hole</loc></url>
   <url><loc>https://e4c5.org/endgames/queen-mate</loc></url>
   <url><loc>https://e4c5.org/endgames/rook-mate</loc></url>
   <url><loc>https://e4c5.org/endgames/ladder-mate</loc></url>
@@ -112,7 +112,6 @@
   <url><loc>https://e4c5.org/endgames/queen-v-pawn</loc></url>
   <url><loc>https://e4c5.org/endgames/queen-v-cpawn</loc></url>
   <url><loc>https://e4c5.org/endgames/queen-v-rook</loc></url>
-  <url><loc>https://e4c5.org/endgames/courses</loc></url>
   <url><loc>https://e4c5.org/courses/rep-d4</loc></url>
   <url><loc>https://e4c5.org/courses/rep-english</loc></url>
   <url><loc>https://e4c5.org/courses/rep-ruy</loc></url>
@@ -167,6 +166,18 @@
   <url><loc>https://e4c5.org/puzzles/exposed-king</loc></url>
   <url><loc>https://e4c5.org/puzzles/kingside-attack</loc></url>
   <url><loc>https://e4c5.org/puzzles/queenside-attack</loc></url>
+  <url><loc>https://e4c5.org/puzzles/open-files</loc></url>
+  <url><loc>https://e4c5.org/puzzles/a-rook-on-the-seventh</loc></url>
+  <url><loc>https://e4c5.org/puzzles/strong-squares</loc></url>
+  <url><loc>https://e4c5.org/puzzles/pawn-breaks</loc></url>
+  <url><loc>https://e4c5.org/puzzles/passed-pawns</loc></url>
+  <url><loc>https://e4c5.org/puzzles/push-their-pieces-back</loc></url>
+  <url><loc>https://e4c5.org/puzzles/trade-the-right-pieces</loc></url>
+  <url><loc>https://e4c5.org/puzzles/when-pawns-should-take</loc></url>
+  <url><loc>https://e4c5.org/puzzles/weak-pawns</loc></url>
+  <url><loc>https://e4c5.org/puzzles/keep-your-king-safe</loc></url>
+  <url><loc>https://e4c5.org/puzzles/pieces-in-the-centre</loc></url>
+  <url><loc>https://e4c5.org/puzzles/wake-up-a-sleeping-piece</loc></url>
   <url><loc>https://e4c5.org/puzzles/mate-in-1</loc></url>
   <url><loc>https://e4c5.org/puzzles/mate-in-2</loc></url>
   <url><loc>https://e4c5.org/puzzles/mate-in-3</loc></url>
@@ -231,6 +242,7 @@
   <url><loc>https://e4c5.org/puzzles/castling</loc></url>
   <url><loc>https://e4c5.org/puzzles/master-games</loc></url>
   <url><loc>https://e4c5.org/puzzles/the-worlds-best</loc></url>
+  <url><loc>https://e4c5.org/puzzles/you-are-behind</loc></url>
   <url><loc>https://e4c5.org/puzzles/mixed</loc></url>
   <url><loc>https://e4c5.org/about</loc></url>
 </urlset>

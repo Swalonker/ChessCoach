@@ -6,8 +6,8 @@
 // knight with a square no pawn can take from it. Only what stands on the board counts, nothing is guessed,
 // and the first kind that fits is the one. `squares` is where to look: they are lit on the small board.
 
-import { Position } from "./position.js?v=20261228x";
-import { VALUE, exchange } from "./facts.js?v=20261228x";
+import { Position } from "./position.js?v=20261229t";
+import { VALUE, exchange } from "./facts.js?v=20261229t";
 
 const FILES = "abcdefgh";
 const other = (colour) => (colour === "w" ? "b" : "w");
@@ -52,7 +52,8 @@ const reach = (board, square) => {
 const hits = (board, square, target) => board.attackers(target, board.get(square).color).includes(square);
 const castled = (king, colour) => seen(king, colour) <= 2 && ![3, 4].includes(fileOf(king));
 
-/** The kind of a slip: { id, squares }. `m` = a mistake of an archive game, tag "middlegame" (weakspots.js categoryOf). */
+/** The kind of a slip: { id, squares }. `m` = a mistake of an archive game, tag "middlegame" (weakspots.js categoryOf).
+ *  Without `played` it is the kind of the better move alone: tools/plan_kinds.mjs sorts the Lichess puzzles with it. */
 export function planOf(m) {
   if (known.has(m)) return known.get(m);
   let kind = { id: "improve", squares: [] };
@@ -65,7 +66,7 @@ const known = new WeakMap();
 function look(m) {
   const pos = read(new Position(m.fen)), me = pos.board.turn(), them = other(me);
   const after = new Position(m.fen), best = after.move(m.best), then = read(after);
-  const mine = new Position(m.fen).move(m.played);
+  const mine = m.played ? new Position(m.fen).move(m.played) : null;
   const { from, to } = best, type = best.piece, theirKing = pos.king[them], ownKing = pos.king[me];
   const say = (id, ...squares) => ({ id, squares: squares.flat().filter(Boolean) });
 

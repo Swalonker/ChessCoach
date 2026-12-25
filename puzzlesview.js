@@ -12,10 +12,10 @@
 //   start                        your rating for the first puzzle, or null
 //   live(angle, rating)          puzzles straight from Lichess, ready to play
 
-import { Chess } from "./chess.js?v=20261228x";
-import * as quest from "./quest.js?v=20261228x";
-import { tiles } from "./learnpath.js?v=20261228x";
-import { logAttempt } from "./traininglog.js?v=20261228x";
+import { Chess } from "./chess.js?v=20261229t";
+import * as quest from "./quest.js?v=20261229t";
+import { tiles } from "./learnpath.js?v=20261229t";
+import { logAttempt } from "./traininglog.js?v=20261229t";
 
 // { r: your puzzle rating, n: puzzles it is based on, by: -1 easier | 0 | 1 harder,
 //   tab: the group that is open, sets: { fork: [solved first time, played] } }
@@ -26,6 +26,7 @@ const START = 1000, LOWEST = 500, HIGHEST = 2900;
 const STEP = 200;             // how far "Easier" and "Harder" are from your level
 const NEAR = 40;              // the next puzzle is one of the 40 nearest to your level
 const MARKS = 8;              // results shown above the board
+const YOURS = 0.4;            // how often a run with puzzles from your own games gives one of those
 const KEY_MOVE = "#2e9e5b", HITS = "#c94f4f";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -126,12 +127,16 @@ export async function upNext(id, deps) {
 // ------------------------------------------------------------- the run
 /**
  * Puzzles of one set, or of all of them mixed, that keep coming: a run for showTactic.
+ * `yours`: puzzles from your own games on the same thing, ready to play. They come in between at random and never
+ * first (Sebastian, 2026-12-25: "do some ones from Lichess and then do some ones that you had", "but do it random").
  * `feed` is what makes it go on: strip(run) is the line above the board, done(run,
  * puzzle, clean) scores a first try and gets the next puzzle, more(run) adds it.
  */
-export async function run(id, deps) {
+export async function run(id, deps, yours = []) {
   const set = find(id), first = set && await upNext(set.key, deps);
   if (!first) return null;
+  const mine = yours.slice();
+  const following = () => (mine.length && Math.random() < YOURS ? Promise.resolve(mine.shift()) : upNext(set.key, deps));
   let coming = null, step = 0;
   const feed = {
     slug: set.key === MIXED ? MIXED : slug(set.name),
@@ -146,21 +151,27 @@ export async function run(id, deps) {
       </div>`;
     },
     done: (now, puzzle, clean) => {
+      if (puzzle.own) {                             // it has no rating, so your level stays
+        step = 0;
+        deps.tried(puzzle.id, clean);
+        coming = following();
+        return;
+      }
       step = rate(deps, puzzle, clean);
       count(set.key, clean);
       quest.markSeen([puzzle.id]);
       logAttempt("puzzle", `lichess/${set.key}/${puzzle.id}`, clean);
       waiting.delete(set.key);
-      coming = upNext(set.key, deps);
+      coming = following();
     },
     more: async (now) => {
-      const next = await (coming || upNext(set.key, deps)).catch(() => null);
+      const next = await (coming || following()).catch(() => null);
       coming = null;
       if (next) now.puzzles.push(next);
       return Boolean(next);
     },
     // What a mixed puzzle was about: each opens a run of its own.
-    themes: (puzzle) => (set.key === MIXED
+    themes: (puzzle) => (set.key === MIXED && !puzzle.own
       ? allSets().filter((t) => (puzzle.themes || []).includes(t.key) && !/^(opening|middlegame|endgame|master|superGM|veryLong)$/.test(t.key)).slice(0, 4) : []),
   };
   return { angle: set.key, name: set.name, puzzles: [first], pos: 0, results: [], feed };

@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261228x";
-import { Position, replay, headersOf } from "./position.js?v=20261228x";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261228x";
+import { Chess } from "./chess.js?v=20261229t";
+import { Position, replay, headersOf } from "./position.js?v=20261229t";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261229t";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -614,6 +614,13 @@ function lossOf(evs, i, ply) {
   return Math.max(0, winPct(sign * evs[i].cp) - winPct(sign * evs[i + 1].cp));
 }
 
+/** How many inaccuracies of yours the engine saw in a game, per part of it. `looks` as in reviewFrom(). */
+export function inaccuraciesIn(plies, game, looks) {
+  const n = { Opening: 0, Middlegame: 0, Endgame: 0 };
+  for (const m of reviewFrom(plies, game.colour === "Black" ? "b" : "w", looks, game).moves) if (m.mine && m.class === "inaccuracy") n[phaseOf(m.fen_before)] += 1;
+  return n;
+}
+
 /**
  * The review of a game, move by move, for both sides: what each move was worth, the better line, the accuracy.
  * `evs` are the evaluations from lookAtGame(). What `known` (the record of the game) calls a mistake is one of
@@ -957,6 +964,38 @@ export const categoryOf = (mistake) => `${mistake.phase} · ${mistake.tag}`;
 const DAY_MS = 24 * 3600 * 1000;
 
 /**
+ * Is a mistake of yours a good puzzle: does its best move have an idea that a player can find? How many moves of the
+ * engine's line show that idea (1 or 3), or 0 when there is none: a quiet move that only an engine sees the point of.
+ * Sebastian, 2026-12-25: "I don't think I'm learning that much from it because sometimes there's these little bit
+ * difficult engine moves". So the line has to give mate, win two points or more of material, or the move brings a piece
+ * to safety that would have been taken.
+ */
+const WINS = 2;
+const clear = new WeakMap();
+export function clearIdea(m) {
+  if (!clear.has(m)) {
+    let plies = 0;
+    try { plies = ideaPlies(m); } catch (err) { /* a position that cannot be read is no puzzle */ }
+    clear.set(m, plies);
+  }
+  return clear.get(m);
+}
+function ideaPlies(m) {
+  const board = new Position(m.fen), me = board.turn(), first = new Position(m.fen).move(m.best), stored = m.best_pv || [];
+  const uci = first.from + first.to + (first.promotion || ""), line = stored[0] === uci ? stored : [uci];
+  const at = new Position(m.fen);
+  for (const [i, u] of line.entries()) {
+    at.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    if (at.isCheckmate()) return i % 2 ? 0 : i + 1;
+  }
+  const whole = swing(m.fen, line);
+  for (const plies of [1, 3]) if (line.length >= plies && Math.min(whole, swing(m.fen, line.slice(0, plies))) >= WINS) return plies;
+  const [answer] = m.refutation || [], man = answer && board.get(answer.slice(2, 4));
+  const saves = man && man.color === me && man.type !== "p" && first.from === answer.slice(2, 4) && whole >= 0;
+  return saves && gainOf(passed(board), answer.slice(0, 2), first.from) >= WINS ? 1 : 0;
+}
+
+/**
  * The order to offer puzzles in, so sessions keep bringing new positions:
  * puzzles you have never tried first, then ones that are due and that you have
  * not seen for longest, and last of all ones you saw in the past day. Within a
@@ -973,7 +1012,7 @@ export function varied(mistakes, size, now = Date.now()) {
   };
   const key = (m) => -Math.log(Math.random() || 1e-9) / Math.max(1, m.drop);
   return mistakes
-    .filter((m) => m.box < MASTERED_BOX)
+    .filter((m) => m.box < MASTERED_BOX && clearIdea(m))
     .map((m) => ({ m, g: group(m), k: key(m) }))
     .sort((a, b) => a.g - b.g || a.k - b.k)
     .slice(0, size)

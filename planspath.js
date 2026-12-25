@@ -14,14 +14,14 @@
 // The page shell (tiles, numbered steps, what is done) is learnpath.js, and the look of a
 // lesson is the one of a tactics course (tacticspath.js): classes "seeing tp-course".
 
-import { Position, gameMoves } from "./position.js?v=20261228x";
-import * as path from "./learnpath.js?v=20261228x";
-import { miniArrow } from "./pieces.js?v=20261228x";
-import { newTag } from "./whatsnew.js?v=20261228x";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261228x";
-import { keysOf, runs, pawnMoves, pawnCover, LAST } from "./planshape.js?v=20261228x";
+import { Position, gameMoves } from "./position.js?v=20261229t";
+import * as path from "./learnpath.js?v=20261229t";
+import { miniArrow } from "./pieces.js?v=20261229t";
+import { newTag } from "./whatsnew.js?v=20261229t";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261229t";
+import { keysOf, runs, pawnMoves, pawnCover, LAST } from "./planshape.js?v=20261229t";
 
-const V = "20261228x";
+const V = "20261229t";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "plans";         // the name of this path in learnpath.js
 const OWN = "#4a8fd6";
@@ -197,6 +197,18 @@ async function show(s) {
   app.Board.show({ fen: s.fen, legal: [], interactive: false, last: null, arrows: marks(s.draw, s.me), lane: s.lane || null });
 }
 
+const tileOf = (s, own = []) => {
+  const n = doneCount(s), of = stepsOf(s).length;
+  return { id: s.id, name: s.name, sub: s.from, pic: shapePic(s), on: s.id === picked, done: finished(s),
+    tag: [n >= of ? "✓ Done" : n ? `${n} of ${of}` : "", path.resultWords(own.map((x) => x.g))].filter(Boolean).join("<br>") };
+};
+/** The structures as tiles, for the Middlegame page (tacticspath.js), which lists them under its tactics. */
+export async function planTiles(deps) {
+  if (!app) app = deps;
+  await load();
+  return all.list.map((s) => ({ ...tileOf(s), on: false }));
+}
+
 /** The Plans page; with `id` (the address e4c5.org/middlegame/plan-iqp) that structure's page. */
 export async function showPlans(id, deps) {
   app = deps;
@@ -205,7 +217,8 @@ export async function showPlans(id, deps) {
   app.setNav(VIEW, { sub: "plans", name: "Middlegame plans" });
   app.track("view-plans");
   app.loading();
-  try { await load(); } catch (err) {
+  let kinds;
+  try { await load(); kinds = await app.bar(deps, all.list.map((s) => tileOf(s))); } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The plans did not load</h2><button class="btn" id="retry">Try again</button></div>`;
     document.getElementById("retry").onclick = () => showPlans(null, deps);
     return;
@@ -218,12 +231,8 @@ export async function showPlans(id, deps) {
   const first = begun || most || list.find((s) => !finished(s)) || list[0];
   const why = begun ? "Carry on" : most ? "Most often in your games" : "Start here";
   picked = first.id;
-  const tiles = list.map((s) => {
-    const n = doneCount(s), of = stepsOf(s).length, own = (yours[s.shape] || []).length;
-    return { id: s.id, name: s.name, sub: s.from, pic: shapePic(s), on: s.id === picked,
-      tag: n >= of ? "✓ Done" : n ? `${n} of ${of}` : own ? `In ${own} of your games` : "" };
-  });
-  app.view.innerHTML = `${app.middlePills("plans")}<div class="path-pick with-board pl-pick">
+  const tiles = list.map((s) => tileOf(s, yours[s.shape]));
+  app.view.innerHTML = `${path.bar(kinds, "plans", true)}<div class="path-pick with-board pl-pick">
     <div class="path-pick-board"><div class="card tp-now pl-now">
       ${boardHtml}
       <p class="tp-cap" id="pl-cap"></p>
@@ -233,7 +242,7 @@ export async function showPlans(id, deps) {
     <div><h3 class="section">Plans by pawn structure${newTag("plans-course")}</h3>${path.tiles(tiles)}
       <p class="muted pl-source">Counted in ${all.games.toLocaleString("en-US")} games of strong players on Lichess.</p></div>
   </div>`;
-  app.wirePills(app.view);
+  path.wireBar(app.view, (kind) => { if (kind !== "plans") { turn += 1; path.kindAt("tactics", kind); app.openTactics(); } });
   document.getElementById("pl-go").onclick = () => openShape(picked);
   path.wirePick(app.view, (pick) => {
     if (!wide() || pick === picked) return openShape(pick);

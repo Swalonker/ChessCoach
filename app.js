@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.28x";
+const VERSION = "2026.12.29t";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,40 +12,40 @@ const VERSION = "2026.12.28x";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261228x";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261228x";
-import * as asApp from "./install.js?v=20261228x";
-import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261228x";
-import * as core from "./core.js?v=20261228x";
-import { openArchive } from "./store.js?v=20261228x";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261228x";
-import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261228x";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261228x";
-import { CATEGORIES, weakSpots, weekPlan } from "./weakspots.js?v=20261228x";
-import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261228x";
-import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261228x";
-import { ratingTiles } from "./skilltiles.js?v=20261228x";
-import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261228x";
-import { playerProfile } from "./profile.js?v=20261228x";
-import { Chess } from "./chess.js?v=20261228x";
-import { Position, gameMoves } from "./position.js?v=20261228x";
-import { threat, gainOf, swing } from "./facts.js?v=20261228x";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261228x";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261228x";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261228x";
-import { buildBot, openingName } from "./bots.js?v=20261228x";
-import * as account from "./account.js?v=20261228x";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261228x";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261228x";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261228x";
-import * as quest from "./quest.js?v=20261228x";
-import * as aiCoach from "./coachaccess.js?v=20261228x";
-import * as own from "./mypuzzles.js?v=20261228x";
-import { BotEngine, chooseMove } from "./bots.js?v=20261228x";
-import { STAGES as ROUTINE, createRoutine, doneToday, greeting, halfWay, learnsSquares, setLearnsSquares, startOver } from "./routine.js?v=20261228x";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261228x";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261228x";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261228x";
+import { logAttempt } from "./traininglog.js?v=20261229t";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261229t";
+import * as asApp from "./install.js?v=20261229t";
+import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261229t";
+import * as core from "./core.js?v=20261229t";
+import { openArchive } from "./store.js?v=20261229t";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261229t";
+import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261229t";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261229t";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261229t";
+import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229t";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229t";
+import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261229t";
+import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229t";
+import { playerProfile } from "./profile.js?v=20261229t";
+import { Chess } from "./chess.js?v=20261229t";
+import { Position, gameMoves } from "./position.js?v=20261229t";
+import { threat, gainOf, swing } from "./facts.js?v=20261229t";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261229t";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261229t";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261229t";
+import { buildBot, openingName } from "./bots.js?v=20261229t";
+import * as account from "./account.js?v=20261229t";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261229t";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261229t";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261229t";
+import * as quest from "./quest.js?v=20261229t";
+import * as aiCoach from "./coachaccess.js?v=20261229t";
+import * as own from "./mypuzzles.js?v=20261229t";
+import { BotEngine, chooseMove } from "./bots.js?v=20261229t";
+import { STAGES as ROUTINE, createRoutine, doneToday, halfWay, learnsSquares, routineStrip, setLearnsSquares, startOver, todaysOpening } from "./routine.js?v=20261229t";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261229t";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261229t";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261229t";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -66,7 +66,7 @@ const view = document.getElementById("view");
 // On wide screens the overview pages are a two-column grid. Cards sit in pairs,
 // row by row, so their tops and bottoms line up. A card left alone at the end of
 // a run takes the whole row instead of leaving a hole beside it.
-const FULL = ".wide, .progress-card, .lessons-teaser, .hero, .verdict";
+const FULL = ".spar-fold, .wide, .progress-card, .lessons-teaser, .hero, .verdict";
 // The overview pages open with their four most important cards. The rest wait
 // behind a "Show more" button, and each page remembers whether it was opened.
 const SHOWN = 4, OVERVIEWS = ["home", "strategy", "profile"];
@@ -944,7 +944,7 @@ async function plannedToday() {
 // at what elo your current strategies are, or like your openings are about 1100 and your tactics are at 1800").
 // What the home page shows of it is kept, so that it is there at once; learnSkills() works it out anew.
 const SKILLS_KEPT = "chess-coach.skills";
-const skillsCode = () => import("./skillsview.js?v=20261228x");
+const skillsCode = () => import("./skillsview.js?v=20261229t");
 function knownSkills() {
   try {
     const kept = JSON.parse(localStorage.getItem(SKILLS_KEPT));
@@ -968,15 +968,22 @@ function openImprove(part = null) {
     nav: () => navCount,
     games: () => state.games,
     part: (key) => go(() => openImprove(key)),
+    habits: () => ((knownHabits() || {}).list || []).map((h) => h.key),
     open: {
-      course: (name, id) => go(() => showCourse(courseDeps(), id).catch(() => openCourses())),
+      // A game of yours at one of its moves, and a position of yours played on against a bot as strong as that opponent.
+      game: (key, ply) => { const game = state.games.find((g) => g.key === key); if (game) habitDeps().review(game, ply, back(part, "What to improve")); },
+      playOn: (name, key, fen) => {
+        const game = state.games.find((g) => g.key === key), ply = game ? gameMoves(game).findIndex((m) => m.before === fen) : -1;
+        if (ply >= 0) habitDeps().playOn(game, ply, () => openImprove(part), "What to improve");
+      },
+      habit: (name, key) => openHabit(key, null, { label: "What to improve", go: () => openImprove(part) }),
+      course: (name, id) => go(() => showCourse(courseDeps(), id).catch(() => openOpenings())),
       book: (name, id, at) => visitBook(id, at, { label: "What to improve", go: back(part, "").go }),
       tactic: (name, id) => go(() => openTactics(id)),
       plans: (name, id) => go(() => openPlans(id)),
       opening: (name, id) => go(() => openOpenings(id)),
       ending: (name, id) => go(() => openEndgames(id)),
-      puzzles: (name, key) => go(() => openRun(key, back(part, "What to improve"))),
-      drill: (name, ids, kind) => (CATEGORIES[kind] ? practiseWeak({ ...CATEGORIES[kind], ids }) : go(() => startDrill(ids, name))),
+      puzzles: (name, key, ids) => go(() => openRun(key, back(part, "Improve"), ids)),
     } }, part), part ? `/improve/${part}` : "/improve");
 }
 
@@ -1021,7 +1028,7 @@ async function homeRecommend() {
   // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
   // lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
-    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
+    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}${gameTiles(skills && skills.more)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>`}
     <div class="rec-go">${routineButton()}${roadButton()}</div>
     ${habit ? `<div class="rec-main">
@@ -1068,7 +1075,7 @@ async function homeRecommend() {
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => learnSkills().then((now) => {
       if (!box.isConnected || JSON.stringify(now) === JSON.stringify(skills)) return;
       skills = now;
-      parts.innerHTML = ratingTiles(skills);
+      parts.innerHTML = ratingTiles(skills) + gameTiles(skills && skills.more);
       const row = box.querySelector(".rec-tiles");
       row.style.minHeight = `${row.offsetHeight}px`;
       row.innerHTML = tiles();
@@ -1239,8 +1246,8 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261228x");
-const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics });
+const puzzlesView = () => import("./puzzlesview.js?v=20261229t");
+const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics, tried: yoursTried });
 
 function showPuzzles() {
   // Back from a run: the page stands where you left it.
@@ -1258,7 +1265,7 @@ const FIRST_SLIP = { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1N
 function drawPuzzles(lichess) {
   setNav("puzzles");
   track("view-puzzles");
-  const mistakes = allMistakes(), plan = core.planSession(mistakes), n = mistakes.length;
+  const mistakes = allMistakes(), plan = core.planSession(mistakes), n = mistakes.filter(core.clearIdea).length;
   const saved = state.run && !state.run.drop && !state.run.walk && state.run.pos < state.run.ids.length ? state.run : loadRun();
   if (saved) state.run = saved;
   const favourites = mistakes.filter((m) => m.fav).map((m) => m.id);
@@ -1355,11 +1362,31 @@ function drawPuzzles(lichess) {
   if (document.querySelector("#best-move .finding")) findBestMove();
 }
 
+// A puzzle from your own games in such a run: the engine's moves as far as they show the idea.
+function yoursInRun(id) {
+  const { game, mistake: m } = findMistake(id) || {}, plies = m ? core.clearIdea(m) : 0;
+  if (!plies) return null;
+  return { id, fen: m.fen, me: m.fen.split(" ")[1], solution: plies > 1 ? m.best_pv.slice(0, plies) : [sanToUci(m.fen, m.best)], last: m.last_move || null, lastSan: m.last_san || "", own: true,
+    game: `you against ${game.opponent || "your opponent"}`, slip: m.played };
+}
+// Its first try, kept as finish() keeps one of a session: solved means retired, a slip brings it back.
+function yoursTried(id, clean) {
+  const { game, mistake } = findMistake(id) || {};
+  if (!mistake) return;
+  Object.assign(mistake, { seen: Date.now() }, clean ? { box: 5 } : core.reschedule(mistake.box, false, false));
+  state.stats.attempts += 1;
+  state.stats.correct += clean ? 1 : 0;
+  logAttempt("puzzle", id, clean);
+  keepGame(game).then((ok) => ok && persist(() => state.store.saveStats(state.stats)))
+    .then((ok) => { if (!ok && state.store.kind !== "memory") toast("This attempt could not be saved.", true); });
+}
+
 // Lichess puzzles that keep coming: one set of the Puzzles page, by its key ("fork") or
 // its address (e4c5.org/puzzles/fork), or "mixed". Played by showTactic.
-function openRun(id, back = null) {
+// `ids` = puzzles from your own games on the same thing: they come in between.
+function openRun(id, back = null, ids = []) {
   if (document.getElementById("app").dataset.view === "puzzles") state.puzzlesAt = window.scrollY;
-  later(() => puzzlesView().then((m) => m.load().then(() => m.run(id, lichessDeps()))).catch(() => null), (run) => {
+  later(() => puzzlesView().then((m) => m.load().then(() => m.run(id, lichessDeps(), ids.map(yoursInRun).filter(Boolean)))).catch(() => null), (run) => {
     if (!run) { toast("Those puzzles could not be loaded just now.", true); return showPuzzles(); }
     state.puzzle = null;
     state.replay = null;
@@ -1484,46 +1511,10 @@ function weakCard() {
     <button class="btn quiet" id="weak-open">All weak spots and your plan</button></div>`;
 }
 
-// Practice for one category: up to five of your own puzzles, then five Lichess
-// puzzles of the same theme at your rating. Without own puzzles, Lichess only.
-const WEAK_OWN = 5, WEAK_LICHESS = 5;
+// Practice for one category: Lichess puzzles of its theme at your level, with your own in between.
 function practiseWeak(c) {
-  window.scrollTo(0, 0);
-  if (!c.ids.length) return weakTactics(c);
-  startDrill(c.ids.slice(0, WEAK_OWN), `Weak spot · ${c.name}`);
-  state.run.weak = { theme: c.theme, themeName: c.themeName };
-  saveRun();
-}
-
-/** The puzzle pack level that fits your rating (level n is rated about 600 + 200 * (n - 1)). */
-function weakLevel() {
-  const rating = puzzleLevel();
-  return rating ? Math.max(1, Math.min(quest.PACKS, Math.round((rating - 600) / 200) + 1)) : 4;
-}
-
-// Lichess puzzles of a weak spot's theme, from the packs that ship with the site
-// (the Lichess open puzzle database), so nothing depends on Lichess answering.
-async function weakTactics(c) {
-  state.puzzle = null;
-  state.replay = null;
-  setNav(null);
-  document.getElementById("app").dataset.view = "";
-  window.scrollTo(0, 0);
-  view.innerHTML = `<div class="card"><p class="eyebrow">Lichess puzzles</p><h2>${esc(c.themeName)}</h2><p class="muted">Getting your puzzles…</p></div>`;
-  let puzzles = [];
-  try {
-    puzzles = (await quest.lessonPuzzles(c.theme, weakLevel(), WEAK_LICHESS)).map((p) => {
-      const board = new Chess(p.fen), first = p.moves[0];
-      const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
-      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating,
-        lead: { fen: p.fen, moves: [first] } };
-    });
-  } catch (err) { puzzles = []; }
-  if (!puzzles.length) return startTactics(c.theme, c.themeName);     // no pack: ask Lichess itself
-  quest.markSeen(puzzles.map((p) => p.id));
-  state.tactics = { angle: c.theme, name: c.themeName, puzzles, pos: 0, results: [], weak: { theme: c.theme, themeName: c.themeName } };
-  track("weak-lichess");
-  showTactic();
+  const page = cameFrom();
+  openRun(c.theme, { name: page.label.replace(/^Back to /, "").replace(/^./, (x) => x.toUpperCase()), go: () => goBackTo(page) }, c.ids);
 }
 
 function wireWeakCard() {
@@ -1570,7 +1561,7 @@ function showWeakSpots() {
       <ol class="weak-days">${plan.days.map((d) => {
         const now = plan.today >= d.from && plan.today <= d.to;
         return `<li class="${now ? "now" : plan.today > d.to ? "done" : ""}"><b>Day${d.from === d.to ? "" : "s"} ${d.from}${d.from === d.to ? "" : `–${d.to}`}${now ? " · today" : ""}</b>
-          <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `${Math.min(WEAK_OWN, d.cat.ids.length)} of your own, ` : ""}${WEAK_LICHESS} from Lichess</small></span></li>`;
+          <span><strong>${esc(d.cat.name)}</strong><small>${d.cat.ids.length ? `Lichess, with ${d.cat.ids.length} from your games` : "From Lichess"}</small></span></li>`;
       }).join("")}
         <li><b>Day 8</b><span><strong>Load your new games</strong></span></li></ol>
       <button class="btn" id="weak-go">Start today: ${esc(plan.focus.name.toLowerCase())}</button></div>`;
@@ -1581,8 +1572,7 @@ function showWeakSpots() {
       <h2>${c.icon} ${esc(c.name)}</h2>
       <p class="muted">${esc(c.what)}</p>
       <p class="weak-habit"><strong>In your games:</strong> ${esc(c.habit)}</p>
-      <button class="btn ${i ? "quiet" : ""}" data-weak="${i}">${c.ids.length ? `${Math.min(WEAK_OWN, c.ids.length)} of yours + ` : ""}${WEAK_LICHESS} from Lichess</button>
-      ${c.ids.length ? `<button class="btn secondary" data-weak-lichess="${i}">Lichess puzzles only</button>` : ""}
+      <button class="btn ${i ? "quiet" : ""}" data-weak="${i}">Practise</button>
     </div>`).join("")}</div>`;
   html += `<button class="btn secondary" id="weak-back">${page.label}</button>`;
   view.innerHTML = html;
@@ -1596,7 +1586,6 @@ function showWeakSpots() {
   const go = document.getElementById("weak-go");
   if (go) go.onclick = () => practiseWeak(plan.focus);
   for (const b of view.querySelectorAll("[data-weak]")) b.onclick = () => practiseWeak(top[Number(b.dataset.weak)]);
-  for (const b of view.querySelectorAll("[data-weak-lichess]")) b.onclick = () => weakTactics(top[Number(b.dataset.weakLichess)]);
   document.getElementById("weak-back").onclick = () => goBackTo(page);
 }
 
@@ -1605,7 +1594,7 @@ function showWeakSpots() {
 // fetched when it is needed). What the home page shows of it is kept from the last time it was worked out for
 // these games, so that its card is there at once.
 const HABITS_KEPT = "chess-coach.habits", HABITS_FROM = 20;      // from so many mistakes on there is something to tell
-const habitsCode = () => import("./habitsview.js?v=20261228x");
+const habitsCode = () => import("./habitsview.js?v=20261229t");
 const habitsFor = () => `${state.games.length}.${allMistakes().length}`;
 // What is kept may be from before your latest games (`old`): a habit does not change with a few games, and the
 // page of the habit works it out anew. It is no use once games were taken away or many came in.
@@ -1644,11 +1633,11 @@ function habitDeps() {
     check: async (m, uci) => { await state.engine.start(); return core.checkAnswer(state.engine, m, uci, ANSWER_NODES); },
     review: (game, at, back) => { clear(); reviewLoadedGame(game, { at, back: back.go, backLabel: back.label }); },
     // The position before a move of yours, played on against a bot as strong as that opponent was.
-    playOn: (game, ply, back) => {
+    playOn: (game, ply, back, backLabel = "Back to your habit") => {
       const rating = opponentElo(game) || myRating() || 1200;
       clear();
       showCoachGame(null, null, null, null, { me: game.colour === "Black" ? "b" : "w", moves: gameMoves(game).slice(0, ply).map((x) => x.uci),
-        elo: Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)), back, backLabel: "Back to your habit" });
+        elo: Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)), back, backLabel });
     } };
 }
 function openHabit(key, at = null, back = null) {
@@ -1681,7 +1670,7 @@ function habitAsk(g) {
 // ------------------------------------------------------- main feature
 // Load your games, let the engine analyse them, practise your mistakes as puzzles.
 function mainCard(plan, saved, favButton, mistakes, compact = false) {
-  const games = state.games.length, puzzles = mistakes.length;
+  const games = state.games.length, puzzles = mistakes.filter(core.clearIdea).length;
   const fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
   const site = remembered("site", "chesscom"), username = siteUser(site);
   const loader = canFetch() ? loadForm({ site, username, games, puzzles })
@@ -1705,7 +1694,7 @@ function mainCard(plan, saved, favButton, mistakes, compact = false) {
         <p class="muted">Each category gets puzzles in proportion to the winning chances it costs you.
         The percentages are each category's share of your losses.</p>${rows}</details>`}`;
   } else if (games) {
-    practise += `<p class="muted">${puzzles ? "Every puzzle is mastered for now." : "No mistakes found in your games yet."} Load new games for more.</p>`;
+    practise += `<p class="muted">${puzzles ? "Every puzzle is mastered for now." : "No puzzles found in your games yet."} Load new games for more.</p>`;
   }
   practise += favButton;
   if (compact && puzzles) practise += `<button class="btn quiet" id="to-puzzles">All puzzles</button>`;
@@ -1803,7 +1792,7 @@ function soonestFirst(games, name) {
 // The first big mistake is found: it takes the place of the board that plays by itself, and can
 // be solved while the engine goes on. A smaller one waits until its game is `done`.
 function firstPuzzle(record, done) {
-  const demo = document.getElementById("demo"), pic = demo && !demo.classList.contains("own") && example(record.mistakes);
+  const demo = document.getElementById("demo"), pic = demo && !demo.classList.contains("own") && example(record.mistakes.filter(core.clearIdea));
   if (!pic || (state.run && state.run.grows)) return;
   const m = record.mistakes.find((x) => x.id === pic.id);
   if (!done && m.drop < core.BLUNDER_DROP) return;
@@ -1912,7 +1901,7 @@ async function quickLoad() {
     state.stats.player = name;
     await persist(() => state.store.saveStats(state.stats));
     rememberSeenGames();
-    const ids = records.flatMap((g) => g.mistakes.map((m) => m.id));
+    const ids = records.flatMap((g) => g.mistakes.filter(core.clearIdea).map((m) => m.id));
     state.fresh = { games: records.length, ids };
     track(ids.length ? "import-finished" : "import-no-mistakes");
     state.importing = null;
@@ -1920,7 +1909,7 @@ async function quickLoad() {
     if (!button.isConnected) return analysedMeanwhile(summary, ids.length);
     waitChip(null);
     if (first) window.scrollTo(0, 0);         // a whole new page: it starts at its top
-    showHome();
+    if (document.getElementById("app").dataset.view === "profile") showProfile(); else showHome();
     if (!ids.length) {
       const after = document.getElementById("main-status");
       if (after) after.textContent = records.length ? `${summary} Well played!` : summary;
@@ -2026,7 +2015,7 @@ const progressHtml = (text) => `<div id="main-progress"><div class="bar tall"><i
       <p id="main-status" class="muted" role="status">${text}</p>`;
 // How an analysis ended, in one line.
 function analysed(records, stopped) {
-  const games = records.length, puzzles = records.reduce((n, g) => n + g.mistakes.length, 0);
+  const games = records.length, puzzles = records.reduce((n, g) => n + g.mistakes.filter(core.clearIdea).length, 0);
   if (!games) return stopped ? "Stopped." : "No games analysed.";
   return `${stopped ? "Stopped. " : ""}${games} game${games === 1 ? "" : "s"} analysed: ${puzzles} new puzzle${puzzles === 1 ? "" : "s"} from your mistakes.`;
 }
@@ -2054,8 +2043,9 @@ function analysedMeanwhile(text, found) {
 }
 // There are more games of yours now: a page about them shows it at once, unless you are reading further down.
 function moreGames() {
-  const show = document.getElementById("main-load") ? showHome
-    : { puzzles: showPuzzles, strategy: showStrategy, profile: showProfile }[document.getElementById("app").dataset.view];
+  const at = document.getElementById("app").dataset.view;
+  const show = at !== "profile" && document.getElementById("main-load") ? showHome
+    : { puzzles: showPuzzles, strategy: showStrategy, profile: showProfile }[at];
   if (show === showHome || (show && window.scrollY < 200)) show();
 }
 // A page about your games before there are any. While the first ones are analysed it says how far
@@ -2396,7 +2386,7 @@ async function morning(synced) {
     } else say(reached ? "No new games since last time." : "Your new games could not be downloaded today.", 80);
   }
   state.importing = null;
-  const puzzles = fresh.flatMap((g) => g.mistakes.map((m) => m.id));
+  const puzzles = fresh.flatMap((g) => g.mistakes.filter(core.clearIdea).map((m) => m.id));
   if (fresh.length) state.fresh = { games: fresh.length, ids: puzzles };
   if (!text.isConnected) {                   // you went on to another page meanwhile
     if (fresh.length) analysedMeanwhile(analysed(fresh), puzzles.length);
@@ -2454,7 +2444,7 @@ function showMorning(boards, fresh) {
   view.innerHTML = `<div class="card greeting done">
       <p class="eyebrow">${esc(hello())}</p>
       <h2>${boards.length ? `${boards.length === 3 ? "Three" : boards.length === 2 ? "Two" : "One"} good move${boards.length === 1 ? "" : "s"} you played` : "Ready to train"}</h2>
-      <p class="muted">${esc(head)}${newCount ? `, with ${fresh.reduce((n, g) => n + g.mistakes.length, 0)} new puzzles` : ""}.
+      <p class="muted">${esc(head)}${newCount ? `, with ${fresh.reduce((n, g) => n + g.mistakes.filter(core.clearIdea).length, 0)} new puzzles` : ""}.
         ${boards.length ? "Each move was checked by the engine." : ""}</p>
     </div>
     ${boards.map((b, i) => `<div class="card daily">
@@ -2462,7 +2452,7 @@ function showMorning(boards, fresh) {
       <h2>${esc(b.title)}</h2>
       <p class="trained">${b.tried
         ? `You practised <strong>${b.practised} puzzle${b.practised === 1 ? "" : "s"}</strong> on ${esc(THEMES[b.motif].name)}. Here you found it yourself in a real game: the training is working.`
-        : `<strong>${b.practised} of your puzzles</strong> train ${esc(THEMES[b.motif].name)}. Here you already found it in a real game.`}</p>
+        : `<strong>${b.practised} of your mistakes</strong> were about ${esc(THEMES[b.motif].name)}. Here you already found it in a real game.`}</p>
       <div class="lesson-board" data-daily="${i}"></div>
     </div>`).join("")}
     <button class="btn" id="to-training">Start today's training</button>`;
@@ -2478,14 +2468,14 @@ function rememberSeenGames() {
 }
 
 // ------------------------------------------------------------ strategy
-// Two tabs open a menu: Learn (courses, books, the story) and Train (hands-on practice).
-// "Openings" is openpath.js; the course pages it grew out of ("courses") still light the tab.
-const LEARN = ["road", "openings", "courses", "middlegame", "endgames", "books", "quest"];
+// Tabs that open a menu: Learn (openings to books), Train (hands-on practice), Quest (the road, the story) and Profile.
+// "Openings" is openpath.js; the page of a course ("courses") lights the tab too.
+const LEARN = ["openings", "courses", "middlegame", "endgames", "books"];
+const QUEST = ["road", "quest"];      // the two you follow like a journey (Sebastian, 2026-12-25: "a new thing called Quest")
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
-const TRAIN = ["puzzles", "squares", "routine", "practice", "board", "coach"];
-const ME = ["improve", "profile", "stats", "import"]; // Stats sits under Profile (Sebastian, 2026-12-22), and so does Import games (2026-12-24)
-const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["profile-tab", "profile-menu", ME]];
+const TRAIN = ["puzzles", "winning", "squares", "routine", "practice", "board", "coach"];
+const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["quest-tab", "quest-menu", QUEST]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
 function warmEngine() { state.engine.start().catch(() => {}); }
@@ -2516,15 +2506,15 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261228x"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261229t"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
   return coursesView().then((m) => (navCount === at ? m[name](...args) : undefined), () => noCode(pathOf(...args)));
 };
-const showCourses = inCourses("showCourses", () => "/courses"), showMiddlegame = inCourses("showMiddlegame", () => "/middlegame"), showBooks = inCourses("showBooks", () => "/books"),
+const showBooks = inCourses("showBooks", () => "/books"),
   showCourse = inCourses("showCourse", (deps, id) => `/${id.startsWith("book-") ? "books" : "courses"}/${id}`),
-  showFirstLines = inCourses("showFirstLines"), learnLines = inCourses("learnLines"), mountCourse = inCourses("mountCourse"), routineLine = inCourses("routineLine"), mountEndgameCourses = inCourses("mountEndgameCourses");
+  showFirstLines = inCourses("showFirstLines"), learnLines = inCourses("learnLines"), mountCourse = inCourses("mountCourse"), routineLine = inCourses("routineLine");
 
 // While a page waits for its contents. A page that came with them keeps showing them (early in first.js).
 function loading(text = "Loading…") {
@@ -2537,7 +2527,7 @@ function setNav(current, opts) {
   if (!opts || !opts.deep) nameTab(opts && opts.name);
   if (ENGINE_VIEWS.includes(current)) warmEngine();
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
-    button.classList.toggle("current", button.dataset.view === current);
+    button.classList.toggle("current", button.dataset.view === (current === "improve" ? "profile" : current));      // What to improve is reached from there
   }
   for (const [id, , views] of MENUS) {
     const tab = document.getElementById(id);
@@ -2569,13 +2559,17 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", improve: "improve", road: "road", puzzles: "puzzles", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
-  quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
+const PATHS = { home: "", improve: "improve", road: "road", puzzles: "puzzles", winning: "winning", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+  quest: "story", scout: "scout", strategy: "strategy", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
-  const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
+  const page = String(parts[0] || "").toLowerCase();
+  const view = page === "stats" ? "profile" : Object.keys(PATHS).find((k) => PATHS[k] === page) || "home";       // Stats was a page of its own until 2026-12-25
+  // The lists of courses that these addresses had are part of the pages themselves.
+  if (view === "courses" && !parts[1]) return { view: "openings", sub: null, deep: false, d0: null, d1: null };
+  if (["middlegame", "endgames"].includes(view) && parts[1] === "courses") return { view, sub: null, deep: false, d0: null, d1: null };
   const sub = ["improve", "openings", "courses", "books", "puzzles", "middlegame", "endgames"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
@@ -2674,18 +2668,18 @@ function openRoute(r) {
   const tab = document.querySelector(`#nav [data-view="${r.view}"]`);
   if (r.view === "account") go(openAccount);
   else if (r.view === "improve") go(() => openImprove(r.sub));
-  else if (r.view === "endgames" && r.sub) go(() => (r.sub === "courses" ? showEndgames() : openEndgames(r.sub)));
+  else if (r.view === "endgames" && r.sub) go(() => openEndgames(r.sub));
   else if (r.sub && r.view === "openings") go(() => openOpenings(r.sub));
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
-  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : /^plan(s$|-)/.test(r.sub) ? openPlans(r.sub) : openTactics(r.sub)));
-  else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openCourses())));
+  else if (r.view === "middlegame" && r.sub) go(() => (/^plan(s$|-)/.test(r.sub) ? openPlans(r.sub) : openTactics(r.sub)));
+  else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openOpenings())));
   else if (tab && tab.onclick) tab.onclick();
   else go(showHome);
 }
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
-const PAGE_NAMES = { improve: "What to improve", road: "Road to 2000", puzzles: "Puzzles", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
-  board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", stats: "Stats", profile: "Profile", news: "Media" };
+const PAGE_NAMES = { improve: "What to improve", road: "Road to 2000", puzzles: "Puzzles", winning: "Who is winning?", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
+  board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", profile: "Profile", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
   if (!name) return { label: "Back", go: showHome };
@@ -2903,82 +2897,126 @@ ${state.games.length ? `<div class="card">
 }
 
 // ------------------------------------------------------------- profile
+// Who you are as a player, your games and your training on one page (Sebastian, 2026-12-25: "you have profile and
+// stats. I want you to combine them", and "the import my games can also just be under that page"). What the games on
+// this device say is drawn here; statsview.js fills the two .me-stats parts with what the account's database counts.
 function showProfile() {
   state.puzzle = null;
   setNav("profile");
   track("view-profile");
   const profile = tooFewGames() ? null : playerProfile(state.games);
-  if (!profile) {
-    view.innerHTML = `${equippedCard()}${noGames("Import your games first. This page then shows what kind of player you are, where your points go, and puzzle sets chosen to fit.")}${medalsCard()}`;
-    wireNoGames();
-    return;
+  view.innerHTML = `<div class="me">
+      ${profile ? profileHead(profile) : ""}
+      ${importStrip()}
+      <div class="me-stats" id="me-rating"></div>
+      ${profile && profile.blind ? pointsCard(profile) + setsCard(profile) : ""}
+      <div class="me-stats" id="me-more"></div>
+      ${profile ? themesCard(profile) : ""}
+      ${medalsCard()}
+    </div>`;
+  wireMain();
+  wireNoGames();
+  const improve = document.getElementById("me-improve");
+  if (improve) improve.onclick = () => go(() => openImprove());
+  for (const button of view.querySelectorAll("button[data-set]")) {
+    const set = profile.sets[Number(button.dataset.set)];
+    button.onclick = () => { window.scrollTo(0, 0); startDrill(set.ids, set.title); };
   }
-  const { type } = profile;
-  const games = `${profile.games} game${profile.games === 1 ? "" : "s"}`;
-  const caution = !profile.enough
-    ? `<p class="muted">There are too few moves in ${games} to read a style from. Import more games and this fills in.</p>`
-    : (profile.firm ? "" : `<p class="muted">An early read from ${games}. It firms up from about ten.</p>`);
+  later(() => import("./statsview.js?v=20261229t"), ({ mountStats }) => mountStats({
+    rating: document.getElementById("me-rating"), more: document.getElementById("me-more"), account, stillBoard, Chess, newTag,
+    login: () => { window.scrollTo(0, 0); go(openAccount); },
+    games: () => state.games, countInaccuracies,
+    // Where a step of "Your plan" leads.
+    open: (target) => {
+      window.scrollTo(0, 0);
+      if (target === "puzzles") go(showPuzzles);
+      else if (target === "endgames") go(openEndgames);
+      else if (target === "coach") go(showCoachSetup);
+      else go(() => showCourse(courseDeps(), target).catch(() => openOpenings()));
+    } }), "/profile");
+}
 
-  let html = `${equippedCard()}<div class="card profile">
-      <p class="eyebrow">Your playing style · ${games}</p>
-      <h2>${profile.enough ? `You are ${type.article} ${esc(type.name.toLowerCase())}` : "Not enough games yet"}</h2>
-      ${profile.enough ? `<p>${esc(type.text)}</p>` : ""}
-      ${profile.enough ? `<div class="gm-like">
-        <span class="gm-art"><img src="art/champions/${esc(profile.gm.id)}.webp?v=${ART_V}" alt=""></span>
-        <div><p class="eyebrow">You play like</p><p class="gm-name">${esc(profile.gm.name)}</p></div>
-      </div>` : ""}
-      ${caution}
-      ${profile.enough ? profile.meters.map((m) => `
+// The top of the page: the champion you play like, your style, and how your games ended.
+function profileHead(profile) {
+  const { type, enough, gm } = profile, games = state.games, on = quest.equipped();
+  const ended = (how) => games.filter((g) => g.result === how).length, won = ended("Win"), drawn = ended("Draw"), lost = ended("Loss");
+  const score = won + drawn + lost ? Math.round((100 * (won + drawn / 2)) / (won + drawn + lost)) : 0;
+  const slips = (games.reduce((n, g) => n + g.mistakes.length, 0) / games.length).toFixed(1).replace(/\.0$/, "");
+  const name = account.snapshot().username || state.stats.player;
+  const part = (n, cls, what) => (n ? `<span class="st-${cls}" style="flex:${n}" title="${n} ${what}">${n / games.length >= 0.08 ? n : ""}</span>` : "");
+  return `<div class="card me-head${enough ? "" : " early"}">
+      ${enough ? `<span class="me-art"><img src="art/champions/${esc(gm.id)}.webp?v=${ART_V}" alt=""></span>` : ""}
+      <div class="me-who">
+        ${name ? `<p class="eyebrow">${esc(name)}</p>` : ""}
+        <h2>${enough ? esc(type.name) : "Your profile"}${newTag("profile-stats")}</h2>
+        ${enough ? `<p class="me-like">You play like <b>${esc(gm.name)}</b></p>` : ""}
+        ${on ? `<p class="me-title"><img src="art/${esc(on.id)}.webp?v=${ART_V}" alt=""><span><b>${esc(on.title)}</b><small>${esc(on.name)} · ${on.year}</small></span></p>` : ""}
+      </div>
+      <p class="me-text">${enough ? esc(type.text) : `Too few moves in ${games.length} game${games.length === 1 ? "" : "s"} to read a style from.`}${enough && !profile.firm ? ` <span class="muted">An early read: it firms up from about ten games.</span>` : ""}</p>
+      ${enough ? `<div class="me-meters">${profile.meters.map((m) => `
         <div class="meter">
           <div class="line"><span>${esc(m.name)}</span><span class="count">${m.value}</span></div>
           <div class="scale"><i style="left:${m.value}%"></i></div>
           <div class="ends"><span>${esc(m.low)}</span><span>${esc(m.high)}</span></div>
-        </div>`).join("") : ""}
-      ${profile.enough ? `<details class="paste"><summary>What this is based on</summary>
-        <ul>${profile.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
-        <p class="muted">Counted from move 8 on, and compared with your opponents in the same games.</p>
-      </details>` : ""}
+        </div>`).join("")}
+        <details class="paste"><summary>What this is based on</summary>
+          <ul>${profile.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}</ul></details>
+      </div>` : ""}
+      <div class="me-score">
+        <div class="st-tile"><b>${games.length}</b><span>game${games.length === 1 ? "" : "s"}</span></div>
+        <div class="st-tile"><b>${score}%</b><span>score</span></div>
+        <div class="st-tile"><b>${slips}</b><span>mistakes a game</span></div>
+        <div class="me-ended"><div class="st-wdl" role="img" aria-label="${won} won, ${drawn} drawn, ${lost} lost">${part(won, "win", "won")}${part(drawn, "draw", "drawn")}${part(lost, "loss", "lost")}</div>
+          <div class="st-legend"><span><i class="st-win"></i>Won</span><span><i class="st-draw"></i>Drawn</span><span><i class="st-loss"></i>Lost</span></div></div>
+      </div>
     </div>`;
-  html += medalsCard();
+}
 
-  // On a wide screen: beside the style, where the points go and the puzzles for it.
-  const beside = profile.enough && profile.blind && profile.sets.length;
-  if (beside) html += `<div class="beside">`;
-  if (profile.blind) {
-    html += `<div class="card">
-      <h2>Where your points go</h2>
-      <p class="muted">Each skill's share of the winning chances you lost.</p>
+// Import your games: the form of the home page on one line, with the way to a file or older games beside it.
+function importStrip() {
+  if (state.importing && tooFewGames()) return noGames("");
+  const site = remembered("site", "chesscom"), games = state.games.length, fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
+  return `<div class="card import-card me-import">
+      <h3>Import my games</h3>
+      ${canFetch() ? loadForm({ site, username: siteUser(site), games, puzzles: games }).replace(/<button[^>]*id="main-file"[^]*?<\/button>/, "") : ""}
+      <button class="btn ${canFetch() ? "quiet" : ""}" id="import">PGN file or older games</button>
+      ${fresh ? `<button class="btn" id="main-fresh">Practise ${fresh.ids.length} new puzzle${fresh.ids.length === 1 ? "" : "s"}</button>` : ""}
+    </div>`;
+}
+
+function pointsCard(profile) {
+  return `<div class="card me-points">
+      <h3>Where your points go</h3>
       ${profile.skills.filter((sk) => sk.count).map((sk) => `
         <div class="plan-row">
           <div class="line"><span>${esc(sk.name)}</span>
             <span class="count">${sk.count} mistake${sk.count === 1 ? "" : "s"} · ${percent(sk.share)}</span></div>
           <div class="bar"><i style="width:${Math.max(2, sk.share)}%"></i></div>
         </div>`).join("")}
+      <button class="btn secondary" id="me-improve">What to improve</button>
     </div>`;
-  }
+}
 
-  html += `<h3 class="section">Puzzles for you</h3>`;
-  if (profile.sets.length) {
-    html += profile.sets.map((set, i) => `<div class="card set">
-        <p class="eyebrow">${esc(set.label)}</p>
-        <h2>${esc(set.skill)}</h2>
-        <p class="muted">${esc(set.why)}</p>
-        <button class="btn ${i ? "quiet" : ""}" data-set="${i}">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} from your games</button>
-      </div>${beside && !i ? "</div>" : ""}`).join("");
-  } else {
-    html += `<div class="card"><p class="muted">No puzzles from your own games are open right now: either none were found, or you have mastered them all.</p></div>`;
-  }
-  html += `<div class="card wide"><h2>New puzzles for your style</h2>
-      <p class="muted">Fresh positions on Lichess, picked for ${profile.enough ? `${type.article} ${esc(type.name.toLowerCase())}` : "a mixed start"}. ${canFetch() ? "Tap one to play five of them here, on this board." : "Free, and no account needed."}</p>
-      <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
-        <span class="what">${esc(t.name)}</span>
-        <span class="why">${esc(t.reason)}</span></a>`).join("")}</div>
+// The puzzle sets that fit your style, each with its first position.
+function setsCard(profile) {
+  const board = (id) => {
+    for (const g of state.games) for (const m of g.mistakes) if (m.id === id) return stillBoard(m.fen, g.colour === "White" ? "w" : "b");
+    return "";
+  };
+  return `<div class="card me-sets"><h3>Puzzles from your games</h3>
+      ${profile.sets.length ? `<div class="me-set-row">${profile.sets.map((set, i) => `<div class="me-set">
+        <span class="me-set-board">${board(set.ids[0])}</span>
+        <div><p class="eyebrow">${esc(set.label)}</p><b>${esc(set.skill)}</b></div>
+        <button class="btn ${i ? "secondary" : ""}" data-set="${i}">${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"}</button>
+      </div>`).join("")}</div>` : `<p class="muted">None are open right now.</p>`}
     </div>`;
-  view.innerHTML = html;
-  for (const button of view.querySelectorAll("button[data-set]")) {
-    const set = profile.sets[Number(button.dataset.set)];
-    button.onclick = () => startDrill(set.ids, set.title);
-  }
+}
+
+function themesCard(profile) {
+  return `<div class="card me-themes"><h3>New puzzles for your style</h3>
+      <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
+        <span class="what">${esc(t.name)}</span></a>`).join("")}</div>
+    </div>`;
 }
 
 // -------------------------------------------------------------- import
@@ -3442,7 +3480,7 @@ async function runImport(games, player, nodes) {
       return card.isConnected ? showHome() : undefined;
     }
   }
-  const archived = records.length, ids = records.flatMap((g) => g.mistakes.map((m) => m.id)), found = ids.length;
+  const archived = records.length, ids = records.flatMap((g) => g.mistakes.filter(core.clearIdea).map((m) => m.id)), found = ids.length;
   state.fresh = { games: archived, ids };
   state.importing = null;
   waitChip(null);
@@ -4068,6 +4106,7 @@ const ENDED = '<div id="verdict"></div><div id="replay"></div>';
 const onWide = () => matchMedia("(min-width: 960px)").matches;
 // A tablet that is turned, or a window pulled wider, with a puzzle on it: they change places too.
 matchMedia("(min-width: 960px)").addEventListener("change", ({ matches }) => {
+  if (document.getElementById("app").dataset.layout === "coach") { showCoachSetup(); return; }
   const verdict = document.getElementById("verdict"), page = verdict && verdict.closest(".puzzle");
   if (!page) return;
   const prompt = document.getElementById("prompt"), hints = document.getElementById("hints"), both = [verdict, document.getElementById("replay")];
@@ -4378,21 +4417,18 @@ function showSummary() {
   }
   const rows = Object.entries(groups).map(([name, g]) => `
     <div class="result-row"><span>${esc(name)}</span><span>${g.passed} of ${g.total}</span></div>`).join("");
-  const weak = state.run && state.run.weak;
   state.run = null;
   saveRun();
   track("session-finished");
   view.innerHTML = `
-    <div class="card session-end${weak ? " two" : ""}"><h2>${again ? "Second try" : weak ? "Your own puzzles" : "Session complete"}: ${passed} of ${results.length} passed</h2>
+    <div class="card session-end"><h2>${again ? "Second try" : "Session complete"}: ${passed} of ${results.length} passed</h2>
       ${rows}
       ${missedBoards(missed)}
     </div>
-    <div class="dock"><div>${weak ? `<button class="btn" id="weak-next">Next: ${WEAK_LICHESS} Lichess puzzles · ${esc(weak.themeName)}</button>` : ""}
-      <div class="pair${missed.length ? "" : " one"}">${againButton(missed)}<button class="btn ${weak ? "secondary" : ""}" id="again">${page.label}</button></div></div></div>`;
+    <div class="dock"><div><div class="pair${missed.length ? "" : " one"}">${againButton(missed)}<button class="btn" id="again">${page.label}</button></div></div></div>`;
   document.getElementById("again").onclick = () => goBackTo(page);
-  if (weak) document.getElementById("weak-next").onclick = () => weakTactics(weak);
   // A second try counts for nothing: each of them comes back by itself.
-  onceMore(() => { state.run = { ids: missed.map((m) => m.id), pos: 0, results: [], again: true, weak }; saveRun(); showPuzzle(); });
+  onceMore(() => { state.run = { ids: missed.map((m) => m.id), pos: 0, results: [], again: true }; saveRun(); showPuzzle(); });
 }
 
 
@@ -4767,13 +4803,8 @@ function openingSummary() {
   document.getElementById("trainer-back").onclick = () => goBackTo(page);
 }
 
-// ------------------------------------------------------ the endgame library
-// Every kind of ending as a numbered drop-down: a board per position to play
-// out against the engine, the puzzles Lichess has of the kind, and the courses
-// and books that explain it.
-const EG_OPEN = "chess-coach.endgames-open";
+// ------------------------------------------------------ endgame scenarios
 const EG_INK = { G: MINE, Y: THEIRS, R: WRONG };
-
 // A scenario's marks ("Ye4" a ring, "Ga1a5" an arrow) as things to draw.
 function endgameMarks(sc) {
   return (sc.marks || []).map((m) => {
@@ -4782,92 +4813,6 @@ function endgameMarks(sc) {
   });
 }
 
-function endgameBoard(sc, prefix) {
-  const me = sc.fen.split(" ")[1], flipped = me === "b";
-  const centre = (sq) => { const f = "abcdefgh".indexOf(sq[0]), r = Number(sq[1]); return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]; };
-  const marks = endgameMarks(sc);
-  return `<span class="tree-board">${stillBoard(sc.fen, me)}${marks.length
-    ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${overlay(marks, centre, prefix)}</svg>` : ""}</span>`;
-}
-
-function endgameState(sc, done) {
-  const d = done[sc.id];
-  if (d) return `<span class="count done">${d.clean ? "✓ Done" : "✓ With help"}</span>`;
-  return `<span class="count new">${sc.goal === "win" ? "Win" : "Draw"}</span>`;
-}
-
-function showEndgames() {
-  state.puzzle = null;
-  state.replay = null;
-  state.endgame = null;
-  setNav("endgames", { sub: "courses", name: "Endgame courses" });
-  track("view-endgame-courses");
-  const done = endgameProgress();
-  const total = SCENARIOS.filter((sc) => done[sc.id]).length;
-  view.innerHTML = `<div class="card wide course-head">
-      <p class="eyebrow">Against the engine</p>
-      <h2>Endgames${newTag("endgame-library")}</h2>
-      <div class="progress"><div class="track"><i style="width:${Math.round((100 * total) / SCENARIOS.length)}%"></i></div><span class="label">${total} of ${SCENARIOS.length} done</span></div>
-    </div>
-    <div class="wide endgame-courses" id="endgame-courses" hidden></div>
-    <h3 class="section wide">Play them out</h3>
-    <div class="card wide chapters endgame-types">${ENDGAME_TYPES.map((type, t) => {
-      const n = type.items.filter((sc) => done[sc.id]).length;
-      const pic = type.items.find((sc) => !done[sc.id]) || type.items[0];
-      return `<details class="chapter${n === type.items.length ? " done" : ""}" data-type="${t}">
-        <summary><span class="chapter-no">${t + 1}</span>
-          <span class="chapter-pic">${stillBoard(pic.fen, pic.fen.split(" ")[1])}</span>
-          <span class="chapter-name"><b>${esc(type.name)}</b>
-            <span class="chapter-count">${n}/${type.items.length}</span></span>
-          <span class="chapter-chev" aria-hidden="true">›</span></summary>
-        <div class="endgame-type"></div>
-      </details>`;
-    }).join("")}</div>
-    <button class="btn quiet spaced" id="to-endpath">&#8249; Endgames</button>`;
-  document.getElementById("to-endpath").onclick = () => { window.scrollTo(0, 0); go(openEndgames); };
-  mountEndgameCourses(courseDeps(), document.getElementById("endgame-courses"));
-  const fill = (el) => {
-    const box = el.querySelector(".endgame-type");
-    if (box.firstChild) return;
-    const type = ENDGAME_TYPES[Number(el.dataset.type)];
-    box.innerHTML = `<p class="endgame-about">${esc(type.about)}</p>
-      <div class="line-tiles">${type.items.map((sc) => `<button class="line-tile" data-scenario="${SCENARIOS.findIndex((x) => x.id === sc.id)}">
-        ${endgameBoard(sc, `eg-${sc.id}-`)}
-        <span class="line-name">${esc(sc.name)}</span>
-        ${endgameState(sc, done)}</button>`).join("")}</div>
-      <div class="endgame-more">
-        ${type.puzzles && canFetch() ? `<button class="btn secondary" data-eg-puzzles>${TACTIC_COUNT} puzzles from real games</button>` : ""}
-        <div class="endgame-learn" hidden></div></div>`;
-    for (const tile of box.querySelectorAll("[data-scenario]")) tile.onclick = () => { window.scrollTo(0, 0); showEndgame(Number(tile.dataset.scenario)); };
-    const puzzles = box.querySelector("[data-eg-puzzles]");
-    if (puzzles) puzzles.onclick = () => { window.scrollTo(0, 0); track("endgame-puzzles"); startTactics(type.puzzles, type.name, showEndgames); };
-    // Where the type is explained: its courses and books, each with its cover.
-    if (type.learn.length) courseIndex().then((all) => {
-      const learn = box.querySelector(".endgame-learn");
-      const found = type.learn.map((id) => all.find((c) => c.id === id)).filter(Boolean);
-      if (!learn || !found.length) return;
-      learn.innerHTML = `<p class="eyebrow">Explained in</p>${found.map((c) => `<button class="endgame-book" data-open-course="${esc(c.id)}">
-        ${c.cover ? `<span class="course-cover">${stillBoard(c.cover, c.side)}</span>` : ""}
-        <span><b>${esc(c.title)}</b><small>${c.group === "book" ? "Book" : "Course"}</small></span>
-        <span class="course-go" aria-hidden="true">›</span></button>`).join("")}`;
-      learn.hidden = false;
-      for (const b of learn.querySelectorAll("[data-open-course]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(courseDeps(), b.dataset.openCourse); };
-    }).catch(() => {});
-  };
-  let open = null;
-  try { open = sessionStorage.getItem(EG_OPEN); } catch (err) { /* opens the first unfinished type */ }
-  const first = ENDGAME_TYPES.findIndex((type) => type.items.some((sc) => !done[sc.id]));
-  for (const el of view.querySelectorAll("details[data-type]")) {
-    el.addEventListener("toggle", () => {
-      if (!el.open) return;
-      fill(el);
-      try { sessionStorage.setItem(EG_OPEN, el.dataset.type); } catch (err) { /* a convenience only */ }
-    });
-    if (el.dataset.type === (open ?? String(Math.max(first, 0)))) el.open = true;
-  }
-}
-
-// ------------------------------------------------------ endgame scenarios
 // A set position played out against the engine until the goal is reached. Any
 // move that keeps the goal within reach is accepted; a move that throws it away
 // (your winning chances fall by ENDGAME_DROP points or more) is taken back.
@@ -4881,13 +4826,13 @@ async function showEndgame(which, path = null) {
   const own = typeof which === "object" && which;
   const index = own ? -1 : which;
   const sc = own ? { goal: "win", until: "ahead", cap: 60, task: "", ...own } : SCENARIOS[index];
-  if (!sc) return showEndgames();
+  if (!sc) return openEndgames();
   state.puzzle = null;
   state.replay = null;
   const me = sc.fen.split(" ")[1];
   const g = { sc, index, which, path, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
   state.endgame = g;
-  setNav(own ? "courses" : path ? "endgames" : null, { deep: true });
+  setNav(own ? sc.nav || "courses" : path ? "endgames" : null, { deep: true });
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle endgame-play"><div class="stage">
     <p class="category">${own ? "Play it out" : esc(sc.type.name)} · goal: ${sc.goal === "win" ? "win" : "draw"}</p>
@@ -4904,7 +4849,7 @@ async function showEndgame(which, path = null) {
     </div>
     <div id="result"></div>
     <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div><div class="body">
-      <p><strong>How it is done</strong></p>
+      <p><strong>${esc(sc.how || "How it is done")}</strong></p>
       <ol>${sc.ideas.map((i) => `<li>${esc(i)}</li>`).join("")}</ol></div></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: sc.fen, legal: [], flipped: me === "b", last: null, interactive: false, onMove: endgameMove });
@@ -5041,12 +4986,12 @@ function endgameDone(g, reached, how) {
         : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-again">Play it again</button>
-      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? "Back to the course" : g.path ? (reached ? `Next: ${g.path.next[1]} ›` : "Back to the ending") : "All endgames"}</button></div>
+      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? sc.backLabel || "Back to the course" : g.path ? (reached ? `Next: ${g.path.next[1]} ›` : "Back to the ending") : "All endgames"}</button></div>
     ${sc.back || g.path ? "" : `<button class="btn quiet spaced" id="end-all">${next ? "All endgames" : ""}</button>`}`;
   document.getElementById("end-again").onclick = () => showEndgame(g.which, g.path);
-  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else if (g.path) g.path.back(reached ? g.path.next[0] : "play"); else showEndgames(); };
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else if (g.path) g.path.back(reached ? g.path.next[0] : "play"); else openEndgames(); };
   const all = document.getElementById("end-all");
-  if (all) { all.hidden = !next; all.onclick = () => { window.scrollTo(0, 0); showEndgames(); }; }
+  if (all) { all.hidden = !next; all.onclick = () => { window.scrollTo(0, 0); openEndgames(); }; }
 }
 
 // ------------------------------------------------------ play the coach
@@ -5105,25 +5050,29 @@ function aidLayers() {
   return [...DEFAULT_LAYERS];
 }
 
-// The Coach tab: strength, colour, play.
+// The Coach tab: strength, colour, play. On a phone one card under the other; from 960px it is laid out like the
+// Puzzles page (Sebastian, 2026-12-25: "the layout of puzzles I really like"): a new game beside the one that is
+// not over yet or your last one, then a board for each of your opponents' moves, your games and your own puzzles.
 function showCoachSetup() {
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
   setNav("coach");
+  document.getElementById("app").dataset.layout = "coach";
   const saved = loadCoach();
   const pref = saved.colour || "w";
   const pick = (v, label) => `<button class="colour-pick${pref === v ? " on" : ""}" data-colour="${v}" aria-pressed="${pref === v}">
       <span class="colour-swatch ${v}"></span>${label}</button>`;
-  const left = openGame();
-  view.innerHTML = `${left ? openGameCard(left) : ""}<div class="card coach-card coach-setup">
-      <p class="eyebrow">Coach</p>
+  const left = openGame(), last = !left && onWide() ? own.coachGames()[0] : null;
+  view.innerHTML = `<div class="coach-top${left || last ? "" : " one"}">${left ? openGameCard(left) : ""}<div class="card coach-card coach-setup coach-new">
+      <button class="pz-next" id="setup-board" aria-label="Start the game">${stillBoard(new Chess().fen(), pref === "b" ? "b" : "w")}</button>
+      <div class="coach-form"><p class="eyebrow">Coach</p>
       <h2>A game at your level</h2>
       ${levelPicker("setup", coachLevel())}
       <p class="setup-label">Play as</p>
       <div class="colour-picks">${pick("w", "White")}${pick("b", "Black")}${pick("random", "Random")}</div>
-      <button class="btn" id="coach-play">Play</button>
-    </div>${sparCard()}${ownPuzzlesCard()}${coachGamesCard()}`;
+      <button class="btn" id="coach-play">Play</button></div>
+    </div>${last ? lastGameCard(last) : ""}</div>${sparCard()}${ownPuzzlesCard()}${coachGamesCard()}`;
   wireSpar();
   wireOwnLists(showCoachSetup, "Coach menu");
   wireLevelPicker("setup", () => showCoachSetup());
@@ -5131,7 +5080,7 @@ function showCoachSetup() {
     saveCoach({ ...loadCoach(), colour: b.dataset.colour });
     showCoachSetup();
   };
-  document.getElementById("coach-play").onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
+  for (const id of ["coach-play", "setup-board"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
   if (left) for (const id of ["open-board", "open-go"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0);
     showCoachGame(null, null, null, null, left.from ? { ...left.from, back: showCoachSetup, backLabel: "Coach menu" } : null, left); };
 }
@@ -5153,6 +5102,16 @@ function openGameCard(o) {
       <div class="pz-what"><p class="eyebrow">${o.from ? "From your game" : `Your game${o.title ? ` · ${esc(o.title)}` : ""}`}</p><h2>Move ${Math.floor(o.moves.length / 2) + 1}</h2>
         <p class="pz-level">Level <b>${o.elo}</b></p></div>
       <button class="btn" id="open-go">Continue</button>
+    </div></div>`;
+}
+// Your last game, beside a new one on a computer: how it ended, and its review.
+function lastGameCard(g) {
+  const moves = own.gameMoves(g), { fen, last } = gameEnd(g);
+  return `<div class="card coach-setup"><div class="pz-half">
+      <button class="pz-next" data-coach-game="${esc(g.id)}" aria-label="Review your last game">${stillBoard(fen, g.me, last)}</button>
+      <div class="pz-what"><p class="eyebrow">Your last game</p><h2>${g.score === 1 ? "Won" : g.score === 0 ? "Lost" : "Drawn"} in ${Math.ceil(moves.length / 2)} moves</h2>
+        <p class="pz-level">${esc(g.who || "Coach")} · <b>${g.elo}</b></p></div>
+      <button class="btn secondary" data-coach-game="${esc(g.id)}">Review</button>
     </div></div>`;
 }
 function keepOpenGame(g) {
@@ -5184,7 +5143,8 @@ function sparArrow(uci, color, flipped) {
     <path d="M${p(x2, y2)} L${p(bx - uy * w, by + ux * w)} L${p(bx + uy * w, by - ux * w)} Z"/></g>`;
 }
 const SPAR_THEIRS = "#e8913a", SPAR_MINE = "#6fa8e6", SPAR_SHOWN = 6;
-const SPAR_OPEN_KEY = "chess-coach.spar-open";
+// On a computer there is room for the boards: it starts open there, and remembers that apart from the phone's layout.
+const sparOpenKey = () => (onWide() ? "chess-coach.spar-open-wide" : "chess-coach.spar-open");
 function sparCard() {
   if (!sparAt.me) sparAt.me = (loadCoach().colour || "w") === "b" ? "b" : "w";
   const me = sparAt.me, data = sparFor(me), flipped = me === "b";
@@ -5192,7 +5152,7 @@ function sparCard() {
       <span class="colour-swatch ${v}"></span>${text}</button>`;
   // The card folds away to its title and opens again (Sebastian, 2026-12-23: "make it
   // collapsible"); shut until you open it, and it stays the way you left it.
-  const head = `<details class="fold spar-fold" id="spar-fold"${readJson(SPAR_OPEN_KEY, false) === true ? " open" : ""}>
+  const head = `<details class="fold spar-fold" id="spar-fold"${readJson(sparOpenKey(), onWide() && state.games.length > 0) === true ? " open" : ""}>
       <summary><span class="fold-name"><span class="eyebrow">Sparring</span>Your opponents' openings${newTag("spar")}</span><span class="fold-caret" aria-hidden="true">▾</span></summary>
       <div class="card spar-card" id="spar-card">`;
   const foot = `</div></details>`;
@@ -5222,7 +5182,7 @@ function sparCard() {
       ${sofar.length ? `<p class="tree-sofar">${esc(sparWritten(sofar))}</p>` : ""}
       ${crumbs.length ? `<div class="tree-crumbs"><button class="chip" data-spar-crumb="-1">Start</button>${crumbs.map((n, i) =>
         `<button class="chip${i === crumbs.length - 1 ? " on" : ""}" data-spar-crumb="${i}">${esc(sparLabel(n))}</button>`).join("")}</div>` : ""}
-      <div class="tree-opts">${kids.map(option).join("")}</div>
+      <div class="tree-opts" style="--n:${Math.max(4, kids.length)}">${kids.map(option).join("")}</div>
       <button class="btn spaced" id="spar-play">${sparAt.moves.length ? "Play from here" : "Play"}</button>
     ${foot}`;
 }
@@ -5230,7 +5190,7 @@ function wireSpar() {
   const card = document.getElementById("spar-card");
   if (!card) return;
   const fold = document.getElementById("spar-fold");
-  fold.ontoggle = () => writeJson(SPAR_OPEN_KEY, fold.open);
+  fold.ontoggle = () => writeJson(sparOpenKey(), fold.open);
   const redraw = () => {
     const y = window.scrollY;
     showCoachSetup();
@@ -5273,7 +5233,7 @@ function sparReply(g) {
 
 // `rival` is a Quest opponent ({ level, kind, id, who, puzzles }): a character
 // (alerts on), a mini-boss (alerts only) or a boss (no help at all). Without it, the coach.
-// `routine`: the game that closes the daily routine ({ elo, say, over(score), stage, stages }).
+// `routine`: the game that closes the daily routine ({ elo, say, over(score, fen, side), stage, stages }).
 // `spar`: opening sparring ({ me, moves, book }): the game starts after `moves` and the
 // bot opens from `book`, the moves your own opponents played. An opening's page
 // (openpath.js) starts one from a course's moves: { course: true, plies (how long the
@@ -5309,7 +5269,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}${g.clock && g.noHelp ? " clocked" : ""}"><div class="stage">
     ${routine ? routineStrip(routine) : ""}
-    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "Daily routine" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from ? `From your game · bot ${elo}` : `${esc(g.title || "Coach")} · level ${elo}`} · you are ${me === "w" ? "White" : "Black"}</p>
+    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from ? `From your game · bot ${elo}` : `${esc(g.title || "Coach")} · level ${elo}`}${routine ? "You are" : " · you are"} ${me === "w" ? "White" : "Black"}</p>
     ${g.clock ? `<div class="g-clock them" id="clock-them"><span>${esc(rival.who.name)}</span><b></b></div>` : ""}
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
@@ -5973,7 +5933,8 @@ async function coachGameEnd(g, score, how) {
   if (prompt) prompt.remove();
   setNote(how);
   const result = document.getElementById("result");
-  result.innerHTML = (g.routine ? `<div class="course-coach routine-say"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(g.routine.over(score))}</p></div>` : "")
+  const last = g.routine ? g.routine.over(score, g.chess.fen(), g.me) : "";
+  result.innerHTML = (last ? `<div class="course-coach routine-say"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(last)}</p></div>` : "")
     + `<div class="verdict ${score === 1 ? "success" : score === 0.5 ? "info" : "warning"}"><strong>${esc(how)}</strong>
     ${g.found + g.missed ? ` Alerts: ${g.found} found, ${g.missed} missed.` : ""}
     ${g.crucials ? ` Crucial moments: ${g.spotted} of ${g.crucials} handled.` : ""}</div>
@@ -5982,7 +5943,7 @@ async function coachGameEnd(g, score, how) {
   // A game from an opening's page: where it left the book.
   if (g.spar && g.spar.after) try { g.spar.after(document.getElementById("spar-after"), { moves: g.moves.slice(), score }); } catch (err) { /* the game's own result stays */ }
   // With the coach card on screen, the routine's last word goes in his bubble there.
-  if (g.routine && aiCoach.say(g, g.routine.over(score))) result.querySelector(".routine-say").remove();
+  if (last && aiCoach.say(g, last)) result.querySelector(".routine-say").remove();
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="coach-strategy">${g.from ? g.from.backLabel || "Back to the review" : g.spar && g.spar.home ? esc(g.spar.home.label) : "Coach menu"}</button>
       <button class="btn" id="coach-again">${g.from ? "Try again" : "Play again"}</button></div>`;
@@ -6116,6 +6077,29 @@ async function reviewOf(plies, me, { known = null, looks = [], keep = "", onProg
   }
 }
 
+/**
+ * Counts the inaccuracies in `games` that have no count yet (game.inaccuracies): from what the engine saw when the
+ * game was analysed, or it looks again. `tell(done)` after every game; stops once `gone()`.
+ */
+async function countInaccuracies(games, tell, gone) {
+  for (const [i, game] of games.entries()) {
+    if (gone() || state.importing) return;
+    if (!game.inaccuracies) {
+      const plies = pliesOf(gameMoves(game).map((m) => m.san)), me = game.colour === "Black" ? "b" : "w";
+      let looks = null;
+      try { looks = state.store.looks && core.openLooks(await state.store.looks(game.id), plies.length); } catch (err) { /* looked at anew */ }
+      if (!looks) {
+        looks = [];
+        try { await lookAt(plies, me, { known: game, looks, gone }); } catch (err) { return; }
+        await keepLooks(game.id, looks);
+      }
+      game.inaccuracies = core.inaccuraciesIn(plies, game, looks);
+      await keepGame(game);
+    }
+    tell(i + 1);
+  }
+}
+
 /** What went wrong in a game against the coach makes him set you such problems more often, the latest games most. */
 function learnFrom(profile, themes) {
   const weaknesses = { ...profile.weaknesses };
@@ -6201,7 +6185,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   r.site = siteOf(r.pgn);
   state.review = r;
   // For the line under a slip that is one of your habits (habitChip): there before the first slip is shown, or not at all.
-  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261228x").then((m) => { habitsMod = m; }).catch(() => {});
+  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261229t").then((m) => { habitsMod = m; }).catch(() => {});
   // The board and the moves are there at once; what each move was worth follows.
   const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); r.own = null; renderReviewMove(r); };
   r.go = (to) => { r.touched = true; show(to); };
@@ -6768,7 +6752,7 @@ async function reviewFair(r, known) {
   const box = document.getElementById("rv-fair");
   if (!box || !known || !known.pgn) return;
   let fair;
-  try { fair = await import("./fairplay.js?v=20261228x"); } catch (err) { return; }
+  try { fair = await import("./fairplay.js?v=20261229t"); } catch (err) { return; }
   const src = fair.sourceOf(known);
   if (!src || state.review !== r) return;
   const them = r.me === "w" ? "b" : "w";
@@ -6989,8 +6973,8 @@ function showTactic() {
       <div class="track"><i style="width:${(100 * run.pos) / run.puzzles.length}%"></i></div>
       <span class="label">${run.quest && run.quest.map ? `Story · Tile ${run.quest.tiles[run.pos]} of ${quest.tilesOf(run.quest.level)}` : `Puzzle ${run.pos + 1} of ${run.puzzles.length}`}</span>
     </div>`}
-    <p class="category">${rt ? `Daily routine · ${esc(rt.label)}` : run.own ? `Your own puzzle${puzzle.source ? ` · ${esc(puzzle.source)}` : ""}`
-      : `${run.plan ? "Plan puzzle" : run.quest ? "Story" : run.weak || run.feed ? "Lichess" : "Tactics"} · ${esc(run.name)}${puzzle.game ? ` · ${esc(puzzle.game)}` : puzzle.rating ? ` · rated ${puzzle.rating}` : ""}`}</p>
+    <p class="category">${rt ? esc(rt.label) : run.own ? `Your own puzzle${puzzle.source ? ` · ${esc(puzzle.source)}` : ""}`
+      : `${run.plan ? "Plan puzzle" : run.quest ? "Story" : puzzle.own ? "From your games" : run.feed ? "Lichess" : "Tactics"} · ${esc(run.name)}${puzzle.game ? ` · ${esc(puzzle.game)}` : puzzle.rating ? ` · rated ${puzzle.rating}` : ""}`}</p>
     <div class="board-wrap">
       <div id="board"></div>
       <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -7042,10 +7026,6 @@ async function nextOfRun(run) {
 }
 
 // ---- The daily routine's puzzles (routine.js) run here, one at a time.
-function routineStrip(h) {
-  return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
-    `<li class="${i < h.stage ? "done" : i === h.stage ? "now" : ""}"><i></i><span>${esc(name)}</span></li>`).join("")}</ol>`;
-}
 const routineFace = () => `<span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span>`;
 function routineCoachBox() {
   return `<div class="course-coach" id="r-coach" hidden><div class="course-who">${routineFace()}</div><p class="walk-say" id="r-say"></p></div>`;
@@ -7346,7 +7326,8 @@ function tacticDone() {
       <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
       <p>${esc(describe(puzzle.fen, first, puzzle.me).replace(/^./, (c) => c.toUpperCase()))}.${idea.words ? ` <strong>Idea:</strong> ${esc(idea.words)}` : ""}</p>
       ${about.length ? `<div class="plan-chips">${about.map((x) => `<button class="plan-chip" data-run-set="${esc(x.key)}">${esc(x.name)}</button>`).join("")}</div>` : ""}
-      ${run.plan || run.own ? "" : `<p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>`}
+      ${puzzle.slip ? `<p class="muted">In your game you played ${esc(puzzle.slip)}.</p>` : ""}
+      ${run.plan || run.own || puzzle.own ? "" : `<p class="muted"><a href="https://lichess.org/training/${esc(puzzle.id)}" target="_blank" rel="noopener">This puzzle on Lichess ↗</a></p>`}
     </div>`;
   setNote("");
   document.getElementById("dock").innerHTML = `<div class="pair">
@@ -7388,7 +7369,7 @@ function tacticSummary() {
       ${run && run.plan ? "" : `<button class="btn" id="more-tactics">Five more of this theme</button>`}
       <button class="btn secondary" id="tactics-home">${page.label}</button></div>`;
   const more = document.getElementById("more-tactics");
-  if (more) more.onclick = () => (run.weak ? weakTactics(run.weak) : startTactics(run.angle, run.name, run.home));
+  if (more) more.onclick = () => startTactics(run.angle, run.name, run.home);
   document.getElementById("tactics-home").onclick = () => goBackTo(page);
   onceMore(() => { state.tactics = { ...run, puzzles: missed.map((m) => m.puzzle), pos: 0, results: [], current: null }; showTactic(); });
 }
@@ -7433,6 +7414,19 @@ function ownPuzzlesDone(run, results) {
 
 
 // Your own puzzles as a card: play them all, play one, or remove one.
+// On a computer both lists are boards, like the themes on the Puzzles page; on a phone they are rows.
+const OWN_WIDE = 8;                       // boards in view, the others are behind "All …"
+const rowPic = (fen, side, last) => (onWide() ? `<span class="row-pic">${stillBoard(fen, side, last)}</span>` : "");
+function gameEnd(g) {
+  const moves = own.gameMoves(g);
+  return { fen: core.fenAfter(new Chess().fen(), moves), last: squaresOf(moves[moves.length - 1]) };
+}
+function ownList(rows, shown, all) {
+  const n = onWide() ? OWN_WIDE : shown;
+  return `<div class="own-rows">${rows.slice(0, n).join("")}</div>
+    ${rows.length > n ? `<details class="more-games"><summary>${all}</summary><div class="own-rows">${rows.slice(n).join("")}</div></details>` : ""}`;
+}
+
 function ownPuzzlesCard() {
   const list = own.myPuzzles();
   if (!list.length) return "";
@@ -7440,15 +7434,14 @@ function ownPuzzlesCard() {
     const n = own.puzzleLength(p);
     let first = "";
     try { first = core.sanOf(p.fen, p.sol[0]); } catch (err) { first = ""; }
-    return `<div class="own-row"><button class="game-row" data-own="${esc(p.id)}">
+    return `<div class="own-row"><button class="game-row" data-own="${esc(p.id)}">${rowPic(p.fen, p.fen.split(" ")[1])}
         <span class="mark${p.clean ? " win" : ""}">${p.clean ? "✓" : "✂"}</span>
         <span class="who"><span>Move ${p.move} · ${n} ${n === 1 ? "move" : "moves"}</span><small>${esc(p.source)}</small></span>
       </button><button class="own-x" data-own-remove="${esc(p.id)}" aria-label="Remove this puzzle">✕</button></div>`;
   };
   return `<div class="card coach-setup own-list"><h2>Your own puzzles</h2>
     <button class="btn" id="own-play">Play ${list.length === 1 ? "it" : `all ${list.length}`}</button>
-    ${list.slice(0, 4).map(row).join("")}
-    ${list.length > 4 ? `<details class="more-games"><summary>All ${list.length}</summary>${list.slice(4).map(row).join("")}</details>` : ""}
+    ${ownList(list.map(row), 4, `All ${list.length}`)}
   </div>`;
 }
 
@@ -7461,15 +7454,15 @@ function coachGamesCard() {
   const row = (g) => {
     const res = g.score === 1 ? "Win" : g.score === 0 ? "Loss" : "Draw";
     const n = Math.ceil(own.gameMoves(g).length / 2), cut = made.get(g.id) || 0;
-    return `<button class="game-row" data-coach-game="${esc(g.id)}">
+    const end = onWide() ? gameEnd(g) : null;
+    return `<button class="game-row" data-coach-game="${esc(g.id)}">${end ? rowPic(end.fen, g.me, end.last) : ""}
       <span class="mark ${res.toLowerCase()}">${RESULT_MARK[res]}</span>
       <span class="who"><span>${esc(g.who || "Coach")} · ${g.elo}</span>
         <small>${g.me === "w" ? "White" : "Black"} · ${n} moves · ${dayText(g.at)}</small></span>
       <span class="count">${cut ? `✂ ${cut}` : "›"}</span></button>`;
   };
   return `<div class="card coach-setup own-list"><h2>Your games</h2>
-    ${games.slice(0, 5).map(row).join("")}
-    ${games.length > 5 ? `<details class="more-games"><summary>All ${games.length} games</summary>${games.slice(5).map(row).join("")}</details>` : ""}
+    ${ownList(games.map(row), 5, `All ${games.length} games`)}
   </div>`;
 }
 
@@ -8063,7 +8056,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261228x"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261229t"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8868,7 +8861,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261228x";
+const ART_V = "20261229t";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -10383,15 +10376,6 @@ async function questGameEnd(g, score, how, keep) {
   wireMoments(slot, open);
 }
 
-/** The achievement you equipped, at the top of the Profile ("" for none). */
-function equippedCard() {
-  const on = quest.equipped();
-  return on ? `<div class="card wide q-equipped">
-      <img src="art/${esc(on.id)}.webp?v=${ART_V}" alt="${esc(on.name)}">
-      <div><p class="eyebrow">Achievement</p><h2>${esc(on.title)}</h2><p class="muted">${esc(on.name)} · ${on.year}</p></div>
-    </div>` : "";
-}
-
 /** The medals card for the Profile page ("" while you have none), with the achievements you can equip. */
 function medalsCard() {
   const won = quest.medals();
@@ -10546,20 +10530,18 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
+document.querySelector('#nav [data-view="winning"]').onclick = () => go(openWinning);
 document.querySelector('#nav [data-view="squares"]').onclick = () => go(openSquares);
 document.querySelector('#nav [data-view="road"]').onclick = (e) => go(() => openRoad(Boolean(e)));
-document.querySelector('#nav [data-view="openings"]').onclick = () => go(openOpenings);
-document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
+document.querySelector('#nav [data-view="openings"]').onclick = () => go(() => openOpenings());
+document.querySelector('#nav [data-view="courses"]').onclick = () => go(() => openOpenings());      // hidden: What's new leads here
 document.querySelector('#nav [data-view="middlegame"]').onclick = () => go(() => openTactics());
 document.querySelector('#nav [data-view="books"]').onclick = () => go(openBooks);
 document.querySelector('#nav [data-view="endgames"]').onclick = () => go(() => openEndgames());
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
 document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRoutine);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
-document.querySelector('#nav [data-view="stats"]').onclick = () => go(openStats);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
-// Import games has no address of its own (it is the home page's import), so opening it is what takes its "New" away.
-document.querySelector('#nav [data-view="import"]').onclick = () => { openedView("import"); go(showImport); };
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
@@ -10574,27 +10556,9 @@ function openAccount() {
 }
 mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 
-// The Stats page lives in statsview.js: SQL over your games and training, from the account's warehouse.
-function openStats() {
-  state.puzzle = null;
-  track("view-stats");
-  later(() => import("./statsview.js?v=20261228x"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
-    login: () => { window.scrollTo(0, 0); go(openAccount); },
-    gameCount: () => state.games.length,
-    games: () => state.games,
-    // Where a step of "Your plan" leads.
-    open: (target) => {
-      window.scrollTo(0, 0);
-      if (target === "puzzles") go(showPuzzles);
-      else if (target === "endgames") go(openEndgames);
-      else if (target === "coach") go(showCoachSetup);
-      else go(() => showCourse(courseDeps(), target).catch(() => openCourses()));
-    } }), "/stats");
-}
-
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261228x"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261229t"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself: under every name you play.
     myGames: () => {
@@ -10609,7 +10573,9 @@ function courseDeps() {
   return { view, loading, setNav, nameTab, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
     endgames: () => { window.scrollTo(0, 0); go(openEndgames); },
-    tactics: () => { window.scrollTo(0, 0); go(() => openTactics()); },   // from the list of middlegame courses back to the path
+    // From a course back to the page it is listed on.
+    tactics: () => { window.scrollTo(0, 0); go(() => openTactics()); },
+    openings: () => { window.scrollTo(0, 0); go(() => openOpenings()); },
     playOut: (sc) => { state.openings = null; window.scrollTo(0, 0); track("course-playout"); showEndgame(sc); },
     engine: () => state.engine, tryArrows,
     // Your playing style (Profile), for "For your style": {key, name, at, gm} or null.
@@ -10654,8 +10620,7 @@ function leaveBook() {
   } catch (err) { /* private mode */ }
 }
 
-// Learn > Endgames: the endgame path (endpath.js). The list it replaced, showEndgames,
-// is still one button away on that page (e4c5.org/endgames/courses).
+// Learn > Endgames: the endgame path (endpath.js).
 function endDeps() {
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
   return { Board, view, loading, setNav, track, stillBoard, overlay, MINE, THEIRS, WRONG, canFetch, V: VERSION.replace(/\./g, ""),
@@ -10664,7 +10629,7 @@ function endDeps() {
     play: (index, next, back) => showEndgame(index, { next, back }),
     runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
     puzzles: (type, back) => startTactics(type.puzzles, type.name, back),
-    oldPage: () => go(showEndgames), home: () => go(showHome),
+    home: () => go(showHome),
     openCourse: (id) => showCourse(courseDeps(), id) };
 }
 function openEndgames(sub) {
@@ -10672,17 +10637,8 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261228x"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261229t"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
-}
-
-// The list of middlegame courses (e4c5.org/middlegame/courses): the page before the
-// learning path, kept behind its "All middlegame courses" button.
-function openMiddlegame() {
-  state.puzzle = null;
-  state.replay = null;
-  state.openings = null;
-  showMiddlegame(courseDeps());
 }
 
 // Learn > Middlegame: tactics as a learning path (tacticspath.js). Pick a theme, the
@@ -10693,11 +10649,12 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261228x"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
-    middlePills, wirePills,
+  later(() => import("./tacticspath.js?v=20261229t"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+    plans: async (deps) => (await import("./planspath.js?v=20261229t")).planTiles(deps),
+    openPlans: (sub) => { clear(); go(() => openPlans(sub)); },
+    openCourse: (id) => { clear(); go(() => showCourse(courseDeps(), id)); },
     games: () => state.games,
     importGames: showImport,
-    courses: () => go(openMiddlegame),
     runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
     drill: (ids, label) => { clear(); startDrill(ids, label); },
     // A book the coach names, opened at that chapter.
@@ -10705,14 +10662,6 @@ function openTactics(theme = null) {
     // The theme's Lichess puzzles, at your level and without an end; the way back is the page they were opened on.
     puzzles: (set, name) => openRun(set, { name, go: () => (routes.on ? history.back() : openTactics(theme)) }) }),
   typeof theme === "string" ? `/middlegame/${theme}` : "/middlegame");
-}
-
-// Learn > Middlegame has two halves, tactics (tacticspath.js) and plans (planspath.js): both pages start
-// with these two buttons.
-const middlePills = (on) => `<div class="mg-pills">${[["tactics", "Tactics"], ["plans", "Plans"]].map(([id, name]) =>
-  `<button class="mg-pill${id === on ? " on" : ""}" data-mg="${id}" aria-pressed="${id === on}">${name}${id === "plans" ? newTag("plans-course") : ""}</button>`).join("")}</div>`;
-function wirePills(root) {
-  for (const b of root.querySelectorAll("[data-mg]")) b.onclick = () => { if (!b.classList.contains("on")) { window.scrollTo(0, 0); go(b.dataset.mg === "plans" ? openPlans : openTactics); } };
 }
 
 // Learn > Middlegame > Plans (planspath.js): a course for each pawn structure. What to do when the
@@ -10725,8 +10674,10 @@ function openPlans(sub = null) {
   state.tactics = null;
   const id = typeof sub === "string" && sub.startsWith("plan-") ? sub.slice(5) : null;
   const clear = () => { state.puzzle = null; state.replay = null; window.scrollTo(0, 0); };
-  later(() => import("./planspath.js?v=20261228x"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
-    middlePills, wirePills,
+  later(() => import("./planspath.js?v=20261229t"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
+    // The bar over the page is the one of the Tactics page (tacticspath.js), which has the other kinds.
+    bar: async (deps, plans) => (await import("./tacticspath.js?v=20261229t")).middleBar(deps, plans),
+    openTactics: () => go(() => openTactics()),
     games: () => state.games,
     importGames: showImport,
     // The structure's position against the bot: the game starts after `spar.moves`.
@@ -10740,13 +10691,6 @@ function openPlans(sub = null) {
   id ? `/middlegame/plan-${id}` : "/middlegame/plans");
 }
 
-function openCourses() {
-  state.puzzle = null;
-  state.replay = null;
-  state.openings = null;
-  showCourses(courseDeps());
-}
-
 // The Analysis board lives in board.js: move both sides, see the opening and what to play.
 // `given` = { moves: [uci...], flipped }: the board opens on those moves (a game from the Openings page), or { text }: on
 // the game or the position in a text.
@@ -10754,7 +10698,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261228x"), ({ showBoard, setMoves, paste }) => {
+  later(() => import("./board.js?v=20261229t"), ({ showBoard, setMoves, paste }) => {
     if (given && Array.isArray(given.moves)) setMoves(given);
     showBoard({ view, setNav, Board, toast, track, newTag, MINE, THEIRS, yours: yoursAmong, waitChip, gameByLink,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -10762,12 +10706,21 @@ function openBoard(given) {
   }, "/analysis");
 }
 
+// The Who is winning? page lives in winningview.js: a board, and you say who stands better.
+function openWinning() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  later(() => import("./winningview.js?v=20261229t").then(async (m) => { await m.load(); return m; }), ({ showWinning }) => showWinning({ view, setNav, track, newTag, buzz, Board, rating: myRating() || 0,
+    playOut: (sc) => { window.scrollTo(0, 0); showEndgame({ ...sc, nav: "winning", backLabel: "Back" }); } }), "/winning");
+}
+
 // The Squares page lives in squaresview.js: a name, and you tap the square.
 function openSquares() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./squaresview.js?v=20261228x"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
+  later(() => import("./squaresview.js?v=20261229t"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
 }
 
 // The Openings page lives in openpath.js: pick an opening on a board, then its
@@ -10787,20 +10740,22 @@ function openingDeps() {
     course: (box, course, lines, home) => mountCourse(courseDeps(), box, course, lines, home),
     courseReady: () => coursesView(),       // the code that draws it, so that it is there with the page
     analyse: (moves, flipped) => go(() => openBoard({ moves, flipped })),
-    courses: () => go(openCourses),
+    review: (id, at) => { const game = state.games.find((g) => (g.key || g.id) === id); if (game) reviewLoadedGame(game, { at, back: () => go(() => openOpenings()), backLabel: "Back to Openings" }); },
+    repertoire: () => coursesView().then((m) => m.yourRepertoire(courseDeps())),
+    openCourse: (id) => go(() => showCourse(courseDeps(), id)),
     load: () => go(showImport) };
 }
 function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261228x"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261229t"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // The home card's gold button: today's routine, in one tap (Sebastian, 2026-12-25: "some daily thing you can do").
 function routineButton() {
   const at = halfWay(), done = doneToday() && !at;
-  return `<button class="${done ? "btn quiet" : "btn"}" id="rec-routine">Daily routine${done ? ` <span aria-hidden="true">✓</span><span class="unseen">, done today</span>` : at ? `: ${at} of ${ROUTINE.length}` : ""}${newTag("routine-quiz")}</button>`;
+  return `<button class="${done ? "btn quiet" : "btn"}" id="rec-routine">Daily routine${done ? ` <span aria-hidden="true">✓</span><span class="unseen">, done today</span>` : at ? `: ${at} of ${ROUTINE.length}` : ""}${newTag("routine-tiles")}</button>`;
 }
 
 // The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
@@ -10842,7 +10797,7 @@ function openRoad(fresh) {
   state.replay = null;
   state.openings = null;
   state.tactics = null;
-  later(() => import("./roadview.js?v=20261228x"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
+  later(() => import("./roadview.js?v=20261229t"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -10858,21 +10813,14 @@ function showRoutine() {
   state.puzzle = null;
   state.replay = null;
   state.tactics = null;
-  setNav("routine");
-  track("view-routine");
-  const done = doneToday(), at = halfWay(), squares = asksSquares();
-  view.innerHTML = `<div class="card routine-start">
-      <div class="course-coach routine-say"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(at ? "There you are. Shall we go on?" : done ? "Done for today. Want another round?" : greeting())}</p></div>
-      <h2>Daily routine${newTag("routine-quiz")}</h2>
-      <ol class="routine-strip${done && !at ? " all-done" : ""}">${ROUTINE.map((n, i) => `<li class="${(done && !at) || i < at ? "done" : at && i === at ? "now" : ""}"><i></i><span>${n}</span></li>`).join("")}</ol>
-      <button class="switch-row" id="routine-squares" role="switch" aria-checked="${squares}"><span>I'm still learning the squares</span><i></i></button>
-      <button class="btn" id="routine-go">${at ? "Continue" : done ? "Again" : "Start"}</button>
-      ${at ? `<button class="btn quiet" id="routine-new">Start over</button>` : ""}
-    </div>`;
-  document.getElementById("routine-go").onclick = () => startRoutine();
-  const fresh = document.getElementById("routine-new"), box = document.getElementById("routine-squares");
-  if (fresh) fresh.onclick = () => { startOver(); startRoutine(); };
-  box.onclick = () => { setLearnsSquares(!asksSquares()); box.setAttribute("aria-checked", String(asksSquares())); };
+  later(() => Promise.all([import("./routineview.js?v=20261229t"), todaysOpening(roadTraining()).catch(() => null)]), ([{ drawRoutine }, opening]) => {
+    setNav("routine");
+    track("view-routine");
+    drawRoutine({ view, newTag, opening, face: `art/ai-coach.webp?v=${ART_V}`, squares: asksSquares(),
+      learns: () => { setLearnsSquares(!asksSquares()); return asksSquares(); },
+      go: (step) => startRoutine(null, step),
+      again: () => { startOver(); startRoutine(); } });
+  }, "/routine");
 }
 
 // A puzzle of a pack as the boards here want it: from your move on, with the moves before it.
@@ -10884,32 +10832,37 @@ function packPuzzle(p) {
 }
 
 // The quiz of the routine. False when it cannot be made (no connection): then the game comes right away.
-async function routineQuiz(hooks, over, game) {
+async function routineQuiz(hooks, over, { next, game }) {
   const at = navCount, still = () => navCount === at;
   loading();
   const known = knownSkills();
   try {
-    const { runQuiz } = await import("./dailyquiz.js?v=20261228x");
+    const { runQuiz } = await import("./dailyquiz.js?v=20261229t");
     if (!still()) return true;
     return await runQuiz({ view, Board, setNav, track, buzz, strip: routineStrip(hooks), face: routineFace(),
       legalMoves: core.legalMoves, fenAfter: core.fenAfter, sanOf: core.sanOf, pack: quest.packPuzzles, ready: packPuzzle,
       words: (fen, uci, me) => `${upper(describe(fen, uci, me))}.` },
     { rating: routineRating(), level: hooks.level, course: hooks.course, weakest: known && known.weakest, squares: asksSquares() },
-    (result) => ({ say: over(result), buttons: [{ name: "Done", quiet: true, go: routineDone }, { name: "Play a game", go: game }] }), still);
+    (result) => {
+      const { say, more } = over(result), done = { name: "Done", quiet: true, go: routineDone };
+      return { say, buttons: [done, more ? { name: "Next", go: next } : { name: "Play a game", go: game }] };
+    }, still);
   } catch (err) { return !still(); }
 }
 const upper = (text) => text.replace(/^./, (c) => c.toUpperCase());
 // A routine started as a step of the road ends on the road.
 const routineDone = () => { window.scrollTo(0, 0); go(state.routineFrom === "road" ? () => openRoad() : showRoutine); };
 
-// `from`: "road" when it is today's step of the Road to 2000, so that Done returns there.
-function startRoutine(from) {
+// `from`: "road" when it is today's step of the Road to 2000, so that Done returns there. `step`: the one to do
+// now, whatever is open before it.
+function startRoutine(from, step) {
   state.routineFrom = from === "road" ? from : null;
   track("routine-start");
   const r = createRoutine({
     rating: routineRating,
     road: () => roadTraining(),
-    runQuiz: (hooks, over) => routineQuiz(hooks, over, () => r.game()),
+    runQuiz: (hooks, over) => routineQuiz(hooks, over, { next: () => r.next(), game: () => r.game() }),
+    over: routineDone,
     runLine: (course, line, hooks) => routineLine(courseDeps(), course, line, hooks),
     runPuzzle: (p, hooks) => {
       state.puzzle = null;
@@ -10926,7 +10879,8 @@ function startRoutine(from) {
       return packPuzzle(p);
     },
   });
-  r.next();
+  loading();
+  r.next(step);
 }
 
 // The first time someone logs in (on any device), and once they have a username,
@@ -10974,7 +10928,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261228x"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261229t"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
