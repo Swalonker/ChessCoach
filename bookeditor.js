@@ -4,9 +4,9 @@
 //
 // coursesview.js opens it on the page of the book that is open (showBook) and hands in what it needs.
 
-import * as E from "./bookedits.js?v=20261228p";
-import { PIECES, miniArrow } from "./pieces.js?v=20261228p";
-import { MARK_COLOURS } from "./coursesview.js?v=20261228p";
+import * as E from "./bookedits.js?v=20261228q";
+import { PIECES, miniArrow } from "./pieces.js?v=20261228q";
+import { MARK_COLOURS } from "./coursesview.js?v=20261228q";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const TOOLS = [["move", "Move"], ["arrow", "Arrow"], ["ring", "Circle"], ["lit", "Square"], ["put", "Pieces"]];
