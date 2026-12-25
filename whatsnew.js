@@ -169,6 +169,10 @@ export const NEW = [
   { id: "plans-kid", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the King's Indian chain, your storm against his c5" },
   { id: "plans-italian", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the quiet Italian, your knight on f5 and the right moment for d4" },
   { id: "routine-quiz", date: "2026-12-25", view: "routine", title: "Daily routine: a mixed quiz at your level, and you can stop and go on later" },
+  { id: "openings-bar", date: "2026-12-25", view: "openings", title: "Openings: every course and your repertoire on one page, with a bar to pick by first move and your results" },
+  { id: "middlegame-bar", date: "2026-12-25", view: "middlegame", title: "Middlegame: tactics, plans and mixed courses on one page, with a bar to pick a kind and what you missed of it" },
+  { id: "books-bar", date: "2026-12-25", view: "books", title: "Books: pick by what they teach" },
+  { id: "quest-tab", date: "2026-12-25", view: "road", title: "A new Quest tab, with the Road to 2000 and the Story" },
   { id: "coach-desktop", date: "2026-12-25", view: "coach", title: "Coach: a page made for a computer, with your games as boards" },
 ];
 
@@ -176,6 +180,8 @@ export const NEW = [
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-25", "squares", "Learn the squares: no letters and numbers beside the board any more, they gave the answer away"],
+  ["2026-12-25", "courses", "Courses: a small red circle on the move that makes the line, then you play the whole line, single positions, and the whole line again"],
+  ["2026-12-25", "endgames", "Endgames: every kind lists its courses and books, and on a computer you choose the ending on the big board"],
   ["2026-12-25", "courses", "On a computer the coach talks in the box beside the board again, on every page: his bubble on the board is for your phone"],
   ["2026-12-25", "books", "Books: the letters a to h and the numbers 1 to 8 stand beside every board"],
   ["2026-12-25", "books", "My System and Lasker's Manual: a few wrong boards and moves now match the printed book"],

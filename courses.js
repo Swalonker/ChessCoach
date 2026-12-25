@@ -98,6 +98,13 @@ export function status(course, now = Date.now()) {
   return { total: course.lines.length, learned: course.lines.length - fresh.length, fresh, due, next };
 }
 
+/** A course as a tile of a pick page (tiles in learnpath.js). `board` = its cover as html. */
+export function courseTile(course, board, sub = "") {
+  const s = status(course);
+  return { id: `course:${course.id}`, name: course.title, sub, pic: board,
+    tag: s.due.length ? `Review ${s.due.length}` : s.learned ? (s.fresh.length ? `${s.learned}/${s.total} lines` : "✓ Done") : `${s.total} lines` };
+}
+
 /** Lines due across every course you have started, without loading any course. */
 export function dueCount(now = Date.now()) {
   return Object.values(read()).filter((k) => k && k.d <= now).length;
