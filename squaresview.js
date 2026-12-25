@@ -8,7 +8,7 @@
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, mounted() } (mounted: gives the board its size).
 
-const V = "20261228t";
+const V = "20261229a";
 const KEY = "chess-coach.squares";       // { set, side, edge, voice, best: { "all-w": 14 }, hard: { "e4w": 0 to 1 } }
 const SECONDS = 30;
 const GOAL = 12;                         // right in one round: on to the next set
@@ -17,7 +17,8 @@ const SLOT = 1.2;                        // seconds per square in voice/squares.
 const FILES = "abcdefgh";
 
 const block = (files, ranks) => [...files].flatMap((f) => [...ranks].map((r) => f + r));
-const CENTRE = block("de", "45"), AROUND = block("cdef", "3456"), ALL = block(FILES, "12345678");
+export const ALL = block(FILES, "12345678");
+const CENTRE = block("de", "45"), AROUND = block("cdef", "3456");
 const SETS = [{ id: "centre", name: "Centre", squares: CENTRE }, { id: "around", name: "Around it", squares: AROUND }, { id: "all", name: "All 64", squares: ALL }];
 
 let app = null;
@@ -82,13 +83,33 @@ function drawSet() {
   draw(looks, squares, true);
 }
 
+// One of these squares, the hard ones more often.
+function drawn(squares, hard, side) {
+  const weight = (s) => 0.15 + (hard[s + side] ?? 0.5);
+  let at = Math.random() * squares.reduce((sum, s) => sum + weight(s), 0);
+  return squares.find((s) => (at -= weight(s)) < 0) || squares[squares.length - 1];
+}
+
+// ------------------------------------------------------------ the quiz of the daily routine (dailyquiz.js)
+/** A square to ask, seen from `side`. */
+export const askSquare = (side) => drawn(ALL, read().hard, side);
+/** How it went: "quick", "slow" or "missed". Counts for this page too. */
+export function markSquare(square, side, how) {
+  my = read();
+  my.hard[square + side] = harder(my.hard[square + side] ?? 0.5, how);
+  save();
+}
+/** Whether you know the squares: the goal of all 64 reached here, or half the board asked and hardly any trouble with it. */
+export function squaresKnown() {
+  const { best, hard } = read(), all = Object.values(hard);
+  return Math.max(best["all-w"] || 0, best["all-b"] || 0) >= GOAL || (all.length >= 32 && all.reduce((sum, h) => sum + h, 0) / all.length < 0.25);
+}
+
 // ------------------------------------------------------------ a round
 function nextSquare() {
   const { squares } = setNow(), before = round.asked.slice(squares.length > 4 ? -4 : -1);
   const left = squares.filter((s) => !before.includes(s));
-  const weight = (s) => 0.15 + (my.hard[s + my.side] ?? 0.5);
-  let at = Math.random() * left.reduce((sum, s) => sum + weight(s), 0);
-  const ask = left.find((s) => (at -= weight(s)) < 0) || left[left.length - 1];
+  const ask = drawn(left, my.hard, my.side);
   round.ask = ask;
   round.asked.push(ask);
   round.since = 0;
@@ -119,10 +140,12 @@ function start() {
   }, 100);
 }
 
+// How hard a square is now, after it was "quick", "slow" or "missed".
+const harder = (was, how) => (how === "missed" ? 1 : Math.round((how === "slow" ? 0.3 + was * 0.5 : was * 0.4) * 100) / 100);
 // What a square was like this time; a miss stays a miss for the round.
 function mark(square, how) {
-  const key = square + my.side, was = my.hard[key] ?? 0.5;
-  my.hard[key] = how === "missed" ? 1 : Math.round((how === "slow" ? 0.3 + was * 0.5 : was * 0.4) * 100) / 100;
+  const key = square + my.side;
+  my.hard[key] = harder(my.hard[key] ?? 0.5, how);
   if (round.marks[square] !== "missed") round.marks[square] = how;
 }
 
