@@ -150,11 +150,13 @@ export const NEW = [
   { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
   { id: "squares", date: "2026-12-25", view: "squares", title: "Learn the squares: a name shows, you tap it, half a minute at a time" },
   { id: "tactic-courses-2", date: "2026-12-25", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
+  { id: "books-stockfish", date: "2026-12-25", view: "books", title: "Books: where Stockfish knows a better move, the note under the board says so" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-25", "books", "My System and Lasker's Manual: a few wrong boards and moves now match the printed book"],
   ["2026-12-25", "board", "Analysis board on a phone: the button for the visual aids is no longer half hidden"],
   ["2026-12-25", "courses", "Lesson boards with far fewer arrows and rings, and only for what the coach names"],
   ["2026-12-24", "books", "Books: a square turns red when the voice says it, not before, and the board shows far fewer arrows"],
