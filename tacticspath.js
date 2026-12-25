@@ -14,17 +14,17 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261227w";
-import { legalMoves } from "./core.js?v=20261227w";
-import * as path from "./learnpath.js?v=20261227w";
-import { loadCourse, known, START } from "./courses.js?v=20261227w";
-import { dayText, miniArrow } from "./pieces.js?v=20261227w";
-import { moveTheme } from "./advice.js?v=20261227w";
-import { newTag } from "./whatsnew.js?v=20261227w";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261227w";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261227w";
+import { Position } from "./position.js?v=20261227x";
+import { legalMoves } from "./core.js?v=20261227x";
+import * as path from "./learnpath.js?v=20261227x";
+import { loadCourse, known, START } from "./courses.js?v=20261227x";
+import { dayText, miniArrow } from "./pieces.js?v=20261227x";
+import { moveTheme } from "./advice.js?v=20261227x";
+import { newTag } from "./whatsnew.js?v=20261227x";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261227x";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261227x";
 
-const V = "20261227w";
+const V = "20261227x";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
@@ -378,7 +378,8 @@ export async function showTactics(theme, deps) {
     return { id: t.id, name: t.name, sub: t.say, pic: themePic(t), on: t.id === picked,
       tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? `Full course${newTag("tactic-course")}` : miss ? `Missed ${miss}× in your games` : "" };
   });
-  app.view.innerHTML = `<div class="path-pick with-board tp-pick">
+  // "Tactics" and "Plans": the row that takes you from one half of the middlegame to the other.
+  app.view.innerHTML = `${app.middlePills ? app.middlePills("tactics") : ""}<div class="path-pick with-board tp-pick">
     <div class="path-pick-board"><div class="card tp-now">
       ${boardHtml}
       <p class="tp-cap" id="tp-cap"></p>
@@ -388,6 +389,7 @@ export async function showTactics(theme, deps) {
     <div><h3 class="section">Middlegame tactics${newTag("tactics-path")}</h3>${path.tiles(list)}
       <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
+  if (app.wirePills) app.wirePills(app.view);
   opening = first.say;
   document.getElementById("tp-go").onclick = () => openTheme(picked);
   document.getElementById("tp-old").onclick = () => { turn += 1; app.courses(); };
@@ -512,7 +514,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261227w" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261227x" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}
