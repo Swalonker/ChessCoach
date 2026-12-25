@@ -950,6 +950,12 @@ async function homeRecommend() {
   if (!rating && !top) return;
   let all;
   try { all = await courseIndex(); } catch (err) { return; }
+  // Your habit takes the place of the weak spot once it is known for these games. The first time it gets a
+  // moment; when that is not enough, the weak spot stands there and the habit is ready at the next visit.
+  const kept = top ? knownHabits() : null;
+  const habits = !top ? null : kept || await Promise.race([learnHabits(), new Promise((done) => setTimeout(done, 900, null))]);
+  if (kept && kept.old) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => learnHabits()), 1500);
+  const habit = habits && habits.list[0] ? { ...habits.list[0], pic: habits.pic } : null;
   const box = document.getElementById("home-recommend");
   if (!box) return;
   const band = bandOf(rating, site);
@@ -974,7 +980,14 @@ async function homeRecommend() {
     <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
     ${roadButton()}
-    ${top ? `<div class="rec-main">
+    ${habit ? `<div class="rec-main">
+      ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
+      <div class="rec-what"><span class="tile-badge">Your habit${newTag("habits")}</span>
+        <h2>${esc(habit.title)}</h2>
+        ${habit.share ? `<div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, habit.share)}%"></i></div>
+          <div class="line"><span class="count">${percent(habit.share)} of your lost points · ${habit.count} times</span></div></div>` : ""}
+        <button class="btn" id="rec-habit">Start</button></div>
+    </div>` : top ? `<div class="rec-main">
       ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
         <h2>${top.icon} ${esc(top.name)}</h2>
@@ -996,6 +1009,8 @@ async function homeRecommend() {
   const practise = document.getElementById("rec-practise");
   if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
   document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
+  const lesson = document.getElementById("rec-habit");
+  if (lesson) lesson.onclick = () => { track("recommend-habit"); openHabit(habit.key); };
   // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
   // you to end game, the relevant things that you can practice it on").
   for (const b of box.querySelectorAll("[data-rung]")) b.onclick = () => {
@@ -1476,7 +1491,10 @@ function showWeakSpots() {
   const plan = weekPlan(spots);
   const top = spots.cats.slice(0, 3);
 
-  let html = `<div class="card wide weak-ranking"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
+  // Your habits stand on top (habitsview.js): the thinking behind the mistakes, before their kinds.
+  const kept = knownHabits(), habits = spots.mistakes >= HABITS_FROM && !(kept && !kept.list.length);
+  const high = habits ? habitsHigh() : 0;
+  let html = `${habits ? `<div class="habits-box" id="habits-box" data-waiting><div class="card wide hb-card"${high ? ` style="min-height:${high}px"` : ""}><p class="eyebrow">Your habits</p></div></div>` : ""}<div class="card wide weak-ranking"><p class="eyebrow">Your weak spots · ${spots.mistakes} mistakes in ${spots.games} game${spots.games === 1 ? "" : "s"}</p>
       <h2>Where you make the most mistakes</h2>
       <p class="muted">Each category's share of the winning chances you lost.</p>
       ${spots.cats.map(weakRow).join("")}
@@ -1505,11 +1523,96 @@ function showWeakSpots() {
     </div>`).join("")}</div>`;
   html += `<button class="btn secondary" id="weak-back">${page.label}</button>`;
   view.innerHTML = html;
+  const box = document.getElementById("habits-box");
+  if (box) habitsCode().then(({ fillHabits }) => fillHabits(box, habitDeps(), kept)).then(() => {
+    const card = box.isConnected && !box.hidden && !box.hasAttribute("data-waiting") ? box.querySelector(".hb-card") : null;
+    if (card) try { localStorage.setItem(HABITS_HIGH, JSON.stringify({ w: window.innerWidth, h: Math.round(card.getBoundingClientRect().height) })); } catch (err) { /* this visit only */ }
+  }).catch(() => { box.hidden = true; });
+  // What the home page and the reviews show of it is kept from here on (the work is done once for both).
+  if (habits ? !kept || kept.old : kept && kept.old) learnHabits();
   const go = document.getElementById("weak-go");
   if (go) go.onclick = () => practiseWeak(plan.focus);
   for (const b of view.querySelectorAll("[data-weak]")) b.onclick = () => practiseWeak(top[Number(b.dataset.weak)]);
   for (const b of view.querySelectorAll("[data-weak-lichess]")) b.onclick = () => weakTactics(top[Number(b.dataset.weakLichess)]);
   document.getElementById("weak-back").onclick = () => goBackTo(page);
+}
+
+// ------------------------------------------------------- your habits
+// The thinking mistake behind your lost points (habits.js), with a lesson made of your own games (habitsview.js,
+// fetched when it is needed). What the home page shows of it is kept from the last time it was worked out for
+// these games, so that its card is there at once.
+const HABITS_KEPT = "chess-coach.habits", HABITS_FROM = 20;      // from so many mistakes on there is something to tell
+const habitsCode = () => import("./habitsview.js?v=20261227r");
+const habitsFor = () => `${state.games.length}.${allMistakes().length}`;
+// What is kept may be from before your latest games (`old`): a habit does not change with a few games, and the
+// page of the habit works it out anew. It is no use once games were taken away or many came in.
+function knownHabits() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(HABITS_KEPT));
+    if (!kept || !kept.for || !Array.isArray(kept.list)) return null;
+    if (kept.for === habitsFor()) return kept;
+    const had = Number(kept.for.split(".")[0]), more = state.games.length - had, last = String(kept.sig || "").split(".").slice(2).join(".");
+    return more >= 0 && more <= Math.max(20, had / 5) && state.games.some((g) => g.id === last) ? { ...kept, old: true } : null;
+  } catch (err) { return null; }
+}
+// How high the card on the Weak spots page was the last time, on a screen as wide as this one: its place is kept
+// free while it is on its way, so nothing below it moves.
+const HABITS_HIGH = "chess-coach.habits.high";
+function habitsHigh() {
+  try { const was = JSON.parse(localStorage.getItem(HABITS_HIGH)); return was && was.w === window.innerWidth && was.h > 0 ? was.h : 0; } catch (err) { return 0; }
+}
+let habitsAsked = "", habitsMod = null;
+function learnHabits() {
+  const key = habitsFor();
+  if (habitsAsked === key || allMistakes().length < HABITS_FROM) return Promise.resolve(null);
+  habitsAsked = key;
+  return habitsCode().then(({ summary }) => summary(state.games)).then((kept) => {
+    if (habitsFor() !== key) return null;
+    try { localStorage.setItem(HABITS_KEPT, JSON.stringify({ for: key, ...kept })); } catch (err) { /* this visit only */ }
+    return { for: key, ...kept };
+  }).catch(() => { habitsAsked = ""; return null; });
+}
+function habitDeps() {
+  const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
+  return { view, loading, setNav, Board, track, nav: () => navCount,
+    games: () => state.games,
+    weak: showWeakSpots,
+    drill: (ids, label) => { clear(); startDrill(ids, label); },
+    check: async (m, uci) => { await state.engine.start(); return core.checkAnswer(state.engine, m, uci, ANSWER_NODES); },
+    review: (game, at, back) => { clear(); reviewLoadedGame(game, { at, back: back.go, backLabel: back.label }); },
+    // The position before a move of yours, played on against a bot as strong as that opponent was.
+    playOn: (game, ply, back) => {
+      const rating = opponentElo(game) || myRating() || 1200;
+      clear();
+      showCoachGame(null, null, null, null, { me: game.colour === "Black" ? "b" : "w", moves: gameMoves(game).slice(0, ply).map((x) => x.uci),
+        elo: Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)), back, backLabel: "Back to your habit" });
+    } };
+}
+function openHabit(key, at = null, back = null) {
+  state.puzzle = null;
+  state.replay = null;
+  window.scrollTo(0, 0);
+  later(habitsCode, ({ showHabit }) => showHabit(key, habitDeps(), at, back), "/puzzles");
+}
+// A slip of yours in a review that is one of your habits says so, and leads to its lesson.
+function habitChip(r, p, slip) {
+  const kept = slip && r.known && habitsMod ? knownHabits() : null;
+  if (!kept) return "";
+  const loose = (fen) => fen.split(" ").slice(0, 4).join(" "), own = (r.known.mistakes || []).filter((x) => !x.lichess);
+  const m = own.find((x) => x.fen === p.before) || own.find((x) => loose(x.fen) === loose(p.before));
+  const key = m ? habitsMod.habitOf(m, r.known) : "", mine = key && kept.list.find((h) => h.key === key);
+  return mine ? `<button class="btn quiet rv-habit" id="rv-habit" data-habit="${key}"><small>Your habit</small>${esc(mine.title)}</button>` : "";
+}
+// In a game against the coach the question of your habit takes the place of "Your move." now and then: three
+// times a game at most, never on moves close together. It is asked whatever the position is, so it gives nothing away.
+const HABIT_ASKS = { threat: "What does it threaten?", chance: "What did it leave?", own: "Before you move: what will your move leave behind?" };
+function habitAsk(g) {
+  if (g.quest || g.routine || g.spar) return "";
+  const kept = knownHabits(), top = kept && kept.list[0], words = top && HABIT_ASKS[top.key], mine = Math.ceil(g.moves.length / 2);
+  if (!words || mine < 5 || (g.asked || 0) >= 3 || mine - (g.askedAt || 0) < 4) return "";
+  g.asked = (g.asked || 0) + 1;
+  g.askedAt = mine;
+  return words;
 }
 
 // ------------------------------------------------------- main feature
@@ -5474,7 +5577,7 @@ async function coachGameTurn(g) {
     const calmWrap = document.getElementById("coach-wrap");
     if (calmWrap) calmWrap.classList.remove("moment", "attack");
     redrawAids(g);
-    setNote(g.lastSan ? `${g.who} played ${g.lastSan}. Your move.` : "Your move.");
+    setNote(g.lastSan ? `${g.who} played ${g.lastSan}. ${habitAsk(g) || "Your move."}` : "Your move.");
     aiCoach.maybeTip(g, insight);
   }
   Board.show({ fen: g.chess.fen(), legal, interactive: true, last: g.last });
@@ -6027,13 +6130,15 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   const plies = pliesOf(moves);
   const page = cameFrom();
   const r = { plies, me, flipped, phases: reviewPhases(plies), open: 0, index: plies.length ? 1 : 0, review: null, insight: null, aids: true,
-    layers: aidLayers(), pick: null, own: null, tried: new Map(), source: source || title, gameId,
+    layers: aidLayers(), pick: null, own: null, tried: new Map(), source: source || title, gameId, known,
     back: back || page.go, backLabel: back ? backLabel : page.label, looks: looks || [],
     reopen: (at = null) => showGameReview({ moves, me, title, review: r.review, back, backLabel, source, gameId, at, oppElo, known, looks: r.looks }) };
   r.oppElo = Number(oppElo) > 0 ? Number(oppElo) : null;
   r.pgn = (known && known.pgn) || "";
   r.site = siteOf(r.pgn);
   state.review = r;
+  // For the line under a slip that is one of your habits (habitChip): there before the first slip is shown, or not at all.
+  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261227r").then((m) => { habitsMod = m; }).catch(() => {});
   // The board and the moves are there at once; what each move was worth follows.
   const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); r.own = null; renderReviewMove(r); };
   r.go = (to) => { r.touched = true; show(to); };
@@ -6529,11 +6634,14 @@ function reviewCard(r) {
       <h2>${info ? `<span class="rv-badge">${info.mark}</span>` : ""}<span>${number(p, true)} ${esc(p.san)}</span>${info ? `<small>${info.name}</small>` : ""}${yours
         ? `<button class="rv-game" aria-label="Back to the game">‹ <b>Back to the game</b><b>Game</b></button>` : `<i>${mine ? "You" : "Opponent"}</i>`}</h2>
       ${trail}${why.allows ? `<p>${rich(why.allows)}</p>` : ""}${bad || (yours && m) ? reviewLines(i, p, seen, Boolean(yours)) : ""}${why.better ? `<p>${rich(why.better)}</p>` : ""}
+      ${habitChip(r, p, mine && bad && !yours)}
       ${reviewPlayButton(r, i)}
       ${m ? `<p class="muted small">Evaluation ${evalText(seen.from)} → ${evalText(seen.to)}</p>` : ""}
     </div>`;
   const play = document.getElementById("rv-play");
   if (play) play.onclick = () => reviewPlayFrom(r, i);
+  const chip = document.getElementById("rv-habit");
+  if (chip) chip.onclick = () => { track("review-habit"); openHabit(chip.dataset.habit, null, { label: "Back to the game", go: () => r.reopen(i) }); };
 }
 
 // Visual aids: what is going on in the position after these moves. Null: none for now, a line is running.
