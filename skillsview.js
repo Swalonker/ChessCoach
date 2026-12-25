@@ -58,7 +58,7 @@ const ENDS = {
   queens: { name: "Queen endings", puzzles: "queenEndgame", courses: ["endgame-pieces"], chapter: "Queens" },
   "more-queens": { name: "Queens with other pieces", puzzles: "queenEndgame", courses: ["endgame-pieces"], chapter: "Queen and pawn" },
   "more-rooks": { name: "Rooks with other pieces", puzzles: "rookEndgame", courses: ["endgame-rooks"], play: "rook-trade", chapter: "Rooks and many pawns" },
-  "more-minor": { name: "Two pieces or more each", puzzles: "endgame", courses: ["endgame-five-pawns", "endgame-pieces"], play: "five-two", chapter: "Bishops and knights, deeper" },
+  "more-minor": { name: "Two pieces or more each", puzzles: "endgame", courses: ["endgame-five-pawns", "endgame-pieces"], play: "five-two", chapter: "Knights and bishops, deeper" },
 };
 
 /**
