@@ -1,4 +1,4 @@
-// The Stats page: your games and your training, counted by SQL.
+// The numbers of the Profile page: your games and your training, counted by SQL.
 //
 // The numbers come from the account's warehouse in Supabase (supabase/migrations/20261221000000_warehouse.sql):
 // each section is one stats_* function, called here through account.rpc().
@@ -32,48 +32,49 @@ const FUNCTIONS = [
 const SITE_NAME = { lichess: "Lichess", "chess.com": "Chess.com", e4c5: "e4c5", other: "Other" };
 const siteName = (s) => SITE_NAME[s] || s;
 
+const wideScreen = () => window.matchMedia("(min-width: 960px)").matches;
+const isUp = (n) => (n > 0 ? "st-up" : n < 0 ? "st-down" : "");
+const dot = (site) => `<i class="st-dot st-dot-${esc(String(site).replace(/[^a-z0-9]/gi, "").toLowerCase())}"></i>`;
+
 let unsubscribe = null;
+let kept = null;          // what the account answered last: { who, data, titles }, so that Back shows the page at once
 
-export function showStats(deps) {
-  const { view, setNav, account } = deps;
-  setNav("stats");
+/** Fills the two parts of the Profile page: `rating` above what your games on this device say, `more` below it. */
+export function mountStats(deps) {
+  const { rating, more, account } = deps;
   if (unsubscribe) { unsubscribe(); unsubscribe = null; }
-  const head = `<div class="card wide st-head"><h2>Stats${deps.newTag("stats-page")}</h2></div>`;
-
   if (!account.enabled) {
-    view.innerHTML = `${head}<div class="card wide"><p>Stats live on <a href="https://e4c5.org/stats">e4c5.org</a>, with an account.</p></div>`;
+    more.innerHTML = `<div class="card"><p>Ratings, openings and training are counted on <a href="https://e4c5.org/profile">e4c5.org</a>, with an account.</p></div>`;
     return;
   }
+  const wait = `<div class="card st-wait"><p class="muted">Counting your games…</p></div>`;
   const draw = (snap) => {
-    if (!view.querySelector(".st-head")) return;           // another page is showing now
-    if (snap.waiting) { view.innerHTML = `${head}<div class="card wide"><p class="muted">Loading…</p></div>`; return; }
-    if (!snap.signedIn) {
-      view.innerHTML = `<div class="card wide st-head"><h2>Stats</h2>
-        <button class="btn" id="st-login">Log in to see yours</button></div>
-        <div class="st-example" aria-hidden="true" inert><p class="eyebrow">Example</p>${example(deps)}</div>`;
-      view.querySelector("#st-login").onclick = deps.login;
-      return;
-    }
-    load(deps, head);
+    if (snap.waiting) { rating.innerHTML = kept ? "" : wait; if (kept) show(deps); return; }
+    if (snap.signedIn) return load(deps, snap.email, wait);
+    kept = null;
+    rating.innerHTML = "";
+    more.innerHTML = `<div class="card st-login"><h3>Your rating, openings and training</h3><button class="btn" id="st-login">Log in to see yours</button></div>
+      <div class="st-example" aria-hidden="true" inert><p class="eyebrow">Example</p><div class="me-stats">${example(deps)}</div></div>`;
+    more.querySelector("#st-login").onclick = deps.login;
   };
-  view.innerHTML = head;
+  const keyOf = (snap) => (snap.waiting ? "wait" : snap.signedIn ? "in" : "out");
   let last = null;
-  unsubscribe = account.subscribe((snap) => {
-    const key = snap.waiting ? "wait" : snap.signedIn ? "in" : "out";
-    if (key !== last) { last = key; draw(snap); }
-    if (!document.body.contains(view.querySelector(".st-head"))) { unsubscribe && unsubscribe(); unsubscribe = null; }
-  });
-  const snap = account.snapshot();
-  last = snap.waiting ? "wait" : snap.signedIn ? "in" : "out";
-  draw(snap);
+  const hear = (snap) => {
+    if (!document.body.contains(more)) { if (unsubscribe) { unsubscribe(); unsubscribe = null; } return; }      // another page is showing now
+    if (keyOf(snap) === last) return;
+    last = keyOf(snap);
+    draw(snap);
+  };
+  unsubscribe = account.subscribe(hear);
+  hear(account.snapshot());
 }
 
-async function load(deps, head) {
-  const { view, account } = deps;
-  view.innerHTML = `${head}<div class="card wide"><p class="muted">Counting your games…</p></div>`;
+async function load(deps, who, wait) {
+  const { rating, more, account, games } = deps;
+  if (kept && kept.who === who) show(deps); else { kept = null; rating.innerHTML = wait; more.innerHTML = ""; }
   const results = await Promise.allSettled(FUNCTIONS.map(([, fn, args]) => account.rpc(fn, args())));
   const titles = await loadIndex().then((list) => new Map(list.map((c) => [c.id, c.title]))).catch(() => new Map());
-  if (!view.querySelector(".st-head")) return;
+  if (!document.body.contains(more)) return;
   const data = {};
   let missing = false, failed = null;
   FUNCTIONS.forEach(([key, , , optional], i) => {
@@ -86,40 +87,47 @@ async function load(deps, head) {
       else failed = failed || r.reason;
     }
   });
-  if (missing) {
-    view.innerHTML = `${head}<div class="card wide"><h3>Not switched on yet</h3>
-      <p class="muted">The stats database is still being set up.</p></div>`;
-    return;
-  }
   if (!data.summary) {
-    view.innerHTML = `${head}<div class="card wide"><p>Your stats could not be loaded. ${esc(failed && failed.message ? failed.message : "")}</p>
-      <button class="btn ghost" id="st-retry">Try again</button></div>`;
-    view.querySelector("#st-retry").onclick = () => load(deps, head);
+    if (kept) return;                       // the numbers of a minute ago are still on the page
+    rating.innerHTML = missing ? `<div class="card"><h3>Not switched on yet</h3><p class="muted">The stats database is still being set up.</p></div>`
+      : `<div class="card"><p>Your stats could not be loaded. ${esc(failed && failed.message ? failed.message : "")}</p><button class="btn secondary" id="st-retry">Try again</button></div>`;
+    const retry = rating.querySelector("#st-retry");
+    if (retry) retry.onclick = () => load(deps, who, wait);
     return;
   }
-  const s = data.summary;
-  if (!s.games) {
-    view.innerHTML = `${head}<div class="card wide"><h3>No games yet</h3>
-      <p class="muted">${deps.gameCount() ? "Your games are on their way to your account. Look again in a minute." : "Load your games on the home page first."}</p></div>`;
+  if (!data.summary.games) {
+    rating.innerHTML = games().length ? `<div class="card"><p class="muted">Your games are on their way to your account. Look again in a minute.</p></div>` : "";
     return;
   }
+  if (kept && JSON.stringify(kept.data) === JSON.stringify(data)) return;       // it is on the page already
+  kept = { who, data, titles };
+  show(deps);
+}
+
+function show(deps) {
+  const { data, titles } = kept, { rating, more, newTag } = deps;
   const nameOf = (id) => COURSE_NAME[id] || titles.get(id) || id;
   // One rating chart per site (Lichess and Chess.com ratings are not on the same scale);
   // before the sites migration has run, only the chart of the site you play most.
-  const trends = Array.isArray(data.trends) && data.trends.length ? data.trends : data.trend ? [data.trend] : [];
-  const charts = trends.map((t) => trendCard(t, data.learning, nameOf, deps.newTag("stats-forecast"), trends.length > 1 ? deps.newTag("stats-sites") : "")).join("");
-  view.innerHTML = head + [
-    summaryCard(s, data.sites, deps.newTag("stats-sites")),
+  const trends = (Array.isArray(data.trends) && data.trends.length ? data.trends : data.trend ? [data.trend] : []).filter(hasChart);
+  const sites = Array.isArray(data.sites) ? data.sites.filter((x) => x.games) : [];
+  const learnt = learningCard(data.learning, nameOf, newTag("stats-forecast"));
+  // The chart on a computer: half the page, two thirds beside the courses, or all of it.
+  const width = !wideScreen() ? 340 : trends.length > 1 ? 520 : learnt ? 700 : 1080;
+  const charts = trends.map((t) => trendCard(t, data.learning, nameOf, sites.find((x) => x.site === t.site), width));
+  const rest = sites.length > 1 ? sites.filter((x) => !trends.some((t) => t.site === x.site)) : [];
+  rating.innerHTML = [
+    charts.length || learnt ? `<div class="st-ratings${charts.length === 1 && learnt ? " beside" : ""}">${charts.join("")}${learnt}</div>` : "",
+    rest.length ? `<div class="card st-card st-rest">${rest.map(siteLine).join("")}</div>` : "",
     data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
-    charts,
-    data.openings ? openingsCard(data.openings, deps) : "",
-    data.phases ? phasesCard(data.phases, s) : "",
-    data.day ? dayCard(data.day) : "",
-    data.gap ? gapCard(data.gap) : "",
-    data.clock ? clockCard(data.clock) : "",
-    data.training ? trainingCard(data.training, s) : "",
   ].join("");
-  for (const b of view.querySelectorAll("[data-go]")) b.onclick = () => deps.open(b.dataset.go);
+  const row = (...cards) => (cards.some(Boolean) ? `<div class="st-pair">${cards.join("")}</div>` : "");
+  more.innerHTML = [
+    data.openings ? openingsCard(data.openings, deps) : "",
+    row(data.phases ? phasesCard(data.phases) : "", data.training ? trainingCard(data.training) : ""),
+    row(data.day ? dayCard(data.day) : "", data.gap ? gapCard(data.gap) : "", data.clock ? clockCard(data.clock) : ""),
+  ].join("");
+  for (const b of [...rating.querySelectorAll("[data-go]"), ...more.querySelectorAll("[data-go]")]) b.onclick = () => deps.open(b.dataset.go);
 }
 
 // ------------------------------------------------------------ without an account
@@ -137,8 +145,8 @@ function example(deps) {
     starts: [{ topic: "rep-london", first_at: day(17), before: 1231, after: 1276, change: 45 },
       { topic: "tactics-double", first_at: day(36), before: 1322, after: 1361, change: 39 }],
     forecast: [{ course_id: "tactics-double", gain: 35, low: 15, high: 60, mistakes_per_game: 1.2 }] };
-  return trendCard({ site: "Chess.com", speed: "rapid", points }, learning, (id) => names[id])
-    + summaryCard({ games: 184, score: 54, mistakes_per_game: 3.1, wins: 94, draws: 11, losses: 79 })
+  return `<div class="st-ratings beside">${trendCard({ site: "Chess.com", speed: "rapid", points }, learning, (id) => names[id],
+      { games: 184, score: 54, mistakes_per_game: 3.1, wins: 94, draws: 11, losses: 79 }, wideScreen() ? 700 : 340)}${learningCard(learning, (id) => names[id])}</div>`
     + openingsCard([
       { family: "London System", colour: "w", games: 46, score: 61, mistakes: 2.4, wins: 27, draws: 2, losses: 17, line: "d4 d5 Bf4 Nf6 e3" },
       { family: "Caro-Kann Defense", colour: "b", games: 38, score: 45, mistakes: 3.6, wins: 16, draws: 2, losses: 20, line: "e4 c6 d4 d5" }], deps);
@@ -176,40 +184,26 @@ function rows(items, max) {
 }
 
 // ------------------------------------------------------------ sections
-// Both sites together on top, then one row per site.
-function summaryCard(s, sites, tag = "") {
-  const list = Array.isArray(sites) ? sites.filter((x) => x.games) : [];
-  const names = list.map((x) => siteName(x.site));
-  const both = list.length > 1;
-  const bySite = both ? `<h4>By site</h4><div class="st-sites">${list.map((x) => `
-      <div class="st-site">
-        <div class="st-site-top"><span class="st-site-name"><i class="st-dot st-dot-${esc(String(x.site).replace(/[^a-z0-9]/g, ""))}"></i><b>${esc(siteName(x.site))}</b></span>
-          <span class="st-site-score ${x.score >= 55 ? "st-up" : x.score <= 45 ? "st-down" : ""}">${pct(x.score)}</span></div>
-        <div class="st-om">${x.games} games${x.rating ? ` · ${x.rating} ${esc(x.speed || "")}` : ""} · ${num(x.mistakes_per_game)} mistakes a game</div>
-        ${wdl(x.wins, x.draws, x.losses)}
-      </div>`).join("")}</div>` : "";
-  return `<div class="card wide st-card">
-    ${both ? `<h3>${esc(names.join(" + "))}${tag}</h3>` : ""}
-    <div class="st-tiles">
-      <div class="st-tile"><b>${s.games}</b><span>games</span></div>
-      <div class="st-tile"><b>${pct(s.score)}</b><span>score</span></div>
-      <div class="st-tile"><b>${num(s.mistakes_per_game)}</b><span>mistakes a game</span></div>
-    </div>
-    ${wdl(s.wins, s.draws, s.losses)}${legend}
-    ${bySite}
-  </div>`;
+// The games of one site: how many, the score and how they ended.
+function siteLine(x) {
+  return `<div class="st-site"><p class="st-om">${x.site ? `${dot(x.site)}<b>${esc(siteName(x.site))}</b> · ` : ""}${x.games} games · <b class="${isUp(x.score >= 55 ? 1 : x.score <= 45 ? -1 : 0)}">${pct(x.score)}</b> score · ${num(x.mistakes_per_game)} mistakes a game</p>
+    ${wdl(x.wins, x.draws, x.losses)}</div>`;
 }
 
-function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
-  const pts = (t.points || []).filter((p) => p.my_rating).slice(-150);
-  if (pts.length < 3) return "";
+const chartPoints = (t) => (t.points || []).filter((p) => p.my_rating).slice(-150);
+const hasChart = (t) => chartPoints(t).length >= 3;
+const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
+
+// `site`: the row of stats_sites for this chart; `width`: how wide it is drawn, so that its words keep their size.
+function trendCard(t, learning, nameOf, site, width) {
+  const pts = chartPoints(t);
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
   const day = (p) => dayText(p.played_at);
   // When you started each course: the first game on or after that day.
-  const starts = (L ? L.starts : []).map((s) => ({ ...s, i: pts.findIndex((p) => p.played_at >= s.first_at) }))
-    .filter((s) => s.i > 0).slice(-6);
+  const starts = (L ? L.starts || [] : []).slice(-6).map((s, k) => ({ ...s, k, i: pts.findIndex((p) => p.played_at >= s.first_at) }))
+    .filter((s) => s.i > 0);
   const best = L && L.forecast && L.forecast[0];
-  const W = 340, H = 160, padL = 34, padR = best ? 46 : 8, padT = 16, padB = 20;
+  const W = width, H = W > 340 ? 220 : 160, padL = 34, padR = best ? 46 : 8, padT = 16, padB = 20;
   const lastP = pts[pts.length - 1], first = pts[0];
   const vals = pts.flatMap((p) => [p.my_rating, p.avg10]).concat(best ? [lastP.avg10 + best.high] : []);
   let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -219,29 +213,19 @@ function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
   const path = (key) => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join("");
   const change = lastP.avg10 - first.avg10;
   const ticks = [lo, Math.round((lo + hi) / 20) * 10, hi];
-  const sign = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
-  const short = (d) => dayText(Date.parse(d));
-  const marks = starts.map((s, k) => `<g class="st-start"><line x1="${x(s.i).toFixed(1)}" x2="${x(s.i).toFixed(1)}" y1="${padT}" y2="${H - padB}"/>
-      <circle cx="${x(s.i).toFixed(1)}" cy="${padT - 7}" r="6.5"/><text x="${x(s.i).toFixed(1)}" y="${padT - 4.5}" text-anchor="middle">${k + 1}</text>
-      <title>${esc(nameOf(s.topic))}, ${esc(short(s.first_at))}</title></g>`).join("");
+  const marks = starts.map((s) => `<g class="st-start"><line x1="${x(s.i).toFixed(1)}" x2="${x(s.i).toFixed(1)}" y1="${padT}" y2="${H - padB}"/>
+      <circle cx="${x(s.i).toFixed(1)}" cy="${padT - 7}" r="6.5"/><text x="${x(s.i).toFixed(1)}" y="${padT - 4.5}" text-anchor="middle">${s.k + 1}</text>
+      <title>${esc(nameOf(s.topic))}, ${esc(dayText(Date.parse(s.first_at)))}</title></g>`).join("");
   let ahead = "";
   if (best) {
     const x0 = x(pts.length - 1), x1 = W - 6, y0 = y(lastP.avg10);
     ahead = `<path class="st-band" d="M${x0},${y0} L${x1},${y(lastP.avg10 + best.high)} L${x1},${y(lastP.avg10 + best.low)} Z"/>
       <line class="st-ahead" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y(lastP.avg10 + best.gain)}"/>
-      <text class="st-axis st-ahead-t" x="${x1}" y="${y(lastP.avg10 + best.gain) - 5}" text-anchor="end">${sign(best.gain)}</text>`;
+      <text class="st-axis st-ahead-t" x="${x1}" y="${y(lastP.avg10 + best.gain) - 5}" text-anchor="end">${signed(best.gain)}</text>`;
   }
-  const startList = starts.length ? `<h4>When you started</h4><div class="st-starts">${starts.map((s, k) => `
-      <div class="st-srow"><span class="st-num">${k + 1}</span><span class="st-sname"><b>${esc(nameOf(s.topic))}</b><small>${esc(short(s.first_at))}</small></span>
-        <span class="st-sval">${s.before && s.after ? `${s.before} → ${s.after} <b class="${s.change > 0 ? "st-up" : s.change < 0 ? "st-down" : ""}">${sign(s.change)}</b>` : "–"}</span></div>`).join("")}</div>` : "";
-  const forecast = L && L.forecast && L.forecast.length ? `<h4>Forecast · ${L.horizon_days} days</h4><div class="st-fc">${L.forecast.map((f, k) => `
-      <div class="st-frow${k ? "" : " st-ftop"}"><span class="st-sname"><b>${esc(nameOf(f.course_id))}</b><small>${num(f.mistakes_per_game)} mistakes a game it trains</small></span>
-        <span class="st-fgain"><b>${sign(f.gain)}</b><small>${f.low}–${f.high}</small></span>
-        <button class="btn small" data-go="${esc(f.course_id)}">Start</button></div>`).join("")}</div>
-      <div class="st-legend"><span>${L.elo_per_mistake} rating a mistake</span><span>−${L.cut}% mistakes after a course</span>${L.corr !== null && L.corr !== undefined ? `<span>Training ↔ rating r = ${num(L.corr, 2)}</span>` : ""}</div>` : "";
-  return `<div class="card wide st-card st-rating"><h3><i class="st-dot st-dot-${esc(String(t.site).replace(/[^a-z0-9]/g, ""))}"></i>${esc(siteName(t.site))} rating${L ? tag : siteTag}</h3>
-    <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
-      <small>${esc(t.speed)} · ${t.games || pts.length} games</small></p>
+  return `<div class="card st-card st-rating"><div class="st-rating-top"><h3>${dot(t.site)}${esc(siteName(t.site))}</h3>
+      <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
+        <small>${esc(t.speed)}</small></p></div>
     <svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${first.my_rating} to ${lastP.my_rating}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="st-grid"/><text x="${padL - 4}" y="${y(v) + 3}" class="st-axis" text-anchor="end">${v}</text>`).join("")}
       ${marks}
@@ -253,8 +237,23 @@ function trendCard(t, learning, nameOf, tag = "", siteTag = "") {
       <text x="${W - padR}" y="${H - 4}" class="st-axis" text-anchor="end">${esc(day(lastP))}</text>
     </svg>
     <div class="st-legend"><span><i class="st-key-raw"></i>Each game</span><span><i class="st-key-avg"></i>Last 10 games</span>${starts.length ? `<span><i class="st-key-start"></i>Started a course</span>` : ""}${best ? `<span><i class="st-key-ahead"></i>With ${esc(nameOf(best.course_id))}</span>` : ""}</div>
-    ${startList}${forecast}
+    ${site ? siteLine({ ...site, site: "" }) : ""}
   </div>`;
+}
+
+// What you studied and what your rating did after it, and the course that promises most. The numbers are those in the chart.
+function learningCard(L, nameOf, tag = "") {
+  if (!L) return "";
+  const starts = (L.starts || []).slice(-6), forecast = (L.forecast || []).slice(0, 4);
+  if (!starts.length && !forecast.length) return "";
+  const startList = starts.length ? `<div><h4>When you started</h4><div class="st-starts">${starts.map((s, k) => `
+      <div class="st-srow"><span class="st-num">${k + 1}</span><span class="st-sname"><b>${esc(nameOf(s.topic))}</b><small>${esc(dayText(Date.parse(s.first_at)))}</small></span>
+        <span class="st-sval">${s.before && s.after ? `${s.before} → ${s.after} <b class="${isUp(s.change)}">${signed(s.change)}</b>` : "–"}</span></div>`).join("")}</div></div>` : "";
+  const next = forecast.length ? `<div><h4>Forecast · ${L.horizon_days} days</h4><div class="st-fc">${forecast.map((f) => `
+      <div class="st-frow"><span class="st-sname"><b>${esc(nameOf(f.course_id))}</b><small>${num(f.mistakes_per_game)} mistakes a game it trains</small></span>
+        <span class="st-fgain"><b>${signed(f.gain)}</b><small>${f.low}–${f.high}</small></span>
+        <button class="btn small" data-go="${esc(f.course_id)}">Start</button></div>`).join("")}</div></div>` : "";
+  return `<div class="card st-card st-learning"><h3>Courses and your rating${tag}</h3><div class="st-learning-parts">${startList}${next}</div></div>`;
 }
 
 function openingsCard(list, deps) {
@@ -270,8 +269,8 @@ function openingsCard(list, deps) {
   };
   const written = (line) => String(line || "").split(" ").filter(Boolean)
     .map((m, i) => (i % 2 ? m : `${i / 2 + 1}. ${m}`)).join(" ");
-  return `<div class="card wide st-card"><h3>Openings</h3>${legend}
-    <div class="st-openings">${list.slice(0, 8).map((o) => `
+  return `<div class="card st-card"><h3>Openings</h3>${legend}
+    <div class="st-openings" style="--n:${[3, 5, 6].includes(Math.min(8, list.length)) ? 3 : Math.min(4, list.length)}">${list.slice(0, 8).map((o) => `
       <div class="st-orow">
         <div class="st-ob">${board(o)}</div>
         <div class="st-oi">
@@ -283,7 +282,7 @@ function openingsCard(list, deps) {
       </div>`).join("")}</div></div>`;
 }
 
-function phasesCard(p, s) {
+function phasesCard(p) {
   const names = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" };
   const overall = (p.overall || []).map((x) => ({ label: names[x.phase] || x.phase, value: x.per_game, text: num(x.per_game, 2),
     sub: `${x.blunders} blunders`, title: `${x.mistakes} mistakes, ${x.blunders} of them blunders` }));
@@ -297,7 +296,7 @@ function phasesCard(p, s) {
         <span class="st-lab">${esc(monthName(m.month))}</span></div>`).join("")}</div>
     <div class="st-legend"><span><i class="st-opening"></i>Opening</span><span><i class="st-middlegame"></i>Middlegame</span><span><i class="st-endgame"></i>Endgame</span></div>` : "";
   const tags = (p.tags || []).length ? `<h4>Most common</h4>${rows(p.tags.map((t) => ({ label: t.tag, value: t.n, text: String(t.n) })))}` : "";
-  return `<div class="card wide st-card"><h3>Mistakes a game</h3>
+  return `<div class="card st-card"><h3>Mistakes a game</h3>
     ${columns(overall.map((x, i) => ({ ...x, cls: ["st-opening", "st-middlegame", "st-endgame"][i] })))}
     ${trend}${tags}</div>`;
 }
@@ -306,7 +305,7 @@ function dayCard(d) {
   const parts = (d.parts || []);
   if (!parts.length) return "";
   const days = d.days || [];
-  return `<div class="card wide st-card"><h3>Time of day</h3>
+  return `<div class="card st-card"><h3>Time of day</h3>
     ${columns(parts.map((p) => ({ label: p.part, value: p.score, text: pct(p.score), sub: `${p.games} games`,
       title: `${p.wins} won, ${p.draws} drawn, ${p.losses} lost` })), 100, "st-score-cols")}
     ${days.length > 2 ? `<h4>Day of the week</h4>${columns(days.map((x) => ({ label: x.day, value: x.score, text: pct(x.score),
@@ -317,7 +316,7 @@ function dayCard(d) {
 function gapCard(list) {
   if (list.length < 2) return "";
   const label = (g) => (g === 0 ? "Even" : g > 0 ? `+${g}` : `−${-g}`);
-  return `<div class="card wide st-card"><h3>Against stronger and weaker players</h3>
+  return `<div class="card st-card"><h3>Against stronger and weaker players</h3>
     ${columns(list.map((b) => ({ label: label(b.gap), value: b.score, text: pct(b.score), sub: `${b.games}`,
       title: `${b.games} games: ${b.wins} won, ${b.draws} drawn, ${b.losses} lost` })), 100, "st-score-cols st-small")}
     <div class="st-axis-note"><span>Weaker</span><span>Opponent's rating</span><span>Stronger</span></div>
@@ -328,19 +327,19 @@ function clockCard(c) {
   const stages = c.stages || [];
   if (!stages.length) return "";
   const low = c.low_clock || {};
-  return `<div class="card wide st-card"><h3>Seconds a move</h3>
-    ${columns(stages.map((x) => ({ label: x.stage, value: x.seconds, text: num(x.seconds) + "s", title: `${x.moves} moves` })))}
+  return `<div class="card st-card"><h3>Seconds a move</h3>
+    ${columns(stages.map((x) => ({ label: String(x.stage).replace(/^Moves? /, ""), value: x.seconds, text: num(x.seconds) + "s", title: `${x.moves} moves` })))}
     ${low.all ? `<p class="st-note"><b>${low.under_30s}</b> of your ${low.all} mistakes came with under 30 seconds left.</p>` : ""}
   </div>`;
 }
 
-function trainingCard(t, s) {
+function trainingCard(t) {
   const weeks = (t.weeks || []).slice(-12);
   const kinds = t.kinds || [];
   const names = { puzzle: "Puzzles", course: "Course reviews", learn: "New course lines", quiz: "Quiz questions",
     routine: "Daily routine", endgame: "Endgames", drill: "Drills", book: "Book puzzles", path: "Lessons", read: "Book sections" };
   if (!kinds.length) {
-    return `<div class="card wide st-card"><h3>Training</h3><p class="muted">Nothing logged yet.</p></div>`;
+    return `<div class="card st-card"><h3>Training</h3><p class="muted">Nothing logged yet.</p></div>`;
   }
   const weekLabel = (w) => { const d = new Date(w + "T12:00:00Z"); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
   const c = t.compare;
@@ -348,7 +347,7 @@ function trainingCard(t, s) {
       <div><span>Weeks with more training</span><b>${num(c.more.mistakes, 2)}</b><small>mistakes a game · ${c.more.attempts} tries a week</small></div>
       <div><span>Weeks with less</span><b>${num(c.less.mistakes, 2)}</b><small>mistakes a game · ${c.less.attempts} tries a week</small></div>
     </div>` : "";
-  return `<div class="card wide st-card"><h3>Training</h3>
+  return `<div class="card st-card"><h3>Training</h3>
     ${rows(kinds.map((k) => ({ label: names[k.kind] || k.kind, value: k.n, text: `${k.n} · ${pct(k.solved)}`, title: `${pct(k.solved)} right` })))}
     ${weeks.length > 1 ? `<h4>Tries a week</h4>
       ${columns(weeks.map((w) => ({ label: weekLabel(w.week), value: w.attempts, text: String(w.attempts), title: `${w.solved ?? "–"}% right` })), 0, "st-small st-weeks")}
@@ -390,11 +389,11 @@ function planBoard(row, openings, deps) {
         return deps.stillBoard(chess.fen(), colour, last);
       } catch (err) { /* fall through to a mistake */ }
     }
-    return pickMistake((m, g) => m.phase === "opening" && String(g.opening || "").startsWith(family));
+    return pickMistake((m, g) => String(m.phase).toLowerCase() === "opening" && String(g.opening || "").startsWith(family));
   }
   if (row.step === "clock") return pickMistake((m) => typeof m.clock === "number" && m.clock < 30);
   const phase = String(row.focus).toLowerCase();
-  if (["opening", "middlegame", "endgame"].includes(phase)) return pickMistake((m) => m.phase === phase);
+  if (["opening", "middlegame", "endgame"].includes(phase)) return pickMistake((m) => String(m.phase).toLowerCase() === phase);
   return pickMistake(() => true);
 }
 
@@ -418,16 +417,16 @@ function planCard(rows, openings, deps) {
       <div class="pl-board">${boards.get(key)}</div>
       <div class="pl-text">
         <span class="pl-step">${esc(STEP_NAME[r.step] || r.step)}</span>
-        <b>${esc(r.focus)}</b>
+        <b>${esc(british(r.focus))}</b>
         <span class="pl-why">${esc(r.why)}</span>
         ${target ? `<button class="btn small" data-go="${esc(target)}">${esc(name || (r.step === "clock" ? "Play a slow game" : "Open the course"))}</button>` : ""}
       </div></div>`;
   };
   const days = [...byDay.keys()].sort((a, b) => a - b);
   const later = days.filter((d) => d !== days[0]);
-  return `<div class="card wide st-card pl-card"><h3>Your plan${deps.newTag("stats-plan")}</h3>
-    <div class="pl-day pl-today"><h4>${esc(dayName(days[0]))}</h4>${byDay.get(days[0]).map(item).join("")}</div>
+  return `<div class="card st-card pl-card"><h3>Your plan${deps.newTag("stats-plan")}</h3>
+    <div class="pl-both"><div class="pl-day pl-today"><h4>${esc(dayName(days[0]))}</h4>${byDay.get(days[0]).map(item).join("")}</div>
     ${later.length ? `<div class="pl-week">${later.map((d) => `<div class="pl-row"><span class="pl-when">${esc(dayName(d))}</span>
-      <span class="pl-chips">${byDay.get(d).map((r) => `<span class="pl-chip pl-${esc(r.step)}">${esc(r.focus)}</span>`).join("")}</span></div>`).join("")}</div>` : ""}
+      <span class="pl-chips">${byDay.get(d).map((r) => `<span class="pl-chip pl-${esc(r.step)}">${esc(british(r.focus))}</span>`).join("")}</span></div>`).join("")}</div>` : ""}</div>
   </div>`;
 }
