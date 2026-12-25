@@ -11,12 +11,8 @@ import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261228d
 import { boardSay as onBoard } from "./boardsay.js?v=20261228d";
 import { logAttempt } from "./traininglog.js?v=20261228d";
 import { follow } from "./bookfollow.js?v=20261228d";
-<<<<<<< HEAD
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261228d";
-=======
 import * as bookEdits from "./bookedits.js?v=20261228d";
 import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261228d";
->>>>>>> 45a45d8cbfb289bee25b4349a5f5b3636d13c7c9
 
 const V = "20261228d";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
