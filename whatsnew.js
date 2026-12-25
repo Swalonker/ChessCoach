@@ -149,6 +149,7 @@ export const NEW = [
   { id: "endgame-tests", date: "2026-12-25", view: "endgames", title: "Endgames: test yourself on boards you have not seen, in all 45 endings" },
   { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
   { id: "tactic-courses-2", date: "2026-12-25", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
+  { id: "tactic-courses-3", date: "2026-12-25", view: "middlegame", title: "Middlegame: five more full courses, on the fork, the pin, the skewer, the double check and capturing the defender" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

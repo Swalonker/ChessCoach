@@ -17,13 +17,13 @@
 // tools/check_tactics.mjs plays every move and asks Stockfish about yours.
 
 export const THEMES = [
-  { id: "fork", name: "Fork", say: "One piece attacks two things at once.",
+  { id: "fork", name: "Fork", say: "One piece attacks two things at once.", course: true,
     from: [["tactics-double", "Forks"]], set: "fork", classic: "fork-trick",
     demo: { fen: "r3k3/8/8/P2N4/8/8/8/4K3 w - - 0 1", me: "w", moves: [
       ["Nc7+", "Check, and the rook on a8 is attacked too. One knight, two targets.", ["w:c7e8", "w:c7a8"]],
       ["Kd7"],
       ["Nxa8", "The king had to move, so the rook could not. A whole rook won.", ["s:a8"]]] } },
-  { id: "pin", name: "Pin", say: "A piece cannot move: something bigger stands behind it.",
+  { id: "pin", name: "Pin", say: "A piece cannot move: something bigger stands behind it.", course: true,
     from: [["tactics-double", "Pins"]], set: "pin", classic: "opera",
     demo: { fen: "4k3/5ppp/2n5/8/3P4/8/5PPP/5BK1 w - - 0 1", me: "w", moves: [
       ["Bb5", "The knight may not move: its king is behind it.", ["w:b5e8", "s:c6"]],
@@ -31,7 +31,7 @@ export const THEMES = [
       ["d5", "Attack the pinned piece with a pawn. It cannot run.", ["w:d5c6", "w:b5d7"]],
       ["Kd6"],
       ["dxc6", "A knight won for nothing.", ["s:c6"], ["Bxc6"]]] } },
-  { id: "skewer", name: "Skewer", say: "The big piece stands in front. It steps away and the one behind falls.",
+  { id: "skewer", name: "Skewer", say: "The big piece stands in front. It steps away and the one behind falls.", course: true,
     from: [["tactics-double", "Skewers"]], set: "skewer", classic: "a-pawn",
     demo: { fen: "r7/5p1p/8/3k4/8/8/5P1P/5BK1 w - - 0 1", me: "w", moves: [
       ["Bg2+", "King and rook stand on one diagonal. Check: the king must leave the line.", ["w:g2d5", "xw:d5a8"]],
@@ -43,7 +43,7 @@ export const THEMES = [
       ["Bxh7+", "The bishop leaves the d-file with check. Behind it the rook now looks at the queen.", ["w:d1d8", "s:d8"]],
       ["Kxh7"],
       ["Rxd8", "The king had to answer the check first. The queen is won.", ["s:d8"]]] } },
-  { id: "doublecheck", name: "Double check", say: "Two pieces give check at once. Only the king can move.",
+  { id: "doublecheck", name: "Double check", say: "Two pieces give check at once. Only the king can move.", course: true,
     from: [["tactics-surprise", "Double check"]], set: "doubleCheck", classic: "evergreen",
     demo: { fen: "4k3/5q1p/8/6P1/4N3/8/5PP1/4R1K1 w - - 0 1", me: "w", moves: [
       ["Nd6+", "Check from the rook and from the knight. Black cannot stop both, so the king must move.", ["w:e1e8", "w:d6e8", "w:d6f7"]],
@@ -63,7 +63,7 @@ export const THEMES = [
       ["Nxf7+", "On h8 the king stands where the fork works: check, and the queen is attacked too.", ["w:f7h8", "w:f7d8"]],
       ["Kg8"],
       ["Nxd8", "A queen and a pawn for the rook.", ["s:d8"]]] } },
-  { id: "defender", name: "Capture the defender", say: "Take the piece that guards the target.",
+  { id: "defender", name: "Capture the defender", say: "Take the piece that guards the target.", course: true,
     from: [["tactics-lure", "Take the defender"], ["tactics-king", "Remove the defender"]], set: "capturingDefender",
     demo: { fen: "2b2rk1/pp2qppp/5n2/6N1/8/3Q4/PB3PPP/5RK1 w - - 0 1", me: "w", moves: [
       ["Bxf6", "Besides the king, only the knight on f6 guards h7. Take it.", ["b:f6h7", "w:d3h7", "s:h7"]],
