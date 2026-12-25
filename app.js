@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.29e";
+const VERSION = "2026.12.29f";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,40 +12,40 @@ const VERSION = "2026.12.29e";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261229e";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261229e";
-import * as asApp from "./install.js?v=20261229e";
-import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261229e";
-import * as core from "./core.js?v=20261229e";
-import { openArchive } from "./store.js?v=20261229e";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261229e";
-import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261229e";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261229e";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261229e";
-import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229e";
-import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229e";
-import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261229e";
-import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229e";
-import { playerProfile } from "./profile.js?v=20261229e";
-import { Chess } from "./chess.js?v=20261229e";
-import { Position, gameMoves } from "./position.js?v=20261229e";
-import { threat, gainOf, swing } from "./facts.js?v=20261229e";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261229e";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261229e";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261229e";
-import { buildBot, openingName } from "./bots.js?v=20261229e";
-import * as account from "./account.js?v=20261229e";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261229e";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261229e";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261229e";
-import * as quest from "./quest.js?v=20261229e";
-import * as aiCoach from "./coachaccess.js?v=20261229e";
-import * as own from "./mypuzzles.js?v=20261229e";
-import { BotEngine, chooseMove } from "./bots.js?v=20261229e";
-import { STAGES as ROUTINE, createRoutine, doneToday, greeting, halfWay, learnsSquares, setLearnsSquares, startOver } from "./routine.js?v=20261229e";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261229e";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261229e";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261229e";
+import { logAttempt } from "./traininglog.js?v=20261229f";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261229f";
+import * as asApp from "./install.js?v=20261229f";
+import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261229f";
+import * as core from "./core.js?v=20261229f";
+import { openArchive } from "./store.js?v=20261229f";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261229f";
+import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261229f";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261229f";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261229f";
+import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229f";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229f";
+import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261229f";
+import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229f";
+import { playerProfile } from "./profile.js?v=20261229f";
+import { Chess } from "./chess.js?v=20261229f";
+import { Position, gameMoves } from "./position.js?v=20261229f";
+import { threat, gainOf, swing } from "./facts.js?v=20261229f";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261229f";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261229f";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261229f";
+import { buildBot, openingName } from "./bots.js?v=20261229f";
+import * as account from "./account.js?v=20261229f";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261229f";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261229f";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261229f";
+import * as quest from "./quest.js?v=20261229f";
+import * as aiCoach from "./coachaccess.js?v=20261229f";
+import * as own from "./mypuzzles.js?v=20261229f";
+import { BotEngine, chooseMove } from "./bots.js?v=20261229f";
+import { STAGES as ROUTINE, createRoutine, doneToday, greeting, halfWay, learnsSquares, setLearnsSquares, startOver } from "./routine.js?v=20261229f";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261229f";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261229f";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261229f";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -944,7 +944,7 @@ async function plannedToday() {
 // at what elo your current strategies are, or like your openings are about 1100 and your tactics are at 1800").
 // What the home page shows of it is kept, so that it is there at once; learnSkills() works it out anew.
 const SKILLS_KEPT = "chess-coach.skills";
-const skillsCode = () => import("./skillsview.js?v=20261229e");
+const skillsCode = () => import("./skillsview.js?v=20261229f");
 function knownSkills() {
   try {
     const kept = JSON.parse(localStorage.getItem(SKILLS_KEPT));
@@ -1246,7 +1246,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261229e");
+const puzzlesView = () => import("./puzzlesview.js?v=20261229f");
 const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics, tried: yoursTried });
 
 function showPuzzles() {
@@ -1594,7 +1594,7 @@ function showWeakSpots() {
 // fetched when it is needed). What the home page shows of it is kept from the last time it was worked out for
 // these games, so that its card is there at once.
 const HABITS_KEPT = "chess-coach.habits", HABITS_FROM = 20;      // from so many mistakes on there is something to tell
-const habitsCode = () => import("./habitsview.js?v=20261229e");
+const habitsCode = () => import("./habitsview.js?v=20261229f");
 const habitsFor = () => `${state.games.length}.${allMistakes().length}`;
 // What is kept may be from before your latest games (`old`): a habit does not change with a few games, and the
 // page of the habit works it out anew. It is no use once games were taken away or many came in.
@@ -1909,7 +1909,7 @@ async function quickLoad() {
     if (!button.isConnected) return analysedMeanwhile(summary, ids.length);
     waitChip(null);
     if (first) window.scrollTo(0, 0);         // a whole new page: it starts at its top
-    showHome();
+    if (document.getElementById("app").dataset.view === "profile") showProfile(); else showHome();
     if (!ids.length) {
       const after = document.getElementById("main-status");
       if (after) after.textContent = records.length ? `${summary} Well played!` : summary;
@@ -2043,8 +2043,9 @@ function analysedMeanwhile(text, found) {
 }
 // There are more games of yours now: a page about them shows it at once, unless you are reading further down.
 function moreGames() {
-  const show = document.getElementById("main-load") ? showHome
-    : { puzzles: showPuzzles, strategy: showStrategy, profile: showProfile }[document.getElementById("app").dataset.view];
+  const at = document.getElementById("app").dataset.view;
+  const show = at !== "profile" && document.getElementById("main-load") ? showHome
+    : { puzzles: showPuzzles, strategy: showStrategy, profile: showProfile }[at];
   if (show === showHome || (show && window.scrollY < 200)) show();
 }
 // A page about your games before there are any. While the first ones are analysed it says how far
@@ -2473,8 +2474,7 @@ const LEARN = ["road", "openings", "courses", "middlegame", "endgames", "books",
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
 const TRAIN = ["puzzles", "squares", "routine", "practice", "board", "coach"];
-const ME = ["improve", "profile", "stats", "import"]; // Stats sits under Profile (Sebastian, 2026-12-22), and so does Import games (2026-12-24)
-const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["profile-tab", "profile-menu", ME]];
+const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
 function warmEngine() { state.engine.start().catch(() => {}); }
@@ -2505,7 +2505,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261229e"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261229f"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -2526,7 +2526,7 @@ function setNav(current, opts) {
   if (!opts || !opts.deep) nameTab(opts && opts.name);
   if (ENGINE_VIEWS.includes(current)) warmEngine();
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
-    button.classList.toggle("current", button.dataset.view === current);
+    button.classList.toggle("current", button.dataset.view === (current === "improve" ? "profile" : current));      // What to improve is reached from there
   }
   for (const [id, , views] of MENUS) {
     const tab = document.getElementById(id);
@@ -2559,12 +2559,13 @@ function setNav(current, opts) {
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
 const PATHS = { home: "", improve: "improve", road: "road", puzzles: "puzzles", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
-  quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
+  quest: "story", scout: "scout", strategy: "strategy", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
-  const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
+  const page = String(parts[0] || "").toLowerCase();
+  const view = page === "stats" ? "profile" : Object.keys(PATHS).find((k) => PATHS[k] === page) || "home";       // Stats was a page of its own until 2026-12-25
   const sub = ["improve", "openings", "courses", "books", "puzzles", "middlegame", "endgames"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
@@ -2674,7 +2675,7 @@ function openRoute(r) {
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
 const PAGE_NAMES = { improve: "What to improve", road: "Road to 2000", puzzles: "Puzzles", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
-  board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", stats: "Stats", profile: "Profile", news: "Media" };
+  board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", profile: "Profile", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
   if (!name) return { label: "Back", go: showHome };
@@ -2892,82 +2893,126 @@ ${state.games.length ? `<div class="card">
 }
 
 // ------------------------------------------------------------- profile
+// Who you are as a player, your games and your training on one page (Sebastian, 2026-12-25: "you have profile and
+// stats. I want you to combine them", and "the import my games can also just be under that page"). What the games on
+// this device say is drawn here; statsview.js fills the two .me-stats parts with what the account's database counts.
 function showProfile() {
   state.puzzle = null;
   setNav("profile");
   track("view-profile");
   const profile = tooFewGames() ? null : playerProfile(state.games);
-  if (!profile) {
-    view.innerHTML = `${equippedCard()}${noGames("Import your games first. This page then shows what kind of player you are, where your points go, and puzzle sets chosen to fit.")}${medalsCard()}`;
-    wireNoGames();
-    return;
+  view.innerHTML = `<div class="me">
+      ${profile ? profileHead(profile) : ""}
+      ${importStrip()}
+      <div class="me-stats" id="me-rating"></div>
+      ${profile && profile.blind ? pointsCard(profile) + setsCard(profile) : ""}
+      <div class="me-stats" id="me-more"></div>
+      ${profile ? themesCard(profile) : ""}
+      ${medalsCard()}
+    </div>`;
+  wireMain();
+  wireNoGames();
+  const improve = document.getElementById("me-improve");
+  if (improve) improve.onclick = () => go(() => openImprove());
+  for (const button of view.querySelectorAll("button[data-set]")) {
+    const set = profile.sets[Number(button.dataset.set)];
+    button.onclick = () => { window.scrollTo(0, 0); startDrill(set.ids, set.title); };
   }
-  const { type } = profile;
-  const games = `${profile.games} game${profile.games === 1 ? "" : "s"}`;
-  const caution = !profile.enough
-    ? `<p class="muted">There are too few moves in ${games} to read a style from. Import more games and this fills in.</p>`
-    : (profile.firm ? "" : `<p class="muted">An early read from ${games}. It firms up from about ten.</p>`);
+  later(() => import("./statsview.js?v=20261229f"), ({ mountStats }) => mountStats({
+    rating: document.getElementById("me-rating"), more: document.getElementById("me-more"), account, stillBoard, Chess, newTag,
+    login: () => { window.scrollTo(0, 0); go(openAccount); },
+    games: () => state.games,
+    // Where a step of "Your plan" leads.
+    open: (target) => {
+      window.scrollTo(0, 0);
+      if (target === "puzzles") go(showPuzzles);
+      else if (target === "endgames") go(openEndgames);
+      else if (target === "coach") go(showCoachSetup);
+      else go(() => showCourse(courseDeps(), target).catch(() => openCourses()));
+    } }), "/profile");
+}
 
-  let html = `${equippedCard()}<div class="card profile">
-      <p class="eyebrow">Your playing style · ${games}</p>
-      <h2>${profile.enough ? `You are ${type.article} ${esc(type.name.toLowerCase())}` : "Not enough games yet"}</h2>
-      ${profile.enough ? `<p>${esc(type.text)}</p>` : ""}
-      ${profile.enough ? `<div class="gm-like">
-        <span class="gm-art"><img src="art/champions/${esc(profile.gm.id)}.webp?v=${ART_V}" alt=""></span>
-        <div><p class="eyebrow">You play like</p><p class="gm-name">${esc(profile.gm.name)}</p></div>
-      </div>` : ""}
-      ${caution}
-      ${profile.enough ? profile.meters.map((m) => `
+// The top of the page: the champion you play like, your style, and how your games ended.
+function profileHead(profile) {
+  const { type, enough, gm } = profile, games = state.games, on = quest.equipped();
+  const ended = (how) => games.filter((g) => g.result === how).length, won = ended("Win"), drawn = ended("Draw"), lost = ended("Loss");
+  const score = won + drawn + lost ? Math.round((100 * (won + drawn / 2)) / (won + drawn + lost)) : 0;
+  const slips = (games.reduce((n, g) => n + g.mistakes.length, 0) / games.length).toFixed(1).replace(/\.0$/, "");
+  const name = account.snapshot().username || state.stats.player;
+  const part = (n, cls, what) => (n ? `<span class="st-${cls}" style="flex:${n}" title="${n} ${what}">${n / games.length >= 0.08 ? n : ""}</span>` : "");
+  return `<div class="card me-head${enough ? "" : " early"}">
+      ${enough ? `<span class="me-art"><img src="art/champions/${esc(gm.id)}.webp?v=${ART_V}" alt=""></span>` : ""}
+      <div class="me-who">
+        ${name ? `<p class="eyebrow">${esc(name)}</p>` : ""}
+        <h2>${enough ? esc(type.name) : "Your profile"}${newTag("profile-stats")}</h2>
+        ${enough ? `<p class="me-like">You play like <b>${esc(gm.name)}</b></p>` : ""}
+        ${on ? `<p class="me-title"><img src="art/${esc(on.id)}.webp?v=${ART_V}" alt=""><span><b>${esc(on.title)}</b><small>${esc(on.name)} · ${on.year}</small></span></p>` : ""}
+      </div>
+      <p class="me-text">${enough ? esc(type.text) : `Too few moves in ${games.length} game${games.length === 1 ? "" : "s"} to read a style from.`}${enough && !profile.firm ? ` <span class="muted">An early read: it firms up from about ten games.</span>` : ""}</p>
+      ${enough ? `<div class="me-meters">${profile.meters.map((m) => `
         <div class="meter">
           <div class="line"><span>${esc(m.name)}</span><span class="count">${m.value}</span></div>
           <div class="scale"><i style="left:${m.value}%"></i></div>
           <div class="ends"><span>${esc(m.low)}</span><span>${esc(m.high)}</span></div>
-        </div>`).join("") : ""}
-      ${profile.enough ? `<details class="paste"><summary>What this is based on</summary>
-        <ul>${profile.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
-        <p class="muted">Counted from move 8 on, and compared with your opponents in the same games.</p>
-      </details>` : ""}
+        </div>`).join("")}
+        <details class="paste"><summary>What this is based on</summary>
+          <ul>${profile.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}</ul></details>
+      </div>` : ""}
+      <div class="me-score">
+        <div class="st-tile"><b>${games.length}</b><span>game${games.length === 1 ? "" : "s"}</span></div>
+        <div class="st-tile"><b>${score}%</b><span>score</span></div>
+        <div class="st-tile"><b>${slips}</b><span>mistakes a game</span></div>
+        <div class="me-ended"><div class="st-wdl" role="img" aria-label="${won} won, ${drawn} drawn, ${lost} lost">${part(won, "win", "won")}${part(drawn, "draw", "drawn")}${part(lost, "loss", "lost")}</div>
+          <div class="st-legend"><span><i class="st-win"></i>Won</span><span><i class="st-draw"></i>Drawn</span><span><i class="st-loss"></i>Lost</span></div></div>
+      </div>
     </div>`;
-  html += medalsCard();
+}
 
-  // On a wide screen: beside the style, where the points go and the puzzles for it.
-  const beside = profile.enough && profile.blind && profile.sets.length;
-  if (beside) html += `<div class="beside">`;
-  if (profile.blind) {
-    html += `<div class="card">
-      <h2>Where your points go</h2>
-      <p class="muted">Each skill's share of the winning chances you lost.</p>
+// Import your games: the form of the home page on one line, with the way to a file or older games beside it.
+function importStrip() {
+  if (state.importing && tooFewGames()) return noGames("");
+  const site = remembered("site", "chesscom"), games = state.games.length, fresh = state.fresh && state.fresh.ids.length ? state.fresh : null;
+  return `<div class="card import-card me-import">
+      <h3>Import my games</h3>
+      ${canFetch() ? loadForm({ site, username: siteUser(site), games, puzzles: games }).replace(/<button[^>]*id="main-file"[^]*?<\/button>/, "") : ""}
+      <button class="btn ${canFetch() ? "quiet" : ""}" id="import">PGN file or older games</button>
+      ${fresh ? `<button class="btn" id="main-fresh">Practise ${fresh.ids.length} new puzzle${fresh.ids.length === 1 ? "" : "s"}</button>` : ""}
+    </div>`;
+}
+
+function pointsCard(profile) {
+  return `<div class="card me-points">
+      <h3>Where your points go</h3>
       ${profile.skills.filter((sk) => sk.count).map((sk) => `
         <div class="plan-row">
           <div class="line"><span>${esc(sk.name)}</span>
             <span class="count">${sk.count} mistake${sk.count === 1 ? "" : "s"} · ${percent(sk.share)}</span></div>
           <div class="bar"><i style="width:${Math.max(2, sk.share)}%"></i></div>
         </div>`).join("")}
+      <button class="btn secondary" id="me-improve">What to improve</button>
     </div>`;
-  }
+}
 
-  html += `<h3 class="section">Puzzles for you</h3>`;
-  if (profile.sets.length) {
-    html += profile.sets.map((set, i) => `<div class="card set">
-        <p class="eyebrow">${esc(set.label)}</p>
-        <h2>${esc(set.skill)}</h2>
-        <p class="muted">${esc(set.why)}</p>
-        <button class="btn ${i ? "quiet" : ""}" data-set="${i}">Start ${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"} from your games</button>
-      </div>${beside && !i ? "</div>" : ""}`).join("");
-  } else {
-    html += `<div class="card"><p class="muted">No puzzles from your own games are open right now: either none were found, or you have mastered them all.</p></div>`;
-  }
-  html += `<div class="card wide"><h2>New puzzles for your style</h2>
-      <p class="muted">Fresh positions on Lichess, picked for ${profile.enough ? `${type.article} ${esc(type.name.toLowerCase())}` : "a mixed start"}. ${canFetch() ? "Tap one to play five of them here, on this board." : "Free, and no account needed."}</p>
-      <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
-        <span class="what">${esc(t.name)}</span>
-        <span class="why">${esc(t.reason)}</span></a>`).join("")}</div>
+// The puzzle sets that fit your style, each with its first position.
+function setsCard(profile) {
+  const board = (id) => {
+    for (const g of state.games) for (const m of g.mistakes) if (m.id === id) return stillBoard(m.fen, g.colour === "White" ? "w" : "b");
+    return "";
+  };
+  return `<div class="card me-sets"><h3>Puzzles from your games</h3>
+      ${profile.sets.length ? `<div class="me-set-row">${profile.sets.map((set, i) => `<div class="me-set">
+        <span class="me-set-board">${board(set.ids[0])}</span>
+        <div><p class="eyebrow">${esc(set.label)}</p><b>${esc(set.skill)}</b></div>
+        <button class="btn ${i ? "secondary" : ""}" data-set="${i}">${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"}</button>
+      </div>`).join("")}</div>` : `<p class="muted">None are open right now.</p>`}
     </div>`;
-  view.innerHTML = html;
-  for (const button of view.querySelectorAll("button[data-set]")) {
-    const set = profile.sets[Number(button.dataset.set)];
-    button.onclick = () => startDrill(set.ids, set.title);
-  }
+}
+
+function themesCard(profile) {
+  return `<div class="card me-themes"><h3>New puzzles for your style</h3>
+      <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
+        <span class="what">${esc(t.name)}</span></a>`).join("")}</div>
+    </div>`;
 }
 
 // -------------------------------------------------------------- import
@@ -6187,7 +6232,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   r.site = siteOf(r.pgn);
   state.review = r;
   // For the line under a slip that is one of your habits (habitChip): there before the first slip is shown, or not at all.
-  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261229e").then((m) => { habitsMod = m; }).catch(() => {});
+  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261229f").then((m) => { habitsMod = m; }).catch(() => {});
   // The board and the moves are there at once; what each move was worth follows.
   const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); r.own = null; renderReviewMove(r); };
   r.go = (to) => { r.touched = true; show(to); };
@@ -6751,7 +6796,7 @@ async function reviewFair(r, known) {
   const box = document.getElementById("rv-fair");
   if (!box || !known || !known.pgn) return;
   let fair;
-  try { fair = await import("./fairplay.js?v=20261229e"); } catch (err) { return; }
+  try { fair = await import("./fairplay.js?v=20261229f"); } catch (err) { return; }
   const src = fair.sourceOf(known);
   if (!src || state.review !== r) return;
   const them = r.me === "w" ? "b" : "w";
@@ -8047,7 +8092,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261229e"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261229f"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8852,7 +8897,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261229e";
+const ART_V = "20261229f";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -10367,15 +10412,6 @@ async function questGameEnd(g, score, how, keep) {
   wireMoments(slot, open);
 }
 
-/** The achievement you equipped, at the top of the Profile ("" for none). */
-function equippedCard() {
-  const on = quest.equipped();
-  return on ? `<div class="card wide q-equipped">
-      <img src="art/${esc(on.id)}.webp?v=${ART_V}" alt="${esc(on.name)}">
-      <div><p class="eyebrow">Achievement</p><h2>${esc(on.title)}</h2><p class="muted">${esc(on.name)} · ${on.year}</p></div>
-    </div>` : "";
-}
-
 /** The medals card for the Profile page ("" while you have none), with the achievements you can equip. */
 function medalsCard() {
   const won = quest.medals();
@@ -10540,10 +10576,7 @@ document.querySelector('#nav [data-view="endgames"]').onclick = () => go(() => o
 document.querySelector('#nav [data-view="board"]').onclick = () => go(openBoard);
 document.querySelector('#nav [data-view="routine"]').onclick = () => go(showRoutine);
 document.querySelector('#nav [data-view="strategy"]').onclick = () => go(showStrategy);
-document.querySelector('#nav [data-view="stats"]').onclick = () => go(openStats);
 document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProfile);
-// Import games has no address of its own (it is the home page's import), so opening it is what takes its "New" away.
-document.querySelector('#nav [data-view="import"]').onclick = () => { openedView("import"); go(showImport); };
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
@@ -10558,27 +10591,9 @@ function openAccount() {
 }
 mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 
-// The Stats page lives in statsview.js: SQL over your games and training, from the account's warehouse.
-function openStats() {
-  state.puzzle = null;
-  track("view-stats");
-  later(() => import("./statsview.js?v=20261229e"), ({ showStats }) => showStats({ view, setNav, account, stillBoard, Chess, newTag,
-    login: () => { window.scrollTo(0, 0); go(openAccount); },
-    gameCount: () => state.games.length,
-    games: () => state.games,
-    // Where a step of "Your plan" leads.
-    open: (target) => {
-      window.scrollTo(0, 0);
-      if (target === "puzzles") go(showPuzzles);
-      else if (target === "endgames") go(openEndgames);
-      else if (target === "coach") go(showCoachSetup);
-      else go(() => showCourse(courseDeps(), target).catch(() => openCourses()));
-    } }), "/stats");
-}
-
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261229e"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261229f"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself: under every name you play.
     myGames: () => {
@@ -10656,7 +10671,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261229e"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261229f"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -10677,7 +10692,7 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261229e"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./tacticspath.js?v=20261229f"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
     middlePills, wirePills,
     games: () => state.games,
     importGames: showImport,
@@ -10709,7 +10724,7 @@ function openPlans(sub = null) {
   state.tactics = null;
   const id = typeof sub === "string" && sub.startsWith("plan-") ? sub.slice(5) : null;
   const clear = () => { state.puzzle = null; state.replay = null; window.scrollTo(0, 0); };
-  later(() => import("./planspath.js?v=20261229e"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./planspath.js?v=20261229f"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
     middlePills, wirePills,
     games: () => state.games,
     importGames: showImport,
@@ -10738,7 +10753,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261229e"), ({ showBoard, setMoves, paste }) => {
+  later(() => import("./board.js?v=20261229f"), ({ showBoard, setMoves, paste }) => {
     if (given && Array.isArray(given.moves)) setMoves(given);
     showBoard({ view, setNav, Board, toast, track, newTag, MINE, THEIRS, yours: yoursAmong, waitChip, gameByLink,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -10751,7 +10766,7 @@ function openSquares() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./squaresview.js?v=20261229e"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
+  later(() => import("./squaresview.js?v=20261229f"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
 }
 
 // The Openings page lives in openpath.js: pick an opening on a board, then its
@@ -10778,7 +10793,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261229e"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261229f"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // The home card's gold button: today's routine, in one tap (Sebastian, 2026-12-25: "some daily thing you can do").
@@ -10826,7 +10841,7 @@ function openRoad(fresh) {
   state.replay = null;
   state.openings = null;
   state.tactics = null;
-  later(() => import("./roadview.js?v=20261229e"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
+  later(() => import("./roadview.js?v=20261229f"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -10873,7 +10888,7 @@ async function routineQuiz(hooks, over, game) {
   loading();
   const known = knownSkills();
   try {
-    const { runQuiz } = await import("./dailyquiz.js?v=20261229e");
+    const { runQuiz } = await import("./dailyquiz.js?v=20261229f");
     if (!still()) return true;
     return await runQuiz({ view, Board, setNav, track, buzz, strip: routineStrip(hooks), face: routineFace(),
       legalMoves: core.legalMoves, fenAfter: core.fenAfter, sanOf: core.sanOf, pack: quest.packPuzzles, ready: packPuzzle,
@@ -10958,7 +10973,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261229e"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261229f"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");

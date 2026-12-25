@@ -4,11 +4,11 @@
 // app.js hands in what this page needs (see showBots), so this file has no other
 // ties to the rest of the app.
 
-import { Chess } from "./chess.js?v=20261229e";
-import { readMany, nameFrom, winPct } from "./core.js?v=20261229e";
-import { buildBot, botStore, styleNotes, strengthOf, BotEngine, battle, battlePgn } from "./bots.js?v=20261229e";
-import { siteSwitch } from "./first.js?v=20261229e";
-import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261229e";
+import { Chess } from "./chess.js?v=20261229f";
+import { readMany, nameFrom, winPct } from "./core.js?v=20261229f";
+import { buildBot, botStore, styleNotes, strengthOf, BotEngine, battle, battlePgn } from "./bots.js?v=20261229f";
+import { siteSwitch } from "./first.js?v=20261229f";
+import { USERNAME, elsewhere, gamesOf, otherSite, siteBox, siteName } from "./sites.js?v=20261229f";
 
 const SPEEDS = { slow: 1500, normal: 850, fast: 350 };
 const sourceName = (site) => ({ mine: "your games", broadcast: "official games" })[site] || siteName(site);

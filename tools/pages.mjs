@@ -97,7 +97,7 @@ export function pages() {
       facts: "Tournament boards and streamers", board: { ...cover("rep-qgd"), side: "w" } },
     { path: "/improve", name: "What to improve", title: "What to improve · e4c5", hidden: true },
     { path: "/profile", name: "Profile", title: "Profile · e4c5", hidden: true },
-    { path: "/stats", name: "Stats", title: "Stats · e4c5", hidden: true },
+    { path: "/stats", name: "Profile", title: "Profile · e4c5", hidden: true },
     { path: "/strategy", name: "Your openings", title: "Your openings · e4c5", hidden: true },
     { path: "/account", name: "Account", title: "Account · e4c5", hidden: true },
   ];
