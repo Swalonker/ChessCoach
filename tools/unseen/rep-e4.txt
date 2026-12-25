@@ -42,16 +42,16 @@ hint: Your queen on b3 looks down the b-file as well.
 ? Black attacks your queen and your bishop with the knight. But the knight left c6, and that opened a line to Black's king. Can your queen move with check?
 draw: b:a5b3 b:a5c4
 hint: Look for a queen check that also attacks a loose piece.
-+ Qb5+ | Check, and the queen hits the knight on a5 and the bishop on c5 at once. After ...c6 you take one of them and stay a piece up. | w:b5a5 w:b5c5 w:b5e8
++ Qb5+ | Check, and the queen hits the knight on a5 and the bishop on c5 at once. After ...c6 you take one of them and stay a piece up. | w:b5a5 w:b5c5
 - Qa4+ | This check also wins material, but less: after ...Nc6 Black has saved the knight. Qb5+ hits two pieces at once.
 
 ## ...d5 after castling
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 O-O 6. O-O d5 7. exd5 Nxd5 8. Re1 Re8
 ? Black guards e5 with the rook. Now the queen on d8 has two jobs: the knight on d5 and the rook on e8. Which pawn move asks both questions at once?
-draw: b:e8e5 b:d8d5 b:d8e8
+draw: b:e8e5 b:d8d5
 hint: Hit the bishop on c5 and the pawn on e5 with one pawn move. Then see what happens if Black takes it.
-+ d4 | d4 hits the bishop and the e5 pawn together. Black cannot take: ...exd4 Rxe8+ Qxe8 Bxd5 wins a piece, because the queen was pulled away from d5. So the bishop steps back and you win the e5 pawn. | w:d4c5 w:d4e5 w:e1e8
++ d4 | d4 hits the bishop and the e5 pawn together. Black cannot take: ...exd4 Rxe8+ Qxe8 Bxd5 wins a piece, because the queen was pulled away from d5. So the bishop steps back and you win the e5 pawn. | w:d4c5 w:d4e5
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 O-O 6. O-O d5 7. exd5 Nxd5 8. Re1 Nb6
 ? The knight steps back and attacks your bishop on c4. The lesson's h3 has to wait. Where can the bishop go and make a threat of its own?
@@ -65,7 +65,7 @@ hint: The knight on c6 is the only guard of e5, and your rook and knight already
 ? Black takes on f3 instead of stepping back to h5. You have two ways to take back. Which one keeps your king's cover and puts a piece on a better square?
 draw: b:f3d1
 hint: Pawns in front of a castled king should stay where they are when a piece can take back.
-+ Qxf3 | The queen takes back and lands on a strong square: it looks at f7 and at the knight on d5, next to your bishop on c4. You have the bishop pair for free. | w:f3f7 w:f3d5 w:c4d5
++ Qxf3 | The queen takes back and lands on a strong square: it looks at f7 and at the knight on d5, next to your bishop on c4. You have the bishop pair for free. | w:f3f7 w:f3d5
 - gxf3 | The pawn opens your own king. ...Qh4 comes at once, and h3 and f2 are weak for good.
 
 ## Black plays 4...Qe7
@@ -235,7 +235,7 @@ hint: A pawn can attack the knight on c6.
 
 @ 1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 c5
 ? Black chases your knight with the c-pawn. That gains a move, but look at what the pawn leaves behind on d5 and d6.
-draw: b:c5d4 s:d5 s:d6
+draw: b:c5d4 s:d5
 hint: Move the knight first. Then aim your pieces at the square d5 and the pawn on d6.
 + Nf3 | Step back. ...c5 has left a hole on d5 and a pawn on d6 that no pawn can guard any more. Nc3 and Bf4 aim at both. | s:d5 s:d6
 + Nb3 | Also safe. From b3 the knight keeps an eye on c5, and Nc3 comes next to take hold of d5.
@@ -374,7 +374,7 @@ hint: Take with the pawn. Then c3 is free for the knight, and from there it atta
 
 @ 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 Nc6
 ? Black brings a third piece to bear on d4 instead of playing ...e6. Count the guards of your d-pawn. Do you need to do anything about it?
-draw: b:c6d4 b:c5d4 b:d5d4
+draw: b:c6d4
 hint: Three attackers, three guards. Just carry on developing.
 + Be2 | Nothing to fear: d4 is attacked three times and guarded three times. Be2 and castling come first, as in the lesson.
 + Be3 | A fourth guard for d4, and the bishop is out. Be2 and castling follow.
@@ -593,13 +593,13 @@ hint: Take back with the c-pawn. b4 is just as good one move later.
 
 @ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Qb6
 ? The queen joins the attack on d4 and looks at b2. Count before you worry: how many attackers, how many guards?
-draw: b:b6d4 b:c6d4 b:c5d4 b:b6b2
+draw: b:b6d4 b:b6b2
 hint: Three against three on d4, and the bishop on c1 guards b2. Nothing hangs.
 + O-O | Count first: d4 is attacked three times and guarded three times, and the bishop on c1 guards b2. So you simply castle.
 
 @ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. O-O Nf5
 ? The knight goes to f5 instead of g6 and attacks d4 a third time. With ...Qb6 next it would be four against three. How do you solve that for good?
-draw: b:f5d4 b:c6d4 b:c5d4
+draw: b:f5d4
 hint: You can take on c5. Then nothing is left on d4 to attack.
 + dxc5 | Release the tension before a fourth attacker arrives. After ...Bxc5 Bd3 your bishop challenges the knight, and the square d4 is free for your own pieces. | s:d4
 + Na3 | The knight heads for c2, where it guards d4 once more. | w:a3c2
@@ -992,7 +992,7 @@ hint: None. One pawn move attacks it, and it has nowhere to go.
 @ 1. e4 Nc6 2. d4 e5 3. d5 Nce7 4. Nf3 d6
 ? Black guards e5 with the d-pawn instead of bringing the knight to g6. The lesson's h4 was aimed at that knight. What do you do with your space instead?
 hint: More space on the queenside, where your pawn on d5 points.
-+ c4 | Take more space. Your pawns on c4, d5 and e4 point at the queenside, and the knight on e7 stands in the way of Black's own bishop. | s:c4 s:d5 s:e4
++ c4 | Take more space. Your pawns on c4, d5 and e4 point at the queenside, and the knight on e7 stands in the way of Black's own bishop. | s:c4 s:d5
 + Nc3 | Development is fine too: you have more room and no weaknesses.
 
 @ 1. e4 Nc6 2. d4 e5 3. d5 Nce7 4. Nf3 Nf6

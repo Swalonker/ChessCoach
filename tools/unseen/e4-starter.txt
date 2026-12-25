@@ -48,7 +48,7 @@ hint: Your queen on b3 looks down the b-file as well.
 ? Black attacks your queen and your bishop with the knight. But the knight left c6, and that opened a line to Black's king. Can your queen move with check?
 draw: b:a5b3 b:a5c4
 hint: Look for a queen check that also attacks a loose piece.
-+ Qb5+ | Check, and the queen hits the knight on a5 and the bishop on c5 at once. After ...c6 you take one of them and stay a piece up. | w:b5a5 w:b5c5 w:b5e8
++ Qb5+ | Check, and the queen hits the knight on a5 and the bishop on c5 at once. After ...c6 you take one of them and stay a piece up. | w:b5a5 w:b5c5
 - Qa4+ | This check also wins material, but less: after ...Nc6 Black has saved the knight. Qb5+ hits two pieces at once.
 
 ## be9b4bac68
@@ -118,7 +118,7 @@ hint: Knight to c3, bishop to f4, queen to d2, then castle long.
 // here the lesson goes on Nf6 Nc3; 15% of 169379 games (rep-e4: The Philidor)
 @ 1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 c5
 ? Black chases your knight with the c-pawn. That gains a move, but look at what the pawn leaves behind on d5 and d6.
-draw: b:c5d4 s:d5 s:d6
+draw: b:c5d4 s:d5
 hint: Move the knight first. Then aim your pieces at the square d5 and the pawn on d6.
 + Nf3 | Step back. ...c5 has left a hole on d5 and a pawn on d6 that no pawn can guard any more. Nc3 and Bf4 aim at both. | s:d5 s:d6
 + Nb3 | Also safe. From b3 the knight keeps an eye on c5, and Nc3 comes next to take hold of d5.
@@ -271,14 +271,14 @@ hint: The b-pawn goes two squares.
 // here the lesson goes on Nge7 O-O; 32% of 4397 games (rep-e4: 5...Bd7)
 @ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Qb6
 ? The queen joins the attack on d4 and looks at b2. Count before you worry: how many attackers, how many guards?
-draw: b:b6d4 b:c6d4 b:c5d4 b:b6b2
+draw: b:b6d4 b:b6b2
 hint: Three against three on d4, and the bishop on c1 guards b2. Nothing hangs.
 + O-O | Count first: d4 is attacked three times and guarded three times, and the bishop on c1 guards b2. So you simply castle.
 
 // here the lesson goes on Ng6 Re1; 46% of 546 games (rep-e4: 5...Bd7)
 @ 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. O-O Nf5
 ? The knight goes to f5 instead of g6 and attacks d4 a third time. With ...Qb6 next it would be four against three. How do you solve that for good?
-draw: b:f5d4 b:c6d4 b:c5d4
+draw: b:f5d4
 hint: You can take on c5. Then nothing is left on d4 to attack.
 + dxc5 | Release the tension before a fourth attacker arrives. After ...Bxc5 Bd3 your bishop challenges the knight, and the square d4 is free for your own pieces. | s:d4
 + Na3 | The knight heads for c2, where it guards d4 once more. | w:a3c2

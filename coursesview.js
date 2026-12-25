@@ -2402,7 +2402,8 @@ function offMap(o, leave) {
 
 // What stands on the board with their new move.
 function offMarks(o, p) {
-  const { line } = o, own = Number.isInteger(p.at) && line.moves[p.at];
+  // Never more than two marks beside their move (Sebastian, 2026-12-24: "too many arrows"): the lesson's own move steps back first.
+  const { line } = o, own = (p.them.draw || []).length < 2 && Number.isInteger(p.at) && line.moves[p.at];
   return [{ uci: p.them.uci, color: BRANCH, opacity: 0.85 }, ...(own ? [{ uci: own.uci, color: MAIN, dashed: true, opacity: 0.9 }] : []), ...marksOf(p.them.draw, line.me)];
 }
 

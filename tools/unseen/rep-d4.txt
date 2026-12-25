@@ -705,7 +705,7 @@ hint: Push past.
 ? Black guards the bishop with the queen.
 draw: b:e7b4
 hint: Take the centre, or develop.
-+ e4 | Three pawns in the centre. The bishop on b4 does nothing about it. | s:e4 s:d4 s:c4
++ e4 | Three pawns in the centre. The bishop on b4 does nothing about it. | s:e4
 + Nf3 | Develop first.
 
 @ 1. d4 e6 2. c4 Bb4+ 3. Bd2 a5
