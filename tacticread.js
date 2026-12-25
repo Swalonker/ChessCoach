@@ -5,9 +5,9 @@
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
-import { Position } from "./position.js?v=20261228h";
-import { legalMoves } from "./core.js?v=20261228h";
-import { boardSay } from "./boardsay.js?v=20261228h";
+import { Position } from "./position.js?v=20261228l";
+import { legalMoves } from "./core.js?v=20261228l";
+import { boardSay } from "./boardsay.js?v=20261228l";
 
 const OWN = "#4a8fd6", OTHER = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -206,11 +206,12 @@ export function readChapter(host, chapter, o) {
     if (mode !== "play") return;
     if (uci === a.line[2 * at].uci) { Board.react("good"); return on(); }
     const board = new Position(a.fens[2 * at]), m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-    if (!at && a.also && a.also[uci]) {                // another move that does it as well
+    const good = !at && a.also && a.also[uci] || (m.san.endsWith("#") && "That is mate as well.");
+    if (good) {                                        // another move that does it as well
       Board.react("good");
       pose(board.fen(), { last: [m.from, m.to] });
       shown("done", board.fen());
-      return done(a.also[uci], numbered(a.fens[0], m.san));
+      return done(good, numbered(a.fens[2 * at], m.san));
     }
     tries += 1;
     mode = "";
