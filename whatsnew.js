@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: road, puzzles, routine, openings, courses,
+//   view  the page it lives on (a data-view of a #nav button: road, puzzles, squares, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
@@ -148,6 +148,7 @@ export const NEW = [
   { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
   { id: "endgame-tests", date: "2026-12-25", view: "endgames", title: "Endgames: test yourself on boards you have not seen, in all 45 endings" },
   { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
+  { id: "squares", date: "2026-12-25", view: "squares", title: "Learn the squares: a name shows, you tap it, half a minute at a time" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
