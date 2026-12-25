@@ -303,7 +303,7 @@ function ask(r) {
   const since = Date.now();
   window.scrollTo(0, 0);
   document.getElementById("dock").innerHTML = "";
-  document.getElementById("dq-label").textContent = `Quiz · ${r.at + 1} of ${r.list.length} · ${q.title || NAME[q.kind]}`;
+  document.getElementById("dq-label").textContent = `${r.at + 1} of ${r.list.length} · ${q.title || NAME[q.kind]}`;
   page.classList.toggle("dq-tap", !q.options);
   page.classList.toggle("dq-blind", Boolean(q.blind));
   page.dataset.kind = q.kind;
@@ -390,7 +390,7 @@ function picture(q) {
 function finish(r) {
   const { app } = r, page = document.querySelector(".dq"), end = r.over({ right: r.right, total: r.list.length, missed: r.missed });
   page.classList.add("dq-over");
-  document.getElementById("dq-label").textContent = "Quiz";
+  document.getElementById("dq-label").textContent = "";
   page.querySelector(".board-wrap").hidden = true;
   document.getElementById("quiz-box").innerHTML = `<div class="card dq-result">
     <div class="course-coach routine-say"><div class="course-who">${app.face}</div><p class="walk-say">${esc(end.say)}</p></div>

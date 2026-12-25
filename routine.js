@@ -8,14 +8,16 @@
 // coach's words follow your form, from a nudge towards the idea when a move takes
 // long to "Today it's all you, boss." on a day above expectations.
 //
-// Between the puzzles and the game comes a quiz of eight questions of every kind (dailyquiz.js). With it the day
-// is done: the game is there for who has time. A routine you leave half way goes on where it was, the same day.
+// Between the puzzles and the game comes a quiz of eight questions of every kind (dailyquiz.js). With these five
+// the day is done: the game is there for who has time. A routine you leave half way goes on where it was, the same
+// day, and any step can be taken out of turn (the tiles of its page, routineview.js).
 //
-// app.js hands in the board pages (see showRoutine there): a course line runs in
+// app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
 import { logAttempt } from "./traininglog.js?v=20261229n";
-import { loadIndex, loadCourse, known, practised } from "./courses.js?v=20261229n";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261229n";
+import { Position } from "./position.js?v=20261229n";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -38,13 +40,26 @@ function write(v) {
 /** Whether today's routine is done. */
 export const doneToday = () => read().day === dayOf();
 export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game"];
-const QUIZ = 4, GAME = 5;
+const PUZZLES = 3, QUIZ = 4, GAME = 5;
 
-// The routine you are in, kept at every step: { day, s (its state) }.
-const running = () => { const { run } = read(); return run && run.day === dayOf() && run.s && run.s.results.length ? run.s : null; };
-/** How many stages of today's unfinished routine are done; 0 when there is none to go on with. */
-export const halfWay = () => { const s = running(); return s ? s.stage : 0; };
+// Today's routine, kept at every step: { day, s (its state) }. s.did = { step: the picture it left }.
+function todays() {
+  const { run } = read();
+  if (!run || run.day !== dayOf() || !run.s) return null;
+  // Begun before the steps kept their pictures: only how many there were is known.
+  if (!run.s.did) run.s.did = Object.fromEntries(Array.from({ length: run.s.stage || 0 }, (x, i) => [i, {}]));
+  return run.s;
+}
+const complete = (s) => STAGES.every((name, i) => i === GAME || s.did[i]);
+/** How many steps of today's unfinished routine are done; 0 when there is none to go on with. */
+export const halfWay = () => { const s = todays(); return s && !complete(s) ? Object.keys(s.did).length : 0; };
+/** What today's steps left: { step: { fen, side, last, arrow, name, word } }. */
+export const didToday = () => { const s = todays(); return s ? s.did : {}; };
 export function startOver() { const { run, ...rest } = read(); write(rest); }
+
+/** The steps as a bar over the board: done, now, still to come. `h`: the hooks of a step. */
+export const routineStrip = (h) => `<div class="routine-strip"><b>${h.stages[h.stage]}</b><ol aria-label="Step ${h.stage + 1} of ${h.stages.length}">${h.stages.map((name, i) =>
+  `<li class="${i === h.stage ? "now" : h.ticks && h.ticks[i] ? "done" : ""}" title="${name}"></li>`).join("")}</ol></div>`;
 
 /** Whether you are still learning the names of the squares: what you said, else null (then the quiz goes by your rating). */
 export const learnsSquares = () => { const { squares } = read(); return typeof squares === "boolean" ? squares : null; };
@@ -136,28 +151,118 @@ export function ideaFor(theme, opening = false) {
 }
 export const RING_LINE = "This piece.";
 
+// ------------------------------------------------------------ today's opening
+function remember(id) {
+  const v = read();
+  v.seen = v.seen || {};
+  v.seen[id] = Date.now();
+  // Keep the newest 120.
+  const ids = Object.keys(v.seen).sort((a, b) => v.seen[b] - v.seen[a]).slice(0, 120);
+  v.seen = Object.fromEntries(ids.map((k) => [k, v.seen[k]]));
+  write(v);
+}
+
+async function pickOpening(road) {
+  let index = [];
+  try { index = await loadIndex(); } catch (err) { return null; }
+  // Openings only: a book is read in its own order, and endings have their own stage.
+  const openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
+  // The openings of your road come first among the new ones, one at a time.
+  const train = road || null;
+  const onRoad = train ? openings.filter((c) => (train.courses || []).includes(c.id)) : [];
+  const now = Date.now();
+  const recent = read().seen || {};
+  const lately = (id) => recent[id] > now - 3 * 864e5;
+  // Lines due for review come first (one of the most overdue); otherwise a line you
+  // know or a new line, picked at random, skipping what the routine showed lately.
+  const started = openings.filter((c) => c.lines.some((l) => known(l.id)));
+  const due = [], learned = [];
+  for (const c of started) for (const l of c.lines) {
+    const k = known(l.id);
+    if (!k || lately(l.id)) continue;
+    (k.d <= now ? due : learned).push({ c, id: l.id, d: k.d });
+  }
+  due.sort((a, b) => a.d - b.d);
+  // New lines: the next line to learn in each course you started, plus the first
+  // lines of the repertoires you have not started (fewer once you have started some).
+  const fresh = [];
+  for (const c of started) {
+    const l = c.lines.find((x) => !known(x.id) && !lately(x.id));
+    if (l) fresh.push({ c, id: l.id });
+  }
+  const ahead = onRoad.find((c) => !started.includes(c));
+  if (ahead) {
+    const l = ahead.lines.find((x) => !lately(x.id));
+    if (l) fresh.push({ c: ahead, id: l.id });
+  } else if (started.length < 2) {
+    for (const c of openings) {
+      if (started.includes(c) || c.group !== "repertoire") continue;
+      const l = c.lines.find((x) => !lately(x.id));
+      if (l) fresh.push({ c, id: l.id });
+    }
+  }
+  // Someone brand new begins with the first line of the first course.
+  const first = !started.length && !ahead && !Object.keys(recent).length && openings.find((c) => c.id === "e4-starter");
+  if (first) return { course: first.id, line: first.lines[0].id };
+  let choice = due.length ? pick(due.slice(0, 3)) : null;
+  if (!choice) {
+    const kinds = [learned, fresh].filter((k) => k.length);
+    choice = kinds.length ? pick(pick(kinds)) : null;
+  }
+  if (!choice) {
+    // Everything was shown lately: any line at all.
+    const all = openings.flatMap((c) => c.lines.map((l) => ({ c, id: l.id })));
+    choice = all.length ? pick(all) : null;
+  }
+  if (!choice) return null;
+  return { course: choice.c.id, line: choice.id };
+}
+/** Today's opening, picked once so that the page can show it before you start: { course, line }, or null without a connection. */
+export async function todaysOpening(road) {
+  const kept = read().next, today = dayOf();
+  const choice = kept && kept.day === today ? kept : await pickOpening(road);
+  if (!choice) return null;
+  try {
+    const course = await loadCourse(choice.course), line = course.lines.find((l) => l.id === choice.line) || course.lines[0];
+    if (choice !== kept) write({ ...read(), next: { day: today, course: course.id, line: line.id } });
+    return { course, line };
+  } catch (err) { return null; }
+}
+/** A line as a picture: an opening where it ends, a tactic (`from` its start) at your first move. */
+export function linePicture({ course, line }, name) {
+  const board = new Position(line.fen || FIRST), end = !line.fen;
+  let shown = null;
+  for (const { uci } of line.moves) {
+    if (!end && board.turn() === line.me) { shown = { fen: board.fen(), last: [], arrow: uci }; break; }
+    board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    if (end) shown = { fen: board.fen(), last: [uci.slice(0, 2), uci.slice(2, 4)] };
+  }
+  return { ...shown, side: line.me, name: name || course.title };
+}
+
 // ------------------------------------------------------------ one session
 /**
  * A routine in progress. `deps` from app.js:
  *   runLine(course, line, hooks)    a course line on the board (coursesview.routineLine)
  *   runPuzzle(puzzle, hooks)        one puzzle in the tactics runner
  *   runGame(elo, hooks)             a game against the coach
- *   runQuiz(options, next)          the mixed quiz; false when it cannot be made
+ *   runQuiz(options, over)          the mixed quiz; false when it cannot be made
+ *   over()                          nothing left to do: back to the routine's page
  *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
  *   rating()                        your rating as far as known
  *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters } (road.js), or null
  */
 export function createRoutine(deps) {
   const s = {
-    level: startLevel(deps.rating()), start: 0, results: [], stage: 0, puzzles: 0, challenged: 0, closing: false,
-    form: 0, peak: 0, streak: 0, lastGrade: null,
+    level: startLevel(deps.rating()), start: 0, results: [], puzzles: 0, challenged: 0, closing: false,
+    form: 0, peak: 0, streak: 0, lastGrade: null, did: {},
   };
   s.start = s.level;
   s.peak = s.level;
-  Object.assign(s, running());
+  Object.assign(s, todays());
+  const passed = new Set();       // steps that could not load: not asked for again
 
   const keepRun = () => write({ ...read(), run: { day: dayOf(), s } });
-  const label = (name) => `${name}`;
 
   // After every stage: grade, move the level, and the coach's line.
   function score(kind, r, rating) {
@@ -198,62 +303,6 @@ export function createRoutine(deps) {
   }
 
   // ---- picking what comes next
-  async function openingLine() {
-    let index = [];
-    try { index = await loadIndex(); } catch (err) { return null; }
-    // Openings only: a book is read in its own order, and endings have their own stage.
-    const openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
-    // The openings of your road come first among the new ones, one at a time.
-    const train = (deps.road && deps.road()) || null;
-    const onRoad = train ? openings.filter((c) => (train.courses || []).includes(c.id)) : [];
-    const now = Date.now();
-    const recent = read().seen || {};
-    const lately = (id) => recent[id] > now - 3 * 864e5;
-    // Lines due for review come first (one of the most overdue); otherwise a line you
-    // know or a new line, picked at random, skipping what the routine showed lately.
-    const started = openings.filter((c) => c.lines.some((l) => known(l.id)));
-    const due = [], learned = [];
-    for (const c of started) for (const l of c.lines) {
-      const k = known(l.id);
-      if (!k || lately(l.id)) continue;
-      (k.d <= now ? due : learned).push({ c, id: l.id, d: k.d });
-    }
-    due.sort((a, b) => a.d - b.d);
-    // New lines: the next line to learn in each course you started, plus the first
-    // lines of the repertoires you have not started (fewer once you have started some).
-    const fresh = [];
-    for (const c of started) {
-      const l = c.lines.find((x) => !known(x.id) && !lately(x.id));
-      if (l) fresh.push({ c, id: l.id });
-    }
-    const ahead = onRoad.find((c) => !started.includes(c));
-    if (ahead) {
-      const l = ahead.lines.find((x) => !lately(x.id));
-      if (l) fresh.push({ c: ahead, id: l.id });
-    } else if (started.length < 2) {
-      for (const c of openings) {
-        if (started.includes(c) || c.group !== "repertoire") continue;
-        const l = c.lines.find((x) => !lately(x.id));
-        if (l) fresh.push({ c, id: l.id });
-      }
-    }
-    let choice = due.length ? pick(due.slice(0, 3)) : null;
-    if (!choice) {
-      const kinds = [learned, fresh].filter((k) => k.length);
-      choice = kinds.length ? pick(pick(kinds)) : null;
-    }
-    if (!choice) {
-      // Everything was shown lately: any line at all.
-      const all = openings.flatMap((c) => c.lines.map((l) => ({ c, id: l.id })));
-      choice = all.length ? pick(all) : null;
-    }
-    if (!choice) return null;
-    remember(choice.id);
-    const course = await loadCourse(choice.c.id);
-    const line = course.lines.find((l) => l.id === choice.id) || course.lines[0];
-    return { course, line };
-  }
-
   // A tactics line near the level, one you have not had lately.
   async function tacticsLine(kind) {
     let index = [];
@@ -275,19 +324,9 @@ export function createRoutine(deps) {
     return pick(near);
   }
 
-  function remember(id) {
-    const v = read();
-    v.seen = v.seen || {};
-    v.seen[id] = Date.now();
-    // Keep the newest 120.
-    const ids = Object.keys(v.seen).sort((a, b) => v.seen[b] - v.seen[a]).slice(0, 120);
-    v.seen = Object.fromEntries(ids.map((k) => [k, v.seen[k]]));
-    write(v);
-  }
-
   // ---- the stages
   const hooksFor = (stage, theme, opening = false) => ({
-    stage, stages: STAGES, label: label(STAGES[stage]),
+    stage, stages: STAGES, label: "", ticks: STAGES.map((name, i) => Boolean(s.did[i])),
     hint: () => ideaFor(theme, opening),
     ring: RING_LINE,
     patient: opening ? 14000 : 60000,       // first nudge after this long on one move
@@ -297,31 +336,41 @@ export function createRoutine(deps) {
     quiet: () => s.streak >= 3,
   });
 
-  async function next() {
+  // A step is done: its picture is kept, and with the fifth the day is done.
+  function finished(stage, picture) {
+    s.did[stage] = picture;
     keepRun();
-    if (s.stage === 0) {
-      const pickd = await openingLine();
-      s.stage = 1;
-      // In the game at the end you play this line yourself; the coach answers with its moves.
-      if (pickd) s.course = pickd.course.id;
-      if (pickd && !pickd.line.fen) s.opening = { moves: pickd.line.moves.map((m) => m.uci), me: pickd.line.me };
-      if (pickd) return deps.runLine(pickd.course, pickd.line, { ...hooksFor(0, "", true),
-        teach: true, done: (r) => score("opening", r, 0), next });
+    if (stage !== GAME && complete(s)) dayDone();
+  }
+  const open = () => STAGES.findIndex((name, i) => i !== GAME && !s.did[i] && !passed.has(i));
+
+  // The step to do: the first that is open, or the one that was asked for.
+  async function next(asked) {
+    const stage = typeof asked === "number" ? asked : open();
+    if (stage < 0) { if (!doneToday() && Object.keys(s.did).length >= 3) dayDone(); return deps.over(); }
+    if (stage === GAME) return game();
+    if (stage === PUZZLES) {
+      if (s.did[stage] || !s.puzzles) Object.assign(s, { puzzles: 0, solved: 0, challenged: 0, closing: false, closingTries: 0 });
+      return nextPuzzle();
     }
-    if (s.stage === 1 || s.stage === 2) {
-      const kind = s.stage === 1 ? "Middlegame" : "Endgame";
-      const stage = s.stage;
-      const pickd = await tacticsLine(kind);
-      s.stage += 1;
-      if (pickd) {
-        remember(pickd.line.id);
-        const chapter = pickd.course.chapters[pickd.line.chapter].title;
-        return deps.runLine(pickd.course, pickd.line, { ...hooksFor(stage, chapter),
-          done: (r) => score(kind.toLowerCase(), r, pickd.line.rating), next });
-      }
+    if (stage === QUIZ) return quiz();
+    const opening = stage === 0, found = opening ? await todaysOpening(deps.road && deps.road()) : await tacticsLine(STAGES[stage]);
+    if (!found) { passed.add(stage); return next(); }
+    const { course, line } = found, chapter = course.chapters[line.chapter].title;
+    remember(line.id);
+    // In the game at the end you play this line yourself; the coach answers with its moves.
+    if (opening) {
+      s.course = course.id;
+      s.opening = line.fen ? null : { moves: line.moves.map((m) => m.uci), me: line.me };
     }
-    if (s.stage === 3) return nextPuzzle();
-    return s.stage === QUIZ ? quiz() : game();
+    return deps.runLine(course, line, { ...hooksFor(stage, opening ? "" : chapter, opening), teach: opening,
+      done: (r) => {
+        const words = score(STAGES[stage].toLowerCase(), r, opening ? 0 : line.rating);
+        if (opening) { const { next: used, ...rest } = read(); write(rest); }
+        finished(stage, linePicture(found, opening ? "" : chapter));
+        return words;
+      },
+      next: () => next() });
   }
 
   // Puzzles climb until you are clearly challenged (two stages that were not easy
@@ -332,51 +381,58 @@ export function createRoutine(deps) {
     if (enough && !s.closing) {
       s.closing = true;
       s.level = clamp(Math.min(s.level, s.peak) - 3, 1, LEVELS);
-    } else if (s.closing && s.results[s.results.length - 1].grade !== "fail") {
-      return quiz();
-    } else if (s.closing && s.closingTries >= 2) {
-      return quiz();
+    } else if (s.closing && (s.closingTries >= 2 || s.results[s.results.length - 1].grade !== "fail")) {
+      return puzzlesDone();
     }
     if (s.closing) s.closingTries = (s.closingTries || 0) + 1;
     let puzzle = null;
     try { puzzle = await deps.puzzles(s.level); } catch (err) { puzzle = null; }
-    if (!puzzle) return quiz();
+    if (!puzzle) return puzzlesDone();
     remember(puzzle.id);
     const n = s.puzzles;
     s.puzzles += 1;
     const theme = (puzzle.themes || []).join(" ");
-    return deps.runPuzzle(puzzle, { ...hooksFor(3, theme), first: n === 0, n,
+    return deps.runPuzzle(puzzle, { ...hooksFor(PUZZLES, theme), label: `Puzzle ${n + 1}`, first: n === 0, n,
       done: (r) => {
         const line = score("puzzle", r, puzzle.rating);
+        if (!r.slips && !r.revealed) s.solved = (s.solved || 0) + 1;
+        s.last = { fen: puzzle.fen, side: puzzle.me, last: [], arrow: puzzle.solution[0] };
         if (!s.closing && grade(r) !== "easy") s.challenged += 1;
         return line;
       },
       next: nextPuzzle });
   }
 
-  // The quiz: a bit of everything, at your level. With its last answer the day is done.
+  // Without a single puzzle (no connection) the step stays open for later.
+  function puzzlesDone() {
+    if (s.puzzles && s.last) finished(PUZZLES, { ...s.last, word: `${s.solved || 0} of ${s.puzzles}` });
+    else passed.add(PUZZLES);
+    return next();
+  }
+
+  // The quiz: a bit of everything, at your level. `more`: other steps are still open.
   async function quiz() {
-    s.stage = QUIZ;
-    keepRun();
-    const asked = await deps.runQuiz({ stage: QUIZ, stages: STAGES, level: s.level, course: s.course }, ({ right, total }) => {
-      dayDone();
-      return pick(AFTER_QUIZ[right === total ? "all" : right >= total * 0.6 ? "good" : "low"]);
+    const asked = await deps.runQuiz({ ...hooksFor(QUIZ, ""), level: s.level, course: s.course }, ({ right, total }) => {
+      finished(QUIZ, { word: `${right} of ${total}` });
+      const kind = right === total ? "all" : right >= total * 0.6 ? "good" : "low", more = open() >= 0;
+      return { say: more && kind === "good" ? "Good set." : pick(AFTER_QUIZ[kind]), more };
     });
-    if (!asked) game();
+    if (!asked) { passed.add(QUIZ); next(); }
   }
 
   function dayDone() {
-    const { run, ...v } = read();
-    write({ ...v, day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: mood(), elo: gameElo(), at: Date.now() } });
+    write({ ...read(), day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: mood(), elo: gameElo(), at: Date.now() } });
     practised("");
   }
 
   function game() {
-    s.stage = GAME;
     const m = mood();
-    if (!doneToday() || running()) dayDone();
-    deps.runGame(gameElo(), { stage: GAME, stages: STAGES, label: label("Game"), start: s.opening || null, say: pick(BEFORE_GAME[m]),
-      over: (score) => AFTER_GAME[score === 1 ? "win" : score === 0.5 ? "draw" : "loss"][m] });
+    deps.runGame(gameElo(), { ...hooksFor(GAME, ""), start: s.opening || null, say: pick(BEFORE_GAME[m]),
+      over: (score, fen, side) => {
+        const result = score === 1 ? "win" : score === 0.5 ? "draw" : "loss";
+        finished(GAME, { fen, side, last: [], word: { win: "Won", draw: "Draw", loss: "Lost" }[result] });
+        return AFTER_GAME[result][m];
+      } });
   }
 
   return { state: s, next, game, mood, gameElo };
