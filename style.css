@@ -3084,7 +3084,7 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .book-desk:not(.two) .book-home { padding: 5px 8px; font-size: 0.78rem; text-align: left; }
 .book-desk:not(.two) .book-ctl { grid-area: ctl; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
 .book-desk:not(.two) .book-ctl .book-move { grid-column: 1 / -1; grid-row: 1; white-space: normal; font-size: 0.85rem; text-align: left; }
-.book-desk:not(.two) .book-panel .book-note { grid-area: note; height: 3.9em; font-size: 0.86rem; }
+.book-desk:not(.two) .book-panel .book-note { grid-area: note; height: auto; min-height: 4.2em; font-size: 0.86rem; }
 .book-desk:not(.two) .book-panel [data-memory] { grid-area: mem; }
 .book-desk.bare, .book-desk.bare.two { display: block; }
 .book-desk.bare.two .book-stage { max-width: 680px; margin: 0 auto; }      /* one page of a book, not lines across the whole window */
