@@ -184,6 +184,8 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-25", "home", "Game review: your real rating beside your name, and what you played like in this game without flattery"],
+  ["2026-12-25", "home", "Your rating in each part of the game stays close to your real rating"],
   ["2026-12-25", "squares", "Learn the squares: no letters and numbers beside the board any more, they gave the answer away"],
   ["2026-12-25", "courses", "Courses: a small red circle on the move that makes the line, then you play the whole line, single positions, and the whole line again"],
   ["2026-12-25", "endgames", "Endgames: every kind lists its courses and books, and on a computer you choose the ending on the big board"],

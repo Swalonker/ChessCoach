@@ -2765,8 +2765,10 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 @media (max-width: 480px) { .rv-game b { display: none; } .rv-game b + b { display: inline; } }     /* short, on one row with the move */
 .rv-trail { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 0 -5px; }
 .game-review.trying #ai-coach { display: none; }
-/* Game review: the rating each side played at, and playing on from a move against a bot. */
-.rv-elo { font-size: 0.85rem; font-weight: 700; color: var(--muted, #a89c8a); margin-right: 4px; white-space: nowrap; }
+/* Game review: the rating of each player, and playing on from a move against a bot. */
+.rv-elo { font-size: 0.85rem; font-weight: 600; color: var(--muted, #a89c8a); }
+.rv-like { margin-left: auto; font-size: 0.85rem; color: var(--muted, #a89c8a); }
+.rv-like b { color: var(--text); font-size: 1rem; }
 .rv-play { margin: 10px 0; width: 100%; }
 .rv-play span { font-weight: 500; opacity: 0.85; }
 .book-text > p { font-family: var(--display); font-size: 1.06rem; line-height: 1.65; margin: 0 0 0.9em; }
