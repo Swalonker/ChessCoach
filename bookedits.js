@@ -12,9 +12,9 @@
 //          paragraph (hold "p"), or up to the next cue.
 //   fen, moves, mark   for a side line or a diagram: its own new position, moves and drawing
 
-import * as core from "./core.js?v=20261228m";
-import * as account from "./account.js?v=20261228m";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261228m";
+import * as core from "./core.js?v=20261228o";
+import * as account from "./account.js?v=20261228o";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=20261228o";
 
 const SEEN = "e4c5.book-edits.";                 // the published changes as this device last saw them
 const DRAFTS = "chess-coach.book-drafts.";       // synced with the account, like every chess-coach.* entry

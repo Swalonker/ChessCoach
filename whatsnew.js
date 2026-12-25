@@ -160,6 +160,7 @@ export const NEW = [
   { id: "tactic-courses-4", date: "2026-12-25", view: "middlegame", title: "Middlegame: eight more full courses, on the discovered check, the X-ray attack, deflection, attraction, the sacrifice, clearance, interference and the in-between move" },
   { id: "opening-courses", date: "2026-12-25", view: "openings", title: "Openings: tap one and its course opens, with ideas, master games, your games and play beside it" },
   { id: "tactic-courses-5", date: "2026-12-25", view: "middlegame", title: "Middlegame: a full course for all 26 tactics now, with nine new ones, from the quiet move and zugzwang to the back rank and checkmates" },
+  { id: "plans-dragon", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Dragon pawns, a race or ...d5 from your Accelerated Dragon" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
