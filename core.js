@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261228s";
-import { Position, replay, headersOf } from "./position.js?v=20261228s";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261228s";
+import { Chess } from "./chess.js?v=20261228x";
+import { Position, replay, headersOf } from "./position.js?v=20261228x";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, playedOut, swing, takers, targets } from "./facts.js?v=20261228x";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -501,17 +501,6 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
 /** Accuracy (0-100) from the winning chances lost per move, on average: the usual curve. */
 export const accuracyOf = (loss) => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
 
-/**
- * The rating that usually goes with what a side lost per move, in centipawns: a curve fitted to games on
- * Lichess. 82 games of the coach's own levels lay on it too: from 1100 up to 2300 within about 200 points.
- * One game says little, so it is rounded to a hundred, and a short one (mostly opening) says nothing.
- */
-function playedLike(losses) {
-  if (losses.length < 12) return null;
-  const mean = losses.reduce((a, b) => a + b, 0) / losses.length;
-  return Math.round(Math.max(600, Math.min(2700, 3100 * Math.exp(-0.01 * mean))) / 100) * 100;
-}
-
 const REVIEW_BLOCK = 8;          // positions in a row for one engine: it remembers the one before
 const LABEL = { Best: "best", Excellent: "good", Good: "good", Inaccuracy: "inaccuracy", Mistake: "mistake", Blunder: "blunder" };
 export const SLIPS = ["inaccuracy", "mistake", "blunder"];
@@ -621,12 +610,10 @@ export function reviewFrom(plies, me, evs, known = null) {
     say(i, m.wp_before, m.tag === "Missed mate" ? MATE_CP : 0, m.best_pv);
     say(i + 1, m.wp_before - m.drop, m.tag === "Allowed mate" ? -MATE_CP : 0, m.refutation);
   }
-  const loss = { w: [], b: [] }, pawns = { w: [], b: [] };
-  const capped = (cp) => Math.max(-1000, Math.min(1000, cp));
+  const loss = { w: [], b: [] };
   const moves = plies.map((p, i) => {
     const mover = toMove(p.before), sign = mover === "w" ? 1 : -1, mine = mover === me, drop = lossOf(list, i, p), puzzle = found.get(i);
     loss[mover].push(drop);
-    pawns[mover].push(Math.max(0, capped(sign * list[i].cp) - capped(sign * list[i + 1].cp)));
     let label = LABEL[moveBadge(drop, list[i].pv[0] === p.uci)];
     if (puzzle) label = puzzle.severity.toLowerCase();
     else if (known && mine && drop >= MISTAKE_DROP && label !== "best") label = "inaccuracy";
@@ -651,7 +638,6 @@ export function reviewFrom(plies, me, evs, known = null) {
   if (known && known.moves) lost[mine] = known.avg_loss;
   const accuracy = (side) => (lost[side] == null ? null : Math.round(accuracyOf(lost[side])));
   return { moves, counts, get themes() { return costs(); }, accuracy: accuracy(mine), accuracy_by_side: { white: accuracy("white"), black: accuracy("black") },
-    rating_by_side: { white: playedLike(pawns.w), black: playedLike(pawns.b) },
     key_moments: [...slips].sort((a, b) => b.drop - a.drop).slice(0, 3).map((m) => m.ply).sort((a, b) => a - b),
     // For the graph: White's view, a mate as 2000.
     evals: list.map((e) => (e.mate != null || Math.abs(e.cp) >= MATE_CP ? Math.sign(e.cp) * 2000 : Math.max(-1800, Math.min(1800, e.cp)))) };
