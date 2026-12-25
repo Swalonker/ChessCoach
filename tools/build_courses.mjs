@@ -233,10 +233,10 @@ function build(course) {
       if (ids.has(id)) throw new Error(`${course.id}: line twice: ${name}`);
       ids.add(id);
       const line = { id, name, moves };
-      if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan);
+      if (src.plan) line.plan = planDrawings(board.fen(), src.as || course.side, src.plan, course.group === "book");
       if (src.steps.length) {
         if (!src.plan) throw new Error(`${course.id}: plan steps without a plan in "${name}"`);
-        line.plan.steps = planSteps(`${course.id}: "${name}"`, board.fen(), src.as || course.side, src.steps);
+        line.plan.steps = planSteps(`${course.id}: "${name}"`, board.fen(), src.as || course.side, src.steps, course.group === "book");
       }
       if (src.fen) line.fen = start;
       if (src.as && src.as !== course.side) line.as = src.as;
@@ -291,7 +291,7 @@ function build(course) {
   }
   for (const chapter of course.chapters) for (const line of chapter.lines) for (const m of line.moves) {
     if (!m.note) continue;
-    const { text, draw } = drawings(m.fen, m.uci, m.note);
+    const { text, draw } = drawings(m.fen, m.uci, m.note, course.group === "book");
     m.note = text;
     if (draw.length) m.draw = draw;
   }
@@ -314,7 +314,7 @@ function badMove(course, src, good, text) {
   });
   if (line[0].uci === good.uci) throw new Error(`${where}: the mistake ${line[0].san} is the course move`);
   const afterBad = new Chess(good.fen); afterBad.move(line[0].san);
-  const { text: said, draw } = drawings(afterBad.fen(), line[1].uci, why);
+  const { text: said, draw } = drawings(afterBad.fen(), line[1].uci, why, course.group === "book");
   const mark = (sans[0].match(/[?!]+$/) || ["?"])[0];
   if (!["?!", "?", "??"].includes(mark)) throw new Error(`${where}: mark ${mark} on ${sans[0]}: use ?!, ? or ??`);
   const out = { san: line[0].san, mark, uci: line[0].uci, line: line.slice(1), why: said };
@@ -324,30 +324,45 @@ function badMove(course, src, good, text) {
 
 // The plan at the end of a line, with arrows for the moves it names (yours in
 // blue, the other side's in red) and rings for squares, or the note's own marks.
-function planDrawings(fen, me, note) {
+function planDrawings(fen, me, note, book = false) {
   const own = [];
   const text = note.replace(/\[%(cal|csl)\s+([^\]]*)\]/g, (all, kind, list) => {
     for (const item of list.split(",").map((x) => x.trim()).filter(Boolean)) own.push({ kind, item });
     return "";
   }).replace(/\s+/g, " ").trim();
   const other = me === "w" ? "b" : "w";
-  if (own.length) return { text, draw: own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)) };
+  if (own.length) { const draw = own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)); if (!book && draw.length > FEW) console.log(`   (a plan with ${draw.length} marks of its own, more than ${FEW}: "${text.slice(0, 50)}")`); return { text, draw }; }
   const turn = (side) => { const f = fen.split(" "); if (f[1] !== side) { f[1] = side; f[3] = "-"; } return f.join(" "); };
-  const arrows = [], rings = [], seen = new Set();
+  const arrows = [], rings = [], seen = new Set(), named = [];
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
     if (/\binstead of\b/i.test(sentence)) continue;
-    const stop = STOPS.test(sentence);
-    for (const [, dots, tok] of sentence.matchAll(/(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g)) {
-      const sides = dots ? ["b"] : [me, other];
+    let gone = [];
+    for (const hit of sentence.matchAll(/(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g)) {
+      const [, dots, tok] = hit, stop = book ? STOPS.test(sentence) : isStopped(sentence, hit.index, hit[0]);
+      // "Bring the knight from d2 to f1 and g3": the way of the piece, not rings or a pawn move.
+      const trip = !book && SQUARE.test(tok) && /\bfrom $/.test(sentence.slice(0, hit.index)) && sentence.slice(hit.index + tok.length).match(/^ to ([a-h][1-8])(?: and ([a-h][1-8]))?\b/);
+      const walker = trip && new Chess(fen).get(tok);
+      if (walker) {
+        const stops = [tok, trip[1], trip[2]].filter(Boolean);
+        for (let i = 1; i < stops.length; i += 1) named.push(`${walker.color}:${stops[i - 1]}${stops[i]}`);
+        gone = [...gone, ...stops];
+        continue;
+      }
+      if (gone.includes(tok)) { gone.splice(gone.indexOf(tok), 1); continue; }
+      // "a knight on d5", "bring the knight to f3", "the e5 pawn": a square, not a pawn move.
+      const place = !book && !dots && SQUARE.test(tok) && /\b(on|to|at|into|through|via|the|eyes|towards?|over|against|hits?|guards?|controls?|covers?|squares,?)\s$/i.test(sentence.slice(0, hit.index));
+      const sides = place ? [] : dots ? ["b"] : !book && theirsStopped(sentence, hit.index) ? [other, me] : [me, other];
       let done = false;
       for (const side of sides) {
         const m = tryMove(turn(side), tok);
-        if (m && !seen.has(m)) { seen.add(m); arrows.push(`${stop ? "x" : ""}${side}:${m}`); done = true; break; }
+        if (m && !seen.has(m)) { seen.add(m); arrows.push(`${stop ? "x" : ""}${side}:${m}`); named.push(arrows[arrows.length - 1]); done = true; break; }
         if (m) { done = true; break; }
       }
-      if (!done && !seen.has(tok.slice(-2))) { seen.add(tok.slice(-2)); rings.push(`s:${tok.slice(-2)}`); }
+      if (!done && !seen.has(tok.slice(-2))) { seen.add(tok.slice(-2)); rings.push(`s:${tok.slice(-2)}`); named.push(rings[rings.length - 1]); }
     }
   }
+  // Two at most, in the order the plan names them (see FEW); books as before.
+  if (!book) return { text, draw: named.slice(0, FEW) };
   const keep = arrows.slice(0, 3);
   return { text, draw: [...keep, ...rings.slice(0, Math.max(1, 4 - keep.length - 1))].slice(0, 4) };
 }
@@ -355,7 +370,7 @@ function planDrawings(fen, me, note) {
 // "- Nf1 | why" lines: the plan's moves one by one, the other side waiting
 // (or replying, for a "...") in between. Each step keeps the position it is
 // played from, with the mover to move, so the board can walk through them.
-function planSteps(where, fen, me, list) {
+function planSteps(where, fen, me, list, book = false) {
   let pos = fen;
   return list.map((raw) => {
     const [mv, ...whyParts] = raw.split("|");
@@ -372,7 +387,7 @@ function planSteps(where, fen, me, list) {
     if (!m) throw new Error(`${where}: plan step ${san} is not legal`);
     pos = b.fen();
     const uci = m.from + m.to + (m.promotion || "");
-    const { text, draw } = drawings(before, uci, why);
+    const { text, draw } = drawings(before, uci, why, book);
     const out = { san: m.san, uci, why: text, fen: before };
     if (them) out.them = true;
     if (draw.length) out.draw = draw;
@@ -391,6 +406,50 @@ const SQUARE = /^[a-h][1-8]$/;
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const STOPS = /\b(safe from|stop|stops|prevent|prevents|avoid|avoids|against|never|cannot|can't|no more|before|harder)\b/i;
 const HITS = /\b(chase|chases|kick|hit|hits|attack|attacks|pin|pins|pressure|press|target|eyes|aim|aims|win|wins|threat)\b/i;
+// Outside the books: is the move named at `at` of the sentence one that is stopped, or not on yet?
+// The stop word stands before it ("Stop ...Bf5", "before ...e6") with no go word in between
+// ("Stop Nb5 and prepare ...c5": ...c5 is on), or right after it ("...d5 is harder now").
+const STOPPED = /\b(safe from|stops?|prevents?|avoids?|against|never|cannot|can't|hardly|no more|before)\b/gi, GOES = /\b(prepares?|ready|next|then|follows?|plays?|push|supports?)\b/i;
+const AFTERWARDS = /^\S*(?: \S+){0,3} (never|cannot|can't|no longer|no more|harder|impossible)\b/i;
+function isStopped(sentence, at, tok) {
+  const before = sentence.slice(0, at), last = [...before.matchAll(STOPPED)].pop();
+  if (last && !GOES.test(before.slice(last.index + last[0].length).replace(/^( \w+)? play\b/, ""))) return true;
+  return AFTERWARDS.test(sentence.slice(at + tok.length).split(/[,;:]/)[0]);
+}
+// "Stop Ne5": the other side's move, also where a piece of yours could go there.
+const theirsStopped = (sentence, at) => /\b(stops?|prevents?)\s+(\S+ (and|or) )?(\d+\.)?$/i.test(sentence.slice(0, at));
+// What the moved piece now hits, as the words name it, first named first: next to a "hits" word,
+// the kind ("Pin the bishop", "Hit the base of the chain", "keep the knight under attack"), the
+// centre for a piece on d4, d5, e4 or e5 ("hits back in the centre"), and "Check" for the king.
+// A kind tied to a square ("the c4 pawn", "the knight on d5") names that square, the kind the move
+// took is gone, and the moved piece's own kind before the word is the piece itself ("The knight
+// jumps in. It is hard to chase"). One arrow, two for a fork ("Fork the bishop and the knight").
+const KIND = { p: /\b(pawns?|chain)\b/i, n: /\bknights?\b/i, b: /\bbishops?\b/i, r: /\brooks?\b/i, q: /\bqueens?\b/i, k: /(?!)/ };
+const CENTRE = /\b(centre|center)\b/i, MIDDLE = ["d4", "d5", "e4", "e5"], FORK = /\b(fork|forks)\b/i;
+const TIED = /\b[a-h][1-8][- ](pawn|knight|bishop|rook|queen|king)s?\b|\b(pawn|knight|bishop|rook|queen|king)s? on [a-h][1-8]\b/gi;
+function hitsNamed(text, reach, made) {
+  const blank = text.replace(TIED, (w) => " ".repeat(w.length)), spans = [];
+  for (const h of text.matchAll(new RegExp(`${HITS.source}|${FORK.source}`, "gi"))) {
+    const start = Math.max(0, h.index - 40, text.lastIndexOf(". ", h.index) + 1);
+    const stop = Math.min(h.index + 48, ...[".", "!", "?", ";", ":"].map((c) => text.indexOf(c, h.index)).filter((i) => i >= 0));
+    spans.push({ start, before: blank.slice(start, h.index), word: h.index, after: blank.slice(h.index, stop) });
+  }
+  const check = text.search(/\bchecks?\b/i);
+  const at = (m) => {
+    if (m.captured === "k") return check < 0 ? Infinity : check;
+    if (m.captured === made.captured) return Infinity;
+    let best = Infinity;
+    for (const sp of spans) {
+      const before = m.captured !== made.piece && sp.before.match(KIND[m.captured]), after = sp.after.match(KIND[m.captured]);
+      const mid = MIDDLE.includes(m.to) && (sp.before + sp.after).match(CENTRE);
+      if (before) best = Math.min(best, sp.start + before.index);
+      if (after) best = Math.min(best, sp.word + after.index);
+      if (mid) best = Math.min(best, sp.start + mid.index);
+    }
+    return best;
+  };
+  return reach.map((m) => ({ m, at: at(m) })).filter((x) => x.at < Infinity).sort((a, b) => a.at - b.at).slice(0, FORK.test(text) ? 2 : 1);
+}
 
 function flipTurn(fen) {
   const f = fen.split(" ");
@@ -420,68 +479,99 @@ function marks(text, mine) {
   return { text: rest, draw, own: none || draw.length > 0 };
 }
 
-// "{? problem [marks] | hint}" before a move from `before`: { think, see, hint }.
+// "{? problem [marks] | hint}" before a move from `before`: { think, see, hint }. The marks
+// are the problem's own, as written (the builder says so when there are more than FEW), and
+// never from the hint, which comes later.
 function problem(raw, before) {
   const cut = raw.indexOf("|"), ask = cut < 0 ? raw : raw.slice(0, cut), hint = cut < 0 ? "" : raw.slice(cut + 1).replace(/\s+/g, " ").trim();
   const { text, draw } = marks(ask, before.split(" ")[1]);
   if (!text) throw new Error(`a problem without words before a move from ${before}`);
+  if (draw.length > FEW) console.log(`   (a problem with ${draw.length} marks, more than ${FEW}: "${text.slice(0, 50)}")`);
   return hint ? { think: text, see: draw, hint } : { think: text, see: draw };
 }
 
-function drawings(before, uci, note) {
+// Two marks at most on a board, in the order the words name them (Sebastian, 2026-12-24:
+// "I think there's too many arrows now and sometimes a square will light up but it only
+// gets mentioned way later"): a square named at the end of a long note stays dark. Books
+// keep their own way (three, arrows first): the books are read along with a voice.
+const FEW = 2;
+
+function drawings(before, uci, note, book = false) {
   const board = new Chess(before);
   const mover = board.turn(), other = mover === "w" ? "b" : "w";
   const { text, draw: pinned, own } = marks(note, mover);
   const made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   const after = board.fen(), to = made.to;
-  if (own) return { text, draw: pinned };
-  const arrows = [], rings = [], seen = new Set();
-  const add = (list, v) => { if (!seen.has(v.replace(/^x/, ""))) { seen.add(v.replace(/^x/, "")); list.push(v); } };
+  // The note's own marks, as written: whoever pins three squares means all three (the builder says so).
+  if (own) {
+    if (!book && pinned.length > FEW) console.log(`   (a note with ${pinned.length} marks of its own, more than ${FEW}: "${text.slice(0, 50)}")`);
+    return { text, draw: pinned };
+  }
+  // "The same idea as against 2.c3": a move of another opening, not of this board.
+  const words = book ? text : text.replace(/\b(?:as|like) (?:against|after) \d.*?(?=[,;:]|[.!?](?:\s|$)|$)/g, (m) => " ".repeat(m.length));
+  // Every mark with the place in the text where it is named.
+  const named = [], seen = new Set();
+  const add = (v, at, ring = false) => { const k = v.replace(/^x/, ""); if (!seen.has(k)) { seen.add(k); named.push({ v, at, ring }); } };
   // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow.
-  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+  let offset = 0;
+  for (const sentence of words.split(/(?<=[.!?])\s+/)) {
+    const from = words.indexOf(sentence, offset);
+    offset = from + sentence.length;
     if (/\binstead of\b/i.test(sentence)) continue;     // what is not played
-    const stop = STOPS.test(sentence);
     const re = /(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g;
-    for (const [, dots, tok] of sentence.matchAll(re)) {
+    for (const hit of sentence.matchAll(re)) {
+      const [, dots, tok] = hit, at = from + hit.index;
+      const stop = book ? STOPS.test(sentence) : isStopped(sentence, hit.index, hit[0]);
       if (SQUARE.test(tok)) {
         if (tok === to || tok === made.from) continue;           // the move itself is on the board already
         // "...b5": a pawn move of Black's.
         const push = dots && tryMove(mover === "b" ? flipTurn(after) : after, tok);
-        if (push) { add(arrows, `${stop ? "x" : ""}b:${push}`); continue; }
+        if (push) { add(`${stop ? "x" : ""}b:${push}`, at); continue; }
         // A square: an arrow from the moved piece if it now covers or reaches it, else a ring.
         const covers = made.piece !== "k" && board.attackers(tok, mover).includes(to);
         const reaches = made.piece !== "k" && new Chess(flipTurn(after)).moves({ square: to, verbose: true }).some((m) => m.to === tok);
-        if (covers || reaches) add(arrows, `${mover}:${to}${tok}`);
-        else add(rings, `s:${tok}`);
+        if (covers || reaches) add(`${mover}:${to}${tok}`, at);
+        else add(`s:${tok}`, at, true);
         continue;
       }
       // A move: whose? "...Bf5" is Black's. Otherwise the side that can play it.
       const tries = dots ? [["b", mover === "b" ? flipTurn(after) : after]] : [[mover, flipTurn(after)], [other, after]];
+      if (!book && theirsStopped(sentence, hit.index)) tries.reverse();
       let done = false;
       for (const [side, fen] of tries) {
         const m = tryMove(fen, tok);
-        if (m) { add(arrows, `${stop ? "x" : ""}${side}:${m}`); done = true; break; }
+        if (m) { add(`${stop ? "x" : ""}${side}:${m}`, at); done = true; break; }
       }
-      if (!done && tok.slice(-2) !== to) add(rings, `s:${tok.slice(-2)}`);
+      if (!done && tok.slice(-2) !== to) add(`s:${tok.slice(-2)}`, at, true);
     }
   }
-  // "Hit", "pin", "pressure": what the moved piece now attacks.
-  if (!arrows.length && HITS.test(text)) {
+  // "Hit", "pin", "pressure": what the moved piece now attacks. Outside the books one arrow, and
+  // only at what the words name, where they name it (see hitsNamed).
+  const word = words.match(HITS) || (!book && words.match(FORK));
+  if (!named.some((n) => !n.ring) && word) {
     const reach = new Chess(flipTurn(after)).moves({ square: to, verbose: true }).filter((m) => m.captured);
     reach.sort((a, b) => VALUE[b.captured] - VALUE[a.captured]);
-    for (const m of reach.slice(0, 2)) add(arrows, `${mover}:${to}${m.to}`);
+    if (book) for (const m of reach.slice(0, 2)) add(`${mover}:${to}${m.to}`, word.index);
+    else for (const { m, at } of hitsNamed(words, reach, made)) add(`${mover}:${to}${m.to}`, at);
   }
-  // Three marks at most, arrows first: more than that is noise on a phone.
-  const from = new Set();
   // One arrow per pawn: "...d6 or ...d5" shows the first.
-  const keep = arrows.filter((a) => {
-    const f = a.split(":")[1].slice(0, 2), piece = board.get(f);
+  const pawns = new Set();
+  const once = (v) => {
+    if (v.startsWith("s:")) return true;
+    const f = v.split(":")[1].slice(0, 2), piece = board.get(f);
     if (!piece || piece.type !== "p") return true;
-    if (from.has(f)) return false;
-    from.add(f);
+    const hit = board.get(v.split(":")[1].slice(2, 4));
+    if (!book && hit && hit.color !== piece.color) return true;   // what a pawn hits: a fork shows both
+    if (pawns.has(f)) return false;
+    pawns.add(f);
     return true;
-  }).slice(0, 3);
-  return { text, draw: [...keep, ...rings.slice(0, Math.min(2, 3 - keep.length))] };
+  };
+  if (book) {
+    // Three marks at most, arrows first: more than that is noise on a phone.
+    const keep = named.filter((n) => !n.ring).map((n) => n.v).filter(once).slice(0, 3), rings = named.filter((n) => n.ring).map((n) => n.v);
+    return { text, draw: [...keep, ...rings.slice(0, Math.min(2, 3 - keep.length))] };
+  }
+  return { text, draw: named.sort((a, b) => a.at - b.at).map((n) => n.v).filter(once).slice(0, FEW) };
 }
 
 // ---------------------------------------------------------------- Stockfish

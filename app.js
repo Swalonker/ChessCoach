@@ -973,9 +973,10 @@ async function homeRecommend() {
   }).join("");
   const pic = top && example(top.own);
 
-  // His picture across the top of the card (art/recommend-banner.webp, 4:1); no heading, no
-  // explaining lines (his words: "this over explaining ... don't do that").
-  box.innerHTML = `<picture><source media="(max-width: 700px)" srcset="art/recommend-banner-phone.webp?v=${ART_V}"><img class="rec-banner" src="art/recommend-banner.webp?v=${ART_V}" alt="" width="1344" height="756" onerror="this.remove()"></picture>
+  // His king picture (Sebastian, 2026-12-24: "more simple and modern"): the wide one on a computer, beside
+  // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
+  // lines (his words: "this over explaining ... don't do that").
+  box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
     <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
     ${roadButton()}
@@ -993,7 +994,7 @@ async function homeRecommend() {
         <div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, top.share)}%"></i></div>
           <div class="line"><span class="count">${percent(top.share)} of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
         <button class="btn" id="rec-practise">Practise ${esc(top.name.toLowerCase())}</button></div>
-    </div>` : ""}
+    </div>` : ""}</div>
     <div class="rec-tiles">${tiles()}</div>`;
   box.hidden = false;
   // The steps of your plan come from the account a moment later. The card doesn't wait for them, and the page under it stays where it is.
@@ -1912,10 +1913,12 @@ async function openOneGame(text, side = null, name = "") {
 }
 
 // What another app shares with this one (share_target in manifest.webmanifest): the link of a game, or its moves.
+// Or what someone sent as a link to the Analysis board (board.js makes them): /analysis?fen=…&color=black.
 function sharedText() {
   const given = new URLSearchParams(location.search), text = ["share-url", "share-text", "share-title"].map((part) => given.get(part)).filter(Boolean).join("\n");
-  if (text) history.replaceState(history.state, "", location.pathname);
-  return text;
+  const fen = given.get("fen"), side = /^(black|white)$/.exec(given.get("color") || "");
+  if (text || fen) history.replaceState(history.state, "", location.pathname);
+  return text || (fen ? `${fen}${side ? `?color=${side[0]}` : ""}` : "");
 }
 async function openShared(text) {
   track("shared");
@@ -10575,10 +10578,12 @@ function leaveBook() {
 // Learn > Endgames: the endgame path (endpath.js). The list it replaced, showEndgames,
 // is still one button away on that page (e4c5.org/endgames/courses).
 function endDeps() {
+  const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
   return { view, loading, setNav, track, stillBoard, overlay, MINE, THEIRS, WRONG, canFetch, V: VERSION.replace(/\./g, ""),
     games: () => state.games, plies: gameMoves, courseIndex,
     review: (game, at, back) => reviewLoadedGame(game, { at, back, backLabel: "Back to the ending" }),
     play: (index, back) => showEndgame(index, { back }),
+    runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
     puzzles: (type, back) => startTactics(type.puzzles, type.name, back),
     oldPage: () => go(showEndgames), home: () => go(showHome),
     openCourse: (id) => showCourse(courseDeps(), id) };
@@ -10672,9 +10677,9 @@ function openOpenings(id, step) {
 // The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
 function roadButton() {
   const d = roadToday(doneToday()), lit = d.streak.today;
-  const flame = d.streak.count ? `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg><b>${d.streak.count}</b>` : "";
+  const flame = d.streak.count ? `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg><b aria-hidden="true">${d.streak.count}</b><span class="unseen">, ${d.streak.count} ${d.streak.count === 1 ? "day" : "days"} in a row</span>` : "";
   const dots = Array.from({ length: d.of }, (x, k) => `<i${k < d.done ? ' class="done"' : ""}></i>`).join("");
-  return `<button class="rec-road${lit ? " lit" : ""}" id="rec-road" aria-label="Road to 2000, today ${d.done} of ${d.of}">Road to 2000${newTag("road-daily")}${flame}<span class="rec-day">${dots}</span> <span aria-hidden="true">&#8250;</span></button>`;
+  return `<button class="rec-road${lit ? " lit" : ""}" id="rec-road">Road to 2000${newTag("road-daily")}${flame}<span class="unseen">, today ${d.done} of ${d.of}</span><span class="rec-day" aria-hidden="true">${dots}</span> <span aria-hidden="true">&#8250;</span></button>`;
 }
 
 // The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
@@ -10895,6 +10900,7 @@ function openScout() {
   await early.free();
   const shared = sharedText();
   if (account.snapshot().recovery) openAccount();
+  else if (shared && routes.on && routes.here.view === "board") openBoard({ text: shared });       // a position by its link
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
   else if (shared) openShared(shared);
   else if (greetingDue()) morning(synced).then(rememberSeenGames);
