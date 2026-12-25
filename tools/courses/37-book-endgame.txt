@@ -9,11 +9,15 @@ audio: bm_lewis
 order: 6
 level: All levels
 cover: 6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1
-blurb: The endings that decide real games, from the first mates to rook endings and queen against rook. Every idea is on the board, and every chapter ends with puzzles you play.
+blurb: The endings you need on the way to 2000, from the first mates to queen and pawn endings and the rule of two weaknesses. Every idea is on the board, and every chapter ends with puzzles you play.
 // Written for this site, in our own words, with our own selection and order. The positions are
 // general endgame theory (Lucena, Philidor, Reti and so on: positions and moves are facts) or were
 // set up for this book. No text comes from another endgame book. Every line is checked with
 // Stockfish: node tools/build_courses.mjs --check --only=book-endgame
+// Part III (chapters 10 to 17) is checked move by move with the Syzygy tablebases wherever five
+// pieces or fewer are left (and in some endings with six), and with Stockfish 17 otherwise. Two
+// played games are used (moves are facts): Capablanca against Tartakower, New York 1924, and
+// Schlage against Ahues, Berlin 1921.
 // "test: yes" = the position is a puzzle at the end of the chapter and is not in the reading.
 
 part: Part I | 1 | The lone king
@@ -55,11 +59,11 @@ fen: 3k4/8/3K4/3BB3/8/8/8/8 w - - 0 1
 # Bishop and knight
 | This is the hardest of the basic mates, and you may play for years without needing it. It is worth one careful look all the same, because no other ending shows so well how pieces share the work.
 | A bishop only ever attacks squares of one colour. So the mate is only possible in a corner of that colour. The bishop here runs on the light squares, and that means a8 or h1. A clever defender knows this and sits in a dark corner. White has to lead him along the edge from the wrong corner to the right one.
-| Watch how the squares are shared. The bishop takes the light ones, the knight takes the dark ones, and the king stands close and holds the door.
 ## To the light corner
+| Watch how the squares are shared. The bishop takes the light ones, the knight takes the dark ones, and the king stands close and holds the door.
 fen: 5k2/5N2/5K2/8/4B3/8/8/8 w - - 0 1
 1. Bh7 {The bishop takes g8. The black king cannot go back to the dark corner on h8.} 1... Ke8 2. Ne5 {The knight takes d7 and f7.} 2... Kd8 {He runs, and for a moment it looks as if he gets away.} 3. Ke6 {White's king goes with him.} 3... Kc7 4. Nd7 {This is the best square of the knight. It takes b6, b8 and c5, all of them dark.} 4... Kb7 5. Bd3 {The bishop takes a6 and b5, both light.} 5... Kc6 6. Ba6 {It moves closer and takes b7 too. Black has one square left.} 6... Kc7 7. Bb5 {Now c6 is gone.} 7... Kd8 {He is back on the last rank.} 8. Nf6 {The knight takes e8 and d7, so there is no way back towards h8.} 8... Kc7 9. Nd5+ Kd8 10. Kd6 {White's king stands opposite.} 10... Kc8 11. Ke7 {He may only go towards a8.} 11... Kb7 12. Kd7 Kb8 13. Ba6 {The bishop takes b7 and c8. The room is now three squares big.} 13... Ka7 14. Bc8 Kb8 15. Nb4 {The knight turns around for the last job. It wants to go to c6.} 15... Ka7 16. Kc7 {White's king takes b8 and b6.} 16... Ka8 17. Bb7+ Ka7 18. Nc6# {Mate. The knight gives the check and covers b8, the bishop covers a8 and a6, and the king protects the bishop.}
-| Do not learn these moves by heart. You can play this mate against the engine on the Endgames page. Ask yourself one question on every move: which squares does he still have, and which piece can take one of them away? If you do that, he walks to the corner of your bishop by himself.
+| Do not learn these moves by heart. You can play this mate against the engine on the Endgames page. Ask one question on every move: which squares does he still have, and which piece can take one of them away? If you do that, he walks to the corner of your bishop by himself.
 
 ## Two moves from mate
 test: yes
@@ -123,7 +127,9 @@ as: w
 ## The king goes first
 fen: 8/8/4k3/8/8/3K4/3P4/8 w - - 0 1
 1. Ke4 (Kc4 Kd4) {The king steps onto a key square. The pawn has not moved yet, and it does not need to.} 1... Kd6 2. Kd4 {White takes the opposition.} 2... Ke6 3. Kc5 {When Black steps to one side, White goes past him on the other.} 3... Kd7 4. Kd5 Ke7 5. Kc6 {The king is far ahead of the pawn. That is how it should look.} 5... Ke6 6. d4 {The pawn follows, and its key squares move up with it.} 6... Ke7 7. d5 Kd8 8. Kd6 {The king stays in front.} 8... Ke8 9. Kc7 {It steps aside to c7 and guards the road through d7 and d8.} 9... Ke7 10. d6+ Ke6 11. d7 {The next move makes a queen.}
+| White's king went first. It took the opposition, stepped past Black's king, and went to c6, far ahead of its pawn. Only then did the pawn move to d4. The king kept the road free and stepped aside to c7 at the right moment, and so the pawn went to d7. The next move makes a queen.
 | Beginners push the pawn first and bring the king later. Try it once in your head. With the pawn on d4 and the king behind it, Black's king stands in front and never leaves. The pawn move cannot be taken back, but a king move can.
+|? w 8/8/8/3k4/3P4/3K4/8/8 w - - 0 1 ; ; The pawn went first: Black's king stands in front of it, and it is a draw
 
 # Losing a move on purpose
 | Sometimes a position would be won if only the other side had to move. You cannot pass in chess. But a king with more room than the other king can take a longer road to the same square, and so lose a move on purpose.
@@ -133,6 +139,7 @@ fen: 8/8/4k3/8/8/3K4/3P4/8 w - - 0 1
 ## Around the triangle
 fen: 2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1
 1. Kd4 {The first side of the triangle.} 1... Kd8 2. Kc4 {The second side. White can go to c5 or to d5 from here, and Black cannot be ready for both.} 2... Kc8 3. Kd5 {The triangle is closed. This is the position from the start, but now Black has to move.} 3... Kc7 4. Kc5 {Black must step back again.} 4... Kc8 5. Kb6 {White's king gets in and attacks the pawn on a6.} 5... Kb8 6. Kxa6 {White has two pawns more, and they cannot be stopped.}
+| White's king went round the triangle, and when it stood on d5 again, Black had to move. Then it walked in by b6 and took the pawn on a6.
 | If Black goes to the other side at move three, White's king stays in the middle and the c-pawn gets home.
 |? w @5 ; Kd8 Kd6 Kc8 c7 Kb7 Kd7 ; Black goes to d8: White faces him, and the pawn cannot be stopped
 | The trick works whenever your king has three squares to walk on and the other king has only two. So if you are winning and nothing seems to move, take a walk.
@@ -197,13 +204,13 @@ fen: 8/8/2k5/1pP2p1p/1P3P1P/8/5K2/8 w - - 0 1
 
 # The breakthrough
 | Three pawns stand against three, and nobody has a passed pawn. The black king is far away. White can make a passed pawn by force, and it costs two pawns.
-| This works because White's pawns are close to the end of the board. Black takes two of them, but his own pawns still have a long way to go.
 ## Three against three
+| This works because White's pawns are close to the end of the board. Black takes two of them, but his own pawns still have a long way to go.
 fen: 7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1
-1. b6 {The pawn in the middle goes first. Black has to take it, and he can do that in two ways.} 1... cxb6 2. a6 {Now the pawn on the side that he took away from.} 2... bxa6 3. c6 {The road is open.} 3... Kg7 4. c7 Kf7 5. c8=Q {White has a queen, and Black's king was three files too far away.}
+1. b6 {The pawn in the middle goes first. Black has to take it, and he can do that in two ways.} 1... cxb6 2. a6 {Black took with his c-pawn, so the a-pawn goes next. It pulls the pawn on b7 to the side.} 2... bxa6 3. c6 {The road is open.} 3... Kg7 4. c7 Kf7 5. c8=Q {White has a queen, and Black's king was three files too far away.}
 | If Black takes the other way, White does the same thing on the other side.
 |? w @1 ; axb6 c6 bxc6 a6 ; Black takes with the a-pawn, so the a-file is the one that opens
-| Learn the order: the middle pawn first, then the pawn on the side where nobody captured. Before you start, look at the black king. If he can get back to the passed pawn, you have only lost two pawns.
+| Learn the order: the middle pawn first, then the pawn on the side where Black's pawn stayed at home. Before you start, look at the black king. If he can get back to the passed pawn, you have only lost two pawns.
 
 # Two pawns against a rook
 | People say that a rook is worth five pawns. There is one picture in which two pawns beat a rook all by themselves. They stand side by side on the sixth rank, and the other king is too far away to help.
@@ -261,16 +268,18 @@ part: Part I | 4 | Draws worth knowing
 | A pawn down in the endgame is not the end of the game. There are a few positions in which the extra pawn, or even an extra bishop, is worth nothing. If you know them, you know where to run when things go badly. If you are the one who is winning, you know what to avoid.
 | In this chapter you play the side that is worse.
 |_ When you are losing, trade pawns. When you are winning, trade pieces.
-| Everything in the second chapter was about pawns with room on both sides. A pawn on the edge has only one side. The white king cannot go around, so the black king gets into the corner and nobody can get it out.
+| Everything in the second chapter was about pawns with room on both sides. A pawn on the edge has only one side.
 ## Safe in the corner
+| The white king cannot go around, so the black king gets into the corner and nobody can get it out.
 as: b
 fen: 1k6/8/2K5/P7/8/8/8/8 b - - 0 1
 1... Ka7 {Black goes to the corner. Nothing else matters.} 2. Kb5 Ka8 {In the corner he is safe.} 3. Kb6 {In front of any other pawn this king would win.} 3... Kb8 4. a6 Ka8 {Back to the corner again.} 5. a7 {Black has no move and is not in check. It is stalemate.}
 | So a pawn on the edge wins only if the defending king cannot reach the corner. If you have the choice, keep a pawn nearer to the middle and trade the one on the edge.
 
 # A king in front of its own pawn
-| The edge has a second trick. Here Black's king is not even in the corner, and White's king stands in front of the pawn, which is normally where it should be. But on the edge a king in front of its pawn can be locked in.
+| The edge has a second trick. Here Black's king is not even in the corner, and White's king stands in front of the pawn, which is normally where it should be.
 ## Locked in
+| But on the edge a king in front of its pawn can be locked in.
 as: b
 fen: 8/7K/8/5k1P/8/8/8/8 b - - 0 1
 1... Kf6 {Black does not chase the pawn. He guards the way out.} 2. h6 Kf7 {White's king has only h8 to go to.} 3. Kh8 Kf8 {Black steps with him.} 4. h7 Kf7 {White has shut himself in, and there is no move left. Stalemate.}
@@ -417,12 +426,13 @@ part: Part II | 6 | Bishops and knights
 as: b
 fen: 8/2k5/8/2P1P3/3K4/5b2/8/4B3 w - - 0 1
 1. Bh4 {White waits for a good moment.} 1... Kc6 {The king stops the c-pawn. It stands on a light square, where White's bishop cannot touch it.} 2. Ke3 Bd5 {The bishop stops the e-pawn from a light square too.} 3. Kf4 Bc4 {Black moves the bishop along the diagonal and never lets go of e6.} 4. Kg5 Bd5 5. Kf6 Bc4 {White's king has come as far as it can.} 6. e6 {The only try.} 6... Bxe6 {Black gives the bishop for the pawn, and the last pawn is not enough.} 7. Kxe6 Kxc5 {Both pawns are gone. It is a draw.}
+| Black's king went to c6 and his bishop to d5, and from there they held both pawns. White's king walked to f6 and found no way in. When the pawn went to e6 at last, Black gave his bishop for it and took the other pawn with his king.
 | So if you are two pawns behind, look for the trade that leaves bishops of opposite colours. And if you are ahead, avoid it, or keep the rooks on the board as well.
 !? 11 3 | White has pushed his pawn to e6. What does Black do? | He gives the bishop for it and takes the other pawn with the king | He moves the bishop to safety ~ Then the pawn walks on, and nobody can stop it. | He pushes White's king back first ~ A bishop on the light squares can do that, but the pawn on e6 does not wait.
 
 # Bishops on the same colour
 | When both bishops run on the same colour, they can fight for a square. That changes everything. One extra pawn is often enough now.
-| White's pawn on b7 needs one more step. Black's bishop guards b8 from far away, along the diagonal from h2. White's king cannot chase a bishop. But White's bishop can stand in its way: first on a7, and then on b8.
+| White's pawn on b7 needs one more step. Black's bishop stands on h2 and guards the last square from far away, along the whole diagonal. White's king cannot chase a bishop. But White's bishop can stand in its way: first on a7, and then on b8.
 | Black knows this too, so his king runs over to guard a7. White has to gain a single move. The Italian Luigi Centurini worked out endings of this kind in the nineteenth century, and the idea is always the same: attack the other bishop at the moment when it hurts.
 ## One move to gain
 fen: 2K5/1P6/2k5/8/8/8/7b/4B3 w - - 0 1
@@ -452,6 +462,7 @@ fen: 8/8/8/7n/k7/8/1B3KP1/8 w - - 0 1
 ## The slow knight
 fen: 8/5pk1/4n1p1/7p/P6P/2N3P1/5PK1/8 w - - 0 1
 1. a5 {The pawn goes first and gives Black's knight a job.} 1... Nc7 {It has to watch the road of the pawn.} 2. Ne4 {White's knight goes to the middle. It keeps the black king away from f6 and d6.} 2... Kf8 3. Kf3 {Both kings walk to the middle.} 3... Ke7 4. Ke3 Kd7 5. Kd4 Kc6 {Black's king goes after the pawn himself.} 6. Ke5 {And White's king goes the other way. You know this trade from chapter three.} 6... Kb5 7. Nd6+ {The knight comes along with a check.} 7... Kxa5 8. Nxf7 {Black has taken one pawn, but on the other side everything falls.} 8... Kb6 9. Kf6 Kc6 10. Kxg6 {White has three pawns against one, and Black's king is far away.}
+| The pawn went to a5 and gave Black's knight a job. Both kings walked to the middle, and then Black's king went to b5 to win the pawn himself. He took the pawn, but White's king and knight took two pawns on the other side.
 | So when you have to decide if a knight ending is good for you, take both knights off the board in your head and look at the pawns. If you would win the pawn ending, you will usually win the knight ending too.
 
 ## The knight as bait
@@ -491,8 +502,9 @@ fen: 8/8/8/8/3B4/5k2/r7/6K1 w - - 0 1
 |? w @3 ; Kf4 Kg2 Ra2+ Bf2 ; Black's king steps back, and White's king is free
 
 # The wrong corner
-| Now the other corner. Black has the bishop, and it runs on the dark squares. His king stands beside h8, which is a dark corner. The trick with the stalemate does not work here, because Black always has one king move left, and it is a bad one.
+| Now the other corner. Black has the bishop, and it runs on the dark squares. The corner on h8 is dark as well, and Black's king stands right beside it.
 ## The bishop cannot help
+| The trick with the stalemate does not work here, because Black always has one king move left, and it is a bad one.
 fen: 6k1/8/6K1/2b5/8/8/8/3R4 w - - 0 1
 1. Rd8+ Bf8 {The bishop has to step in between.} 2. Ra8 {White waits on the same rank. The bishop cannot move, so the king has to.} 2... Kh8 {His only move.} 3. Rxf8# {Mate.}
 | Before you trade down to a rook against a bishop, look at the corners. If you have the bishop, your king runs to the corner that the bishop cannot reach. If you have the rook, you cut him off and push him to the other one.
@@ -561,8 +573,9 @@ fen: 8/8/8/1K6/8/8/3pk3/6Q1 w - - 0 1
 !? 8 1 | Black's king stands in front of its own pawn. What does White use this moment for? | A step with the king, because the pawn cannot move | Another check ~ The king would come out, and White's own king is still far away. | Taking the pawn with the queen ~ The pawn is protected by the king.
 
 # The two pawns that escape
-| On the other files Black has a trick. Here the pawn stands on c2 and it is Black who plays. If White checks from the b-file, Black does not block his pawn. He goes into the corner and leaves the pawn behind.
+| On the other files Black has a trick. Here the pawn stands on c2, White's queen checks from the b-file, and it is Black's turn.
 ## A pawn on the c-file
+| Black does not block his own pawn. His king goes to a1 and leaves the pawn behind. White checks again, the king steps back to b1, and nothing has changed. In the end White takes the pawn, and it is stalemate.
 as: b
 fen: 8/6K1/8/8/8/1Q6/2p5/1k6 b - - 0 1
 1... Ka1 {The king steps into the corner and offers the pawn.} 2. Qc3+ Kb1 {It comes back as soon as it is checked.} 3. Qb3+ Ka1 {Again. White cannot win a move for the king, because the pawn is never blocked.} 4. Qxc2 {And if White takes, Black has no move. It is stalemate.}
@@ -570,11 +583,12 @@ fen: 8/6K1/8/8/8/1Q6/2p5/1k6 b - - 0 1
 
 # Queen against rook
 | This ending has no pawns at all. The queen wins, but only because of zugzwang. Black's king and rook stand close together and protect each other. If it were Black's move, he would have to break that up.
-| It is White's move. So White makes a small triangle with the queen and comes back to the same square, and then it is Black's turn. It is the trick from chapter two, this time with a queen. Philidor already knew it in the eighteenth century.
 ## The queen walks a triangle
+| It is White's move. So White makes a small triangle with the queen and comes back to a5, and then it is Black's turn. The rook has to leave its king. It goes to b1, and now the queen gives check after check, until she attacks the king and the rook at the same time. Then she wins the rook.
 fen: 1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1
-1. Qe5+ {The triangle begins.} 1... Ka8 2. Qa1+ {The second corner.} 2... Kb8 3. Qa5 {The queen is back on a5, and everything is as it was, except that Black has to move.} 3... Rb1 {The rook has to leave the king, and now it can be caught.} 4. Qe5+ {The queen gives checks until king and rook stand on the same line.} 4... Ka7 5. Qd4+ Ka8 6. Qh8+ {From the far corner.} 6... Ka7 7. Qh7+ {The queen attacks the king and looks at the rook on b1 along the diagonal.} 7... Ka8 8. Qxb1 {The rook is gone.}
-| You do not have to remember the checks. Remember the picture: White's queen on a5, White's king on c6, Black's king on b8 and rook on b7, Black to move. If you can reach it, you will find the rest at the board.
+1. Qe5+ {The triangle begins.} 1... Ka8 2. Qa1+ {The second corner.} 2... Kb8 3. Qa5 {The queen is back on a5, and everything is as it was, except that Black has to move.} 3... Rb1 {The rook has to leave the king, and now it can be caught.} 4. Qe5+ {The queen gives checks until she attacks the king and the rook at the same time.} 4... Ka7 5. Qd4+ Ka8 6. Qh8+ {From the far corner.} 6... Ka7 7. Qh7+ {The queen attacks the king and looks at the rook on b1 along the diagonal.} 7... Ka8 8. Qxb1 {The rook is gone.}
+| This is the trick from chapter two, this time with a queen. Philidor already knew it in the eighteenth century.
+| You do not have to remember the checks. Remember the picture. On move three Black had to play, and the pieces stood like this: White's queen on a5, White's king on c6, Black's king on b8 and his rook on b7. If you can reach it, you will find the rest at the board.
 
 # Checks that never end
 | A queen can also save a game that is completely lost. She only needs two squares from which she can give check for ever.
@@ -582,6 +596,7 @@ fen: 1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1
 ## Two squares are enough
 fen: 6k1/pp4p1/2p5/7Q/8/8/1q4PP/7K w - - 0 1
 1. Qe8+ {The king has one square.} 1... Kh7 2. Qh5+ {And again he has only one.} 2... Kg8 3. Qe8+ Kh7 4. Qh5+ {Black cannot get out, and White does not have to stop. It is a draw.}
+| The queen went to e8 with check, then to h5, back to e8, and to h5 again. Black's king had two squares and no way out.
 | This is called perpetual check. If you are losing with queens on the board, look for it before you look for anything else. If you are winning, ask the other question on every move: where can my king hide?
 !? 0 4 | Black has two pawns more and threatens mate. What does White do? | He gives checks on e8 and h5, over and over | He defends the first rank with the queen ~ That stops the mate, but Black keeps two extra pawns and wins slowly. | He makes a hole for his king with the h-pawn ~ That stops the mate too, and Black still has two pawns more.
 
@@ -615,12 +630,12 @@ part: Part II | 9 | Finding the plan
 | You now know the positions that an endgame can end in. The last question is what to do before that, when there are still pawns on both sides and nothing is decided. There are only a few plans, and you can go through them one by one.
 | First, bring the king to the middle. It was hiding for the whole game, and now nobody can mate it. Second, look for a passed pawn, or for the place where you can make one. Third, ask which trade helps you. If you are ahead, trade pieces and keep the pawns. Fourth, do not hurry. If your opponent cannot do anything, improve your position first and act later.
 |_ King to the middle, make a passed pawn, trade the right piece, and take your time.
-| White has one more pawn, and there is a rook on each side. Rook endings are often drawn, even with an extra pawn. Pawn endings with an extra pawn are usually won. So White trades the rooks at the first chance.
-| Then the extra pawn on the left does what it did in chapter three. It calls the black king away from the other side.
 ## From a rook ending to a pawn ending
+| White has one more pawn, and there is a rook on each side. Rook endings are often drawn, even with an extra pawn. Pawn endings with an extra pawn are usually won. So White trades the rooks at the first chance.
+| Then both kings walk to the middle, and White's king goes to d3. The extra pawn goes to b4. On the right the pawns stop each other, move by move, until Black has no safe pawn move left. Then the pawn goes to b5 and to b6. It does what it did in chapter three and calls the black king away. Black's king takes it, and White's king walks the other way, over e5 to f6. All the black pawns fall.
 fen: 3rk3/5ppp/8/8/8/8/1P3PPP/3R2K1 w - - 0 1
 1. Rxd8+ {White trades the last pieces and reaches an ending that we know.} 1... Kxd8 2. Kf1 {Now the king goes to the middle.} 2... Kd7 3. Ke2 Kd6 4. Kd3 {White gets there first.} 4... Kd5 5. b4 {The passed pawn moves, and Black's king has to look at it.} 5... f5 6. f4 {White stops Black's pawns before they become annoying.} 6... g6 7. g3 h6 8. h4 {Black is running out of pawn moves.} 8... h5 9. b5 {And here is the call.} 9... Kc5 10. b6 {Black must go after it.} 10... Kxb6 11. Kd4 {White's king walks to the other side.} 11... Kc6 12. Ke5 Kd7 13. Kf6 {All the black pawns fall.}
-| Look at the first move again. White did not win anything with it. It only changed a difficult ending into an easy one. Before you make a trade, imagine the board without those two pieces and ask who is happy.
+| Look at the first position again. With his first move White did not win anything. He only changed a difficult ending into an easy one. Before you make a trade, imagine the board without those two pieces and ask who is happy.
 !? 0 1 | White is a pawn ahead with a rook on each side. What is the simplest plan? | Trade the rooks and win the pawn ending | Keep the rooks to attack the black pawns ~ It may work, but rook endings give the weaker side the best chances. | Push the b-pawn at once ~ Then Black takes on d1 with check and mate.
 
 # The rook belongs behind the pawn
@@ -656,3 +671,658 @@ test: yes
 fen: 8/8/4k3/p4p2/P1K2P2/8/8/8 w - - 0 1
 1. Kb5 (Kc5) {The king goes to the pawn that Black cannot protect.} 1... Kd5 2. Kxa5 {White has a passed pawn.} 2... Kc5 3. Ka6 {The king clears the road for it.}
 !! 0 5 | White to move. If you step to d4, it is only a draw.
+
+part: Part III | 10 | Queen and pawn
+# The pawn that runs
+| The first two parts gave you the endings that every player has to know. This part goes one step further, to the endings that decide games between strong club players. It starts where chapter eight stopped, with the queens.
+| With rooks on the board, one pawn more is a big thing. With queens it is often nothing at all. A queen can do what no other piece can: she takes a passed pawn to the last rank alone, without any help from her king. So in a queen ending you do not ask who has more pawns. You ask who has the pawn that runs.
+|_ In a queen ending, look for the passed pawn and for the checks. The number of pawns comes last.
+## One step from the end
+| Black has four pawns here, and White has three. But White's pawn on b7 is one step from the end, and Black's queen is the only piece that holds it back. White needs a single quiet move.
+fen: 6k1/1P3pp1/7p/4p3/1q6/6P1/5P1K/5Q2 w - - 0 1
+1. Qa6 {The queen protects the pawn, and next she wants to go to a8. Black has no check that helps him.} 1... Kh7 {The king steps away, so that the queen will not come to a8 with check.} 2. Qa8 {Now nothing can stop the pawn.} 2... Qb2 {Black goes for the pawn on f2 instead.} 3. b8=Q Qxf2+ 4. Qg2 {The old queen comes home and covers her king. White has a whole queen more.}
+| White did not win a pawn, and he did not attack the king. He saw which pawn was the fastest one on the board, and he put his queen next to it.
+!? 0 1 | Black has a pawn more. Why is White the one who wins? | His pawn is one step from the end, and his queen can protect it | His king is safer ~ Both kings are safe for the moment. The difference is the pawn on b7. | His queen is more active ~ Black's queen is the active one. But she cannot hold the pawn alone.
+
+# Where the checks come from
+| A queen that cannot stop a pawn has one weapon left, and you know it from chapter eight. She gives check, and check again, and never stops. So the side with the pawn has two jobs. The pawn has to run, and the king has to hide.
+| One piece can do both jobs at once, and that is a queen in the middle of the board. Here is the same ending twice. White's pawn on f7 is one step from the end, and it is Black's move.
+|? w 4K3/5P2/8/4Q3/8/3k4/3q4/8 b - - 0 1 ; ; The queen on e5 closes the e-file. Black has no check at all, and the pawn goes through ; arrow e5e7 e5e1
+|? w 1Q2K3/5P2/8/8/8/3k4/3q4/8 b - - 0 1 ; Qe3+ Kd8 Qg5+ Kc7 Qc5+ ; The queen on b8 is far away. Black starts on e3, and the checks never end
+| Nothing else is different. In the middle the queen stands in the way of the checks and still looks at her pawn. At the edge she does only one thing.
+## Shut the door first
+| In a game there are more pawns on the board, but the question is the same. White has two pawns more here, and the pawn on a6 needs two steps. But his queen stands in the corner in front of her own pawn, and from there she covers nothing. If the pawn steps to a7 now, Black gives check on d6, and White's king never finds a place to rest.
+fen: Q7/3q1p1k/P5p1/8/8/5P1P/6PK/8 w - - 0 1
+1. Qb8 {The queen leaves the corner and looks down the long line to her own king on h2. A check on d6 or c7 would now lose Black's queen.} 1... g5 {Black has no check, so he can only wait.} 2. a7 Qd4 3. a8=Q {White has two queens, and his king is still covered.}
+|? w @0 ; a7 Qd6+ Kg1 Qd4+ Kf1 Qd1+ Kf2 Qd2+ Kg3 Qg5+ ; The pawn runs too early: the checks follow White's king wherever it goes
+| White lost one move with the queen and won the game with it. Before your pawn runs, look at your own king and ask where the checks will come from. If there is a line that leads to it, put the queen on that line first.
+!? 0 1 | White has two pawns more. What comes first? | The queen goes to b8 and covers the line to her king | The pawn goes to a7 ~ Then Black gives check on d6, and the checks never end. | The king walks to g3 ~ Black gives check on d6 again, and in the open the king finds no rest.
+
+# Answer a check with a check
+| Queen and pawn against queen is the ending behind all of this, in the same way that king and pawn stood behind chapter three. The pawn is close to the end, and the defender gives check after check. The side with the pawn needs one trick, and it is a beautiful one.
+| When the two kings stand near each other, a check can be answered by putting your own queen in between, so that she gives check herself. Black has no time for another check. The queens come off, and the pawn is alone with the kings.
+## The cross-check
+| White's pawn is on e7 and his king is in check. It has four squares to go to. Only one of them wins, and it is the square nearest to Black's king.
+fen: 2k3q1/4P3/4K3/8/8/8/8/4Q3 w - - 0 1
+1. Kd6 {The king walks toward Black's king. That looks like the wrong way, and it is the whole idea.} 1... Qg6+ {Black gives the next check.} 2. Qe6+ {The queen steps in between, and from e6 she gives check to the king on c8.} 2... Qxe6+ 3. Kxe6 {The queens are gone, and Black's king is one step too far away.} 3... Kc7 4. Kf7 {The king makes room for the pawn.} 4... Kd7 5. e8=Q+
+|? w @1 ; Qe8 Qe6+ Kb7 Qd7+ Qxd7+ Kxd7 ; Black blocks the pawn instead: White gives check himself and trades the queens on d7
+| White's king went to d6, nearer to Black's king and not away from it. That is the one square where its own queen can step in between and attack Black's king herself, and then the queens come off. Remember that when you have the pawn. And when you defend, keep your king far away from his king, or right in front of the pawn.
+
+# When to trade the queens
+| A queen trade turns the game into king and pawn, and that is chapter two. You know those endings exactly. So you can know the result before you trade, and you should. Play the pawn ending in your head first, and trade only when you like what you see.
+## Count first, then trade
+| White gives one check here, and Black can only answer it by putting his queen in between.
+fen: kq6/8/8/2P5/2QK4/8/8/8 w - - 0 1
+1. Qa6+ {Black's king has no square, so his queen has to step in.} 1... Qa7 2. Qxa7+ {White trades, because he has counted what comes next.} 2... Kxa7 3. Kd5 {The king goes ahead of its pawn, as it did in chapter two.} 3... Kb7 4. Kd6 Kc8 5. Kc6 {The king first, not the pawn. It takes the square in front of the pawn, and Black has to step aside.} 5... Kb8 6. Kd7 {The king guards c6, c7 and c8, and the pawn walks through.}
+| Now start with White's king one square further back, on d3, and make the same trade. Black's king gets in front of the pawn in time, and nothing is left to win.
+|? w kq6/8/8/2P5/2Q5/3K4/8/8 w - - 0 1 ; Qa6+ Qa7 Qxa7+ Kxa7 Kd4 Kb7 Kd5 Kc7 ; The king starts on d3: Black's king reaches c7 in time, and it is a draw
+| One square made the difference, and you could only find that out by counting.
+!? 2 3 | Black's queen has stepped in between. What does White have to know before he trades? | That his king gets ahead of the pawn in the pawn ending | That his queen is safe on a7 ~ She is taken there. That is the trade. The question is what comes after it. | That the pawn can run alone ~ It cannot. Black's king would catch it easily.
+
+# The queen that cannot be taken
+| There is one more way to save a lost queen ending, and it is even prettier than the checks that never end. Look at White's king before the first move. It has no square. Black's queen and the pawn on h3 take them all, and White's own pawn cannot move.
+## Take me
+| A king like that is in great danger. It is also a chance. If the queen disappears, White has no move left, and that is stalemate. So White's queen tries to get herself taken.
+fen: 6k1/5p1p/6p1/8/2Q5/7p/5q1P/7K w - - 0 1
+1. Qc8+ {Black's king has to come out. His queen cannot help, because the pawn on f7 is in her way.} 1... Kg7 2. Qf8+ {The queen stands right next to the king, and nobody protects her.} 2... Kxf8 {White has no move, and he is not in check. It is stalemate.}
+| Black could run away with his king instead of taking. Then the queen follows him and offers herself again and again, and he never gets rid of her.
+| So when you are ahead with queens on the board, look at the other king as well. If it cannot move, give it air before you do anything else.
+
+## Have the answer ready
+test: yes
+fen: q1K5/4P3/6k1/8/5Q2/8/8/8 w - - 0 1
+1. Kd7 {The king steps out of the check, to a square where the next check can be answered.} 1... Qd5+ 2. Qd6+ {The queen steps in between and gives check herself.} 2... Qxd6+ 3. Kxd6 Kf7 4. Kd7 {The king guards e8, and the pawn becomes a queen.}
+!! 0 7 | White to move. Black will give check again. Have the answer ready.
+
+## On the last rank
+test: yes
+fen: 2q3k1/P4pp1/7p/1Q6/8/6P1/7P/5K2 w - - 0 1
+1. Qb8 {Black's queen cannot leave the last rank, because her king stands behind her.} 1... Qxb8 2. axb8=Q+ (axb8=R+) {The pawn takes back and becomes a queen. White has a queen more.}
+!! 0 3 | White to move. The pawn needs one more step, and the queen helps.
+
+## In front of the pawn
+test: yes
+as: b
+fen: 5k2/3q4/4P3/2Q2K2/8/8/8/8 b - - 0 1
+1... Qe7 {The queen steps in between. If White trades, the king takes back and stands in front of the pawn.} 2. Qxe7+ Kxe7 3. Ke5 Ke8 {Straight back, as in chapter two.} 4. Kd6 Kd8 {The kings face each other, and White cannot get through. It is a draw.}
+!! 0 7 | You are Black, and you are in check. One move holds the game.
+
+## The last chance
+test: yes
+fen: 8/8/8/8/k3q3/p7/P6Q/K7 w - - 0 1
+1. Qc2+ {The queen gives check and attacks Black's queen at the same time, so she has to be taken.} 1... Qxc2 {And White has no move. It is stalemate.}
+!! 0 2 | White to move. His king has no square. Use that.
+
+## Out of the corner
+test: yes
+fen: 7Q/7K/6P1/8/2q5/3k4/8/8 w - - 0 1
+1. Qe5 {In the corner the queen stood in the way of her own pawn. From the middle she protects the square in front of it.}
+!! 0 1 | White to move. The queen stands in the way of her own pawn. Where does she belong?
+
+## Queens off
+test: yes
+fen: 2k5/2q5/2P5/3K4/8/8/5Q2/8 w - - 0 1
+1. Qf8+ {Black's king has no square, so his queen has to step in.} 1... Qd8 2. Qxd8+ {White has counted the pawn ending already.} 2... Kxd8 3. Kd6 {The kings face each other, and it is Black who has to move. He steps aside, and the pawn goes through.} 3... Kc8 4. c7
+!! 0 5 | White to move. Reach a pawn ending that you have counted to the end.
+
+part: Part III | 11 | The king cut off
+# A wall on the file
+| Chapter five gave you the two positions that every rook ending steers for, the bridge and the third rank. In both of them the defending king stood in front of the pawn, or right beside it. In real games it is often somewhere else, and then one question decides the game. Can it come back?
+| The rook can say no. It stands on a file between the king and the pawn, and the king cannot cross that file. In chapter five a rook held a king behind a rank. This is the same wall, standing upright.
+|_ When the king is cut off, count: the rank of the pawn plus the files from the pawn to the wall. More than five wins.
+| It is a rule of thumb and not a law, but for a pawn in the middle it is right nearly every time. Here the pawn stands on the fourth rank. The wall is on the f-file, two files away from the pawn. Four and two make six, so White should win.
+## Two files away
+| White's king walks up the board ahead of its pawn, and Black's rook can only disturb it from the front. Twice the rook drives the king to the side and has to hurry back to the pawn, and both times the king has gained a rank. Then White's rook lets go of the wall to protect the pawn, the king chases Black's rook away, and the pawn moves up.
+fen: 3r4/8/6k1/8/3P4/3K4/8/5R2 w - - 0 1
+1. Kc4 {The king goes ahead of its pawn. Black's rook is the only piece that can disturb it.} 1... Rc8+ 2. Kb5 Rd8 {The rook attacks the pawn, so the king has to come back.} 3. Kc5 Rc8+ 4. Kb6 {The same dance, but the king is one rank higher now.} 4... Rd8 5. Rd1 {Now the rook can leave the wall and protect the pawn. Black's king is too far away to use that.} 5... Kf7 6. Kc7 {The king chases the rook off the d-file.} 6... Rd5 7. Kc6 Rd8 8. d5 {The pawn has reached the fifth rank, and its king stands beside it.} 8... Ke7 9. Re1+ {The wall comes back, one file closer.} 9... Kf7 10. d6 {From here White builds the bridge of chapter five.}
+| Count once more with Black's king on f6 and the wall on the e-file. That is four and one, and the same plan fails. You will defend it yourself in the next section.
+!? 8 1 | Black's rook attacks the pawn once more. What is different this time? | White's rook can protect the pawn, because Black's king is too far away | Nothing, the king goes back to c5 ~ That only repeats the position. White has something better now. | The pawn can step forward ~ Nobody protects it on d5, and the rook takes it.
+
+# The rook in front
+| Now you are Black, and your king is only one file away from the pawn. The count says four and one, and five is not enough for White. But you have to know how the draw is made, because White will try the same walk with his king.
+## One file is not enough
+as: b
+| Your rook stands in front of the pawn, far away on the last rank. From there it does two things in turn. When White's king steps away from the pawn, it gives check. When the king has run out of good squares, it attacks the pawn again. And the moment White's rook leaves the wall to help, your king walks across.
+fen: 3r4/8/5k2/8/3P4/3K4/8/4R3 w - - 0 1
+1. Kc4 Rc8+ {The rook checks from far away. It needs the distance, so that the king cannot attack it.} 2. Kb5 Rd8 {Back to the pawn. The king has to return and protect it.} 3. Kc5 Rc8+ 4. Kb6 Rd8 {And the same again.} 5. Rd1 {White's rook protects the pawn. But it has left the e-file.} 5... Ke7 {The wall is gone, and the king comes over at once.} 6. Kc7 Rd7+ {One more check to make room for the king.} 7. Kc6 Rd6+ 8. Kc5 Kd7 {The king stands in front of the pawn.} 9. d5 Rh6 {And the rook has the sixth rank, where it waits as it did in Philidor's defence. It is a draw.}
+| The rook needs three empty ranks between itself and the pawn to do this. With the pawn on the fourth rank it has them. One rank further up the rook stands too close, White's king attacks it, and White wins. That is why the rank of the pawn is part of the count.
+!? 9 1 | White's rook has gone to d1 to protect the pawn. What has changed for Black? | The e-file is open, and his king can cross it | His rook can take the pawn ~ The pawn is protected now, and Black would lose his rook. | Nothing, his king waits on f7 ~ Then White's king chases the rook away, and the pawn goes on with the king beside it.
+
+# Waiting on the last rank
+| Sometimes the rook can do none of that. It is tied to the last rank, because White threatens mate there, and all it can do is wait. Is that enough? It depends on the file of the pawn, and on nothing else.
+## The corner holds
+as: b
+| Against a pawn on the g-file it is enough, and the reason is the edge of the board. White would like to bring his rook round to the other side of your king. There is only the h-file there, and his own king is standing on it.
+fen: 1r4k1/R7/7K/6P1/8/8/8/8 w - - 0 1
+1. g6 Rc8 {Black simply waits. The rook must not leave the last rank.} 2. Rg7+ Kh8 {Into the corner. On f8 the king would be driven away from the pawn.} 3. Rh7+ Kg8 {And back again.} 4. Ra7 Rb8 {White has nothing better than to wait as well.} 5. g7 Rb6+ {Now the rook may leave. It gives checks from the side, White's king has no shelter, and it is a draw.}
+| Now put the same pieces one file nearer to the middle. The pawn is on the f-file, and White has room on both sides of it. His rook swings round to the h-file, and that is the end.
+|? b 1r4k1/R7/6K1/5P2/8/8/8/8 w - - 0 1 ; f6 Rc8 Rg7+ Kf8 Rh7 Kg8 f7+ Kf8 Rh8+ Ke7 Rxc8 ; A pawn on the f-file: the rook comes round to h7, and Black loses his rook
+| So the rule is short. Waiting on the last rank holds against a pawn on the g-file or the b-file, and against a pawn on the edge. Against all the pawns between them it loses, and there the rook has to become active while there is still time.
+!? 3 2 | White gives check on g7. Where does Black's king go? | Into the corner, to h8 | To f8, toward the middle ~ White's king steps to h7, and the pawn walks through. | It takes the rook ~ The rook is protected by White's king.
+
+# Locked in the corner
+| A pawn on the edge is the hardest one to win with. You met it in chapter five from the defender's side, and here is the other half. White's pawn has reached a7, and his own king stands in front of it on a8. Black's rook holds the b-file, so the king cannot get out.
+## Four files away
+| White has to bring his rook to b8 to open the door. That takes two moves, and in that time Black's king runs toward the corner. If it reaches c7, the door stays shut for ever. So everything depends on how far away it starts.
+fen: K7/P3k3/8/8/8/8/1r6/2R5 w - - 0 1
+1. Rc8 {The rook goes round to b8, and on the way it takes the c-file from Black's king.} 1... Kd6 2. Rb8 {The door opens.} 2... Rh2 {Black keeps his rook and waits for the king to come out.} 3. Kb7 Rb2+ 4. Kc8 Rc2+ 5. Kd8 {The king walks along the last rank, straight at Black's king.} 5... Rh2 {Black threatens mate on h8.} 6. Rb6+ {The rook gives check and leaves b8 free for the king.} 6... Kc5 7. Rc6+ {This is the point. If the king takes the rook, the pawn becomes a queen with check.} 7... Kb5 8. Rc8 {The rook covers the last rank, and the pawn goes through.}
+| With Black's king one file closer, on d7, it would reach c7 in time.
+|? w K7/P2k4/8/8/8/8/1r6/7R w - - 0 1 ; Rh8 Kc7 Rb8 Rh2 Rb7+ Kc8 ; One file closer: Black's king reaches c7, and White's king never leaves the corner
+| Before you push a pawn on the edge all the way with your king in front of it, count the files to the other king. Four is enough. Three is not.
+
+## Shut the door
+test: yes
+fen: 5k2/8/8/3K4/3P4/7r/8/3R4 w - - 0 1
+1. Re1 {The rook takes the e-file, and Black's king cannot come in front of the pawn any more.}
+!! 0 1 | White to move. Black's king is on its way to the pawn. Stop it.
+
+## From far away
+test: yes
+as: b
+fen: 2r5/8/4k3/8/1KP5/8/8/3R4 b - - 0 1
+1... Rb8+ {The king has left its pawn, so the rook gives check.} 2. Ka5 Rc8 {Now it attacks the pawn, and the king has to come back.} 3. Kb5 Rb8+ {And again. White makes no progress.}
+!! 0 5 | You are Black. Your rook stands in front of the pawn. Use it.
+
+## Corner or middle?
+test: yes
+as: b
+fen: 4r1k1/6R1/6PK/8/8/8/8/8 b - - 0 1
+1... Kh8 {Into the corner, where the king stays next to the pawn.} 2. Rh7+ Kg8 {And back in front of it.}
+!! 0 3 | You are Black, and you are in check. Only one square holds.
+
+## The wrong way out
+test: yes
+fen: 2r2k2/6R1/6PK/8/8/8/8/8 w - - 0 1
+1. Kh7 {Black's king went toward the middle and left the corner empty. White's king steps into it, and the pawn walks through.}
+!! 0 1 | White to move. Black's king has left the corner. Only one move wins.
+
+## Open the door
+test: yes
+fen: K7/P3k3/8/8/8/8/1r6/7R w - - 0 1
+1. Rh8 {The rook goes round to b8.} 1... Kd7 2. Rb8 {It drives Black's rook from the b-file.} 2... Rh2 3. Kb7 {And the king comes out of the corner.}
+!! 0 5 | White to move. His king is locked in. Bring the rook round to let it out.
+
+part: Part III | 12 | Rooks and many pawns
+# An active rook is worth a pawn
+| The last chapter and chapter five were about a single pawn. Most rook endings begin much earlier, with four or five pawns on each side, and the exact positions are still far away. What you need there is a feeling for what matters. With rooks, one thing matters more than the pawns themselves, and that is how much each rook can do.
+|_ In a rook ending, activity comes before pawns. Put your rook and your king to work, and count afterwards.
+## Two pawns for a king
+source: Capablanca against Tartakower, New York 1924
+| The best lesson on this was given in New York in 1924. Capablanca has White. His rook stands on the seventh rank, where it holds Black's king on the edge of the board. But his own pawns on c3 and f4 are about to fall, the first one with check. He lets them go. He wants only one thing, and that is his king on f6.
+fen: 5k2/p1p4R/1pr5/3p1pP1/P2P1P2/2P2K2/8/8 w - - 0 1
+1. Kg3 {The king starts its walk and leaves the pawn on c3 alone.} 1... Rxc3+ 2. Kh4 {It goes round its own pawns. On h4 no check can drive it back.} 2... Rf3 {Tartakower takes a second pawn. Stockfish prefers the pawn to a6, which starts Black's own play on the other side while there is still time.} 3. g6 {A second pawn is given, so that the king can step to g5.} 3... Rxf4+ 4. Kg5 Re4 5. Kf6 {Here it is. The king shuts Black's king in, and White threatens mate on h8.} 5... Kg8 6. Rg7+ Kh8 7. Rxc7 {Now White takes the pawns back, and he wins time for it with a new threat of mate.} 7... Re8 8. Kxf5 {Black's rook is tied to the last rank. White's king, rook and pawn all attack, and Black's extra pawns have not moved a step.}
+| Count the pawns after White's fifth move. Black is two pawns ahead, and he is lost. His rook was busy taking pawns while White's king and rook went to work, and in the end his own pieces had nothing left to do.
+!? 0 1 | Black is about to take the pawn on c3 with check. What does White do about it? | Nothing. His king starts its walk to f6 | He protects the pawn with the rook ~ Then the rook leaves the seventh rank, and Black's king is free again. | He protects it with the king ~ The king is needed on the other side. Next to c3 it only guards a pawn.
+
+# Behind the pawn, even when it is his
+| In chapter nine White's rook stood behind his own passed pawn and Black's rook stood in front of it. Black lost, and he never made a mistake that you could point at. The rook in front of the pawn was the mistake.
+## Round the back
+as: b
+| Now you are Black, and the same thing is about to happen to you. White's passed pawn stands on b5. Your rook can stop it from the front, on b7. Or it can go round behind it. From behind, the rook attacks the pawn, and every step the pawn takes gives your rook more room.
+fen: 6k1/r7/6p1/1P5p/8/7P/5KP1/7R b - - 0 1
+1... Ra2+ {First a check, so that the rook reaches the second rank without losing a move.} 2. Ke3 Rb2 {Behind the pawn. White's rook cannot protect it from b1 any more, and his king is too far away.} 3. Rc1 Rxb5 {The extra pawn is gone.} 4. g4 hxg4 5. hxg4 Kg7 {One pawn each, and both on the same side. Nobody can win this.}
+| And this is what the other square looks like. Black's rook stops the pawn from the front, White's rook goes behind it, and then his king walks up the board. Black can only watch.
+|? b @0 ; Rb7 Rb1 Rb6 Ke3 Kf7 Kd4 Rb8 Kd5 ; In front of the pawn: the rook is tied down, and White's king walks in
+!? 0 3 | White's passed pawn has to be stopped. From where does Black's rook do that best? | From behind, where it attacks the pawn | From the front, on b7 ~ There it can never move away again, and White's king walks up to it. | From the side, on a5 ~ White protects the pawn with the rook from b1, and Black's rook has to go in front of it after all.
+
+# All the pawns on one side
+| A passed pawn far away from the kings is what wins rook endings. Take it away, and the extra pawn is often worth nothing. Four pawns against three on one side is a draw, and so is three against two. The defender's king stands in front of the pawns, his rook is free to bother the other king from behind, and the stronger side never gets anywhere.
+## Give one, take one
+as: b
+| That gives the weaker side a plan long before the end. Get rid of the pawns on the far side, even if it costs one.
+fen: 6k1/6p1/P6p/1pr5/8/7P/5PP1/1R4K1 b - - 0 1
+1... Rc6 {Black does not protect his pawn on b5. He goes after White's dangerous pawn instead.} 2. Rxb5 Rxa6 {Both pawns on the far side are gone. Three against two on one side is all that is left.} 3. Rb8+ Kh7 4. g4 Ra2 {The rook goes behind White's pawns at once and gives his king no rest. It is a draw.}
+|? b 8/5pk1/6p1/7p/7P/4P1P1/r4PK1/1R6 w - - 0 1 ; ; Four against three: Black's pawns on f7, g6 and h5, his king on g7, his rook behind the white pawns ; lit f7 g6 h5
+| With four against three, this is the picture to aim for. The pawn on h5 is the important one. It stops White's g-pawn from marching up the board, and if White pushes it anyway, a pair of pawns comes off. Every trade of pawns brings the draw closer.
+!? 0 1 | Black is a pawn down, and his pawn on b5 is attacked. What does he do? | He lets it go and wins the pawn on a6 for it | He keeps his rook on c5 to protect it ~ White's pawn goes to a7, and Black's rook is tied to it for the rest of the game. | He pushes it to b4 ~ White's pawn goes to a7 all the same, and it is far more dangerous than Black's.
+
+# A roof for the king
+| When your king walks forward in a rook ending, the checks begin. In chapter five the rook built a bridge against them. There is a second shelter, and it costs nothing, because the other side has built it for you. A pawn stops the checks on its file, and it makes no difference whose pawn it is.
+## Under his pawn
+| White's king wants to go to e6, where it threatens mate. Black's rook on e1 is waiting to check it away again. But Black's own pawn stands between them.
+fen: 4k3/7R/5P2/4pK2/8/8/8/4r3 w - - 0 1
+1. Ke6 {The king stands right in front of Black's pawn, and the rook on e1 cannot give check through it. White threatens mate on h8.} 1... Kd8 2. f7 {Still no check. The pawn is one step from the end.} 2... Rf1 3. Rh8+ Kc7 4. f8=Q Rxf8 5. Rxf8 {White has a rook more.}
+| So think twice before you take a pawn that stands between your king and his rook. It may be the best shelter you have.
+
+## With check
+test: yes
+as: b
+fen: 8/3r2k1/6p1/P6p/7P/5KP1/8/6R1 b - - 0 1
+1... Rd3+ {The check wins the move that the rook needs.} 2. Ke4 Ra3 {Behind the pawn. From here the rook attacks it and the pawn on g3 as well.}
+!! 0 3 | You are Black. White's passed pawn has to be stopped. From where?
+
+## His pawn is your roof
+test: yes
+fen: 4R3/4K3/4P3/3p1k2/8/8/3r4/8 w - - 0 1
+1. Kd6 {The king steps in front of Black's pawn, where the rook has no check, and makes room for its own pawn.}
+!! 0 1 | White to move. His king has to make room for the pawn. Where is it safe?
+
+## Two for one
+test: yes
+as: b
+fen: 8/6r1/1P3kp1/2p4p/8/7P/2R2KP1/8 b - - 0 1
+1... Rb7 {Black gives his own pawn and goes for the dangerous one.} 2. Rxc5 Rxb6 {Two pawns against two, all on one side. It is a draw.}
+!! 0 3 | You are Black. Your pawn on c5 is attacked. Is that the pawn that matters?
+
+## Where the rook belongs
+test: yes
+fen: 8/5pk1/1P4p1/r6p/8/5K1P/6P1/3R4 w - - 0 1
+1. Rb1 {Behind the pawn. Every step it takes gives the rook more room, and Black's rook will have to stand in front of it.}
+!! 0 1 | White to move. He has a passed pawn. Where does his rook belong?
+
+## Off with the rooks
+test: yes
+fen: 8/4kp2/4r1p1/7p/P7/R6P/5KP1/8 w - - 0 1
+1. Re3 {White offers the rooks. In the pawn ending his pawn on the a-file calls Black's king away, as in chapter three.} 1... Rxe3 2. Kxe3 {The king goes to the middle, and the far pawn does the rest.}
+!! 0 3 | White to move. A rook ending with a pawn more is hard work. Is there something simpler?
+
+## The seventh rank
+test: yes
+fen: 8/5rp1/2P1kp1p/8/8/1R5P/5KP1/8 w - - 0 1
+1. Rb7 {The rook takes the seventh rank and attacks Black's pawns from the side. Black cannot trade, because the pawn would take back and run through.}
+!! 0 1 | White to move. Put the rook where it does the most.
+
+part: Part III | 13 | Rook against pawns
+# The king goes round
+| Many rook endings finish like this. One side gives its rook for the last enemy pawn, and then the other rook has to stop the pawn that is left. Chapter five showed the easy case: the rook cut the king off on the fifth rank, and the pawn was lost without its king. This chapter is about the times when it is too late for that, because the king already stands beside its pawn.
+| Then the rook cannot win alone. Its own king has to come back, and that is a race. The rook is far stronger than the pawn, so the only question is the time.
+|_ Rook against pawn is a race of the kings. Yours has to arrive, and his must not stand in the way.
+## The empty side
+| White's king is on c7, three ranks behind the pawn. It can come back on either side of it. On one side stands Black's king. On the other side the road is empty.
+fen: 8/2K5/8/3k4/2p5/8/8/R7 w - - 0 1
+1. Kb6 {The king goes round on the side where Black's king is not.} 1... c3 2. Kb5 Kd4 3. Kb4 {The two kings walk down the board side by side.} 3... c2 4. Kb3 {In time. The pawn is one step from the end, and it will not take that step.} 4... Kd3 5. Rc1 Kd2 6. Rxc2+
+| Now try the other side and count. From d7 the king would have to pass d6 or e6, and Black's king guards them both. It would have to walk round even further, and the pawn would be a queen long before it arrived.
+!? 0 1 | White's king has to come back to the pawn. Which way does it go? | By b6, on the side away from Black's king | By d7, on the side of Black's king ~ Black's king guards d6 and e6, and White's king does not get past it. | It stays, and the rook stops the pawn alone ~ The rook can hold the pawn up for a while, but it cannot take it away from the king.
+
+# Shoulder to shoulder
+## Stand in his way
+as: b
+| Now you have the pawn, and you have just seen what you must not allow. White's king wants to come round to your pawn, and your king can stand in its road. That costs a move which the pawn could have used. It is still right. A pawn that arrives alone is lost, so the king's work comes first.
+fen: 8/8/8/5k2/2K5/5p1R/8/8 b - - 0 1
+1... Ke4 {The king takes d4 and d3 away from White's king. The pawn can wait one move.} 2. Rh8 {White's rook goes behind the pawn instead.} 2... f2 3. Rf8 Ke3 {The king protects the pawn and still keeps White's king out.} 4. Kc3 Ke2 {Next the pawn becomes a queen, so White will have to give his rook for it.} 5. Re8+ Kd1 6. Rf8 Ke2 {White cannot do better than repeat the moves. It is a draw.}
+| Look what happens when the king steps to the other side of its pawn. It protects the pawn just as well, but nobody stands in White's road.
+|? b @0 ; Kg4 Rh8 f2 Rf8 Kg3 Kd3 Kg2 Ke2 ; The king goes to the wrong side: White's king walks in, and the pawn is lost
+!? 5 1 | White's rook attacks the pawn from behind. How does Black protect it? | With the king on e3, where it still keeps White's king out | With the king on f3 ~ Then White's king comes to d3 and e2, and the pawn is lost. | He makes a queen at once ~ The rook takes her, and Black has nothing left.
+
+# A knight instead of a queen
+| Sometimes the pawn does arrive, and a queen is still the wrong piece to ask for. Black's pawn is one step from the end here. But his king stands on the edge of the board, and a new queen on b1 would be lost at once: the rook gives check on g1, the king has to step aside, and the queen behind it falls.
+## Smaller is better
+as: b
+| There is one piece that arrives with check.
+fen: 8/8/6R1/8/8/2K5/1p6/3k4 b - - 0 1
+1... b1=N+ {A knight, with check. White has no time for his own check on g1.} 2. Kd3 {Now White threatens mate there.} 2... Kc1 {The king steps away and stays beside its knight.} 3. Rc6+ Kb2 4. Rb6+ Kc1 {King and knight hold on to each other, and the rook cannot separate them.}
+| In chapter seven you saw that a knight draws against a rook as long as it stays next to its king. That is all Black needs. It does not work with a pawn on the edge of the board, because there the knight is born in the corner and never gets out.
+
+# One rank short
+| In chapter three two pawns stood side by side on the sixth rank, and they beat a rook without any help from their king. You also read there that one rank further back it is a different story. That story comes up more often, so here it is on the board.
+| On the fifth rank the pawns need one move more, and that is the move the rook was waiting for. It lets one pawn step forward and goes behind it at once.
+## The rook is in time
+as: b
+| The pawns are the same two, one rank further back, and the kings are far away again. White moves first, and it does not help him.
+fen: 6k1/8/8/1PP5/8/8/r7/6K1 w - - 0 1
+1. c6 {One pawn steps to the sixth rank.} 1... Rc2 {The rook goes behind it. Now this pawn cannot go on, because the rook would simply take it.} 2. b6 {So the other one comes up beside it. But it is one move too late.} 2... Rxc6 3. b7 Rb6 {The rook has taken one pawn and stands behind the other. That one is lost too.}
+| If the other pawn goes first, the rook does the same thing on the other file.
+|? @0 ; b6 Rb2 c6 Rxb6 c7 Rc6 ; The b-pawn first: the rook goes behind that one
+| So the sixth rank is the line. When you have the rook, do not let two pawns get there together. When you have the pawns, bring them there side by side, and bring your king if you can.
+
+# Saavedra's move
+| The last position of this chapter was printed in a Glasgow newspaper in 1895, as a draw. A reader found one move that turns the draw into a win. His name was Fernando Saavedra. He was a priest and no great player, and this single move has kept his name alive among chess players ever since.
+## One pawn against a rook
+| White has one pawn against a rook. The pawn is on its way, so the rook gives check after check, and White's king has to choose its squares with care. It walks down the b-file, because every other square loses the pawn or lets the rook get behind it. When it reaches the second rank, the rook has to stop, and Black has one last trick.
+fen: 8/8/1KP5/3r4/8/8/8/k7 w - - 0 1
+1. c7 Rd6+ 2. Kb5 {Not to b7, where the rook would pin the pawn from d7. And not to the c-file, because then the rook comes behind the pawn with check.} 2... Rd5+ 3. Kb4 Rd4+ 4. Kb3 Rd3+ 5. Kc2 {The checks are over, and the pawn cannot be stopped. But Black has one idea left.} 5... Rd4 {If White makes a queen, the rook gives check on c4. The queen has to take it, and Black has no move.} 6. c8=R {A rook, not a queen. There is no stalemate any more, and White threatens mate on the a-file.} 6... Ra4 {The only way to stop it.} 7. Kb3 {The king attacks the rook and threatens mate on c1 as well. Black cannot stop both.}
+|? w @10 ; c8=Q Rc4+ Qxc4 ; A queen instead: the rook gives itself up, and Black has no move left
+| Play it through once more and look at what is in it. A king chooses its squares so well that the rook has to stop. A lost game is nearly saved by stalemate. And a smaller piece does what the bigger one cannot. You have met all three ideas in this book before, and here they stand in one line.
+
+## One check first
+test: yes
+fen: 8/8/5R2/8/K1k5/3p4/8/8 w - - 0 1
+1. Rc6+ {The check drives Black's king away from b3, the square that White's king needs.} 1... Kd4 2. Kb3 (Kb4) {Now the king is close enough.} 2... d2 3. Rd6+ Ke3 4. Kc2
+!! 0 3 | White to move. His king is too far away. Win a move for it.
+
+## The right side
+test: yes
+fen: 8/8/8/2K5/5k2/5p2/2R5/8 w - - 0 1
+1. Kd4 {The king comes back on the side where the road is open. Next it stands beside the pawn, and the pawn is lost.} 1... Kg3 2. Ke3
+!! 0 1 | White to move. Bring the king back the right way.
+
+## In his road
+test: yes
+as: b
+fen: 8/8/2K2k2/8/6p1/8/8/7R b - - 0 1
+1... Ke5 {The king steps into White's road. The pawn can wait.}
+!! 0 1 | You are Black. The pawn or the king?
+
+## With check
+test: yes
+as: b
+fen: 8/8/8/8/8/4K3/3p3R/4k3 b - - 0 1
+1... d1=N+ {A queen would allow mate on h1. The knight arrives with check, and it stays beside its king.}
+!! 0 1 | You are Black. Your pawn arrives, but which piece do you ask for?
+
+## Both of them
+test: yes
+fen: 7r/8/3P4/2P5/8/7k/8/6K1 w - - 0 1
+1. c6 {Now both pawns stand on the sixth rank.} 1... Rd8 2. c7 (d7) {The rook can take only one of them.} 2... Rxd6 3. c8=Q+
+!! 0 3 | White to move. One pawn move wins, and the rule is the one from chapter three.
+
+## Behind the first one
+test: yes
+as: b
+fen: 8/8/1P6/2P5/7r/5k2/K7/8 b - - 0 1
+1... Rb4 {The rook goes behind the pawn that is further ahead, and the other one cannot pass it.} 2. c6 Rxb6 3. c7 Rc6
+!! 0 1 | You are Black. The pawns must not both reach the sixth rank.
+
+part: Part III | 14 | Kings and pawns, deeper
+# The opposition from far away
+| Chapter two was about two kings and one pawn. You learned the opposition there: the kings face each other with one square between them, and the one who has to move gives way. A real game is seldom that tidy. The kings start far apart, there are pawns on both sides, and one step in the wrong direction changes the result. This chapter is about those steps.
+| Start with the opposition itself. A king can take it from far away. The kings stand on one line, and you count the squares between them. If the number is one, three or five, the player who has just moved holds the opposition. As the kings come nearer he keeps it, and at the end he has the opposition you know.
+|_ A pawn ending can be counted to the end. Do not guess. Count the squares and count the moves.
+## In step
+| White's king is in the corner, and its pawn is far away on d2. To win, the king has to get in front of the pawn with the opposition. Two roads lead there, by g1 and by g2, and both are three moves long. Only one of them keeps in step with Black's king, and so the king goes to g2.
+fen: 6k1/8/8/8/8/8/3P4/7K w - - 0 1
+1. Kg2 {Five squares lie between the kings, and Black has to move. White has the opposition from far away.} 1... Kf7 2. Kf3 {Three squares between them.} 2... Ke6 3. Ke4 {One square. This is the opposition from chapter two, and White has it.} 3... Kd6 4. Kd4 {The king stands in front of its pawn, and Black has to give way once more.} 4... Ke6 5. Kc5 {Black steps to one side, and White's king goes forward on the other. The pawn can follow now.}
+|? w @0 ; Kg1 Kf7 Kf2 Ke6 Ke3 Ke5 ; The king goes to g1: now Black is the one in step. He takes the opposition on e5, and it is a draw
+| Both roads were three moves long. The king that started on g2 arrived with the opposition, and the king that starts on g1 arrives without it. From far away, the opposition is a matter of counting to five.
+!? 0 1 | White's king can go to g1 or to g2. Why g2? | Then five squares lie between the kings, and Black has to move | It is the shorter road to the pawn ~ Both roads take three moves. The difference is who has to move at the end. | It keeps Black's king away from f1 ~ Black's king does not want to go there. It wants to stand in front of the pawn.
+
+# Squares you must not touch
+| Two pawns block each other, and each king wants to win the other pawn. Each has a square for that, right next to the pawns. Here they are e5 for White and c4 for Black. From e5 White's king attacks the pawn on d5 and protects its own.
+| The trap is that neither king may step on its square first. The other king answers by stepping on his, and then the first one has to move again. It cannot stay, so it lets go of its own pawn. The two squares are like mines.
+|? w 8/8/8/3p1K2/3P4/1k6/8/8 w - - 0 1 ; ; The two mines. Whoever steps on his own first loses his pawn ; lit e5 c4
+## Go round the mine
+| So White's king goes round. It attacks the pawn from e6, a square where Black's king has no such answer, and in the end the pawn is his.
+fen: 8/8/8/3p1K2/3P4/1k6/8/8 w - - 0 1
+1. Ke6 {The king attacks the pawn from behind. Black has one way to protect it, and that is the square he should not touch.} 1... Kc4 2. Ke5 {Now White steps on his square, as the second one. Black has to move, and every move leaves the pawn on d5 alone.} 2... Kb5 3. Kxd5 Kb6 4. Kd6 {The king stands in front of its pawn, on one of its key squares. Chapter two does the rest.}
+|? w @0 ; Ke5 Kc4 ; White steps on his mine first: after Black's answer he has to move away, and the pawn on d4 is lost
+| After 2.Ke5 the kings stood on e5 and c4, just as they do when White steps on his mine first. The only difference is who has to move. Before you attack a blocked pawn, ask where his king will stand when you arrive, and whose move it will be.
+
+# Your road is his wall
+| A king is not only a runner. It is also the one piece that the other king can never come close to. Two kings may not stand next to each other, so a king in the right place is a wall, and the other king has to walk round it.
+| That matters whenever both kings run for the same corner of the board. Often you have two roads of the same length. Take the one that crosses his.
+## The straight road and the right one
+source: Schlage against Ahues, Berlin 1921
+| White's king will win the pawn on a7, and nothing can stop that. But then it stands in the corner in front of its own pawn. If Black's king reaches c7 by that time, White's king never gets out, and the game is a draw. So the race is for c7. White's king can go on through d6 or through d5.
+fen: 8/p4K2/P7/8/8/8/1k6/8 w - - 0 1
+1. Ke6 Kc3 {Black's king is on its way to c7, by d4 and e5.} 2. Kd5 {The king steps into that road. Black's king cannot go to d4 now, and it has to go round.} 2... Kb4 3. Kc6 Ka5 4. Kb7 Kb5 5. Kxa7 Kc6 6. Kb8 {The king is out of the corner, and the pawn becomes a queen.}
+|? w @2 ; Kd6 Kd4 Kc6 Ke5 Kb7 Kd6 Kxa7 Kc7 ; The game: White went straight on through d6. Black's king walked past him to c7, and White's king was locked in for good
+| Both roads take the same number of moves. In the game White took the straight one, and it cost him half a point. When two roads are equally long, look at the other king before you choose.
+!? 2 1 | White's king can go on through d6 or through d5. Why d5? | It takes the square d4 from Black's king, which is on its way to c7 | It is one move shorter ~ Both roads to a7 take the same number of moves. | It protects the pawn on a6 ~ Nothing attacks that pawn. Black's king is running to c7, not to a6.
+
+# Count the race to the end
+| Each side has a passed pawn, and both pawns run. Everybody counts then: I need four moves, he needs four, and I am to move. Most players stop counting when the pawns reach the last rank. That is one move too early.
+| With two new queens on the board, the player who moves first may have a check. And a check can win the other queen, when she stands on one line with her king.
+## One move further
+| Both pawns need four moves here, and White queens first. Before you run, look at the corner where Black's queen will appear, and at his king.
+fen: 8/8/8/p7/6P1/2k1K3/8/8 w - - 0 1
+1. g5 a4 2. g6 a3 3. g7 a2 4. g8=Q a1=Q 5. Qh8+ {The check comes down the long line, and Black's king and queen both stand on it. The king has to step off, and the queen behind it is lost.} 5... Kc2 6. Qxa1
+|? w 8/8/8/p1k5/6P1/4K3/8/8 w - - 0 1 ; g5 a4 g6 a3 g7 a2 g8=Q a1=Q ; Black's king on c5 instead: no check wins anything, and two queens make a draw
+| Black's king stood on the line between the two corners, and that was the whole difference. So count the moves first, and then look one move further for three things: a queen that arrives with check, a check that wins the new queen, and a mate.
+
+# The candidate goes first
+| Two pawns against one on the same side should make a passed pawn. They do, but only in the right order.
+| Look at the files. One of your two pawns has a black pawn in front of it. The other has an open road, and that one is the candidate: it is the pawn that will pass. The rule is four words long. The candidate goes first.
+## Which pawn?
+| The kings are far away, so the pawns decide alone. Black's pawn on a6 stands in front of the pawn on a2. The candidate is the pawn on b2.
+fen: 8/8/p7/8/6K1/8/PP6/4k3 w - - 0 1
+1. b4 {The candidate first.} 1... Kd2 2. a4 {The helper comes up beside it.} 2... Kc3 3. b5 {Black can take or let the pawn go by. Either way White gets his passed pawn.} 3... axb5 4. axb5 Kc4 5. b6 {Black's king is one step too late.}
+|? w @0 ; a4 a5 ; The helper goes first: now Black's one pawn holds both. If the pawn on b2 goes to b4, he takes it
+| After 1.a4 White had the same two pawns, and no passed pawn would ever come of them. One pawn can hold two when the wrong one goes first. The same rule works for three pawns against two, and for any number.
+
+# A move in your pocket
+| In all these endings the player who has to move is the one who suffers. So a move that changes nothing is worth a lot. A pawn far from the kings that can still step forward is such a move. You make it, and the turn passes to him.
+| Count these spare moves before the kings meet, yours and his. And do not spend one before you need it.
+## One step or two
+| The kings stand face to face, and White is to move. He would rather not move his king, because as soon as it steps away, Black's king goes for the pawn on f3. But White still has his pawn on h2, and it can go one step or two. Black has a spare move as well: his pawn can go to h4.
+fen: 6K1/8/6k1/7p/8/5P2/7P/8 w - - 0 1
+1. h4 {Two steps. The pawn uses White's spare move and takes Black's away, because the pawn on h5 is stuck now.} 1... Kf6 {Black has to give way.} 2. Kh7 {The king comes out on the other side.} 2... Kf5 3. Kh6 Kf4 4. Kxh5 Kxf3 5. Kg5 {Each side has won a pawn. But White's pawn on h4 runs now, and Black's king cannot catch it.}
+|? w @0 ; h3 h4 Kf8 Kf6 ; One step: Black answers with his own spare move. Now White has none left, and his king has to give way
+| White had two ways to pass the turn. One of them left Black a pawn move, and the other did not. When both sides have spare moves, the player who makes the last one wins the fight of the kings.
+!? 0 1 | White's pawn can go to h3 or to h4. Why h4? | It blocks the pawn on h5, so Black has no spare move left | It is one step nearer to the last rank ~ The pawn is not running anywhere yet. It is here to pass the turn. | It attacks the pawn on h5 ~ A pawn does not attack the square in front of it.
+
+## Five squares
+test: yes
+fen: 5k2/8/8/8/8/8/2P5/6K1 w - - 0 1
+1. Kf2 {Five squares between the kings, and Black is to move.} 1... Ke7 2. Ke3 {Three squares.} 2... Kd6 3. Kd4 {One square. The king stands in front of its pawn with the opposition.}
+!! 0 5 | Bring the king to its pawn, and stay in step with Black's king all the way.
+
+## Round the mine
+test: yes
+fen: 8/8/4p2k/1K2P3/8/8/8/8 w - - 0 1
+1. Kc6 {The king comes nearer and can still choose.} 1... Kg5 2. Kd7 {It goes round. On d6 it would have stepped on its mine first, and Black would answer on f5.} 2... Kf5 3. Kd6 {Now Black has stepped on his square first. He has to move away, and the pawn on e6 falls.}
+!! 0 5 | The squares d6 and f5 are mines. Win the pawn on e6 without stepping on yours first.
+
+## In his way
+test: yes
+fen: 8/7p/7P/8/2K5/8/3k4/8 w - - 0 1
+1. Kd4 {The king sets off for the pawn on h7, and it stands in the way of Black's king at once.} 1... Ke2 2. Ke4 (Ke5) {And again. Black's king has to go round by the edge, and it will be too late in the corner.}
+!! 0 3 | Your king is going to win the pawn on h7. Choose the road that keeps Black's king out of the corner.
+
+## The same file
+test: yes
+fen: 8/8/6P1/6K1/1k6/1p6/8/8 w - - 0 1
+1. g7 b2 2. g8=Q b1=Q 3. Qb8+ {King and queen stand on one file. The king steps away, and the queen is lost.} 3... Kc3 4. Qxb1
+!! 0 7 | Both pawns need two moves. Run, and count one move further than Black did.
+
+## The last rank is not the end
+test: yes
+fen: 8/1P6/8/8/8/k7/2K2p2/8 w - - 0 1
+1. b8=Q f1=Q 2. Qb3# {Mate. Black's new queen never makes a move.}
+!! 0 3 | Each side is one step from a queen, and you go first. What comes after the queens?
+
+## Open road
+test: yes
+fen: 8/8/8/p7/7K/PP6/3k4/8 w - - 0 1
+1. b4 {The pawn with the open road goes first.} 1... axb4 2. axb4 Kc3 3. b5 {And Black's king is one step short.}
+!! 0 5 | Two pawns against one. Make a passed pawn, in the right order.
+
+## Pass
+test: yes
+fen: 8/8/7k/5P1p/7K/8/7P/8 w - - 0 1
+1. h3 {A move that changes nothing, and that is its point. Now Black's king has to step back, and the pawn on h5 falls.}
+!! 0 1 | Whoever has to move his king here loses ground. Pass the turn to Black.
+
+part: Part III | 15 | Knights and bishops, deeper
+# A knight alone against a pawn
+| Chapter six said what the two small pieces are. The bishop sees far, but only half of the squares. The knight reaches every square, but slowly. This chapter puts them into the endings that come up most often, with pawns on the board, and it starts with the knight on its own.
+|_ Pawns on both sides of the board are for the bishop. Locked pawns are for the knight. Look at the pawns before you trade the pieces.
+| A knight looks too slow to stop a pawn without its king. It is better at it than you think. It needs only one thing, and that is the square in front of the pawn. When the knight stands there, the other king can attack it as often as it likes. The knight hops away with a check, and one move later it is back.
+## It always comes back
+as: w
+| Black's pawn is one step from the end, and White's king is at the other end of the board. The knight holds the game alone.
+fen: 8/8/8/8/8/2k5/1p6/1N5K b - - 0 1
+1... Kc2 {The king attacks the knight.} 2. Na3+ {It leaves with a check, so Black has no time to queen.} 2... Kb3 {And the knight is attacked again.} 3. Nb1 {Back in front of the pawn.} 3... Ka2 4. Nc3+ {The same on the other side.} 4... Kb3 5. Nb1 {Black's king can go round and round. The knight always has a check and a way back.}
+| There is one pawn against which this fails, and that is the pawn on the edge. In the corner the knight has only two squares to hop to, and one king can take them both away.
+|? w 8/8/8/8/8/1k6/p7/N6K b - - 0 1 ; Kb2 Nc2 Kxc2 ; A pawn on the a-file, one step from the end: the king takes the knight's two squares away, and the knight is lost
+| So against a pawn on the a-file or the h-file the knight has to come earlier. If it stops that pawn one rank further back, it holds as well.
+
+# The knight and the bad bishop
+| You met the bad bishop in chapter six. Its own pawns stand on its colour and shut it in. The best piece to have against it is a knight. A knight changes the colour of its square with every jump. It can stand on the dark squares, where this bishop can never touch it, and from there it attacks the pawns on the light ones.
+| The king does the same. Every dark square is an open door for it.
+## Through the dark squares
+| Black even has a pawn more. But his pawns on a6, b5, d5, e6 and h5 all stand on light squares, like his bishop, and the bishop can only guard them. White's king is already on d4, and nothing can keep it out of c5.
+fen: 8/3bk3/p3p3/1p1pP2p/1P1K3P/P4N2/8/8 w - - 0 1
+1. Kc5 {The king walks in on a dark square.} 1... Bc8 {The bishop guards the pawn on a6. That is all it can do.} 2. Kc6 Kd8 3. Nd4 {The knight comes to its best square. From d4 it attacks the pawns on e6 and b5, and no black piece can drive it away.} 3... Bd7+ 4. Kd6 {The king does not go back. It stands next to the pawn on e6 now.} 4... Kc8 5. Ne2 {The knight is on its way to f4, to attack the pawn on e6 from the other side.} 5... Be8 6. Kxe6 {The first pawn falls, and the others will follow.}
+| Count the squares that Black's bishop saw in this game: c8, d7 and e8. It never left its own camp, and it never attacked anything. If you have the knight in such a position, do not hurry. Walk in with the king, bring the knight to a square of the other colour, and the pawns fall by themselves.
+!? 0 1 | Black has a pawn more, and everything is locked. Why is White winning? | His king and his knight use the dark squares, and Black's bishop can never guard those | His knight is worth more than a bishop ~ Not always. It is worth more here, because the pawns are locked and stand on the bishop's colour. | His pawns are further forward ~ Only one of them is, and it is blocked. What counts is the colour of the squares.
+
+# The bishop on an open board
+| Now open the position and put pawns on both sides of the board. This is the bishop's kind of ending. It can protect a pawn on one side and attack a pawn on the other, and it does both from the same square. A knight has to choose.
+## Both sides at once
+| White has a passed pawn on a4, far away from all the others. Black's king can catch it. The question is what happens on the other side of the board while it does.
+fen: 8/8/3k1np1/7p/P6P/3K2P1/8/5B2 w - - 0 1
+1. a5 Kc5 2. a6 Kb6 {Black's king has caught up with the pawn.} 3. Kd4 {The king steps off the diagonal, and now the bishop protects the pawn on a6 from f1, at the other end of the board. Black's king cannot take it. White's own king is free, and it walks to the pawns on the other side.} 3... Ng8 {The knight hurries back to guard the pawn on g6.} 4. Bd3 {The bishop stays on its diagonal and still protects the pawn on a6. And now it attacks the one on g6 as well.} 4... Ne7 5. Ke5 {The king comes nearer. From f6 it will attack that pawn a second time.} 5... Nc6+ 6. Kf6 {The pawn on g6 falls, and the pawn on h5 after it.}
+| Black's king and his knight each had one job, and each was tied to it. White's bishop had two jobs and did them from one square. Trade into this kind of ending when you have the bishop and there are pawns on both sides. With all the pawns on one side the knight is just as good, and often better.
+!? 5 1 | Black's king stands next to the pawn on a6. Why can it not take it? | The bishop protects it from f1, along the whole diagonal | White's king protects it ~ The king is on d4, far away. It is the bishop that reaches a6. | It could, but the knight would be lost ~ The knight is not in danger. The pawn is protected, and a king cannot take a protected pawn.
+
+# Opposite bishops, far apart
+| In chapter six White had bishops of opposite colours and two pawns more, and he could not win. His pawns stood on c5 and e5, with one file between them. Black's king held one and his bishop the other, and the two defenders stood side by side and helped each other.
+| Pull the pawns apart, and that help is gone. With three files or more between the pawns, the stronger side usually wins. His king goes to the pawn that the bishop is holding, and a bishop alone cannot stop a king and a pawn.
+## Three files between them
+| The pawns stand on c5 and g5 now. Black's king blocks one, and his bishop watches the other. White's own bishop protects the pawn on g5 from e7, so his king has nothing to guard.
+fen: 8/4B3/6k1/2P3P1/4b3/2K5/8/8 w - - 0 1
+1. Kd4 {The king sets off for the c-pawn.} 1... Bb7 2. Ke5 Ba8 3. Kd6 Be4 4. c6 Bf5 {The bishop finds the last diagonal from which it can watch c8.} 5. c7 Kf7 {Black's king comes over to help. For that it has to let go of the other pawn.} 6. Bd8 {From d8 the bishop protects both pawns at once.} 6... Ke8 7. g6 {And now the second pawn runs. Black's bishop cannot watch c8 and stop this pawn too.} 7... Bxg6 8. c8=Q
+| At the end one black piece had two jobs, and they were too far apart. That is the rule to take from here. With bishops of opposite colours, do not count the extra pawns. Look at how far apart they stand.
+!? 0 1 | Two pawns more and bishops of opposite colours, as in chapter six. Why does White win this time? | The pawns are far apart, so Black's king and bishop cannot help each other | His bishop is the better one ~ The bishops never meet, so neither is better. What counts is where the pawns stand. | His king is nearer to the pawns ~ It is the piece that is furthest away. It has the time, because Black can do nothing.
+
+## Let it queen
+test: yes
+fen: K7/8/5N2/8/8/8/3pk3/8 w - - 0 1
+1. Ne4 {The knight does not try to stop the pawn. It waits for the queen.} 1... d1=Q 2. Nc3+ {King and queen at once.} 2... Kd2 3. Nxd1
+!! 0 5 | White to move. The pawn cannot be stopped, and you draw all the same.
+
+## In time on the edge
+test: yes
+fen: 8/8/5K2/8/k3N3/p7/8/8 w - - 0 1
+1. Nc5+ {With checks the knight wins the time to come round.} 1... Kb4 2. Nd3+ Kc3 3. Nc1 {The knight guards a2. When the king attacks it, it has a check on d3 again.}
+!! 0 5 | White to move. The pawn has not taken its last step yet. Bring the knight in front of it.
+
+## In the way
+test: yes
+fen: 8/P7/4k3/1K2N3/4b3/8/8/8 w - - 0 1
+1. Nc6 {The knight steps into the bishop's diagonal, and the king protects it there.} 1... Bxc6+ 2. Kxc6 {Nothing guards a8 any more.}
+!! 0 3 | White to move. Black's bishop guards a8 from far away. Shut it out.
+
+## One square for the bishop
+test: yes
+as: b
+fen: 7k/3b4/1B6/2P1P3/2K5/8/8/8 b - - 0 1
+1... Bc6 {The bishop blocks one pawn and guards e8, the last square of the other. The king comes over, and nothing gets through.}
+!! 0 1 | You are Black. The pawns are close together, so this can be held. Find the square for the bishop.
+
+## No move left
+test: yes
+fen: 1k6/nP6/K7/8/8/7B/8/8 w - - 0 1
+1. Bd7 {From d7 the bishop takes c8, c6 and b5, all three squares of the knight. So the king has to move, and it has to leave the knight alone.} 1... Kc7 2. Kxa7
+!! 0 3 | White to move. Every black piece is tied to something. Find the move that leaves him no good one.
+
+part: Part III | 16 | Draws you can build
+# A wall against the queen
+| The first part of this book ended with draws worth knowing. They were small pictures: a king in the corner, a bishop of the wrong colour. This chapter is about draws that you build yourself, when the game is going badly and you still have a few moves to decide where your pieces will stand.
+|_ When you are losing, stop counting pawns. Look for a position that he cannot break.
+| The most useful one is a wall against a queen. A queen is worth far more than a rook and a pawn. But she cannot win when the three stand like this: the pawn on its first square, the king behind it, and the rook in front of them on the third rank, where the pawn protects it.
+## Nothing to attack
+as: b
+| The rook goes from f6 to h6 and back. On both squares the pawn protects it. White's king cannot cross the rank on which the rook stands, and the queen can do nothing alone.
+fen: 6k1/6p1/5r2/8/8/8/3Q4/6K1 w - - 0 1
+1. Kg2 Rh6 {The rook waits on a protected square.} 2. Kg3 Rf6 {And on the other one.} 3. Kg4 Rh6 4. Kg5 {The king has come as near as it can. It attacks the rook, and the pawn protects it.} 4... Rf6 5. Qd8+ Kh7 6. Qe8 Rh6 7. Qf8 Rf6 {White has tried everything. If the queen takes the rook, the pawn takes the queen, and nothing is left to win with.}
+| The wall stands on two squares. With a pawn on the edge the rook would have only one, and that is not enough.
+|? w 6k1/7p/6r1/8/8/8/3Q4/6K1 w - - 0 1 ; ; On the edge the pawn protects one square only. This wall falls, and the queen wins ; lit g6
+| So when you are about to lose your queen for a rook, or when his pawn is going to queen and you cannot stop it, look at your own pawns first. If one of them still stands on its first square, away from the edge, you may have a wall.
+!? 0 1 | A queen against a rook and a pawn. Why can White not win? | The pawn protects the rook on two squares, and White's king cannot get past them | Black's king is safe in the corner ~ It is not in the corner. What saves it is the rook in front of it. | White's king is too far away ~ It can come as near as g5, and it changes nothing.
+
+# A king nobody can move
+| The second wall is made of one piece. A bishop only ever touches the squares of one colour. So if your king stands in front of his pawn on a square of the other colour, nothing he has can make it leave. No check will ever come.
+## The other colour
+as: b
+| White's pawn on c6 wants to go to c7 and c8. Both bishops run on the dark squares, and c8 is a light one.
+fen: 1k6/8/2PK1b2/8/1B6/8/8/8 b - - 0 1
+1... Kc8 {The king steps in front of the pawn, onto a light square. White's bishop can never give it a check there.} 2. Ba5 Bg5 3. Kc5 Bf4 4. Kb6 Bg3 {Black only moves his bishop. His king will not leave c8, and the pawn will never get past it.}
+| It is the same thing that saved Black with the bishops of opposite colours in chapter six, and the same thing as the wrong bishop in chapter four. When you are a pawn down in an ending with bishops, ask one question first. Can my king get in front of that pawn, on the colour his bishop does not have?
+
+# The rook that wants to be taken
+| Chapter ten ended with a queen that offered herself to reach stalemate. A rook can do the same, and it can do it move after move. Players call it a mad rook.
+| You need a king that cannot move, and no other piece or pawn that can. Then the rook gives check from the square next to his king, where it can be taken, again and again.
+## Move after move
+| White's king has no square. Black's queen and the pawn on h3 take them all, and his own pawn on h2 is blocked. Black is going to mate on g2. But it is White's move.
+fen: 6k1/8/8/8/8/7p/5q1P/4R2K w - - 0 1
+1. Re8+ Kf7 {The king attacks the rook.} 2. Re7+ {The rook stays next to the king and offers itself. If Black takes it, White has no move left, and that is stalemate.} 2... Kf6 3. Re6+ Kf5 4. Re5+ Kf4 5. Re4+ Kf3 6. Re3+ {Black's king has nowhere left to run.} 6... Kxe3 {Stalemate.}
+| Wherever Black's king went, the rook stood next to it again. Before you resign a lost position, look at your own king. If it has no move, your last piece may be worth more as a gift. And when you are the one who is winning, give his king a square before it comes to this.
+
+## Build the wall
+test: yes
+as: b
+fen: 8/4p3/4k3/8/3r4/5Q2/8/5K2 b - - 0 1
+1... Rd6 {The rook stands on the third rank, the pawn protects it, and the king is next to them. The queen has nothing to attack.}
+!! 0 1 | You are Black. A queen against your rook and pawn. Put the rook where it can stay.
+
+## In front of it
+test: yes
+as: b
+fen: 2k5/8/1P6/1K6/1b6/8/7B/8 b - - 0 1
+1... Kb7 {A light square in front of the pawn. The bishops run on the dark squares, so the king stays here for ever.}
+!! 0 1 | You are Black. One king move holds the game.
+
+## A rook to give away
+test: yes
+fen: 8/8/1R6/8/6r1/k7/2p5/K7 w - - 0 1
+1. Rb3+ {White's king has no move, so the rook offers itself.} 1... Kxb3 {Stalemate.}
+!! 0 2 | White to move. Your king cannot move, and that is your chance.
+
+## The last pawn again
+test: yes
+as: b
+fen: 8/4K3/5P2/7n/8/6B1/8/3k4 b - - 0 1
+1... Nxf6 {The knight gives itself for the last pawn. A bishop alone cannot mate.} 2. Kxf6
+!! 0 2 | You are Black. White needs his pawn to win. Take it from him.
+
+## Into the corner
+test: yes
+as: b
+fen: 4B3/4k3/1n6/P1K5/8/8/8/8 b - - 0 1
+1... Nd7+ {The knight forces the bishop off the board.} 2. Bxd7 Kxd7 3. Kb6 Kc8 {The king reaches the corner in front of the pawn on the edge. You know this draw from chapter four.}
+!! 0 5 | You are Black. A knight for a bishop, and then a draw you know.
+
+part: Part III | 17 | Winning a won game
+# First stop his play
+| Every chapter so far was about one kind of ending. The last one is about a moment that comes in all of them. You are winning. You know it, and he knows it. More half points are lost in that moment than in any other, because the player who is winning looks only at his own plan.
+|_ When you are winning, ask what he still wants. Stop that first, and then go on with your own plan.
+| The other side has usually one chance left. Find it before you make your move. Your win will still be there one move later, and his chance will not.
+## One move for him
+| White's pawn on a5 is free, and Black's king will never catch it. Three moves, and it is a queen. But Black has a pawn on h3, and that one needs only two.
+fen: 8/8/7k/P7/4KP2/7p/8/8 w - - 0 1
+1. Kf3 {First the king takes care of Black's pawn.} 1... h2 2. Kg2 {It is caught. Now Black has nothing left to hope for.} 2... Kg6 3. a6 {And only now the pawn runs.} 3... Kf5 4. a7 Kxf4 5. a8=Q
+|? w @0 ; a6 h2 a7 h1=Q+ Kd4 Qa1+ ; White runs at once: Black queens first, with check, and the next check wins the pawn on a7
+| White lost one move with his king and won the game with it. Running at once looked just as good, and it would even have lost. So before every move in a winning position, give him one move in your head and see what he does with it.
+!? 0 1 | White's pawn needs three moves to queen. Why does his king move first? | Black's pawn on h3 needs only two moves, and it would queen with check | The king has to protect the pawn on f4 ~ That pawn is not important. Black's king may have it. | The pawn on a5 is not safe yet ~ Nothing can catch that pawn. The danger is on the other side.
+
+# Two weaknesses
+| One weak point can be defended. He puts his pieces around it, and you cannot get through. The way to win is almost always the same. You give him a second problem, far away from the first. His pieces cannot be in two places, and yours go from one side to the other faster than his.
+| Strong players call this the rule of two weaknesses. You have seen it at work already, in the bishop that looked at both sides of the board and in the pawns that stood far apart.
+## From one side to the other
+| The pawns are level. But Black's pawns on a6 and h5 are fixed on light squares, where White's bishop can attack them, and they stand at the two ends of the board. Black's bishop guards the pawn on h5.
+fen: 4b3/2k5/p7/P6p/3K3P/8/8/3B4 w - - 0 1
+1. Be2 {The bishop attacks the pawn on a6 as well, and from here it still looks at h5.} 1... Kb7 {Only the king can protect that pawn. So Black's king is tied to one side now, and his bishop to the other.} 2. Ke5 {White's king has no such job. It simply walks to the pawn on h5.} 2... Bf7 3. Kf6 Be8 4. Kg5 {The pawn is attacked twice and protected once.} 4... Bb5 5. Bxh5 {A pawn is won, and the free h-pawn will decide the game.}
+| White did not win by attacking harder. He attacked a second point, and Black had no piece left for it. When your first attack is stopped, do not push against the wall. Leave your pieces where they tie him down, and open a second front on the other side.
+!? 2 1 | Black's king guards a6, and his bishop guards h5. What does White do now? | His king walks to the pawn on h5, because no black piece is free to stop it | He attacks the pawn on a6 once more ~ The king guards it, and White has nothing else to attack it with. A second target is easier to find. | He pushes a pawn ~ Both his pawns are blocked. The king is the piece that is free.
+
+# Leave him a move
+| The last trap in a won game is the one that chapter sixteen ended with, seen from the other side. A king without a move cannot be checked any further. If nothing else of his can move either, the game is over, and it is a draw. The nearer you are to the win, the nearer you are to this.
+## A pawn is cheap
+| White has two pawns more, and one of them stands on e7, one step from the end. Two moves look natural. The king could go to e6 beside its pawn, or the other pawn could come up to g6. Look at Black's king before you play either.
+fen: 4k3/4P3/3K4/6P1/8/8/8/8 w - - 0 1
+1. Ke5 {The king steps back and lets go of the pawn on e7. Now Black has a move.} 1... Kxe7 2. g6 {One pawn is left, and one is enough when the king is near it.} 2... Kf8 3. Kf6 Kg8 4. g7 Kh7 5. Kf7 {The king guards g8, and the pawn becomes a queen.}
+|? w @0 ; Ke6 ; The king comes up beside its pawn: Black has no move at all. Stalemate
+|? w @0 ; g6 ; The other pawn comes up: stalemate again
+| White's king stepped back to e5 and gave the pawn away to keep the game going, and one pawn was still enough.
+| Count his moves before you take the last square from his king. If he has none, give him one.
+
+## His pawn first
+test: yes
+fen: 8/5k2/8/1K4p1/1P6/4P3/8/8 w - - 0 1
+1. Kc4 {The king steps into the square of Black's pawn. Its own pawns can wait.} 1... g4 2. Kd3 g3 3. Ke2 {The pawn is caught, and White's two pawns win the game later.}
+!! 0 5 | White to move. You have two pawns against one. What does Black still want?
+
+## Count, then trade
+test: yes
+fen: 8/8/8/4P3/7r/2K5/3R4/4k3 w - - 0 1
+1. Rd4 {White offers the rooks, because he has counted the pawn ending. Black's king is too far away.} 1... Rxd4 2. Kxd4
+!! 0 3 | White to move. Make the win simple.
+
+## Not on c6
+test: yes
+fen: 2k5/2P5/8/PK6/8/8/8/8 w - - 0 1
+1. Kb6 {On c6 the king would take the last square from Black's king, and it would be stalemate. From b6 it leaves him d7.} 1... Kd7 2. Kb7 (a6) {And the pawn becomes a queen.}
+!! 0 3 | White to move. One king move wins, and the one next to it is a draw.
+
+## The pawn does not matter
+test: yes
+fen: K7/8/1R6/1Pk5/8/8/p7/8 w - - 0 1
+1. Ra6 {The rook stops Black's pawn. White's own pawn is lost for it, and a rook alone is enough to win.}
+!! 0 1 | White to move. Your rook and your pawn are both attacked. Which one matters?
+
+## A second target
+test: yes
+fen: 4b1K1/8/3P4/7p/8/1B6/8/1k6 w - - 0 1
+1. Bf7 {Black's bishop has to watch d7. So White attacks what it cannot guard as well: the pawn on h5 falls, and if Black trades the bishops, the pawn on d6 runs.}
+!! 0 1 | White to move. Black's bishop has one job already. Give it a second one.

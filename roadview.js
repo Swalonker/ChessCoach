@@ -18,21 +18,21 @@
 //   .road-today   today: the streak, the week, and the three steps as tiles
 //   .road-tile    one stop: what kind it is, a board, its name
 
-import { Position } from "./position.js?v=20261227a";
-import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261227a";
-import { OPENINGS } from "./openingsdata.js?v=20261227a";
-import { THEMES } from "./tacticsdata.js?v=20261227a";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261227a";
-import { BOOKS } from "./authors.js?v=20261227a";
-import { loadIndex, status } from "./courses.js?v=20261227a";
-import { progress, started } from "./learnpath.js?v=20261227a";
-import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261227a";
-import * as road from "./road.js?v=20261227a";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261227a";
-import { siteSwitch } from "./first.js?v=20261227a";
-import { doneToday } from "./routine.js?v=20261227a";
+import { Position } from "./position.js?v=20261227x";
+import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261227x";
+import { OPENINGS } from "./openingsdata.js?v=20261227x";
+import { THEMES } from "./tacticsdata.js?v=20261227x";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261227x";
+import { BOOKS } from "./authors.js?v=20261227x";
+import { loadIndex, status } from "./courses.js?v=20261227x";
+import { progress, started } from "./learnpath.js?v=20261227x";
+import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261227x";
+import * as road from "./road.js?v=20261227x";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261227x";
+import { siteSwitch } from "./first.js?v=20261227x";
+import { doneToday } from "./routine.js?v=20261227x";
 
-const V = "20261227a";
+const V = "20261227x";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening" };
@@ -317,7 +317,7 @@ function stageHtml(m, at, signs) {
   return `<header class="road-stage-head"><h3>${esc(stage.name)}</h3><span class="road-range">${rangeOf(signs, at)}</span><span class="road-count">${stage.done}/${stage.total}</span></header>
     ${stage.forks.length ? `<div class="road-forks">${stage.forks.map(fork).join("")}</div>` : ""}
     <div class="road-tiles road-seq">${stage.seq.map((stop, k) => tile(stop, k + 1)).join("")}</div>
-    <nav class="road-turn">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
+    <nav class="road-turn" aria-label="Stages of the road">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
 }
 
 // ------------------------------------------------------------ today

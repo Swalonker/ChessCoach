@@ -126,6 +126,19 @@ const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const SQUARE = /^[a-h][1-8]$/;
 const FEN = /^[pnbrqkPNBRQK1-8\/]{15,80} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d{1,3} \d{1,4}$/;
 const PIECES = ["pawn", "knight", "bishop", "rook", "queen", "king"];
+// The habit of a player, found on the page in all their games (habits.js). The page sends its key; the words are these.
+const HABITS: Record<string, string> = {
+  threat: "often does not look at what the opponent's last move threatens",
+  own: "often does not check what their own move leaves behind before playing it",
+  chance: "often does not look at what the opponent's last move gave away",
+  ahead: "often relaxes in a winning position and lets the win slip",
+  again: "often follows one mistake with another on the next moves",
+  rush: "often plays the first move that comes to mind, at once",
+  clock: "often runs short of time",
+  tilt: "plays worse in the game right after a loss",
+  repeat: "repeats the same mistake in the same opening position",
+};
+
 const MOTIFS: Record<string, string> = {
   mate: "checkmate", back_rank_mate: "back-rank mate", fork: "fork", pin: "pin", skewer: "skewer",
   discovered_attack: "discovered attack", hanging_piece: "hanging piece", promotion: "pawn promotion",
@@ -460,6 +473,8 @@ function positionText(raw: unknown): Position | null {
 
   const weak = list(f.weak, 3).map((m) => MOTIFS[String(m)]).filter(Boolean);
   if (weak.length) lines.push(`\nIdeas this player has often missed in earlier games: ${weak.join(", ")}.`);
+  const habit = HABITS[String(f.habit)];
+  if (habit) lines.push(`\nAcross all their games this player ${habit}. When the position on the board is such a moment, lead them to the question that stops it. Do not lecture about the habit and do not mention it otherwise.`);
 
   // Alerts belong to a game in progress; a review has nothing to hide.
   const alert = review ? {} : obj(f.alert), solution = move(alert.answer);

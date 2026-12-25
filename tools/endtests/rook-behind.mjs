@@ -1,0 +1,22 @@
+// The rook belongs behind the passed pawn, whoever the pawn belongs to.
+export default { me: "w", pages: [
+  { head: "Your pawn is under attack", say: "Their rook takes on a6 next. Where does yours belong?",
+    fen: "8/r5kp/P5p1/8/4K3/6P1/7P/3R4 w - - 0 1", truth: "win", draw: ["b:a7a6"],
+    ask: { play: "Ra1", yes: "Behind the pawn. Their rook is stuck in front of it, and yours gains room with every step the pawn takes.",
+      also: { Rd6: "That wins too, from the side. But from a1 your rook also pushes the pawn, and their rook stays shut in." },
+      no: { "*": "The pawn falls, and with it the win." }, lane: "a1-a6" } },
+  { head: "Their rook sits in front", say: "Your rook is behind the pawn, theirs in front of it. What is it worth?",
+    fen: "8/r7/P2k1pp1/7p/3K3P/6P1/5P2/R7 w - - 0 1", truth: "win",
+    ask: { pick: ["It wins", "Only a draw"], right: 0,
+      yes: "Their rook cannot move without letting the pawn run. So their king alone has to stop yours, and it cannot be on both sides.",
+      no: "It wins. Their rook has to stay in front of the pawn, so their king alone has to stop yours, and it cannot be on both sides.", draw: ["s:a7"] } },
+  { head: "The rooks have changed places", say: "Now your rook is in front of the pawn and theirs behind it. What is it worth?",
+    fen: "R7/P5k1/5pp1/7p/3K3P/6P1/r4P2/8 w - - 0 1", truth: "draw",
+    ask: { pick: ["It wins", "Only a draw"], right: 1,
+      yes: "Your rook is stuck on a8. When your king comes to b7 to free it, their rook checks it away from behind.",
+      no: "Only a draw. Your rook stands on the queening square, and when your king comes to free it, their rook checks it away.", draw: ["s:a8"] } },
+  { head: "Their pawn this time", say: "Now they have the passed pawn, and your king is far away. Where does your rook go?",
+    fen: "3R4/8/2k5/8/7r/1p6/6K1/8 w - - 0 1", truth: "draw", draw: ["b:b3b2"],
+    ask: { play: "Rb8", yes: "Behind the pawn again, although it is theirs. The pawn cannot go on, because your rook takes it.",
+      no: { "*": "The pawn goes on, and their rook helps it home. Only one place stops it for good." }, lane: "b8-b3" } },
+] };

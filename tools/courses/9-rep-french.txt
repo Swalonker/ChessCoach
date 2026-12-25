@@ -25,7 +25,7 @@ blurb: A counterpunching answer to 1.e4 for Black: 1...e6 and 2...d5, with ...c5
 
 ## 4.Nf3
 1. e4 e6 2. d4 d5 3. e5 c5 4. Nf3 {White gives up d4 for quick development.} 4... cxd4 {Take the pawn.} 5. Bd3 Nc6 {Develop and protect d4.} 6. O-O Bc5 {Protect d4 again. You are a pawn up with a solid position.}
-= Put a rook on e8 and a knight on e4, and use the pin with ...Bg4. ...Nbd7 and ...c6 keep d5 solid.
+= Develop with ...Nge7 and castle, then ...Ng6 hits the e5 pawn. Your bishop can step back to b6, where it still guards the extra pawn on d4.
 
 ## 5...Bd7
 1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 {A flexible move. The bishop goes to the queenside, and ...Nge7 and ...Ng6 put pressure on e5.} 6. Be2 Nge7 {The knight heads for g6 or f5 to hit the centre.} 7. O-O Ng6 {Hit e5.}
@@ -75,6 +75,7 @@ blurb: A counterpunching answer to 1.e4 for Black: 1...e6 and 2...d5, with ...c5
 > The Exchange gives symmetrical pawns and open lines. Develop fast, copy White where it is safe, and look for ...Bg4 pins and an active rook on the e-file.
 ## 4.Nf3
 1. e4 e6 2. d4 d5 3. exd5 exd5 {Take back with the pawn. The position is symmetrical and quiet.} 4. Nf3 Nf6 {Develop.} 5. Bd3 Bd6 {Develop. Copying White is fine here.} 6. O-O O-O {Castle. Your king is safe.} 7. Bg5 Bg4 {Pin the knight back. The position is level.}
+= Put a rook on e8 and use the pin from g4. ...Nbd7 and ...c6 keep d5 solid.
 
 ## 4.c4
 1. e4 e6 2. d4 d5 3. exd5 exd5 4. c4 {White wants an active game with an isolated pawn.} 4... Nf6 {Develop and hit d5's attacker.} 5. Nc3 Bb4 {Pin the knight. The d5 square is under your control.} 6. Bd3 O-O {Castle. White's d4 pawn will be a target.}
