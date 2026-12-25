@@ -2613,7 +2613,7 @@ function openRoute(r) {
   else if (r.view === "endgames" && r.sub) go(() => (r.sub === "courses" ? showEndgames() : openEndgames(r.sub)));
   else if (r.sub && r.view === "openings") go(() => openOpenings(r.sub));
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
-  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : openTactics(r.sub)));
+  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : /^plan(s$|-)/.test(r.sub) ? openPlans(r.sub) : openTactics(r.sub)));
   else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openCourses())));
   else if (tab && tab.onclick) tab.onclick();
   else go(showHome);
@@ -10615,6 +10615,7 @@ function openTactics(theme = null) {
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
   later(() => import("./tacticspath.js?v=20261227x"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+    middlePills, wirePills,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -10625,6 +10626,39 @@ function openTactics(theme = null) {
     // The theme's Lichess puzzles, at your level and without an end; the way back is the page they were opened on.
     puzzles: (set, name) => openRun(set, { name, go: () => (routes.on ? history.back() : openTactics(theme)) }) }),
   typeof theme === "string" ? `/middlegame/${theme}` : "/middlegame");
+}
+
+// Learn > Middlegame has two halves, tactics (tacticspath.js) and plans (planspath.js): both pages start
+// with these two buttons.
+const middlePills = (on) => `<div class="mg-pills">${[["tactics", "Tactics"], ["plans", "Plans"]].map(([id, name]) =>
+  `<button class="mg-pill${id === on ? " on" : ""}" data-mg="${id}" aria-pressed="${id === on}">${name}${id === "plans" ? newTag("plans-course") : ""}</button>`).join("")}</div>`;
+function wirePills(root) {
+  for (const b of root.querySelectorAll("[data-mg]")) b.onclick = () => { if (!b.classList.contains("on")) { window.scrollTo(0, 0); go(b.dataset.mg === "plans" ? openPlans : openTactics); } };
+}
+
+// Learn > Middlegame > Plans (planspath.js): a course for each pawn structure. What to do when the
+// opening is over: its pawns, the plans of both sides, a famous game, a test, and the position played out.
+// `sub`: "plans", or "plan-iqp" for one structure (the end of its address).
+function openPlans(sub = null) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  const id = typeof sub === "string" && sub.startsWith("plan-") ? sub.slice(5) : null;
+  const clear = () => { state.puzzle = null; state.replay = null; window.scrollTo(0, 0); };
+  later(() => import("./planspath.js?v=20261227x"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
+    middlePills, wirePills,
+    games: () => state.games,
+    importGames: showImport,
+    // The structure's position against the bot: the game starts after `spar.moves`.
+    play: (spar) => { clear(); showCoachGame(null, null, null, spar); },
+    // A game of yours, opened in the review at the move where the plan was played.
+    review: (game, at, back) => { clear(); reviewLoadedGame(game, { at, back, backLabel: "Back to the plan" }); },
+    // A link in a lesson to another page of the site, such as the course of a tactic.
+    open: (url) => { clear(); openRoute(routeOf(new URL(url).pathname)); },
+    // A book the coach names, opened at that chapter.
+    book: (bookId, chapter, name, from) => { clear(); visitBook(bookId, chapter, { label: `Back to ${name}`, go: () => (routes.on ? history.back() : openPlans(from)) }); } }),
+  id ? `/middlegame/plan-${id}` : "/middlegame/plans");
 }
 
 function openCourses() {
