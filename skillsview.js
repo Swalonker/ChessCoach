@@ -8,21 +8,21 @@
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261228h";
-import { drillIds, openingOf } from "./strategy.js?v=20261228h";
-import { example, openingCourse } from "./recommend.js?v=20261228h";
-import { OPENINGS } from "./openingsdata.js?v=20261228h";
-import { THEMES } from "./tacticsdata.js?v=20261228h";
-import { SCENARIOS } from "./endgames.js?v=20261228h";
-import { kindOf } from "./endpath.js?v=20261228h";
-import { loadIndex } from "./courses.js?v=20261228h";
-import { shapesOf } from "./planshape.js?v=20261228h";
-import { planOf } from "./planskinds.js?v=20261228h";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261228h";
-import { ratingTiles } from "./skilltiles.js?v=20261228h";
-import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261228h";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261228j";
+import { drillIds, openingOf } from "./strategy.js?v=20261228j";
+import { example, openingCourse } from "./recommend.js?v=20261228j";
+import { OPENINGS } from "./openingsdata.js?v=20261228j";
+import { THEMES } from "./tacticsdata.js?v=20261228j";
+import { SCENARIOS } from "./endgames.js?v=20261228j";
+import { kindOf } from "./endpath.js?v=20261228j";
+import { loadIndex } from "./courses.js?v=20261228j";
+import { shapesOf } from "./planshape.js?v=20261228j";
+import { planOf } from "./planskinds.js?v=20261228j";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261228j";
+import { ratingTiles } from "./skilltiles.js?v=20261228j";
+import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261228j";
 
-const V = "20261228h";
+const V = "20261228j";
 const WRONG = "#c94f4f";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
