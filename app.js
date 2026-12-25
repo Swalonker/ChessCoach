@@ -1806,10 +1806,12 @@ async function openOneGame(text, side = null, name = "") {
 }
 
 // What another app shares with this one (share_target in manifest.webmanifest): the link of a game, or its moves.
+// Or what someone sent as a link to the Analysis board (board.js makes them): /analysis?fen=…&color=black.
 function sharedText() {
   const given = new URLSearchParams(location.search), text = ["share-url", "share-text", "share-title"].map((part) => given.get(part)).filter(Boolean).join("\n");
-  if (text) history.replaceState(history.state, "", location.pathname);
-  return text;
+  const fen = given.get("fen"), side = /^(black|white)$/.exec(given.get("color") || "");
+  if (text || fen) history.replaceState(history.state, "", location.pathname);
+  return text || (fen ? `${fen}${side ? `?color=${side[0]}` : ""}` : "");
 }
 async function openShared(text) {
   track("shared");
@@ -10561,9 +10563,9 @@ function openOpenings(id, step) {
 // The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
 function roadButton() {
   const d = roadToday(doneToday()), lit = d.streak.today;
-  const flame = d.streak.count ? `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg><b>${d.streak.count}</b>` : "";
+  const flame = d.streak.count ? `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg><b aria-hidden="true">${d.streak.count}</b><span class="unseen">, ${d.streak.count} ${d.streak.count === 1 ? "day" : "days"} in a row</span>` : "";
   const dots = Array.from({ length: d.of }, (x, k) => `<i${k < d.done ? ' class="done"' : ""}></i>`).join("");
-  return `<button class="rec-road${lit ? " lit" : ""}" id="rec-road" aria-label="Road to 2000, today ${d.done} of ${d.of}">Road to 2000${newTag("road-daily")}${flame}<span class="rec-day">${dots}</span> <span aria-hidden="true">&#8250;</span></button>`;
+  return `<button class="rec-road${lit ? " lit" : ""}" id="rec-road">Road to 2000${newTag("road-daily")}${flame}<span class="unseen">, today ${d.done} of ${d.of}</span><span class="rec-day" aria-hidden="true">${dots}</span> <span aria-hidden="true">&#8250;</span></button>`;
 }
 
 // The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
@@ -10784,6 +10786,7 @@ function openScout() {
   await early.free();
   const shared = sharedText();
   if (account.snapshot().recovery) openAccount();
+  else if (shared && routes.on && routes.here.view === "board") openBoard({ text: shared });       // a position by its link
   else if (routes.on && routes.here.view !== "home") openRoute(routes.here);
   else if (shared) openShared(shared);
   else if (greetingDue()) morning(synced).then(rememberSeenGames);

@@ -317,7 +317,7 @@ function stageHtml(m, at, signs) {
   return `<header class="road-stage-head"><h3>${esc(stage.name)}</h3><span class="road-range">${rangeOf(signs, at)}</span><span class="road-count">${stage.done}/${stage.total}</span></header>
     ${stage.forks.length ? `<div class="road-forks">${stage.forks.map(fork).join("")}</div>` : ""}
     <div class="road-tiles road-seq">${stage.seq.map((stop, k) => tile(stop, k + 1)).join("")}</div>
-    <nav class="road-turn">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
+    <nav class="road-turn" aria-label="Stages of the road">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
 }
 
 // ------------------------------------------------------------ today
