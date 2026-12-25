@@ -5,9 +5,9 @@
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
-import { Position } from "./position.js?v=20261227u";
-import { legalMoves } from "./core.js?v=20261227u";
-import { boardSay } from "./boardsay.js?v=20261227u";
+import { Position } from "./position.js?v=20261227y";
+import { legalMoves } from "./core.js?v=20261227y";
+import { boardSay } from "./boardsay.js?v=20261227y";
 
 const OWN = "#4a8fd6", OTHER = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

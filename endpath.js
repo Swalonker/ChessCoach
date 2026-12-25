@@ -13,21 +13,21 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261227u";
-import { ENDLINES } from "./endlines.js?v=20261227u";
-import { END_CLASSICS } from "./endclassics.js?v=20261227u";
-import { Chess } from "./chess.js?v=20261227u";
-import { PIECES } from "./pieces.js?v=20261227u";
-import { newTag } from "./whatsnew.js?v=20261227u";
-import * as LP from "./learnpath.js?v=20261227u";
-import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261227u";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261227y";
+import { ENDLINES } from "./endlines.js?v=20261227y";
+import { END_CLASSICS } from "./endclassics.js?v=20261227y";
+import { Chess } from "./chess.js?v=20261227y";
+import { PIECES } from "./pieces.js?v=20261227y";
+import { newTag } from "./whatsnew.js?v=20261227y";
+import * as LP from "./learnpath.js?v=20261227y";
+import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261227y";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
 const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
   "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
-const V = "20261227u";
+const V = "20261227y";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
 const stepAfter = (id) => STEPS[STEPS.findIndex((s) => s[0] === id) + 1];
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
