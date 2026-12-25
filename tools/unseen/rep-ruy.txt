@@ -15,7 +15,7 @@ hint: The lesson's idea, two moves earlier: attack e5 a second time.
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 a6
 ? Black asks your bishop a question while e5 is attacked twice. Count: what defends e5 once the knight on c6 is gone?
-draw: b:a6b5 w:d4e5 w:f3e5
+draw: b:a6b5 s:e5
 hint: Take the knight with check. Then e5 has lost a defender.
 + Bxc6+ | The knight was guarding e5. After ...bxc6 dxe5 dxe5 Qxd8+ Kxd8 Nxe5 you are a pawn up and Black cannot castle. | w:d4e5
 
@@ -31,13 +31,13 @@ hint: Take the pawn back before it takes your knight.
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 Bd7 5. Nc3 Nf6 6. O-O a6
 ? Black asks the bishop instead of developing. e5 is attacked twice and defended twice. What happens to that count if the knight on c6 disappears?
-draw: b:a6b5 w:d4e5 w:f3e5
+draw: b:a6b5 s:e5
 hint: Take the knight. One defender of e5 is gone.
 + Bxc6 | The knight was holding e5. After ...Bxc6 dxe5 you are a pawn up for the moment, and Black has to work to get it back. | w:d4e5
 
 @ 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 Bd7 5. Nc3 Nf6 6. O-O Be7 7. Re1 O-O 8. Bxc6 bxc6
 ? Black takes back with the pawn and keeps the bishop on d7. Does that save e5?
-draw: w:d4e5 w:f3e5 b:d6e5
+draw: w:d4e5 w:f3e5
 hint: e5 is attacked twice and defended once.
 + dxe5 | No. After ...dxe5 Nxe5 you have won the pawn, and the knight attacks the bishop on d7 too. | w:f3e5
 
