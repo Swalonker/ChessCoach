@@ -4,10 +4,11 @@
 // each section is one stats_* function, called here through account.rpc().
 // Every count is over the games of all sites together; ratings stay per site
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
-// Nothing is worked out in the browser except the drawing.
+// Only the mistakes card is counted here, from the games on this device (slipsCard).
 
-import { loadIndex } from "./courses.js?v=20261229o";
-import { british, dayText } from "./pieces.js?v=20261229o";
+import { BADGES } from "./core.js?v=20261229r";
+import { loadIndex } from "./courses.js?v=20261229r";
+import { british, dayText } from "./pieces.js?v=20261229r";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -124,9 +125,10 @@ function show(deps) {
   const row = (...cards) => (cards.some(Boolean) ? `<div class="st-pair">${cards.join("")}</div>` : "");
   more.innerHTML = [
     data.openings ? openingsCard(data.openings, deps) : "",
-    row(data.phases ? phasesCard(data.phases) : "", data.training ? trainingCard(data.training) : ""),
+    row(slipsCard(data.phases, deps), data.training ? trainingCard(data.training) : ""),
     row(data.day ? dayCard(data.day) : "", data.gap ? gapCard(data.gap) : "", data.clock ? clockCard(data.clock) : ""),
   ].join("");
+  countSmall(deps);
   for (const b of [...rating.querySelectorAll("[data-go]"), ...more.querySelectorAll("[data-go]")]) b.onclick = () => deps.open(b.dataset.go);
 }
 
@@ -282,10 +284,58 @@ function openingsCard(list, deps) {
       </div>`).join("")}</div></div>`;
 }
 
-function phasesCard(p) {
+const PHASES = ["opening", "middlegame", "endgame"];
+const NEWEST = 20;                        // the games whose slips are counted by weight
+const newest = (games) => games.filter((g) => g.pgn).sort((a, b) => String(b.when || b.date || "").localeCompare(String(a.when || a.date || ""))).slice(0, NEWEST);
+const yours = (g) => g.mistakes.filter((m) => !m.lichess);
+const phaseIn = (m) => String(m.phase || "").toLowerCase();
+
+// Counted from the games on this device, in the shape of stats_phases.
+function phasesOf(games) {
+  const per = (list, k) => list.reduce((n, g) => n + yours(g).filter((m) => phaseIn(m) === k).length, 0) / list.length;
+  const months = new Map(), tags = new Map();
+  for (const g of games) {
+    const month = String(g.date || "").slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(month)) months.set(month, [...(months.get(month) || []), g]);
+    for (const m of yours(g)) if (m.tag) tags.set(m.tag, (tags.get(m.tag) || 0) + 1);
+  }
+  return { overall: PHASES.map((phase) => ({ phase, per_game: per(games, phase) })),
+    tags: [...tags].map(([tag, n]) => ({ tag, n })).sort((a, b) => b.n - a.n).slice(0, 6),
+    months: [...months].sort(([a], [b]) => (a < b ? -1 : 1)).map(([month, list]) => ({ month, games: list.length, ...Object.fromEntries(PHASES.map((k) => [k, per(list, k)])) })) };
+}
+
+// Every slip has one kind: a missed mate or a missed tactic is a miss, the others go by what they cost.
+const SLIPS = [["inaccuracy", "Inaccuracies", BADGES.Inaccuracy], ["mistake", "Mistakes", BADGES.Mistake],
+  ["miss", "Misses", { icon: "✕", color: "#b0705f" }], ["blunder", "Blunders", BADGES.Blunder]];
+const slipKind = (m) => (/^Missed/.test(m.tag || "") ? "miss" : m.severity === "Blunder" ? "blunder" : "mistake");
+
+function slipsTable(games) {
+  const counted = games.filter((g) => g.inaccuracies).length, of = Object.fromEntries(SLIPS.map(([key]) => [key, [0, 0, 0]]));
+  for (const g of games) {
+    for (const m of yours(g)) { const i = PHASES.indexOf(phaseIn(m)); if (i >= 0) of[slipKind(m)][i] += 1; }
+    for (const [phase, n] of Object.entries(g.inaccuracies || {})) of.inaccuracy[PHASES.indexOf(phase.toLowerCase())] += n;
+  }
+  const line = ([key, name, badge]) => {
+    const wait = key === "inaccuracy" && counted < games.length, all = of[key].reduce((a, b) => a + b, 0);
+    return `<tr><th scope="row"><i class="st-badge" style="background:${badge.color}">${badge.icon}</i>${name}</th>${
+      wait ? `<td colspan="4" class="st-om">${counted} of ${games.length} games</td>` : of[key].map((n) => `<td>${n}</td>`).join("") + `<td><b>${all}</b></td>`}</tr>`;
+  };
+  return `<thead><tr><td></td><th scope="col">Opening</th><th scope="col">Middle</th><th scope="col">End</th><th scope="col">All</th></tr></thead><tbody>${SLIPS.map(line).join("")}</tbody>`;
+}
+
+// The engine may have to look at a game again for its inaccuracies: the row is filled in when it is done.
+function countSmall({ more, games, countInaccuracies }) {
+  const table = more.querySelector(".st-slips"), list = newest(games());
+  if (!table || list.every((g) => g.inaccuracies)) return;
+  countInaccuracies(list, () => { table.innerHTML = slipsTable(list); }, () => !document.body.contains(table));
+}
+
+function slipsCard(counted, { games }) {
+  const all = games(), p = all.length ? phasesOf(all) : counted, list = newest(all);
+  if (!p) return "";
   const names = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" };
-  const overall = (p.overall || []).map((x) => ({ label: names[x.phase] || x.phase, value: x.per_game, text: num(x.per_game, 2),
-    sub: `${x.blunders} blunders`, title: `${x.mistakes} mistakes, ${x.blunders} of them blunders` }));
+  const overall = (p.overall || []).map((x) => ({ label: names[x.phase] || x.phase, value: x.per_game, text: num(x.per_game, 2) }));
+  const slips = list.length ? `<h4>${list.length === 1 ? "Your last game" : `Your last ${list.length} games`}</h4><table class="st-slips">${slipsTable(list)}</table>` : "";
   const months = (p.months || []).slice(-6);
   const top = Math.max(0.1, ...months.flatMap((m) => [m.opening, m.middlegame, m.endgame].map(Number)));
   const monthName = (m) => new Date(m + "-01T12:00:00Z").toLocaleString("en", { month: "short" });
@@ -298,7 +348,7 @@ function phasesCard(p) {
   const tags = (p.tags || []).length ? `<h4>Most common</h4>${rows(p.tags.map((t) => ({ label: t.tag, value: t.n, text: String(t.n) })))}` : "";
   return `<div class="card st-card"><h3>Mistakes a game</h3>
     ${columns(overall.map((x, i) => ({ ...x, cls: ["st-opening", "st-middlegame", "st-endgame"][i] })))}
-    ${trend}${tags}</div>`;
+    ${slips}${trend}${tags}</div>`;
 }
 
 function dayCard(d) {
