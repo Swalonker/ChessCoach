@@ -12,6 +12,7 @@ account's saves land in `public.user_data` as JSON, and everything else here is 
 | `migrations/20261222000000_analytics.sql` | The `analytics` schema: date dimension, `fact_games`, the `mart_daily` materialized view refreshed nightly by pg_cron, streaks (gaps and islands), opening tree (recursive CTE), head-to-head, rating by month, clock pressure, weak openings ranked by a Wilson interval, before/after training effect, the personalised plan, and `warehouse.data_quality()` |
 | `migrations/20261223000000_forecast.sql` | `stats_learning`: when each course was started against the rating before and after it, the week-by-week correlation of training and rating, and a forecast of the rating each untried course could add (score-on-mistakes regression x mistakes the course trains x your own measured cut) |
 | `migrations/20261224000000_sites.sql` | `stats_sites` and `stats_rating_trends`: Lichess and Chess.com side by side (games, results, score, mistakes and latest rating per site) and a rating chart for each site; every other stats function already counts both sites together |
+| `migrations/20261225000000_book_edits.sql` | Edit mode for the books: who may change them (`book_editors`, filled by hand), the published changes (`book_edits`, readable by everyone) and `publish_book_edits`, the only way to write them |
 
 Every file is safe to run more than once. To apply one by hand: Supabase dashboard,
 SQL Editor, New query, paste the file, Run.

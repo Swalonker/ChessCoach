@@ -190,4 +190,29 @@ select test.eq('sites: another account sees only its own',
 select test.eq('sites: a visitor sees nothing',
   test.as_user(null, $q$select json_array_length(stats_sites())::text$q$), '0');
 
+-- ------------------------------------------------------------------ edit mode of the books
+begin;
+insert into public.book_editors values (:A);
+grant usage on schema test to anon, authenticated;
+select test.eq('an editor may edit', test.as_user(:A, 'select book_editor()::text'), 'true');
+select test.eq('others may not', test.as_user(:B, 'select book_editor()::text'), 'false');
+select test.eq('changes are published', test.as_user(:A, $q$select publish_book_edits('book-plan', '{"p-1": {"was": "a", "text": "b"}, "p-2": {"was": "c"}}')::text$q$), '2');
+select test.eq('and changed again', test.as_user(:A, $q$select publish_book_edits('book-plan', '{"p-1": {"was": "a", "text": "d"}}')::text$q$), '1');
+select test.eq('the last words count', (select value->>'text' from public.book_edits where key = 'p-1'), 'd');
+do $$ begin
+  perform test.as_user('bbbbbbbb-0000-0000-0000-00000000000b', $q$select publish_book_edits('book-plan', '{"p-1": {}}')::text$q$);
+  raise exception 'FAILED: someone else changed a book';
+exception when insufficient_privilege then raise notice 'ok: nobody else changes a book'; end $$;
+set local role anon;
+select test.eq('visitors read the changes', (select count(*) from public.book_edits), 2::bigint);
+do $$ begin
+  insert into public.book_edits values ('book-plan', 'x', '{}');
+  raise exception 'FAILED: a visitor wrote to a book';
+exception when insufficient_privilege then raise notice 'ok: visitors cannot write'; end $$;
+do $$ begin
+  perform 1 from public.book_editors;
+  raise exception 'FAILED: a visitor saw who the editors are';
+exception when insufficient_privilege then raise notice 'ok: the editors are not public'; end $$;
+rollback;
+
 select 'all SQL tests passed' as result;
