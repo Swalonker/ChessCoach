@@ -62,7 +62,7 @@ export function pages() {
       about: `${of("repertoire").length} opening repertoires for White and Black. Every line is on the board, with the reason behind each move, and you drill it from memory.`,
       facts: `${of("repertoire").length} repertoires for White and Black`, board: cover("rep-open-sicilian") },
     { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
-      about: `${THEMES.length} tactics, from the fork to the X-ray. See each idea on a board, find it in a famous game, practise it, and replay the moments you missed it yourself.`,
+      about: `${THEMES.length} tactics, from the hanging piece to the mating patterns. See what causes each of them, the openings where it comes up, a famous game, and the moments you missed it yourself.`,
       facts: "Tactics and attacks", board: cover("tactics-lure") },
     { path: "/endgames", name: "Endgames", title: "Learn chess endgames on a board · e4c5", picture: "endgames", kicker: "Learn",
       about: `Pick one of ${SCENARIOS.length} endings on a board. See its idea move by move, play it out against the engine and find it in your own games.`,
@@ -138,6 +138,16 @@ export function pages() {
     throw new Error(`${t.id}: no move with a note`);
   };
 
+  // A pawn structure of the plans page (courses/plans/index.json, made by tools/build_plans.mjs):
+  // the position its opening leads to, with the arrows of its plans.
+  const plans = read("courses/plans/index.json");
+  const plan = (s) => {
+    const by = (side) => s.draw.filter((d) => d.replace(/^[xy]/, "").startsWith(`${side}:`)).map((d) => d.split(":")[1].split("#")[0]);
+    return { path: `/middlegame/plan-${s.id}`, name: s.name, title: `${s.name}: chess middlegame plans · e4c5`, picture: `plan-${s.id}`, kicker: "Middlegame plan", facts: s.say,
+      about: `${s.say} Read the pawns, learn the plans of both sides from ${count(s.games)} games of strong players, follow a famous game, take the test and play it against a bot.`,
+      board: { fen: s.fen, side: s.me, arrows: by(s.me), theirs: by(s.me === "w" ? "b" : "w") } };
+  };
+
   // An ending of the endgames page: its first position with the marks of its idea ("Ga1a5", an arrow of yours).
   const ending = (sc) => {
     const win = sc.goal === "win", side = sc.fen.split(" ")[1];
@@ -158,6 +168,9 @@ export function pages() {
   const all = [...main, ...OPENINGS.map(opening), ...THEMES.map(tactic),
     { path: "/middlegame/courses", name: "Middlegame courses", title: "Chess middlegame courses · e4c5", picture: "middlegame",
       about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself." },
+    { path: "/middlegame/plans", name: "Middlegame plans", title: "Chess middlegame plans by pawn structure · e4c5", picture: "plans", kicker: "Learn", facts: "Read the pawns, find the plan",
+      about: "What to do when the opening is over: read the pawn structure, find your plan, and see it as arrows and heat maps counted from games of strong players.", board: plan(plans.list[0]).board },
+    ...plans.list.map(plan),
     ...SCENARIOS.map(ending),
     { path: "/endgames/courses", name: "Endgame courses", title: "Chess endgame courses · e4c5", picture: "endgames",
       about: "Courses on the endings every player needs, and every ending of the site in one list, to play out against the engine." },

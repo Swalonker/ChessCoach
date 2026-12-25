@@ -1663,8 +1663,21 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-now-foot h2 { margin: 0; font-family: var(--display); }
 .tp-now-foot .eyebrow { margin: 0 0 2px; min-height: 1em; }
 .tp-now-foot .btn { width: auto; margin: 0; padding-inline: 24px; }
-.tp-pick :is(h2, h3).section { margin-top: 0; }
-.tp-old { margin: 14px 0 0; }
+/* The 26 tactics in groups, as small pictures with a name: three in a row, or a group in one row. */
+.tp-pick h3.section { margin: 22px 0 10px; }
+.tp-pick h3.section:first-child { margin-top: 0; }
+.tp-pick .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.tp-pick .path-tile { padding: 0; border: 0; background: none; text-align: center; }
+.tp-pick .path-tile.on { box-shadow: none; }
+.tp-pick .path-tile-pic { margin: 2px 2px 6px; }
+.tp-pick .path-tile b { font-size: 0.84rem; font-weight: 600; overflow-wrap: break-word; text-wrap: balance; }
+.tp-pick .path-tag { margin: 0; padding: 0; font-size: 0.76rem; }
+.tp-old { margin: 22px 0 0; }
+@media (min-width: 1200px) { .tp-pick .path-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (hover: hover) {
+  .tp-pick .path-tile:hover b { color: var(--accent); }
+  .tp-pick .path-tile:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+}
 .tp-stage { display: grid; gap: 12px; }
 .tp-stage .card { margin: 0; }
 .tp-still { position: relative; width: calc(100% - 12px); max-width: 440px; margin: 0 auto; }
@@ -1673,6 +1686,8 @@ button.rep-row:last-child { border-bottom: 0; }
 .tp-actions, .tp-dock .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
 .tp-side .path-next { margin-top: 0; }
 .tp-side .btn + .path-next { margin-top: 8px; }
+.tp-side .tp-actions { margin-bottom: 0; }
+.tp-side .tp-actions .path-next { margin-top: 0; }
 .tp-actions .btn, .tp-dock .pair .btn { margin: 0; }
 .tp-side .course-coach { margin: 0 0 12px; }
 .tp-side .course-move { min-height: 1.4em; }
@@ -1805,6 +1820,46 @@ button.rep-row:last-child { border-bottom: 0; }
 }
 @media (min-width: 900px) and (max-width: 1120px) { .path.seeing.tp-course .path-step-pic { display: none; } .path.seeing.tp-course .path-step { padding: 10px 8px; } }
 @media (min-width: 900px) and (max-width: 959px) { #app:is([data-view="middlegame"], [data-view="openings"], [data-view="endgames"]) { max-width: 1040px; } }
+/* ------------------------------------------------------- middlegame plans (planspath.js)
+   The two halves of Learn > Middlegame stand first on both of its pages. A lesson about a plan draws on
+   the reader's board: the pieces fade so that the pawns stand out (pl-bare), and the squares each
+   side's pawns attack are tinted (pl-cover). */
+/* The coach's words that found no room on the board and are said beside it (class "away", boardsay.js) are parked
+   under the board, out of sight: there they made every such page 76px longer than the window. */
+.board-say.away { top: 0 !important; }
+.mg-pills { grid-column: 1 / -1; display: flex; gap: 8px; margin: 12px 0; }
+.path-pick > .mg-pills { margin: 0; }
+.mg-pill { flex: none; min-width: 104px; min-height: 38px; padding: 6px 18px; border: 1px solid var(--card-edge); border-radius: 999px; background: var(--card); color: var(--muted);
+  font: inherit; font-weight: 700; cursor: pointer; }
+.mg-pill.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); cursor: default; }
+@media (hover: hover) { .mg-pill:not(.on):hover { color: var(--text); border-color: var(--accent); } }
+/* The Plans pick page: a board with the plan beside the tiles of the structures (its own class, so that the
+   Tactics page can change its tiles without changing these). */
+.pl-pick :is(h2, h3).section { margin-top: 0; }
+@media (min-width: 960px) {
+  .pl-pick .path-tiles { grid-template-columns: repeat(auto-fill, minmax(max(146px, (100% - 48px) / 5 - 0.1px), 1fr)); }      /* five in a row at most */
+}
+.pl-wrap .piece { transition: opacity 320ms ease; }
+.pl-wrap.pl-bare .sq:not([data-pc="p"]):not([data-pc="k"]):not([data-keep]) > .piece { opacity: 0.13; }
+.pl-cover { position: absolute; inset: 0; z-index: 0; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); pointer-events: none; animation: fade 220ms ease backwards; }
+.pl-cover i.mine { background: rgba(74, 143, 214, 0.55); }
+.pl-cover i.theirs { background: rgba(209, 82, 75, 0.55); }
+.pl-cover i.both { background: linear-gradient(135deg, rgba(74, 143, 214, 0.55) 50%, rgba(209, 82, 75, 0.55) 50%); }
+.pl-now .tp-cap { min-height: 2.7em; }
+.pl-source { margin: 12px 2px 0; font-size: 0.8rem; }
+.pl-play > .path-tiles { margin-bottom: 14px; }
+.pl-load, .pl-none { margin: 4px 0 0; }
+.pl-rows { display: grid; gap: 14px; margin: 0 0 12px; padding: 12px 14px; }
+.pl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; }
+.pl-row b, .pl-note { grid-column: 1 / -1; }
+.pl-bar { height: 10px; border-radius: 5px; background: var(--card-edge); overflow: hidden; }
+.pl-bar i { display: block; height: 100%; border-radius: 5px; background: #4a8fd6; }
+.pl-bar.ref i { background: var(--accent); }
+.pl-num { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl-note { color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+.pl-yes { color: var(--good); }
+.pl-no { color: var(--muted); }
+
 /* The column beside a board begins 12px above its first card's edge: the coach at the end of a line too. */
 @media (min-width: 960px) { .course-board #result > .routine-say:first-child { margin-top: 12px; } }
 .routine-say { margin: 0 0 12px; }
@@ -2486,7 +2541,8 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
   .path-pick.with-board { grid-template-columns: minmax(320px, var(--big-board, 440px)) minmax(0, 1fr); align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 76px; }
   .open-pick { --big-board: max(calc(var(--page, 1240px) * 0.4 - 56px), calc(var(--page, 1240px) * 0.757 - 499px)); }      /* four openings in a row stay beside it */
-  .tp-pick .path-tiles { grid-template-columns: repeat(auto-fill, minmax(max(146px, (100% - 48px) / 5 - 0.1px), 1fr)); }      /* five at most: fourteen tactics in three rows */
+  .tp-pick .path-tile.on .mini-board { box-shadow: 0 0 0 3px var(--accent); }      /* what the big board shows */
+  .tp-pick .path-tile.on b { color: var(--accent); }
 }
 /* A tile that is out of reach of what is on the pick board. */
 .path-tile.off { opacity: 0.4; }
@@ -3793,6 +3849,7 @@ button.upd-row { cursor: pointer; }
   :is(.tp-page, .path.seeing) .path-step b { font-size: 0.76rem; white-space: nowrap; }
   .path-pick.with-board, .tp-stage { grid-template-columns: var(--tall) minmax(0, 1fr); gap: 16px; align-items: start; }
   .path-pick.with-board .path-pick-board { position: sticky; top: 10px; }
+  .tp-pick .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .open-pick.with-board { grid-template: auto auto auto 1fr / var(--tall) minmax(0, 1fr); gap: 0 16px; }      /* the name, the moves and the way on stand beside the board */
   .open-pick .path-pick-board { display: contents; }
   .open-pick .board-wrap { grid-area: 1 / 1 / -1; position: sticky; top: 10px; width: 100%; }
