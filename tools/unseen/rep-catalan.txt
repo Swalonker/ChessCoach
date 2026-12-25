@@ -1,0 +1,391 @@
+course: rep-catalan
+
+// What opponents really play where a lesson goes another way: counted in 15 million rated
+// Lichess games of January 2024 (tools/unseen/mine.py), then picked and put into words by hand.
+
+// 5...Be7 and 7...a6
+## 8c736b8ddb
+
+@ 1. d4 Nf6 2. c4 g6
+? Black wants the bishop on g7.
+draw: xb:f8g7
+hint: You already have two centre pawns. What about a third?
++ Nc3 | Now e4 comes, and you own the centre. | w:c3e4 xw:e2e4
++ Nf3 | Develop first. d4 is guarded once more. | w:f3d4
++ g3 | Your Catalan bishop also works here. | xw:f1g2
+
+@ 1. d4 Nf6 2. c4 c5
+? Black hits d4 with a wing pawn.
+draw: b:c5d4
+hint: Trade, guard, or something with more space?
++ d5 | Push past. Black's pieces have little room. | s:d5
+- Nc3 | Black takes: ...cxd4, and your queen comes out too early.
+
+// 5...a6 and 6...Nc6
+## 74698c1e91
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Be7
+? Black develops and waits with ...d5.
+hint: Your set-up needs one more bishop move.
++ Bg2 | The bishop looks down the long diagonal. | w:g2b7
++ Nf3 | Develop and castle soon. | w:f3d4
++ Nc3 | With no pin on b4, the knight is free to come. | xw:e2e4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Nbd7
+? The knight guards c5 and f6, and lets the c8 bishop wait.
+draw: s:c8
+hint: Go on with your plan.
++ Bg2 | The long diagonal. Castling is next. | w:g2d5 xw:e1g1
+
+// 5...a6 and 6...b5
+## 4b6e6a535c
+
+@ 1. d4 Nf6 2. c4 e5
+? Black offers a pawn: the Budapest Gambit.
+draw: s:e5
+hint: What happens if you take?
++ dxe5 | After ...Ng4 Black wins the pawn back, but you gain time with e3 and f4. | s:e5
+- Nf3 | Black pushes at your knight: ...e4.
+- d5 | It gives Black the good diagonal: ...Bb4+.
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 c6
+? Black builds a solid triangle.
+draw: s:c6 s:e6
+hint: Nothing is hit. Develop.
++ Nf3 | Develop and castle soon. | w:f3d4
++ Bg2 | The bishop takes its diagonal. | w:g2d5
+
+// 5...c5 and 6...Nc6
+## 5ecb22a884
+
+@ 1. d4 Nf6 2. c4 d5
+? The pawn on d5 is guarded by a knight only.
+draw: b:f6d5
+hint: If a knight has to take back, what can your e-pawn do?
++ cxd5 | If ...Nxd5, you play e4 with time soon. If ...c6, take it. | xw:e2e4
++ Nf3 | Develop. d5 can still be taken later. | w:f3d4
+- a3 | It lets Black take first: ...dxc4.
+
+@ 1. d4 Nf6 2. c4 d6
+? Black wants ...e5.
+draw: xb:e7e5
+hint: Bring a knight that helps in the centre.
++ Nc3 | The knight supports e4. | xw:e2e4
++ Nf3 | The knight watches e5. | w:f3e5
+
+// 5...c5 and 6...a6
+## 30e53881a9
+
+@ 1. d4 e6
+? Black keeps ...d5 and ...f5 open.
+hint: Take the same space as always.
++ c4 | After ...Nf6 you are in your own opening with g3. | xw:g2g3
++ Nf3 | Develop first. c4 can follow. | xw:c2c4
++ e4 | Two pawns in the middle. It leads to another opening, the French. | s:d4 s:e4
+
+@ 1. d4 e5
+? A free pawn?
+draw: b:e5d4
+hint: Who guards e5?
++ dxe5 | Nobody did. After ...Nc6 you guard it with Nf3. | xw:g1f3
+- e4 | Black takes, and the pawn is gone: ...exd4.
+- Nc3 | Black takes, and your queen comes out too early: ...exd4.
+
+// 5...Nc6 and 6...Bb4+
+## 01965fcd76
+
+@ 1. d4 g6
+? Black gives you the centre.
+hint: Take it.
++ e4 | Two pawns in the middle. | s:d4 s:e4
++ c4 | The other way to take space. e4 can come later. | xw:e2e4
++ Nf3 | Develop first.
+
+@ 1. d4 c6
+? Black prepares ...d5.
+draw: xb:d7d5
+hint: Take space on that square first.
++ c4 | You are ready for ...d5. | w:c4d5
++ e4 | A centre with two pawns also works. | s:d4 s:e4
++ Nf3 | Develop first. | xw:c2c4
+
+// 5...Nc6 and 6...Bd7
+## 11d42d857e
+
+@ 1. d4 d6
+? Black holds back and prepares ...e5.
+draw: xb:e7e5
+hint: You can stop it, or build a big centre.
++ Nf3 | The knight stops ...e5. | w:f3e5
++ e4 | Two pawns in the middle. If ...e5, develop with Nf3. | s:d4 s:e4
++ Nc3 | Prepare e4. | xw:e2e4
+
+@ 1. d4 c5
+? Black hits d4 on move one.
+draw: b:c5d4
+hint: Push past.
++ d5 | You take space, and Black's knight has no c6. | w:d5c6
+- dxc5 | Black gets it back with a developed bishop: ...e6 and ...Bxc5.
+- Nf3 | It gives Black your centre pawn for a wing pawn: ...cxd4.
+
+// 6...c6 and 7...b6
+## ca944c925f
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 c6
+? Black makes d5 rock solid.
+draw: b:c6d5
+hint: King safe, or a second guard for c4.
++ O-O | First the king. | s:g1
++ Qc2 | The queen guards c4 and supports e4. | w:c2c4 xw:e2e4
+
+// 4...c6 and 6...Bd6
+## 782d23f2cb
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 c6 5. Bg2 Bd6
+? The bishop goes to d6.
+draw: b:d6g3
+hint: It is not on b4, so your knight is free. Or castle.
++ Nc3 | The knight supports e4, and e5 would then hit two pieces. | xw:e2e4
++ O-O | King first. | s:g1
++ b3 | Guard c4 once and for all. | w:b3c4
+
+// 4...c5 5.cxd5 exd5
+## 21d05d8a36
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 c5 5. cxd5 exd5 6. Bg2 Nc6 7. O-O cxd4
+? Black takes on d4.
+draw: s:d4
+hint: Take back. What is weak then?
++ Nxd4 | The d5 pawn stands alone, and your bishop looks at it. | w:g2d5
+- h3 | Black keeps the pawn: ...Bc5.
+- Bf4 | Black keeps the pawn: ...Bc5.
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 c5 5. cxd5 exd5 6. Bg2 Nc6 7. O-O Be6
+? The bishop guards d5.
+draw: b:e6d5
+hint: Put pressure on that pawn.
++ Nc3 | Now knight and bishop both look at d5. | w:c3d5
++ b3 | The other bishop goes to b2 and looks at d4. | xw:c1b2
+
+// 3...Bb4+ 4.Bd2 Bxd2+
+## 70855ca3f1
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7
+? The bishop steps back.
+hint: Your bishop on d2 came out for free. Go on.
++ Bg2 | The long diagonal. | w:g2b7
++ Nf3 | Develop and castle soon.
++ Nc3 | The pin is gone, so the knight is free. | xw:e2e4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Bxd2+ 5. Qxd2 O-O 6. Bg2 d5
+? Black hits c4.
+draw: b:d5c4
+hint: Black's dark bishop is gone. Do you need to hurry?
++ Nf3 | If Black takes c4, Ne5 or Na3 wins it back. | w:f3e5
++ Qc1 | The queen guards c4. | w:c1c4
+
+// 3...Bb4+ 4.Bd2 Qe7
+## 58e838ad99
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Qe7 5. Bg2 O-O
+? Black castles and keeps the bishops as they are.
+draw: b:b4d2
+hint: Develop your knight.
++ Nf3 | If ...Bxd2+, your queen takes and the knight c3 follows. | xw:e1g1
++ a3 | Ask the bishop right away. | w:a3b4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Qe7 5. Bg2 d5
+? Black hits c4.
+draw: b:d5c4
+hint: Guard it or develop.
++ Nf3 | If Black takes, you win it back with Qa4 or Ne5. | xw:e1g1
++ Qc2 | The queen guards c4. | w:c2c4
+
+// 3...Bb4+ 4.Bd2 c5
+## 445ca094c1
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 a5
+? The a-pawn guards the bishop.
+draw: b:a5b4
+hint: No rush. Develop.
++ Bg2 | The long diagonal. | w:g2b7
++ Nf3 | Develop. If ...c5, take it and play Nc3. | w:f3d4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Nc6
+? The knight guards the bishop.
+draw: b:c6b4
+hint: The knight could be pulled to a bad square.
++ Bxb4 | After ...Nxb4 the knight stands far off, and a3 will chase it. | xw:a2a3
++ Nf3 | Develop first. | w:f3d4
++ Bg2 | Develop first. | w:g2c6
+
+// 4.Nf3 Bb4+ 5.Bd2 Be7
+## 79a348611d
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 Qe7
+? The queen guards the bishop.
+draw: b:e7b4
+hint: Your set-up stays the same.
++ Bg2 | Then castle. | xw:e1g1
++ Qc2 | Guard c4. | w:c2c4
++ a3 | Ask the bishop. | w:a3b4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 Be7 6. Bg2 O-O 7. O-O dxc4
+? Black takes c4.
+draw: s:c4
+hint: Your queen can win it back.
++ Qa4 | The queen hits c4. If ...b5, your bishop on g2 is ready. | w:a4c4
++ Qc2 | Hit c4. If ...b5, you jump to e5. | w:c2c4 xw:f3e5
+- a3 | It doesn't stop ...b5. Black plays ...a6 first.
+
+// 3...c5 4.d5 exd5 5.cxd5 d6
+## 6895c7f68a
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 d6
+? Black keeps the pawn on e6 for a while.
+hint: You have more space. Bring a piece.
++ Nf3 | Develop. | w:f3d4
++ Nc3 | The knight guards d5. | w:c3d5
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 d6 6. Nc3 Be7
+? The bishop goes to e7 instead of g7.
+hint: Develop, or take more space.
++ Nf3 | Develop. Bg2 and castling follow. | xw:f1g2
++ Bg2 | Guard d5 again. | w:g2d5
++ e4 | A big pawn chain. | w:e4d5
+
+// 3...c5 4.d5 exd5 5.cxd5 b5
+## 6e80371a93
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 b5
+? Black strikes at c4 and leaves e6 hanging.
+draw: b:b5c4 w:d5e6
+hint: What does your bishop see after d5 opens?
++ dxe6 | If ...fxe6, your bishop goes to g2 and hits the rook on a8. | xw:f1g2
++ e4 | Hold d5 and build a big centre. | w:e4d5
+- Nc3 | It gets chased: ...b4.
+
+// 3...b6
+## 699ae32f09
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 b6 4. Bg2 Nc6
+? The knight steps in front of b7.
+draw: s:c6
+hint: It is pinned in a way: what stands behind it?
++ d5 | The knight is hit. If it moves away, your bishop looks at the rook. | w:d5c6 w:g2a8
++ e4 | Take the whole centre. | s:d4 s:e4
++ a3 | It keeps the bishop off b4. | s:b4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 b6 4. Bg2 c6
+? The pawn shuts your bishop's diagonal.
+draw: b:c6d5
+hint: Black doesn't fight for e4.
++ e4 | Three pawns side by side. If ...d5, push to e5. | s:e4
+- Nd2 | Too slow: Black plays ...d5 first.
+- Qa4 | She hits nothing that hurts: ...a5.
+
+// 3...c5 and the Tarrasch
+## bff20196f0
+
+@ 1. d4 d5 2. c4 dxc4
+? Black takes c4.
+draw: s:c4
+hint: Get it back with your f1 bishop.
++ e3 | The bishop hits c4. | w:f1c4
++ e4 | The bishop hits c4, and you have the big centre. | w:f1c4
++ Nf3 | Stop ...e5 first. | w:f3e5
+- a3 | Black strikes back: ...e5.
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 Nf6
+? Black plays the main line of the Queen's Gambit.
+hint: How do you turn it into your own opening?
++ g3 | Now it is the Catalan. | xw:f1g2
++ Nc3 | The knight hits d5. | w:c3d5
++ cxd5 | Trade first, then the bishop comes to f4 or g5. | w:c1g5
+
+// 3...dxc4 and ...b5
+## 49fd3ecbdd
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 dxc4 4. e3 Bb4+
+? A check from b4.
+draw: b:b4e1
+hint: Block, and keep an eye on c4.
++ Bd2 | After the trade on d2 you win c4 back. | w:f1c4
++ Nc3 | Block with the knight. | w:f1c4
+- Ke2 | It costs you castling, and Black holds c4: ...b5.
+- Qd2 | Black takes the queen: ...Bxd2+.
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 dxc4 4. e3 c5
+? Black gives c4 back and hits d4.
+draw: b:c5d4
+hint: What was e3 for?
++ Bxc4 | The pawn is back, and you can castle. | xw:e1g1
+
+// 3...dxc4 and ...c5
+## bd50c5a546
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 dxc4 4. e3 Nf6 5. Bxc4 Be7
+? Black waits with ...c5.
+hint: You have the pawn back and the better centre.
++ O-O | King safe. | s:g1
++ Nc3 | Support e4. | xw:e3e4
++ Qe2 | Support e4. The rook can come to d1. | xw:e3e4
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 dxc4 4. e3 Nf6 5. Bxc4 Bb4+
+? A check from b4.
+draw: b:b4e1
+hint: Block with a piece.
++ Nc3 | Develop and support e4. | xw:e3e4
++ Bd2 | Trade the bishops. | w:d2b4
++ Nbd2 | Then a3 asks the bishop. | xw:a2a3
+- Kf1 | You lose castling, and Black gets ...O-O at once.
+- Qd2 | Black takes the queen: ...Bxd2+.
+
+// 3...c6 and 4...dxc4
+## b44959bb64
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 c6 4. g3 f5
+? A wall on light squares: c6, d5, e6, f5.
+draw: s:e5
+hint: Your c1 bishop is not shut in yet.
++ Bf4 | The bishop takes the best diagonal and watches e5. | w:f4e5
++ Qb3 | Guard c4 and look at b7. | w:b3b7
++ Nc3 | Develop. | w:c3d5
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 c6 4. g3 dxc4 5. Bg2 b5 6. O-O Bb7
+? The bishop guards c6 and the rook on a8.
+draw: b:b7c6
+hint: Break the pawn chain, or jump into the centre.
++ Ne5 | The knight looks at c4 and c6. | w:e5c4 w:e5c6
++ a4 | Hit the chain. | w:a4b5
++ b3 | Hit the chain from the other side. If ...cxb3, your queen takes back. | w:b3c4
+
+// 3...f5: the Stonewall
+## 4db7ea5822
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 f5 4. g3 Nf6 5. Bg2 c6 6. O-O Bd6 7. b3 O-O
+? Black castles. Whose bishop is better?
+draw: b:d6f4
+hint: Black's good bishop is on d6. Trade it, or jump to e5.
++ Ba3 | Trade the good bishop. Then the dark squares are yours. | w:a3d6
++ Ne5 | The knight stands well there: no pawn can chase it for now. | s:e5
++ Bb2 | The bishop stands behind d4 and helps you jump to e5. | xw:f3e5
+
+// 3...Bb4+
+## 7e7788ff10
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Bxd2+
+? Black trades.
+draw: s:d2
+hint: Take back with the piece you want to develop.
++ Nbxd2 | Develop. The knight guards c4. | w:d2c4
++ Qxd2 | Then the knight goes to c3. | xw:b1c3
+- Kxd2 | Your king stands in the middle, and Black takes c4: ...dxc4.
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Nc6
+? The knight guards the bishop and blocks its own c-pawn.
+draw: b:c6b4 s:c7
+hint: Trade, ask, or build.
++ Bxb4 | The knight has to take and then stands far off. | xw:a2a3
++ a3 | Ask the bishop. | w:a3b4
++ e3 | Guard d4 and open your f1 bishop. | w:f1c4

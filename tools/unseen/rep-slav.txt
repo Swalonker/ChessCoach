@@ -1,0 +1,643 @@
+course: rep-slav
+
+// What opponents really play where a lesson goes another way: counted in 15 million rated
+// Lichess games of January 2024 (tools/unseen/mine.py), then picked and put into words by hand.
+
+// 5.a4 Bf5 6.e3
+## 3b3ad31f70
+
+@ 1. d4 d5 2. e3
+? White plays quietly and doesn't push the c-pawn.
+hint: Develop. Your c8 bishop is free to come out.
++ Nf6 | A knight on its best square. | b:f6e4
++ Bf5 | The bishop is out before you play ...e6. | b:f5b1
++ e6 | Solid. You can push ...c5 later. | xb:c7c5
+
+// 9.Nh4
+## 72cc176394
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Qb3
+? White hits the b4 bishop and the b7 pawn.
+draw: w:b3b4 w:b3b7
+hint: Guard the bishop with a move that also hits the centre, or with your queen.
++ c5 | The pawn guards the bishop and hits d4. | b:c5b4 b:c5d4
++ Qe7 | The queen guards b4 and b7. | b:e7b4 b:e7b7
+- Bd6 | Now b7 hangs: Qxb7.
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Bd2
+? White unpins the knight.
+hint: The bishop on b4 is happy. Support it, or hit the centre.
++ a5 | The bishop has a firm home. The a4 pawn can't be chased away either. | b:a5b4
++ c5 | Hit d4. | b:c5d4
+
+// 6.Ne5
+## 5354890eef
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. Ne5 e6 7. Nxc4
+? White takes the pawn back with the knight and leaves e4 for later.
+draw: xw:f2f3
+hint: Stop White's big centre before it comes, or hit d4.
++ c5 | Hit the centre while White's king is still at home. | b:c5d4
+- Nbd7 | White gets everything: f3 and then e4.
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. Ne5 e6 7. f3 Bb4 8. e4
+? White takes the centre at the cost of your bishop's square.
+draw: w:e4f5
+hint: There is a famous piece sacrifice here. The quiet move is fine too.
++ Bxe4 | Take. After fxe4 Nxe4 you have pawns and an attack for the piece. | b:e4b1
+- Nd5 | It leaves the bishop, and Bd2 keeps all the threats.
+
+// 5.e4
+## f091c097a9
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. e4 b5 6. a4
+? White hits b5 at once instead of pushing e5.
+draw: w:a4b5
+hint: Chase the knight that guards e4.
++ b4 | The knight must leave, and then you take e4. | b:b4c3 b:f6e4
+- e6 | White opens the a-file: axb5, and your pawns fall apart.
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. e4 b5 6. a3
+? White stops ...b4.
+draw: w:a3b4
+hint: You are a pawn up. Hold the chain.
++ e6 | Develop and get ready for ...Bb7. | xb:c8b7
++ a6 | The b5 pawn has a second guard. | b:a6b5
+
+// 5.e3
+## bd6d98cf3c
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. cxd5
+? White trades in the centre.
+draw: s:d5
+hint: Take back so that your centre stays a centre.
++ cxd5 | The pawn holds d5, and your c6 square is free for the knight. | xb:b8c6
+- Qxd5 | Nc3 comes with a hit on your queen.
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. e3 b5 6. a4 b4 7. Na2
+? The knight goes to a2 and hits b4.
+draw: w:a2b4
+hint: Let c4 go. What do you need more: development or the b4 pawn?
++ e6 | The bishop guards b4 now, and you develop. | b:f8b4
++ a5 | A pawn guards b4. | b:a5b4
+- Qa5 | The queen gets chased: Bd2.
+
+// 4.e3 Bf5 5.Nc3 e6 6.Nh4
+## eceac1964e
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. Bd3
+? White offers a trade of bishops.
+draw: w:d3f5
+hint: Trade, or let White trade on g6.
++ Bxd3 | Simple. Your other pieces have good squares. | xb:f8b4
++ Bg6 | If White takes, you take with the h-pawn and your rook gets a file. | b:h7g6
+- Nbd7 | You can't use the h-file any more: Bxf5 exf5 splits your pawns.
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. cxd5
+? White trades pawns first.
+draw: s:d5
+hint: Which pawn opens a useful line?
++ exd5 | The e-file is yours, and your centre is firm. | s:e4
++ cxd5 | It works as well: your knight gets c6. | s:c6
+- Bd6 | Take back first: dxe6 wins a pawn.
+
+// 5.cxd5 and 6.Qb3
+## 9db8accf0f
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Be2
+? White develops without any threat.
+hint: Finish your set-up.
++ e6 | Your bishop is already outside the chain. | s:f5
++ h6 | Give the f5 bishop a hole on h7. | s:h7
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. cxd5 cxd5 6. Nc3
+? The knight comes to c3. The queen can go to b3 next.
+draw: xw:d1b3
+hint: Develop so that b7 is not a problem.
++ e6 | Open the f8 bishop. | xb:f8d6
++ Nc6 | A good square for the knight. | b:c6d4
+
+// 5.Bd3
+## f269ca6f12
+
+@ 1. d4 d5 2. c4 c6 3. e3
+? White shuts in the c1 bishop.
+hint: Do the opposite.
++ Bf5 | Your bishop comes out first. | b:f5b1
++ Nf6 | Develop. The bishop comes to f5 next. | xb:c8f5
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Qb3
+? The queen hits b7, the pawn your bishop left behind.
+draw: w:b3b7
+hint: Guard it with the queen.
++ Qb6 | Offer a trade. After Qxb6 axb6 your a8 rook has an open file. | b:b6b3
++ Qc7 | The queen guards b7. | b:c7b7
+- Nbd7 | Then b7 falls: Qxb7.
+
+// 4.Qc2
+## 655510f552
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Qc2 dxc4 5. e4
+? White wants a big centre and the pawn back.
+draw: w:f1c4
+hint: Hold the extra pawn, or pin the f3 knight.
++ b5 | Guard c4. | b:b5c4
++ Bg4 | Pin the guard of d4. | b:g4f3 b:d8d4
+- Be6 | It guards c4 clumsily: Be2, and Ng5 is in the air.
+
+// 4.Qb3
+## a3f883dcd1
+
+@ 1. Nf3
+? White starts with the knight.
+hint: Your centre move is always good.
++ d5 | Take the centre. d4 leads back to your Slav. | s:e4
++ Nf6 | Develop and wait. | b:f6e4
+
+// 4.g3
+## a66dc42110
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. g3 Bf5 5. Nc3
+? White develops and looks at b5 and e4.
+hint: Your bishop can use a hole, and the centre is firm.
++ h6 | The bishop can hide on h7. | s:h7
++ e6 | Develop the kingside. | xb:f8e7
++ dxc4 | Take, and make White spend time to win it back. | s:c4
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. g3 Bf5 5. Bg2 e6 6. Nc3
+? White delays castling.
+hint: Useful moves only.
++ h6 | A home for the bishop on h7. | s:h7
++ Be7 | Develop and castle. | xb:e8g8
+
+// 4.Nbd2
+## 9736118595
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nbd2 Bf5 5. Nh4
+? The knight hunts your bishop.
+draw: w:h4f5
+hint: Where can the bishop go and still do something?
++ Be4 | Let White think: the knight on d2 has to take it, or f3 weakens the king. | b:e4g2
++ Be6 | Step back. The bishop guards d5. | b:e6d5
++ Bd7 | Home again. The knight on h4 stands badly. | s:h4
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nbd2 Bf5 5. g3
+? White prepares Bg2.
+draw: xw:f1g2
+hint: Keep the bishop, or let it be traded on good terms.
++ h6 | The bishop can hide on h7. | s:h7
++ e6 | If Nh4 comes, the bishop goes to e4. | b:f5e4
+
+// 4.Bf4
+## 74b6f70f1b
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Bf4 dxc4 5. a4
+? White stops ...b5, or makes it cost something.
+draw: w:a4b5
+hint: Hold on to c4 for now and develop.
++ e6 | The f8 bishop can come to b4. | xb:f8b4
++ Nbd7 | Develop. The knight can hit the f4 bishop from d5 later. | xb:f6d5
++ Bf5 | Take the diagonal and stop e4. | b:f5e4
+
+// 4.Bg5
+## e18d5abf24
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Bg5 dxc4 5. a4
+? White stops ...b5.
+draw: w:a4b5
+hint: The g5 bishop stands loose. Hit it.
++ Ne4 | The bishop has to move again. | b:e4g5
++ h6 | Ask it with a pawn. | b:h6g5
++ Bf5 | Develop and stop e4. | b:f5e4
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Bg5 dxc4 5. Bxf6
+? White gives up the bishop pair.
+draw: s:f6
+hint: Take back so that a bishop gets a road.
++ exf6 | Your f8 bishop is free, and you keep the extra pawn. | b:f8b4
+- gxf6 | You keep the pawn, but your king loses its cover.
+
+// 4.e3 a6 5.Nf3 b5
+## ab7e38c0df
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. cxd5
+? White trades in the centre.
+draw: s:d5
+hint: Take back with the pawn.
++ cxd5 | Your knight gets c6, and the game is equal. | xb:b8c6
+- a6 | You must take back: dxc6 wins a pawn.
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 a6 5. a4
+? White stops ...b5.
+draw: w:a4b5
+hint: Now b4 is a hole. Develop toward it.
++ e6 | The bishop can go to b4. | b:f8b4
++ Bf5 | The bishop is out before ...e6. | b:f5b1
+
+// 5.Nf3 b5 6.cxd5
+## 76cc70bfe5
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 a6 5. cxd5
+? White trades pawns.
+hint: Same rule as always.
++ cxd5 | Your knight gets c6. | xb:b8c6
+- Nxd5 | The knight takes, but White gets the centre with e4 later.
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 a6 5. c5
+? White closes the queenside.
+draw: s:c5
+hint: What did White give up in the centre? Prepare ...e5 or ...b6.
++ Nbd7 | It supports ...e5 and ...b6. | b:d7e5 b:d7c5
++ Bf5 | The bishop comes out. | b:f5b1
++ e5 | Strike at once. | b:e5d4
+
+// 5.Bd3
+## a7dbc326ac
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 a6 5. a3
+? White makes a quiet move.
+hint: Bring your problem piece out.
++ Bf5 | The c8 bishop is free. | b:f5b1
++ g6 | The other bishop goes to g7. | xb:f8g7
++ b5 | Take space. | b:b5c4
+
+// 4.Bg5
+## 7aa68a7c2a
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bg5 dxc4 5. Bxf6
+? White takes your knight.
+draw: s:f6
+hint: Take back so that a bishop gets a road.
++ exf6 | The f8 bishop is free, and you keep the pawn on c4. | b:f8b4
+- gxf6 | You keep the pawn, but your king loses its cover.
+
+// 4.Bg5 and 5.e4
+## 5d3e70e332
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bg5 dxc4 5. e4 b5 6. a4
+? White hits b5.
+draw: w:a4b5
+hint: Chase the knight that guards e4.
++ b4 | The knight has to go, and e4 falls. | b:b4c3 b:f6e4
+- a6 | White takes, axb5 cxb5, and then pushes e5.
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bg5 dxc4 5. e4 b5 6. Bxf6
+? White takes your knight.
+draw: s:f6
+hint: The pawn on c4 is held. Take back well.
++ exf6 | Your f8 bishop is free. You are a pawn up. | b:b5c4
+- b4 | It looks clever, but the bishop runs: Bh4.
+
+// 4.Bf4
+## a421a777f2
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bf4 dxc4 5. a4
+? White stops ...b5.
+draw: w:a4b5
+hint: The f4 bishop has no guard but the air. Hit it.
++ Nd5 | The bishop has to move. | b:d5f4
++ e6 | The bishop can go to b4. | b:f8b4
+- Nbd7 | Slow: White gets e4 in.
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bf4 dxc4 5. e4
+? White wants the centre and the pawn back.
+draw: w:f1c4
+hint: Hold the pawn. ...b4 will then hit the guard of e4.
++ b5 | You keep the pawn, and ...b4 is in the air. | b:b5c4 xb:b5b4
+- e6 | White simply takes: Bxc4 with a fine centre.
+
+// 6.Bf4 and 8.Bd3
+## e9b1852c08
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3 Nc6 6. Bg5
+? White wants to take the guard of d5.
+draw: w:g5f6
+hint: Jump, or don't mind the doubled pawns.
++ Ne4 | Jump into the middle and hit the bishop. | b:e4g5
++ Bf5 | Develop. If White takes, your e-pawn takes back. | b:e7f6
++ h6 | Ask the bishop. | b:h6g5
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3 Nc6 6. e3
+? White shuts in the c1 bishop.
+hint: Many moves are good. You have nothing to fear.
++ e6 | Open the f8 bishop. | xb:f8d6
++ g6 | The bishop goes to g7. | xb:f8g7
++ Bg4 | Your own bishop comes out. | b:g4f3
+
+// 8.Qb3
+## 35b0950e70
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3 Nc6 6. Bf4 Bf5 7. Qb3
+? The queen hits b7 and d5.
+draw: w:b3b7 w:b3d5
+hint: Chase the queen with a knight.
++ Na5 | She has to move, and b7 is safe. | b:a5b3
+- Bd7 | It leaves the pawn: Qxb7.
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3 Nc6 6. Bf4 Bf5 7. e3 e6 8. Bb5
+? The bishop pins your knight. Ne5 comes next.
+draw: w:b5c6 xw:f3e5
+hint: Cover e5 and give c6 more help.
++ Nd7 | The knight guards e5 and can go to b6. | b:d7e5
+- Qb6 | White castles, and Ne5 comes with strong pressure.
+
+// 5.Bf4 and 7.Qb3
+## 713acd2216
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 7. Bd3
+? White offers a trade of bishops.
+draw: w:d3f5
+hint: Trade.
++ Bxd3 | After Qxd3 you play ...e6 and stand well. | xb:e7e6
++ Bg6 | Let White decide. | b:g6d3
+- Bd7 | White keeps the good diagonal: Nf3 and castles.
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5 7. a3
+? White makes a small move.
+draw: w:a3b4
+hint: Finish your kingside.
++ e6 | Open the f8 bishop. | xb:f8d6
++ Rc8 | A rook on the open file. | b:c8c3
+
+// 5.Bg5
+## 935330858b
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. e3
+? White shuts in the c1 bishop.
+hint: You can develop as you like.
++ Nc6 | A good square. | b:c6d4
++ g6 | The bishop goes to g7. | xb:f8g7
++ e6 | Solid. | xb:f8d6
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bg5 Ne4 6. Bh4
+? The bishop steps back to h4.
+draw: s:h4
+hint: Trade on c3 and use White's queenside, or chase the bishop.
++ Nxc3 | After bxc3 White's pawns are split, and the bishop is far from the queenside. | xb:d8a5
++ g5 | Chase it. | b:g5h4
++ Nc6 | Develop. | b:c6d4
+
+// 4.Bf4 and 5.e3
+## 4d44d09e01
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Bf4 Nc6 5. Nc3
+? White develops and leaves the bishop on f4 loose.
+draw: s:f4
+hint: There is a pawn push that hits it, and the d4 pawn too.
++ e5 | If Bxe5 Nxe5 dxe5, you push ...d4 and hit the knight. | b:e5f4 b:e5d4
++ Bf5 | Develop quietly. | b:f5b1
++ Nf6 | Develop quietly. | b:f6e4
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Bf4 Nc6 5. Nf3
+? White develops the knight.
+hint: Your bishop first, then the e-pawn.
++ Bf5 | Out before ...e6. | b:f5b1
++ e6 | Offer a trade of bishops with ...Bd6. | xb:f8d6
++ Nf6 | Develop. | b:f6e4
+
+// 2.Bf4 c5
+## 5ca9747d61
+
+@ 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. Nf3
+? White develops and leaves c3 for later.
+hint: Press on d4.
++ Nf6 | Develop. | b:c5d4
++ e6 | Get ready for ...Bd6 against the f4 bishop. | xb:f8d6
++ Bg4 | Pin a guard of d4. | b:g4f3
+
+@ 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Nf6 5. Bd3
+? White develops the bishop and leaves b2.
+draw: s:b2
+hint: Which queen move hits b2?
++ Qb6 | Hit b2 and d4. | b:b6b2
++ Bg4 | Develop with a hit on the queen. | b:g4d1
++ g6 | Next ...Bf5 offers a trade. | xb:c8f5
+
+// 2.Nf3 and 3.Bf4
+## 36e8bec04d
+
+@ 1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. c3
+? White holds d4. The f4 bishop has left b2.
+draw: s:b2
+hint: Use what the bishop left.
++ Qb6 | Hit b2. | b:b6b2
++ Nc6 | Press on d4. | b:c6d4
+
+@ 1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6 6. Qb3 c4 7. Qxb6
+? White trades queens.
+draw: s:b6
+hint: Take back. Which file opens for you?
++ axb6 | Your rook on a8 gets the a-file. | b:a8a2
+- e6 | You must take back: White's queen gets away with Qb5.
+
+// 2.Nf3 and 3.e3
+## ea45bae3e4
+
+@ 1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 4. c4
+? White plays for the centre after all.
+draw: w:c4d5
+hint: Hold d5.
++ e6 | Your bishop is already outside. | b:e6d5
++ c6 | You have your Slav, with the bishop outside. | b:c6d5
+
+@ 1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 4. Bd3 Bxd3 5. cxd3
+? White takes with the pawn and covers e4.
+draw: s:e4
+hint: d5 needs a pawn beside it.
++ e6 | Solid. Your bishops and knights get good squares. | b:e6d5
++ c6 | Also solid. | b:c6d5
+
+// 2.Nf3 and 3.Bg5
+## c5437ba829
+
+@ 1. d4 d5 2. Nf3 Nf6 3. Bg5 Ne4 4. Bf4
+? The bishop goes to f4.
+hint: Your knight stands well. Hit the centre.
++ c5 | Hit d4. ...Qb6 can follow. | b:c5d4 xb:d8b6
++ Bf5 | Develop. | b:f5b1
++ f6 | Get ready for ...g5 or ...e5. | b:f6e5 b:f6g5
+
+@ 1. d4 d5 2. Nf3 Nf6 3. Bg5 Ne4 4. e3
+? White lets you take the bishop's squares.
+draw: b:e4g5
+hint: The bishop has few squares. Push at it.
++ h6 | After Bf4 comes ...g5 with more time won. | b:h6g5
++ c5 | Hit the centre. | b:c5d4
++ f6 | Hit it the other way. | b:f6g5
+- Nc6 | It blocks your c-pawn, and White hides the bishop with Bf4.
+
+// 2.Nc3 and 3.Bf4
+## af54db7314
+
+@ 1. d4 d5 2. Nc3 Nf6 3. Bf4 c5 4. dxc5
+? White takes on c5.
+draw: s:c5
+hint: Chase the c3 knight.
++ d4 | The knight has to go home, and ...e5 comes next. | b:d4c3 xb:e7e5
++ Nc6 | Develop. ...e5 comes with a hit on the bishop. | xb:e7e5
+- Qa5 | White strikes in the centre: e4.
+
+@ 1. d4 d5 2. Nc3 Nf6 3. Bf4 c5 4. e4
+? White opens the centre.
+draw: w:e4d5
+hint: Three captures are possible. All keep the balance if you follow up.
++ Nxe4 | After Nxe4 dxe4 dxc5 the queens go off and the game is level. | b:e4c3
++ cxd4 | Take the other pawn. After Qxd4 Nc6 you win time. | xb:b8c6
+- e6 | It locks things at a bad moment: Nb5 looks at c7.
+
+// 2.Nc3 and 3.Bg5
+## 74baaeae63
+
+@ 1. d4 d5 2. Nc3 Nf6 3. Bg5 Nbd7 4. e3
+? White prepares a slow set-up.
+hint: Finish your kingside.
++ e6 | Then ...Be7 breaks the pin. | xb:f8e7
++ h6 | Ask the bishop. | b:h6g5
++ c6 | Hold d5 firmly. | b:c6d5
+
+@ 1. d4 d5 2. Nc3 Nf6 3. Bg5 Nbd7 4. f3
+? White wants e4.
+draw: xw:e2e4
+hint: Give d5 a guard before it comes.
++ c6 | Now e4 can be answered with ...dxe4. | b:c6d5
++ h6 | Ask the bishop first. | b:h6g5
+- a6 | It ignores the centre: e4 comes at once.
+
+// 2.Nc3 and 3.Nf3
+## fd2015fea5
+
+@ 1. d4 d5 2. Nc3 Nf6 3. e4
+? White offers a pawn.
+draw: s:e4
+hint: Take it. With which piece?
++ Nxe4 | After Nxe4 dxe4 you are a pawn up, and White has nothing for it yet. | s:e4
++ dxe4 | Take with the pawn. If f3, play ...Bf5. | xb:c8f5
+- e6 | White gets space for free: Bg5 and e5.
+
+@ 1. d4 d5 2. Nc3 Nf6 3. f3
+? White prepares e4 and takes f3 from the knight.
+draw: xw:e2e4
+hint: Hit the centre before White is ready.
++ c5 | After e4 you develop with ...Nc6 and d4 is under fire. | b:c5d4
++ e6 | Hold d5. | b:e6d5
+- Nbd7 | Too slow: e4 comes with a strong centre.
+
+// 2.e4: the Blackmar-Diemer
+## 762c001358
+
+@ 1. d4 d5 2. e4 dxe4 3. f3
+? White offers a real gambit.
+draw: s:d4
+hint: Black's e-pawn can strike back at d4.
++ e5 | Hit d4. If dxe5, trade queens and White's king is stuck in the middle. | b:e5d4
++ exf3 | Take. After Nxf3 develop with ...Nf6. | xb:g8f6
++ e6 | Solid: give the pawn back later if you have to. | s:d5
+- a6 | It gives White time: Nc3 hits e4 again.
+
+@ 1. d4 d5 2. e4 dxe4 3. Nc3 Nf6 4. f3 exf3 5. Qxf3
+? The queen takes back and leaves d4.
+draw: s:d4
+hint: Who guards d4 now?
++ Qxd4 | A second pawn. If Be3, your queen goes to h4 or g4. | b:d4h4
++ Nc6 | Develop and hit d4. | b:c6d4
++ g6 | Quiet development. You are a pawn up. | xb:f8g7
+
+// 3.c5?!
+## 7d3f916b3f
+
+@ 1. d4 d5 2. c4 c6 3. c5 e5 4. e3
+? White holds d4.
+hint: The c5 pawn stands alone and your centre stands well.
++ Nd7 | Develop and hit c5. | b:d7c5
++ Ne7 | Develop. ...Nf5 can follow. | xb:e7f5
+
+@ 1. d4 d5 2. c4 c6 3. c5 e5 4. Nf3
+? The knight comes out and hits e5.
+draw: w:f3e5
+hint: One pawn move saves e5 and wins time.
++ e4 | The knight has to go. | b:e4f3
++ exd4 | Take. After Qxd4 play ...Qf6 or ...Nf6. | xb:g8f6
+- b6 | It leaves e5: dxe5.
+
+// 3.Nc3 Nf6 4.e4?
+## e42fd3d505
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e4 dxe4 5. Bg5
+? White pins your knight and lets e4 be.
+draw: w:g5f6
+hint: You are a pawn up. Guard it with development.
++ Bf5 | The bishop guards e4. | b:f5e4
++ Nbd7 | Develop. The knight on f6 has a guard now. | b:d7f6
++ h6 | Ask the bishop. | b:h6g5
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e4 dxe4 5. d5
+? White pushes past.
+draw: w:d5c6
+hint: Attack the front pawn a second time.
++ e6 | d5 falls or lines open for you. | b:e6d5
+- e5 | It leaves White a strong pawn on d5, and your extra pawn on e4 is weak.
+
+// 4.Nc3 dxc4 5.Bg5?!
+## 08ecbccb81
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. Bg5 b5 6. e3
+? White wants a4 next.
+draw: xw:a2a4
+hint: You are a pawn up. Hold the chain with pieces.
++ Bb7 | The bishop holds c6, so ...b5 is firm. | b:b7c6
++ e6 | Open the f8 bishop. | xb:f8b4
++ h6 | Ask the bishop. | b:h6g5
+
+// Exchange: 6.Nxe4? and a lost bishop
+## d612277d5c
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. f3
+? White wants e4 and has weakened b2 and d4.
+draw: xw:e2e4
+hint: Press on the weak points.
++ Qb6 | The queen hits b2 and d4. | b:b6b2 b:b6d4
++ Nc6 | Hit d4. | b:c6d4
+- Nbd7 | Now Qa4 pins the knight.
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bg5 Ne4 6. Nxe4 dxe4 7. Bd2
+? The bishop steps back and forgets a pawn.
+draw: s:d4
+hint: Your e4 pawn and your queen both like this.
++ Qxd4 | A pawn. After e3 you take on b2 too. | b:d4b2
+- a6 | White holds everything with e3.
+
+// 4.Bg5 dxc4 and 7.Ne4?
+## b12e0fe58e
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bg5 dxc4 5. e3 b5 6. Bxf6
+? White takes your knight.
+draw: s:f6
+hint: Your chain on b5 and c4 holds. Take back well.
++ exf6 | Your f8 bishop is free, and you are a pawn up. | b:b5c4
+- gxf6 | It opens your king for no reason.
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. Bg5 dxc4 5. e3 b5 6. a4 b4 7. Na2
+? The knight steps back and hits b4.
+draw: w:a2b4
+hint: White's bishop left the queenside. A knight on c3 would hurt. Jump in.
++ Ne4 | Hit the g5 bishop and look at c3. | b:e4g5 s:c3
++ Qd5 | Hold c4 and hit the bishop. | b:d5c4 b:d5g5
+- e6 | It gives back the pawn: Bxc4.
+
+// 2.Bf4 c5 3.dxc5 and 4.b4?
+## c0f08c3cac
+
+@ 1. d4 d5 2. Bf4 c5 3. dxc5 e6 4. e3
+? White lets the c5 pawn go.
+draw: s:c5
+hint: Take it.
++ Bxc5 | The pawn is back, and your bishop is out. | b:c5e3
++ Nf6 | Develop first. c5 can't run. | b:f8c5
+
+@ 1. d4 d5 2. Bf4 c5 3. dxc5 e6 4. Nf3
+? White develops and lets c5 go.
+draw: s:c5
+hint: Take it.
++ Bxc5 | The pawn is back, and your bishop looks at f2. | b:c5f2
++ Nf6 | Develop first. | b:f8c5
+- a6 | It does nothing, and b4 holds the pawn.
