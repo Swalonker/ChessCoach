@@ -5,8 +5,8 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Position } from "./position.js?v=20261228u";
-import { onLichess } from "./sites.js?v=20261228u";
+import { Position } from "./position.js?v=20261229b";
+import { onLichess } from "./sites.js?v=20261229b";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first. The ratings are Chess.com's.
 const BANDS = [

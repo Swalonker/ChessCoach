@@ -84,7 +84,7 @@ export function pages() {
       about: "A square's name shows and you tap it: half a minute, from the four squares in the centre to all 64. The ones you miss come back.",
       facts: "From e4 to all 64", board: { fen: "8/8/8/8/8/8/8/8 w - - 0 1", side: "w", last: ["d4", "e4", "d5", "e5"] } },
     { path: "/routine", name: "Daily routine", title: "A daily chess routine · e4c5", picture: "routine", kicker: "Train",
-      about: "A little chess every day: tactics at your level, an opening line from memory and a short game against the coach.",
+      about: "A little chess every day at your level: an opening line, tactics, a mixed quiz on everything from openings to endgames, and a game against the coach.",
       facts: "A little chess every day", board: example(tile("deflection")) },
     { path: "/analysis", name: "Analysis board", title: "Chess analysis board · e4c5", picture: "analysis", kicker: "Train",
       about: "Move both sides and see the name of the opening, the book moves, the engine's best lines and what the coach thinks of them.",
