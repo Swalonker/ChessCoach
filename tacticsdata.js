@@ -120,13 +120,13 @@ export const THEMES = [
       ["Qxh7+", "The queen gives herself up to open the h-file.", ["w:e4h7", "yw:h3h7"]],
       ["Kxh7"],
       ["Rh3#", "The rook has the open file, the knight has the squares beside it.", ["w:h3h7", "w:e7g8", "w:e7g6"]]] } },
-  { id: "quiet", name: "Quiet move", say: "No check, no capture, and nothing can be done about it.",
+  { id: "quiet", course: true, name: "Quiet move", say: "No check, no capture, and nothing can be done about it.",
     from: [], set: "quietMove",
     demo: { fen: "r6k/1p3R2/1p2p2p/7N/8/p7/6PP/7K w - - 0 1", me: "w", moves: [
       ["Nf6", "No check. The knight guards h7 and g8, and now the rook threatens mate.", ["w:f7h7", "w:f6h7", "w:f6g8"]],
       ["a2"],
       ["Rh7#", "The pawn was one move short.", ["w:h7h8", "w:f6h7"]]] } },
-  { id: "defence", name: "Defensive move", say: "The one move that stops the threat.",
+  { id: "defence", course: true, name: "Defensive move", say: "The one move that stops the threat.",
     from: [], set: "defensiveMove",
     demo: { fen: "1R6/5ppk/1P5p/2r5/8/q7/6PP/1Q5K b - - 0 1", me: "b", moves: [
       ["g6", "The pawn stops the check, and your own rook is ready for c1.", ["b:g7g6", "xw:b1h7", "xb:c5c1"]],
@@ -134,13 +134,13 @@ export const THEMES = [
       ["Rc1+", "Now it is White who has to answer, and the queen cannot get away.", ["b:c1h1", "s:b1"]],
       ["Re1"],
       ["Rxb1", "One calm move, and the attack has changed sides.", ["s:b1"], ["Rxe1+"]]] } },
-  { id: "zugzwang", name: "Zugzwang", say: "Every move makes it worse, and somebody has to move.",
+  { id: "zugzwang", course: true, name: "Zugzwang", say: "Every move makes it worse, and somebody has to move.",
     from: [], set: "zugzwang",
     demo: { fen: "8/8/5p2/7k/4P2p/5P1K/8/8 w - - 0 1", me: "w", moves: [
       ["f4", "The black king has to guard his pawn. It is his move, and he cannot stay.", ["b:h5h4", "s:h4"]],
       ["Kg6"],
       ["Kxh4", "If Black could pass, nothing would hang.", ["s:h4"]]] } },
-  { id: "advanced-pawn", name: "Advanced pawn", say: "A pawn close to the last rank is worth more than a piece.",
+  { id: "advanced-pawn", course: true, name: "Advanced pawn", say: "A pawn close to the last rank is worth more than a piece.",
     from: [], set: "advancedPawn",
     demo: { fen: "8/1RP3pp/5n2/2r1k3/4p3/4N2P/6P1/6K1 w - - 0 1", me: "w", moves: [
       ["Rb5", "The rook on c5 is the only one that stops the pawn. Attack it.", ["w:b5c5", "b:c5c7", "xw:c7c8"]],
@@ -151,7 +151,7 @@ export const THEMES = [
     demo: { fen: "rnbqk1nr/pppp1ppp/8/2b1p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 3", me: "w", moves: [
       ["Nf6"],
       ["Qxf7#", "Two pieces look at f7, and only the king guards it.", ["w:h5f7", "w:c4f7", "s:f7"]]] } },
-  { id: "exposed-king", name: "Exposed king", say: "A king without cover: every check wins time for something else.",
+  { id: "exposed-king", course: true, name: "Exposed king", say: "A king without cover: every check wins time for something else.",
     from: [], set: "exposedKing",
     demo: { fen: "8/1p5p/6k1/8/2q3P1/1p2R2P/1R3K2/8 b - - 0 1", me: "b", moves: [
       ["Qf4+", "Nothing stands around the king, so the queen can keep giving check.", ["b:f4f2"]],
@@ -159,13 +159,13 @@ export const THEMES = [
       ["Qh2+", "The king has to step out of the way, and he uncovers the rook.", ["b:h2e2", "xb:h2b2"]],
       ["Kd3"],
       ["Qxb2", "The checks did the work.", ["s:b2"]]] } },
-  { id: "kingside", name: "Kingside attack", say: "More pieces near the castled king than he has guards.",
+  { id: "kingside", course: true, name: "Kingside attack", say: "More pieces near the castled king than he has guards.",
     from: [], set: "kingsideAttack",
     demo: { fen: "6k1/5p1p/2p2pr1/8/n2N3b/P3R3/2P2PP1/4K3 w - - 0 1", me: "w", moves: [
       ["Re8+", "The rook takes the whole last rank. The king has one way out.", ["w:e8g8", "s:g7"]],
       ["Kg7"],
       ["Nf5#", "Rook and knight hold the squares that his own pieces do not fill.", ["w:f5g7", "w:f5h6", "w:e8h8"]]] } },
-  { id: "queenside", name: "Queenside attack", say: "A king castled long has one more door to watch.",
+  { id: "queenside", course: true, name: "Queenside attack", say: "A king castled long has one more door to watch.",
     from: [], set: "queensideAttack",
     demo: { fen: "1k4nr/2p5/1pP2p2/1Q1r4/R5pN/6P1/PP3K1P/3q4 w - - 0 1", me: "w", moves: [
       ["Ra8+", "The pawn on c6 guards b7. Pull the king to the a-file.", ["w:c6b7", "w:a8b8"]],
@@ -173,13 +173,13 @@ export const THEMES = [
       ["Qa6+", "Check on the open file. The king has one square.", ["w:a6a8"]],
       ["Kb8"],
       ["Qb7#", "The pawn guards the queen.", ["w:c6b7"]]] } },
-  { id: "backrank", name: "Back-rank mate", say: "A king shut in by its own pawns, and a rook or queen lands on the last rank.",
+  { id: "backrank", course: true, name: "Back-rank mate", say: "A king shut in by its own pawns, and a rook or queen lands on the last rank.",
     from: [["tactics-king", "The back rank"]], set: "backRankMate", classic: "bernstein",
     demo: { fen: "r3r1k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1", me: "w", moves: [
       ["Rxe8+", "Two rooks attack e8, and only one black rook can take back. The pawns shut the king in.", ["s:f7", "s:g7", "s:h7", "w:e1e8"]],
       ["Rxe8"],
       ["Rxe8#", "Nothing can block, and the king cannot step up.", ["w:e8g8"]]] } },
-  { id: "mates", name: "Mating patterns", say: "Pictures that end the game. Know the picture and you find it faster.",
+  { id: "mates", course: true, name: "Mating patterns", say: "Pictures that end the game. Know the picture and you find it faster.",
     from: [["tactics-king", "Mating patterns"], ["tactics-mates", "Knight mates"], ["tactics-mates", "Bishop mates"], ["tactics-mates", "Rooks, queens and king hunts"]],
     set: "mateIn2", classic: "legal",
     demo: { fen: "3q1r1k/pp4pp/7N/8/2Q5/8/PP3PPP/6K1 w - - 0 1", me: "w", moves: [
