@@ -191,11 +191,11 @@ export const THEMES = [
 // The pick page, group by group, in the order you would learn them. Three tiles stand in a row on a
 // phone and six on a computer: a group of 3, 5 or 6 leaves no tile alone.
 export const GROUPS = [
-  { name: "Pieces in trouble", themes: ["hanging", "pin", "trapped"] },
-  { name: "Two threats in one move", themes: ["fork", "skewer", "discovered", "discovered-check", "doublecheck", "xray"] },
-  { name: "Force their hand", themes: ["defender", "deflect", "lure", "sacrifice", "clear", "cut"] },
-  { name: "The move nobody expects", themes: ["between", "quiet", "defence", "zugzwang", "advanced-pawn"] },
-  { name: "Go for the king", themes: ["f7", "exposed-king", "kingside", "queenside", "backrank", "mates"] },
+  { id: "trouble", short: "In trouble", icon: "n", name: "Pieces in trouble", themes: ["hanging", "pin", "trapped"] },
+  { id: "threats", short: "Two threats", icon: "N", name: "Two threats in one move", themes: ["fork", "skewer", "discovered", "discovered-check", "doublecheck", "xray"] },
+  { id: "force", short: "Force them", icon: "R", name: "Force their hand", themes: ["defender", "deflect", "lure", "sacrifice", "clear", "cut"] },
+  { id: "surprise", short: "Unexpected", icon: "B", name: "The move nobody expects", themes: ["between", "quiet", "defence", "zugzwang", "advanced-pawn"] },
+  { id: "king", short: "The king", icon: "k", name: "Go for the king", themes: ["f7", "exposed-king", "kingside", "queenside", "backrank", "mates"] },
 ];
 
 export const CLASSICS = {
