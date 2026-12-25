@@ -23,7 +23,7 @@ import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./fir
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261228x";
 import { CATEGORIES, weakSpots, weekPlan } from "./weakspots.js?v=20261228x";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261228x";
-import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261228x";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261228x";
 import { ratingTiles } from "./skilltiles.js?v=20261228x";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261228x";
 import { playerProfile } from "./profile.js?v=20261228x";
@@ -6389,11 +6389,16 @@ function reviewCounts(review, colour) {
 function reviewHead(r) {
   const rv = r.review;
   const mine = r.me === "w" ? "white" : "black", theirs = mine === "white" ? "black" : "white";
-  // The ratings the players really had, or none: one game is never turned into a rating.
+  // The ratings the players really had, and what they played like in this game, both in the numbers of its site.
   const acc = rv.accuracy_by_side, elo = { [mine]: Number(tag(r.pgn, mine === "white" ? "WhiteElo" : "BlackElo")), [theirs]: r.oppElo };
+  const played = (colour) => {
+    const q = rv.quality_by_side[colour], real = Number(tag(r.pgn, colour === "white" ? "WhiteElo" : "BlackElo"));
+    return core.playedLike(q && { ...q, rating: r.site === "chesscom" ? onChesscom(q.rating, "lichess") : q.rating }, real);
+  };
   const row = (name, colour) => {
     const c = reviewCounts(rv, colour);
-    return `<div class="rv-side"><span class="rv-who"><i class="dot ${colour[0]}"></i>${esc(name)}${elo[colour] > 0 ? ` <span class="rv-elo">${elo[colour]}</span>` : ""}</span>
+    const like = played(colour);
+    return `<div class="rv-side"><span class="rv-who"><i class="dot ${colour[0]}"></i>${esc(name)}${elo[colour] > 0 ? ` <span class="rv-elo">${elo[colour]}</span>` : ""}${like ? `<span class="rv-like">Played like <b>${like}</b></span>` : ""}</span>
       <b class="rv-acc">${acc[colour] != null ? acc[colour] : "–"}%</b>
       ${["best", "good", "inaccuracy", "mistake", "blunder"].map((k) =>
         `<span class="rv-count" style="--c:${CLASS_INFO[k].colour}" title="${CLASS_INFO[k].name}">${CLASS_INFO[k].mark} ${c[k]}</span>`).join("")}</div>`;

@@ -2730,6 +2730,8 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .game-review.trying #ai-coach { display: none; }
 /* Game review: the rating of each player, and playing on from a move against a bot. */
 .rv-elo { font-size: 0.85rem; font-weight: 600; color: var(--muted, #a89c8a); }
+.rv-like { margin-left: auto; font-size: 0.85rem; color: var(--muted, #a89c8a); }
+.rv-like b { color: var(--text); font-size: 1rem; }
 .rv-play { margin: 10px 0; width: 100%; }
 .rv-play span { font-weight: 500; opacity: 0.85; }
 .book-text > p { font-family: var(--display); font-size: 1.06rem; line-height: 1.65; margin: 0 0 0.9em; }
