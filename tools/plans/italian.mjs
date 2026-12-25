@@ -204,7 +204,7 @@ const strike = [
       no: { piece: "Slow moves give her time to go home. Your pawns can hit her.",
         "*": "Which pawn move attacks the queen on c4?" } } }),
   black({ head: "With a rook behind it", fen: "r2qr1k1/1pp1bppp/3pbn2/p3p3/1PB1P3/N1PPB2P/P3QPP1/R4RK1 w - - 0 13", play: "b5", is: "italian:w", draw: ["o:c4", "o:a3"],
-    say: "White is busy on the left in this [[https://lichess.org/G8fuIhEz|game]]. His bishop on c4 and his knight on a3 are far from his king. Strike in the middle.",
+    say: "White is busy on the queen's side in this [[https://lichess.org/G8fuIhEz|game]]. The bishop on c4 and the knight on a3 are far from his king. Strike in the middle.",
     ask: { play: "d5", after: "exd5 Nxd5", draw: ["b:d5e3", "b:e7a3"],
       yes: "The pawn hits his bishop, and your own bishop on e7 suddenly sees the knight on a3. Three black pieces woke up with one push.",
       no: { Bxc4: "Then he takes back and holds d5. The push wants his bishop right where it is.",
