@@ -148,6 +148,7 @@ export const NEW = [
   { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
   { id: "endgame-tests", date: "2026-12-25", view: "endgames", title: "Endgames: test yourself on boards you have not seen, in all 45 endings" },
   { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
+  { id: "tactic-courses-2", date: "2026-12-25", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
   { id: "books-stockfish", date: "2026-12-25", view: "books", title: "Books: where Stockfish knows a better move, the note under the board says so" },
 ];
 
