@@ -5,7 +5,7 @@
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   view  the page it lives on (a data-view of a #nav button: road, puzzles, winning, squares, routine, openings, courses,
-//         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
+//         middlegame, endgames, books, quest, board, coach, scout, profile, news; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
 //         for one change: give only one of them a title.
@@ -97,16 +97,16 @@ export const NEW = [
   { id: "book-diagrams", date: "2026-12-21", view: "books" },
   { id: "book-read-along", date: "2026-12-21", view: "books", title: "Listen: books read aloud" },
   { id: "book-pictures", date: "2026-12-21", view: "books" },
-  { id: "stats-page", date: "2026-12-22", view: "stats", title: "Stats page" },
-  { id: "stats-plan", date: "2026-12-22", view: "stats", title: "Stats: a plan for the coming days" },
+  { id: "stats-page", date: "2026-12-22", view: "profile", title: "Stats page" },
+  { id: "stats-plan", date: "2026-12-22", view: "profile", title: "Stats: a plan for the coming days" },
   { id: "plan-home", date: "2026-12-22", view: "home", title: "Your plan on the home page" },
-  { id: "stats-forecast", date: "2026-12-23", view: "stats", title: "Rating chart: your course starts and a forecast" },
+  { id: "stats-forecast", date: "2026-12-23", view: "profile", title: "Rating chart: your course starts and a forecast" },
   { id: "book-free-play", date: "2026-12-22", view: "books", title: "Books: play the positions yourself" },
   { id: "book-aids", date: "2026-12-22", view: "books", title: "Books: board aids you can switch on" },
   { id: "book-pace", date: "2026-12-23", view: "books", title: "Books: the board plays along as you read" },
   { id: "faster-site", date: "2026-12-22", view: "home", title: "Faster: the site opens from your own copy" },
   { id: "learn-phases", date: "2026-12-22", view: "middlegame", title: "Learn by phase: Openings, Middlegame, Endgames" },
-  { id: "stats-in-profile", date: "2026-12-22", view: "stats", title: "Stats now sits under Profile" },
+  { id: "stats-in-profile", date: "2026-12-22", view: "profile", title: "Stats now sits under Profile" },
   { id: "course-tactics-lure", date: "2026-12-23", view: "middlegame", title: "New tactics: Lure and deflect, Surprise moves" },
   { id: "course-tactics-surprise", date: "2026-12-23", view: "middlegame" },
   { id: "books-listen-all", date: "2026-12-23", view: "books", title: "Listen: every book is read aloud" },
@@ -127,9 +127,9 @@ export const NEW = [
   { id: "coach-on-board", date: "2026-12-24", view: "courses", title: "Courses: the coach talks on the board, and The slow Italian is taught idea first" },
   { id: "course-e4-ideas", date: "2026-12-24", view: "courses", title: "1.e4 for White: find every move from its idea" },
   { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
-  { id: "stats-sites", date: "2026-12-24", view: "stats", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
+  { id: "stats-sites", date: "2026-12-24", view: "profile", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
   { id: "coach-face", date: "2026-12-24", view: "courses", title: "On your phone the coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
-  { id: "profile-import", date: "2026-12-24", view: "import", title: "Import your games from the Profile menu" },
+  { id: "profile-import", date: "2026-12-24", view: "profile", title: "Import your games from the Profile menu" },
   { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
   { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
   { id: "road-2000", date: "2026-12-24", view: "road", title: "Road to 2000: what to learn next at your rating" },
@@ -170,6 +170,7 @@ export const NEW = [
   { id: "plans-italian", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the quiet Italian, your knight on f5 and the right moment for d4" },
   { id: "who-is-winning", date: "2026-12-25", view: "winning", title: "Who is winning? Look at a board, say it, see why" },
   { id: "routine-quiz", date: "2026-12-25", view: "routine", title: "Daily routine: a mixed quiz at your level, and you can stop and go on later" },
+  { id: "profile-stats", date: "2026-12-25", view: "profile", title: "Profile and Stats are one page now, with Import my games, and it fills a computer screen" },
   { id: "openings-bar", date: "2026-12-25", view: "openings", title: "Openings: every course and your repertoire on one page, with a bar to pick by first move and your results" },
   { id: "middlegame-bar", date: "2026-12-25", view: "middlegame", title: "Middlegame: tactics, plans and mixed courses on one page, with a bar to pick a kind and what you missed of it" },
   { id: "books-bar", date: "2026-12-25", view: "books", title: "Books: pick by what they teach" },
@@ -244,7 +245,7 @@ const ALSO = [
   ["2026-12-24", "board", "Analysis board on a computer: board, coach and engine in one view"],
   ["2026-12-24", "news", "Media on a computer: who else is live stands under the stream"],
   ["2026-12-24", "profile", "Profile on a computer: cards in pairs, nothing behind a button"],
-  ["2026-12-24", "stats", "Stats: an example to look at before you log in"],
+  ["2026-12-24", "profile", "Stats: an example to look at before you log in"],
   ["2026-12-23", "openings", "Openings: a mistake you repeat is one card, with how often you made it"],
   ["2026-12-23", "openings", "Openings on a phone: the coach's words stay in view in master games"],
   ["2026-12-23", "", "Quicker after a tap: courses, lessons and the analysis board"],
