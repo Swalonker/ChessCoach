@@ -21,14 +21,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261229h";
-import { Chess } from "./chess.js?v=20261229h";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261229h";
-import { miniArrow } from "./pieces.js?v=20261229h";
-import * as path from "./learnpath.js?v=20261229h";
-import { OPENINGS } from "./openingsdata.js?v=20261229h";
+import * as core from "./core.js?v=20261229i";
+import { Chess } from "./chess.js?v=20261229i";
+import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261229i";
+import { PIECES, miniArrow } from "./pieces.js?v=20261229i";
+import * as path from "./learnpath.js?v=20261229i";
+import { OPENINGS } from "./openingsdata.js?v=20261229i";
 
-const V = "20261229h";
+const V = "20261229i";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -215,6 +215,28 @@ function myGames(bk) {
 }
 
 // ------------------------------------------------------------ the pick page
+// The bar: everything, what is yours, and the openings by how the game starts. `moves` = what the board shows,
+// `courses` = the courses that hold several of its openings, or one shorter: they stand after its openings.
+// The icon is the middle of the board (c3 to f6) with those pawns on it, from your side.
+const middle = (pawns, flipped = false) => `<span class="mini-middle">${pawns.map(([sq, ch]) => {
+  const f = "cdef".indexOf(sq[0]), r = Number(sq[1]) - 3;
+  return `<i style="left:${25 * (flipped ? 3 - f : f)}%;top:${25 * (flipped ? r : 3 - r)}%">${PIECES[ch]}</i>`;
+}).join("")}</span>`;
+const KINDS = [
+  { id: "all", name: "All", icon: middle([["e4", "P"], ["d4", "P"], ["e5", "p"], ["d5", "p"]]) },
+  { id: "yours", name: "Yours", icon: "K" },
+  { id: "e4", name: "1.e4", icon: middle([["e4", "P"]]), title: "You play 1.e4", side: "w", moves: "e4", courses: ["rep-e4", "e4-starter"] },
+  { id: "d4", name: "1.d4, 1.c4", icon: middle([["d4", "P"], ["c4", "P"]]), title: "You play 1.d4 or 1.c4", side: "w", moves: "", courses: ["rep-d4"] },
+  { id: "vs-e4", name: "Against 1.e4", icon: middle([["e4", "P"]], true), title: "Against 1.e4", side: "b", moves: "e4", courses: [] },
+  { id: "vs-d4", name: "Against 1.d4", icon: middle([["d4", "P"]], true), title: "Against 1.d4", side: "b", moves: "d4", courses: ["rep-qgd"] },
+];
+const inKind = (kind, o) => o.side === kind.side && (o.line[0].split(" ")[0] === "e4") === (kind.id === "e4" || kind.id === "vs-e4");
+// Your games that start like an opening, or like a kind: the first moves of one of its ways in.
+const beginsLike = (g, w) => (g.ucis ? w.every((m, i) => g.ucis[i] === m.uci) : ((sans) => w.every((m, i) => sans[i] === m.san))(firstSans(g)));
+const gamesOf = (o, games) => games.filter((g) => g.me === o.side && waysOf(o).some((w) => beginsLike(g, w)));
+const firstOf = (g) => (g.ucis ? { e2e4: "e4", d2d4: "d4", c2c4: "c4" }[g.ucis[0]] : firstSans(g)[0]);
+const gamesIn = (kind, games) => games.filter((g) => g.me === kind.side && (kind.id === "d4" ? ["d4", "c4"] : [kind.id.replace("vs-", "")]).includes(firstOf(g)));
+const FEW = 3;           // rows of your repertoire above all the openings
 const pickFen = () => (pick.moves.length ? pick.moves[pick.moves.length - 1].fen : START);
 // How an opening stands to the moves on the pick board: "in" (they are its moves),
 // "to" (they still lead there), "" (they left it).
@@ -234,23 +256,58 @@ function mountPick() {
 }
 
 /** deps: openingDeps() in app.js. `id` opens that opening (and `at` one of its steps), else the page to pick one. */
-export function showOpenings(deps, id, at) {
+export async function showOpenings(deps, id, at) {
   app = deps;
   const o = id ? byId(id) : null;
   if (o) return showOpening(o, at);
-  seq += 1;
+  const me = ++seq;
   cur = null;
   if (!pick) pick = { moves: [], flipped: false };
   app.setNav("openings");
   app.track("view-openings");
+  app.loading();
+  // The courses, and what you learned and played of them. Without the first the openings are there all the same.
+  let courses = [], yours = null;
+  try { courses = await loadIndex(); } catch (err) { courses = []; }
+  if (courses.length && (app.games().length || courses.some((c) => status(c).learned))) { try { yours = await app.repertoire(); } catch (err) { yours = null; } }
+  if (me !== seq || !here()) return;
+  drawOpenings(courses, yours);
+}
+
+function drawOpenings(courses, yours) {
   // The openings you started come first, the one you touched last in front.
   const when = new Map(path.started(AREA).map((p) => [p.id, p.t]));
-  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x) });
-  const group = (title, side) => `<h3 class="section">${title}</h3>${path.tiles(OPENINGS.filter((x) => x.side === side)
-    .sort((a, b) => (when.get(b.id) || 0) - (when.get(a.id) || 0)).map(tile))}`;
-  app.view.innerHTML = `<div class="path-pick with-board open-pick">
+  const course = (cid) => courses.find((c) => c.id === cid);
+  const learned = (c) => (c && status(c).learned ? courseTile(c, "").tag : "");
+  const games = app.games();
+  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x), tag: [x.key ? "" : learned(course(x.course)), path.resultWords(gamesOf(x, games))].filter(Boolean).join("<br>") });
+  // A course with several openings in it, next to them.
+  const whole = (c) => courseTile(c, app.stillBoard(c.cover, c.side), "Full repertoire");
+  const tilesOf = (kind) => [...OPENINGS.filter((x) => inKind(kind, x)).sort((a, b) => (when.get(b.id) || 0) - (when.get(a.id) || 0)).map(tile),
+    ...kind.courses.map(course).filter(Boolean).map(whole)];
+  const own = yours && (yours.rows.length || yours.style) ? yours : null;
+  const kinds = KINDS.filter((k) => k.id !== "yours" || own).map((k) => ({ ...k, tiles: k.side ? tilesOf(k) : [] }));
+  const count = (k) => (k.id === "all" ? kinds.reduce((n, x) => n + x.tiles.length, 0) : k.id === "yours" ? own.rows.length || "" : k.tiles.length);
+  const bar = kinds.map((k) => ({ id: k.id, name: k.name, icon: k.icon, n: String(count(k)) }));
+  const group = (k) => `<h3 class="section">${k.title}</h3>${path.tiles(k.tiles)}`;
+  const mine = (few) => (!own || !own.rows.length ? "" : `<h3 class="section">Your repertoire</h3><div class="card my-rep">${own.rows.slice(0, few || own.rows.length).join("")}</div>
+    ${few && own.rows.length > few ? `<button class="btn quiet" id="op-mine">All ${own.rows.length}</button>` : ""}`);
+  // Your results in a kind, and your latest games in it: where the opening was over.
+  const results = (kind) => {
+    const list = gamesIn(kind, games), last = list.filter((g) => !g.bot).sort((a, b) => (b.when || 0) - (a.when || 0)).slice(0, 4);
+    if (!list.length) return "";
+    return `<h3 class="section">In your games</h3>${path.resultBar(list)}${last.length ? `<div class="line-tiles end-games">${last.map((g) => {
+      const moves = played(firstSans(g).slice(0, 16).join(" ")), m = moves[moves.length - 1];
+      return `<button class="line-tile" data-game="${esc(g.id)}">${m ? pic(m.fen, g.me, squares(m.uci)) : ""}<span class="line-name">${esc(g.title)}</span>
+        <span class="count ${{ Win: "won", Draw: "drawn", Loss: "lost" }[g.result] || ""}">${esc(g.result)}</span></button>`;
+    }).join("")}</div>` : ""}`;
+  };
+  const open = (cid) => { top(); app.openCourse(cid); };
+  const draw = (id) => {
+    const kind = kinds.find((k) => k.id === id) || kinds[0];
+    app.view.innerHTML = `${path.bar(bar, kind.id, true)}<div class="path-pick with-board open-pick">
     <div class="path-pick-board">
-      <div class="open-pick-head"><h2>Openings${app.newTag("opening-courses")}</h2><p class="open-pick-name" id="op-name"></p></div>
+      <div class="open-pick-head"><h2>Openings${app.newTag("openings-bar")}</h2><p class="open-pick-name" id="op-name"></p></div>
       <div class="board-wrap">
         <div id="board"></div>
         <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -259,24 +316,36 @@ export function showOpenings(deps, id, at) {
       <div class="open-go" id="op-go"></div>
     </div>
     <div class="open-lists" id="op-lists">
-      ${group("White", "w")}
-      ${group("Black", "b")}
-      <button class="btn quiet" id="op-courses">All opening courses</button>
+      ${kind.id === "all" ? mine(FEW) + kinds.filter((k) => k.side).map(group).join("")
+        : kind.id === "yours" ? `${own.streak}${mine()}${own.style ? `<h3 class="section">For your style</h3>${own.style}` : ""}` : group(kind) + results(kind)}
     </div>
   </div>`;
-  mountPick();
-  path.wirePick(document.getElementById("op-lists"), (pid) => { top(); showOpening(byId(pid)); });
-  document.getElementById("op-trunk").onclick = (e) => {
-    const b = e.target.closest("[data-at]");
-    if (b) { pick.moves = pick.moves.slice(0, Number(b.dataset.at)); drawPick(); }
-    else if (e.target.closest("[data-flip]")) { pick.flipped = !pick.flipped; mountPick(); drawPick(); }
+    mountPick();
+    const lists = document.getElementById("op-lists");
+    path.wirePick(lists, (pid) => { if (pid.startsWith("course:")) return open(pid.slice(7)); top(); showOpening(byId(pid)); });
+    for (const b of lists.querySelectorAll("[data-open]")) b.onclick = () => open(b.dataset.open);
+    for (const b of lists.querySelectorAll("[data-game]")) b.onclick = () => { top(); app.review(b.dataset.game, 1); };
+    const more = document.getElementById("op-mine");
+    if (more) more.onclick = () => { top(); to("yours"); };
+    path.wireBar(app.view, to);
+    document.getElementById("op-trunk").onclick = (e) => {
+      const b = e.target.closest("[data-at]");
+      if (b) { pick.moves = pick.moves.slice(0, Number(b.dataset.at)); drawPick(); }
+      else if (e.target.closest("[data-flip]")) { pick.flipped = !pick.flipped; mountPick(); drawPick(); }
+    };
+    document.getElementById("op-go").onclick = (e) => {
+      const b = e.target.closest("[data-open]");
+      if (b) { top(); showOpening(byId(b.dataset.open)); }
+    };
+    drawPick();
   };
-  document.getElementById("op-go").onclick = (e) => {
-    const b = e.target.closest("[data-open]");
-    if (b) { top(); showOpening(byId(b.dataset.open)); }
+  // A kind puts its first move on the board, from the side you play it.
+  const to = (id) => {
+    const kind = KINDS.find((k) => k.id === path.kindAt(AREA, id));
+    pick = { moves: played(kind.moves || ""), flipped: kind.side === "b" };
+    draw(id);
   };
-  document.getElementById("op-courses").onclick = () => { top(); app.courses(); };
-  drawPick();
+  draw(path.kindAt(AREA));
 }
 
 function pickMoved(uci) {
@@ -312,8 +381,10 @@ function drawPick() {
   document.getElementById("op-go").innerHTML = inside.sort((a, b) => depth(b) - depth(a)).map((o, i) =>
     `<button class="btn${i ? " secondary" : ""}" data-open="${o.id}">Learn ${esc(the(o))} <span class="open-as">as ${sideName(o.side)}</span> &#8250;</button>`).join("");
   for (const b of document.querySelectorAll("#op-lists [data-path-pick]")) {
-    const s = (stand.find(([o]) => o.id === b.dataset.pathPick) || [])[1];
-    b.classList.toggle("on", n > 0 && Boolean(s));
+    // A whole repertoire stands where its nearest opening stands.
+    const cid = b.dataset.pathPick.startsWith("course:") && b.dataset.pathPick.slice(7).replace("e4-starter", "rep-e4");
+    const at = cid ? stand.filter(([o]) => o.course === cid).map(([, x]) => x) : [(stand.find(([o]) => o.id === b.dataset.pathPick) || [])[1]];
+    const s = at.find((x) => x);
     b.classList.toggle("off", n > 0 && !s);
   }
 }

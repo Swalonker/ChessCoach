@@ -13,21 +13,21 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261229h";
-import { ENDLINES } from "./endlines.js?v=20261229h";
-import { END_CLASSICS } from "./endclassics.js?v=20261229h";
-import { Chess } from "./chess.js?v=20261229h";
-import { PIECES } from "./pieces.js?v=20261229h";
-import { newTag } from "./whatsnew.js?v=20261229h";
-import * as LP from "./learnpath.js?v=20261229h";
-import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261229h";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261229i";
+import { ENDLINES } from "./endlines.js?v=20261229i";
+import { END_CLASSICS } from "./endclassics.js?v=20261229i";
+import { Chess } from "./chess.js?v=20261229i";
+import { newTag } from "./whatsnew.js?v=20261229i";
+import { loadIndex, courseTile } from "./courses.js?v=20261229i";
+import * as LP from "./learnpath.js?v=20261229i";
+import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261229i";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
 const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
   "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
-const V = "20261229h";
+const V = "20261229i";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
 const stepAfter = (id) => STEPS[STEPS.findIndex((s) => s[0] === id) + 1];
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
@@ -116,7 +116,9 @@ function yourEndings() {
 }
 
 // ---- the pick page ----------------------------------------------------------
+let visits = 0;        // which visit of the page is the last one
 function stop() {
+  visits += 1;
   if (see && see.timer) clearTimeout(see.timer);
   see = null;
 }
@@ -126,11 +128,14 @@ function tally(type, done) {
 }
 
 /** Learn > Endgames. `kind` opens one type; otherwise the one you were in. */
-export function showEndpath(deps, kind) {
+export async function showEndpath(deps, kind) {
   app = deps;
   stop();
   app.setNav("endgames");
   app.track("view-endgames");
+  app.loading();
+  const visit = (visits += 1), courses = await loadIndex().catch(() => []);      // the courses of every kind stand under its endings
+  if (visit !== visits || !document.querySelector('#nav [data-view="endgames"].current')) return;
   let at = kind;
   if (!at) { try { at = sessionStorage.getItem(KIND_KEY); } catch (err) { /* the first type */ } }
   const done = endgameProgress();
@@ -138,59 +143,58 @@ export function showEndpath(deps, kind) {
     const last = LP.started(AREA)[0], sc = last && scenario(last.id);
     at = sc ? sc.type.id : (ENDGAME_TYPES.find((t) => tally(t, done) < t.items.length) || ENDGAME_TYPES[0]).id;
   }
+  const stage = (sc) => `${startPicture(sc, "stage")}
+          <span class="end-stage-name"><span><small>${sc.goal === "win" ? "Win" : "Draw"}</small><b>${esc(sc.name)}</b></span>
+            <span class="btn">${LP.progress(AREA, sc.id).done.length ? "Go on" : "Learn it"}</span></span>`;
   const draw = () => {
     const type = typeOf(at), mine = yourEndings();
     const next = type.items.find((sc) => !done[sc.id]) || type.items[0];
     const games = mine.filter((e) => e.kind === type.id);
+    let shown = next.id;
+    const learn = type.learn.map((id) => courses.find((c) => c.id === id)).filter(Boolean).sort((a, b) => (a.group === "book") - (b.group === "book"));
     app.view.innerHTML = `<div class="path-pick with-board end-pick">
       <div class="path-pick-board">
-        <div class="end-kinds" role="tablist">${ENDGAME_TYPES.map((t) => `<button class="end-kind${t.id === at ? " on" : ""}" data-kind="${t.id}" role="tab" aria-selected="${t.id === at}">
-          <span class="end-kind-icon">${[...ICON[t.id]].map((p) => PIECES[p]).join("")}</span>
-          <b>${esc(SHORT[t.id])}</b><small>${tally(t, done)}/${t.items.length}</small></button>`).join("")}</div>
-        <button class="end-stage" data-path-pick="${esc(next.id)}">
-          ${startPicture(next, "stage")}
-          <span class="end-stage-name"><span><small>${next.goal === "win" ? "Win" : "Draw"}</small><b>${esc(next.name)}</b></span>
-            <span class="btn">${LP.progress(AREA, next.id).done.length ? "Go on" : "Learn it"}</span></span>
-        </button>
+        ${LP.bar(ENDGAME_TYPES.map((t) => ({ id: t.id, name: SHORT[t.id], icon: ICON[t.id], n: `${tally(t, done)}/${t.items.length}` })), at)}
+        <button class="end-stage" id="end-stage">${stage(next)}</button>
       </div>
       <div class="end-list">
         <h2 class="section">${esc(type.name)}${newTag("endgame-path") || newTag("endgame-classics")}</h2>
         ${LP.tiles(type.items.map((sc) => {
           const p = LP.progress(AREA, sc.id), steps = STEPS, n = steps.filter(([id]) => (id === "play" ? done[sc.id] : p.done.includes(id))).length;
-          return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === next.id,
+          return { id: sc.id, name: sc.name, pic: startPicture(sc, "t-" + sc.id), on: sc.id === shown,
             tag: n === steps.length ? "✓ Done" : n ? `${n} of ${steps.length}` : sc.goal === "win" ? "Win" : "Draw" };
         }))}
+        ${learn.length ? `<h3 class="section">Courses</h3>${LP.tiles(learn.map((c) => (c.group === "book" ? { id: `course:${c.id}`, name: c.title, sub: "Book", pic: app.stillBoard(c.cover, c.side) }
+          : courseTile(c, app.stillBoard(c.cover, c.side)))))}` : ""}
         ${games.length ? `<h3 class="section">In your games</h3>${gamesBar(games)}${gameTiles(games.slice(0, 4))}` : ""}
-        <div class="end-more">
-          ${type.puzzles && app.canFetch() ? `<button class="btn secondary" id="end-puzzles">Puzzles from real games</button>` : ""}
-          <button class="btn quiet" id="end-old">All endgames and courses</button>
-        </div>
+        ${type.puzzles && app.canFetch() ? `<div class="end-more"><button class="btn secondary" id="end-puzzles">Puzzles from real games</button></div>` : ""}
       </div>
     </div>`;
-    for (const b of app.view.querySelectorAll("[data-kind]")) b.onclick = () => {
-      at = b.dataset.kind;
+    LP.wireBar(app.view, (id) => {
+      at = id;
       try { sessionStorage.setItem(KIND_KEY, at); } catch (err) { /* a convenience only */ }
       draw();
-    };
-    LP.wirePick(app.view, (id) => { window.scrollTo(0, 0); showPath(app, id); });
+    });
+    const open = (id) => { window.scrollTo(0, 0); if (id.startsWith("course:")) app.openCourse(id.slice(7)); else showPath(app, id); };
+    document.getElementById("end-stage").onclick = () => open(shown);
+    // On a computer the first tap puts an ending on the big board, the next one opens it (Sebastian, 2026-12-25:
+    // "I can't select different ones"). On a phone no tile is lit and a tap opens it.
+    LP.wirePick(app.view, (id) => {
+      if (id === shown || id.startsWith("course:") || !window.matchMedia("(min-width: 900px)").matches) return open(id);
+      shown = id;
+      document.getElementById("end-stage").innerHTML = stage(scenario(id));
+      for (const b of app.view.querySelectorAll("[data-path-pick]")) b.classList.toggle("on", b.dataset.pathPick === id);
+    });
     wireGames(app.view, games, () => showEndpath(app, at));
     const puzzles = document.getElementById("end-puzzles");
     if (puzzles) puzzles.onclick = () => { window.scrollTo(0, 0); app.track("endgame-puzzles"); app.puzzles(type, () => showEndpath(app, at)); };
-    document.getElementById("end-old").onclick = () => { window.scrollTo(0, 0); app.oldPage(); };
-    const on = app.view.querySelector(".end-kind.on");
-    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
   };
   draw();
 }
 
 // ---- your games --------------------------------------------------------------
 const RESULT = { Win: "won", Draw: "drawn", Loss: "lost" };
-function gamesBar(games) {
-  const n = { Win: 0, Draw: 0, Loss: 0 };
-  for (const e of games) if (n[e.game.result] != null) n[e.game.result] += 1;
-  return `<div class="end-bar" aria-label="${games.length} games">${["Win", "Draw", "Loss"].filter((k) => n[k]).map((k) =>
-    `<span class="${RESULT[k]}" style="flex:${n[k]}"><b>${n[k]}</b> ${RESULT[k]}</span>`).join("")}</div>`;
-}
+const gamesBar = (games) => LP.resultBar(games.map((e) => e.game));
 function gameTiles(games) {
   return `<div class="line-tiles end-games">${games.map((e) => `<button class="line-tile" data-end-game="${esc(e.game.key)}:${e.ply}">
       ${picture(e.fen, e.game.colour === "Black" ? "b" : "w", [], e.last)}
