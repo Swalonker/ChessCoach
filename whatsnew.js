@@ -161,6 +161,7 @@ export const NEW = [
   { id: "opening-courses", date: "2026-12-25", view: "openings", title: "Openings: tap one and its course opens, with ideas, master games, your games and play beside it" },
   { id: "tactic-courses-5", date: "2026-12-25", view: "middlegame", title: "Middlegame: a full course for all 26 tactics now, with nine new ones, from the quiet move and zugzwang to the back rank and checkmates" },
   { id: "plans-dragon", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Dragon pawns, a race or ...d5 from your Accelerated Dragon" },
+  { id: "plans-caro", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Caro structure, hold d5 and free yourself with ...c5" },
   { id: "plans-nimzo", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the doubled c-pawns, hunt c4 and shut out his two bishops" },
   { id: "plans-kid", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the King's Indian chain, your storm against his c5" },
   { id: "plans-italian", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the quiet Italian, your knight on f5 and the right moment for d4" },
