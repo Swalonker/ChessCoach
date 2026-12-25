@@ -20,7 +20,9 @@ import { loadIndex } from "./courses.js?v=20261228y";
 import { shapesOf } from "./planshape.js?v=20261228y";
 import { planOf } from "./planskinds.js?v=20261228y";
 import { miniArrow, stillBoard } from "./pieces.js?v=20261228y";
-import { ratingTiles } from "./skilltiles.js?v=20261228y";
+import { GAME_PARTS, gameParts, gamePieceOf, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261228y";
+import { HABITS } from "./habits.js?v=20261228y";
+import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261228y";
 import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261228y";
 
 const V = "20261228y";
@@ -86,16 +88,43 @@ const ENDS = {
   "more-minor": { name: "Two pieces or more each", about: "Knights and bishops with pawns. Bring your king to the centre.", puzzles: "endgame", courses: ["endgame-five-pawns", "endgame-pieces"], play: "five-two", chapter: "Knights and bishops, deeper" },
 };
 
+// The parts told from whole games (skillsgames.js). `habit` = the lesson of a habit (habitsview.js), offered to who has it.
+const GAMES = {
+  winning: {
+    guard: { name: "Their last tricks", about: "They are losing, so they try everything. Before you move, look at what their last move attacks.", puzzles: "defensiveMove", courses: ["tactics-hanging"], habit: "ahead", book: ["book-endgame", "Winning a won game"] },
+    king: { name: "Your own king", about: "An attack on your king is their best way back. Close that door first, then go on winning.", puzzles: "defensiveMove", courses: ["tactics-king"], theme: "backrank", book: ["book-lasker", "The ninth lecture: the defence"] },
+    mate: { name: "Finish with checkmate", about: "The mate was there. When you are far ahead, look at every check first.", puzzles: "mateIn2", courses: ["tactics-mates"], theme: "mates", book: ["book-lasker", "The seventh lecture: the attack at a quick pace"] },
+    more: { name: "Win even more", about: "They left something else to take. Winning a second thing ends most games.", puzzles: "hangingPiece", courses: ["tactics-double"], theme: "fork", book: ["book-lasker-manual"] },
+    trade: { name: "Trade when you are ahead", about: "With fewer pieces on the board, your extra one counts for more. Trade pieces, and keep your pawns.", puzzles: "plan-trade", habit: "ahead", book: ["book-nimzowitsch", "Exchanging"] },
+    calm: { name: "Keep it simple", about: "You are winning, so there is no hurry. Bring in your worst piece, and give them nothing to attack.", puzzles: "quietMove", habit: "ahead", book: ["book-endgame", "Winning a won game"] },
+    ending: { name: "Winning endings", about: "Few pieces are left and you are ahead. Walk your king to the centre and push your passed pawn.", puzzles: "endgame", courses: ["endgame-essentials"], book: ["book-endgame", "Winning a won game"] },
+  },
+  saving: {
+    guard: { name: "Don't lose more", about: "One thing is gone. Guard the rest before you look for a way back.", puzzles: "defensiveMove", courses: ["tactics-hanging"], habit: "again", book: ["book-lasker", "The ninth lecture: the defence"] },
+    king: { name: "Guard your king", about: "They want to end it with an attack. Trade their attackers, and give your king a way out.", puzzles: "defensiveMove", courses: ["tactics-king"], theme: "backrank", book: ["book-lasker", "The ninth lecture: the defence"] },
+    chance: { name: "Take your chance", about: "They think it is over and get careless. After each move of theirs, look at what it left behind.", puzzles: "behind", courses: ["tactics-double"], theme: "fork", habit: "chance", book: ["book-lasker-manual"] },
+    calm: { name: "Make it hard for them", about: "Keep pieces on the board and make threats. They still have to find the good moves.", puzzles: "behind", book: ["book-lasker", "The ninth lecture: the defence"] },
+    ending: { name: "Hold the ending", about: "A pawn down is often still a draw. Trade pawns, and keep your king and rook active.", puzzles: "endgame", courses: ["endgame-rooks"], book: ["book-endgame", "Draws you can build"] },
+  },
+  time: {
+    rush: { name: "Moves played at once", about: "You had time, and moved much faster than you usually do. Look for a second move before you play the first.", puzzles: "defensiveMove", habit: "rush" },
+    short: { name: "Short of time", about: "Your clock was almost empty. Play the first moves faster, so that half your time is left at move 20.", puzzles: "mateIn1", habit: "clock" },
+    long: { name: "Long thinks", about: "You thought long and it still went wrong. When two moves look equally good, pick one and keep the time.", puzzles: "quietMove", habit: "clock" },
+  },
+};
+const anyPart = (key) => partOf(key) || GAME_PARTS.find((p) => p.key === key) || null;
+
 /**
  * The pieces of a part, the one that costs you most first:
  * [{ id, name, count, lost, share, pic, ids, side, ways: { method: { label, open } } }]. `open` names what app.js opens.
  */
-function piecesOf(part, games, index, books, shapes = []) {
-  const groups = new Map();
-  for (const game of newestGames(games)) for (const m of game.mistakes) {
-    if (m.lichess || partOfMistake(m, game.colour) !== part) continue;
+function piecesOf(part, games, index, books, shapes = [], habits = []) {
+  const groups = new Map(), whole = GAMES[part];
+  for (const game of whole ? gamesNow(games) : newestGames(games)) for (const m of game.mistakes) {
+    if (m.lichess || (!whole && partOfMistake(m, game.colour) !== part)) continue;
     const me = game.colour === "White" ? "w" : "b";
-    const id = part === "openings" ? `${openingOf(game).family.name}|${game.colour}` : part === "plans" ? planOf(m).id : part === "endgames" ? endingOf(m.fen) : categoryOf(m, me);
+    const id = whole ? gamePieceOf(part, m, game) : part === "openings" ? `${openingOf(game).family.name}|${game.colour}` : part === "plans" ? planOf(m).id : part === "endgames" ? endingOf(m.fen) : categoryOf(m, me);
+    if (!id) continue;
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push({ m, me, game });
   }
@@ -113,7 +142,16 @@ function piecesOf(part, games, index, books, shapes = []) {
     const piece = { id, count: mistakes.length, lost, share: Math.round((100 * lost) / total), pic: example(mistakes, (m) => side.get(m)), about: "", set: "", ids: drillIds(mistakes, 10), ways: {} };
     // One run of puzzles on it: Lichess's at your level, with the clear ones from your own games in between.
     const ways = piece.ways, own = piece.ids.length, puzzles = (key) => ({ label: own ? `Lichess, with ${own} from your games` : "From Lichess", open: ["puzzles", key, piece.ids] });
-    if (part === "openings") {
+    if (whole) {
+      const g = whole[id];
+      Object.assign(piece, { name: g.name, about: g.about, set: g.puzzles });
+      const from = piece.pic && found.find((x) => x.m.id === piece.pic.id);
+      ways.play = from && part !== "time" && { label: part === "winning" ? "Win this position against a bot" : "Save this position against a bot", open: ["playOn", from.game.key, piece.pic.fen] };
+      ways.puzzles = puzzles(g.puzzles);
+      ways.path = (g.habit && habits.includes(g.habit) && { label: `Your habit: ${HABITS[g.habit].name.toLowerCase()}`, open: ["habit", g.habit] }) || (g.theme && toTheme(g.theme));
+      ways.course = toCourse(g.courses || []);
+      ways.book = g.book && toBook(g.book);
+    } else if (part === "openings") {
       const [family, colour] = id.split("|"), c = openingCourse(family, colour), path = c && OPENINGS.find((o) => o.course === c.id);
       Object.assign(piece, { name: family, side: colour, about: openingOf(found[0].game).family[colour.toLowerCase()][0], set: (OPENING_PUZZLES.find(([re]) => re.test(family)) || [0, "opening"])[1] });
       ways.course = c && toCourse([c.id]);
@@ -156,7 +194,8 @@ let structures = null;
 const planShapes = () => (structures = structures || fetch(new URL(`./courses/plans/index.json?v=${V}`, import.meta.url)).then((res) => (res.ok ? res.json() : { list: [] })).then((d) => d.list).catch(() => { structures = null; return []; }));
 /** The order in which a part's kinds of study are offered before your results say anything: how the part is learnt, then practice, then reading. */
 const ORDER = { openings: ["course", "path", "puzzles", "book"], loose: ["puzzles", "path", "course", "book"], tactics: ["course", "path", "puzzles", "book"],
-  plans: ["course", "path", "book", "puzzles"], endgames: ["course", "play", "puzzles", "book"] };
+  plans: ["course", "path", "book", "puzzles"], endgames: ["course", "play", "puzzles", "book"],
+  winning: ["play", "puzzles", "path", "course", "book"], saving: ["play", "puzzles", "path", "course", "book"], time: ["path", "puzzles"] };
 const orderFor = (part, piece, results) => {
   const wide = (k) => piece.ways[k].wide, kinds = ORDER[part].filter((k) => piece.ways[k]), order = ranked(kinds, results);
   return [...order.filter((k) => !wide(k)), ...order.filter(wide)];
@@ -178,6 +217,11 @@ export async function forHome(games) {
     p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];
   }
+  // The parts told from whole games say what you made of them, and what to work on.
+  now.more = gameParts(games).map((p) => {
+    const top = p.value === null ? null : piecesOf(p.key, games, index, books, shapes)[0];
+    return { key: p.key, value: p.value, usual: p.usual, weak: p.weak, tip: `${gameWords(p)}${top ? `\nMost lost on: ${top.name}` : ""}` };
+  });
   return now;
 }
 
@@ -197,9 +241,23 @@ function resultRows(part, results, now) {
     }).join("")}</div>`;
 }
 
+/** The top of a part told from whole games: how it goes, beside players of your rating, and the games to look at. */
+function gamesCard(p) {
+  const head = p.key === "winning" ? "Got away" : p.key === "saving" ? "You saved these" : "Lost on time";
+  const shown = p.value === null ? [] : p.games.map((game) => ({ game, at: momentIn(p.key, game) })).filter((x) => x.at).slice(0, 6);
+  return `<div class="card imp-games">
+    <p class="imp-sum"><strong>${p.value === null ? "–" : `${p.value}%`}</strong><span>${esc(gameWords(p))}</span></p>
+    ${shown.length ? `<h3 class="section">${head}</h3>
+    <div class="imp-boards">${shown.map(({ game, at }) => {
+      const side = game.colour === "Black" ? "b" : "w";
+      return `<button class="imp-game" data-look="${esc(game.key)}" data-ply="${at.ply}"><span class="imp-board">${stillBoard(at.fen, side)}${at.uci ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(at.uci, WRONG, side === "b")}</svg>` : ""}</span>
+        <b>${esc(game.opponent || "")}</b><small>${game.result === "Win" ? "Won" : game.result === "Loss" ? "Lost" : "Draw"}</small></button>`;
+    }).join("")}</div>` : ""}</div>`;
+}
+
 /** The page. `key` = a part, or null for the one that needs you most. */
 export async function showImprove(deps, key = null) {
-  const games = deps.games(), now = games.length ? skills(games) : null, part = partOf(key) || (now && partOf(now.weakest)) || PARTS[0];
+  const games = deps.games(), now = games.length ? skills(games) : null, part = anyPart(key) || (now && partOf(now.weakest)) || PARTS[0];
   deps.setNav("improve", { sub: key ? part.key : null, name: key ? part.name : "What to improve" });
   deps.track("view-improve");
   if (!now) {
@@ -211,7 +269,8 @@ export async function showImprove(deps, key = null) {
   deps.loading();
   const [index, books, shapes, sets] = await Promise.all([loadIndex(), bookChapters(), planShapes(), puzzleThemes().catch(() => [])]);
   if (deps.nav() !== nav) return;
-  const pieces = piecesOf(part.key, games, index, books, shapes), results = methods(part.key, games);
+  const whole = GAMES[part.key] ? gameParts(games) : null, mine = whole && whole.find((p) => p.key === part.key);
+  const pieces = piecesOf(part.key, games, index, books, shapes, deps.habits()), results = whole ? {} : methods(part.key, games);
   // What a piece is: words, and the board of its puzzles with the move to find (puzzles/themes.json).
   const tiles = new Map(sets.flatMap((g) => g.tiles.map((t) => [t.key, { ...t, right: g.id !== "openings" }])));
   const about = (p, i) => {
@@ -219,8 +278,9 @@ export async function showImprove(deps, key = null) {
     return `<span class="imp-tip" id="imp-tip-${i}" role="tooltip">${t ? `<span class="imp-board">${stillBoard(t.fen, side)}${t.right ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(t.move, RIGHT, side === "b")}</svg>` : ""}</span>` : ""}<span>${esc(p.about)}</span></span>`;
   };
   const board = (p) => (p.pic ? `<span class="imp-board">${stillBoard(p.pic.fen, p.pic.side, p.lit)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(p.pic.uci, WRONG, p.pic.side === "b")}</svg></span>` : "");
-  deps.view.innerHTML = `<div class="card wide imp-top">${ratingTiles(now, part.key)}</div>
+  deps.view.innerHTML = `<div class="card wide imp-top">${ratingTiles(now, part.key)}${gameTiles(whole || gameParts(games), part.key)}</div>
     <section class="imp wide" data-part="${part.key}">
+      ${mine ? gamesCard(mine) : ""}
       <div class="imp-list">${pieces.length ? pieces.map((p, i) => {
         const [best, ...more] = orderFor(part.key, p, results), works = (results[best] || {}).verdict === "works";
         return `<article class="card imp-piece${i ? "" : " first"}">${board(p)}
@@ -230,7 +290,7 @@ export async function showImprove(deps, key = null) {
           <div class="imp-ways"><button class="btn imp-way" data-way="${i}:${best}"><small>${METHODS[best].one}${works ? " · works for you" : ""}</small>${esc(p.ways[best].label)}</button>
             <div class="imp-more">${more.map((k) => `<button class="imp-chip" data-way="${i}:${k}"><small>${METHODS[k].one}</small>${esc(p.ways[k].label)}</button>`).join("")}</div>
           </div></article>`;
-      }).join("") : `<div class="card"><h2>No mistakes here in your last ${now.games} games</h2></div>`}</div>
+      }).join("") : `<div class="card"><h2>${part.key === "time" && !mine.of ? "Your games have no clock times" : `No mistakes here in your last ${whole ? gamesNow(games).length : now.games} games`}</h2></div>`}</div>
       ${resultRows(part.key, results, now)}
     </section>`;
   for (const b of deps.view.querySelectorAll("[data-skill]")) b.onclick = () => { if (b.dataset.skill !== part.key) deps.part(b.dataset.skill); };
@@ -244,6 +304,7 @@ export async function showImprove(deps, key = null) {
     b.onpointerenter = b.onfocus = () => place(b);
   }
   deps.view.querySelector(".imp").onclick = () => only(null);
+  for (const b of deps.view.querySelectorAll("[data-look]")) b.onclick = () => { deps.track("improve-game"); deps.open.game(b.dataset.look, Number(b.dataset.ply)); };
   for (const b of deps.view.querySelectorAll("[data-way]")) b.onclick = () => {
     const [i, k] = b.dataset.way.split(":"), p = pieces[Number(i)], [what, ...rest] = p.ways[k].open;
     deps.track(`improve-${k}`);

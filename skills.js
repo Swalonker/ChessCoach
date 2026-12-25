@@ -119,7 +119,7 @@ export const METHODS = {
   path: { name: "Lessons", one: "Lesson" },
 };
 const BOOK_PART = { "book-endgame": "endgames", "book-nimzowitsch": "plans", "book-plan": "plans", "book-lasker": "openings" };
-const THEME_PART = [[/^(hangingPiece|trappedPiece)$/, "loose"], [/endgame$|^(promotion|underPromotion|zugzwang|advancedPawn)$/i, "endgames"], [/^(quietMove|defensiveMove|kingsideAttack|middlegame)$|^plan-/, "plans"], [/^opening$|_/, "openings"]];
+const THEME_PART = [[/^(hangingPiece|trappedPiece)$/, "loose"], [/endgame$|^(promotion|underPromotion|zugzwang|advancedPawn)$/i, "endgames"], [/^(quietMove|defensiveMove|kingsideAttack|middlegame)$|^plan-/, "plans"], [/^behind$/, "saving"], [/^opening$|_/, "openings"]];
 
 /** What an entry of the training log was: { part, method }, or null. `mine(id)` is the part of one of your own puzzles. */
 export function studied(entry, mine = () => null) {

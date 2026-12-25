@@ -8,7 +8,7 @@ three parquet files of about 295 MB each:
     pip install duckdb chess
     python3 tools/build_lichess_packs.py <folder with the parquet files> puzzles [group]
 
-With a group ("plans") only the packs and tiles of that group are made again; the others stay as they are.
+With a group ("plans", "more") only the packs and tiles of that group are made again; the others stay as they are.
 
 Writes puzzles/<key>-<level>.json for each set in GROUPS that tools/build_puzzles.py does not
 already make, puzzles/mixed-b-<level>.json and mixed-c-<level>.json (more puzzles of every kind),
@@ -18,7 +18,8 @@ with a board for every tile.
 A pack is a list of "id|fen|moves|rating" strings: the position before the opponent's last
 move, that move, then the solution. Mixed packs add a fifth field with the puzzle's themes.
 The sets of the group "plans" are no themes of Lichess: tools/plan_kinds.mjs tells which kind of plan the first
-move of a middlegame puzzle is (needs node).
+move of a middlegame puzzle is (needs node). In the set "behind" the one to move is a piece or
+more behind (behind below). There is no set for the one who is ahead: Lichess makes no puzzles of those.
 Level n (1..12) holds puzzles rated within 100 points of 600 + 200 * (n - 1); the best-liked,
 most-played ones are kept, as in build_puzzles.py.
 """
@@ -73,7 +74,8 @@ GROUPS = [
         ("Alekhine_Defense", "Alekhine"), ("Dutch_Defense", "Dutch"), ("Grunfeld_Defense", "Grünfeld")]),
     ("more", "More", [
         ("opening", "Opening"), ("middlegame", "Middlegame"), ("endgame", "Endgame"), ("veryLong", "Four moves or more"),
-        ("enPassant", "En passant"), ("castling", "Castling"), ("master", "Master games"), ("superGM", "The world's best")]),
+        ("enPassant", "En passant"), ("castling", "Castling"), ("master", "Master games"), ("superGM", "The world's best"),
+        ("behind", "You are behind")]),
 ]
 # Openings Lichess files under more than one name, the biggest first.
 TAGS = {
@@ -115,8 +117,20 @@ SAMPLES = {
     "pawnEndgame": "brodI", "rookEndgame": "YbUY0", "bishopEndgame": "Su6CU", "knightEndgame": "r6qJD",
     "queenEndgame": "2Nufu", "queenRookEndgame": "npFkR", "promotion": "MRBP3", "underPromotion": "ydwbz",
     "enPassant": "05KCZ", "castling": "YYFFU", "veryLong": "BaTAZ", "opening": "rkYcj",
-    "middlegame": "xoEE5", "endgame": "7TGIn", "master": "gzNm3", "superGM": "d6Zyn",
+    "middlegame": "xoEE5", "endgame": "7TGIn", "master": "gzNm3", "superGM": "d6Zyn", "behind": "7gkHr e2g1 e2f4",
 }
+
+
+def behind(db):
+    """The ids of the puzzles in which the one to move is a piece or more behind: the part "saving" of what to improve
+    (skillsgames.js). Their last move takes nothing, so it is no trade that is half done."""
+    count = lambda c: f"(length(board) - length(replace(board, '{c}', '')))"
+    side = lambda q, r, b, n, p: f"9 * {count(q)} + 5 * {count(r)} + 3 * {count(b)} + 3 * {count(n)} + {count(p)}"
+    lead = f"({side(*'QRBNP')} - ({side(*'qrbnp')})) * (CASE split_part(fen, ' ', 2) WHEN 'b' THEN 1 ELSE -1 END)"
+    for i, fen, moves in db.execute(f"SELECT id, fen, moves FROM (SELECT *, split_part(fen, ' ', 1) board FROM good) WHERE {lead} <= -3").fetchall():
+        move = chess.Move.from_uci(moves.split()[0])
+        if not chess.Board(fen).is_capture(move) and not move.promotion:
+            yield i
 
 
 def main(source, out, only=None):
@@ -132,7 +146,8 @@ def main(source, out, only=None):
                           input="\n".join("|".join(row) for row in middle), capture_output=True, text=True, check=True).stdout
     kinds = os.path.join(source, "plan-kinds.txt")
     with open(kinds, "w") as f:
-        f.write(sort)
+        f.writelines(f"{i}|plan-{kind}\n" for i, kind in (line.split("|") for line in sort.split()))
+        f.writelines(f"{i}|behind\n" for i in behind(db))
     db.execute(f"CREATE TABLE kinds AS SELECT * FROM read_csv('{kinds}', delim='|', header=false, columns={{'id': 'VARCHAR', 'kind': 'VARCHAR'}})")
     with open(os.path.join(out, "index.json")) as f:
         index = json.load(f)
@@ -153,7 +168,7 @@ def main(source, out, only=None):
             if key in theirs:
                 continue
             page.append(key)
-            where = "id IN (SELECT id FROM kinds WHERE 'plan-' || kind IN (SELECT unnest($names)))" if group == "plans" else "list_has_any(tags, $names)" if group == "openings" else "list_has_any(themes, $names)"
+            where = "id IN (SELECT id FROM kinds WHERE kind IN (SELECT unnest($names)))" if group == "plans" or key == "behind" else "list_has_any(tags, $names)" if group == "openings" else "list_has_any(themes, $names)"
             rows = db.execute(f"""SELECT lvl, id, fen, moves, r, themes FROM (
                 SELECT *, row_number() OVER (PARTITION BY lvl ORDER BY liked DESC, plays DESC, id) k FROM good WHERE {where})
                 WHERE k <= {PER_PACK}""", {"names": TAGS.get(key, [key])}).fetchall()

@@ -4129,6 +4129,20 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   button.skill:first-child:hover::after { left: 0; transform: none; }
   button.skill:last-child:hover::after { left: auto; right: 0; transform: none; }
 }
+.skill-games { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -10px; }
+.rec-top .skill-games { margin-top: -10px; }
+.skill-games .skill-bar { position: relative; }
+.skill-bar u { position: absolute; top: 0; width: 2px; height: 100%; margin-left: -1px; background: #fff; }
+.imp-sum { display: flex; align-items: center; gap: 14px; margin: 0; }
+.imp-sum strong { font-family: var(--display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.imp-games h3 { margin: 14px 0 8px; }
+.imp-boards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.imp-game { display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; text-align: left; color: var(--text); background: none; cursor: pointer; }
+.imp-game .imp-board { grid-area: auto; margin-bottom: 4px; }
+.imp-game b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+.imp-game small { color: var(--muted); }
+@media (max-width: 599px) { .imp-boards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (hover: hover) { .imp-game:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); } }
 @media (min-width: 700px) { .skill b { font-size: 0.86rem; } .skill strong { font-size: 1.4rem; } button.skill { padding: 8px 12px 9px; } }
 
 .imp-top { padding-bottom: 0; }
