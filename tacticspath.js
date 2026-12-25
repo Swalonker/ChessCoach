@@ -378,7 +378,8 @@ export async function showTactics(theme, deps) {
     return { id: t.id, name: t.name, sub: t.say, pic: themePic(t), on: t.id === picked,
       tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? `Full course${newTag("tactic-course")}` : miss ? `Missed ${miss}× in your games` : "" };
   });
-  app.view.innerHTML = `<div class="path-pick with-board tp-pick">
+  // "Tactics" and "Plans": the row that takes you from one half of the middlegame to the other.
+  app.view.innerHTML = `${app.middlePills ? app.middlePills("tactics") : ""}<div class="path-pick with-board tp-pick">
     <div class="path-pick-board"><div class="card tp-now">
       ${boardHtml}
       <p class="tp-cap" id="tp-cap"></p>
@@ -388,6 +389,7 @@ export async function showTactics(theme, deps) {
     <div><h3 class="section">Middlegame tactics${newTag("tactics-path")}</h3>${path.tiles(list)}
       <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
+  if (app.wirePills) app.wirePills(app.view);
   opening = first.say;
   document.getElementById("tp-go").onclick = () => openTheme(picked);
   document.getElementById("tp-old").onclick = () => { turn += 1; app.courses(); };

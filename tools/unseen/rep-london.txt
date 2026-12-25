@@ -76,7 +76,7 @@ hint: One capture opens a file for the rook in the corner.
 
 @ 1. d4 d5 2. Bf4 e6 3. e3 Bd6 4. Bg3 Nf6 5. Nd2 Nc6
 ? The knight on c6 and the bishop on d6 both look at e5. Black wants ...e5. Which developing move keeps that pawn back?
-draw: b:c6e5 b:d6e5 xb:e6e5
+draw: b:c6e5 b:d6e5
 hint: You need one more piece that looks at e5.
 + Ngf3 | The knight adds a third attacker to e5, so ...e5 would just lose a pawn. Your other pieces can follow in peace. | w:f3e5
 - Bd3 | Natural, but one move too early: after ...e5 dxe5 Nxe5 the knight attacks your bishop, and Black's game is free.
@@ -102,7 +102,7 @@ hint: Take the pawn. Stepping back gives Black the centre and time.
 
 @ 1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 Qb6 6. Qb3 c4 7. Qc2 Bg4
 ? Your queen watches f5, so the bishop goes to g4 instead. Black's chain on c4 and d5 is still there. How do you break it?
-draw: w:c2f5 s:c4 s:d5
+draw: s:c4 s:d5
 hint: Hit the chain with a pawn: at its head on c4, or at its base on d5.
 + e4 | The lesson's break still works: if Black takes on e4, the pawn on c4 loses its support. | w:e4d5
 + b3 | Hit the head of the chain. After ...cxb3 axb3 the a-file is open for your rook, and c4 is free for your own pawn. | w:b3c4
@@ -221,7 +221,7 @@ hint: Give the bishop a retreat square first.
 
 @ 1. d4 Nf6 2. Bf4 d6 3. e3 Nc6
 ? Black's knight and pawn both back up ...e5. Can you stop that push with a developing move?
-draw: xb:e7e5 b:c6e5 b:d6e5
+draw: b:c6e5 b:d6e5
 hint: One more guard for e5. Then count what happens if Black pushes anyway.
 + Nf3 | The knight adds a third attacker to e5. If Black pushes anyway, ...e5 dxe5 dxe5 Qxd8+ wins a pawn: whichever way Black takes back, e5 falls. | w:f3e5
 

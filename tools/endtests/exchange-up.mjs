@@ -1,0 +1,21 @@
+// Rook against bishop with pawns: on both sides it wins, on one side it often does not.
+export default { me: "w", pages: [
+  { head: "The best square", say: "Where does your rook do most? Tap the square.",
+    fen: "8/p4pk1/1p3bp1/7p/7P/1P4P1/P4PK1/3R4 w - - 0 1", truth: "win", draw: ["s:d1"],
+    ask: { tap: "d7", yes: "The seventh rank: from d7 the rook attacks a7 and f7 from the side.",
+      no: "Go as deep as you can without losing the rook. It should attack two pawns from the side.", draw: ["yw:d7a7", "yw:d7f7"] } },
+  { head: "Only one side", say: "A rook against a bishop, with two pawns each on the same side. What is it worth?",
+    fen: "8/6k1/5bp1/7p/7P/6P1/R4K2/8 w - - 0 1", truth: "draw",
+    ask: { pick: ["It wins", "Only a draw"], right: 1,
+      yes: "The bishop and the king guard one side easily. The rook finds nothing there to attack.",
+      no: "It is a draw. The bishop and the king guard one side easily, and the rook finds nothing there to attack." } },
+  { head: "Pawns on both sides", say: "Now each side has an a-pawn as well. What is it worth?",
+    fen: "8/p5k1/5bp1/7p/7P/6P1/P2R1K2/8 w - - 0 1", truth: "win", draw: ["s:a2", "s:a7"],
+    ask: { pick: ["It wins", "Only a draw"], right: 0,
+      yes: "The rook goes after the a-pawn, and the bishop cannot be on both sides at once.",
+      no: "It wins. The rook goes after the a-pawn, and the bishop cannot be on both sides at once." } },
+  { head: "Now you hold the bishop", say: "You are Black, a rook against your bishop. One pawn is left. What do you do?",
+    me: "b", fen: "8/3b1k2/8/3K2PR/8/8/8/8 b - - 0 1", truth: "draw", draw: ["s:g5", "s:h5"],
+    ask: { play: "Kg6", yes: "The king attacks rook and pawn together. The rook moves, and you take the last pawn.",
+      no: { "*": "The pawn lives and goes on. Which square attacks the rook and the pawn?" }, draw: ["b:g6g5", "b:g6h5"] } },
+] };

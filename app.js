@@ -2613,7 +2613,7 @@ function openRoute(r) {
   else if (r.view === "endgames" && r.sub) go(() => (r.sub === "courses" ? showEndgames() : openEndgames(r.sub)));
   else if (r.sub && r.view === "openings") go(() => openOpenings(r.sub));
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
-  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : openTactics(r.sub)));
+  else if (r.view === "middlegame" && r.sub) go(() => (r.sub === "courses" ? openMiddlegame() : /^plan(s$|-)/.test(r.sub) ? openPlans(r.sub) : openTactics(r.sub)));
   else if (r.sub) go(() => showCourse(courseDeps(), r.sub).catch(() => (r.view === "books" ? openBooks() : openCourses())));
   else if (tab && tab.onclick) tab.onclick();
   else go(showHome);
@@ -4977,10 +4977,10 @@ function endgameDone(g, reached, how) {
         : `Done in ${g.moves} moves, with ${g.slips} move${g.slips === 1 ? "" : "s"} taken back or shown. Play it again until it is automatic.`) : "Start over and try again."}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">
       <button class="btn quiet" id="end-again">Play it again</button>
-      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? "Back to the course" : g.path ? (reached ? "Next: Your games ›" : "Back to the ending") : "All endgames"}</button></div>
+      <button class="btn" id="end-next">${next ? "Next endgame" : sc.back ? "Back to the course" : g.path ? (reached ? `Next: ${g.path.next[1]} ›` : "Back to the ending") : "All endgames"}</button></div>
     ${sc.back || g.path ? "" : `<button class="btn quiet spaced" id="end-all">${next ? "All endgames" : ""}</button>`}`;
   document.getElementById("end-again").onclick = () => showEndgame(g.which, g.path);
-  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else if (g.path) g.path.back(reached ? "games" : "play"); else showEndgames(); };
+  document.getElementById("end-next").onclick = () => { window.scrollTo(0, 0); if (next) showEndgame(g.index + 1); else if (sc.back) sc.back(); else if (g.path) g.path.back(reached ? g.path.next[0] : "play"); else showEndgames(); };
   const all = document.getElementById("end-all");
   if (all) { all.hidden = !next; all.onclick = () => { window.scrollTo(0, 0); showEndgames(); }; }
 }
@@ -10579,10 +10579,10 @@ function leaveBook() {
 // is still one button away on that page (e4c5.org/endgames/courses).
 function endDeps() {
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  return { view, loading, setNav, track, stillBoard, overlay, MINE, THEIRS, WRONG, canFetch, V: VERSION.replace(/\./g, ""),
+  return { Board, view, loading, setNav, track, stillBoard, overlay, MINE, THEIRS, WRONG, canFetch, V: VERSION.replace(/\./g, ""),
     games: () => state.games, plies: gameMoves, courseIndex,
     review: (game, at, back) => reviewLoadedGame(game, { at, back, backLabel: "Back to the ending" }),
-    play: (index, back) => showEndgame(index, { back }),
+    play: (index, next, back) => showEndgame(index, { next, back }),
     runLine: (course, line, hooks) => { clear(); routineLine(courseDeps(), course, line, hooks); },
     puzzles: (type, back) => startTactics(type.puzzles, type.name, back),
     oldPage: () => go(showEndgames), home: () => go(showHome),
@@ -10615,6 +10615,7 @@ function openTactics(theme = null) {
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
   later(() => import("./tacticspath.js?v=20261227x"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+    middlePills, wirePills,
     games: () => state.games,
     importGames: showImport,
     courses: () => go(openMiddlegame),
@@ -10625,6 +10626,39 @@ function openTactics(theme = null) {
     // The theme's Lichess puzzles, at your level and without an end; the way back is the page they were opened on.
     puzzles: (set, name) => openRun(set, { name, go: () => (routes.on ? history.back() : openTactics(theme)) }) }),
   typeof theme === "string" ? `/middlegame/${theme}` : "/middlegame");
+}
+
+// Learn > Middlegame has two halves, tactics (tacticspath.js) and plans (planspath.js): both pages start
+// with these two buttons.
+const middlePills = (on) => `<div class="mg-pills">${[["tactics", "Tactics"], ["plans", "Plans"]].map(([id, name]) =>
+  `<button class="mg-pill${id === on ? " on" : ""}" data-mg="${id}" aria-pressed="${id === on}">${name}${id === "plans" ? newTag("plans-course") : ""}</button>`).join("")}</div>`;
+function wirePills(root) {
+  for (const b of root.querySelectorAll("[data-mg]")) b.onclick = () => { if (!b.classList.contains("on")) { window.scrollTo(0, 0); go(b.dataset.mg === "plans" ? openPlans : openTactics); } };
+}
+
+// Learn > Middlegame > Plans (planspath.js): a course for each pawn structure. What to do when the
+// opening is over: its pawns, the plans of both sides, a famous game, a test, and the position played out.
+// `sub`: "plans", or "plan-iqp" for one structure (the end of its address).
+function openPlans(sub = null) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  const id = typeof sub === "string" && sub.startsWith("plan-") ? sub.slice(5) : null;
+  const clear = () => { state.puzzle = null; state.replay = null; window.scrollTo(0, 0); };
+  later(() => import("./planspath.js?v=20261227x"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
+    middlePills, wirePills,
+    games: () => state.games,
+    importGames: showImport,
+    // The structure's position against the bot: the game starts after `spar.moves`.
+    play: (spar) => { clear(); showCoachGame(null, null, null, spar); },
+    // A game of yours, opened in the review at the move where the plan was played.
+    review: (game, at, back) => { clear(); reviewLoadedGame(game, { at, back, backLabel: "Back to the plan" }); },
+    // A link in a lesson to another page of the site, such as the course of a tactic.
+    open: (url) => { clear(); openRoute(routeOf(new URL(url).pathname)); },
+    // A book the coach names, opened at that chapter.
+    book: (bookId, chapter, name, from) => { clear(); visitBook(bookId, chapter, { label: `Back to ${name}`, go: () => (routes.on ? history.back() : openPlans(from)) }); } }),
+  id ? `/middlegame/plan-${id}` : "/middlegame/plans");
 }
 
 function openCourses() {

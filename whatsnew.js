@@ -141,11 +141,13 @@ export const NEW = [
   { id: "coach-drag", date: "2026-12-25", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
   { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
   { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
-  { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4, London, Ruy Lopez: they leave the book, you find the answer" },
+  { id: "unseen-moves", date: "2026-12-25", view: "courses", title: "Every opening course: they leave the book, you find the answer" },
   { id: "board-share", date: "2026-12-25", view: "board", title: "Analysis board: share your position as a link, or copy it for Lichess and Chess.com" },
   { id: "endgame-classics", date: "2026-12-25", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
   { id: "habits", date: "2026-12-25", view: "puzzles", title: "Your habits: the thinking mistake behind your lost points, with a lesson from your own games" },
   { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
+  { id: "endgame-tests", date: "2026-12-25", view: "endgames", title: "Endgames: test yourself on boards you have not seen, in all 45 endings" },
+  { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
   { id: "books-stockfish", date: "2026-12-25", view: "books", title: "Books: where Stockfish knows a better move, the note under the board says so" },
 ];
 
@@ -153,6 +155,7 @@ export const NEW = [
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-25", "books", "My System and Lasker's Manual: a few wrong boards and moves now match the printed book"],
+  ["2026-12-25", "board", "Analysis board on a phone: the button for the visual aids is no longer half hidden"],
   ["2026-12-25", "courses", "Lesson boards with far fewer arrows and rings, and only for what the coach names"],
   ["2026-12-24", "books", "Books: a square turns red when the voice says it, not before, and the board shows far fewer arrows"],
   ["2026-12-24", "puzzles", "Puzzles go on only with the best move, and Play the solution plays best moves only"],
