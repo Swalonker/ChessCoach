@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261229o";
-import { Position, replay, headersOf } from "./position.js?v=20261229o";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261229o";
+import { Chess } from "./chess.js?v=20261229r";
+import { Position, replay, headersOf } from "./position.js?v=20261229r";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261229r";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -594,6 +594,13 @@ export function lineFrom(fen, { pv, mate }) {
 function lossOf(evs, i, ply) {
   const sign = toMove(ply.before) === "w" ? 1 : -1;
   return Math.max(0, winPct(sign * evs[i].cp) - winPct(sign * evs[i + 1].cp));
+}
+
+/** How many inaccuracies of yours the engine saw in a game, per part of it. `looks` as in reviewFrom(). */
+export function inaccuraciesIn(plies, game, looks) {
+  const n = { Opening: 0, Middlegame: 0, Endgame: 0 };
+  for (const m of reviewFrom(plies, game.colour === "Black" ? "b" : "w", looks, game).moves) if (m.mine && m.class === "inaccuracy") n[phaseOf(m.fen_before)] += 1;
+  return n;
 }
 
 /**

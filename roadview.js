@@ -18,21 +18,21 @@
 //   .road-today   today: the streak, the week, and the three steps as tiles
 //   .road-tile    one stop: what kind it is, a board, its name
 
-import { Position } from "./position.js?v=20261229o";
-import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261229o";
-import { OPENINGS } from "./openingsdata.js?v=20261229o";
-import { THEMES } from "./tacticsdata.js?v=20261229o";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261229o";
-import { BOOKS } from "./authors.js?v=20261229o";
-import { loadIndex, status } from "./courses.js?v=20261229o";
-import { progress, started } from "./learnpath.js?v=20261229o";
-import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261229o";
-import * as road from "./road.js?v=20261229o";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261229o";
-import { siteSwitch } from "./first.js?v=20261229o";
-import { doneToday } from "./routine.js?v=20261229o";
+import { Position } from "./position.js?v=20261229r";
+import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261229r";
+import { OPENINGS } from "./openingsdata.js?v=20261229r";
+import { THEMES } from "./tacticsdata.js?v=20261229r";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261229r";
+import { BOOKS } from "./authors.js?v=20261229r";
+import { loadIndex, status } from "./courses.js?v=20261229r";
+import { progress, started } from "./learnpath.js?v=20261229r";
+import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261229r";
+import * as road from "./road.js?v=20261229r";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261229r";
+import { siteSwitch } from "./first.js?v=20261229r";
+import { doneToday } from "./routine.js?v=20261229r";
 
-const V = "20261229o";
+const V = "20261229r";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening" };
