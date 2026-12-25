@@ -118,6 +118,13 @@ hint: Leave e7 free for the knight.
 // The quiet 4.d3
 ## 1fe77684be
 
+@ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Nc3
+? White brings out the other knight first. It looks at d5.
+draw: w:c3d5
+hint: Develop a knight yourself.
++ Nf6 | Develop. After d3 d6 you are in the quiet game of this lesson. | b:f6d5
++ d6 | The pawn first is fine too: it guards e5. | b:d6e5
+
 @ 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. Ng5
 ? White attacks f7 with the knight and the bishop.
 draw: w:g5f7 w:c4f7
@@ -407,6 +414,13 @@ hint: Take on f3 and count.
 // The Four Knights: 4.Bb5
 ## a9e2cce27d
 
+@ 1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. d3
+? White takes a small step in the centre. The knight on c3 has a clear line behind it to the king.
+draw: s:c3
+hint: Pin the knight, or take the centre.
++ Bb4 | Pin the knight. Now it cannot stop your d-pawn from coming to d5. | b:b4c3 xb:d7d5
++ d5 | Take the centre at once. | b:d5e4
+
 @ 1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. Bxc6
 ? White takes your knight before castling. Now e5 has no guard.
 draw: w:f3e5
@@ -557,6 +571,14 @@ hint: Look for a queen check that attacks something else too.
 // The Bishop's Opening: 2.Bc4
 ## b761835315
 
+@ 1. e4 e5 2. d3
+? White takes only a small step with the d-pawn.
+draw: s:d3
+hint: Develop. The push to d5 comes when it is ready.
++ Nf6 | Develop and get ready for the push of this lesson: a pawn on d5. White leaves you the centre. | xb:d7d5
++ Nc6 | The other knight is just as good.
++ d5 | You can also take the centre at once. | s:d5
+
 @ 1. e4 e5 2. Bc4 Nf6 3. Nf3
 ? White brings out the knight and leaves e4 without a guard.
 draw: s:e4
@@ -624,6 +646,13 @@ hint: Develop, but look twice at g4.
 // The Ponziani: 3.c3
 ## d58f54bec7
 
+@ 1. e4 e5 2. c3
+? White prepares d4 and takes the square c3 from the knight.
+draw: s:c3
+hint: The answer of this lesson works here too.
++ d5 | The answer of this lesson. After exd5 Qxd5 no knight can come to c3 to chase your queen. | b:d5e4
++ Nf6 | Attacking e4 with the knight is good too. | b:f6e4
+
 @ 1. e4 e5 2. Nf3 Nc6 3. c3 d5 4. exd5
 ? White takes on d5. In other openings a knight on c3 would chase your queen.
 draw: s:c3
@@ -647,6 +676,13 @@ hint: Push with an attack.
 
 // 2.Qh5
 ## 2993e8eeca
+
+@ 1. e4 e5 2. Qf3
+? The queen comes out early again and stands on the best square of White's knight.
+draw: w:f3f7
+hint: Develop. One of your knights also closes the f-file.
++ Nf6 | Develop. The knight closes the f-file, so f7 is safe, and White's knight has no good square. | s:f6
++ Nc6 | The knight comes out and may jump to d4, with an attack on the queen. | xb:c6d4
 
 @ 1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. d3
 ? White guards e4 with the pawn. The queen stands where a knight of yours can reach it.
