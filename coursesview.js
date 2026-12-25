@@ -4,17 +4,17 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261229m";
-import * as aiCoach from "./coachaccess.js?v=20261229m";
-import { BOOKS } from "./authors.js?v=20261229m";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229m";
-import { boardSay as onBoard } from "./boardsay.js?v=20261229m";
-import { logAttempt } from "./traininglog.js?v=20261229m";
-import { follow } from "./bookfollow.js?v=20261229m";
-import * as bookEdits from "./bookedits.js?v=20261229m";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229m";
+import * as core from "./core.js?v=20261229p";
+import * as aiCoach from "./coachaccess.js?v=20261229p";
+import { BOOKS } from "./authors.js?v=20261229p";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229p";
+import { boardSay as onBoard } from "./boardsay.js?v=20261229p";
+import { logAttempt } from "./traininglog.js?v=20261229p";
+import { follow } from "./bookfollow.js?v=20261229p";
+import * as bookEdits from "./bookedits.js?v=20261229p";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229p";
 
-const V = "20261229m";
+const V = "20261229p";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -718,7 +718,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261229m");
+const editorCode = () => import("./bookeditor.js?v=20261229p");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);

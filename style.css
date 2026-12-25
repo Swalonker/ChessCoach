@@ -4177,19 +4177,34 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   button.skill:first-child:hover::after { left: 0; transform: none; }
   button.skill:last-child:hover::after { left: auto; right: 0; transform: none; }
 }
-.skill-games { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -10px; }
-.rec-top .skill-games { margin-top: -10px; }
-.skill-games .skill-bar { position: relative; }
+/* What you make of your games (skillsgames.js), on the Profile page. */
+.me-games { display: grid; gap: 14px 28px; }
+.me-game { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; text-align: left; color: var(--text); background: none; cursor: pointer; }
+.me-game .line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.me-game b { font-size: 0.95rem; font-weight: 600; }
+.me-game strong { font-family: var(--display); font-size: 1.15rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.me-game strong.weak { color: #ffb3a8; }
+.me-game small { font-size: 0.8rem; color: var(--muted); }
+.me-game .skill-bar { position: relative; display: block; }
+.skill-bar.weak i { background: var(--bad); }
+@media (min-width: 700px) { .me-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (hover: hover) { .me-game:hover b { color: var(--accent); } }
 .skill-bar u { position: absolute; top: 0; width: 2px; height: 100%; margin-left: -1px; background: #fff; }
-.imp-sum { display: flex; align-items: center; gap: 14px; margin: 0; }
-.imp-sum strong { font-family: var(--display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.imp-games h3 { margin: 14px 0 8px; }
-.imp-boards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-.imp-game { display: grid; gap: 2px; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; text-align: left; color: var(--text); background: none; cursor: pointer; }
-.imp-game .imp-board { grid-area: auto; margin-bottom: 4px; }
-.imp-game b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
-.imp-game small { color: var(--muted); }
-@media (max-width: 599px) { .imp-boards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.imp-games { display: grid; gap: 12px; }
+.imp-sum { display: flex; align-items: center; gap: 14px; }
+.imp-sum strong { flex: none; font-family: var(--display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.imp-got { min-width: 0; }
+.imp-got h3 { margin: 0 0 6px; }
+.imp-boards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.imp-game { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; text-align: left; color: var(--text); background: none; cursor: pointer; }
+.imp-game .imp-board { grid-area: auto; margin-bottom: 5px; }
+.imp-game b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 600; }
+@media (max-width: 799px) { .imp-game:nth-child(n+5) { display: none; } }
+@media (min-width: 800px) {
+  .imp-games:has(.imp-got) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 24px; align-items: center; }
+  .imp-games:has(.imp-got) .imp-sum { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .imp-boards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 @media (hover: hover) { .imp-game:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); } }
 @media (min-width: 700px) { .skill b { font-size: 0.86rem; } .skill strong { font-size: 1.4rem; } button.skill { padding: 8px 12px 9px; } }
 
@@ -4197,15 +4212,14 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .imp { display: grid; gap: 12px; margin-top: 12px; align-items: start; }
 .imp-list { display: grid; gap: 12px; min-width: 0; }
 .imp .card { margin: 0; }
-.imp-piece { display: grid; grid-template: "board what" auto "board ways" 1fr / 168px minmax(0, 1fr); gap: 10px 16px; }
+.imp-piece { display: grid; grid-template: "board what" auto "board ways" 1fr / 132px minmax(0, 1fr); gap: 10px 14px; padding: 12px; }
 .imp-what { grid-area: what; }
-.imp-ways { grid-area: ways; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.imp-ways { grid-area: ways; align-self: end; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .imp-board { grid-area: board; align-self: start; }
-.imp-piece.first { border-color: var(--bad); }
 .imp-board { position: relative; display: block; }
 .imp-board .mini-board { box-shadow: 0 0 0 2px #4a3524; }
-.imp-what { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.imp-what h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+.imp-what { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.imp-what h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
 .imp-what h2 small { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
 .imp-what h2 { position: relative; }
 .imp-name { display: flex; align-items: baseline; width: 100%; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; background: none; cursor: help; }
@@ -4218,17 +4232,14 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .imp-name[aria-expanded="true"] + .imp-tip { display: grid; }
 @media (hover: hover) { .imp-name:hover + .imp-tip, .imp-name:focus-visible + .imp-tip { display: grid; } .imp-name:hover .imp-ask { color: var(--accent); border-color: var(--accent); } }
 .imp-no { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; font: 700 0.8em/1 var(--display); color: var(--accent-ink); background: var(--accent); }
-.imp-piece.first .imp-no { color: #2b0f0b; background: var(--bad); }
+.imp-no.first { color: #2b0f0b; background: var(--bad); }
 .imp-piece .bar i { background: var(--bad); }
 .imp-what .count { font-size: 0.82rem; color: var(--muted); }
-.imp-way, .imp-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
-.imp-way { margin: 2px 0 0; padding: 8px 14px; line-height: 1.25; }
-.imp-way small { font-size: 0.72rem; font-weight: 600; opacity: 0.8; }
-.imp-more { display: flex; flex-wrap: wrap; gap: 6px; }
-.imp-chip { flex: 1 1 140px; min-height: 44px; margin: 0; padding: 6px 10px; font: inherit; font-size: 0.84rem; line-height: 1.25; color: var(--text); background: rgba(255, 255, 255, 0.04);
+.imp-way { flex: 1 1 auto; min-height: 36px; margin: 0; padding: 0 10px; font: inherit; font-size: 0.84rem; font-weight: 600; color: var(--text); background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--card-edge); border-radius: var(--radius); cursor: pointer; }
-.imp-chip small { font-size: 0.7rem; color: var(--muted); }
-@media (hover: hover) { .imp-chip:hover { border-color: var(--accent); } }
+.imp-way.best { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+@media (hover: hover) { .imp-way:hover { border-color: var(--accent); } }
+.imp-tabs { margin: 0; flex-wrap: nowrap; }
 .imp-work { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--card-edge); }
 .imp-work:first-of-type { border-top: 0; }
 .imp-work .count { grid-column: 2 / -1; text-align: right; font-size: 0.8rem; color: var(--muted); }
@@ -4240,10 +4251,14 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .imp-work .flat { color: var(--muted); font-weight: 400; }
 .imp-work small { grid-column: 2 / -1; }
 @media (max-width: 599px) {
-  .imp-piece { grid-template: "board what" auto "ways ways" auto / 124px minmax(0, 1fr); gap: 12px; }
+  .imp-piece { grid-template: "board what" auto "ways ways" auto / 92px minmax(0, 1fr); gap: 10px 12px; }
+  .imp-ways { gap: 5px; }
+  .imp-way { min-height: 40px; padding: 0 5px; font-size: 0.8rem; white-space: nowrap; }
+  .imp .imp-games { gap: 10px; }
+  .imp-tabs .side-pick { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 0.8rem; line-height: 1.15; white-space: normal; }
   .imp-piece { position: relative; }
   .imp-what h2 { position: static; }
-  .imp-tip { top: 146px; left: 12px; right: 12px; width: auto; min-width: 0; }
+  .imp-tip { top: 112px; left: 12px; right: 12px; width: auto; min-width: 0; }
   .imp-tip.up { top: auto; }
 }
 @media (min-width: 960px) {

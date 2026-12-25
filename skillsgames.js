@@ -3,13 +3,13 @@
 // won, how many of the games you were losing you saved, and how often you had time to think. Each stands beside
 // what players of your rating manage at the same speed (skillsgamesusual.js, counted on Lichess).
 
-import { gameMoves } from "./position.js?v=20261229m";
-import { categoryOf } from "./weakspots.js?v=20261229m";
-import { clockRun, gameFacts, lowClock, stateOf } from "./habits.js?v=20261229m";
-import { USUAL } from "./habitsusual.js?v=20261229m";
-import { planOf } from "./planskinds.js?v=20261229m";
-import { onLichess, siteOf, speedOf, tag } from "./sites.js?v=20261229m";
-import { GAMES_USUAL } from "./skillsgamesusual.js?v=20261229m";
+import { gameMoves } from "./position.js?v=20261229p";
+import { categoryOf } from "./weakspots.js?v=20261229p";
+import { clockRun, gameFacts, lowClock, stateOf } from "./habits.js?v=20261229p";
+import { USUAL } from "./habitsusual.js?v=20261229p";
+import { planOf } from "./planskinds.js?v=20261229p";
+import { onLichess, siteOf, speedOf, tag } from "./sites.js?v=20261229p";
+import { GAMES_USUAL } from "./skillsgamesusual.js?v=20261229p";
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const PIECE = 3;             // points of material: a knight or bishop
@@ -94,6 +94,18 @@ export function gameWords(p) {
   if (p.key === "winning") return `You were a piece ahead in ${p.of} games and won ${p.hit}.${like}`;
   if (p.key === "saving") return `You were a piece behind in ${p.of} games and still won or drew ${p.hit}.${like}`;
   return `You had enough time for ${p.value}% of your moves, and ran out of it in ${p.hit} of ${p.of} games.${like}`;
+}
+
+/** What a part comes to, short: "7 of 14", or for the clock the share of your moves. */
+export const gameScore = (p) => (p.value === null ? "–" : p.key === "time" ? `${p.value}%` : `${p.hit} of ${p.of}`);
+
+/** The three parts side by side, for the Profile page. The line in a bar is where players of your rating are. */
+export function gamesHtml(games) {
+  const beside = (p) => (p.value === null ? gameWords(p) : p.key === "time" ? `of your moves · ${p.hit} of ${p.of} games lost on time` : p.usual === null ? "" : `Players of your rating: ${Math.round((p.usual * p.of) / 100)} of ${p.of}`);
+  return `<h3>Your games</h3><div class="me-games">${gameParts(games).map((p) => `<button class="me-game" data-part="${p.key}">
+      <span class="line"><b>${p.name}</b><strong${p.weak ? ` class="weak"` : ""}>${gameScore(p)}</strong></span>
+      <span class="skill-bar${p.weak ? " weak" : ""}" aria-hidden="true"><i style="width:${p.value || 0}%"></i>${p.usual === null ? "" : `<u style="left:${p.usual}%"></u>`}</span>
+      <small>${beside(p)}</small></button>`).join("")}</div>`;
 }
 
 const MISSED = new Set(["fork", "pin", "tactic", "free", "takeback"]);
