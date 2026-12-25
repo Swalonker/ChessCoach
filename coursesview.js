@@ -2417,8 +2417,8 @@ const say = (text) => coach("", text);
 // The coach's words on the board itself (boardsay.js); the side box then keeps only the extras.
 function boardSay(move, text, tag = "") {
   const wrap = document.querySelector(".course-board .board-wrap"), page = document.querySelector(".course-board");
-  // On a computer, and on a phone on its side, the board fills the window's height, so with no free
-  // part of the board the words stay in the column beside it.
+  // On a computer they always stay in the column beside the board (boardsay.js). Under 960px they go on
+  // the board, or right under it when no part of it is free.
   const el = onBoard(wrap, text || move ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
   const on = () => Boolean(text || move) && el && !el.classList.contains("away");
   if (page) page.classList.toggle("talk-on-board", on());
