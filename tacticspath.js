@@ -2,8 +2,8 @@
 // at /middlegame/fork). You pick a theme from its picture; then the idea on a
 // small position, a famous game where it decided things, the tactics course
 // lines of that theme and fresh puzzles, and last the moments in your own games
-// where you missed it. The list of courses this page took the place of is one
-// button away ("All middlegame courses", /middlegame/courses).
+// where you missed it. The bar over the page has the kinds of tactics, the plans
+// (planspath.js, /middlegame/plans) and the mixed courses, whose lines go through several tactics.
 //
 // A theme with `course` in tacticsdata.js is a full course instead: the theory of
 // the tactic, the openings where it arises, a classic, a test, then your own games.
@@ -17,7 +17,7 @@
 import { Position } from "./position.js?v=20261229m";
 import { legalMoves } from "./core.js?v=20261229m";
 import * as path from "./learnpath.js?v=20261229m";
-import { loadCourse, known, START } from "./courses.js?v=20261229m";
+import { loadIndex, loadCourse, courseTile, status, known, START } from "./courses.js?v=20261229m";
 import { dayText, miniArrow } from "./pieces.js?v=20261229m";
 import { moveTheme } from "./advice.js?v=20261229m";
 import { newTag } from "./whatsnew.js?v=20261229m";
@@ -401,10 +401,25 @@ function minePic({ m, me }) {
   } catch (err) { arrow = ""; }
   return app.stillBoard(m.fen, me) + arrow;
 }
+const slipTile = (x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${dayText(x.g.date) ? ` · ${dayText(x.g.date)}` : ""}`, pic: minePic(x) });
 const doneCount = (theme) => { const p = path.progress(AREA, theme.id); return stepsOf(theme).filter((s) => p.done.includes(s.id)).length; };
 const finished = (theme) => doneCount(theme) >= stepsOf(theme).length;
 
 // ------------------------------------------------------------ the pick page
+// The bar over Middlegame: every kind of tactic, the plans, and the courses that mix the tactics.
+// `plans` = the tiles of the plans (planTiles in planspath.js).
+let mixed = [];              // those courses, from courses/index.json
+async function loadMixed() { if (!mixed.length) mixed = (await loadIndex().catch(() => [])).filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics"); }
+const learnedAll = (c) => { const s = status(c); return s.learned >= s.total; };
+export async function middleBar(deps, plans) {
+  if (!app) app = deps;
+  await loadMixed();
+  const kinds = GROUPS.map((g) => ({ id: g.id, name: g.short, icon: g.icon, done: ORDER.filter((t) => g.themes.includes(t.id) && finished(t)).length, of: g.themes.length }));
+  if (plans.length) kinds.push({ id: "plans", name: "Plans", icon: "PP", done: plans.filter((p) => p.done).length, of: plans.length });
+  if (mixed.length) kinds.push({ id: "mixed", name: "Mixed", icon: "QR", done: mixed.filter(learnedAll).length, of: mixed.length });
+  const sum = (key) => kinds.reduce((n, k) => n + k[key], 0);
+  return [{ id: "all", name: "All", icon: "KQ", done: sum("done"), of: sum("of") }, ...kinds].map((k) => ({ ...k, n: `${k.done}/${k.of}` }));
+}
 /** The Tactics page; with `theme` (the address e4c5.org/tactics/fork) that theme's page. */
 export async function showTactics(theme, deps) {
   app = deps;
@@ -413,40 +428,62 @@ export async function showTactics(theme, deps) {
   app.setNav(VIEW);
   app.track("view-tactics");
   app.loading();
-  try { await load(); } catch (err) {
+  let plans = [], kinds;
+  try {
+    [plans] = await Promise.all([app.plans(deps).catch(() => []), load()]);
+    kinds = await middleBar(deps, plans);
+  } catch (err) {
     app.view.innerHTML = `<div class="card"><h2>The tactics did not load</h2><button class="btn" id="retry">Try again</button></div>`;
     document.getElementById("retry").onclick = () => showTactics(null, deps);
     return;
   }
   if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
-  const mine = missed();
+  drawPick(path.kindAt(AREA), kinds, plans, missed());
+}
+
+function drawPick(at, kinds, plans, mine) {
+  const kind = (kinds.find((k) => k.id === at) || kinds[0]).id, group = GROUPS.find((g) => g.id === kind);
+  const list = group ? ORDER.filter((t) => group.themes.includes(t.id)) : ORDER;
   // What the board opens on: the theme you were in, else the one you miss most, else the first course not done.
-  const begun = path.started(AREA).map((p) => THEMES.find((t) => t.id === p.id)).find((t) => t && !finished(t));
-  const worst = ORDER.filter((t) => mine[t.id] && !finished(t)).sort((a, b) => mine[b.id].length - mine[a.id].length)[0];
-  const first = begun || worst || ORDER.find((t) => t.course && !finished(t)) || ORDER.find((t) => !finished(t)) || ORDER[0];
+  const begun = path.started(AREA).map((p) => list.find((t) => t.id === p.id)).find((t) => t && !finished(t));
+  const worst = list.filter((t) => mine[t.id] && !finished(t)).sort((a, b) => mine[b.id].length - mine[a.id].length)[0];
+  const first = begun || worst || list.find((t) => t.course && !finished(t)) || list.find((t) => !finished(t)) || list[0];
   const why = begun ? "Carry on" : worst ? "Most missed in your games" : "Start here";
-  picked = first.id;
+  // Mixed has no themes of its own: its next course is on the board.
+  const course = kind === "mixed" ? mixed.find((c) => !status(c).learned || status(c).fresh.length) || mixed[0] : null;
+  picked = course ? null : first.id;
   const tile = (t) => {
     const n = doneCount(t), all = stepsOf(t).length, miss = (mine[t.id] || []).length;
     return { id: t.id, name: t.name, pic: themePic(t), on: t.id === picked,
-      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? "Full course" : miss ? `Missed ${miss}×` : "" };
+      tag: [n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course && !miss ? "Full course" : "", miss ? `Missed ${miss}×` : ""].filter(Boolean).join(" · ") };
   };
-  // "Tactics" and "Plans": the row that takes you from one half of the middlegame to the other.
-  app.view.innerHTML = `${app.middlePills ? app.middlePills("tactics") : ""}<div class="path-pick with-board tp-pick">
+  const part = (title, tiles) => `<h3 class="section">${title}</h3>${path.tiles(tiles)}`;
+  const parts = GROUPS.filter((g) => kind === "all" || g === group).map((g, i) =>
+    part(`${esc(g.name)}${i ? "" : newTag("middlegame-bar")}`, g.themes.map((id) => tile(THEMES.find((t) => t.id === id)))));
+  if (kind === "all" && plans.length) parts.push(part("Plans by pawn structure", plans.map((p) => ({ ...p, id: `plan-${p.id}`, sub: "" }))));
+  if ((kind === "all" || kind === "mixed") && mixed.length) parts.push(part("Mixed courses", mixed.map((c) => courseTile(c, app.stillBoard(c.cover, c.side)))));
+  // What you missed of a kind in your own games: each moment is a puzzle.
+  const slips = group ? [...new Map(list.flatMap((t) => mine[t.id] || []).map((x) => [x.m.id, x])).values()] : [];
+  if (slips.length) parts.push(part(`Missed ${slips.length}× in your games`, slips.slice(0, 4).map((x) => ({ ...slipTile(x), id: `slip:${x.m.id}` }))));
+  app.view.innerHTML = `${path.bar(kinds, kind, true)}<div class="path-pick with-board tp-pick">
     <div class="path-pick-board"><div class="card tp-now">
       ${boardHtml}
       <p class="tp-cap" id="tp-cap"></p>
-      <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(why)}</p><h2 id="tp-name">${esc(first.name)}</h2></div>
-        <button class="btn" id="tp-go">${doneCount(first) ? "Continue" : "Start"}</button></div>
+      <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(course ? "Start here" : why)}</p><h2 id="tp-name">${esc(course ? course.title : first.name)}</h2></div>
+        <button class="btn" id="tp-go">${(course ? status(course).learned : doneCount(first)) ? "Continue" : "Start"}</button></div>
     </div></div>
-    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-courses-3") || newTag("tactic-courses-2") || newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
-      <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
+    <div>${parts.join("")}</div>
   </div>`;
-  if (app.wirePills) app.wirePills(app.view);
-  opening = first.say;
-  document.getElementById("tp-go").onclick = () => openTheme(picked);
-  document.getElementById("tp-old").onclick = () => { turn += 1; app.courses(); };
+  path.wireBar(app.view, (id) => {
+    if (id === "plans") { turn += 1; return app.openPlans("plans"); }
+    drawPick(path.kindAt(AREA, id), kinds, plans, mine);
+  });
+  opening = course ? "" : first.say;
+  document.getElementById("tp-go").onclick = () => { if (!course) return openTheme(picked); turn += 1; app.openCourse(course.id); };
   path.wirePick(app.view, (id) => {
+    if (id.startsWith("plan-")) { turn += 1; return app.openPlans(id); }
+    if (id.startsWith("slip:")) { turn += 1; return app.drill([id.slice(5)], kinds.find((k) => k.id === kind).name); }
+    if (id.startsWith("course:")) { turn += 1; return app.openCourse(id.slice(7)); }
     if (!wide() || id === picked) return openTheme(id);
     picked = id;
     const t = THEMES.find((x) => x.id === id);
@@ -457,7 +494,9 @@ export async function showTactics(theme, deps) {
     document.getElementById("tp-go").textContent = doneCount(t) ? "Continue" : "Start";
     watch(demoLine(t));
   });
-  watch(demoLine(first));
+  if (!course) { watch(demoLine(first)); return; }
+  turn += 1;
+  app.Board.mount({ fen: course.cover, legal: [], flipped: course.side === "b", interactive: false, onMove: () => {} });
 }
 
 // ------------------------------------------------------------ the page of a theme
@@ -698,7 +737,7 @@ function stepGames(ctx) {
   const drill = (ids) => { app.track("tactics-mine"); path.stepDone(AREA, theme.id, "games"); app.drill(ids, `Tactics · ${theme.name}`); };
   body.innerHTML = `<div class="pair tp-actions"><button class="btn" id="tp-mine">Practise ${mine.length === 1 ? "it" : mine.length > 10 ? "10 of them" : `all ${mine.length}`}</button>${nextRow(ctx, "games", true)}</div>
     <h3 class="section">Missed ${mine.length}× in your games</h3>
-    ${path.tiles(shown.map((x) => ({ id: x.m.id, name: `You played ${x.m.played}`, sub: `${x.g.opponent ? `vs ${x.g.opponent}` : ""}${dayText(x.g.date) ? ` · ${dayText(x.g.date)}` : ""}`, pic: minePic(x) })))}`;
+    ${path.tiles(shown.map(slipTile))}`;
   wireNext(ctx, "games");
   document.getElementById("tp-mine").onclick = () => drill(mine.slice(0, 10).map((x) => x.m.id));
   path.wirePick(body, (id) => drill([id]));

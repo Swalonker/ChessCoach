@@ -89,6 +89,7 @@ function write(file, text) {
   if (!existsSync(root + file) || read(file) !== text) writeFileSync(root + file, text);
 }
 for (const page of list) if (page.path !== "/") write(fileOf(page), small(head(page), words(page)));
+for (const [from, to] of Object.entries(list.moved)) write(`${from.slice(1)}.html`, small(head(byPath.get(to)), words(byPath.get(to))));
 // An address without a page of its own: index.html finds out what it is.
 write("404.html", small(`<!--page-->\n  <title>e4c5</title>\n  <meta name="robots" content="noindex">\n  <!--/page-->`, ""));
 
