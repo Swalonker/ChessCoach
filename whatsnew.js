@@ -139,6 +139,8 @@ export const NEW = [
   { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4 courses: they leave the book, you find the answer" },
   { id: "board-paste", date: "2026-12-24", view: "board", title: "Analysis board: paste a game, a position or a link from Lichess or Chess.com" },
   { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
+  { id: "coach-drag", date: "2026-12-25", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
+  { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
   { id: "endgame-classics", date: "2026-12-25", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
 ];
 
