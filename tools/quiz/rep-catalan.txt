@@ -1,0 +1,105 @@
+course: rep-catalan
+
+@ 1. d4 Nf6 2. c4 e6 3. g3
+? What is the bishop on g2 going to look at?
++ The long diagonal to b7 and a8
+- The black king on the kingside | Look where the diagonal from g2 ends.
+- The pawn on h7 | That is the job of a bishop on d3.
+! Every time Black moves the b-pawn or the c8 bishop, something on that diagonal gets weak.
+after: w:g2a8
+
+@ -
+? Which one is the Catalan?
++ # 1. d4 Nf6 2. c4 e6 3. g3
+- # 1. d4 Nf6 2. c4 g6 3. Nc3 | A King's Indian or a Grünfeld: Black has played ...g6.
+- # 1. d4 d5 2. c4 c6 | The Slav: here Black holds d5 with the c-pawn.
+- # 1. d4 d5 2. Bf4 | The London: the dark bishop comes out and the c-pawn stays home.
+! Pawns on c4 and d4, and the light bishop goes to g2.
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4
+? Black takes your pawn. What do you do?
++ Bg2
+- e3 | It wins the pawn back, but the g2 bishop is the reason you played g3.
+- b3 | Too early: Black takes and you have nothing for the pawn yet.
+! No hurry. The diagonal is open now, and Black can't hold c4 and develop at the same time.
+after: w:g2b7
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O
+? Time to win the pawn back. Which move attacks c4?
++ Qc2
+- Nc3 | It develops, but it blocks the c-file and attacks nothing on c4.
+- b3 | Black takes, and your extra development is not worth a pawn yet. Use the queen.
+! From c2 the queen attacks c4 and also looks at h7. That second job matters later.
+after: w:c2c4 w:c2h7
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5
+? Black guards the pawn. How do you break the chain?
++ a4
+- Qxc4 | The b-pawn takes your queen.
+- b3 | Black takes, and the b5 pawn is still guarded. Hit b5 itself.
+! Hit the foot of the chain. If Black holds with ...c6, you trade on b5 and look at a8.
+after: w:a4b5
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 8. a4 c6 9. axb5 cxb5
+? What does the knight on f3 do now?
++ Ng5
+- Ne5 | It opens the bishop too, but only one thing is attacked. Think of h7.
+- Nc3 | The knight on f3 has something better.
+! It opens the bishop towards a8 and helps the queen on h7. Black can't stop both.
+after: w:g2a8 w:c2h7
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 b5 6. a4 c6 7. axb5 cxb5
+? The same idea in another line. Which knight move?
++ Ne5
+- Ng5 | Your queen is not on c2 yet, so h7 is no target. From the middle the knight does more.
+- Nc3 | Black pushes ...b4. First open your bishop.
+! The bishop looks at a8, and the knight in the middle looks at f7 and c4.
+after: w:g2a8 w:e5f7
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O c6
+? Black keeps the centre closed. What is your main plan?
++ Prepare e4 with the queen on c2 and a knight on d2
+- Attack with the g-pawn and h-pawn | Those pawns guard your king and your bishop.
+- Trade the g2 bishop | It is your best piece.
+! The push to e4 opens the board for the g2 bishop.
+after: w:e2e4
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 Bb4+
+? Black checks. How do you block?
++ Bd2
+- Nc3 | Possible, but then Black can take and double your pawns.
+- Nd2 | It shuts in your dark bishop and blocks the queen's view of d4.
+! A simple block. If Black trades, your queen takes back and nothing is damaged.
+after: w:d1d2
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 c5
+? Black hits d4. What is the answer?
++ d5
+- dxc5 | Black's bishop takes back with a good game.
+- e3 | Solid, but it shuts in the c1 bishop and gives up space.
+! Push past. You get more space, and Black's pieces have to live behind the pawns.
+after: s:d5
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 c5
+? This time Black already has a pawn on d5. What now?
++ cxd5
+- dxc5 | Black's bishop takes back and comes out for free.
+- Nc3 | Good too, but here you want to fix a target first.
+! Trade first. After ...exd5 Black's d-pawn will stand alone, and your bishop on g2 looks at it.
+after: s:d5
+
+@ 1. d4 d5 2. c4 e6 3. Nf3 f5
+? Black builds the stone wall. Which black piece suffers most?
++ The bishop on c8
+- The bishop on f8 | It gets a fine square on d6.
+- The knight on g8 | It goes to f6 and e4.
+! Pawns on e6, d5 and f5 stand in its way. Trade Black's other bishop, and only the bad one is left.
+after: s:c8
+
+@ 1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 dxc4
+? Black took a pawn. What did Black forget?
++ The bishop on b4
+- The pawn on c7 | Nothing of yours attacks it.
+- The king on e8 | There is no check that hurts. Look at b4.
+! You take it. The check is over, and nobody guards b4.
+after: w:d2b4

@@ -1,0 +1,105 @@
+course: rep-grunfeld
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5
+? White can take the whole centre now. Why do you allow it?
++ Because you will attack it with pieces and pawns
+- Because White can't do anything with it | It is a real centre. You have to hit it at once.
+- Because you want a closed position | The opposite: you want open lines.
+! A big centre needs guards. The bishop on g7, ...c5 and ...Nc6 all aim at d4.
+after: s:d4
+
+@ -
+? Which one is the Grünfeld?
++ # 1. d4 Nf6 2. c4 g6 3. Nc3 d5
+- # 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 | The King's Indian: Black lets White have e4 and builds behind it.
+- # 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 | The Nimzo-Indian: a pin instead of a pawn in the centre.
+- # 1. d4 d5 2. c4 c6 | The Slav.
+! ...g6 and then ...d5 at once.
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4
+? Your knight is attacked. Where does it go?
++ Nxc3
+- Nb6 | Playable, but the trade gives White a pawn to look after on c3.
+- Nf6 | White pushes e5 and you have lost time.
+! After bxc3 the pawns on c3 and d4 stand on your bishop's diagonal.
+after: xb:g7a1 s:c3
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3
+? What is the first blow against the centre?
++ c5
+- e5 | White takes it with the knight or the pawn.
+- b6 | Slow. White gets time to make the centre safe.
+! A cheap attacker against d4. After it come ...Nc6 and ...Bg4.
+after: b:c5d4 b:g7d4
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Be3
+? d4 has one more guard. What do you attack now?
++ The pawn on c3, with the queen from a5
+- The bishop on e3 | You have nothing that reaches it.
+- The pawn on e4, with a bishop from f5 | White just takes the bishop.
+! The c3 pawn is pinned to the king, and your bishop looks at it too.
+after: b:d8a5 b:a5c3
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Be2 Nc6 9. d5
+? White pushed past your pieces. What opened?
++ The diagonal of your g7 bishop
+- The c-file | Your own pawn still stands on c5.
+- The e-file | The pawns on e4 and e7 are still there.
+! You take on c3 with check, and the rook on a1 is next.
+after: b:g7c3 b:c3a1
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Be2 Nc6 9. Be3
+? Which white piece holds d4 together with the e3 bishop?
++ The knight on f3
+- The bishop on e2 | It looks at b5 and h5, not at d4.
+- The rook on a1 | It is far from d4.
+! So you go after that knight with ...Bg4.
+after: b:c8g4 b:g4f3
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3
+? The queen attacks d5. What do you do?
++ dxc4
+- c6 | Solid, but you can win time against the queen.
+- e6 | It holds, but your light bishop gets locked in for nothing.
+! The queen has to take on c4, and there you chase her with ...a6 and ...b5.
+after: s:c4 xb:b7b5
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4
+? You want ...b5 with a hit on the queen. How do you prepare it?
++ a6
+- Bd7 | It looks at b5, but it blocks the queen's view of d4.
+- b6 | Then the b-pawn needs two moves to reach b5.
+! The a-pawn guards b5. Next move the queen has to run.
+after: b:a6b5 xb:b5c4
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bg5
+? White attacks your knight. What is the best answer?
++ Ne4
+- Bg7 | White takes on f6 and then on d5.
+- e6 | It holds, but the knight can do something better.
+! From e4 the knight hits the bishop on g5 and the knight on c3.
+after: b:e4g5 b:e4c3
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bf4 Bg7 5. e3
+? A quiet setup. What do you play?
++ c5
+- Nh5 | You chase the bishop, but the centre is more important.
+- c6 | Too modest. You can hit d4 now.
+! Hit d4 at once. After dxc5 your queen goes to a5 and wins the pawn back.
+after: b:c5d4 xb:d8a5
+
+@ 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. dxc5 Qa5 9. Qb3
+? White guards c3 with the queen. Look at the corner behind it. What do you play?
++ Qxc3+
+- Qxc5 | You win the pawn back, but there is a whole rook to win.
+- O-O | Safe, but the chance is gone after White's next move.
+! White has to trade queens, and your bishop takes back with a fork of king and rook.
+after: b:c3e1 b:c3a1
+
+@ 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2
+? Against the London you play a small pawn move. Which one, and why?
++ The d-pawn to d6, to take e5 away
+- The a-pawn to a6, to stop a bishop on b5 | Nothing threatens you there.
+- The h-pawn to h6, to stop a bishop on g5 | The bishop stands well on f4 already.
+! With e5 covered, the f4 bishop looks at a wall. Next comes ...c5.
+after: b:d6e5

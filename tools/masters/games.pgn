@@ -773,3 +773,152 @@ Qb3 a5 10. Be2 c5 11. Nh4 Bg4 12. f3 Bh5 13. g4 Bg6 14. g5 Ng8 15. f4 cxd4 16. e
 17. Nb5 Be4 18. Qe3 Bc6 19. Qh3 O-O 20. Bd3 g6 21. b3 Nc5 22. Bc4 Bxb5 23. axb5 Qxd4+
 24. Be3 Qe4 25. Qf3 Nd5 26. Ng2 Rfd8 27. Kh1 Qxf3 28. Rxf3 Nb6 29. Bg1 a4 30. Ne3 axb3
 31. Rb1 Ra3 32. Bf1 Nba4 33. Ng4 b2 34. Rf2 Bc3 0-1
+
+[Opening "kings-gambit"]
+[White "Boris Spassky"]
+[Black "Bobby Fischer"]
+[Site "Mar del Plata"]
+[Date "1960.03"]
+[Result "1-0"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6 6. d4 d6 7. Nd3 Nxe4 8. Bxf4 Bg7 9.
+Nc3 Nxc3 10. bxc3 c5 11. Be2 cxd4 12. O-O Nc6 13. Bxg4 O-O 14. Bxc8 Rxc8 15. Qg4 f5 16.
+Qg3 dxc3 17. Rae1 Kh8 18. Kh1 Rg8 19. Bxd6 Bf8 20. Be5+ Nxe5 21. Qxe5+ Rg7 22. Rxf5
+Qxh4+ 23. Kg1 Qg4 24. Rf2 Be7 25. Re4 Qg5 26. Qd4 Rf8 27. Re5 Rd8 28. Qe4 Qh4 29. Rf4
+1-0
+
+[Opening "kings-gambit"]
+[White "David Bronstein"]
+[Black "Peter Dubinin"]
+[Site "Soviet Championship, Leningrad"]
+[Date "1947.02.18"]
+[Result "1-0"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 h5 6. Bc4 Rh7 7. d4 Bh6 8. Nc3 Nc6 9. Nxf7
+Rxf7 10. Bxf7+ Kxf7 11. Bxf4 Bxf4 12. O-O Qxh4 13. Rxf4+ Kg7 14. Qd2 d6 15. Raf1 Nd8 16.
+Nd5 Bd7 17. e5 dxe5 18. dxe5 Bc6 19. e6 Bxd5 20. Rf7+ Nxf7 21. Rxf7+ Kh8 22. Qc3+ Nf6
+23. Rxf6 Qxf6 24. Qxf6+ Kh7 25. Qf5+ Kh6 26. Qxd5 Kg6 27. Qd7 1-0
+
+[Opening "kings-gambit"]
+[White "Boris Spassky"]
+[Black "David Bronstein"]
+[Site "Soviet Championship, Leningrad"]
+[Date "1960.02"]
+[Result "1-0"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Bd6 5. Nc3 Ne7 6. d4 O-O 7. Bd3 Nd7 8. O-O h6 9.
+Ne4 Nxd5 10. c4 Ne3 11. Bxe3 fxe3 12. c5 Be7 13. Bc2 Re8 14. Qd3 e2 15. Nd6 Nf8 16. Nxf7
+exf1=Q+ 17. Rxf1 Bf5 18. Qxf5 Qd7 19. Qf4 Bf6 20. N3e5 Qe7 21. Bb3 Bxe5 22. Nxe5+ Kh7
+23. Qe4+ 1-0
+
+[Opening "catalan"]
+[White "Garry Kasparov"]
+[Black "Viktor Korchnoi"]
+[Site "Candidates semi-final, London"]
+[Date "1983"]
+[Result "1-0"]
+
+1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 b5 6. Bg2 d6 7. b4 Na6 8. bxc5 Nxc5 9.
+Nf3 g6 10. O-O Bg7 11. Nd4 O-O 12. Nc3 a6 13. Nc6 Qc7 14. Be3 Bb7 15. Bd4 Rfe8 16. a4
+bxa4 17. Bxc5 dxc5 18. Qxa4 Nd7 19. Qb3 Bxc6 20. dxc6 Nb6 21. Rab1 Rab8 22. Qa3 c4 23.
+Rfc1 Bxc3 24. Qxc3 Rxe2 25. Qxc4 a5 26. Rb5 a4 27. Bf3 Ree8 28. Qc5 Qe7 29. c7 Qxc5 30.
+Rbxc5 Rbc8 31. Bb7 Nd7 32. R5c4 1-0
+
+[Opening "catalan"]
+[White "Viswanathan Anand"]
+[Black "Veselin Topalov"]
+[Site "World Championship, Sofia"]
+[Date "2010.04.28"]
+[Result "1-0"]
+
+1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. g3 dxc4 5. Bg2 Bb4+ 6. Bd2 a5 7. Qc2 Bxd2+ 8. Qxd2 c6 9.
+a4 b5 10. Na3 Bd7 11. Ne5 Nd5 12. e4 Nb4 13. O-O O-O 14. Rfd1 Be8 15. d5 Qd6 16. Ng4 Qc5
+17. Ne3 N8a6 18. dxc6 bxa4 19. Naxc4 Bxc6 20. Rac1 h6 21. Nd6 Qa7 22. Ng4 Rad8 23. Nxh6+
+gxh6 24. Qxh6 f6 25. e5 Bxg2 26. exf6 Rxd6 27. Rxd6 Be4 28. Rxe6 Nd3 29. Rc2 Qh7 30. f7+
+Qxf7 31. Rxe4 Qf5 32. Re7 1-0
+
+[Opening "catalan"]
+[White "Boris Gelfand"]
+[Black "Kiril Georgiev"]
+[Site "Olympiad, Calvià"]
+[Date "2004"]
+[Result "1-0"]
+
+1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7 5. Bg2 d5 6. Nf3 O-O 7. O-O c6 8. Bf4 Nbd7 9.
+Nc3 dxc4 10. e4 a5 11. Re1 Re8 12. d5 cxd5 13. exd5 Nc5 14. Ne5 exd5 15. Nxd5 Nxd5 16.
+Nxf7 Kxf7 17. Bxd5+ Kg6 18. Re5 Bf5 19. Rxf5 Kxf5 20. Qh5+ Bg5 21. Qxh7+ Kf6 22. Bxg5+
+Kxg5 23. Bf7 Qd6 24. Qxg7+ Kf5 25. Bxe8 1-0
+
+[Opening "grunfeld"]
+[White "Alexander Beliavsky"]
+[Black "Garry Kasparov"]
+[Site "World Cup, Belfort"]
+[Date "1988"]
+[Result "0-1"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 Na6 8. Be2 c5 9.
+d5 e6 10. Bg5 exd5 11. Nxd5 Be6 12. O-O-O Bxd5 13. Rxd5 Qb6 14. Bxf6 Qxf6 15. e5 Qf5 16.
+Bd3 Qc8 17. Rd1 b5 18. Qh4 Nb4 19. Bxg6 fxg6 20. Rd7 Qe8 21. Re7 Bh6+ 22. Kb1 Rd8 23.
+Rd6 Qc6 24. a3 Rxd6 25. exd6 Qxd6 26. axb4 cxb4 27. Qe4 b3 28. Nd4 Rf4 29. Qa8+ Bf8 0-1
+
+[Opening "grunfeld"]
+[White "Viktor Goglidze"]
+[Black "Mikhail Botvinnik"]
+[Site "Moscow"]
+[Date "1935"]
+[Result "0-1"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. cxd5 Nxd5 6. Qb3 Nxc3 7. bxc3 O-O 8. e3 c5 9.
+Be2 Qc7 10. O-O b6 11. a4 Nc6 12. Qa3 Na5 13. Nd2 Bb7 14. Nb3 cxd4 15. cxd4 Nc4 16. Qb4
+Rfc8 17. a5 e5 18. axb6 Nxb6 19. Na5 Bd5 20. Bb2 Bf8 21. Qb5 a6 22. Qd3 e4 23. Qb1 Qc2
+24. Ba3 Bxa3 25. Rxa3 Qxe2 26. Qxb6 Rab8 27. Qd6 Qxf1+ 28. Kxf1 Rb1+ 29. Ke2 Rc2# 0-1
+
+[Opening "grunfeld"]
+[White "Anish Giri"]
+[Black "Peter Svidler"]
+[Site "French team championship, Guingamp"]
+[Date "2010"]
+[Result "0-1"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Be3 Qa5 9.
+Qd2 O-O 10. Rc1 Rd8 11. d5 Nc6 12. h4 e6 13. h5 exd5 14. hxg6 fxg6 15. exd5 Be6 16. c4
+Bf5 17. Qxa5 Nxa5 18. Nh4 Bd7 19. Bxc5 Rac8 20. Bxa7 Bb5 21. g3 Re8+ 22. Be3 Nxc4 23.
+Bxc4 Bxc4 24. d6 Bf8 25. Rb1 Bxd6 26. a4 Bc7 27. Nf3 Ba5+ 28. Nd2 Bd3 29. Ra1 Rcd8 30.
+Ra2 Bc3 31. Kd1 Bc4 0-1
+
+[Opening "dutch"]
+[White "Glücksberg"]
+[Black "Miguel Najdorf"]
+[Site "Warsaw"]
+[Date "1935"]
+[Result "0-1"]
+
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 d5 5. e3 c6 6. Bd3 Bd6 7. O-O O-O 8. Ne2 Nbd7 9. Ng5
+Bxh2+ 10. Kh1 Ng4 11. f4 Qe8 12. g3 Qh5 13. Kg2 Bg1 14. Nxg1 Qh2+ 15. Kf3 e5 16. dxe5
+Ndxe5+ 17. fxe5 Nxe5+ 18. Kf4 Ng6+ 19. Kf3 f4 20. exf4 Bg4+ 21. Kxg4 Ne5+ 22. fxe5 h5#
+0-1
+
+[Opening "dutch"]
+[White "Arthur Bisguier"]
+[Black "David Bronstein"]
+[Site "Interzonal, Gothenburg"]
+[Date "1955"]
+[Result "0-1"]
+
+1. d4 f5 2. e4 fxe4 3. Nd2 Nf6 4. g4 d5 5. g5 Nfd7 6. f3 e5 7. fxe4 Qxg5 8. Ngf3 Qh5 9.
+exd5 Bd6 10. Ne4 O-O 11. Bg2 Qg4 12. Qe2 Bb4+ 13. c3 exd4 14. Nxd4 Qh4+ 15. Kd1 Be7 16.
+Ng3 Nc5 17. Nf3 Qa4+ 18. b3 Qd7 19. Kc2 Bf6 20. Ba3 Nba6 21. Nd4 Qf7 22. Ne4 Re8 23.
+Rhf1 Qg6 24. Rae1 Bh3 25. Rxf6 Qxg2 26. Rf4 Rxe4 27. Rxe4 Nxe4 28. Qxg2 Bxg2 29. Re2 Bh1
+30. Re1 Nf2 31. Ne6 Bxd5 0-1
+
+[Opening "dutch"]
+[White "Vasily Smyslov"]
+[Black "Mikhail Botvinnik"]
+[Site "Training match, Moscow"]
+[Date "1952"]
+[Result "0-1"]
+
+1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. g4 h6 5. Nh3 d5 6. f3 c5 7. dxc5 e5 8. fxe4 Bxg4 9.
+Qd3 Bxc5 10. exd5 O-O 11. Be3 e4 12. Qd2 Bxe3 13. Qxe3 Bf3 14. Rg1 Ng4 15. Rxg4 Bxg4 16.
+Nf2 Bf3 17. Bh3 Qd6 18. Be6+ Kh8 19. Kd2 Na6 20. Re1 Nc7 21. Nfxe4 Qxh2+ 22. Kc1 Rae8
+23. Qc5 Qf4+ 24. Nd2 Bxd5 25. Nxd5 Nxe6 26. Qxa7 Nc7 27. Rxe8 Rxe8 0-1

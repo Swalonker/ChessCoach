@@ -1,0 +1,223 @@
+id: rep-catalan
+title: The Catalan
+side: w
+group: repertoire
+style: 35 40 80 solid positional
+feel: One bishop that looks across the whole board
+level: Club
+cover: 1. d4 Nf6 2. c4 e6 3. g3
+blurb: Put your bishop on g2 and let it look down the long diagonal to b7 and a8. Black can take your c-pawn, but it is hard to keep it and to develop the queenside at the same time. You learn the Open Catalan, the Closed one, the early checks on b4 and what to do when Black starts with 1...d5. This course starts when Black plays ...e6.
+
+# Black takes on c4: the Open Catalan
+> When Black takes on c4, don't hurry. Your bishop on g2 now has an open diagonal, and that is worth more than a pawn for a while. Castle, bring the queen to c2 or a4 and take the pawn back. Black's trouble is always the same: b7 and a8 are under fire, so the c8 bishop can't come out.
+## 5...Be7 and 7...a6
+{? Take space in the centre with a pawn that already has a guard. [%csl Yd4] | The queen's pawn goes two squares.} 1. d4 {The queen guards this pawn, and the c1 bishop can come out.} 1... Nf6 {Black stops e4.} {? Take more space and fight for d5. [%csl Yd5] | The c-pawn goes two squares.} 2. c4 {Now a pawn on d5 can be attacked.} 2... e6 {Black prepares ...d5 or a check on b4.} {? The longest diagonal starts in your corner. Make room for the bishop. [%cal Gg2b7] | The g-pawn, one step.} 3. g3 {The Catalan. From g2 the bishop will look at d5, b7 and a8.} 3... d5 {Black takes a share of the centre.} {? One knight guards d4 and looks at e5. [%csl Yd4,Ye5] | The kingside knight.} 4. Nf3 {Develop and hold the centre. If Black takes on c4, that opens your bishop's diagonal.} 4... dxc4 {Black takes the pawn.} {? No hurry with c4. Put the bishop where the diagonal has just opened. [%cal Gg2b7] | It goes to g2.} 5. Bg2 {The bishop looks at b7 now, and only your own knight stands in its way.} 5... Be7 {Black prepares to castle.} {? Your king first. | Castle.} 6. O-O {Your knight can leave f3 at any moment and open the bishop.} 6... O-O {Black castles.} {? Go after c4 with the queen, and look at the centre too. [%csl Yc4] | She goes to c2.} 7. Qc2 {The queen attacks c4 and supports e4.} 7... a6 {Black wants to guard c4 with ...b5.} {? Take it before that. [%csl Yc4] | The queen takes.} 8. Qxc4 {The pawn is back.} 8... b5 {Black gains a move on the queen.} {? She stays on the open c-file. [%csl Yc7] | Back to c2.} 9. Qc2 {From here she looks at c7, the pawn that ...b5 left behind.} 9... Bb7 {Black answers your bishop.} {? Black wants to push ...c5. Get a bishop ready to stop that from a5. [%csl Ya5,Yc7] | The c1 bishop, one step.} 10. Bd2 {It looks at a5 and then at c7. Black needs ...c5, and you make it hard.}
+= Play Ba5 to press on c7, put a rook on c1 and a knight on d2. As long as Black can't get ...c5 in, you have the easier game.
+
+## 5...a6 and 6...Nc6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 a6 {Black wants to hold c4 with ...b5.} {? Don't stop it. Be ready to open the diagonal to a8 instead. [%csl Ya8] | Castle.} 6. O-O {King safe. If ...b5 comes, your knight leaves f3 with a threat.} 6... Nc6 {Black blocks the diagonal and hits d4.} {? Guard d4 and open the queen's road to c4. [%csl Yd4,Yc4] | The e-pawn, one step.} 7. e3 {d4 is solid and the queen can go to e2.} 7... Bd7 {Black gets ready for ...b5.} {? Attack c4 and clear d1 for a rook. [%csl Yc4] | The queen, one step.} 8. Qe2 {She looks at c4.} 8... b5 {Black holds the pawn.} {? Black used many moves for one pawn. Use the time for the centre. [%csl Yd4] | The f1 rook goes to d1.} 9. Rd1 {Behind your d-pawn the rook gets ready for e4 and d5.}
+= Break the pawn chain with b3 or a4, and push e4 and d5. You are a pawn down for a moment, with the centre and the better pieces.
+
+## 5...a6 and 6...b5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 a6 6. O-O b5 {Black guards c4 at once.} {? Open your bishop's view and get the knight to a strong square in one move. [%csl Ya8] | It jumps to e5.} 7. Ne5 {The bishop attacks the rook on a8.} 7... Nd5 {Black blocks the diagonal.} {? Hit the pawn that holds up the chain. [%csl Yb5] | The a-pawn goes two squares.} 8. a4 {b5 is attacked and Black's queenside gets loose.} 8... c6 {Black guards b5.} {? Now hit the other end. [%csl Yc4] | The b-pawn, one step.} 9. b3 {Take the chain apart from both sides.} 9... cxb3 {Black takes.} {? Take back and look at b5 and d5. [%csl Yb5,Yd5] | The queen.} 10. Qxb3 {The queen presses on b5 and d5, and your rook will get the a-file.}
+= Play Nc3, e4 and Rd1. Black is a pawn up, but the king has not castled and the queenside is full of weak squares.
+
+## 5...c5 and 6...Nc6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 c5 {Black hits d4 at once.} {? The centre is about to open. King first. | Castle.} 6. O-O {Now an open centre helps you.} 6... Nc6 {Black attacks d4 again.} {? Take, and offer a trade of queens: your rook comes to d1 for free. [%csl Yc5] | The d-pawn takes on c5.} 7. dxc5 {If the queens go, your rook has the open file.} 7... Qxd1 {Black trades.} {? Take back with the piece that wants the d-file. [%csl Yd1] | The rook.} 8. Rxd1 {The open file is yours.} 8... Bxc5 {Black takes the pawn.} {? Attack c4 with a new piece. [%csl Yc4] | The queenside knight goes to d2.} 9. Nbd2 {The knight looks at c4 and b3.} 9... c3 {Black gives it back to break your pawns.} {? Take. The b-file opens for you. [%csl Yb7] | The b-pawn.} 10. bxc3 {Your rook gets the b-file, and your bishop looks at b7 too.}
+= Play Nb3 to hit the c5 bishop, then c4 and Bb2 or Be3. Your g2 bishop and rooks press on b7.
+
+## 5...c5 and 6...a6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 c5 6. O-O a6 {Black prepares ...b5.} {? Open the d-file before Black is ready. [%csl Yc5] | Take on c5.} 7. dxc5 {Offer the queens.} 7... Qxd1 {Black trades.} {? Take the file. | The rook takes back.} 8. Rxd1 {The rook looks down the d-file at d8.} 8... Bxc5 {Black takes.} {? Open the g2 bishop and hit c4. [%csl Yc4,Yb7] | The knight jumps to e5.} 9. Ne5 {The knight attacks c4 and f7, and the bishop looks at b7.}
+= Take on c4 with the knight and play Nc3. Black's c8 bishop is tied to b7, so your pieces come out faster.
+
+## 5...Nc6 and 6...Bb4+
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Nc6 {Black blocks the diagonal and looks at d4.} {? One queen move attacks c4 and pins the knight. [%csl Yc6,Yc4] | She goes to a4.} 6. Qa4 {The c6 knight is pinned, and Qxc4 comes next.} 6... Bb4+ {Black checks to win time.} {? Block and offer a trade. | The bishop, one step.} 7. Bd2 {Block with the bishop.} 7... Nd5 {Black guards b4 again.} {? Trade, before Black gets more pieces there. [%csl Yb4] | Take on b4.} 8. Bxb4 {One attacker less.} 8... Ndxb4 {Black takes back and looks at c2.} {? Your queen covers c2, and c4 can't run away. What does your king need? [%csl Yc4] | Castle.} 9. O-O {King safe. The c4 pawn stays weak.}
+= Play Na3 or Nc3 and take on c4 with a piece. Black has trouble getting the c8 bishop out.
+
+## 5...Nc6 and 6...Bd7
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Nc6 6. Qa4 Bd7 {Black breaks the pin and threatens to move the knight with a hit on your queen.} {? Your queen may be hit by ...Nxd4. Leave a4 and take something. [%csl Yc4] | She takes on c4.} 7. Qxc4 {The pawn is back.} 7... Na5 {Black chases her.} {? Keep an eye on e4 and stay in the middle. [%csl Ye4] | She goes to d3.} 8. Qd3 {Safe, and she supports e4.}
+= Castle, play Nc3 and e4. The knight on a5 has to find its way back, and Black wants ...c5: be ready to take there.
+
+## 5...b5 and 6...c6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 b5 {Black guards the pawn and weakens the long diagonal.} {? Hit the guard. [%csl Yb5] | The a-pawn goes two squares.} 6. a4 {b5 is attacked.} 6... c6 {Black holds it.} {? Open the a-file. [%csl Yb5] | The a-pawn takes.} 7. axb5 {Trade first.} 7... cxb5 {Now the diagonal to a8 has lost its block.} {? Your own knight is the only piece in your bishop's way. [%csl Ya8] | It jumps to e5.} 8. Ne5 {The bishop attacks a8, and the knight looks at f7.} 8... Nd5 {Black blocks.} {? Bring the king to safety before you attack. | Castle.} 9. O-O {Next come Nc3 or e4.} 9... Be7 {Black wants to castle.} {? Attack b5 and d5 with one move. [%csl Yb5,Yd5] | The queenside knight.} 10. Nc3 {Both are under fire.} 10... O-O {Black castles and lets b5 go.} {? Take it. [%csl Yb5] | The knight.} 11. Nxb5 {You have the pawn back, and c4 is weak.}
+= Play Na3 or b3 and win c4 as well, or trade it. Your pieces stand better, and a7 is alone.
+
+## 5...b5 and 6...Bb7
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 b5 6. a4 Bb7 {Black covers the diagonal instead of the pawn.} {? Then the pawn can go. [%csl Yb5] | The a-pawn takes.} 7. axb5 {Material is level again.} 7... a6 {Black wants the a-file for activity.} {? Take. [%csl Ya6] | The pawn.} 8. bxa6 {A pawn up for a moment.} 8... Nxa6 {Black takes back.} {? Your king is still at home. | Castle.} 9. O-O {You have two centre pawns, and c4 is weak.}
+= Win c4 with Na3 or Nbd2. Then push e4: your centre has nobody against it.
+
+## 5...Bd7
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Bd7 {Black wants to put this bishop on c6, against yours.} {? A jump gets the bishop out of its hole before it is useful, and opens your diagonal. [%csl Yd7,Yb7] | It goes to e5.} 6. Ne5 {The knight hits d7 and c4, and the bishop hits b7.} 6... Bc6 {Black blocks the diagonal.} {? Two bishops are worth a knight here. [%csl Yc6] | Take it.} 7. Nxc6 {You own both bishops.} 7... Nxc6 {Black takes back.} {? The c6 knight looks at d4. You don't need to panic: your king goes first. | Castle.} 8. O-O {If Black's queen takes on d4, your bishop takes on c6 with check, and then your queen takes hers.}
+= Play e3 and Qa4 or Nd2 and win back c4. In the long run your two bishops will rule the board.
+
+## 5...Bb4+ and 6...a5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Bb4+ {Black develops with check.} {? Block with a developing move. | The c1 bishop, one step.} 6. Bd2 {Offer the trade.} 6... a5 {Black guards the bishop.} {? Your king. | Castle.} 7. O-O {You are not in a hurry.} 7... O-O {Black castles.} {? Attack c4. [%csl Yc4] | The queen goes to c2.} 8. Qc2 {She wants the pawn.} 8... Bxd2 {Black trades to win time for ...b5.} {? Take back so that c4 is attacked again. [%csl Yc4] | The b1 knight.} 9. Nbxd2 {Two pieces look at c4.} 9... b5 {Black holds on.} {? Hit the guard. [%csl Yb5] | The a-pawn goes two squares.} 10. a4 {b5 is attacked. If ...c6, then b3 opens more lines.}
+= Open the queenside with b3 and use the a-file, the c-file and the long diagonal. Ng5 and Ne5 come when the bishop can win something on a8.
+
+## 5...Bb4+ and 6...Bxd2+
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Bb4+ 6. Bd2 Bxd2+ {Black trades.} {? Keep the b1 knight free: it wants to go after c4 by the shortest road. | The queen takes.} 7. Qxd2 {The knight can go to a3 now.} 7... O-O {Black castles.} {? Attack c4 from the edge. [%csl Yc4] | The queenside knight.} 8. Na3 {Nxc4 comes next, and ...b5 loses a pawn to Nxb5.}
+= Take on c4 and castle. The dark squares c5 and e5 are good for your knights now that Black's dark bishop is gone.
+
+## 5...Nbd7
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Nbd7 {Black wants to guard c4 with ...Nb6.} {? King first. | Castle.} 6. O-O {Black can't hold the pawn for long.} 6... Nb6 {The knight guards c4.} {? Attack it with a knight of your own. [%csl Yc4] | The queenside knight goes to d2.} 7. Nbd2 {c4 is attacked, and a trade there brings your queen out with tempo.}
+= Take on c4. After ...Nxc4 the check on a4 wins the knight back with a good queen.
+
+## 5...c6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 c6 {Black blocks the diagonal and prepares ...b5.} {? King first. | Castle.} 6. O-O {Develop.} 6... Nbd7 {Black develops.} {? Stop ...b5 before it holds the pawn. [%csl Yb5] | The a-pawn goes two squares.} 7. a4 {Now c4 will fall.} 7... a5 {Black stops your pawn.} {? Attack c4. [%csl Yc4] | The queen goes to c2.} 8. Qc2 {She wants it.} 8... Bb4 {Black uses the hole on b4.} {? Rook to the file where the centre will open. [%csl Yd7] | The f1 rook goes to d1.} 9. Rd1 {Support e4 and d5.}
+= Play Na3 or Nbd2 and take on c4, then e4. Black has a solid wall but little space.
+
+# Black keeps the centre closed
+> When Black holds d5, you have one main plan: Qc2, Nbd2 or a rook on d1, and then e4. That push opens the centre for your g2 bishop. If Black hits back with ...c5, open the d-file and play against the lone pawn on d5.
+## 6...c6 and 7...b6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 {Black develops and keeps d5.} {? The bishop's square is ready. [%csl Yg2] | It goes to g2.} 5. Bg2 {It looks at d5.} 5... O-O {Black castles.} {? You too. | Castle.} 6. O-O {Both kings are safe.} 6... c6 {A solid wall against your bishop.} {? Guard c4 and get ready for e4. [%csl Yc4,Ye4] | The queen goes to c2.} 7. Qc2 {She does both.} 7... b6 {Black looks for a road for the c8 bishop.} {? Support the push e4 once more. [%csl Ye4] | The queenside knight goes to d2.} 8. Nbd2 {Everything is ready for e4.} 8... Bb7 {Black develops.} {? Now. [%csl Ye4] | The e-pawn goes two squares.} 9. e4 {You open the centre when all your pieces are ready, and the b7 bishop is behind its own pawns.}
+= Push e5 when it hits the knight, or trade on d5 and take the c-file. Then b3 and Bb2.
+
+## 6...Nbd7 and 7...c6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O Nbd7 {Black prepares ...c5 or ...c6.} {? Guard c4 and support e4. [%csl Yc4,Ye4] | The queen goes to c2.} 7. Qc2 {The same setup as always.} 7... c6 {Black holds d5.} {? Prepare the push. [%csl Ye4] | The queenside knight goes to d2.} 8. Nbd2 {Ready.} 8... b6 {Black wants ...Bb7.} {? Push. [%csl Ye4] | The e-pawn goes two squares.} 9. e4 {You have more space.} 9... Bb7 {Black develops.} {? Take space and chase the guard of Black's king. [%csl Yf6] | The e-pawn, one step.} 10. e5 {The knight has to go back.} 10... Ne8 {To the last rank.} {? Open the c-file while Black's pieces stand in each other's way. [%csl Yd5] | The c-pawn takes.} 11. cxd5 {Trade.} 11... cxd5 {Black takes back.} {? Give e5 a guard from behind. [%csl Ye5] | The f1 rook goes to e1.} 12. Re1 {The pawn on e5 holds Black's kingside down.}
+= Bring the d2 knight to f1 and e3, or Qa4 and Bg5 to trade the dark bishops. You have more space on both sides.
+
+## 6...b6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O b6 {Black wants to put a bishop against yours.} {? Before it gets there, fix a pawn on the diagonal. [%csl Yd5] | Take on d5.} 7. cxd5 {If the pawn takes back, Black's b7 bishop will look at its own pawn.} 7... exd5 {Black takes.} {? Attack d5. [%csl Yd5] | The queenside knight.} 8. Nc3 {Two pieces look at d5.} 8... Bb7 {Black guards it.} {? A strong square for the knight, and an open road for the bishop. [%csl Ye5] | It jumps to e5.} 9. Ne5 {The g2 bishop attacks d5 again.}
+= Play Bf4 or Bg5 and Rc1. Black's b7 bishop is a big pawn, and the c-file is open for you.
+
+## 6...c5 7.cxd5 Nxd5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O c5 {Black hits the centre.} {? Trade the pawn that blocks your bishop. [%csl Yd5] | The c-pawn takes.} 7. cxd5 {Open the diagonal.} 7... Nxd5 {Black takes with the knight.} {? Chase it and take the centre. [%csl Yd5] | The e-pawn goes two squares.} 8. e4 {The knight has to go.} 8... Nb6 {It steps back.} {? Develop and guard e4. d5 may come next. [%csl Yd5] | The queenside knight.} 9. Nc3 {You have more space.}
+= After ...cxd4 Nxd4 you have the centre and free pieces. Put a rook on d1 and push e5 to open the bishop.
+
+## 6...c5 7.cxd5 exd5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O c5 7. cxd5 exd5 {Black takes with the pawn.} {? Leave Black with a lone pawn on d5. [%csl Yd5] | Take on c5.} 8. dxc5 {Now no pawn can guard d5.} 8... Bxc5 {Black takes back.} {? Attack the lone pawn. [%csl Yd5] | The queenside knight.} 9. Nc3 {Your bishop and your knight look at d5.} 9... Nc6 {Black develops.} {? One knight guards d5. Pin it. [%csl Yf6] | The bishop goes to g5.} 10. Bg5 {The pin takes the guard away from d5.}
+= Put a rook on c1 and a knight on d4 to block the pawn. Trade pieces: the fewer there are, the weaker the d5 pawn gets.
+
+## 6...Nc6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O Nc6 {Black blocks the own c-pawn but looks at d4.} {? Black wants to take on c4 and guard the pawn with ...b5. Guard it now. [%csl Yc4] | The b-pawn, one step.} 7. b3 {c4 is solid, and the c1 bishop has a second road.} 7... b6 {Black develops the bishop.} {? Attack d5. [%csl Yd5] | The queenside knight.} 8. Nc3 {More pressure on the centre.} 8... Bb7 {Black guards d5.} {? Trade, and see how Black takes back. [%csl Yd5] | The c-pawn takes.} 9. cxd5 {If the pawn takes, the b7 bishop is shut in. If the knight takes, you get the centre.}
+= Play Bb2, Rc1 and e3 or e4. The knight on c6 stands in front of the c-pawn, so Black has no ...c5.
+
+## 4...c6 and 6...Bd6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 c6 {A solid wall.} {? Your bishop. [%csl Yg2] | It goes to g2.} 5. Bg2 {Look at d5 and guard your king's side.} 5... Nbd7 {Black develops.} {? King first. | Castle.} 6. O-O {Safe.} 6... Bd6 {Black wants ...e5.} {? You want e4 first. Guard c4 at the same time. [%csl Yc4,Ye4] | The queenside knight goes to d2.} 7. Nbd2 {It guards c4 and supports e4.} 7... O-O {Black castles.} {? One more piece behind the e-pawn. [%csl Ye4] | The rook, one step.} 8. Re1 {e4 comes next, and then e5 would fork two pieces.}
+= Push e4. If Black takes, take back and keep the pressure on the e-file. If not, e5 forks the bishop and the knight.
+
+## 4...c5 5.cxd5 exd5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 c5 {Black hits d4 at once.} {? Open the diagonal for your bishop. [%csl Yd5] | The c-pawn takes.} 5. cxd5 {Trade.} 5... exd5 {Black gets a pawn in the centre, but it can end up alone.} {? Look at d5. [%csl Yd5] | The bishop goes to g2.} 6. Bg2 {Aim at d5.} 6... Nc6 {Black develops.} {? King first. | Castle.} 7. O-O {Safe.} 7... Be7 {Black prepares to castle.} {? Attack d5 again. [%csl Yd5] | The queenside knight.} 8. Nc3 {Two attackers.} 8... O-O {Black castles.} {? Make the d-pawn a loner. [%csl Yc5,Yd5] | The d-pawn takes on c5.} 9. dxc5 {No Black pawn can guard d5 any more.} 9... Bxc5 {Black takes back.} {? Pin the knight that guards it. [%csl Yf6] | The bishop goes to g5.} 10. Bg5 {d5 has lost a guard.}
+= After ...d4 jump to e4 and trade on f6. If d5 stays, block it with a knight on d4 and press.
+
+## 4...c5 5.cxd5 Nxd5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 c5 5. cxd5 Nxd5 {Black keeps the diagonal open for you.} {? Use it. [%csl Yd5] | The bishop goes to g2.} 6. Bg2 {Look at d5 and b7.} 6... Nc6 {Black develops.} {? King first. | Castle.} 7. O-O {Safe.} 7... Be7 {Black wants to castle.} {? Chase the knight. [%csl Yd5] | The e-pawn goes two squares.} 8. e4 {It has to go.} 8... Nb6 {To the side.} {? Trade into a position where your pieces are quicker. [%csl Yc5] | The d-pawn takes.} 9. dxc5 {Open the d-file for your rook.} 9... Qxd1 {Black trades.} {? The rook wants this file. | It takes back.} 10. Rxd1 {The file is yours.} 10... Bxc5 {Black takes the pawn.} {? Take space and open the g2 bishop. [%csl Yb7,Yd6] | The e-pawn, one step.} 11. e5 {The bishop looks at c6 and b7, and d6 is a hole.}
+= Bring Nc3 and Ne4 with an eye on d6. Your bishop ties Black to b7.
+
+## 4...b6
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 b6 {Black wants the bishop on b7.} {? Fix the pawn on d5 first. [%csl Yd5] | The c-pawn takes.} 5. cxd5 {Now that diagonal will be blocked by Black's own pawn.} 5... exd5 {Black takes back.} {? Aim at d5. | The bishop goes to g2.} 6. Bg2 {Look at d5.} 6... Bb7 {Black guards it.} {? King first. | Castle.} 7. O-O {Ne5 and Nc3 come next.}
+= Play Nc3, Ne5 and Bf4 or Bg5. The b7 bishop bites on its own pawn.
+
+# Black checks on b4 or strikes with ...c5
+> Black can check on b4 on move three or four. Always block with the bishop on d2. If Black trades, take back with the queen on move three and with a clear plan: e4 or the c-file. Against 3...c5 push d5 and use your extra space.
+## 3...Bb4+ 4.Bd2 Bxd2+
+1. d4 Nf6 2. c4 e6 3. g3 Bb4+ {Black checks before ...d5.} {? Block with a developing move. | The c1 bishop, one step.} 4. Bd2 {Offer the trade.} 4... Bxd2+ {Black takes.} {? The b1 knight wants to go to c3. Which piece should take? [%csl Yc3] | The queen.} 5. Qxd2 {c3 stays free for the knight.} 5... O-O {Black castles.} {? Your bishop's square is ready. [%csl Yg2] | It goes to g2.} 6. Bg2 {Look at d5 and b7.} 6... d6 {Black wants ...e5.} {? Take control of d5 and e4. [%csl Yd5,Ye4] | The queenside knight.} 7. Nc3 {e4 is next.}
+= Play Nf3, castle and push e4. With the dark bishops gone, put your pawns on dark and light squares as you like, but keep the g2 bishop's road open.
+
+## 3...Bb4+ 4.Bd2 Qe7
+1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Qe7 {Black guards the bishop.} {? Go on. [%csl Yg2] | The other bishop.} 5. Bg2 {Develop.} 5... Nc6 {Black hits d4 and prepares ...e5.} {? Guard d4 and look at e5. [%csl Yd4,Ye5] | The kingside knight.} 6. Nf3 {Both.} 6... Bxd2+ {Black trades.} {? This time you want to play e4 quickly. Which piece helps? [%csl Ye4] | The b1 knight.} 7. Nbxd2 {It supports e4.} 7... d6 {Black prepares ...e5.} {? King first. | Castle.} 8. O-O {Safe.} 8... O-O {Black castles.} {? The push you prepared. [%csl Ye4] | The e-pawn goes two squares.} 9. e4 {Two pawns side by side in the centre.}
+= If ...e5, push d5: you have more space and can play on the queenside with b4 and c5.
+
+## 3...Bb4+ 4.Bd2 c5
+1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 c5 {Black guards the bishop with a pawn.} {? Pull that pawn away from the centre. [%csl Yb4] | Take on b4.} 5. Bxb4 {Black has to take towards the edge.} 5... cxb4 {The pawn left the fight for d4.} {? Develop. [%csl Yg2] | The bishop goes to g2.} 6. Bg2 {You have the bigger centre.} 6... O-O {Black castles.} {? Knight out, castle next. | The kingside knight.} 7. Nf3 {Develop.} 7... d6 {Black wants ...e5.} {? King first. | Castle.} 8. O-O {Next come Nbd2 and e4.}
+= Open the queenside with a3, or push e4 and d5. The pawn on b4 is weak in the long run.
+
+## 4.Nf3 Bb4+ 5.Bd2 Be7
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ {Black checks, to put your bishop on a worse square.} {? Block. | The c1 bishop, one step.} 5. Bd2 {Offer the trade.} 5... Be7 {Black steps back: your bishop on d2 now stands in the way a little.} {? Go on. [%csl Yg2] | The other bishop.} 6. Bg2 {Develop.} 6... O-O {Black castles.} {? You too. | Castle.} 7. O-O {Safe.} 7... c6 {A solid wall.} {? Guard c4 and support e4. [%csl Yc4,Ye4] | The queen goes to c2.} 8. Qc2 {The usual place.} 8... Nbd7 {Black develops.} {? The d2 bishop blocks the knight. Use a rook to support the centre. [%csl Yd4] | The f1 rook goes to d1.} 9. Rd1 {The bishop can go to f4 later and free d2 for the knight.}
+= Play Bf4 and Nbd2, or b3 and Bc3. Then e4 when it is ready.
+
+## 4.Nf3 Bb4+ 5.Bd2 Bxd2+
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 Bxd2+ {Black trades.} {? Keep c3 for the knight. [%csl Yc3] | The queen takes.} 6. Qxd2 {The queen also looks at b4.} 6... O-O {Black castles.} {? Develop. | The bishop goes to g2.} 7. Bg2 {Look at d5.} 7... c6 {Black holds d5.} {? King first. | Castle.} 8. O-O {Safe.} 8... Nbd7 {Black develops.} {? Which file will open if someone takes on d5? [%csl Yc6] | The f1 rook goes to c1.} 9. Rc1 {The rook waits on the c-file.}
+= Play Qc3 or Nc3, and b4 to gain space. Black's c8 bishop has no good square.
+
+## 4.Nf3 Bb4+ 5.Bd2 a5
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 a5 {Black guards the bishop.} {? Go on. | The other bishop.} 6. Bg2 {Develop.} 6... O-O {Black castles.} {? You too. | Castle.} 7. O-O {Safe.} 7... c6 {Black holds d5.} {? Guard c4 and support e4. [%csl Yc4,Ye4] | The queen goes to c2.} 8. Qc2 {As usual.} 8... b6 {Black wants ...Ba6.} {? Keep your dark bishop: put it on an open diagonal. [%csl Yb8] | It goes to f4.} 9. Bf4 {It looks at b8 and c7, and the d2 square is free for a knight.}
+= Play Nbd2 and Rfd1, then e4. Black's bishop on b4 may end up out of play.
+
+## 3...c5 4.d5 exd5 5.cxd5 d6
+1. d4 Nf6 2. c4 e6 3. g3 c5 {Black hits d4.} {? Take space instead of trading. [%csl Yd5] | The d-pawn goes on.} 4. d5 {The pawn cramps Black.} 4... exd5 {Black trades.} {? Take back and keep the wedge. [%csl Yd5] | The c-pawn.} 5. cxd5 {The pawn on d5 takes c6 and e6 from Black.} 5... d6 {Black makes room.} {? Guard d5 and prepare e4. [%csl Yd5,Ye4] | The queenside knight.} 6. Nc3 {Both.} 6... g6 {Black wants a long diagonal too.} {? Your own long diagonal. | The bishop goes to g2.} 7. Bg2 {It stands behind d5 and guards your king.} 7... Bg7 {Black develops.} {? One more piece. | The kingside knight.} 8. Nf3 {Castle next.} 8... O-O {Black castles.} {? You too. | Castle.} 9. O-O {You have more space, Black has the queenside pawns.}
+= Bring the f3 knight to d2 and c4, where it looks at d6. Stop ...b5 with a4.
+
+## 3...c5 4.d5 exd5 5.cxd5 b5
+1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 b5 {Black gains space and wants ...Bb7 against d5.} {? Develop and keep an eye on e5. [%csl Ye5] | The kingside knight.} 6. Nf3 {Develop.} 6... Bb7 {Black attacks d5.} {? Guard it with a pawn that offers itself. [%csl Yd5] | The e-pawn goes two squares.} 7. e4 {If Black takes, the e-file opens towards Black's king.} 7... Nxe4 {Black takes.} {? The knight has no guard and the file is open. Develop first. [%csl Ye4] | The bishop goes to g2.} 8. Bg2 {Your queen guards d5, and the rook comes to e1 after castling.}
+= Castle and play Re1. Black's king is still on the open file, and Ne5 or Nc3 come with threats.
+
+## 3...b6
+1. d4 Nf6 2. c4 e6 3. g3 b6 {Black wants the long diagonal too.} {? You get there first. [%csl Ya8] | The bishop goes to g2.} 4. Bg2 {The bishop looks at a8.} 4... d5 {Black closes the diagonal.} {? Trade, so that Black's own pawn blocks the b7 square's view. [%csl Yd5] | The c-pawn takes.} 5. cxd5 {Fix the pawn.} 5... exd5 {Black takes back.} {? Develop. | The kingside knight.} 6. Nf3 {Castle next.} 6... Bb7 {Black guards d5.} {? King first. | Castle.} 7. O-O {You know this one: Nc3 and Ne5 come next.}
+= Play Nc3, Ne5 and Bg5. Press on d5 with everything you have.
+
+## 3...Nc6
+1. d4 Nf6 2. c4 e6 3. g3 Nc6 {Black looks at d4 and e5.} {? Guard both. [%csl Yd4,Ye5] | The kingside knight.} 4. Nf3 {Hold the centre.} 4... Bb4+ {Black checks.} {? Block. | The c1 bishop, one step.} 5. Bd2 {Offer the trade.} 5... Qe7 {Black guards b4.} {? Your bishop. | It goes to g2.} 6. Bg2 {Develop.} 6... Bxd2+ {Black trades.} {? Support e4. [%csl Ye4] | The b1 knight takes.} 7. Nbxd2 {Now castle and push e4.}
+= Castle, play e4 and meet ...e5 with d5. You have more space.
+
+# Black starts with 1...d5
+> After 1...d5 2.c4 e6 play Nf3 first and g3 next. You reach the same positions. Some of Black's third moves need their own answer: take on d5 against ...c5, and don't let Black keep the c-pawn after ...dxc4.
+## 3...c5 and the Tarrasch
+1. d4 d5 {Black takes a share of the centre.} {? Attack that pawn from the side. [%csl Yd5] | The c-pawn goes two squares.} 2. c4 {Pressure on d5.} 2... e6 {Black guards it.} {? Develop first, the g-pawn follows. | The kingside knight.} 3. Nf3 {It guards d4 and looks at e5.} 3... c5 {Black hits back.} {? Open the position before you set up your bishop. [%csl Yd5] | The c-pawn takes.} 4. cxd5 {Trade.} 4... exd5 {Black takes back.} {? A bishop on g2 will look straight at d5. | The g-pawn, one step.} 5. g3 {Prepare Bg2.} 5... Nc6 {Black develops.} {? There it goes. [%csl Yd5] | To g2.} 6. Bg2 {Aim at d5.} 6... Nf6 {Black guards it.} {? King first. | Castle.} 7. O-O {Safe.} 7... Be7 {Black prepares to castle.} {? A second attacker. [%csl Yd5] | The queenside knight.} 8. Nc3 {d5 is attacked twice.} 8... O-O {Black castles.} {? Make d5 a loner. [%csl Yc5,Yd5] | Take on c5.} 9. dxc5 {No Black pawn guards d5 any more.}
+= After ...Bxc5 play Bg5 and pin the f6 knight. Put a knight on d4 in front of the pawn.
+
+## 3...dxc4 and ...b5
+1. d4 d5 2. c4 e6 3. Nf3 dxc4 {Black takes at once.} {? Your f1 bishop looks at c4. Open its road. [%csl Yc4] | The e-pawn, one step.} 4. e3 {Here the bishop stays at home: it takes on c4.} 4... b5 {Black holds the pawn.} {? Hit the guard. [%csl Yb5] | The a-pawn goes two squares.} 5. a4 {b5 is attacked.} 5... c6 {Black supports it.} {? Open the file. [%csl Yb5] | The a-pawn takes.} 6. axb5 {Trade.} 6... cxb5 {Black takes back.} {? Now the other end of the chain. [%csl Yc4] | The b-pawn, one step.} 7. b3 {The chain breaks.}
+= Take on c4 with the pawn and then with the bishop. You win the pawn back and own the centre.
+
+## 3...dxc4 and ...c5
+1. d4 d5 2. c4 e6 3. Nf3 dxc4 4. e3 Nf6 {Black develops.} {? Take it back. [%csl Yc4] | The bishop.} 5. Bxc4 {A good square too.} 5... c5 {Black hits d4.} {? King first. | Castle.} 6. O-O {Safe.} 6... a6 {Black prepares ...b5.} {? A quiet way to keep a small plus: trade queens with better development. [%csl Yc5] | The d-pawn takes.} 7. dxc5 {Offer the queens.} 7... Qxd1 {Black trades.} {? The rook wants the file. | It takes back.} 8. Rxd1 {The d-file is yours.} 8... Bxc5 {Black takes.} {? Head for b3, where the knight hits the bishop. [%csl Yb3] | The queenside knight goes to d2.} 9. Nbd2 {Nb3 comes with tempo.}
+= Play b3 and Bb2, or Nb3 and Na5. You are one move ahead: use it on the queenside.
+
+## 3...c6 and 4...dxc4
+1. d4 d5 2. c4 e6 3. Nf3 c6 {Black holds d5 twice.} {? Your setup. | The g-pawn, one step.} 4. g3 {Offer the c-pawn.} 4... dxc4 {Black takes.} {? The long diagonal. | The bishop goes to g2.} 5. Bg2 {Aim at c6 and b7.} 5... b5 {Black holds the pawn.} {? Development for a pawn. | Castle.} 6. O-O {Black's queenside pawns are stretched, and no piece is out.} 6... Nf6 {Black develops.} {? Open the bishop and hit c6. [%csl Yc6] | The knight jumps to e5.} 7. Ne5 {c6 is attacked twice.}
+= Play Nc3, a4 and b3 to break the chain. You have a lead in development and a strong knight.
+
+## 3...f5: the Stonewall
+1. d4 d5 2. c4 e6 3. Nf3 f5 {Black builds a wall on light squares.} {? Your bishop will press on the wall. | The g-pawn, one step.} 4. g3 {Prepare Bg2.} 4... Nf6 {Black develops.} {? There it goes. | To g2.} 5. Bg2 {Guard your king and look at d5.} 5... c6 {The wall is complete.} {? King first. | Castle.} 6. O-O {Safe.} 6... Bd6 {Black's good bishop.} {? You want to trade that bishop. Prepare a move to a3. [%cal Gc1a3] | The b-pawn, one step.} 7. b3 {Ba3 is the plan.} 7... Qe7 {Black stops it.} {? The wall has one big hole. [%csl Ye5] | The knight jumps in.} 8. Ne5 {No Black pawn can chase it from here.}
+= Trade the dark bishops with Bf4, bring a second knight to f3 and hold e5. Black's c8 bishop is locked in.
+
+## 3...Bb4+
+1. d4 d5 2. c4 e6 3. Nf3 Bb4+ {An early check.} {? Block. | The c1 bishop, one step.} 4. Bd2 {Offer the trade.} 4... Be7 {Black steps back.} {? Your setup. | The g-pawn, one step.} 5. g3 {Prepare Bg2.} 5... Nf6 {Black develops.} {? There it goes. | To g2.} 6. Bg2 {You know this position from the other chapter.}
+= Castle, play Qc2 and Rd1, then Bf4 and Nbd2. The plan is e4.
+
+# Punish their mistakes
+> In the Catalan most mistakes happen on the long diagonal. Every time Black moves the b-pawn, ask one question: what can my f3 knight do so that the bishop on g2 sees a8?
+## 7...b5 with ...cxb5? and a mate
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 {Black holds the pawn without ...a6.} {? Hit the guard. [%csl Yb5] | The a-pawn goes two squares.} 8. a4 {The chain shakes.} 8... c6? {Black supports it, and that opens a trick.} {? Clear the c-file and the diagonal. [%csl Yb5] | Take on b5.} 9. axb5 {If Black takes back, nothing blocks your bishop but your own knight.} 9... cxb5? {Now it is open.} {? Move the knight so that two pieces attack: the bishop a8, the queen h7. [%csl Ya8,Yh7] | It goes to g5.} 10. Ng5 {The bishop attacks a8. And if the f6 knight moves, Qxh7 is mate.} 10... Nd5? {Black covers a8 and forgets h7.} {? The f6 knight guarded h7. [%csl Yh7] | The queen takes.} 11. Qxh7# {Mate.}
+= The knight on g5 opened the bishop and helped the queen. Remember the pair a8 and h7.
+
+## 10.Ng5 Bb7?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 8. a4 c6? 9. axb5 cxb5? 10. Ng5 Bb7? {Black blocks the diagonal with a piece that nobody guards.} {? Count the guards of b7. [%csl Yb7] | The bishop takes.} 11. Bxb7 {A whole bishop, and the rook on a8 is next.}
+= Take on a8 when you can. If Black hits your knight with ...h6, you still have an extra piece.
+
+## 5...b5 with 8...Qb6?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 b5 6. a4 c6 7. axb5 cxb5 8. Ne5 Qb6? {Black guards b5 and c6 and forgets the corner.} {? Look down the diagonal. [%csl Ya8] | The bishop takes the rook.} 9. Bxa8 {A whole rook.} 9... Bb4+ {Black gives a check.} {? Block. | The c1 bishop, one step.} 10. Bd2 {You are a rook up, and the bishop on a8 can come back.}
+= Bring the bishop back to g2, castle and trade pieces.
+
+## 7.Ne5 Bb7?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 a6 6. O-O b5 7. Ne5 Bb7? {Black blocks with a loose piece.} {? No Black piece guards b7. [%csl Yb7] | The bishop takes.} 8. Bxb7 {A bishop, and the rook on a8 is attacked.}
+= The rook steps to a7 and hits your bishop: go back to g2. You are a piece up.
+
+## 6.Qa4 Qd5?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Nc6 6. Qa4 Qd5? {Black guards c4 with a queen on your diagonal.} {? The queen stands opposite your bishop. Get ready to open it. [%cal Rg2d5] | Castle.} 7. O-O {A knight move will hit her.} 7... Bd7 {Black unpins.} {? Hit her with a developing move. [%csl Yd5] | The queenside knight.} 8. Nc3 {She has to go.} 8... Qf5 {She stays near.} {? Now nobody guards c4. [%csl Yc4] | Take it.} 9. Qxc4 {The pawn is back, and Black's queen is still in the open.}
+= Push e4 to hit her again, then Bf4 against c7. You are far ahead in development.
+
+## 5...c5 with 7...e5?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 c5 6. O-O cxd4 {Black opens the diagonal for you.} {? Take back and open the bishop. [%csl Yd4,Yb7] | The knight.} 7. Nxd4 {The bishop looks at b7.} 7... e5? {Black hits your knight and leaves holes.} {? Jump where you threaten a fork on c7. [%csl Yc7] | It goes to b5.} 8. Nb5 {Nc7+ is a threat.} 8... Qxd1 {Black trades to save time.} {? The rook takes the file. [%csl Yd1] | It takes back.} 9. Rxd1 {The fork on c7 is still there.}
+= After ...Na6 play Nd2 or N1c3 and win back c4 or e5. If Black forgets c7, take there with check and win the rook.
+
+## 5...c5 with 6...b5?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 c5 6. O-O b5? {Black wants to keep everything.} {? The long diagonal is open from end to end but for one knight. [%csl Ya8] | It jumps to e5.} 7. Ne5 {The rook on a8 is attacked.} 7... Nd5 {Black blocks.} {? Hit the chain. [%csl Yb5] | The a-pawn goes two squares.} 8. a4 {Everything on the queenside hangs together, and it starts to break.}
+= Take on b5 and play e4 to chase the d5 knight. Then the bishop sees a8 again.
+
+## 9...c5? before ...Bb7
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 a6 8. Qxc4 b5 9. Qc2 c5? {Black plays the freeing move too early.} {? The bishop on b7 is missing. [%csl Ya8] | The knight jumps to e5.} 10. Ne5 {The rook on a8 is attacked.} 10... Nd5 {Black blocks.} {? Then take the pawn. [%csl Yc5] | The d-pawn.} 11. dxc5 {A pawn up, and c6 is a great square for your knight.}
+= Hold c5 with b4 or Nd3. Then chase the d5 knight with e4.
+
+## 7...b5? in the Closed Catalan
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Be7 5. Bg2 O-O 6. O-O c6 7. Qc2 b5? {Black wants to force matters on c4.} {? Don't take. Go past and leave c6 weak for ever. [%csl Yc6] | The c-pawn goes on.} 8. c5 {Black's c-pawn is backward now, and the c8 bishop has no future.} 8... a5 {Black gains space.} {? Your next plan is e4. [%csl Ye4] | The queenside knight goes to d2.} 9. Nbd2 {It supports e4.}
+= Push e4. You have more space on the whole board, and Black can't open it.
+
+## 4...Bb4+ 5.Bd2 dxc4?
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 dxc4? {Black takes a pawn and leaves the bishop.} {? Who guards b4? [%csl Yb4] | Nobody: take it.} 6. Bxb4 {A whole bishop.}
+= Drop back to c3 or d2 when Black hits the bishop with ...Nc6. You are a piece up.
+
+## 3...c5 4.d5 exd5 5.cxd5 Qa5+
+1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 Qa5+ {Black checks to win the d5 pawn.} {? Block with the piece that guards d5. [%csl Yd5] | The queenside knight.} 6. Nc3 {Block and guard.} 6... Nxd5? {Black counts on the pin.} {? Your knight is pinned. Your queen is not. [%csl Yd5] | She takes.} 7. Qxd5 {A knight. If the queen takes on c3 with check, your b-pawn takes her.}
+= Play Bg2 and Bd2, then castle. You are a piece up.

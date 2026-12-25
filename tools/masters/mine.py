@@ -51,6 +51,10 @@ OPENINGS = {
     "vienna": ("rep-vienna", "w", "", ["e4 e5 Nc3"]),
     "najdorf": ("rep-najdorf", "b", "", ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"]),
     "slav": ("rep-slav", "b", "", ["d4 d5 c4 c6", "d4 d5 Nf3 Nf6 c4 c6", "d4 Nf6 c4 c6 Nf3 d5", "d4 Nf6 c4 c6 Nc3 d5"]),
+    "kings-gambit": ("rep-kings-gambit", "w", "", ["e4 e5 f4"]),
+    "catalan": ("rep-catalan", "w", "", ["d4 Nf6 c4 e6 g3", "d4 Nf6 c4 e6 Nf3 d5 g3", "d4 d5 c4 e6 Nf3 Nf6 g3", "d4 Nf6 Nf3 e6 c4 d5 g3", "d4 Nf6 Nf3 d5 c4 e6 g3"]),
+    "grunfeld": ("rep-grunfeld", "b", "", ["d4 Nf6 c4 g6 Nc3 d5", "d4 Nf6 Nf3 g6 c4 Bg7 Nc3 d5", "d4 Nf6 c4 g6 Nf3 Bg7 Nc3 d5"]),
+    "dutch": ("rep-dutch", "b", "", ["d4 f5"]),
 }
 # A game counts when one of its players is on this list (surnames as the database writes them).
 KNOWN = """Morphy Anderssen Steinitz Lasker Capablanca Alekhine Euwe Botvinnik Smyslov Tal Petrosian Spassky Fischer

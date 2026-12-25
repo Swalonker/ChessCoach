@@ -183,6 +183,10 @@ export const NEW = [
   { id: "course-rep-najdorf", date: "2026-12-25", view: "openings" },
   { id: "course-rep-slav", date: "2026-12-25", view: "openings" },
   { id: "road-foes", date: "2026-12-25", view: "road", title: "Road to 2000: what your opponents play, and every skill at every stage" },
+  { id: "course-rep-kings-gambit", date: "2026-12-25", view: "openings", title: "Four more openings: the King's Gambit and the Catalan for White, the Grünfeld and the Dutch for Black" },
+  { id: "course-rep-catalan", date: "2026-12-25", view: "openings" },
+  { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
+  { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
