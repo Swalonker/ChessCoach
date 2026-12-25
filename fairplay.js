@@ -8,8 +8,8 @@
 // games are common, so the answer starts from a low base rate and one game
 // can only move it so far. It is an estimate for deciding whether a report is
 // worth sending, not proof.
-import { Chess } from "./chess.js?v=20261227r";
-import { siteOf, tag, onChesscom, gamesOf } from "./sites.js?v=20261227r";
+import { Chess } from "./chess.js?v=20261227u";
+import { siteOf, tag, onChesscom, gamesOf } from "./sites.js?v=20261227u";
 
 const STORE_KEY = "chess-coach.fair-play";
 const KEEP = 80;
