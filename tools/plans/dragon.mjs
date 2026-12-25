@@ -55,26 +55,26 @@ const pawns = black([
   { head: "What he bites on", more: { bare: "h1 g8" }, draw: ["xw:h2h4", "xw:h4h5"],
     say: "Your fianchetto has a price. When his h-pawn runs to h5 it meets one of your pawns, and a file opens for his rook. Which pawn? Tap it.",
     ask: { tap: "g6", draw: ["o:g6"],
-      yes: "g6. After a trade there his rook looks at your king. Where he castled left and got h5 in, White scored 54 of 100. Without it: 50.",
+      yes: "g6. After a trade there his rook looks at your king. Where his king went to c1 and he got h5 in, White scored 54 of 100. Without it: 50.",
       no: "A pawn on h5 hits one square with something on it." } },
-  { head: "Left or right?", draw: ["s:c1", "s:g1"], setup: READY,
-    say: "White's king can go to either side. If he goes left, his g-pawn and h-pawn are free to run at you. In which games did Black score better?",
-    ask: { pick: ["He goes left", "He goes right"], right: 1, draw: ["s:g1"],
-      yes: "Right. Black scored 52 of 100 there, and 49 when White went left. Left is a race, and in a race every move counts.",
-      no: "On the left his king leaves the pawns that run at you. That makes his attack faster. When he goes right, they must stay at home." } },
+  { head: "c1 or g1?", draw: ["s:c1", "s:g1"], setup: READY,
+    say: "White's king can go to c1 or to g1. From c1 he leaves his g-pawn and h-pawn free to run at you. In which games did Black score better?",
+    ask: { pick: ["King on c1", "King on g1"], right: 1, draw: ["s:g1"],
+      yes: "g1. Black scored 52 of 100 there, and 49 with the king on c1. That one is a race, and in a race every move counts.",
+      no: "On c1 his king has left the pawns that run at you. That makes his attack faster. On g1 he needs them at home." } },
   { head: "Your runners", setup: LONG, draw: ["xb:a7a5#51", "xb:a5a4#53", "xb:b7b5#51"], is: "dragon:w",
-    say: "He went left. Now your a-pawn and b-pawn run at him. The numbers are Black's score with each push in all these games. A pawn that reached a4 did best." },
+    say: "He went to c1. Now your a-pawn and b-pawn run at him. The numbers are Black's score with each push in all these games. A pawn that reached a4 did best." },
   { head: "The push in the middle", draw: ["xb:d6d5#47"],
     say: "Where ...d5 broke the pawns up, Black scored only 47. It is a strong move, but only when a rook or a bishop stands behind it. Too early, it loses a pawn." },
   { head: "A rook for a knight", setup: LONG, play: "Nxd4 Bxd4", draw: ["b:c8c3"], is: "dragon:w",
-    say: "The c-file is open down to c3. In 631 games with his king on the left, Black took that knight with a rook. Did it help him, or hurt?",
+    say: "The c-file is open down to c3. In 631 games with his king on that side, Black took that knight with a rook. Did it help him, or hurt?",
     ask: { pick: ["It helped", "It hurt"], right: 0, draw: ["b:c8c3", "o:c3"],
       yes: "He scored 56 of 100 with it, and 48 without. Not every time, of course. The next chapter shows when.",
       no: "It costs material, yes. But think of what that knight does, and which pawns must take back." } },
   { head: "Its name", setup: LONG, more: { bare: true }, draw: ["o:d6", "o:e7", "o:f7", "o:g6", "o:h7"],
     say: "The Dragon. The story goes that somebody saw the stars of the dragon in these five pawns. Two kings, two sides: [[book-plan:20|What Do I Do Now?]] calls it a race." },
   { head: "Three questions to keep", setup: LONG, draw: ["xb:c8c3", "xb:d6d5"],
-    say: "Every move: What does his knight on c3 hold? Is his king on the left, and who is faster? Is ...d5 ready?" },
+    say: "Every move: What does his knight on c3 hold? Is his king on c1, and who is faster? Is ...d5 ready?" },
 ]);
 
 const cfile = black([
@@ -132,12 +132,12 @@ const race = black([
       no: { piece: "Your knight stands on your bishop's road. Move it with a threat.",
         "*": "The knight on f6 blocks your best bishop. Where can it go and attack something?" } } },
   { head: "In your own games", setup: LONG, draw: ["xb:h7h5", "xb:b7b5"],
-    say: "King on the left? Ask who is faster. Slow his h-pawn with ...h5, trade on d4 to free the c-file, then run with b and a. No quiet moves in a race." },
+    say: "King on c1? Ask who is faster. Slow his h-pawn with ...h5, trade on d4 to free the c-file, then run with b and a. No quiet moves in a race." },
 ]);
 
 const middle = black([
   { head: "Who stands behind the pawn?", fen: "2rr2k1/pp2ppbp/2np1np1/q7/P3P3/4B1PP/1PP1NPB1/R2Q1RK1 w - - 1 14", play: "b3", is: "dragon:w", draw: ["xb:d8d1", "xb:g7a1"],
-    say: "His king is on the right, so no race. Two 2300 players from [[https://lichess.org/ILL0zfBJ|Lichess]]. He just pushed b3. Your rook and your bishop wait behind your own men.",
+    say: "His king is on g1, so no race. Two 2300 players from [[https://lichess.org/ILL0zfBJ|Lichess]]. He just pushed b3. Your rook and your bishop wait behind your own men.",
     ask: { play: "d5", after: "exd5 Nxd5", draw: ["b:g7a1", "b:d5e3"],
       yes: "Now everything is awake. The knight took back and left the road, so your bishop sees the rook on a1. That is what b3 allowed.",
       no: { piece: "Your pieces stand well already. One pawn move opens both roads.",
@@ -166,7 +166,7 @@ const middle = black([
       yes: "Not yet. Only your knight on f6 guards d5, and your rook stands on c8, not behind the pawn. You would lose a pawn for nothing.",
       no: "Three against one, and no rook behind the pawn. He just takes it." } },
   { head: "In your own games", setup: SHORT, is: "dragon:w", draw: ["xb:d6d5", "s:g1"],
-    say: "His king on the right means ...d5 is your main plan. Put a rook or a bishop behind the pawn, count d5, and then open the middle." },
+    say: "His king on g1 means ...d5 is your main plan. Put a rook or a bishop behind the pawn, count d5, and then open the middle." },
 ]);
 
 // White's chair: the h-file.
@@ -292,7 +292,7 @@ const botvinnik = black([
       yes: "The king has to walk into the open, and your queen takes on f4. White gave up: the pawn on f2 will be a queen, or his king is mated.",
       no: { "*": "Queen and knight look at the same pawn. Take it with the piece that gives check." } } },
   { head: "What Botvinnik did", draw: ["o:f2", "o:e2"],
-    say: "King on the right, so the middle: rook behind the pawn, bishop in front of it, then ...d5 at the moment he was attacked. Your plan, ninety years old." },
+    say: "King on g1, so the middle: rook behind the pawn, bishop in front of it, then ...d5 at the moment he was attacked. Your plan, ninety years old." },
 ]);
 
 // Step "Game". Tal v Wade, Palma de Mallorca 1966, 1-0.
@@ -347,7 +347,7 @@ const tal = [
 
 const test = black([
   { head: "One look at c3", fen: "2r2rk1/pp1bppbp/3p1np1/q5B1/2B1P3/2N4P/PPPQ1PP1/R4RK1 w - - 4 13", play: "Bb3", is: "dragon:w", draw: ["o:g5", "o:c3"],
-    say: "No race in this [[https://lichess.org/e2jvTc2V|game]]: his king is on the right. But look at his queen on d2 and at everything she guards.",
+    say: "No race in this [[https://lichess.org/e2jvTc2V|game]]: his king is on g1. But look at his queen on d2 and at everything she guards.",
     ask: { play: "Rxc3", after: "bxc3 Nxe4", draw: ["b:e4d2", "b:e4g5"],
       yes: "If she takes, your queen takes on g5. If the pawn takes, your knight comes to e4 and hits queen and bishop. The rook is well spent.",
       no: { "*": "His queen guards c3 and g5, his knight guards e4. Where do you start?" } } },
@@ -382,10 +382,10 @@ const test = black([
       no: { "Bxa2+": "A check, but the king takes. Open your bishop's road first, with a threat.",
         "*": "Your knight on f6 shuts the road to b2. Let it jump with a threat." } } },
   { head: "Which plan?", setup: SHORT, is: "dragon:w", draw: ["s:g1", "xb:d6d5"],
-    say: "White has played it quietly, with his bishop on e2 and his king on the right. Your king is there too. Where do you play?",
+    say: "White has played it quietly, with his bishop on e2 and his king on g1. Your king is right across from it. Where do you play?",
     ask: { pick: ["Run at his king", "Middle: ...d5"], right: 1, after: "d5", draw: ["b:d5e4"],
       yes: "The middle. No bishop on b3 this time, and your queen stands behind the pawn on d8. Stockfish calls it even: you have solved the opening.",
-      no: "His king is on the right, and there your own king lives. Pushing those pawns opens yourself. Look at the middle." } },
+      no: "His king is on g1, and on that side your own king lives. Pushing those pawns opens yourself. Look at the middle." } },
   { head: "The last one, as White", me: "w", fen: "r2q3r/4ppk1/p2p1np1/1p4QP/4P3/1B3P2/PPP5/2K3RR b - - 0 21", play: "Rxh5", is: "dragon:w", draw: ["o:h5"],
     say: "Two players above 2300, on [[https://lichess.org/dSIZ7GVi|Lichess]]. His rook has just taken on h5. Your queen, your bishop and both rooks look at his king.",
     ask: { play: "Rxh5 Nxh5 Bxf7", draw: ["w:f7g6", "w:g5g6"],
@@ -399,12 +399,12 @@ export default {
   id: "dragon",
   about: { order: 5, name: "The Dragon pawns", from: "Accelerated Dragon, Dragon, Pirc", say: "Your rook looks at c3, his at h7. A race, or ...d5 in the middle.",
     shape: "dragon", owner: "w", me: "b", setup: LONG, draw: ["xb:c8c3", "xb:b7b5"],
-    play: [{ me: "b", name: "His king on the left", setup: LONG }, { me: "b", name: "His king on the right", setup: SHORT }],
+    play: [{ me: "b", name: "His king on c1", setup: LONG }, { me: "b", name: "His king on g1", setup: SHORT }],
     plan: [{ side: "their", move: "b5", name: "The b-pawn runs" }, { side: "their", move: "a4", name: "The a-pawn gets to a4" }] },
   chapters: [
     { id: "pawns", step: "pawns", name: "Read the pawns", me: "b", key: 1, pages: pawns },
     { id: "cfile", step: "plans", name: "The knight on c3", sub: "When a rook is worth less", as: "Black", me: "b", key: 1, pages: cfile },
-    { id: "race", step: "plans", name: "The race", sub: "His king on the left", as: "Black", me: "b", key: 1, pages: race },
+    { id: "race", step: "plans", name: "The race", sub: "His king on c1", as: "Black", me: "b", key: 1, pages: race },
     { id: "middle", step: "plans", name: "The push in the middle", sub: "...d5, with somebody behind it", as: "Black", me: "b", key: 1, pages: middle },
     { id: "hfile", step: "plans", name: "His road to your king", sub: "Sit on his side once", as: "White", me: "w", key: 2, pages: hfile },
     { id: "wrong", step: "plans", name: "Holes in the storm", sub: "He forgets f3, d4 or g1: collect", as: "Black", me: "b", key: 3, pages: wrong },
