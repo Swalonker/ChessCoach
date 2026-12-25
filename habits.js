@@ -687,7 +687,7 @@ const BOARD = new Set(["threat", "own", "chance"]);
 /** The moments of a habit that show it best: the costliest, one a game, and where one move tells it those first. */
 export function examplesOf(h, n = 5) {
   if (h.key === "repeat") return (h.places || []).slice(0, n).map((set) => ({ ...set[0], n: new Set(set.map((r) => r.game)).size }));
-  const plain = (r) => { const s = sceneOf(r.m, r.game); return Boolean(s && s.blow && s.blow.kind === "one"); };
+  const plain = (r) => { const s = sceneOf(r.m, r.game); return Boolean(s && s.blow && s.blow.kind === "one" && !s.next); };
   const seen = new Set(), out = [];
   const take = (fits) => {
     for (const r of h.own) {
