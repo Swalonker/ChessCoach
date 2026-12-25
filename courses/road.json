@@ -66,7 +66,7 @@
   {"title":"Exchanging","of":"Part I","no":"5","at":69,"to":75,"n":8,"fen":"6k1/1p3ppp/2n5/8/4B3/1b6/8/4R1K1 w - - 0 1","side":"w"},
   {"title":"The elements of endgame strategy","of":"Part I","no":"6","at":75,"to":90,"n":15,"fen":"5k2/5ppp/8/p7/4N3/6P1/b4PP1/6K1 w - - 0 33","side":"b"},
   {"title":"The pin","of":"Part I","no":"7","at":90,"to":105,"n":31,"fen":"4r1k1/ppq1r3/3b2bp/2p3p1/2PPpp2/2B4P/PPB2PP1/R2QR1K1 w - - 2 26","side":"b","last":"h7g6"},
-  {"title":"Discovered check","of":"Part I","no":"8","at":105,"to":110,"n":10,"fen":"8/1k6/1p3p2/p2R3p/P7/4q3/1N4B1/r5BK w - - 0 1","side":"w"},
+  {"title":"Discovered check","of":"Part I","no":"8","at":105,"to":110,"n":10,"fen":"8/1k6/1p4p1/p2R3p/P7/4q3/1N4B1/r5BK w - - 0 1","side":"w"},
   {"title":"The pawn chain","of":"Part I","no":"9","at":110,"to":126,"n":38,"fen":"5rk1/r3bppp/4p3/3pP3/3P2Q1/3B1N2/5PPP/2B2RK1 b - - 0 1","side":"w"},
   {"title":"Prophylaxis and the centre","of":"Part II","no":"1","at":126,"to":142,"n":37,"fen":"r2q1rk1/2pbbppp/p1np1n2/1p6/3NP3/2N1BP2/PPPQB1PP/2KR3R w - - 0 11","side":"w","last":"b7b5"},
   {"title":"Doubled pawns and restraint","of":"Part II","no":"2","at":142,"to":157,"n":38,"fen":"2r2k2/ppp2ppp/3p4/3Pp3/4P3/2P5/P1P1RPPP/6K1 b - - 0 1","side":"b"},
