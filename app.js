@@ -42,7 +42,7 @@ import * as quest from "./quest.js?v=20261228x";
 import * as aiCoach from "./coachaccess.js?v=20261228x";
 import * as own from "./mypuzzles.js?v=20261228x";
 import { BotEngine, chooseMove } from "./bots.js?v=20261228x";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261228x";
+import { STAGES as ROUTINE, createRoutine, doneToday, greeting, halfWay, learnsSquares, setLearnsSquares, startOver } from "./routine.js?v=20261228x";
 import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261228x";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261228x";
 import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261228x";
@@ -10795,6 +10795,12 @@ function openOpenings(id, step) {
   state.replay = null;
   state.openings = null;
   later(() => import("./openpath.js?v=20261228x"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+}
+
+// The home card's gold button: today's routine, in one tap (Sebastian, 2026-12-25: "some daily thing you can do").
+function routineButton() {
+  const at = halfWay(), done = doneToday() && !at;
+  return `<button class="${done ? "btn quiet" : "btn"}" id="rec-routine">Daily routine${done ? ` <span aria-hidden="true">✓</span><span class="unseen">, done today</span>` : at ? `: ${at} of ${ROUTINE.length}` : ""}${newTag("routine-quiz")}</button>`;
 }
 
 // The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
