@@ -8,11 +8,14 @@
 // coach's words follow your form, from a nudge towards the idea when a move takes
 // long to "Today it's all you, boss." on a day above expectations.
 //
+// Between the puzzles and the game comes a quiz of eight questions of every kind (dailyquiz.js). With it the day
+// is done: the game is there for who has time. A routine you leave half way goes on where it was, the same day.
+//
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
 import { logAttempt } from "./traininglog.js?v=20261228w";
-import { loadIndex, loadCourse, known } from "./courses.js?v=20261228w";
+import { loadIndex, loadCourse, known, practised } from "./courses.js?v=20261228w";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -34,6 +37,18 @@ function write(v) {
 }
 /** Whether today's routine is done. */
 export const doneToday = () => read().day === dayOf();
+export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game"];
+const QUIZ = 4, GAME = 5;
+
+// The routine you are in, kept at every step: { day, s (its state) }.
+const running = () => { const { run } = read(); return run && run.day === dayOf() && run.s && run.s.results.length ? run.s : null; };
+/** How many stages of today's unfinished routine are done; 0 when there is none to go on with. */
+export const halfWay = () => { const s = running(); return s ? s.stage : 0; };
+export function startOver() { const { run, ...rest } = read(); write(rest); }
+
+/** Whether you are still learning the names of the squares: what you said, else null (then the quiz goes by your rating). */
+export const learnsSquares = () => { const { squares } = read(); return typeof squares === "boolean" ? squares : null; };
+export const setLearnsSquares = (on) => write({ ...read(), squares: Boolean(on) });
 
 /** The level to start from: last time's, one step easier, else from your rating. */
 export function startLevel(rating) {
@@ -79,6 +94,11 @@ const BEFORE_GAME = {
   mixed: ["Some tough ones in there. A game will settle it.", "Mixed bag. Let's play and find your rhythm."],
   low: ["Not your sharpest day, and that's fine. Let's just play.", "Tough one today. A relaxed game to finish."],
 };
+const AFTER_QUIZ = {
+  all: ["Every single one.", "All of them. Impressive."],
+  good: ["Good. That's today's work.", "Well done. That's it for today."],
+  low: ["Tricky ones today. You'll see them again.", "Not an easy set. The ones you missed come back."],
+};
 const AFTER_GAME = {
   win: { boss: "Today it's all you, boss.", good: "Well played. That's the way.", mixed: "A win. That's how you finish a session.", low: "See? A win to end on." },
   draw: { boss: "A draw against a strong one. Solid.", good: "Hard fought. A fair result.", mixed: "Half a point. Not bad at all.", low: "A draw. You kept it together." },
@@ -122,6 +142,7 @@ export const RING_LINE = "This piece.";
  *   runLine(course, line, hooks)    a course line on the board (coursesview.routineLine)
  *   runPuzzle(puzzle, hooks)        one puzzle in the tactics runner
  *   runGame(elo, hooks)             a game against the coach
+ *   runQuiz(options, next)          the mixed quiz; false when it cannot be made
  *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
  *   rating()                        your rating as far as known
  *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters } (road.js), or null
@@ -133,8 +154,9 @@ export function createRoutine(deps) {
   };
   s.start = s.level;
   s.peak = s.level;
+  Object.assign(s, running());
 
-  const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Game"];
+  const keepRun = () => write({ ...read(), run: { day: dayOf(), s } });
   const label = (name) => `${name}`;
 
   // After every stage: grade, move the level, and the coach's line.
@@ -276,10 +298,12 @@ export function createRoutine(deps) {
   });
 
   async function next() {
+    keepRun();
     if (s.stage === 0) {
       const pickd = await openingLine();
       s.stage = 1;
       // In the game at the end you play this line yourself; the coach answers with its moves.
+      if (pickd) s.course = pickd.course.id;
       if (pickd && !pickd.line.fen) s.opening = { moves: pickd.line.moves.map((m) => m.uci), me: pickd.line.me };
       if (pickd) return deps.runLine(pickd.course, pickd.line, { ...hooksFor(0, "", true),
         teach: true, done: (r) => score("opening", r, 0), next });
@@ -297,27 +321,26 @@ export function createRoutine(deps) {
       }
     }
     if (s.stage === 3) return nextPuzzle();
-    return game();
+    return s.stage === QUIZ ? quiz() : game();
   }
 
   // Puzzles climb until you are clearly challenged (two stages that were not easy
   // in this part, or the most there are), then one easy puzzle to close.
   async function nextPuzzle() {
+    keepRun();
     const enough = s.puzzles >= MAX_PUZZLES || (s.puzzles >= MIN_PUZZLES && s.challenged >= 2);
     if (enough && !s.closing) {
       s.closing = true;
       s.level = clamp(Math.min(s.level, s.peak) - 3, 1, LEVELS);
     } else if (s.closing && s.results[s.results.length - 1].grade !== "fail") {
-      s.stage = 4;
-      return game();
+      return quiz();
     } else if (s.closing && s.closingTries >= 2) {
-      s.stage = 4;
-      return game();
+      return quiz();
     }
     if (s.closing) s.closingTries = (s.closingTries || 0) + 1;
     let puzzle = null;
     try { puzzle = await deps.puzzles(s.level); } catch (err) { puzzle = null; }
-    if (!puzzle) { s.stage = 4; return game(); }
+    if (!puzzle) return quiz();
     remember(puzzle.id);
     const n = s.puzzles;
     s.puzzles += 1;
@@ -326,26 +349,35 @@ export function createRoutine(deps) {
       done: (r) => {
         const line = score("puzzle", r, puzzle.rating);
         if (!s.closing && grade(r) !== "easy") s.challenged += 1;
-        // The closing puzzle done (a closing puzzle that went wrong gets one more,
-        // two steps easier): the coach turns to the game.
-        if (s.closing && (grade(r) !== "fail" || s.closingTries >= 2)) {
-          s.gameLine = pick(BEFORE_GAME[mood()]);
-          return { say: `${line} ${s.gameLine}`, button: "Play" };
-        }
         return line;
       },
       next: nextPuzzle });
   }
 
+  // The quiz: a bit of everything, at your level. With its last answer the day is done.
+  async function quiz() {
+    s.stage = QUIZ;
+    keepRun();
+    const asked = await deps.runQuiz({ stage: QUIZ, stages: STAGES, level: s.level, course: s.course }, ({ right, total }) => {
+      dayDone();
+      return pick(AFTER_QUIZ[right === total ? "all" : right >= total * 0.6 ? "good" : "low"]);
+    });
+    if (!asked) game();
+  }
+
+  function dayDone() {
+    const { run, ...v } = read();
+    write({ ...v, day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: mood(), elo: gameElo(), at: Date.now() } });
+    practised("");
+  }
+
   function game() {
-    s.stage = 4;
+    s.stage = GAME;
     const m = mood();
-    const elo = gameElo();
-    const v = read();
-    write({ ...v, day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: m, elo, at: Date.now() } });
-    deps.runGame(elo, { stage: 4, stages: STAGES, label: label("Game"), start: s.opening || null, say: s.gameLine || pick(BEFORE_GAME[m]),
+    if (!doneToday() || running()) dayDone();
+    deps.runGame(gameElo(), { stage: GAME, stages: STAGES, label: label("Game"), start: s.opening || null, say: pick(BEFORE_GAME[m]),
       over: (score) => AFTER_GAME[score === 1 ? "win" : score === 0.5 ? "draw" : "loss"][m] });
   }
 
-  return { state: s, next, STAGES, mood, gameElo };
+  return { state: s, next, game, mood, gameElo };
 }
