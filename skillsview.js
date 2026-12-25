@@ -20,9 +20,9 @@ import { loadIndex } from "./courses.js?v=20261229w";
 import { shapesOf } from "./planshape.js?v=20261229w";
 import { planOf } from "./planskinds.js?v=20261229w";
 import { miniArrow, stillBoard } from "./pieces.js?v=20261229w";
-import { GAME_PARTS, gameParts, gamePieceOf, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261229w";
+import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261229w";
 import { HABITS } from "./habits.js?v=20261229w";
-import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261229w";
+import { ratingTiles } from "./skilltiles.js?v=20261229w";
 import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261229w";
 
 const V = "20261229w";
@@ -217,11 +217,6 @@ export async function forHome(games) {
     p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];
   }
-  // The parts told from whole games say what you made of them, and what to work on.
-  now.more = gameParts(games).map((p) => {
-    const top = p.value === null ? null : piecesOf(p.key, games, index, books, shapes)[0];
-    return { key: p.key, value: p.value, usual: p.usual, weak: p.weak, tip: `${gameWords(p)}${top ? `\nMost lost on: ${top.name}` : ""}` };
-  });
   return now;
 }
 
@@ -246,13 +241,13 @@ function gamesCard(p) {
   const head = p.key === "winning" ? "Got away" : p.key === "saving" ? "You saved these" : "Lost on time";
   const shown = p.value === null ? [] : p.games.map((game) => ({ game, at: momentIn(p.key, game) })).filter((x) => x.at).slice(0, 6);
   return `<div class="card imp-games">
-    <p class="imp-sum"><strong>${p.value === null ? "–" : `${p.value}%`}</strong><span>${esc(gameWords(p))}</span></p>
-    ${shown.length ? `<h3 class="section">${head}</h3>
+    <div class="imp-sum"><strong>${gameScore(p)}</strong><span>${esc(gameWords(p))}</span></div>
+    ${shown.length ? `<div class="imp-got"><h3 class="section">${head}</h3>
     <div class="imp-boards">${shown.map(({ game, at }) => {
       const side = game.colour === "Black" ? "b" : "w";
       return `<button class="imp-game" data-look="${esc(game.key)}" data-ply="${at.ply}"><span class="imp-board">${stillBoard(at.fen, side)}${at.uci ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(at.uci, WRONG, side === "b")}</svg>` : ""}</span>
-        <b>${esc(game.opponent || "")}</b><small>${game.result === "Win" ? "Won" : game.result === "Loss" ? "Lost" : "Draw"}</small></button>`;
-    }).join("")}</div>` : ""}</div>`;
+        <b>${esc(game.opponent || "")}</b></button>`;
+    }).join("")}</div></div>` : ""}</div>`;
 }
 
 /** The page. `key` = a part, or null for the one that needs you most. */
@@ -278,18 +273,19 @@ export async function showImprove(deps, key = null) {
     return `<span class="imp-tip" id="imp-tip-${i}" role="tooltip">${t ? `<span class="imp-board">${stillBoard(t.fen, side)}${t.right ? `<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(t.move, RIGHT, side === "b")}</svg>` : ""}</span>` : ""}<span>${esc(p.about)}</span></span>`;
   };
   const board = (p) => (p.pic ? `<span class="imp-board">${stillBoard(p.pic.fen, p.pic.side, p.lit)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(p.pic.uci, WRONG, p.pic.side === "b")}</svg></span>` : "");
-  deps.view.innerHTML = `<div class="card wide imp-top">${ratingTiles(now, part.key)}${gameTiles(whole || gameParts(games), part.key)}</div>
+  deps.view.innerHTML = `${whole ? `<div class="pz-tabs imp-tabs wide">${GAME_PARTS.map((p) => `<button class="side-pick${p.key === part.key ? " on" : ""}" data-skill="${p.key}" aria-pressed="${p.key === part.key}">${p.name}</button>`).join("")}</div>` : `<div class="card wide imp-top">${ratingTiles(now, part.key)}</div>`}
     <section class="imp wide" data-part="${part.key}">
       ${mine ? gamesCard(mine) : ""}
       <div class="imp-list">${pieces.length ? pieces.map((p, i) => {
-        const [best, ...more] = orderFor(part.key, p, results), works = (results[best] || {}).verdict === "works";
-        return `<article class="card imp-piece${i ? "" : " first"}">${board(p)}
-          <div class="imp-what"><h2><button class="imp-name" data-about aria-expanded="false" aria-describedby="imp-tip-${i}"><i class="imp-no">${i + 1}</i><span>${esc(p.name)}${p.side ? ` <small>as ${p.side}</small>` : ""}</span><i class="imp-ask" aria-hidden="true">?</i></button>${about(p, i)}</h2>
-            <div class="bar"><i style="width:${Math.max(2, p.share)}%"></i></div>
-            <span class="count">${p.share || "&lt;1"}% of your lost points here · ${times(p.count)}</span></div>
-          <div class="imp-ways"><button class="btn imp-way" data-way="${i}:${best}"><small>${METHODS[best].one}${works ? " · works for you" : ""}</small>${esc(p.ways[best].label)}</button>
-            <div class="imp-more">${more.map((k) => `<button class="imp-chip" data-way="${i}:${k}"><small>${METHODS[k].one}</small>${esc(p.ways[k].label)}</button>`).join("")}</div>
-          </div></article>`;
+        const order = orderFor(part.key, p, results);
+        return `<article class="card imp-piece">${board(p)}
+          <div class="imp-what"><h2><button class="imp-name" data-about aria-expanded="false" aria-describedby="imp-tip-${i}"><i class="imp-no${i ? "" : " first"}">${i + 1}</i><span>${esc(p.name)}${p.side ? ` <small>as ${p.side}</small>` : ""}</span><i class="imp-ask" aria-hidden="true">?</i></button>${about(p, i)}</h2>
+            <span class="count">${p.share || "&lt;1"}% of your lost points · ${times(p.count)}</span>
+            <div class="bar"><i style="width:${Math.max(2, p.share)}%"></i></div></div>
+          <div class="imp-ways">${order.map((k, n) => {
+            const works = !n && (results[k] || {}).verdict === "works";
+            return `<button class="imp-way${n ? "" : " best"}" data-way="${i}:${k}" title="${esc(p.ways[k].label)}" aria-label="${METHODS[k].one}: ${esc(p.ways[k].label)}">${METHODS[k].one}${works ? " · works for you" : ""}</button>`;
+          }).join("")}</div></article>`;
       }).join("") : `<div class="card"><h2>${part.key === "time" && !mine.of ? "Your games have no clock times" : `No mistakes here in your last ${whole ? gamesNow(games).length : now.games} games`}</h2></div>`}</div>
       ${resultRows(part.key, results, now)}
     </section>`;

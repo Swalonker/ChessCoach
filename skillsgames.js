@@ -96,6 +96,18 @@ export function gameWords(p) {
   return `You had enough time for ${p.value}% of your moves, and ran out of it in ${p.hit} of ${p.of} games.${like}`;
 }
 
+/** What a part comes to, short: "7 of 14", or for the clock the share of your moves. */
+export const gameScore = (p) => (p.value === null ? "–" : p.key === "time" ? `${p.value}%` : `${p.hit} of ${p.of}`);
+
+/** The three parts side by side, for the Profile page. The line in a bar is where players of your rating are. */
+export function gamesHtml(games) {
+  const beside = (p) => (p.value === null ? gameWords(p) : p.key === "time" ? `of your moves · ${p.hit} of ${p.of} games lost on time` : p.usual === null ? "" : `Players of your rating: ${Math.round((p.usual * p.of) / 100)} of ${p.of}`);
+  return `<h3>Your games</h3><div class="me-games">${gameParts(games).map((p) => `<button class="me-game" data-part="${p.key}">
+      <span class="line"><b>${p.name}</b><strong${p.weak ? ` class="weak"` : ""}>${gameScore(p)}</strong></span>
+      <span class="skill-bar${p.weak ? " weak" : ""}" aria-hidden="true"><i style="width:${p.value || 0}%"></i>${p.usual === null ? "" : `<u style="left:${p.usual}%"></u>`}</span>
+      <small>${beside(p)}</small></button>`).join("")}</div>`;
+}
+
 const MISSED = new Set(["fork", "pin", "tactic", "free", "takeback"]);
 /** Which piece of a part a mistake belongs to, or null when it is not one of that part. */
 export function gamePieceOf(part, m, game) {

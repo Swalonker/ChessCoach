@@ -24,7 +24,7 @@ import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planF
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261229w";
 import { example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229w";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229w";
-import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261229w";
+import { ratingTiles } from "./skilltiles.js?v=20261229w";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229w";
 import { playerProfile } from "./profile.js?v=20261229w";
 import { Chess } from "./chess.js?v=20261229w";
@@ -1027,7 +1027,7 @@ async function homeRecommend() {
   // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
   // lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
-    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}${gameTiles(skills && skills.more)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}
+    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}
     <div class="rec-go">${routineButton()}${roadButton()}</div>
     ${habit ? `<div class="rec-main">
       ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
@@ -1073,7 +1073,7 @@ async function homeRecommend() {
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => learnSkills().then((now) => {
       if (!box.isConnected || JSON.stringify(now) === JSON.stringify(skills)) return;
       skills = now;
-      parts.innerHTML = ratingTiles(skills) + gameTiles(skills && skills.more);
+      parts.innerHTML = ratingTiles(skills);
       const row = box.querySelector(".rec-tiles");
       row.style.minHeight = `${row.offsetHeight}px`;
       row.innerHTML = tiles();
@@ -2902,6 +2902,7 @@ function showProfile() {
       ${importStrip()}
       <div class="me-stats" id="me-rating"></div>
       ${profile && profile.blind ? pointsCard(profile) + setsCard(profile) : ""}
+      ${profile ? `<div class="card" id="me-games"></div>` : ""}
       <div class="me-stats" id="me-more"></div>
       ${profile ? themesCard(profile) : ""}
       ${medalsCard()}
@@ -2910,6 +2911,12 @@ function showProfile() {
   wireNoGames();
   const improve = document.getElementById("me-improve");
   if (improve) improve.onclick = () => go(() => openImprove());
+  // What you make of your games: off the home page, here between the stats (Sebastian, 2026-12-25).
+  const whole = document.getElementById("me-games");
+  if (whole) later(() => import("./skillsgames.js?v=20261229w"), ({ gamesHtml }) => {
+    whole.innerHTML = gamesHtml(state.games);
+    for (const b of whole.querySelectorAll("[data-part]")) b.onclick = () => { window.scrollTo(0, 0); go(() => openImprove(b.dataset.part)); };
+  }, "/profile");
   for (const button of view.querySelectorAll("button[data-set]")) {
     const set = profile.sets[Number(button.dataset.set)];
     button.onclick = () => { window.scrollTo(0, 0); startDrill(set.ids, set.title); };
@@ -6365,14 +6372,17 @@ function reviewCounts(review, colour) {
 function reviewHead(r) {
   const rv = r.review;
   const mine = r.me === "w" ? "white" : "black", theirs = mine === "white" ? "black" : "white";
-  // What each side played like, in the numbers of the site the game was played on: the estimate itself is Lichess's.
-  const acc = rv.accuracy_by_side, played = (n) => (n && r.site === "chesscom" ? Math.round(onChesscom(n, "lichess") / 100) * 100 : n);
-  const like = { white: played(rv.rating_by_side.white), black: played(rv.rating_by_side.black) };
+  // The ratings the players really had, and what they played like in this game, both in the numbers of its site.
+  const acc = rv.accuracy_by_side, elo = { [mine]: Number(tag(r.pgn, mine === "white" ? "WhiteElo" : "BlackElo")), [theirs]: r.oppElo };
+  const played = (colour) => {
+    const q = rv.quality_by_side[colour], real = Number(tag(r.pgn, colour === "white" ? "WhiteElo" : "BlackElo"));
+    return core.playedLike(q && { ...q, rating: r.site === "chesscom" ? onChesscom(q.rating, "lichess") : q.rating }, real);
+  };
   const row = (name, colour) => {
     const c = reviewCounts(rv, colour);
-    return `<div class="rv-side"><span class="rv-who"><i class="dot ${colour[0]}"></i>${esc(name)}</span>
+    const like = played(colour);
+    return `<div class="rv-side"><span class="rv-who"><i class="dot ${colour[0]}"></i>${esc(name)}${elo[colour] > 0 ? ` <span class="rv-elo">${elo[colour]}</span>` : ""}${like ? `<span class="rv-like">Played like <b>${like}</b></span>` : ""}</span>
       <b class="rv-acc">${acc[colour] != null ? acc[colour] : "–"}%</b>
-      ${like[colour] ? `<span class="rv-elo" title="Played like a ${like[colour]}">≈ ${like[colour]}</span>` : ""}
       ${["best", "good", "inaccuracy", "mistake", "blunder"].map((k) =>
         `<span class="rv-count" style="--c:${CLASS_INFO[k].colour}" title="${CLASS_INFO[k].name}">${CLASS_INFO[k].mark} ${c[k]}</span>`).join("")}</div>`;
   };
