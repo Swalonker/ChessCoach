@@ -1,16 +1,19 @@
 // Openings (Learn menu): one way to learn an opening, from picking it on a board
 // to the lines that turn up in your own games (Sebastian, 2026-12-23: "a whole
 // system where you can learn openings ... an analysis board at the beginning. You
-// can choose which opening you want to learn"). An opening has five steps:
+// can choose which opening you want to learn"). An opening opens on its lines, under a
+// menu without numbers (Sebastian, 2026-12-25: "if you click on the Ruy Lopez, then it should
+// go to that one already", "just make them options you go to"):
 //
-//   1 Ideas          the main line with the coach's why, where your pieces go
+//   Ideas            the main line with the coach's why, where your pieces go
 //                    (your setup, and where masters put each piece), the pawn
 //                    structures, the plan of every chapter as a picture, and
 //                    the other side's mistakes
-//   2 Master games   three classic games in the opening: watch one, or guess the moves
-//   3 Play           a game against a bot that answers with the book's moves
-//   4 Your games     where each of your games left the book, and the book's move there
-//   5 Your lines     the lines that turned up in your games, to learn one by one
+//   Courses          every line and variation, chapter by chapter, as on the course's page
+//   Master games     three classic games in the opening: watch one, or guess the moves
+//   Your games       where each of your games left the book, and the book's move there;
+//                    under them your lines: the ones that turned up in your games
+//   Play             a game against a bot that answers with the book's moves
 //
 // The moves, notes and plans are the opening courses' (courses/<id>.json): an
 // opening here is a course, or the part of one whose lines start with `key`.
@@ -18,14 +21,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261228h";
-import { Chess } from "./chess.js?v=20261228h";
-import { loadCourse, known, shortWait, START } from "./courses.js?v=20261228h";
-import { miniArrow } from "./pieces.js?v=20261228h";
-import * as path from "./learnpath.js?v=20261228h";
-import { OPENINGS } from "./openingsdata.js?v=20261228h";
+import * as core from "./core.js?v=20261228i";
+import { Chess } from "./chess.js?v=20261228i";
+import { loadCourse, known, shortWait, START } from "./courses.js?v=20261228i";
+import { miniArrow } from "./pieces.js?v=20261228i";
+import * as path from "./learnpath.js?v=20261228i";
+import { OPENINGS } from "./openingsdata.js?v=20261228i";
 
-const V = "20261228h";
+const V = "20261228i";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -33,7 +36,7 @@ const BOOK = "#4a8fd6", THEIR = "#e8913a", SLIP = "#d1524b", SPOT = "#e0b93a", S
 const PIECE_NAMES = { N: "Knights", B: "Bishops", R: "Rooks", Q: "Queen", K: "King" };
 const PIECE_SIGNS = { N: "♞", B: "♝", R: "♜", Q: "♛", K: "♚" };
 
-const STEPS = [["ideas", "Ideas"], ["masters", "Master games"], ["play", "Play"], ["games", "Your games"], ["lines", "Your lines"]];
+const STEPS = [["ideas", "Ideas"], ["lines", "Courses"], ["masters", "Master games"], ["games", "Your games"], ["play", "Play"]];
 // What the first moves are called, where no opening of the page has started yet.
 const FIRST_NAMES = { "e4": "King's Pawn", "d4": "Queen's Pawn", "c4": "English Opening", "Nf3": "Réti Opening", "e4 e5": "Open Game", "e4 e5 Nf3": "King's Knight Opening",
   "e4 e5 Nf3 Nc6": "King's Knight Opening", "e4 c5": "Sicilian Defence", "e4 e6": "French Defence", "e4 c6": "Caro-Kann", "e4 d5": "Scandinavian",
@@ -242,15 +245,12 @@ export function showOpenings(deps, id, at) {
   app.track("view-openings");
   // The openings you started come first, the one you touched last in front.
   const when = new Map(path.started(AREA).map((p) => [p.id, p.t]));
-  const tile = (x) => {
-    const p = path.progress(AREA, x.id);
-    return { id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x), tag: p.done.length ? `${p.done.length} of ${STEPS.length}` : "" };
-  };
+  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x) });
   const group = (title, side) => `<h3 class="section">${title}</h3>${path.tiles(OPENINGS.filter((x) => x.side === side)
     .sort((a, b) => (when.get(b.id) || 0) - (when.get(a.id) || 0)).map(tile))}`;
   app.view.innerHTML = `<div class="path-pick with-board open-pick">
     <div class="path-pick-board">
-      <div class="open-pick-head"><h2>Openings${app.newTag("openings-path")}</h2><p class="open-pick-name" id="op-name"></p></div>
+      <div class="open-pick-head"><h2>Openings${app.newTag("opening-courses")}</h2><p class="open-pick-name" id="op-name"></p></div>
       <div class="board-wrap">
         <div id="board"></div>
         <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -324,11 +324,10 @@ async function showOpening(o, at) {
   const mine = ++seq;
   app.setNav("openings", { sub: o.id, name: o.name });
   app.track("opening-path");
-  const p = path.progress(AREA, o.id);
-  const open = STEPS.some(([s]) => s === at) ? at : STEPS.some(([s]) => s === p.at) ? p.at : "ideas";
+  const open = STEPS.some(([s]) => s === at) ? at : "lines";
   app.loading();
   let bk, all;
-  try { [bk, all] = await Promise.all([book(o), loadMasters()]); } catch (err) {
+  try { [bk, all] = await Promise.all([book(o), loadMasters(), app.courseReady()]); } catch (err) {
     if (mine === seq && here()) { app.toast("That opening could not load. Check your connection and try again.", true); showOpenings(app); }
     return;
   }
@@ -339,7 +338,7 @@ async function showOpening(o, at) {
 
 // The picture of each step.
 function stepList() {
-  const { o, bk, data, games } = cur, p = path.progress(AREA, o.id);
+  const { o, bk, data, games } = cur;
   const main = bk.main, fens = fensOf(main), at = (k) => Math.min(main.moves.length, k);
   const move = (k) => { const m = main.moves[k - 1]; return pic(fens[k], o.side, squares(m.uci), [[m.uci, (k % 2 === 1) === (o.side === "w") ? BOOK : THEIR]]); };
   const g = data.games[0], off = games.find((x) => x.left.kind !== "end");
@@ -350,13 +349,13 @@ function stepList() {
     games: off ? leftPic(off.left, o.side) : pic(fens[at(8)], o.side),
     lines: move(at(o.side === "w" ? 13 : 14)),
   };
-  return STEPS.map(([id, name]) => ({ id, name, pic: pics[id], done: p.done.includes(id) }));
+  return STEPS.map(([id, name]) => ({ id, name, pic: pics[id] }));
 }
 
 function drawOpening() {
   const { o } = cur;
   app.view.innerHTML = path.shell({ back: "Openings", pic: cover(o), eyebrow: `You are ${sideName(o.side)}`, title: o.name, steps: stepList(), at: cur.at });
-  app.view.querySelector(".path").classList.add("open-path", "seeing");
+  app.view.querySelector(".path").classList.add("open-path", "seeing", "menu");
   document.getElementById("app").dataset.layout = "theme";      // on a phone this head takes the place of the tabs
   path.wireShell(app.view, openStep, () => { top(); showOpenings(app); });
   drawStep();
@@ -365,21 +364,6 @@ function openStep(id) {
   cur.at = id;
   path.drawSteps(app.view, stepList(), id, openStep);
   drawStep();
-}
-function finish(id) {
-  path.stepDone(AREA, cur.o.id, id);
-  const i = STEPS.findIndex(([s]) => s === id);
-  if (STEPS[i + 1]) { top(); openStep(STEPS[i + 1][0]); }
-  else path.drawSteps(app.view, stepList(), cur.at, openStep);
-}
-// "Next: <step>" at the end of a step's body.
-function nextRow(id, quiet) {
-  const i = STEPS.findIndex(([s]) => s === id);
-  return STEPS[i + 1] ? path.nextButton(STEPS[i + 1][1], quiet) : "";
-}
-function wireNext(id) {
-  const b = document.getElementById("path-next");
-  if (b) b.onclick = () => finish(id);
 }
 function drawStep() {
   const body = document.getElementById("path-body");
@@ -606,7 +590,7 @@ function stepIdeas(body) {
       <div class="line-tiles open-lines">${slips.map((l, i) => `<button class="line-tile" data-slip="${i}">
         <span class="tree-board">${ownPic(bk, l)}</span><b class="line-name">${esc(l.name)}</b>${lineState(l)}</button>`).join("")}</div>
     </div>` : ""}
-  </div>${nextRow("ideas")}`;
+  </div>`;
   playBoard(document.getElementById("op-main"), o.side, lineFrames(main, o.side,
     (bk.course.chapters[main.chapter].about || "").replace(/([a-z0-9]\.) (?=[A-Z])/g, "$1\n").split("\n").slice(0, 2).join(" ")));
   const setup = document.getElementById("op-setup"), from = document.getElementById("op-from");
@@ -643,7 +627,7 @@ function stepIdeas(body) {
     det.addEventListener("toggle", () => { if (det.open) fill(det); });
   }
   for (const b of body.querySelectorAll("[data-slip]")) b.onclick = () => learn(o, bk, [slips[Number(b.dataset.slip)]], "ideas");
-  wireNext("ideas");
+  path.stepDone(AREA, o.id, "ideas");
 }
 
 // ------------------------------------------------------------ 2 Master games
@@ -659,7 +643,7 @@ const movesOf = (g) => g.list || (g.list = String(g.moves).split(" ").filter(Boo
 
 function stepMasters(body) {
   const { o, data } = cur, seen = seenGames();
-  if (!data.games.length) { body.innerHTML = `<div class="card"><p class="muted">No games here yet.</p></div>${nextRow("masters")}`; return wireNext("masters"); }
+  if (!data.games.length) { body.innerHTML = `<div class="card"><p class="muted">No games here yet.</p></div>`; return; }
   body.innerHTML = `<div class="open-games">${data.games.map((g, i) => {
     const s = seen[`${o.id}:${i}`], list = movesOf(g), n = Math.min(list.length, 36);
     return `<button class="tree-opt open-game" data-game="${i}">
@@ -668,9 +652,8 @@ function stepMasters(body) {
         <span class="tree-why">${esc(g.at)}</span>
         <span class="tree-why">${resultOf(g)} · ${Math.ceil(list.length / 2)} moves</span>
         ${s !== undefined ? `<span class="count done">✓${s ? ` ${s}% found` : ""}</span>` : `<span class="count">Watch ›</span>`}</span>
-    </button>`; }).join("")}</div>${nextRow("masters")}`;
+    </button>`; }).join("")}</div>`;
   for (const b of body.querySelectorAll("[data-game]")) b.onclick = () => { top(); showMaster(Number(b.dataset.game)); };
-  wireNext("masters");
 }
 
 // One master game on the big board. Watch it, or guess the moves of the side you
@@ -815,7 +798,7 @@ function showMaster(n) {
   draw();
 }
 
-// ------------------------------------------------------------ 3 Play
+// ------------------------------------------------------------ Play
 // The bot's book: in every position of the opening's lines, the other side's moves,
 // as often as lines go through them (a marked mistake comes up half as often).
 function sparBook(bk) {
@@ -860,12 +843,11 @@ function stepPlay(body) {
       <button class="btn" id="op-play">Play ${esc(the(o))}</button>
       ${bot.length ? `<div class="open-record"><span class="wdl"><i class="w" style="flex:${w}"></i><i class="d" style="flex:${d}"></i><i class="l" style="flex:${l}"></i></span>
         <span class="muted">${bot.length} game${bot.length === 1 ? "" : "s"} · ${w} won${d ? ` · ${d} drawn` : ""} · ${l} lost</span></div>` : ""}
-    </div>${bot.length ? nextRow("play") : ""}`;
+    </div>`;
   document.getElementById("op-play").onclick = () => startGame(o, bk);
-  wireNext("play");
 }
 
-// ------------------------------------------------------------ 4 Your games
+// ------------------------------------------------------------ Your games
 // The picture of where a game left the book: your move in red and the book's in
 // blue, or the other side's new move in orange.
 function leftPic(left, side) {
@@ -907,9 +889,9 @@ function stepGames(body) {
         ${all ? `<p class="open-none">Not in your ${all === 1 ? "game" : `${all} games`} yet</p>` : ""}
         <button class="btn" id="op-play">Play ${esc(the(o))}</button>
         ${all ? "" : `<button class="btn secondary" id="op-load">Load your games</button>`}
-      </div>${all ? nextRow("games", true) : ""}`;
+      </div>`;
     document.getElementById("op-play").onclick = () => startGame(o, bk);
-    if (all) wireNext("games"); else document.getElementById("op-load").onclick = () => { top(); app.load(); };
+    if (!all) document.getElementById("op-load").onclick = () => { top(); app.load(); };
     return;
   }
   const count = (k) => games.filter((g) => g.left.kind === k).length;
@@ -926,23 +908,22 @@ function stepGames(body) {
         <span class="tree-text">${leftText(g.left)}
           <span class="muted open-who">${same.length > 1 ? `${same.length} games, last ` : ""}${esc(g.title)}${g.result ? ` · ${esc(g.result)}` : ""}</span>
           <span class="count">${go} ›</span></span>
-      </button>`; }).join("")}</div>${nextRow("games")}`;
+      </button>`; }).join("")}</div>
+    <h3 class="section">Your lines</h3>${yourLines()}`;
   for (const b of body.querySelectorAll("[data-mine]")) b.onclick = () => {
     const left = shown[Number(b.dataset.mine)][0].left;
     path.stepDone(AREA, o.id, "games");
     if (left.kind === "they" || !left.lines[0]) { top(); return app.analyse(left.moves, o.side === "b"); }
     learn(o, bk, [left.lines[0]], "games");
   };
-  wireNext("games");
+  wireLines(body);
 }
 
-// ------------------------------------------------------------ 5 Your lines
-// The lines your games went into, the ones you do not know yet first, then the
-// ones met most. Without games: the first line of each chapter, to start from.
-function stepLines(body) {
-  const { o, bk, games } = cur;
+// Under them your lines: the ones your games went into, those you do not know yet
+// first, then the ones met most.
+function metLines() {
   const met = new Map();
-  for (const g of games) {
+  for (const g of cur.games) {
     const line = g.left.lines[0];
     if (!line) continue;
     const e = met.get(line.id) || { line, n: 0, left: null };
@@ -950,25 +931,26 @@ function stepLines(body) {
     if (g.left.kind === "you" && !e.left) e.left = g.left;
     met.set(line.id, e);
   }
-  let list = [...met.values()].sort((a, b) => Boolean(known(a.line.id)) - Boolean(known(b.line.id)) || b.n - a.n);
-  const fromGames = list.length > 0;
-  if (!fromGames) {
-    const seen = new Set();
-    list = bk.lines.filter((l) => !bk.course.chapters[l.chapter].punish && !seen.has(l.chapter) && seen.add(l.chapter)).slice(0, 6).map((line) => ({ line, n: 0, left: null }));
-  }
+  return [...met.values()].sort((a, b) => Boolean(known(a.line.id)) - Boolean(known(b.line.id)) || b.n - a.n);
+}
+function yourLines() {
+  const { o, bk } = cur;
   // Where you left the line: the book's move there in blue. Else the move that makes it its own line.
   const picture = (e) => (e.left ? pic(core.fenAfter(e.left.before, [e.left.book[0].uci]), o.side, squares(e.left.book[0].uci), [[e.left.book[0].uci, BOOK]]) : ownPic(bk, e.line));
-  body.innerHTML = `<div class="line-tiles open-lines">${list.map((e, i) => `<button class="line-tile" data-line="${i}">
+  return `<div class="line-tiles open-lines">${metLines().map((e) => `<button class="line-tile" data-line="${esc(e.line.id)}">
       <span class="tree-board">${picture(e)}</span>
       <b class="line-name">${esc(e.line.name)}</b>
-      ${e.n ? `<span class="muted open-met">In ${e.n} of your games</span>` : ""}
+      <span class="muted open-met">In ${e.n} of your games</span>
       ${lineState(e.line)}
-    </button>`).join("")}</div>
-    ${fromGames ? "" : `<button class="btn secondary" id="op-play">Play ${esc(the(o))}</button>`}`;
-  for (const b of body.querySelectorAll("[data-line]")) b.onclick = () => {
-    path.stepDone(AREA, o.id, "lines");
-    learn(o, bk, [list[Number(b.dataset.line)].line], "lines");
-  };
-  const play = document.getElementById("op-play");
-  if (play) play.onclick = () => startGame(o, bk);
+    </button>`).join("")}</div>`;
+}
+function wireLines(body) {
+  const { o, bk } = cur;
+  for (const b of body.querySelectorAll("[data-line]")) b.onclick = () => learn(o, bk, bk.lines.filter((l) => l.id === b.dataset.line), "games");
+}
+
+// ------------------------------------------------------------ Courses
+function stepLines(body) {
+  const { o, bk } = cur;
+  app.course(body, bk.course, bk.lines, { label: `Back to ${the(o)}`, nav: "openings", go: () => { path.stepDone(AREA, o.id, "lines"); top(); showOpening(o, "lines"); } });
 }
