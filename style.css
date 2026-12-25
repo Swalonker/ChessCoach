@@ -1804,7 +1804,7 @@ button.rep-row:last-child { border-bottom: 0; }
   .tr-dock { margin-top: 14px; }
 }
 @media (min-width: 900px) and (max-width: 1120px) { .path.seeing.tp-course .path-step-pic { display: none; } .path.seeing.tp-course .path-step { padding: 10px 8px; } }
-@media (min-width: 900px) and (max-width: 959px) { #app:is([data-view="middlegame"], [data-view="openings"]) { max-width: 1040px; } }
+@media (min-width: 900px) and (max-width: 959px) { #app:is([data-view="middlegame"], [data-view="openings"], [data-view="endgames"]) { max-width: 1040px; } }
 /* The column beside a board begins 12px above its first card's edge: the coach at the end of a line too. */
 @media (min-width: 960px) { .course-board #result > .routine-say:first-child { margin-top: 12px; } }
 .routine-say { margin: 0 0 12px; }
@@ -3382,10 +3382,10 @@ h3 > .st-dot { margin-right: 8px; vertical-align: 1px; }
 .course-board:not(.quiz-board) .stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .course-board:not(.quiz-board) .stage > :not(.cap-below, .board-note) { grid-column: 1 / -1; min-width: 0; }
 .course-board .stage > .board-note { min-height: 0; margin: 0 8px 0 0; align-self: center; }
-.phase-top, .cat-line { display: none; }
+.phase-top, .cat-line, .tp-you { display: none; }
 @media (max-width: 959px) {
   .course-board .course-coach { --coach-face: 96px; }
-  .phase-top, .cat-line { display: inline; }
+  .phase-top, .cat-line, .tp-you { display: inline; }
   .phase-top { margin: 0; white-space: nowrap; }
   .phase-top:empty, .cat-chapter { display: none; }
   .cat-line { color: var(--text); font-weight: 600; }
@@ -3535,8 +3535,17 @@ button.upd-row { cursor: pointer; }
   .end-move { margin-top: 5px; min-height: 24px; }
   /* The board leaves room for what stands above and below it, so all of it is in view on a low phone too. */
   .end-see.line > .end-see-board { max-width: clamp(252px, calc(100svh - 369px), 480px); }
+  .end-see.moment > .end-see-board { max-width: clamp(252px, calc(100svh - 330px), 480px); }
   .path.end-path .path-steps { margin-bottom: 8px; }
   .path.end-path .path-step { flex-direction: row; gap: 5px; padding: 6px 5px; }
+}
+/* Four steps by name fit beside each other on a phone without their numbers. */
+@media (max-width: 479px) {
+  .path.end-path .path-steps { gap: 4px; }
+  .path.end-path .path-step { min-height: 32px; padding: 5px 3px; }
+  .path.end-path .path-num { display: none; }
+  .path.end-path .path-step b { font-size: clamp(0.6rem, 3vw, 0.74rem); }
+  .path.end-path .path-step.done b::before { content: "✓ "; color: var(--good); }
 }
 .end-ctl { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px;
   padding: 10px 0 12px; background: var(--bg); }
@@ -3546,6 +3555,15 @@ button.upd-row { cursor: pointer; }
 .end-ideas { margin: 0 0 12px; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.4; }
 .end-state { color: #74b37d; font-weight: 600; margin: 0 0 10px; }
 .end-none h2 { margin: 0 0 10px; font-size: 1.1rem; }
+/* Step 2, a famous game: who played it and where, the board at its moment, and in. */
+.end-game { display: flex; align-items: center; gap: 12px; }
+.end-game > div { min-width: 0; }
+.end-game :is(p, h2) { margin: 0; }
+.end-game h2 { margin: 2px 0; font-size: 1.2rem; line-height: 1.2; }
+.end-game .end-faces { flex: none; margin: 0; }
+.end-faces .q-face { width: 54px; height: 54px; box-shadow: 0 0 0 2px var(--bg); }
+@media (max-width: 899px) { .end-game { order: -1; } }
+@media (max-width: 379px) { .end-faces .q-face { width: 44px; height: 44px; } .end-game h2 { font-size: 1.1rem; } }
 @media (min-width: 900px) {
   .end-kinds { flex-wrap: wrap; overflow: visible; }
   /* The board and the line under it stay above the edge of a low window. */
@@ -3554,6 +3572,12 @@ button.upd-row { cursor: pointer; }
   .end-see-board { margin: 0; max-width: none; }
   .end-see-board .tree-board { margin: 6px; }
   .end-ctl { position: static; background: none; }
+  /* Beside a long title the steps have no room for their pictures. */
+  .path.seeing.end-path { grid-template-columns: auto minmax(372px, 1fr); }
+  .path.end-path > .path-steps { container-type: inline-size; }
+  .path.end-path .path-step b { overflow-wrap: normal; }
+  @container (max-width: 599px) { .path.end-path .path-step { gap: 8px; } .path.end-path .path-step-pic { width: 44px; } }
+  @container (max-width: 499px) { .path.end-path .path-step { min-height: 44px; padding: 8px 12px; } .path.end-path .path-step-pic { display: none; } }
 }
 @media (min-width: 900px) {
   /* The kinds in one row; under them the board with its name, all of it in view on a low window, and the list. */

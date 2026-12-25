@@ -143,6 +143,7 @@ export const NEW = [
   { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
   { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4, London, Ruy Lopez: they leave the book, you find the answer" },
   { id: "board-share", date: "2026-12-25", view: "board", title: "Analysis board: share your position as a link, or copy it for Lichess and Chess.com" },
+  { id: "endgame-classics", date: "2026-12-25", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
