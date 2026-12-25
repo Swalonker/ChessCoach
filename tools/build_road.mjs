@@ -82,6 +82,7 @@ export async function problems() {
       if (!themes.includes(s.id)) out.push(`roaddata.js names a puzzle theme that puzzles/themes.json does not have: "${s.id}".`);
       if (!PUZZLE_PICS[s.id]) out.push(`The puzzle theme "${s.id}" has no picture in PUZZLE_PICS (roaddata.js).`);
     }
+    if (s.kind === "plan") { once("pawn structure", s.id); if (!has(read("courses/plans/index.json").list, s.id)) out.push(`roaddata.js names a pawn structure that courses/plans/index.json does not have: "${s.id}".`); }
     if (s.kind === "course") { once("course", s.id); if (!has(index, s.id)) out.push(`roaddata.js names a course that courses/index.json does not have: "${s.id}".`); }
     if (s.kind === "book") {
       if (!has(index, s.book)) { out.push(`roaddata.js names a book that courses/index.json does not have: "${s.book}".`); continue; }

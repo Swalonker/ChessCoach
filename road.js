@@ -64,7 +64,7 @@ export function standing(games) {
 //   ["read", book, from, to]    sections of a book read to their end (coursesview.js keeps them)
 //   ["puzzles", theme]          Lichess puzzles of a theme solved at the first try
 // `train` is what the daily routine practises: the courses of your road's openings and the
-// chapters of the tactics up to your stage.
+// chapters of the tactics up to your stage, and `lines` = [{ course, id }]: the next lines against what your opponents play most.
 const DAY_KEY = "chess-coach.road-day";
 const json = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (err) { return {}; } };
 export function dayOf(t = Date.now()) {
@@ -95,9 +95,9 @@ export function dayPlan() {
   const v = json(DAY_KEY);
   return v.day === dayOf() && Array.isArray(v.steps) ? v : null;
 }
-/** Keeps today's steps ([{ id, meter, need }]) and what the routine practises. */
+/** Keeps today's steps ([{ id, meter, need, base (of a step that stays) }]) and what the routine practises. */
 export function keepDay(steps, train) {
-  const plan = { day: dayOf(), steps: steps.map((s) => ({ id: s.id, meter: s.meter, need: s.need, base: measure(s.meter) })), train };
+  const plan = { day: dayOf(), steps: steps.map((s) => ({ id: s.id, meter: s.meter, need: s.need, base: s.base ?? measure(s.meter) })), train };
   try { localStorage.setItem(DAY_KEY, JSON.stringify(plan)); } catch (err) { /* this visit only */ }
   return plan;
 }
@@ -105,7 +105,7 @@ export function keepDay(steps, train) {
 export function keepTraining(train) {
   try { localStorage.setItem(DAY_KEY, JSON.stringify({ ...json(DAY_KEY), train })); } catch (err) { /* this visit only */ }
 }
-/** What the daily routine practises on your road: { courses, chapters }, or null before the road was opened. */
+/** What the daily routine practises on your road: { courses, chapters, lines }, or null before the road was opened. */
 export const training = () => json(DAY_KEY).train || null;
 
 /**

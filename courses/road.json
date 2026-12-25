@@ -58,6 +58,16 @@
   {"title":"When the pawns say nothing","of":"The pieces","no":"10","at":29,"to":33,"n":8,"fen":"r1bq1rk1/ppp1n1bp/4n1p1/3pp3/4P3/2PPNN2/PPB2PP1/R1BQK2R w KQ - 0 14","side":"w"},
   {"title":"Your move","of":"Your turn","no":"11","at":33,"to":38,"n":9,"fen":"r3r1k1/p2q1ppp/1p3n2/n2p4/P1pP4/2P1P1N1/1BQ2PPP/4RRK1 w - - 6 18","side":"w"}
 ],
+"book-lasker-manual": [
+  {"title":"What a combination is","of":"Third Book","no":"1","at":0,"to":2,"n":7,"fen":"5rk1/3q1ppp/3p4/5PQ1/8/7P/6PK/8 w - - 0 1","side":"w"},
+  {"title":"The motifs","of":"Third Book","no":"2","at":2,"to":3,"n":15,"fen":"5q2/8/8/8/bk6/1n6/1Q6/1K2N3 w - - 0 1","side":"w"},
+  {"title":"Desperadoes, intentions and threats","of":"Third Book","no":"3","at":3,"to":4,"n":12,"fen":"4k3/1pQq4/b2P4/3B4/8/8/8/6K1 w - - 0 1","side":"w"},
+  {"title":"Combinations that recur","of":"Third Book","no":"4","at":4,"to":5,"n":11,"fen":"r1q3rk/1ppbb1pp/4Np2/p3pP2/P3P3/2N2R2/1PP1Q1PP/3R2K1 w - - 0 1","side":"w"},
+  {"title":"The critic of combinations","of":"Third Book","no":"5","at":5,"to":6,"n":8,"fen":"8/8/1p3bp1/1ppp4/1P3kP1/P1P1NP2/5K2/8 b - - 0 1","side":"b"},
+  {"title":"Power and prey","of":"Third Book","no":"6","at":6,"to":7,"n":10,"fen":"r1r5/pp1qnkpp/4Np2/3p4/8/8/PP2QPPP/2R1R1K1 w - - 0 1","side":"w"},
+  {"title":"Zugzwang, stalemate and the pawn","of":"Third Book","no":"7","at":7,"to":8,"n":14,"fen":"4k3/8/3PK3/8/8/8/8/8 b - - 0 1","side":"w"},
+  {"title":"Breaking through, and made-up combinations","of":"Third Book","no":"8","at":8,"to":9,"n":3,"fen":"r7/4bkpp/5p2/p7/bP1R4/4P3/1P3PPP/2B1NK2 b - - 0 1","side":"b"}
+],
 "book-nimzowitsch": [
   {"title":"The centre and development","of":"Part I","no":"1","at":0,"to":8,"n":24,"fen":"r1bqkbnr/pppppppp/2n5/8/8/4PN2/PPPP1PPP/RNBQKB1R b KQkq - 0 2","side":"b","last":"e2e3"},
   {"title":"The open file","of":"Part I","no":"2","at":8,"to":16,"n":11,"fen":"r1bqk2r/ppp2ppp/2np1n2/4p3/2B1P3/2NPPN2/PPP3PP/R2QK2R b KQkq - 0 7","side":"w","last":"f2e3"},
@@ -74,15 +84,5 @@
   {"title":"Overprotection and weak pawns","of":"Part II","no":"4","at":164,"to":170,"n":13,"fen":"2r1k2r/pp1bbp2/1qn1p1p1/3pPn1p/3P4/1P3NPP/PB2BPK1/RN1Q3R w k - 1 15","side":"w"},
   {"title":"Manoeuvring","of":"Part II","no":"5","at":170,"to":177,"n":20,"fen":"r2q2k1/5ppp/3p4/p1pN4/2QnP3/5P2/PP4PP/3R3K w - - 0 1","side":"w"},
   {"title":"The chess revolution of 1911 to 1914","of":"Postscript","no":"","at":177,"to":183,"n":30,"fen":"rn1qkbnr/pp2pppp/2p5/3pP3/3P4/3Q4/PPP2PPP/RNB1K1NR b KQkq - 0 5","side":"b","last":"d1d3"}
-],
-"book-lasker-manual": [
-  {"title":"What a combination is","of":"Third Book","no":"1","at":0,"to":2,"n":7,"fen":"5rk1/3q1ppp/3p4/5PQ1/8/7P/6PK/8 w - - 0 1","side":"w"},
-  {"title":"The motifs","of":"Third Book","no":"2","at":2,"to":3,"n":15,"fen":"5q2/8/8/8/bk6/1n6/1Q6/1K2N3 w - - 0 1","side":"w"},
-  {"title":"Desperadoes, intentions and threats","of":"Third Book","no":"3","at":3,"to":4,"n":12,"fen":"4k3/1pQq4/b2P4/3B4/8/8/8/6K1 w - - 0 1","side":"w"},
-  {"title":"Combinations that recur","of":"Third Book","no":"4","at":4,"to":5,"n":11,"fen":"r1q3rk/1ppbb1pp/4Np2/p3pP2/P3P3/2N2R2/1PP1Q1PP/3R2K1 w - - 0 1","side":"w"},
-  {"title":"The critic of combinations","of":"Third Book","no":"5","at":5,"to":6,"n":8,"fen":"8/8/1p3bp1/1ppp4/1P3kP1/P1P1NP2/5K2/8 b - - 0 1","side":"b"},
-  {"title":"Power and prey","of":"Third Book","no":"6","at":6,"to":7,"n":10,"fen":"r1r5/pp1qnkpp/4Np2/3p4/8/8/PP2QPPP/2R1R1K1 w - - 0 1","side":"w"},
-  {"title":"Zugzwang, stalemate and the pawn","of":"Third Book","no":"7","at":7,"to":8,"n":14,"fen":"4k3/8/3PK3/8/8/8/8/8 b - - 0 1","side":"w"},
-  {"title":"Breaking through, and made-up combinations","of":"Third Book","no":"8","at":8,"to":9,"n":3,"fen":"r7/4bkpp/5p2/p7/bP1R4/4P3/1P3PPP/2B1NK2 b - - 0 1","side":"b"}
 ]
 }

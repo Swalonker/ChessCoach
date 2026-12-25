@@ -22,7 +22,7 @@ import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pie
 import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261229u";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261229u";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261229u";
-import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229u";
+import { example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229u";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229u";
 import { ratingTiles } from "./skilltiles.js?v=20261229u";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229u";
@@ -987,11 +987,11 @@ function openImprove(part = null) {
     } }, part), part ? `/improve/${part}` : "/improve");
 }
 
-// What to work on next, on the home page: your rating in each part of the game (before any games, the
-// ladder of what decides games at a rating), the weak spot that costs you most (a position from your own games, with the move
+// What to work on next, on the home page: your rating in each part of the game (before any games, a
+// button per skill), the weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
 async function homeRecommend() {
-  // Your rung is where the Road to 2000 places you (road.js): by the rating you typed there, else by your games.
+  // Your rating is the one the Road to 2000 goes by (road.js): by the rating you typed there, else by your games.
   const now = roadStanding(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
   const spots = state.games.length ? weakSpots(state.games) : null;
   const top = spots && spots.cats[0];
@@ -1006,7 +1006,6 @@ async function homeRecommend() {
   const habit = habits && habits.list[0] ? { ...habits.list[0], pic: habits.pic } : null;
   const box = document.getElementById("home-recommend");
   if (!box) return;
-  const band = bandOf(rating, site);
   const worst = openingReport(state.games).filter((g) => g.games >= 2 && g.mistakesPerGame > 0)
     .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
   const byId = new Map(all.map((c) => [c.id, c]));
@@ -1028,8 +1027,7 @@ async function homeRecommend() {
   // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
   // lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
-    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
-      <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>`}
+    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}
     <div class="rec-go">${routineButton()}${roadButton()}</div>
     ${habit ? `<div class="rec-main">
       ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
@@ -1087,13 +1085,7 @@ async function homeRecommend() {
     track("recommend-rung");
     window.scrollTo(0, 0);
     const i = Number(b.dataset.rung);
-    if (i === 0) {
-      const loose = spots && spots.cats.find((c) => c.key === "hanging" || c.key === "free");
-      return loose ? practiseWeak(loose) : showPuzzles();
-    }
-    if (i === 1) return showPuzzles();
-    if (i === 2) return startPlans(null, "Every opening");
-    return openEndgames();
+    return go([showPuzzles, openEndgames, openPlans, openOpenings][i]);
   };
   box.querySelector(".rec-tiles").onclick = (e) => {
     const b = e.target.closest("[data-rec]");
@@ -10778,10 +10770,17 @@ function roadDeps() {
     games: () => state.games,
     // Your biggest weak spot (weakspots.js), or null.
     spot: () => { const spots = state.games.length ? weakSpots(state.games) : null; return (spots && spots.cats[0]) || null; },
+    // The part of your game with the lowest rating (skills.js), "" when it is not known.
+    weakest: () => (knownSkills() || {}).weakest || "",
     open: {
       // Today's last step: the daily routine, which practises what the road teaches (startRoutine).
       routine: () => go(() => (doneToday() ? showRoutine() : startRoutine("road"))),
       tactic: (id) => go(() => openTactics(id)),
+      plan: (id) => go(() => openPlans(`plan-${id}`)),
+      // Lines against what your opponents play, and a variation without a course against the sparring bot.
+      lines: (course, ids) => go(() => learnLines(courseDeps(), course, ids, { label: "Road to 2000", nav: "road", go: back })),
+      spar: (me, moves, title) => go(() => showCoachGame(null, null, null, { me, moves, book: sparFor(me).book, title, nav: "road", home: { label: "Road to 2000", go: back } })),
+      load: () => go(showImport),
       ending: (id) => go(() => openEndgames(id)),
       opening: (id, step) => go(() => openOpenings(id, step)),
       puzzles: (key) => go(() => openRun(key, { name: "Road to 2000", go: back })),
