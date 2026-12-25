@@ -91,6 +91,10 @@ function ratingIn(part, games, base) {
   };
 }
 
+// A strong part is shown at most this far above the rating you really have: few mistakes in a hundred games do not
+// make a club player a grandmaster. `exact` keeps the whole number, which only puts the parts in order.
+const ABOVE = 300;
+
 /**
  * Your parts: { site, base (your rating there), games, parts: [{ key, name, rating | null, exact }], weakest: key | null }.
  * Ratings are the numbers of the site you play most on. Null without a rating or without games.
@@ -102,7 +106,7 @@ export function skills(games) {
   const parts = PARTS.map(({ key, name }) => {
     const raw = ratingIn(key, list, base)?.rating ?? null;
     const exact = raw === null ? null : now.site === "chesscom" ? onChesscom(raw, "lichess") : raw;
-    return { key, name, exact, rating: exact === null ? null : Math.max(100, Math.round(exact / 50) * 50) };
+    return { key, name, exact, rating: exact === null ? null : Math.max(100, Math.round(Math.min(exact, now.rating + ABOVE) / 50) * 50) };
   });
   const known = parts.filter((p) => p.rating !== null).sort((a, b) => a.exact - b.exact);
   if (!known.length) return null;
