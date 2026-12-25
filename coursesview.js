@@ -4,16 +4,16 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261226x";
-import * as aiCoach from "./coachaccess.js?v=20261226x";
-import { BOOKS } from "./authors.js?v=20261226x";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261226x";
-import { boardSay as onBoard } from "./boardsay.js?v=20261226x";
-import { logAttempt } from "./traininglog.js?v=20261226x";
-import { follow } from "./bookfollow.js?v=20261226x";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261226x";
+import * as core from "./core.js?v=20261227k";
+import * as aiCoach from "./coachaccess.js?v=20261227k";
+import { BOOKS } from "./authors.js?v=20261227k";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261227k";
+import { boardSay as onBoard } from "./boardsay.js?v=20261227k";
+import { logAttempt } from "./traininglog.js?v=20261227k";
+import { follow } from "./bookfollow.js?v=20261227k";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261227k";
 
-const V = "20261226x";
+const V = "20261227k";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -729,9 +729,10 @@ function showBook(course, questions, to = null, at = null) {
       <div class="book-game" data-game="${line.id}"><span class="book-tag">The game</span><p class="book-score">${scoreOf(line)}</p></div>
       ${line.after && line.after.length ? `<div class="book-text book-after" data-text="after">${bookText(line.after, sideItems)}</div>` : ""}
     </div>`).join("");
+  const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
   app.view.innerHTML = `<div class="book-bar wide">
       ${who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
-      <span class="book-bar-title"><b>${esc(course.title)}</b><small>${esc(where)}</small></span>
+      <span class="book-bar-title"><b>${byName ? `<span class="book-by">${esc(byName)}</span>` : ""}${esc(course.title.slice(byName.length))}</b><small>${esc(where)}</small></span>
       ${course.audio ? `<button class="btn secondary book-read" id="book-read" aria-pressed="false">Listen</button>` : ""}
       <button class="btn secondary book-open" id="book-contents" aria-expanded="false">Contents</button>
     </div>
