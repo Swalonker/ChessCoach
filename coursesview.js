@@ -744,9 +744,10 @@ function showBook(course, questions, to = null, at = null) {
       <div class="book-game" data-game="${line.id}"><span class="book-tag">The game</span><p class="book-score">${scoreOf(line)}</p></div>
       ${line.after && line.after.length ? `<div class="book-text book-after" data-text="after">${bookText(line.after, sideItems)}</div>` : ""}
     </div>`).join("");
+  const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
   app.view.innerHTML = `<div class="book-bar wide">
       ${who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
-      <span class="book-bar-title"><b>${esc(course.title)}</b><small>${esc(where)}</small></span>
+      <span class="book-bar-title"><b>${byName ? `<span class="book-by">${esc(byName)}</span>` : ""}${esc(course.title.slice(byName.length))}</b><small>${esc(where)}</small></span>
       ${course.audio ? `<button class="btn secondary book-read" id="book-read" aria-pressed="false">Listen</button>` : ""}
       <button class="btn secondary book-open" id="book-contents" aria-expanded="false">Contents</button>
     </div>
