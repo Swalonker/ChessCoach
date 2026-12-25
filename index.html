@@ -68,11 +68,11 @@
   <!-- Dark from the first moment: the page itself shows when its style sheet has come (at the end of
        the body), and the browser need not hold everything back until then. -->
   <style>html { background: #17130f; color-scheme: dark; } body { display: none; }</style>
-  <link rel="preload" href="fonts/fonts.css?v=20261229e" as="style">
-  <link rel="preload" href="style.css?v=20261229e" as="style">
+  <link rel="preload" href="fonts/fonts.css?v=20261229i" as="style">
+  <link rel="preload" href="style.css?v=20261229i" as="style">
   <!-- The card of a first visit stands there before the app has loaded. -->
-  <link rel="modulepreload" href="pieces.js?v=20261229e" fetchpriority="high">
-  <script type="module" src="first.js?v=20261229e" fetchpriority="high"></script>
+  <link rel="modulepreload" href="pieces.js?v=20261229i" fetchpriority="high">
+  <script type="module" src="first.js?v=20261229i" fetchpriority="high"></script>
   <link rel="preload" href="fonts/karla-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/signs.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -151,17 +151,20 @@
     <nav id="nav" class="nav" aria-label="Site" hidden>
       <button id="learn-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="learn-menu">Learn <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button id="train-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="train-menu">Train <span class="caret" aria-hidden="true">&#9662;</span></button>
+      <button id="quest-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="quest-menu">Quest <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button data-view="scout">Scout</button>
       <button id="profile-tab" class="menu-tab" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu">Profile <span class="caret" aria-hidden="true">&#9662;</span></button>
       <button data-view="news">Media</button>
       <button data-view="bots" hidden>Bots</button>
       <div id="learn-menu" class="train-menu" hidden>
-        <button data-view="road">Road to 2000</button>
         <button data-view="openings">Openings</button>
         <button data-view="courses" hidden>Opening courses</button>
         <button data-view="middlegame">Middlegame</button>
         <button data-view="endgames">Endgames</button>
         <button data-view="books">Books</button>
+      </div>
+      <div id="quest-menu" class="train-menu" hidden>
+        <button data-view="road">Road to 2000</button>
         <button data-view="quest">Story</button>
       </div>
       <div id="train-menu" class="train-menu" hidden>
@@ -181,41 +184,41 @@
     <main id="view" aria-live="polite"></main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261229e">
-  <link rel="stylesheet" href="style.css?v=20261229e" onerror="document.body.style.display = 'block'">
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261229i">
+  <link rel="stylesheet" href="style.css?v=20261229i" onerror="document.body.style.display = 'block'">
   <!-- Every module app.js needs, asked for at once instead of one import after another. -->
-  <link rel="modulepreload" href="advice.js?v=20261229e">
-  <link rel="modulepreload" href="strategy.js?v=20261229e">
-  <link rel="modulepreload" href="core.js?v=20261229e">
-  <link rel="modulepreload" href="chess.js?v=20261229e">
-  <link rel="modulepreload" href="position.js?v=20261229e">
-  <link rel="modulepreload" href="facts.js?v=20261229e">
-  <link rel="modulepreload" href="insight.js?v=20261229e">
-  <link rel="modulepreload" href="courses.js?v=20261229e">
-  <link rel="modulepreload" href="coachaccess.js?v=20261229e">
-  <link rel="modulepreload" href="routine.js?v=20261229e">
-  <link rel="modulepreload" href="whatsnew.js?v=20261229e">
-  <link rel="modulepreload" href="install.js?v=20261229e">
-  <link rel="modulepreload" href="vibrate.js?v=20261229e">
-  <link rel="modulepreload" href="coachgame.js?v=20261229e">
-  <link rel="modulepreload" href="account.js?v=20261229e">
-  <link rel="modulepreload" href="config.js?v=20261229e">
-  <link rel="modulepreload" href="bots.js?v=20261229e">
-  <link rel="modulepreload" href="mypuzzles.js?v=20261229e">
-  <link rel="modulepreload" href="quest.js?v=20261229e">
-  <link rel="modulepreload" href="spar.js?v=20261229e">
-  <link rel="modulepreload" href="accountview.js?v=20261229e">
-  <link rel="modulepreload" href="dropin.js?v=20261229e">
-  <link rel="modulepreload" href="openings.js?v=20261229e">
-  <link rel="modulepreload" href="endgames.js?v=20261229e">
-  <link rel="modulepreload" href="profile.js?v=20261229e">
-  <link rel="modulepreload" href="recommend.js?v=20261229e">
-  <link rel="modulepreload" href="skilltiles.js?v=20261229e">
-  <link rel="modulepreload" href="sites.js?v=20261229e">
-  <link rel="modulepreload" href="road.js?v=20261229e">
-  <link rel="modulepreload" href="weakspots.js?v=20261229e">
-  <link rel="modulepreload" href="store.js?v=20261229e">
-  <link rel="modulepreload" href="traininglog.js?v=20261229e">
+  <link rel="modulepreload" href="advice.js?v=20261229i">
+  <link rel="modulepreload" href="strategy.js?v=20261229i">
+  <link rel="modulepreload" href="core.js?v=20261229i">
+  <link rel="modulepreload" href="chess.js?v=20261229i">
+  <link rel="modulepreload" href="position.js?v=20261229i">
+  <link rel="modulepreload" href="facts.js?v=20261229i">
+  <link rel="modulepreload" href="insight.js?v=20261229i">
+  <link rel="modulepreload" href="courses.js?v=20261229i">
+  <link rel="modulepreload" href="coachaccess.js?v=20261229i">
+  <link rel="modulepreload" href="routine.js?v=20261229i">
+  <link rel="modulepreload" href="whatsnew.js?v=20261229i">
+  <link rel="modulepreload" href="install.js?v=20261229i">
+  <link rel="modulepreload" href="vibrate.js?v=20261229i">
+  <link rel="modulepreload" href="coachgame.js?v=20261229i">
+  <link rel="modulepreload" href="account.js?v=20261229i">
+  <link rel="modulepreload" href="config.js?v=20261229i">
+  <link rel="modulepreload" href="bots.js?v=20261229i">
+  <link rel="modulepreload" href="mypuzzles.js?v=20261229i">
+  <link rel="modulepreload" href="quest.js?v=20261229i">
+  <link rel="modulepreload" href="spar.js?v=20261229i">
+  <link rel="modulepreload" href="accountview.js?v=20261229i">
+  <link rel="modulepreload" href="dropin.js?v=20261229i">
+  <link rel="modulepreload" href="openings.js?v=20261229i">
+  <link rel="modulepreload" href="endgames.js?v=20261229i">
+  <link rel="modulepreload" href="profile.js?v=20261229i">
+  <link rel="modulepreload" href="recommend.js?v=20261229i">
+  <link rel="modulepreload" href="skilltiles.js?v=20261229i">
+  <link rel="modulepreload" href="sites.js?v=20261229i">
+  <link rel="modulepreload" href="road.js?v=20261229i">
+  <link rel="modulepreload" href="weakspots.js?v=20261229i">
+  <link rel="modulepreload" href="store.js?v=20261229i">
+  <link rel="modulepreload" href="traininglog.js?v=20261229i">
   <script>
     // What stands on the page when the site or a page of it did not come.
     function tryAgain(what, again) {
@@ -236,7 +239,7 @@
       }).catch(ask);
     }
   </script>
-  <script type="module" src="app.js?v=20261229e" onerror="noApp(this)"></script>
+  <script type="module" src="app.js?v=20261229i" onerror="noApp(this)"></script>
   <script>
     // A book that comes with its address opens at its board: on a phone the board and the page fill the screen together.
     var bar = innerWidth < 900 && document.querySelector(".book-bar");
@@ -249,7 +252,7 @@
   <!--words--><noscript>
     <h1>Your games become puzzles</h1>
     <p>Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.</p>
-    <ul><li><a href="/road">Road to 2000</a></li><li><a href="/openings">Openings</a></li><li><a href="/courses">Opening courses</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/squares">Learn the squares</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+    <ul><li><a href="/road">Road to 2000</a></li><li><a href="/openings">Openings</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/squares">Learn the squares</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
   </noscript><!--/words-->
 </body>
 </html>

@@ -1,20 +1,21 @@
-// The Courses pages: the list of courses, one course's chapters, and the board
+// The courses and the books: your repertoire, one course's chapters, and the board
 // where you learn a line or review it from memory. The data and the review
 // schedule are in courses.js.
 //
-// app.js hands in what these pages need (see showCourses).
+// app.js hands in what these pages need (courseDeps there).
 
-import * as core from "./core.js?v=20261229e";
-import * as aiCoach from "./coachaccess.js?v=20261229e";
-import { BOOKS } from "./authors.js?v=20261229e";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229e";
-import { boardSay as onBoard } from "./boardsay.js?v=20261229e";
-import { logAttempt } from "./traininglog.js?v=20261229e";
-import { follow } from "./bookfollow.js?v=20261229e";
-import * as bookEdits from "./bookedits.js?v=20261229e";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229e";
+import * as core from "./core.js?v=20261229i";
+import * as aiCoach from "./coachaccess.js?v=20261229i";
+import { BOOKS } from "./authors.js?v=20261229i";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229i";
+import { boardSay as onBoard } from "./boardsay.js?v=20261229i";
+import { logAttempt } from "./traininglog.js?v=20261229i";
+import { follow } from "./bookfollow.js?v=20261229i";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261229i";
+import * as bookEdits from "./bookedits.js?v=20261229i";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229i";
 
-const V = "20261229e";
+const V = "20261229i";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -143,80 +144,11 @@ function stop() {
   run = null;
 }
 
-// ------------------------------------------------------------ the list
-/** deps: { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard } */
-export async function showCourses(deps) {
-  app = deps;
-  stop();
-  app.setNav("courses");
-  app.track("view-courses");
-  app.loading();
-  let all;
-  try { all = await loadIndex(); } catch (err) {
-    app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
-    document.getElementById("retry").onclick = () => showCourses(deps);
-    return;
-  }
-  if (run) return;
-  const side = sideFilter();
-  const shown = all.filter((c) => c.group !== "book" && (side === "all" || c.endgames || c.group === "tactics" || c.side === side));
-  const reps = shown.filter((c) => c.group === "repertoire"), tactics = shown.filter((c) => c.group === "tactics");
-  const ends = shown.filter((c) => c.endgames && c.group !== "repertoire" && c.group !== "tactics");
-  const rest = shown.filter((c) => c.group !== "repertoire" && c.group !== "tactics" && c.group !== "book" && !ends.includes(c));
-  const pick = (v, label) => `<button class="side-pick${side === v ? " on" : ""}" data-side="${v}" aria-pressed="${side === v}">${label}</button>`;
-  app.view.innerHTML = streakCard() + `<div class="side-picks">${pick("all", "All")}${pick("w", "White")}${pick("b", "Black")}</div>`
-    + `<div id="my-rep"></div><div id="for-style"></div>`
-    + (reps.length ? fold("reps", "Repertoires", reps.length, rows(reps)) : "")
-    + (rest.length ? fold("rest", reps.length ? "More courses" : "Courses", rest.length, rows(rest)) : "");
-  // Learn is split by phase of the game (Sebastian, 2026-12-22): this page holds the
-  // openings; tactics courses are on Middlegame, endgame courses on the Endgames page.
-  void tactics; void ends;
-  wire(all);
-  wireFolds();
-  const lib = document.getElementById("endgame-library");
-  if (lib && app.endgames) lib.onclick = app.endgames;
-  for (const b of app.view.querySelectorAll("[data-side]")) b.onclick = () => { sideFilter(b.dataset.side); showCourses(deps); };
-  myRepertoire(all.filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book" && (side === "all" || c.side === side)));
-  forYourStyle(all, side);
-}
+// ------------------------------------------------------------ the lists of courses
+/* The opening courses are listed on the Openings page (openpath.js), the tactics courses on Middlegame (tacticspath.js),
+   the endgame courses on Endgames. deps: { view, setNav, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard } */
 
-// ---- Middlegame (Learn menu): the tactics courses, one row each.
-export async function showMiddlegame(deps) {
-  app = deps;
-  stop();
-  app.setNav("middlegame", { sub: "courses", name: "Middlegame courses" });   // Learn > Middlegame itself is the tactics path (tacticspath.js)
-  app.track("view-middlegame");
-  app.loading();
-  let all;
-  try { all = await loadIndex(); } catch (err) {
-    app.view.innerHTML = `<div class="card"><h2>The courses did not load</h2><button class="btn" id="retry">Try again</button></div>`;
-    document.getElementById("retry").onclick = () => showMiddlegame(deps);
-    return;
-  }
-  if (run) return;
-  const tactics = all.filter((c) => c.group === "tactics" && c.kind !== "Endgame tactics");
-  app.view.innerHTML = `<h2 class="section">Middlegame${newTag("tactics-courses")}</h2>${rows(tactics)}
-    ${app.tactics ? `<button class="btn quiet spaced" id="mg-path">&#8249; Middlegame tactics</button>` : ""}`;
-  wire(all);
-  if (app.tactics) document.getElementById("mg-path").onclick = () => app.tactics();
-}
-
-// ---- The endgame courses, as rows at the top of the Endgames page.
-export async function mountEndgameCourses(deps, box) {
-  app = deps;
-  let all;
-  try { all = await loadIndex(); } catch (err) { return; }
-  if (!box.isConnected) return;
-  const ends = all.filter((c) => c.endgames && c.group !== "repertoire" && c.group !== "book" && (c.group !== "tactics" || c.kind === "Endgame tactics"));
-  if (!ends.length) return;
-  box.innerHTML = `<h3 class="section">Courses</h3>${rows(ends)}`;
-  box.hidden = false;
-  wire(all, box);
-}
-
-// ---- Every part of the Courses page is a drop-down that remembers whether it was
-// open (Sebastian, 2026-12-21: "there's too much. I need that the repertoire is also
-// a drop down, and it just has to be a little bit more compact"). A course is one row.
+// ---- A drop-down that remembers whether it was open.
 const FOLDS_KEY = "chess-coach.course-folds";
 function folds() { try { return JSON.parse(localStorage.getItem(FOLDS_KEY)) || {}; } catch (err) { return {}; } }
 function fold(id, title, count, body, open = false) {
@@ -225,46 +157,20 @@ function fold(id, title, count, body, open = false) {
     <summary><span class="fold-name">${title}</span>${count ? `<span class="fold-count">${count}</span>` : ""}<span class="fold-caret" aria-hidden="true">▾</span></summary>
     ${body}</details>`;
 }
-function wireFolds(root = app.view) {
-  for (const d of root.querySelectorAll("details.fold")) d.ontoggle = () => {
-    const all = folds();
-    all[d.dataset.fold] = d.open;
-    try { localStorage.setItem(FOLDS_KEY, JSON.stringify(all)); } catch (err) { /* this visit only */ }
-  };
-}
-function rows(courses) {
-  return `<div class="card my-rep">${courses.map((c) => {
-    const s = status(c), book = BOOKS[c.teacher];
-    return `<button class="rep-row" data-open="${c.id}">
-      ${book ? `<span class="rep-cover course-author"><img src="${book.face}?v=${V}" alt="${book.name}"></span>`
-        : c.cover ? `<span class="rep-cover">${app.stillBoard(c.cover, c.side)}</span>` : ""}
-      <span class="rep-what"><b>${esc(c.title)}${newTag(`course-${c.id}`)}</b>
-        <span class="rep-bar learned"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></span>
-        <span class="rep-num">${kindOf(c)} · ${s.learned}/${s.total} lines${s.due.length ? ` · <em class="rep-due">Review ${s.due.length}</em>` : ""}</span></span>
-      <span class="course-go" aria-hidden="true">›</span>
-    </button>`;
-  }).join("")}</div>`;
-}
-
-// Endgames sit with the courses (Sebastian, 2026-12-21): the endgame courses, then
-// the Endgames page (endings played out against the engine) as the last row.
-
 // ---- For your style: per colour (and per first move for Black) the repertoire
 // course nearest to how you play, by the Profile's three meters.
-function forYourStyle(all, side) {
-  const box = document.getElementById("for-style");
-  const me = box && app.style ? app.style() : null;
-  if (!me) return;
-  const groups = [["w", null, "For White"], ["b", "e4", "Against 1.e4"], ["b", "d4", "Against 1.d4"]]
-    .filter(([s]) => side === "all" || side === s);
+function forYourStyle(all) {
+  const me = app.style ? app.style() : null;
+  if (!me) return "";
+  const groups = [["w", null, "For White"], ["b", "e4", "Against 1.e4"], ["b", "d4", "Against 1.d4"]];
   const far = (c) => c.style.at.reduce((d, v, i) => d + (v - me.at[i]) ** 2, 0)
     + (me.key === "allrounder" || c.style.fits.includes(me.key) ? 0 : 400);
   const picks = groups.map(([s, against, label]) => {
     const list = all.filter((c) => c.style && c.side === s && (!against || c.against === against));
     return list.length ? { c: list.reduce((a, b) => (far(b) < far(a) ? b : a)), label } : null;
   }).filter(Boolean);
-  if (!picks.length) return;
-  box.innerHTML = fold("style", `For your style${newTag("style-openings")}`, 0, `<div class="card my-rep for-style">
+  if (!picks.length) return "";
+  return `<div class="card my-rep for-style">
     <p class="eyebrow">${esc(me.name)} · like ${esc(me.gm)}</p>
     ${picks.map(({ c, label }) => {
       const s = status(c);
@@ -276,31 +182,28 @@ function forYourStyle(all, side) {
       </span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
-    }).join("")}</div>`);
-  wireFolds(box);
-  for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
+    }).join("")}</div>`;
 }
 
-// ---- Your repertoire: per opening, the lines you learned and how often you played it.
-async function myRepertoire(courses) {
-  const box = document.getElementById("my-rep");
-  if (!box) return;
+/**
+ * Your repertoire, for the Openings page: { streak (html), rows ([html]: per opening the lines you learned and how
+ * often you played it, the most used first), style (html: the courses that fit how you play) }. A row and a course of
+ * your style are buttons with data-open="<course id>".
+ */
+export async function yourRepertoire(deps) {
+  app = deps;
+  const all = (await loadIndex()).filter((c) => !c.endgames && c.group !== "tactics" && c.group !== "book");
   const games = app.games ? app.games() : [];
   let lines = {};
   if (games.length) { try { lines = await loadBook(); } catch (err) { lines = {}; } }
-  if (!box.isConnected) return;
-  const rows = courses.map((c) => {
-    const s = status(c);
-    const u = lines[c.id] ? used(lines[c.id], c.side, games) : { games: 0 };
-    return { c, s, u };
-  }).filter((r) => r.s.learned || r.u.games)
+  const found = all.map((c) => ({ c, s: status(c), u: lines[c.id] ? used(lines[c.id], c.side, games) : { games: 0 } }))
+    .filter((r) => r.s.learned || r.u.games)
     .sort((x, y) => (y.u.games + y.s.learned) - (x.u.games + x.s.learned));
-  if (!rows.length) { box.innerHTML = ""; return; }
-  const most = Math.max(1, ...rows.map((r) => r.u.games));
-  box.innerHTML = fold("mine", `Your repertoire${newTag("your-repertoire")}`, rows.length, `<div class="card my-rep">${rows.map((r) => {
-    const practice = [`${r.s.learned}/${r.s.total} lines`];
+  const most = Math.max(1, ...found.map((r) => r.u.games));
+  const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
+  const rows = found.map((r) => {
+    const practice = [`${r.s.learned}/${r.s.total} lines`, ...(r.s.due.length ? [`<em class="rep-due">Review ${r.s.due.length}</em>`] : [])];
     const play = r.u.games ? [plural(r.u.games, "game"), `${r.u.score}% score`, `book to move ${r.u.move}`] : ["Not in your games yet"];
-    const parts = (list) => list.map((t) => `<span>${t}</span>`).join(" · ");
     return `<button class="rep-row" data-open="${r.c.id}">
       ${r.c.cover ? `<span class="rep-cover">${app.stillBoard(r.c.cover, r.c.side)}</span>` : ""}
       <span class="rep-what"><b>${esc(r.c.title)}</b>
@@ -308,19 +211,8 @@ async function myRepertoire(courses) {
         <span class="rep-bar played"><i style="width:${Math.round((100 * r.u.games) / most)}%"></i></span><span class="rep-num">${parts(play)}</span></span>
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
-  }).join("")}</div>`, true);
-  wireFolds(box);
-  for (const b of box.querySelectorAll("[data-open]")) b.onclick = () => showCourse(app, b.dataset.open);
-}
-
-/** The colour filter on the Courses page: "all", "w" or "b", kept between visits. */
-function sideFilter(set) {
-  const KEY = "chess-coach.course-side";
-  try {
-    if (set) localStorage.setItem(KEY, set);
-    const v = localStorage.getItem(KEY);
-    return v === "w" || v === "b" ? v : "all";
-  } catch (err) { return set || "all"; }
+  });
+  return { streak: rows.length ? streakCard() : "", rows, style: forYourStyle(all) };
 }
 
 // ---- The daily streak: a flame, the days in a row, and the last seven days.
@@ -386,9 +278,9 @@ export async function showCourse(deps, id) {
   // Back to the page the course is listed on: Openings, Middlegame or Endgames.
   document.getElementById("all-courses").onclick = async () => {
     const entry = (await loadIndex().catch(() => [])).find((c) => c.id === course.id) || {};
-    if (entry.group === "tactics" && entry.kind !== "Endgame tactics") showMiddlegame(app);
+    if (entry.group === "tactics" && entry.kind !== "Endgame tactics") app.tactics();
     else if (entry.endgames && entry.group !== "repertoire" && app.endgames) app.endgames();
-    else showCourses(app);
+    else app.openings();
   };
 }
 
@@ -647,7 +539,16 @@ function bookAt(course) {
   return Math.min(Math.max(at, 0), course.chapters.length - 1);
 }
 
-/** The Books page: every book, on its own (Train menu). */
+// The bar over the Books page: what a book is about. A book can be about two things.
+const BOOK_KINDS = [
+  { id: "all", name: "All", icon: "KQ" },
+  { id: "basics", name: "Basics", icon: "P", books: ["book-capablanca"] },
+  { id: "openings", name: "Openings", icon: "N", books: ["book-lasker"] },
+  { id: "tactics", name: "Tactics", icon: "Q", books: ["book-lasker-manual"] },
+  { id: "strategy", name: "Strategy", icon: "B", books: ["book-plan", "book-nimzowitsch"] },
+  { id: "endgames", name: "Endgames", icon: "R", books: ["book-endgame", "book-capablanca"] },
+];
+/** The Books page: every book, on its own (Learn menu). */
 export async function showBooks(deps) {
   app = deps;
   stop();
@@ -663,8 +564,15 @@ export async function showBooks(deps) {
   }
   if (run) return;
   const books = all.filter((c) => c.group === "book");
-  app.view.innerHTML = `<h2 class="section">Books${newTag("books-menu")}</h2>${books.map(card).join("")}`;
-  wire(all);
+  const listOf = (kind) => (kind.books ? kind.books.map((id) => books.find((b) => b.id === id)).filter(Boolean) : books);
+  const kinds = BOOK_KINDS.map((k) => ({ ...k, n: String(listOf(k).length) }));
+  const draw = (at) => {
+    const kind = kinds.find((k) => k.id === at) || kinds[0];
+    app.view.innerHTML = `${bar(kinds, kind.id, true)}<h2 class="section">${kind.books ? kind.name : "Books"}${newTag("books-bar")}</h2>${listOf(kind).map(card).join("")}`;
+    wire(all);
+    wireBar(app.view, (id) => draw(kindAt("books", id)));
+  };
+  draw(kindAt("books"));
 }
 
 // One piece of the book's text: a paragraph, a principle the author stresses, or a side line.
@@ -718,7 +626,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261229e");
+const editorCode = () => import("./bookeditor.js?v=20261229i");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -3700,7 +3608,7 @@ export async function showFirstLines(deps, skip) {
   wire(all);
   for (const b of app.view.querySelectorAll("[data-learn]")) {
     const learn = b.onclick, c = all.find((x) => x.id === b.dataset.learn);
-    b.onclick = () => { if (c && c.side) sideFilter(c.side); learn(); };
+    b.onclick = learn;
   }
   document.getElementById("first-skip").onclick = skip;
 }

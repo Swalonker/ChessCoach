@@ -5,6 +5,7 @@
 // look and remembers which steps are done.
 //
 // Markup (style.css, block "learning paths"):
+//   .end-kinds > .end-kind[data-kind]   the bar over a pick page: a small picture, a name, how far you are
 //   .path-pick                    the pick page: .path-pick-board (a board on top or
 //                                 at the left) and .path-tiles (what you can pick)
 //   .path-tile[data-path-pick]    one thing to learn: picture, name, a line under it
@@ -13,7 +14,8 @@
 //   .path-steps > .path-step[data-path-step]   the numbered steps
 //   .path-body#path-body          the open step
 
-import { logAttempt } from "./traininglog.js?v=20261229e";
+import { logAttempt } from "./traininglog.js?v=20261229i";
+import { PIECES } from "./pieces.js?v=20261229i";
 
 const KEY = "chess-coach.paths";   // { "<area>:<id>": { done: [step ids], at: step id, t: when } }
 
@@ -49,6 +51,44 @@ export function started(area) {
   return Object.entries(read()).filter(([k]) => k.startsWith(area + ":"))
     .map(([k, p]) => ({ id: k.slice(area.length + 1), done: p.done || [], at: p.at || "", t: p.t || 0 }))
     .sort((a, b) => b.t - a.t);
+}
+
+/**
+ * The bar over a pick page: what kinds there are, one of them open (Sebastian, 2026-12-25, about the one on
+ * Endgames: "Is there a way you can do the same for middle game and openings? And perhaps also for books?").
+ * list: [{ id, name, icon (letters of pieces, or html), n (a short count) }].
+ */
+export function bar(list, at, page = false) {
+  return `<div class="end-kinds${page ? " page-bar" : ""}" role="tablist">${list.map((k) => `<button class="end-kind${k.id === at ? " on" : ""}" data-kind="${esc(k.id)}" role="tab" aria-selected="${k.id === at}">
+      <span class="end-kind-icon">${k.icon.startsWith("<") ? k.icon : [...k.icon].map((p) => PIECES[p]).join("")}</span>
+      <b>${esc(k.name)}</b><small>${esc(k.n)}</small></button>`).join("")}</div>`;
+}
+/** onKind(id) when a kind is tapped. The open one is moved into view where the bar is wider than the screen. */
+export function wireBar(root, onKind) {
+  const box = root.querySelector(".end-kinds"), on = box && box.querySelector(".on");
+  if (!box) return;
+  for (const b of box.querySelectorAll("[data-kind]")) b.onclick = () => onKind(b.dataset.kind);
+  if (on) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+}
+/** The kind that was open on a page, for this visit. */
+export function kindAt(area, set) {
+  try {
+    if (set) sessionStorage.setItem(`chess-coach.${area}-kind`, set);
+    return sessionStorage.getItem(`chess-coach.${area}-kind`) || "";
+  } catch (err) { return set || ""; }
+}
+
+const RESULT = { Win: "won", Draw: "drawn", Loss: "lost" };
+/** Your results as one bar: won, drawn, lost. games: [{ result: "Win" | "Draw" | "Loss" }]. */
+export function resultBar(games) {
+  const of = (r) => games.filter((g) => g.result === r).length;
+  return `<div class="end-bar" aria-label="${games.length} games">${Object.keys(RESULT).filter(of).map((r) =>
+    `<span class="${RESULT[r]}" style="flex:${of(r)}"><b>${of(r)}</b> ${RESULT[r]}</span>`).join("")}</div>`;
+}
+/** The same in a few words, for a tile: "12 games · 58%". */
+export function resultWords(games) {
+  const known = games.filter((g) => RESULT[g.result]), points = known.reduce((n, g) => n + (g.result === "Win" ? 1 : g.result === "Draw" ? 0.5 : 0), 0);
+  return known.length ? `${known.length} game${known.length === 1 ? "" : "s"} · ${Math.round((100 * points) / known.length)}%` : "";
 }
 
 /**
