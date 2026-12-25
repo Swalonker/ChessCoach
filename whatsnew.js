@@ -169,6 +169,7 @@ export const NEW = [
   { id: "plans-kid", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the King's Indian chain, your storm against his c5" },
   { id: "plans-italian", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the quiet Italian, your knight on f5 and the right moment for d4" },
   { id: "routine-quiz", date: "2026-12-25", view: "routine", title: "Daily routine: a mixed quiz at your level, and you can stop and go on later" },
+  { id: "routine-tiles", date: "2026-12-25", view: "routine", title: "Daily routine: a new look, with today's six steps on boards, in any order you like" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

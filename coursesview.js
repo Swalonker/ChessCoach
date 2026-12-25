@@ -4,17 +4,18 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261229e";
-import * as aiCoach from "./coachaccess.js?v=20261229e";
-import { BOOKS } from "./authors.js?v=20261229e";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229e";
-import { boardSay as onBoard } from "./boardsay.js?v=20261229e";
-import { logAttempt } from "./traininglog.js?v=20261229e";
-import { follow } from "./bookfollow.js?v=20261229e";
-import * as bookEdits from "./bookedits.js?v=20261229e";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229e";
+import * as core from "./core.js?v=20261229j";
+import * as aiCoach from "./coachaccess.js?v=20261229j";
+import { BOOKS } from "./authors.js?v=20261229j";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261229j";
+import { boardSay as onBoard } from "./boardsay.js?v=20261229j";
+import { logAttempt } from "./traininglog.js?v=20261229j";
+import { routineStrip } from "./routine.js?v=20261229j";
+import { follow } from "./bookfollow.js?v=20261229j";
+import * as bookEdits from "./bookedits.js?v=20261229j";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261229j";
 
-const V = "20261229e";
+const V = "20261229j";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -718,7 +719,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261229e");
+const editorCode = () => import("./bookeditor.js?v=20261229j");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2267,12 +2268,6 @@ export async function learnLines(deps, courseId, lineIds, home) {
   if (run) run.home = home;
 }
 
-// The routine's steps as dots over the board: done, now, still to come.
-function routineStrip(h) {
-  return `<ol class="routine-strip" aria-label="${esc(h.stages[h.stage])}">${h.stages.map((name, i) =>
-    `<li class="${i < h.stage ? "done" : i === h.stage ? "now" : ""}"><i></i><span>${esc(name)}</span></li>`).join("")}</ol>`;
-}
-
 // How many moves of `line` match a line of the course you have already learned.
 function knownPrefix(course, line) {
   let best = 0;
@@ -2301,7 +2296,7 @@ function showLine() {
       <div class="track"><i style="width:${(100 * run.pos) / run.lines.length}%"></i></div>
       <span class="label">${run.mode === "learn" ? "New line" : "Line"} ${run.pos + 1} of ${run.lines.length}</span>
     </div>`}
-    <p class="category">${run.routine && run.tactics ? `${esc(run.routine.eyebrow || "Daily routine")} · ${esc(run.routine.label)}`
+    <p class="category">${run.routine && run.tactics ? [run.routine.eyebrow, run.routine.label].filter(Boolean).map(esc).join(" · ")
       : `${esc(course.title)} · <span class="cat-chapter">${esc(chapter.title)}</span><b class="cat-line">${esc(line.name)}</b>`}</p>
     <div class="board-wrap">
       <div id="board"></div>
