@@ -1,0 +1,27 @@
+// You are Black in all of it: hold your third rank, go to the back when the pawn has stepped.
+// The last two are about the rook that only waits on the back rank: lost with an f-pawn, a draw with a g-pawn.
+export default { me: "b", pages: [
+  { head: "The king is there already", say: "White's king stands on your third rank, and Rh8+ would win your rook. What now?",
+    fen: "r3k3/7R/3K4/4P3/8/8/8/8 b - - 0 1", truth: "draw", draw: ["w:h7h8"],
+    ask: { play: "Ra6+", yes: "The check drives the king off the rank, and now the rank is yours.",
+      no: { "*": "The king stays on d6. Then Rh8+ or the pawn's next step decides it, because your king cannot leave the back rank." }, lane: "a6-h6" } },
+  { head: "The pawn is one step further", say: "Your rook holds the third rank. Is that enough here?",
+    fen: "4k3/7R/r3PK2/8/8/8/8/8 b - - 0 1", truth: "loss",
+    ask: { pick: ["It holds", "It loses"], right: 1,
+      yes: "Too late. The pawn on e6 shields its king from your rook, so you have no check, and Rh8 is mate.",
+      no: "It loses. The pawn stands in the way of your checks along the rank, and White's rook gives mate on h8.", draw: ["w:h7h8"] } },
+  { head: "The pawn has stepped", say: "The pawn has just come to d6. Tap a square where your rook belongs now.",
+    fen: "3k4/7R/3P2r1/2K5/8/8/8/8 b - - 0 1", truth: "draw", draw: ["s:d6"],
+    ask: { tap: "g1 g2 g3 g4", yes: "Down the board, behind the king. With the pawn on d6 it has nothing left to hide behind.",
+      no: "From there you cannot check from behind, and White's king walks up beside its pawn.", after: "Rg1", draw: ["yb:g1c1"] } },
+  { head: "Waiting on the back rank", say: "Your rook only guards the back rank here. Does that hold against an f-pawn?",
+    fen: "1r4k1/R7/5PK1/8/8/8/8/8 b - - 0 1", truth: "loss",
+    ask: { pick: ["It holds", "It loses"], right: 1,
+      yes: "White's rook changes sides: Rg7+, then Rh7, and the pawn goes through on f7.",
+      no: "It loses. White's rook changes sides, first Rg7+ and then Rh7, and the pawn goes through.", draw: ["w:a7g7", "yw:g7h7"] } },
+  { head: "One file to the side", say: "The same defence, but against a g-pawn. Does it hold now?",
+    fen: "1r4k1/R7/6PK/8/8/8/8/8 b - - 0 1", truth: "draw",
+    ask: { pick: ["It holds", "It loses"], right: 0,
+      yes: "Behind the g-pawn the board ends: White's rook has no room to come round the other side. So here waiting is enough.",
+      no: "It holds. With the f-pawn White's rook came round to the other side, but behind a g-pawn the board ends." } },
+] };

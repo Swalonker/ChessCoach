@@ -14,13 +14,13 @@
 // away (result "d": only a draw, "l": lost; why: his words, or nothing). "=" is what your move
 // keeps ("w" a win, "d" a draw), "?" the moves that are not clear; every other move keeps it too.
 // Run it after a change to a move you find.
-import { spawn } from "node:child_process";
 import { cpus } from "node:os";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { Chess } from "../chess.js";
 import { SCENARIOS } from "../endgames.js";
 import { END_CLASSICS } from "../endclassics.js";
 import { whyNot } from "../core.js";
+import { MATE, engine, men, result } from "./endtables.mjs";
 
 const args = process.argv.slice(2), ALL = args.includes("--all"), ANSWERS = args.includes("--answers");
 const ANSWER_FILE = new URL("../courses/end-answers.json", import.meta.url);
@@ -30,34 +30,10 @@ const ids = args.filter((a) => END_CLASSICS[a]);
 const LONG = 95;          // characters: three lines beside the coach on a phone
 const MARKS = 2;          // drawings on one board; more only as one figure (rings, or a road of arrows)
 const WON = 350;          // centipawns from which an ending is simply won
-const MATE = 30000;       // a mate in n moves counts as MATE - n (a win from the tables: at most 20000)
 
 let bad = 0;
 const fail = (id, what) => { bad += 1; console.log(`  ✗ ${id}: ${what}`); };
 
-// ---- an engine; several run side by side
-function engine() {
-  const sf = spawn("/usr/games/stockfish");
-  let buf = "", waiting = null;
-  sf.stdout.on("data", (d) => { buf += d; if (waiting && waiting.test.test(buf)) { const w = waiting; waiting = null; const out = buf; buf = ""; w.done(out); } });
-  const send = (cmd, until) => new Promise((done) => { waiting = until ? { test: until, done } : null; sf.stdin.write(cmd + "\n"); if (!until) done(""); });
-  return {
-    async init() { await send("uci", /uciok/); await send("setoption name Hash value 64"); if (TABLES) await send(`setoption name SyzygyPath value ${TABLES}`); await send("isready", /readyok/); },
-    /** The moves of a position with their scores for the side to move, best first: [{ uci, cp, pv }]. */
-    async moves(fen, n, only = "", depth = DEPTH) {
-      buf = "";
-      await send(`setoption name MultiPV value ${n}`);
-      await send(`position fen ${fen}`);
-      const out = await send(`go depth ${depth}${only ? ` searchmoves ${only}` : ""}`, /bestmove \S+/), got = {};
-      for (const l of out.split("\n")) {
-        const m = l.match(/multipv (\d+) score (cp|mate) (-?\d+).* pv ((\S+).*)/);
-        if (m) got[m[5]] = { uci: m[5], pv: m[4].trim().split(" "), mate: m[2] === "mate" ? Number(m[3]) : null, cp: m[2] === "cp" ? Number(m[3]) : (Number(m[3]) > 0 ? MATE : -MATE) - Number(m[3]) };
-      }
-      return Object.values(got).sort((a, b) => b.cp - a.cp);
-    },
-    quit() { sf.stdin.write("quit\n"); },
-  };
-}
 /** As good as the best move? A second, deeper look before the answer is no. */
 async function good(sf, fen, uci, best) {
   const own = (await sf.moves(fen, 1, uci))[0].cp;
@@ -126,8 +102,6 @@ function questions(id) {
 }
 
 // ---- the coach's answers to wrong moves
-/** Won, drawn or lost (1, 0, -1) for the side to move; null when that is not clear. */
-const result = (cp) => (cp >= 250 ? 1 : cp <= -250 ? -1 : Math.abs(cp) <= 70 ? 0 : null);
 /** Reasons that do not say why a win or a draw is gone: the result alone says more. */
 const WEAK = /^The answer is|something to win|open .-file|more to win|to the middle of the board|becomes a (rook|bishop|knight)|=Q\+? their .-pawn becomes a queen|attacks your \w+ on \w\d\.$/;
 /** A look at a position as core.js wants it: scores from White's side, the line after the move. */
@@ -135,7 +109,7 @@ const seen = (x, turn) => ({ cp: (turn === "w" ? 1 : -1) * Math.max(-10000, Math
 const move = (b, uci) => b.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 async function answersTo(sf, q) {
   // With five men or fewer the tables know the result, so the engine only looks for the line.
-  const b = new Chess(q.fen), turn = b.turn(), few = TABLES && q.fen.split(" ")[0].replace(/[^a-z]/gi, "").length <= 5, depth = few ? 14 : DEPTH;
+  const b = new Chess(q.fen), turn = b.turn(), few = TABLES && men(q.fen) <= 5, depth = few ? 14 : DEPTH;
   const list = await sf.moves(q.fen, b.moves().length, "", depth), out = {}, unclear = [];
   const right = list.find((x) => x.uci === q.uci), was = result(right.cp);
   if (was !== null) out["="] = was > 0 ? "w" : "d";
@@ -191,7 +165,7 @@ const book = existsSync(ANSWER_FILE) ? JSON.parse(readFileSync(ANSWER_FILE, "utf
 if (ANSWERS) for (const id of want) book[id] = {};
 else for (const id of want) checkAnswers(id, todo.filter((q) => q.id === id), book[id] || {});
 await Promise.all(Array.from({ length: Math.min(cpus().length, 4) }, async () => {
-  const sf = engine();
+  const sf = engine(TABLES, DEPTH);
   await sf.init();
   for (let q = todo.shift(); q; q = todo.shift()) {
     const name = `ply ${q.ply} ${q.san}`, b = new Chess(q.fen);

@@ -3578,8 +3578,9 @@ button.upd-row { cursor: pointer; }
   .path.seeing.end-path { grid-template-columns: auto minmax(372px, 1fr); }
   .path.end-path > .path-steps { container-type: inline-size; }
   .path.end-path .path-step b { overflow-wrap: normal; }
-  @container (max-width: 599px) { .path.end-path .path-step { gap: 8px; } .path.end-path .path-step-pic { width: 44px; } }
-  @container (max-width: 499px) { .path.end-path .path-step { min-height: 44px; padding: 8px 12px; } .path.end-path .path-step-pic { display: none; } }
+  .path.end-path .tr-result ~ .path-tiles { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }      /* the boards of the test in one row */
+  @container (max-width: 769px) { .path.end-path .path-step { gap: 8px; } .path.end-path .path-step-pic { width: 44px; } }
+  @container (max-width: 649px) { .path.end-path .path-step { min-height: 44px; padding: 8px 12px; } .path.end-path .path-step-pic { display: none; } }
 }
 @media (min-width: 900px) {
   /* The kinds in one row; under them the board with its name, all of it in view on a low window, and the list. */
