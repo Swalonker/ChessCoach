@@ -29,7 +29,7 @@ const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishop
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
 const V = "20261227p";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
-const stepAfter = (id) => { return STEPS[STEPS.findIndex((s) => s[0] === id) + 1]; };
+const stepAfter = (id) => STEPS[STEPS.findIndex((s) => s[0] === id) + 1];
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
 const END_WORDS = { mate: "Checkmate.", draw: "A draw.", queen: "The pawn queens.", bare: "Only a basic mate is left.",
   ahead: "Material is won.", held: "They get nowhere: a draw.", more: "From here it is the same work to the end." };
