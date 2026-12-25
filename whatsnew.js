@@ -174,6 +174,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-25", "squares", "Learn the squares: no letters and numbers beside the board any more, they gave the answer away"],
   ["2026-12-25", "courses", "On a computer the coach talks in the box beside the board again, on every page: his bubble on the board is for your phone"],
   ["2026-12-25", "books", "Books: the letters a to h and the numbers 1 to 8 stand beside every board"],
   ["2026-12-25", "books", "My System and Lasker's Manual: a few wrong boards and moves now match the printed book"],
