@@ -52,15 +52,12 @@ export function pages() {
     { path: "/", name: "Your games become puzzles", title: "e4c5: your chess games become puzzles", picture: "home", kicker: "Chess training",
       about: "Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.",
       facts: "Practise your own mistakes", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
-    { path: "/road", name: "Road to 2000", title: "The road to 2000: what to learn at your chess rating · e4c5", picture: "road", kicker: "Learn",
+    { path: "/road", name: "Road to 2000", title: "The road to 2000: what to learn at your chess rating · e4c5", picture: "road", kicker: "Quest",
       about: `One path from your first games to a rating of 2000: ${STAGES.reduce((n, stage) => n + stage.stops.length, 0)} stops through openings, tactics, endgames and chess books, in the order to learn them. It starts where your Lichess or Chess.com rating puts you.`,
       facts: "What to learn at your rating", art: "art/recommend-banner-phone.webp" },
     { path: "/openings", name: "Openings", title: "Learn chess openings on a board · e4c5", picture: "openings", kicker: "Learn",
       about: `Pick one of ${OPENINGS.length} openings on a board. Learn its ideas, play through master games, try it against a bot and see where your own games left the book.`,
       facts: `${OPENINGS.length} openings for White and Black`, board: cover("rep-open-sicilian") },
-    { path: "/courses", name: "Opening courses", title: "Chess opening courses on a board · e4c5", picture: "opening-courses", kicker: "Learn",
-      about: `${of("repertoire").length} opening repertoires for White and Black. Every line is on the board, with the reason behind each move, and you drill it from memory.`,
-      facts: `${of("repertoire").length} repertoires for White and Black`, board: cover("rep-open-sicilian") },
     { path: "/middlegame", name: "Middlegame", title: "Chess middlegame: tactics and attacks · e4c5", picture: "middlegame", kicker: "Learn",
       about: `${THEMES.length} tactics, from the hanging piece to the mating patterns. See what causes each of them, the openings where it comes up, a famous game, and the moments you missed it yourself.`,
       facts: "Tactics and attacks", board: cover("tactics-lure") },
@@ -173,17 +170,15 @@ export function pages() {
   };
 
   const all = [...main, ...OPENINGS.map(opening), ...THEMES.map(tactic),
-    { path: "/middlegame/courses", name: "Middlegame courses", title: "Chess middlegame courses · e4c5", picture: "middlegame",
-      about: "Double attacks, mating patterns, decoys and surprise moves: every idea on the board, then drilled until you see it by yourself." },
     { path: "/middlegame/plans", name: "Middlegame plans", title: "Chess middlegame plans by pawn structure · e4c5", picture: "plans", kicker: "Learn", facts: "Read the pawns, find the plan",
       about: "What to do when the opening is over: read the pawn structure, find your plan, and see it as arrows and heat maps counted from games of strong players.", board: plan(plans.list[0]).board },
     ...plans.list.map(plan),
     ...SCENARIOS.map(ending),
-    { path: "/endgames/courses", name: "Endgame courses", title: "Chess endgame courses · e4c5", picture: "endgames",
-      about: "Courses on the endings every player needs, and every ending of the site in one list, to play out against the engine." },
     ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
     { path: "/puzzles/mixed", name: "Mixed puzzles", title: "Mixed chess puzzles · e4c5", picture: "puzzles", kicker: "Train", board: example(tile("sacrifice")), facts: main.find((p) => p.path === "/puzzles").facts,
       about: "Chess puzzles from every theme, one after the other. They start at your level and get harder as you solve them." }];
+  // Addresses that became part of another page: they show that page, under its own address.
+  all.moved = { "/courses": "/openings", "/middlegame/courses": "/middlegame", "/endgames/courses": "/endgames" };
   // about.html is a page of its own, not one of the app's.
   all.about = { path: "/about", name: "About e4c5", title: "About e4c5", picture: "about", kicker: "Chess training", facts: "Made by Sebastian Walonker", board: main[0].board,
     about: "e4c5.org is a chess training site made by Sebastian Walonker." };
