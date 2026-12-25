@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: road, puzzles, routine, openings, courses,
+//   view  the page it lives on (a data-view of a #nav button: road, puzzles, squares, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
@@ -148,13 +148,18 @@ export const NEW = [
   { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
   { id: "endgame-tests", date: "2026-12-25", view: "endgames", title: "Endgames: test yourself on boards you have not seen, in all 45 endings" },
   { id: "plans-course", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: what to do when the opening is over, first with the isolated pawn" },
+  { id: "squares", date: "2026-12-25", view: "squares", title: "Learn the squares: a name shows, you tap it, half a minute at a time" },
   { id: "tactic-courses-2", date: "2026-12-25", view: "middlegame", title: "Middlegame: all 26 tactics on one page, and full courses on the hanging piece, the trapped piece and the attack on f2 or f7" },
+  { id: "books-stockfish", date: "2026-12-25", view: "books", title: "Books: where Stockfish knows a better move, the note under the board says so" },
+  { id: "skill-ratings", date: "2026-12-25", view: "home", title: "Your rating in openings, loose pieces, tactics, plans and endgames, and what to study to improve each" },
   { id: "tactic-courses-3", date: "2026-12-25", view: "middlegame", title: "Middlegame: five more full courses, on the fork, the pin, the skewer, the double check and capturing the defender" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-25", "books", "Books: the letters a to h and the numbers 1 to 8 stand beside every board"],
+  ["2026-12-25", "books", "My System and Lasker's Manual: a few wrong boards and moves now match the printed book"],
   ["2026-12-25", "board", "Analysis board on a phone: the button for the visual aids is no longer half hidden"],
   ["2026-12-25", "courses", "Lesson boards with far fewer arrows and rings, and only for what the coach names"],
   ["2026-12-24", "books", "Books: a square turns red when the voice says it, not before, and the board shows far fewer arrows"],

@@ -21,9 +21,10 @@ import { openArchive } from "./store.js?v=20261228d";
 import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261228d";
 import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261228d";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261228d";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261228d";
+import { CATEGORIES, weakSpots, weekPlan } from "./weakspots.js?v=20261228d";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261228d";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261228d";
+import { ratingTiles } from "./skilltiles.js?v=20261228d";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261228d";
 import { playerProfile } from "./profile.js?v=20261228d";
 import { Chess } from "./chess.js?v=20261228d";
@@ -939,8 +940,48 @@ async function plannedToday() {
   } catch (err) { return []; }
 }
 
-// What to work on next, on the home page: the rating ladder with your rung, the
-// weak spot that costs you most (a position from your own games, with the move
+// Your rating in each part of the game (skills.js, fetched when it is needed; Sebastian, 2026-12-25: "it shows how
+// at what elo your current strategies are, or like your openings are about 1100 and your tactics are at 1800").
+// What the home page shows of it is kept, so that it is there at once; learnSkills() works it out anew.
+const SKILLS_KEPT = "chess-coach.skills";
+const skillsCode = () => import("./skillsview.js?v=20261228d");
+function knownSkills() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(SKILLS_KEPT));
+    return kept && Array.isArray(kept.parts) && kept.parts.length === 5 ? kept : null;
+  } catch (err) { return null; }
+}
+function learnSkills() {
+  return skillsCode().then(({ forHome }) => forHome(state.games)).then((now) => {
+    try { if (now) localStorage.setItem(SKILLS_KEPT, JSON.stringify(now)); else localStorage.removeItem(SKILLS_KEPT); } catch (err) { /* this visit only */ }
+    return now;
+  });
+}
+// The page behind a rating (e4c5.org/improve/openings): what costs you most there, and how to study it.
+function openImprove(part = null) {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  state.tactics = null;
+  const back = (key, name) => ({ name, go: () => (routes.on ? history.back() : openImprove(key)) });
+  later(skillsCode, ({ showImprove }) => showImprove({ view, loading, setNav, track, noGames, wireNoGames,
+    nav: () => navCount,
+    games: () => state.games,
+    part: (key) => go(() => openImprove(key)),
+    open: {
+      course: (name, id) => go(() => showCourse(courseDeps(), id).catch(() => openCourses())),
+      book: (name, id, at) => visitBook(id, at, { label: "What to improve", go: back(part, "").go }),
+      tactic: (name, id) => go(() => openTactics(id)),
+      plans: () => go(openPlans),
+      opening: (name, id) => go(() => openOpenings(id)),
+      ending: (name, id) => go(() => openEndgames(id)),
+      puzzles: (name, key) => go(() => openRun(key, back(part, "What to improve"))),
+      drill: (name, ids, kind) => (CATEGORIES[kind] ? practiseWeak({ ...CATEGORIES[kind], ids }) : go(() => startDrill(ids, name))),
+    } }, part), part ? `/improve/${part}` : "/improve");
+}
+
+// What to work on next, on the home page: your rating in each part of the game (before any games, the
+// ladder of what decides games at a rating), the weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
 async function homeRecommend() {
   // Your rung is where the Road to 2000 places you (road.js): by the rating you typed there, else by your games.
@@ -963,7 +1004,10 @@ async function homeRecommend() {
     .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
   const byId = new Map(all.map((c) => [c.id, c]));
   const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
-  const tiles = () => coursePicks({ rating, site, top, worst, finished, has: (id) => byId.has(id), planned: state.planned }).map((p) => {
+  let skills = state.games.length ? knownSkills() : null;
+  // The courses under it train your weakest part first.
+  const focus = () => { const p = skills && skills.parts.find((x) => x.key === skills.weakest); return p && p.courses ? { why: `${p.name} ${p.rating}`, ids: p.courses } : null; };
+  const tiles = () => coursePicks({ rating, site, top, worst, finished, focus: focus(), has: (id) => byId.has(id), planned: state.planned }).map((p) => {
     const c = byId.get(p.id), s = courseStatus(c);
     return `<button class="rec-tile" data-rec="${c.id}">
         <span class="rec-cover">${stillBoard(c.cover, c.side)}</span>
@@ -977,8 +1021,8 @@ async function homeRecommend() {
   // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
   // lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
-    <div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
-      <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>
+    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
+      <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>`}
     ${roadButton()}
     ${habit ? `<div class="rec-main">
       ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
@@ -1011,6 +1055,24 @@ async function homeRecommend() {
   document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
   const lesson = document.getElementById("rec-habit");
   if (lesson) lesson.onclick = () => { track("recommend-habit"); openHabit(habit.key); };
+  const parts = document.getElementById("rec-skills");
+  if (parts) {
+    parts.onclick = (e) => {
+      const b = e.target.closest("[data-skill]");
+      if (!b) return;
+      track("recommend-skill");
+      window.scrollTo(0, 0);
+      go(() => openImprove(b.dataset.skill));
+    };
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => learnSkills().then((now) => {
+      if (!box.isConnected || JSON.stringify(now) === JSON.stringify(skills)) return;
+      skills = now;
+      parts.innerHTML = ratingTiles(skills);
+      const row = box.querySelector(".rec-tiles");
+      row.style.minHeight = `${row.offsetHeight}px`;
+      row.innerHTML = tiles();
+    }).catch(() => {})), skills ? 1500 : 0);
+  }
   // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
   // you to end game, the relevant things that you can practice it on").
   for (const b of box.querySelectorAll("[data-rung]")) b.onclick = () => {
@@ -2420,8 +2482,8 @@ function rememberSeenGames() {
 const LEARN = ["road", "openings", "courses", "middlegame", "endgames", "books", "quest"];
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
-const TRAIN = ["puzzles", "routine", "practice", "board", "coach"];
-const ME = ["profile", "stats", "import"]; // Stats sits under Profile (Sebastian, 2026-12-22), and so does Import games (2026-12-24)
+const TRAIN = ["puzzles", "squares", "routine", "practice", "board", "coach"];
+const ME = ["improve", "profile", "stats", "import"]; // Stats sits under Profile (Sebastian, 2026-12-22), and so does Import games (2026-12-24)
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["profile-tab", "profile-menu", ME]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
@@ -2506,14 +2568,14 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", road: "road", puzzles: "puzzles", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", improve: "improve", road: "road", puzzles: "puzzles", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", stats: "stats", profile: "profile", news: "media", account: "account" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
   let parts = [];
   try { parts = pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (err) { /* not one of ours */ }
   const view = Object.keys(PATHS).find((k) => PATHS[k] === String(parts[0] || "").toLowerCase()) || "home";
-  const sub = ["openings", "courses", "books", "puzzles", "middlegame", "endgames"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
+  const sub = ["improve", "openings", "courses", "books", "puzzles", "middlegame", "endgames"].includes(view) && /^[a-z0-9-]+$/.test(parts[1] || "") ? parts[1] : null;
   return { view, sub, deep: false, d0: null, d1: null };
 }
 const pathOf = (r) => "/" + PATHS[r.view] + (r.sub ? "/" + encodeURIComponent(r.sub) : "");
@@ -2610,6 +2672,7 @@ function routeTo(current, opts) {
 function openRoute(r) {
   const tab = document.querySelector(`#nav [data-view="${r.view}"]`);
   if (r.view === "account") go(openAccount);
+  else if (r.view === "improve") go(() => openImprove(r.sub));
   else if (r.view === "endgames" && r.sub) go(() => (r.sub === "courses" ? showEndgames() : openEndgames(r.sub)));
   else if (r.sub && r.view === "openings") go(() => openOpenings(r.sub));
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
@@ -2620,7 +2683,7 @@ function openRoute(r) {
 }
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
-const PAGE_NAMES = { road: "Road to 2000", puzzles: "Puzzles", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
+const PAGE_NAMES = { improve: "What to improve", road: "Road to 2000", puzzles: "Puzzles", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
   board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", stats: "Stats", profile: "Profile", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
@@ -10468,6 +10531,7 @@ function showAiOption(on = true) {
   });
 }
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
+document.querySelector('#nav [data-view="squares"]').onclick = () => go(openSquares);
 document.querySelector('#nav [data-view="road"]').onclick = (e) => go(() => openRoad(Boolean(e)));
 document.querySelector('#nav [data-view="openings"]').onclick = () => go(openOpenings);
 document.querySelector('#nav [data-view="courses"]').onclick = () => go(openCourses);
@@ -10681,6 +10745,14 @@ function openBoard(given) {
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
     if (given && given.text) paste(given.text);
   }, "/analysis");
+}
+
+// The Squares page lives in squaresview.js: a name, and you tap the square.
+function openSquares() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  later(() => import("./squaresview.js?v=20261228d"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
 }
 
 // The Openings page lives in openpath.js: pick an opening on a board, then its

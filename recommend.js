@@ -87,10 +87,11 @@ export function example(mistakes, colourOf) {
  *   worst    the opening that costs you most: {name, colour} or null
  *   finished ids of courses you have learned to the end
  *   rating   yours, in the numbers of `site`
+ *   focus    the part of your game that needs you most: { why, ids of courses, best first } or null
  * The first pick trains your weak spot, the next fits your rating, then the
  * opening you lose most in; the band's other courses fill what is left.
  */
-export function picks({ rating, site = "", top, worst, finished = new Set(), has = () => true, size = 3, planned = [] }) {
+export function picks({ rating, site = "", top, worst, finished = new Set(), has = () => true, size = 3, planned = [], focus = null }) {
   const band = bandOf(rating, site), out = [];
   const add = (id, why, tag) => {
     if (!id || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
@@ -106,6 +107,8 @@ export function picks({ rating, site = "", top, worst, finished = new Set(), has
     }
     forWeakSpot(top.key, band).some((id) => add(id, top.name, "weak"));
   }
+  // The part of your game with the lowest rating (skills.js) comes before what fits your rating as a whole.
+  if (focus) { let n = 0; for (const id of focus.ids) if (n < 2 && add(id, focus.why, "level")) n += 1; }
   const level = rating ? `At ${Math.round(rating / 50) * 50}` : "At your level";
   BANDS[band].courses.some((id) => add(id, level, "level"));
   if (worst) {
