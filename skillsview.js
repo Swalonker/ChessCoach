@@ -2,25 +2,27 @@
 // ratings on the home page. Sebastian, 2026-12-25: "if you click it, then it'll take you to a page where
 // it shows all the pieces that you have to improve on. With the most important one first."
 //
-// A part is cut into pieces: your openings, the kinds of slips, the kinds of endings. Each shows a
+// A part is cut into pieces: your openings, the kinds of slips, the kinds of plans, the kinds of endings. Each shows a
 // position of yours with the move you played in red, how much of the part's lost points it holds, and the
 // ways to study it: a course, puzzles, a book, a lesson, an ending to play out. The way that works for you
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261228i";
-import { drillIds, openingOf } from "./strategy.js?v=20261228i";
-import { example, openingCourse } from "./recommend.js?v=20261228i";
-import { OPENINGS } from "./openingsdata.js?v=20261228i";
-import { THEMES } from "./tacticsdata.js?v=20261228i";
-import { SCENARIOS } from "./endgames.js?v=20261228i";
-import { kindOf } from "./endpath.js?v=20261228i";
-import { loadIndex } from "./courses.js?v=20261228i";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261228i";
-import { ratingTiles } from "./skilltiles.js?v=20261228i";
-import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261228i";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261228j";
+import { drillIds, openingOf } from "./strategy.js?v=20261228j";
+import { example, openingCourse } from "./recommend.js?v=20261228j";
+import { OPENINGS } from "./openingsdata.js?v=20261228j";
+import { THEMES } from "./tacticsdata.js?v=20261228j";
+import { SCENARIOS } from "./endgames.js?v=20261228j";
+import { kindOf } from "./endpath.js?v=20261228j";
+import { loadIndex } from "./courses.js?v=20261228j";
+import { shapesOf } from "./planshape.js?v=20261228j";
+import { planOf } from "./planskinds.js?v=20261228j";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261228j";
+import { ratingTiles } from "./skilltiles.js?v=20261228j";
+import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261228j";
 
-const V = "20261228i";
+const V = "20261228j";
 const WRONG = "#c94f4f";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
@@ -37,15 +39,29 @@ const SLIPS = {
   missedMate: { theme: "mates", courses: ["tactics-mates", "tactics-king"], book: ["book-lasker", "The seventh lecture: the attack at a quick pace"] },
   allowedMate: { theme: "backrank", courses: ["tactics-king", "tactics-mates"], book: ["book-lasker", "The ninth lecture: the defence"] },
 };
-// A quiet slip by what the better move was.
-const QUIET = {
-  pawns: { name: "Pawn moves", book: ["book-plan", "Read the pawns"] },
-  minor: { name: "Knight and bishop moves", book: ["book-plan", "A piece shut out"] },
-  heavy: { name: "Rook and queen moves", book: ["book-plan", "The empty file"] },
-  king: { name: "King moves", book: ["book-plan", "Kings on opposite sides"] },
+// The plans a quiet slip was about (planskinds.js). `theme` = a lesson of the Middlegame page made for it.
+const PLANS = {
+  file: { name: "Open files", book: ["book-nimzowitsch", "The open file"] },
+  seventh: { name: "A rook on the seventh", book: ["book-nimzowitsch", "The seventh and eighth ranks"] },
+  outpost: { name: "Strong squares", book: ["book-plan", "The pawn left behind"] },
+  centre: { name: "Pieces in the centre", book: ["book-nimzowitsch", "The centre and development"] },
+  wake: { name: "Wake up a sleeping piece", book: ["book-plan", "A piece shut out"] },
+  rook: { name: "Rooks into the game", book: ["book-plan", "The empty file"] },
+  queen: { name: "A better place for the queen", book: ["book-plan", "When the pawns say nothing"] },
+  improve: { name: "One piece to a better square", book: ["book-nimzowitsch", "Manoeuvring"] },
+  attack: { name: "Attack the king", theme: "kingside", courses: ["tactics-king"], book: ["book-plan", "Kings on opposite sides"] },
+  king: { name: "Keep your king safe", theme: "exposed-king", book: ["book-lasker", "The ninth lecture: the defence"] },
+  trade: { name: "Trade the right pieces", book: ["book-nimzowitsch", "Exchanging"] },
+  break: { name: "Pawn breaks", book: ["book-plan", "The locked chain"] },
+  tension: { name: "When pawns should take", book: ["book-nimzowitsch", "The pawn chain"] },
+  drive: { name: "Push their pieces back", book: ["book-nimzowitsch", "The centre and development"] },
+  space: { name: "Take space", book: ["book-plan", "Read the pawns"] },
+  small: { name: "Small pawn moves", book: ["book-plan", "When the pawns say nothing"] },
+  weak: { name: "Weak pawns", book: ["book-nimzowitsch", "Overprotection and weak pawns"] },
+  passed: { name: "Passed pawns", theme: "advanced-pawn", book: ["book-nimzowitsch", "The passed pawn"] },
+  stop: { name: "Stop their plan", book: ["book-nimzowitsch", "Prophylaxis and the centre"] },
 };
 const endingOf = (fen) => kindOf(fen) || (/q/i.test(fen.split(" ")[0]) ? "more-queens" : /r/i.test(fen.split(" ")[0]) ? "more-rooks" : "more-minor");
-const quietOf = (m) => (/^[a-h]/.test(m.best) ? "pawns" : /^[NB]/.test(m.best) ? "minor" : /^[RQ]/.test(m.best) ? "heavy" : "king");
 // The kinds of endings (endpath.js kindOf); what has more pieces than those goes by its biggest one.
 const ENDS = {
   mates: { name: "Checkmates", puzzles: "endgame", courses: ["endgame-essentials"], chapter: "The lone king" },
@@ -65,12 +81,12 @@ const ENDS = {
  * The pieces of a part, the one that costs you most first:
  * [{ id, name, count, lost, share, pic, ids, side, ways: { method: { label, open } } }]. `open` names what app.js opens.
  */
-function piecesOf(part, games, index, books) {
+function piecesOf(part, games, index, books, shapes = []) {
   const groups = new Map();
   for (const game of newestGames(games)) for (const m of game.mistakes) {
     if (m.lichess || partOfMistake(m, game.colour) !== part) continue;
     const me = game.colour === "White" ? "w" : "b";
-    const id = part === "openings" ? `${openingOf(game).family.name}|${game.colour}` : part === "plans" ? quietOf(m) : part === "endgames" ? endingOf(m.fen) : categoryOf(m, me);
+    const id = part === "openings" ? `${openingOf(game).family.name}|${game.colour}` : part === "plans" ? planOf(m).id : part === "endgames" ? endingOf(m.fen) : categoryOf(m, me);
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push({ m, me });
   }
@@ -102,9 +118,12 @@ function piecesOf(part, games, index, books) {
       ways.puzzles = piece.ids.length > 2 ? mine() : { label: `${{ pawnEndgame: "Pawn endings", rookEndgame: "Rook endings", bishopEndgame: "Bishop endings", knightEndgame: "Knight endings", queenEndgame: "Queen endings" }[e.puzzles] || "Endgames"} from Lichess`, open: ["puzzles", e.puzzles] };
       ways.book = toBook(["book-endgame", e.chapter]);
     } else if (part === "plans") {
-      const q = QUIET[id];
+      const q = PLANS[id], shape = shapes.map((s) => ({ s, n: mistakes.filter((m) => shapesOf(m.fen).some((x) => x.id === s.id)).length })).sort((a, b) => b.n - a.n)[0];
       piece.name = q.name;
-      ways.path = { label: "Pawn structures and their plans", open: ["plans"] };
+      piece.lit = piece.pic && planOf(mistakes.find((m) => m.id === piece.pic.id)).squares;
+      ways.course = toCourse(q.courses || []);
+      // A lesson on the plan itself, else on the pawns these positions had most; without either, the Plans page comes last.
+      ways.path = (q.theme && toTheme(q.theme)) || (shape && shape.n ? { label: shape.s.name, open: ["plans", `plan-${shape.s.id}`] } : { label: "Pawn structures and their plans", open: ["plans"], wide: true });
       ways.puzzles = mine();
       ways.book = toBook(q.book);
     } else {
@@ -122,10 +141,16 @@ function piecesOf(part, games, index, books) {
 
 let chapters = null;
 const bookChapters = () => (chapters = chapters || fetch(new URL(`./courses/road.json?v=${V}`, import.meta.url)).then((res) => (res.ok ? res.json() : {})).catch(() => { chapters = null; return {}; }));
+let structures = null;
+/** The pawn structures that have a course (courses/plans/index.json), or none when they do not load. */
+const planShapes = () => (structures = structures || fetch(new URL(`./courses/plans/index.json?v=${V}`, import.meta.url)).then((res) => (res.ok ? res.json() : { list: [] })).then((d) => d.list).catch(() => { structures = null; return []; }));
 /** The order in which a part's kinds of study are offered before your results say anything: how the part is learnt, then practice, then reading. */
 const ORDER = { openings: ["course", "path", "puzzles", "book"], loose: ["puzzles", "path", "course", "book"], tactics: ["course", "path", "puzzles", "book"],
-  plans: ["path", "book", "puzzles"], endgames: ["course", "play", "puzzles", "book"] };
-const orderFor = (part, piece, results) => ranked(ORDER[part].filter((k) => piece.ways[k]), results);
+  plans: ["course", "path", "book", "puzzles"], endgames: ["course", "play", "puzzles", "book"] };
+const orderFor = (part, piece, results) => {
+  const wide = (k) => piece.ways[k].wide, kinds = ORDER[part].filter((k) => piece.ways[k]), order = ranked(kinds, results);
+  return [...order.filter((k) => !wide(k)), ...order.filter(wide)];
+};
 
 const DO = { course: (x) => `study ${x} (course)`, path: (x) => `study ${x} (lesson)`, book: (x) => `read ${x}`, play: (x) => `play out ${x}`,
   puzzles: (x) => `practise puzzles: ${x}` };
@@ -136,9 +161,9 @@ const DO = { course: (x) => `study ${x} (course)`, path: (x) => `study ${x} (les
 export async function forHome(games) {
   const now = skills(games);
   if (!now) return null;
-  const [index, books] = await Promise.all([loadIndex(), bookChapters()]);
+  const [index, books, shapes] = await Promise.all([loadIndex(), bookChapters(), planShapes()]);
   for (const p of now.parts) {
-    const pieces = piecesOf(p.key, games, index, books), results = methods(p.key, games), top = pieces[0];
+    const pieces = piecesOf(p.key, games, index, books, shapes), results = methods(p.key, games), top = pieces[0];
     const way = top && orderFor(p.key, top, results)[0];
     p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];
@@ -174,10 +199,10 @@ export async function showImprove(deps, key = null) {
   }
   const nav = deps.nav();
   deps.loading();
-  const [index, books] = await Promise.all([loadIndex(), bookChapters()]);
+  const [index, books, shapes] = await Promise.all([loadIndex(), bookChapters(), planShapes()]);
   if (deps.nav() !== nav) return;
-  const pieces = piecesOf(part.key, games, index, books), results = methods(part.key, games);
-  const board = (p) => (p.pic ? `<span class="imp-board">${stillBoard(p.pic.fen, p.pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(p.pic.uci, WRONG, p.pic.side === "b")}</svg></span>` : "");
+  const pieces = piecesOf(part.key, games, index, books, shapes), results = methods(part.key, games);
+  const board = (p) => (p.pic ? `<span class="imp-board">${stillBoard(p.pic.fen, p.pic.side, p.lit)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(p.pic.uci, WRONG, p.pic.side === "b")}</svg></span>` : "");
   deps.view.innerHTML = `<div class="card wide imp-top">${ratingTiles(now, part.key)}</div>
     <section class="imp wide" data-part="${part.key}">
       <div class="imp-list">${pieces.length ? pieces.map((p, i) => {
