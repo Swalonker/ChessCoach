@@ -1,0 +1,21 @@
+// All pawns on one side: what holds the draw, and what throws it away.
+export default { me: "w", pages: [
+  { head: "Build the wall", say: "A pawn down, all on one side. Tap the square where your h-pawn belongs.",
+    fen: "8/5pkp/6p1/4p3/8/r5P1/5PKP/1R6 w - - 0 1", truth: "draw", draw: ["s:h2"],
+    ask: { tap: "h4", yes: "On h4 it holds back their g-pawn and h-pawn, so they cannot gain room in front of your king.",
+      no: "Their pawns want to come to g5 and h4 and push you back. One step of your h-pawn makes that hard.", after: "h4" } },
+  { head: "They offer the rooks", say: "Their pawn guards the rook on e4. Do you take it?",
+    fen: "8/6k1/6p1/4pp1p/4r2P/6P1/5PK1/4R3 w - - 0 1", truth: "draw",
+    ask: { pick: ["Take on e4", "Keep the rooks"], right: 1,
+      yes: "With rooks on the board, three against four holds. Without them their extra pawn wins.",
+      no: "Not that. A pawn down, the trade helps them: their king walks in, and nothing keeps it out.", draw: ["w:e1a1"] } },
+  { head: "A pawn on the other side", say: "They are a pawn up again, but it stands on the a-file. Does it still hold?",
+    fen: "8/5pk1/6p1/p3p2p/7P/r5P1/5PK1/1R6 w - - 0 1", truth: "loss", draw: ["s:a5"],
+    ask: { pick: ["It holds", "It loses"], right: 1,
+      yes: "Now you have to guard two places. While you watch the a-pawn, their king comes in on the other side.",
+      no: "It loses. Your rook has to stop the a-pawn, and then nobody guards the pawns beside your king." } },
+  { head: "One square is deadly", say: "Your king stands safe on f3. Tap the square where it would be mated.",
+    fen: "8/8/4kpp1/4p2p/7P/1r3KP1/5P2/R7 w - - 0 1", truth: "draw",
+    ask: { tap: "e4", yes: "Ke4 runs into ...f5 mate. The king stays behind its pawns, and the rook does the work.",
+      no: "Look at the squares in front of your king, and at the pawn on f6.", draw: ["yb:f6f5", "t:e4"] } },
+] };

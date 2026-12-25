@@ -281,6 +281,11 @@ export async function gatherFacts(g) {
     facts.weak = Object.entries(g.profile.weaknesses).filter(([, n]) => n > 0)
       .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([motif]) => motif);
   }
+  // The habit found across all their games (habits.js; app.js keeps what the home page shows of it).
+  try {
+    const kept = JSON.parse(localStorage.getItem("chess-coach.habits"));
+    if (!g.quest && kept && kept.list && kept.list[0]) facts.habit = String(kept.list[0].key);
+  } catch (err) { /* none known */ }
   // An alert the player is still solving: the coach must not give the answer away.
   if (g.crucial && !g.crucial.revealed && g.crucial.answer) {
     facts.alert = { kind: g.crucial.kind, answer: toSan(fen, [g.crucial.answer], 1)[0] || "", uci: g.crucial.answer };
