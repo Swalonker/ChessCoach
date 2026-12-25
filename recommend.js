@@ -5,8 +5,8 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Position } from "./position.js?v=20261229n";
-import { onLichess } from "./sites.js?v=20261229n";
+import { Position } from "./position.js?v=20261229s";
+import { onLichess } from "./sites.js?v=20261229s";
 
 // The ladder: what decides games at each rating, and the courses that fit, best first. The ratings are Chess.com's.
 const BANDS = [
@@ -48,14 +48,18 @@ function forWeakSpot(key, band) {
 
 // The opening course for an opening family of your games (strategy.js names), per colour.
 const OPENINGS = [
+  [/Najdorf/, "rep-open-sicilian", "rep-najdorf"],
   [/Sicilian/, "rep-open-sicilian", "sicilian-dragon"],
   [/Ruy Lopez/, "rep-ruy", "rep-e5"],
   [/Italian|Petrov|King's Gambit/, "rep-e4", "rep-e5"],
+  [/Scotch/, "rep-scotch", "rep-e5"],
+  [/Vienna/, "rep-vienna", "rep-e5"],
   [/French/, "rep-e4", "rep-french"],
   [/Caro-Kann/, "rep-e4", "rep-caro"],
   [/Scandinavian/, "rep-e4", "rep-scandi"],
   [/King's Indian/, "rep-d4", "rep-kid"],
   [/London|Queen's pawn/, "rep-london", "rep-qgd"],
+  [/Slav/, "rep-d4", "rep-slav"],
   [/Queen's Gambit|Nimzo/, "rep-d4", "rep-qgd"],
   [/English/, "rep-english", null],
 ];

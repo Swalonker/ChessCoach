@@ -67,7 +67,7 @@ after: xb:b5b4 s:c3
 @ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Nd5
 ? White jumps in early. What did the knight leave behind?
 + Nxe4
-- Nxd5 | A trade helps White. Something is free.
+- g6 | A normal move, but something is free.
 - e6 | Good for a quiet game, but there is a pawn to win.
 ! The c3 knight guarded e4. Now the pawn is free, and ...Qa5+ comes next.
 after: s:e4 xb:d8a5
@@ -83,8 +83,8 @@ after: b:f6e4 xb:e4g5
 @ 1. e4 c5 2. c3
 ? How do you make use of the pawn on c3?
 + Nf6
-- d6 | Playable, but it lets White build the big centre for free.
-- e5 | That gives White d5 and a free game.
+- a6 | It attacks nothing, and White builds the big centre for free.
+- b6 | Too slow: White takes the whole centre with d4.
 ! The knight can't come to c3, so e4 has no easy guard. Hit it at once.
 after: b:f6e4
 

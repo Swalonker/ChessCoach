@@ -49,10 +49,10 @@ draw: s:e4
 after: w:e2e4
 
 @ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Nf6 4. d3 Bc5
-? How do you make f4 easy to play?
+? The c5 bishop looks at g1 and will stop you from castling after f4. Which piece hunts it?
 + Na4
-- f4 | Not yet: the c5 bishop looks at g1, so you could not castle.
-- Bg5 | It pins the knight, but the c5 bishop still stops your plan.
+- Nd5 | From d5 the knight looks at f6 and c7, not at c5.
+- Nb5 | From b5 the knight looks at c7 and d4, not at c5.
 ! The knight hunts the bishop that keeps you from castling after f4.
 after: w:a4c5
 
@@ -68,7 +68,7 @@ after: xw:d1g4 xw:g4g7
 @ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6
 ? Black guards g7 and looks at f2. Your move?
 + Nd5
-- Qxf6 | Black takes back with the knight and develops for free.
+- Qxd7+ | The bishop takes your queen for a pawn.
 - Nf3 | Your knight blocks the check on f2, but there is a much stronger jump.
 ! It hits the queen and c7 together. After ...Qxf2+ your king steps to d1, and Black's queen is in danger.
 after: w:d5f6 w:d5c7

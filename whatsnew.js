@@ -176,6 +176,10 @@ export const NEW = [
   { id: "quest-tab", date: "2026-12-25", view: "road", title: "A new Quest tab, with the Road to 2000 and the Story" },
   { id: "coach-desktop", date: "2026-12-25", view: "coach", title: "Coach: a page made for a computer, with your games as boards" },
   { id: "routine-tiles", date: "2026-12-25", view: "routine", title: "Daily routine: a new look, with today's six steps on boards, in any order you like" },
+  { id: "course-rep-scotch", date: "2026-12-25", view: "openings", title: "Four new openings: the Scotch and the Vienna for White, the Najdorf and the Slav for Black" },
+  { id: "course-rep-vienna", date: "2026-12-25", view: "openings" },
+  { id: "course-rep-najdorf", date: "2026-12-25", view: "openings" },
+  { id: "course-rep-slav", date: "2026-12-25", view: "openings" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

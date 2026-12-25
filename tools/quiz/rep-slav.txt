@@ -43,8 +43,8 @@ after: b:f8b4
 @ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3
 ? White locks in the own bishop. What do you do with yours?
 + Bf5
-- e6 | Then your bishop is locked in too.
-- Bg4 | It works, but Qb3 hits b7 at once. From f5 it also holds e4.
+- Be6 | It blocks your own e-pawn. Go one step further.
+- b6 | It weakens c6, and on b7 the bishop looks at your own pawns.
 ! Your light bishop gets outside the wall, White's c1 bishop does not.
 after: s:c1
 
@@ -59,18 +59,18 @@ after: b:b7b5 xb:b5c4
 @ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3
 ? White has traded. Where does your b8 knight go?
 + Nc6
-- Nbd7 | It blocks the c8 bishop, and c6 is free now.
+- b6 | It makes a hole on c6. Use that square for a piece.
 - Na6 | The edge is a poor place. The c-pawn is gone, so use its square.
 ! In the other lines a pawn stands on c6. In the Exchange that square belongs to your knight.
 after: s:c6
 
 @ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3 Nc6 6. Bf4
-? Which move comes first?
-+ Bf5
-- e6 | Then the c8 bishop is locked in. Bishop first.
-- g6 | It leaves the d5 pawn without help from the e-pawn.
+? The f8 bishop and the c8 bishop both want to come out. Which order is right?
++ First the bishop to f5, then the e-pawn
+- First the e-pawn, then the bishop to f5 | After ...e6 the road to f5 is closed.
+- First the g-pawn, for a bishop on g7 | The other bishop's road is open now, and ...e6 will close it later.
 ! Bishop out, then ...e6. That order is the heart of the Slav.
-after: xb:e7e6
+after: b:c8f5 xb:e7e6
 
 @ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bg5 Ne4 6. Nxe4 dxe4 7. e3
 ? The fifth rank is open. What do you see?
@@ -83,8 +83,8 @@ after: b:a5e1 b:a5g5
 @ 1. d4 d5 2. c4 c6 3. c5
 ? White pushes past you. How do you punish it?
 + e5
-- b6 | Not bad, but the centre is stronger.
-- Nf6 | Fine, but it lets White play Nf3 and hold the centre.
+- a6 | It attacks nothing, and White gets time to hold the chain.
+- f6 | It weakens your king. The e-pawn can go two squares at once.
 ! White gave up the pressure on d5, so you can hit d4 at once.
 after: b:e5d4
 
@@ -92,7 +92,7 @@ after: b:e5d4
 ? White plays the London. What is your move?
 + c5
 - c6 | Safe, but there is no pawn on c4, so d5 needs no help.
-- Bf5 | Playable, but hitting the centre at once is stronger.
+- f6 | It weakens your king and takes a square from your knight.
 ! Without c4 you can hit d4 in one move, and ...Qb6 will look at b2.
 after: b:c5d4 xb:d8b6
 

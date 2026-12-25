@@ -17,16 +17,20 @@
   <url><loc>https://e4c5.org/media</loc></url>
   <url><loc>https://e4c5.org/openings/italian</loc></url>
   <url><loc>https://e4c5.org/openings/ruy</loc></url>
+  <url><loc>https://e4c5.org/openings/scotch</loc></url>
+  <url><loc>https://e4c5.org/openings/vienna</loc></url>
   <url><loc>https://e4c5.org/openings/open-sicilian</loc></url>
   <url><loc>https://e4c5.org/openings/alapin</loc></url>
   <url><loc>https://e4c5.org/openings/london</loc></url>
   <url><loc>https://e4c5.org/openings/queens-gambit</loc></url>
   <url><loc>https://e4c5.org/openings/english</loc></url>
   <url><loc>https://e4c5.org/openings/e5</loc></url>
+  <url><loc>https://e4c5.org/openings/najdorf</loc></url>
   <url><loc>https://e4c5.org/openings/accelerated-dragon</loc></url>
   <url><loc>https://e4c5.org/openings/french</loc></url>
   <url><loc>https://e4c5.org/openings/caro</loc></url>
   <url><loc>https://e4c5.org/openings/scandi</loc></url>
+  <url><loc>https://e4c5.org/openings/slav</loc></url>
   <url><loc>https://e4c5.org/openings/kid</loc></url>
   <url><loc>https://e4c5.org/openings/nimzo</loc></url>
   <url><loc>https://e4c5.org/openings/qgd</loc></url>
@@ -116,11 +120,15 @@
   <url><loc>https://e4c5.org/courses/rep-english</loc></url>
   <url><loc>https://e4c5.org/courses/rep-ruy</loc></url>
   <url><loc>https://e4c5.org/courses/rep-open-sicilian</loc></url>
+  <url><loc>https://e4c5.org/courses/rep-scotch</loc></url>
+  <url><loc>https://e4c5.org/courses/rep-vienna</loc></url>
   <url><loc>https://e4c5.org/courses/rep-e4</loc></url>
   <url><loc>https://e4c5.org/courses/rep-london</loc></url>
   <url><loc>https://e4c5.org/courses/sicilian-dragon</loc></url>
   <url><loc>https://e4c5.org/courses/rep-e5</loc></url>
   <url><loc>https://e4c5.org/courses/rep-scandi</loc></url>
+  <url><loc>https://e4c5.org/courses/rep-najdorf</loc></url>
+  <url><loc>https://e4c5.org/courses/rep-slav</loc></url>
   <url><loc>https://e4c5.org/courses/rep-qgd</loc></url>
   <url><loc>https://e4c5.org/courses/rep-caro</loc></url>
   <url><loc>https://e4c5.org/courses/rep-kid</loc></url>

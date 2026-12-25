@@ -28,7 +28,7 @@ draw: s:d4
 ? Black offers the queens. What do you play?
 + Qc4
 - Qxf6 | That gives up your lead. Black takes back with a developing move.
-- Qe3 | Safe, but the pawn on c7 has just lost its guard. Hit it.
+- Qd1 | It goes all the way home. The pawn on c7 has just lost its guard: hit it.
 ! You are ahead in development, so keep the queens. From c4 she hits c7, the pawn that Black's queen left behind.
 after: w:c4c7
 
@@ -44,7 +44,7 @@ draw: b:c5d4 b:c6d4
 ? What is your threat?
 + Nxc6, and then your bishop takes on c5
 - Nf5 with mate on g7 | There is no mate there. Look at what hides behind your knight.
-- Bh6 | The bishop has work on the other diagonal.
+- Bxa7 at once | Your own knight stands in the way, and the c5 bishop guards a7.
 ! When the knight leaves with a capture, your e3 bishop suddenly attacks c5.
 after: w:d4c6 xw:e3c5
 
