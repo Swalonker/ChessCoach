@@ -49,7 +49,7 @@ def words(pieces):
     return " and ".join([", ".join(out[:-1]), out[-1]] if len(out) > 1 else out)
 
 def reach(b, c):
-    """The squares the pieces of `c` can go to without a pawn taking them, and the pieces that have none."""
+    """The squares the pieces of `c` can go to without a pawn taking them (the "good squares" of the sentences), and the pieces that have none."""
     pawns = 0
     for p in b.pieces(chess.PAWN, not c): pawns |= int(b.attacks(p))
     all_, stuck, total = set(), [], 0
@@ -161,7 +161,7 @@ def reasons(b, c, terms):
         out.append((pw, "pawn", text, {"rings": [], "arrows": arrows}))
     (n, all_, _), (m, _, stuck) = reach(b, c), reach(b, not c); act = terms[2] * sign
     if act >= 0.5 and n >= m * 1.4 and n - m >= 9:
-        text = f"{{my}} pieces have {n} moves, {{theirs}} only {m}"
+        text = f"{{my}} pieces have {n} good squares, {{theirs}} only {m}"
         if len(stuck) == 1: text += f", and {{their}} {NAME[b.piece_type_at(stuck[0])]} on {sq(stuck[0])} has none"
         elif stuck: text += f", and {NUMBER[len(stuck)]} of {{their}} pieces have none"
         out.append((act, "room", text, {"rings": [sq(s) for s in stuck[:3]], "arrows": [], "lane": sorted(map(sq, all_))}))
@@ -189,7 +189,7 @@ def told(b, me, item, ev):
             queens = b.pieces(chess.QUEEN, W) and b.pieces(chess.QUEEN, B)
             if queens and (len(c1) < 2 or len(c2) < 2): return None
             safe = "both kings have pawns in front of them" if queens else "no queens to fear"
-            text = f"The same pieces, {safe}, and about as many moves: {n} for yours, {m} for theirs."; kind = "even"
+            text = f"The same pieces, {safe}, and about as many good squares: {n} for yours, {m} for theirs."; kind = "even"
     elif item["set"] == "count":
         lead = W if d > 0 else B; s = 1 if lead == W else -1
         if win != lead or not won or reasons(b, not lead, terms) or min(t * s for t in terms[1:]) < -0.6: return None

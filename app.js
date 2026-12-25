@@ -4904,7 +4904,7 @@ async function showEndgame(which, path = null) {
     </div>
     <div id="result"></div>
     <div class="card coach"><div class="avatar" aria-hidden="true">${PIECES.P}</div><div class="body">
-      <p><strong>How it is done</strong></p>
+      <p><strong>${esc(sc.how || "How it is done")}</strong></p>
       <ol>${sc.ideas.map((i) => `<li>${esc(i)}</li>`).join("")}</ol></div></div>
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   Board.mount({ fen: sc.fen, legal: [], flipped: me === "b", last: null, interactive: false, onMove: endgameMove });
@@ -10753,7 +10753,7 @@ function openWinning() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./winningview.js?v=20261229b"), ({ showWinning }) => showWinning({ view, setNav, loading, track, newTag, buzz, Board, rating: myRating() || 0,
+  later(() => import("./winningview.js?v=20261229b").then(async (m) => { await m.load(); return m; }), ({ showWinning }) => showWinning({ view, setNav, track, newTag, buzz, Board, rating: myRating() || 0,
     playOut: (sc) => { window.scrollTo(0, 0); showEndgame({ ...sc, nav: "winning", backLabel: "Back" }); } }), "/winning");
 }
 

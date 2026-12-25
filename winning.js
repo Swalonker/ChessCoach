@@ -28,6 +28,16 @@ export function remember(id, right) {
   write(kept);
 }
 
+const GOOD = "#2e9e5b", BAD = "#c94f4f", LEVEL = "#d9a441";
+/** What the board shows with the answer, for Board.show: { arrows, lane }. Your pieces' arrows are green, theirs red. */
+export function marksOf(p) {
+  // Whose the drawing is: of the pieces its arrows start from, or of the king or the shut-in pieces that are ringed.
+  const at = (sq) => { let f = 0; for (const c of p.fen.split(" ")[0].split("/")[8 - Number(sq[1])]) { if (/\d/.test(c)) f += Number(c); else { if ("abcdefgh"[f] === sq[0]) return c < "a" ? "w" : "b"; f += 1; } } return ""; };
+  const mine = p.arrows.length ? at(p.arrows[0]) === p.me : p.rings.length ? at(p.rings[0]) !== p.me : true;
+  const color = p.why === "bishops" ? LEVEL : mine ? GOOD : BAD;
+  return { arrows: [...p.rings.map((square) => ({ square, color })), ...p.arrows.map((uci) => ({ uci, color }))], lane: p.lane };
+}
+
 let all = null;
 export async function load() {
   if (all) return all;
