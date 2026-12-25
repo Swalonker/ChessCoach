@@ -4,17 +4,17 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261228n";
-import * as aiCoach from "./coachaccess.js?v=20261228n";
-import { BOOKS } from "./authors.js?v=20261228n";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261228n";
-import { boardSay as onBoard } from "./boardsay.js?v=20261228n";
-import { logAttempt } from "./traininglog.js?v=20261228n";
-import { follow } from "./bookfollow.js?v=20261228n";
-import * as bookEdits from "./bookedits.js?v=20261228n";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261228n";
+import * as core from "./core.js?v=20261228o";
+import * as aiCoach from "./coachaccess.js?v=20261228o";
+import { BOOKS } from "./authors.js?v=20261228o";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261228o";
+import { boardSay as onBoard } from "./boardsay.js?v=20261228o";
+import { logAttempt } from "./traininglog.js?v=20261228o";
+import { follow } from "./bookfollow.js?v=20261228o";
+import * as bookEdits from "./bookedits.js?v=20261228o";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261228o";
 
-const V = "20261228n";
+const V = "20261228o";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -718,7 +718,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261228n");
+const editorCode = () => import("./bookeditor.js?v=20261228o");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2417,8 +2417,8 @@ const say = (text) => coach("", text);
 // The coach's words on the board itself (boardsay.js); the side box then keeps only the extras.
 function boardSay(move, text, tag = "") {
   const wrap = document.querySelector(".course-board .board-wrap"), page = document.querySelector(".course-board");
-  // On a computer, and on a phone on its side, the board fills the window's height, so with no free
-  // part of the board the words stay in the column beside it.
+  // On a computer they always stay in the column beside the board (boardsay.js). Under 960px they go on
+  // the board, or right under it when no part of it is free.
   const el = onBoard(wrap, text || move ? { label: [move, tag].filter(Boolean).join(" · "), text, face: teacherImg(), below: innerWidth < 960 } : null);
   const on = () => Boolean(text || move) && el && !el.classList.contains("away");
   if (page) page.classList.toggle("talk-on-board", on());

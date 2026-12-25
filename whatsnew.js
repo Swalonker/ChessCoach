@@ -128,7 +128,7 @@ export const NEW = [
   { id: "course-e4-ideas", date: "2026-12-24", view: "courses", title: "1.e4 for White: find every move from its idea" },
   { id: "tactic-course", date: "2026-12-24", view: "middlegame", title: "Middlegame: the discovered attack as a full course, from the theory to your openings" },
   { id: "stats-sites", date: "2026-12-24", view: "stats", title: "Stats: Lichess and Chess.com together, with a rating chart for each" },
-  { id: "coach-face", date: "2026-12-24", view: "courses", title: "The coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
+  { id: "coach-face", date: "2026-12-24", view: "courses", title: "On your phone the coach steps aside once you have read him: drag his face anywhere on the board, tap it to read again" },
   { id: "profile-import", date: "2026-12-24", view: "import", title: "Import your games from the Profile menu" },
   { id: "both-sites", date: "2026-12-24", view: "home", title: "You play on Lichess, or on both sites? New games from both accounts arrive every day" },
   { id: "books-board-follows", date: "2026-12-24", view: "books", title: "Books: the board plays the moves by itself as the voice tells them" },
@@ -138,7 +138,7 @@ export const NEW = [
   { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
   { id: "board-paste", date: "2026-12-24", view: "board", title: "Analysis board: paste a game, a position or a link from Lichess or Chess.com" },
   { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
-  { id: "coach-drag", date: "2026-12-25", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
+  { id: "coach-drag", date: "2026-12-25", view: "courses", title: "On your phone: drag the coach's words anywhere, see-through over the board, a tap hides them, a tap brings them back" },
   { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
   { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
   { id: "unseen-moves", date: "2026-12-25", view: "courses", title: "Every opening course: they leave the book, you find the answer" },
@@ -166,6 +166,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-25", "courses", "On a computer the coach talks in the box beside the board again, on every page: his bubble on the board is for your phone"],
   ["2026-12-25", "books", "Books: the letters a to h and the numbers 1 to 8 stand beside every board"],
   ["2026-12-25", "books", "My System and Lasker's Manual: a few wrong boards and moves now match the printed book"],
   ["2026-12-25", "board", "Analysis board on a phone: the button for the visual aids is no longer half hidden"],

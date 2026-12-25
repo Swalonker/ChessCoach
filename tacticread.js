@@ -5,9 +5,9 @@
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
-import { Position } from "./position.js?v=20261228n";
-import { legalMoves } from "./core.js?v=20261228n";
-import { boardSay } from "./boardsay.js?v=20261228n";
+import { Position } from "./position.js?v=20261228o";
+import { legalMoves } from "./core.js?v=20261228o";
+import { boardSay } from "./boardsay.js?v=20261228o";
 
 const OWN = "#4a8fd6", OTHER = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -58,7 +58,7 @@ export function readChapter(host, chapter, o) {
       <div class="tr-board"><div class="board-wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div></div>
       <div class="card tr-side">
         <div class="tr-about">${o.eyebrow ? `<p class="eyebrow">${esc(o.eyebrow)}</p>` : ""}<h2>${esc(o.title || chapter.name)}</h2></div>
-        <div class="course-coach tr-coach" hidden><div class="course-who"><span class="q-face course-face">${o.face}</span><p class="course-move"></p></div><p class="walk-say"></p></div>
+        <div class="course-coach tr-coach" hidden><div class="course-who"><span class="q-face course-face">${o.face}</span><p class="course-move"></p></div><p class="walk-say" aria-live="polite"></p></div>
         <ol class="tr-list">${pages.map((p, k) => `<li><button data-page="${k}">${esc(p.head)}</button></li>`).join("")}</ol>
         <div class="tr-dock"></div>
       </div>
@@ -67,7 +67,7 @@ export function readChapter(host, chapter, o) {
   const rows = [...host.querySelectorAll("[data-page]")], bar = host.querySelector(".tr-line i");
   const live = (t) => t === turn && wrap.isConnected;
 
-  // On a computer the words go into the card beside the board when the board has no room for them.
+  // On a computer the words go into the card beside the board, on a phone on its side when the board has no room for them.
   const watch = new MutationObserver(() => { side.hidden = !wrap.querySelector(".board-say.away:not([hidden])"); });
   watch.observe(wrap, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   function speak(label, text, clear = []) {

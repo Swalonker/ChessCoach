@@ -16,6 +16,11 @@
 // stays, on every board, until he is dragged again. While a piece is picked up the bubble
 // lets every tap through to the squares under it (class "picking" on the wrap, app.js).
 //
+// All of that on a phone only (Sebastian, 2026-12-25: "The bubble with the coach, make that
+// only for the mobile. On the computer, I don't mind seeing the chat box next to it"): where
+// the page has its column beside the board (DESK) the bubble is always "away", also when he
+// was dragged somewhere before, and the box in that column says the words.
+//
 //   boardSay(wrap, { label, text, html, face, avoid, flipped, below, stay })
 //     wrap    the element around the board (position: relative), holding a .sq grid
 //             in display order (#board) and, if there is one, the arrows <svg viewBox="0 0 8 8">
@@ -31,7 +36,7 @@
 //   moves right under the board by itself (class "below") and keeps room for itself
 //   there, or with below: false hides itself (class "away"). Only words on the board
 //   step aside by themselves: under the board they hide nothing. Once he has been
-//   dragged, the words go where he was put instead, and are never "away".
+//   dragged, the words go where he was put instead, and are never "away" on a phone.
 //   The same words again leave the bubble as it is (open, see-through or folded).
 //   boardSay(wrap, null) hides it. placeSay(wrap) places it again (after a resize) and
 //   returns the same yes/no as a boolean.
@@ -40,6 +45,8 @@
 
 const SEE = 2600;                                 // ms see-through before it folds
 const SPOT = "chess-coach.say-spot";              // where he was dragged: the middle of his face, { x, y } as parts of the board (off it too)
+const DESK = "(min-width: 960px)";                // the column beside the board, as in style.css
+const onDesk = () => window.matchMedia(DESK).matches;
 
 export function boardSay(wrap, words) {
   if (!wrap) return null;
@@ -151,6 +158,7 @@ function search(wrap, el, board) {
 export function placeSay(wrap) {
   const el = wrap && wrap.querySelector(":scope > .board-say"), board = boardOf(wrap);
   if (!el || el.hidden || !board || !board.clientWidth) return undefined;
+  if (onDesk()) return stepAside(wrap, el, board);
   const spot = readSpot();
   if (spot) return placeAt(wrap, el, board, spot);
   const size = board.clientWidth / 8;
@@ -176,6 +184,18 @@ export function placeSay(wrap) {
   settle(wrap, el, fits);
   lift(wrap);
   return fits;
+}
+
+// On a computer: off the board, no face left on it, and no room kept for him under it.
+function stepAside(wrap, el, board) {
+  rest(el);
+  el.classList.remove("below", "flip", "rise", "over");
+  el.classList.add("away");
+  el.dataset.fits = "no";
+  wrap.style.marginBottom = "";
+  Object.assign(el.style, { left: `${board.offsetLeft}px`, top: `${board.offsetTop}px`, width: `${board.clientWidth}px` });
+  lift(wrap);
+  return false;
 }
 
 // Where he was dragged: his face on that spot, the words beside it, all of it on the screen.
