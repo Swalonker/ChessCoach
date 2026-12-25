@@ -437,8 +437,10 @@ function drawings(before, uci, note) {
   if (own) return { text, draw: pinned };
   const arrows = [], rings = [], seen = new Set();
   const add = (list, v) => { if (!seen.has(v.replace(/^x/, ""))) { seen.add(v.replace(/^x/, "")); list.push(v); } };
-  // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow.
-  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+  // Sentence by sentence, so "Stop ...Bf5" makes a dashed arrow. Not Stockfish's better
+  // move (tools/engine_notes.py): it is not on the board.
+  const said = text.split(/(?<=[.!?])\s+/).filter((t) => !/^Stockfish\b/.test(t));
+  for (const sentence of said) {
     if (/\binstead of\b/i.test(sentence)) continue;     // what is not played
     const stop = STOPS.test(sentence);
     const re = /(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g;
@@ -466,7 +468,7 @@ function drawings(before, uci, note) {
     }
   }
   // "Hit", "pin", "pressure": what the moved piece now attacks.
-  if (!arrows.length && HITS.test(text)) {
+  if (!arrows.length && HITS.test(said.join(" "))) {
     const reach = new Chess(flipTurn(after)).moves({ square: to, verbose: true }).filter((m) => m.captured);
     reach.sort((a, b) => VALUE[b.captured] - VALUE[a.captured]);
     for (const m of reach.slice(0, 2)) add(arrows, `${mover}:${to}${m.to}`);
