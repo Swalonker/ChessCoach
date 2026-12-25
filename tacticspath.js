@@ -14,17 +14,17 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261228d";
-import { legalMoves } from "./core.js?v=20261228d";
-import * as path from "./learnpath.js?v=20261228d";
-import { loadCourse, known, START } from "./courses.js?v=20261228d";
-import { dayText, miniArrow } from "./pieces.js?v=20261228d";
-import { moveTheme } from "./advice.js?v=20261228d";
-import { newTag } from "./whatsnew.js?v=20261228d";
-import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261228d";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261228d";
+import { Position } from "./position.js?v=20261228f";
+import { legalMoves } from "./core.js?v=20261228f";
+import * as path from "./learnpath.js?v=20261228f";
+import { loadCourse, known, START } from "./courses.js?v=20261228f";
+import { dayText, miniArrow } from "./pieces.js?v=20261228f";
+import { moveTheme } from "./advice.js?v=20261228f";
+import { newTag } from "./whatsnew.js?v=20261228f";
+import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261228f";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261228f";
 
-const V = "20261228d";
+const V = "20261228f";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
@@ -439,7 +439,7 @@ export async function showTactics(theme, deps) {
       <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(why)}</p><h2 id="tp-name">${esc(first.name)}</h2></div>
         <button class="btn" id="tp-go">${doneCount(first) ? "Continue" : "Start"}</button></div>
     </div></div>
-    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-courses-2") || newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
+    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-courses-3") || newTag("tactic-courses-2") || newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
       <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
   if (app.wirePills) app.wirePills(app.view);
@@ -577,7 +577,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261228d" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261228f" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}
