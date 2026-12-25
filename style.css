@@ -2163,6 +2163,8 @@ button.stream-row:hover .stream-name, .stream-row.playing .stream-name { color: 
 .analysis-board.low .an-io { gap: 6px; }
 .analysis-board.low .an-paste { padding: 5px 4px; font-size: 0.9rem; }
 .analysis-board.low .an-paste .new-tag { display: none; }
+/* The switch for the visual aids stays above the buttons at the bottom: the board closes up to the row over it and is a little smaller. */
+.analysis-board.low:not(.folded) .board-wrap { margin-top: -2px; max-width: max(300px, calc(100svh - 330px)); }
 /* With the tree folded they stand side by side, and the board moves up. */
 .analysis-board.low.folded .stage { grid-template-columns: minmax(0, 1fr) 176px; }
 .analysis-board.low.folded .an-top { flex-direction: row; }
