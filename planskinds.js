@@ -6,8 +6,8 @@
 // knight with a square no pawn can take from it. Only what stands on the board counts, nothing is guessed,
 // and the first kind that fits is the one. `squares` is where to look: they are lit on the small board.
 
-import { Position } from "./position.js?v=20261229d";
-import { VALUE, exchange } from "./facts.js?v=20261229d";
+import { Position } from "./position.js?v=20261229e";
+import { VALUE, exchange } from "./facts.js?v=20261229e";
 
 const FILES = "abcdefgh";
 const other = (colour) => (colour === "w" ? "b" : "w");
