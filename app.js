@@ -24,7 +24,7 @@ import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planF
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261228z";
 import { bandOf, example, ladder, openingCourse, picks as coursePicks } from "./recommend.js?v=20261228z";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261228z";
-import { gameTiles, ratingTiles } from "./skilltiles.js?v=20261228z";
+import { ratingTiles } from "./skilltiles.js?v=20261228z";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261228z";
 import { playerProfile } from "./profile.js?v=20261228z";
 import { Chess } from "./chess.js?v=20261228z";
@@ -968,15 +968,7 @@ function openImprove(part = null) {
     nav: () => navCount,
     games: () => state.games,
     part: (key) => go(() => openImprove(key)),
-    habits: () => ((knownHabits() || {}).list || []).map((h) => h.key),
     open: {
-      // A game of yours at one of its moves, and a position of yours played on against a bot as strong as that opponent.
-      game: (key, ply) => { const game = state.games.find((g) => g.key === key); if (game) habitDeps().review(game, ply, back(part, "What to improve")); },
-      playOn: (name, key, fen) => {
-        const game = state.games.find((g) => g.key === key), ply = game ? gameMoves(game).findIndex((m) => m.before === fen) : -1;
-        if (ply >= 0) habitDeps().playOn(game, ply, () => openImprove(part), "What to improve");
-      },
-      habit: (name, key) => openHabit(key, null, { label: "What to improve", go: () => openImprove(part) }),
       course: (name, id) => go(() => showCourse(courseDeps(), id).catch(() => openCourses())),
       book: (name, id, at) => visitBook(id, at, { label: "What to improve", go: back(part, "").go }),
       tactic: (name, id) => go(() => openTactics(id)),
@@ -1028,7 +1020,7 @@ async function homeRecommend() {
   // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
   // lines (his words: "this over explaining ... don't do that").
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
-    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}${gameTiles(skills && skills.more)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
+    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>`}
     <div class="rec-go">${routineButton()}${roadButton()}</div>
     ${habit ? `<div class="rec-main">
@@ -1075,7 +1067,7 @@ async function homeRecommend() {
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => learnSkills().then((now) => {
       if (!box.isConnected || JSON.stringify(now) === JSON.stringify(skills)) return;
       skills = now;
-      parts.innerHTML = ratingTiles(skills) + gameTiles(skills && skills.more);
+      parts.innerHTML = ratingTiles(skills);
       const row = box.querySelector(".rec-tiles");
       row.style.minHeight = `${row.offsetHeight}px`;
       row.innerHTML = tiles();
@@ -1633,11 +1625,11 @@ function habitDeps() {
     check: async (m, uci) => { await state.engine.start(); return core.checkAnswer(state.engine, m, uci, ANSWER_NODES); },
     review: (game, at, back) => { clear(); reviewLoadedGame(game, { at, back: back.go, backLabel: back.label }); },
     // The position before a move of yours, played on against a bot as strong as that opponent was.
-    playOn: (game, ply, back, backLabel = "Back to your habit") => {
+    playOn: (game, ply, back) => {
       const rating = opponentElo(game) || myRating() || 1200;
       clear();
       showCoachGame(null, null, null, null, { me: game.colour === "Black" ? "b" : "w", moves: gameMoves(game).slice(0, ply).map((x) => x.uci),
-        elo: Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)), back, backLabel });
+        elo: Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round(rating / 50) * 50)), back, backLabel: "Back to your habit" });
     } };
 }
 function openHabit(key, at = null, back = null) {
