@@ -401,13 +401,14 @@ for (const file of files) {
   const old = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
   let res;
   try { res = await build(file, engines, cache, old); } catch (err) { console.error(String(err.message || err)); failed = true; continue; }
+  // Stockfish's answers are kept even when a claim was wrong: a close call must not change from run to run.
+  if (CACHE) writeFileSync(CACHE, JSON.stringify(cache));
   for (const n of res.notes) console.error(`  to read: ${n}`);
   for (const e of res.errors) console.error(`  WRONG: ${e}`);
   if (res.errors.length) { failed = true; continue; }
   writeFileSync(path, JSON.stringify(res.out));
   total += res.count;
   console.log(`${id}: ${res.count} new moves in ${Object.keys(res.out).length} of ${res.lines} lessons${res.without.length ? `; none yet: ${res.without.map((l) => l.name).join(" | ")}` : ""}`);
-  if (CACHE) writeFileSync(CACHE, JSON.stringify(cache));
 }
 // An opening course that has no file yet gets an empty one, so that the page asks for nothing that is not there.
 const OPENINGS = JSON.parse(readFileSync(COURSES + "index.json", "utf8")).map((c) => c.id).filter((id) => !/^(book|tactics|endgame)-/.test(id));
