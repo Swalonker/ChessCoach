@@ -508,7 +508,8 @@ function drawings(before, uci, note, book = false) {
     return { text, draw: pinned };
   }
   // "The same idea as against 2.c3": a move of another opening, not of this board.
-  const words = book ? text : text.replace(/\b(?:as|like) (?:against|after) \d.*?(?=[,;:]|[.!?](?:\s|$)|$)/g, (m) => " ".repeat(m.length));
+  // In a book, not Stockfish's better move (tools/engine_notes.py): it is not on the board.
+  const words = book ? text.replace(/(?<=^|[.!?]\s)Stockfish\b.*?[.!?](?=\s|$)/g, (m) => " ".repeat(m.length)) : text.replace(/\b(?:as|like) (?:against|after) \d.*?(?=[,;:]|[.!?](?:\s|$)|$)/g, (m) => " ".repeat(m.length));
   // Every mark with the place in the text where it is named.
   const named = [], seen = new Set();
   const add = (v, at, ring = false) => { const k = v.replace(/^x/, ""); if (!seen.has(k)) { seen.add(k); named.push({ v, at, ring }); } };
