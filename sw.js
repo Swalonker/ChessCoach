@@ -63,7 +63,7 @@ self.addEventListener("fetch", (event) => {
 
 // The addresses that the app shows itself (PATHS in app.js). Each has a page of its own, made for a first visit
 // (tools/build_site.mjs); someone who has been here gets the home page, and the app opens the address.
-const PLACES = /^\/(improve|road|puzzles|routine|openings|courses|middlegame|books|endgames|analysis|coach|story|scout|strategy|stats|profile|media|account)(\/[a-z0-9-]*)?$/;
+const PLACES = /^\/(improve|road|puzzles|squares|routine|openings|courses|middlegame|books|endgames|analysis|coach|story|scout|strategy|stats|profile|media|account)(\/[a-z0-9-]*)?$/;
 
 async function page(event, { pathname, search }) {
   const req = event.request, cache = await caches.open(PAGES);
