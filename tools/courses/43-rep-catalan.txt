@@ -178,12 +178,12 @@ blurb: Put your bishop on g2 and let it look down the long diagonal to b7 and a8
 
 # Punish their mistakes
 > In the Catalan most mistakes happen on the long diagonal. Every time Black moves the b-pawn, ask one question: what can my f3 knight do so that the bishop on g2 sees a8?
-## 7...b5 with ...cxb5? and a mate
-1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 {Black holds the pawn without ...a6.} {? Hit the guard. [%csl Yb5] | The a-pawn goes two squares.} 8. a4 {The chain shakes.} 8... c6? {Black supports it, and that opens a trick.} {? Clear the c-file and the diagonal. [%csl Yb5] | Take on b5.} 9. axb5 {If Black takes back, nothing blocks your bishop but your own knight.} 9... cxb5? {Now it is open.} {? Move the knight so that two pieces attack: the bishop a8, the queen h7. [%csl Ya8,Yh7] | It goes to g5.} 10. Ng5 {The bishop attacks a8. And if the f6 knight moves, Qxh7 is mate.} 10... Nd5? {Black covers a8 and forgets h7.} {? The f6 knight guarded h7. [%csl Yh7] | The queen takes.} 11. Qxh7# {Mate.}
+## 7...b5 with ...cxb5 and a mate
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 {Black holds the pawn without ...a6.} {? Hit the guard. [%csl Yb5] | The a-pawn goes two squares.} 8. a4 {The chain shakes.} 8... c6? {Black supports it, and that opens a trick.} {? Clear the c-file and the diagonal. [%csl Yb5] | Take on b5.} 9. axb5 {If Black takes back, nothing blocks your bishop but your own knight.} 9... cxb5 {Now it is open.} {? Move the knight so that two pieces attack: the bishop a8, the queen h7. [%csl Ya8,Yh7] | It goes to g5.} 10. Ng5 {The bishop attacks a8. And if the f6 knight moves, Qxh7 is mate.} 10... Nd5? {Black covers a8 and forgets h7.} {? The f6 knight guarded h7. [%csl Yh7] | The queen takes.} 11. Qxh7# {Mate.}
 = The knight on g5 opened the bishop and helped the queen. Remember the pair a8 and h7.
 
 ## 10.Ng5 Bb7?
-1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 8. a4 c6? 9. axb5 cxb5? 10. Ng5 Bb7? {Black blocks the diagonal with a piece that nobody guards.} {? Count the guards of b7. [%csl Yb7] | The bishop takes.} 11. Bxb7 {A whole bishop, and the rook on a8 is next.}
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 dxc4 5. Bg2 Be7 6. O-O O-O 7. Qc2 b5 8. a4 c6? 9. axb5 cxb5 10. Ng5 Bb7? {Black blocks the diagonal with a piece that nobody guards.} {? Count the guards of b7. [%csl Yb7] | The bishop takes.} 11. Bxb7 {A whole bishop, and the rook on a8 is next.}
 = Take on a8 when you can. If Black hits your knight with ...h6, you still have an extra piece.
 
 ## 5...b5 with 8...Qb6?
