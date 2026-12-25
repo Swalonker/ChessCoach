@@ -250,8 +250,9 @@ export function follow(paras, moves, fens, { ramp = 16 } = {}) {
   }
   // The rest of the game, after the furthest move the text names: it plays while the story goes on,
   // over the rest of that paragraph (and the next one, when that is too short for it), unless the
-  // text asks you to find those moves yourself.
-  const top = anchors.reduce((best, a) => (a.ply > (best ? best.ply : 0) ? a : best), null);
+  // text asks you to find those moves yourself. When the text names that move twice ("gives checks
+  // ... When the checks stop"), the rest comes after the second time, or the board would go back.
+  const top = anchors.reduce((best, a) => (a.ply > 0 && a.ply >= (best ? best.ply : 1) ? a : best), null);
   const reached = top ? top.ply : 0;
   if (reached < n && paras.length) {
     const p0 = top ? top.p : 0, lo = top ? offset[top.p] + top.k + 1 : 0;

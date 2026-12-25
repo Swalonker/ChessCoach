@@ -581,7 +581,7 @@ export function openLooks(text, count) {
 const cpFrom = (chances) => (chances >= 99.95 ? MATE_CP : chances <= 0.05 ? -MATE_CP : Math.round(-Math.log(100 / chances - 1) / 0.00368208));
 
 /** What the engine saw, in SAN: six half-moves, and on while something can still be taken (ten at most); a mate to its end. */
-function lineFrom(fen, { pv, mate }) {
+export function lineFrom(fen, { pv, mate }) {
   const board = quickBoard(fen), sans = [];
   for (const uci of pv.slice(0, mate ? 15 : 10)) {
     if (!mate && sans.length >= 6 && !due(board).length) break;
