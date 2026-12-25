@@ -2,9 +2,9 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES } from "./pieces.js?v=20261228v";
+import { PIECES } from "./pieces.js?v=20261228w";
 
-const V = "20261228v";
+const V = "20261228w";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -141,7 +141,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
-  import("./coursesview.js?v=20261228v").catch(() => {});
+  import("./coursesview.js?v=20261228w").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
