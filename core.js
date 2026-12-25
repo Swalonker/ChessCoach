@@ -1,9 +1,9 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261229w";
-import { Position, replay, headersOf } from "./position.js?v=20261229w";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261229w";
+import { Chess } from "./chess.js?v=20261229x";
+import { Position, replay, headersOf } from "./position.js?v=20261229x";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261229x";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -502,32 +502,14 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
 export const accuracyOf = (loss) => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
 
 /**
- * What a side lost per move, in centipawns, and the rating on Lichess whose players usually lose as much: the
- * middle one of 34,000 sides of rated blitz and rapid games there (June 2024, CC0). Counted from move 5 on and only
- * while neither side is winning clearly, because moves that no longer matter cost nothing and made everyone look
- * strong. One game says little all the same (players of 1100 and of 1900 overlap widely), so what is shown is
- * held close to the real rating: playedLike().
+ * The rating that usually goes with what a side lost per move, in centipawns: a curve fitted to games on
+ * Lichess. 82 games of the coach's own levels lay on it too: from 1100 up to 2300 within about 200 points.
+ * One game says little, so it is rounded to a hundred, and a short one (mostly opening) says nothing.
  */
-const USUAL_LOSS = [[32, 2500], [37, 2300], [43, 2100], [49, 1900], [53, 1700], [58.5, 1500], [66, 1300], [74, 1100], [88, 900], [99, 700], [130, 400]];
-const OPEN_CP = 500, LOSS_MAX = 500;
-const OURS = 0.9;                // the shorter looks of this engine see about a tenth more loss than those of Lichess (32 sides)
-function ratingOfLosses(losses) {
-  const mean = OURS * losses.reduce((a, b) => a + b, 0) / losses.length, k = USUAL_LOSS.findIndex(([loss]) => mean <= loss);
-  if (k <= 0) return USUAL_LOSS[k ? USUAL_LOSS.length - 1 : 0][1];
-  const [low, high] = [USUAL_LOSS[k - 1], USUAL_LOSS[k]];
-  return low[1] + ((mean - low[0]) * (high[1] - low[1])) / (high[0] - low[0]);
-}
-
-const LEAST_MOVES = 10, FULL_MOVES = 20, FAR = 400;
-/**
- * The number of a review: what a side played like, or null when the game is too short or the real rating is not known.
- * `quality` is one side of quality_by_side with its rating on the same site as `real`. Twenty counted moves bring it
- * half of the way from the real rating to that of the game, fewer less, and never further than FAR.
- */
-export function playedLike(quality, real) {
-  if (!quality || quality.moves < LEAST_MOVES || !(real > 0)) return null;
-  const way = (quality.rating - real) * quality.moves / (quality.moves + FULL_MOVES);
-  return Math.max(100, Math.round((real + Math.max(-FAR, Math.min(FAR, way))) / 50) * 50);
+function playedLike(losses) {
+  if (losses.length < 12) return null;
+  const mean = losses.reduce((a, b) => a + b, 0) / losses.length;
+  return Math.round(Math.max(600, Math.min(2700, 3100 * Math.exp(-0.01 * mean))) / 100) * 100;
 }
 
 const REVIEW_BLOCK = 8;          // positions in a row for one engine: it remembers the one before
@@ -646,11 +628,12 @@ export function reviewFrom(plies, me, evs, known = null) {
     say(i, m.wp_before, m.tag === "Missed mate" ? MATE_CP : 0, m.best_pv);
     say(i + 1, m.wp_before - m.drop, m.tag === "Allowed mate" ? -MATE_CP : 0, m.refutation);
   }
-  const loss = { w: [], b: [] }, open = { w: [], b: [] };
+  const loss = { w: [], b: [] }, pawns = { w: [], b: [] };
+  const capped = (cp) => Math.max(-1000, Math.min(1000, cp));
   const moves = plies.map((p, i) => {
     const mover = toMove(p.before), sign = mover === "w" ? 1 : -1, mine = mover === me, drop = lossOf(list, i, p), puzzle = found.get(i);
     loss[mover].push(drop);
-    if (i >= 8 && Math.abs(list[i].cp) <= OPEN_CP) open[mover].push(Math.max(0, Math.min(LOSS_MAX, sign * (list[i].cp - Math.max(-1000, Math.min(1000, list[i + 1].cp))))));
+    pawns[mover].push(Math.max(0, capped(sign * list[i].cp) - capped(sign * list[i + 1].cp)));
     let label = LABEL[moveBadge(drop, list[i].pv[0] === p.uci)];
     if (puzzle) label = puzzle.severity.toLowerCase();
     else if (known && mine && drop >= MISTAKE_DROP && label !== "best") label = "inaccuracy";
@@ -673,10 +656,9 @@ export function reviewFrom(plies, me, evs, known = null) {
   const mean = (all) => (all.length ? all.reduce((a, b) => a + b, 0) / all.length : null);
   const lost = { white: mean(loss.w), black: mean(loss.b) }, mine = me === "w" ? "white" : "black";
   if (known && known.moves) lost[mine] = known.avg_loss;
-  const quality = (losses) => (losses.length ? { rating: ratingOfLosses(losses), moves: losses.length, loss: losses.reduce((a, b) => a + b, 0) / losses.length } : null);
   const accuracy = (side) => (lost[side] == null ? null : Math.round(accuracyOf(lost[side])));
   return { moves, counts, get themes() { return costs(); }, accuracy: accuracy(mine), accuracy_by_side: { white: accuracy("white"), black: accuracy("black") },
-    quality_by_side: { white: quality(open.w), black: quality(open.b) },
+    rating_by_side: { white: playedLike(pawns.w), black: playedLike(pawns.b) },
     key_moments: [...slips].sort((a, b) => b.drop - a.drop).slice(0, 3).map((m) => m.ply).sort((a, b) => a - b),
     // For the graph: White's view, a mate as 2000.
     evals: list.map((e) => (e.mate != null || Math.abs(e.cp) >= MATE_CP ? Math.sign(e.cp) * 2000 : Math.max(-1800, Math.min(1800, e.cp)))) };

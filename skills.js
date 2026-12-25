@@ -11,12 +11,12 @@
 // The page behind it is skillsview.js, and what works for you best (courses, puzzles, books or
 // endings) is methods() below: how well a part went in the games after each kind of study.
 
-import { gameMoves } from "./position.js?v=20261229w";
-import { categoryOf } from "./weakspots.js?v=20261229w";
-import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261229w";
-import { attempts } from "./traininglog.js?v=20261229w";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261229w";
-import { COST } from "./skillsusual.js?v=20261229w";
+import { gameMoves } from "./position.js?v=20261229x";
+import { categoryOf } from "./weakspots.js?v=20261229x";
+import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261229x";
+import { attempts } from "./traininglog.js?v=20261229x";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261229x";
+import { COST } from "./skillsusual.js?v=20261229x";
 
 /** The parts, in the order of a game. */
 export const PARTS = SKILL_NAMES.map(([key, name]) => ({ key, name }));
@@ -91,10 +91,6 @@ function ratingIn(part, games, base) {
   };
 }
 
-// A strong part is shown at most this far above the rating you really have: few mistakes in a hundred games do not
-// make a club player a grandmaster. `exact` keeps the whole number, which only puts the parts in order.
-const ABOVE = 300;
-
 /**
  * Your parts: { site, base (your rating there), games, parts: [{ key, name, rating | null, exact }], weakest: key | null }.
  * Ratings are the numbers of the site you play most on. Null without a rating or without games.
@@ -106,7 +102,7 @@ export function skills(games) {
   const parts = PARTS.map(({ key, name }) => {
     const raw = ratingIn(key, list, base)?.rating ?? null;
     const exact = raw === null ? null : now.site === "chesscom" ? onChesscom(raw, "lichess") : raw;
-    return { key, name, exact, rating: exact === null ? null : Math.max(100, Math.round(Math.min(exact, now.rating + ABOVE) / 50) * 50) };
+    return { key, name, exact, rating: exact === null ? null : Math.max(100, Math.round(exact / 50) * 50) };
   });
   const known = parts.filter((p) => p.rating !== null).sort((a, b) => a.exact - b.exact);
   if (!known.length) return null;
