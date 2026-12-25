@@ -280,8 +280,8 @@ blurb: Centuries old and still dangerous: you give the f-pawn, take the centre a
 1. e4 e5 2. f4 exf4 3. Nf3 Nf6 4. e5 Nd5 5. Nc3 Bb4? {Black pins... nothing: the c3 knight stands in front of a pawn, not of the king.} {? The knight on d5 has no guard but hope. [%csl Yd5] | Take it.} 6. Nxd5 {A free knight, and b4 is attacked too.}
 = Save the d5 knight if it gets hit and play c3 or d4. You are a piece up.
 
-## 2...Nc6 3.Nf3 Nf6 with 6...Ne6?
-1. e4 e5 2. f4 Nc6 {Black develops.} {? Attack e5 again. [%csl Ye5] | The kingside knight.} 3. Nf3 {Hit e5.} 3... Nf6 {Black hits e4.} {? Take, with a hit on the knight. [%csl Ye5,Yf6] | The f-pawn.} 4. fxe5 {A pawn.} 4... Nxe4 {The knight jumps in.} {? Chase it. [%csl Ye4] | The d-pawn, one step.} 5. d3 {It has to go.} 5... Nc5 {Back.} {? Again. [%csl Yc5] | The d-pawn goes on.} 6. d4 {Hit it again.} 6... Ne6? {The knight walks into a fork.} {? One pawn move hits two knights. [%csl Yc6,Ye6] | The d-pawn, one step.} 7. d5 {A fork.} 7... Nxe5 {Black takes a pawn for it.} {? Take a knight. [%csl Ye6] | The pawn.} 8. dxe6 {You win a piece for a pawn.}
+## 2...Nc6 3.Nf3 Nf6 with 6...Ne6?!
+1. e4 e5 2. f4 Nc6 {Black develops.} {? Attack e5 again. [%csl Ye5] | The kingside knight.} 3. Nf3 {Hit e5.} 3... Nf6 {Black hits e4.} {? Take, with a hit on the knight. [%csl Ye5,Yf6] | The f-pawn.} 4. fxe5 {A pawn.} 4... Nxe4 {The knight jumps in.} {? Chase it. [%csl Ye4] | The d-pawn, one step.} 5. d3 {It has to go.} 5... Nc5 {Back.} {? Again. [%csl Yc5] | The d-pawn goes on.} 6. d4 {Hit it again.} 6... Ne6?! {The knight walks into a fork.} {? One pawn move hits two knights. [%csl Yc6,Ye6] | The d-pawn, one step.} 7. d5 {A fork.} 7... Nxe5 {Black takes a pawn for it.} {? Take a knight. [%csl Ye6] | The pawn.} 8. dxe6 {You win a piece for a pawn.}
 = Take on e5 or let Black take on e6, then develop with Nc3 and Bd3. You are a knight up for two pawns at most.
 
 ## 2...Bc5 3.Nf3 d6 4.c3 exf4?
