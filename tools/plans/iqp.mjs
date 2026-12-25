@@ -77,7 +77,7 @@ const pawns = [
 // The pawn goes: d4-d5. Moments from the counted games in which the push was Stockfish's clear first choice.
 const push = [
   { head: "Who holds d5?", fen: "r1bq1rk1/4bppp/p1n1pn2/1p6/3P1B2/P1N2N1P/BP3PP1/R2QR1K1 w - - 0 15", is: "iqp:w", draw: ["b:e6d5", "b:f6d5", "b:d8d5"],
-    say: "A [[https://lichess.org/jGhdXu1k|game of two masters]] on Lichess. Black holds d5 with a pawn, a knight and the queen: three. How many of your pieces stand behind the push?",
+    say: "A [[https://lichess.org/jGhdXu1k|game]] on Lichess, White rated 2886. Black holds d5 with a pawn, a knight and the queen: three. How many of your pieces stand behind the push?",
     ask: { pick: ["Two", "Three"], right: 1, draw: ["b:e6d5", "b:f6d5", "b:d8d5", "w:c3d5", "w:a2d5", "w:d1d4"],
       yes: "The knight, the bishop on a2, and the queen behind the pawn: three against three. That is enough, because the last piece standing on d5 will be yours.",
       no: "Count the knight on c3, the bishop on a2 and the queen, who looks through her own pawn." } },
