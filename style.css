@@ -1551,8 +1551,8 @@ button.scenario .count.done { color: #74b37d; }
 .course-who { display: flex; gap: 14px; align-items: center; margin-bottom: 2px; }
 .course-move { margin: 0; font-weight: 700; color: var(--accent); }
 .course-branch { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-  color: #e8913a; background: rgba(232, 145, 58, 0.14); vertical-align: 1px; }
-.branch-move { color: #e8913a; font-weight: 700; }
+  color: #ee7a72; background: rgba(226, 59, 50, 0.16); vertical-align: 1px; }
+.branch-move { color: #ee7a72; font-weight: 700; }
 .bad-move { color: #e88a84; font-weight: 700; }
 .course-why { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .course-why[hidden] { display: none; }
