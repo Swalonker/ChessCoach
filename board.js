@@ -7,15 +7,15 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261226x";
-import { Chess } from "./chess.js?v=20261226x";
-import { Position } from "./position.js?v=20261226x";
-import { british } from "./pieces.js?v=20261226x";
-import { ideas } from "./advice.js?v=20261226x";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261226x";
-import { START, fenFrom, read } from "./pasted.js?v=20261226x";
+import * as core from "./core.js?v=20261227m";
+import { Chess } from "./chess.js?v=20261227m";
+import { Position } from "./position.js?v=20261227m";
+import { british } from "./pieces.js?v=20261227m";
+import { ideas } from "./advice.js?v=20261227m";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261227m";
+import { START, fenFrom, read } from "./pasted.js?v=20261227m";
 
-const V = "20261226x";
+const V = "20261227m";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
@@ -191,7 +191,7 @@ export function showBoard(deps) {
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
       <optgroup label="Black">${OPENINGS.filter((o) => o.side === "b").map(option).join("")}</optgroup>
-    </select><button class="an-paste" id="an-paste">Paste${app.newTag("board-paste")}</button></div>
+    </select><span class="an-io"><button class="an-paste" id="an-paste">Paste${app.newTag("board-paste")}</button><button class="an-paste" id="an-share">Share${app.newTag("board-share")}</button></span></div>
     <div class="an-tree" id="an-tree"></div>
     <div class="board-wrap">
       <div id="board"></div>
@@ -235,6 +235,7 @@ export function showBoard(deps) {
   };
   document.getElementById("an-opening").onchange = (e) => pickOpening(e.target.value);
   document.getElementById("an-paste").onclick = fromClipboard;
+  document.getElementById("an-share").onclick = share;
   const pick = (e) => {
     const btn = e.target.closest("[data-uci]");
     if (btn && play(btn.dataset.uci)) { save(); draw(); }
@@ -356,6 +357,65 @@ function ask(wrong) {
   box.querySelector("form").onsubmit = (e) => { e.preventDefault(); load(); };
   field.onpaste = () => setTimeout(load);                      // once it is in the field
   box.onclick = (e) => { if (e.target === box || e.target === cancel) box.close(); };
+  box.onclose = () => box.remove();
+  document.body.append(box);
+  box.showModal();
+}
+
+// ------------------------------------------------------------ from the board to someone else
+// The moves on the board as a game for any other board (PGN), from wherever they started.
+function pgnNow() {
+  const [, turn, , , , full] = b.start.split(" "), black = turn === "b", first = Number(full) || 1;
+  const moves = b.moves.map((m, i) => {
+    const ply = i + (black ? 1 : 0), no = first + Math.floor(ply / 2);
+    return (ply % 2 === 0 ? `${no}. ` : i === 0 ? `${no}... ` : "") + m.san;
+  }).join(" ");
+  return `${b.start === START ? "" : `[SetUp "1"]\n[FEN "${b.start}"]\n\n`}${moves} *`;
+}
+// A link that opens the position on this board for whoever gets it, seen from the same side (app.js reads it).
+const linkNow = () => `${location.origin}/analysis?fen=${fenNow().replace(/ /g, "_")}&color=${b.flipped ? "black" : "white"}`;
+
+// Into the clipboard, by the old way where the new one is refused.
+async function copy(text, done) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position: fixed; top: 0; left: 0; opacity: 0;";
+    (document.querySelector("dialog[open]") || document.body).append(field);
+    field.select();
+    try { ok = document.execCommand("copy"); } catch (e) { /* not here */ }
+    field.remove();
+  }
+  app.toast(ok ? done : "That could not be copied here.", !ok);
+}
+// The Share button: a link to the position, which a phone hands to its own share sheet, or the position and the moves
+// as other chess sites read them.
+function share() {
+  const box = document.createElement("dialog"), link = linkNow();
+  if (!here()) return;
+  app.track("board-share");
+  if (!box.showModal) return copy(link, "Link copied");                   // Safari before 15.4: the link, without the choice
+  const ways = { link: [link, "Link copied"], fen: [fenNow(), "Position copied"], pgn: [pgnNow(), "Moves copied"] };
+  box.className = "card window an-out";
+  box.setAttribute("aria-labelledby", "an-out-name");
+  box.innerHTML = `<form method="dialog"><h2 id="an-out-name">Share</h2>
+    <button class="btn" type="button" data-give="link">Link to this position</button>
+    <button class="btn quiet" type="button" data-give="fen">Copy the position <small>FEN</small></button>
+    ${b.moves.length ? `<button class="btn quiet" type="button" data-give="pgn">Copy the moves <small>PGN</small></button>` : ""}
+    <button class="btn quiet" type="button" data-give="">Cancel</button></form>`;
+  box.onclick = async (e) => {
+    const chosen = e.target.closest("[data-give]"), [text, done] = (chosen && ways[chosen.dataset.give]) || [];
+    if (e.target !== box && !chosen) return;
+    box.close();
+    if (!text) return;
+    // A phone passes a link on through its own share sheet. Closing that sheet is an answer too.
+    if (chosen.dataset.give === "link" && navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try { return await navigator.share({ url: text }); } catch (err) { if (err.name === "AbortError") return; }
+    }
+    copy(text, done);
+  };
   box.onclose = () => box.remove();
   document.body.append(box);
   box.showModal();
