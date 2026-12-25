@@ -14,8 +14,8 @@
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261229e";
-import { loadIndex, loadCourse, known, practised } from "./courses.js?v=20261229e";
+import { logAttempt } from "./traininglog.js?v=20261229l";
+import { loadIndex, loadCourse, known, practised } from "./courses.js?v=20261229l";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -145,7 +145,7 @@ export const RING_LINE = "This piece.";
  *   runQuiz(options, next)          the mixed quiz; false when it cannot be made
  *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
  *   rating()                        your rating as far as known
- *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters } (road.js), or null
+ *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters, lines } (road.js), or null
  */
 export function createRoutine(deps) {
   const s = {
@@ -226,11 +226,14 @@ export function createRoutine(deps) {
       const l = c.lines.find((x) => !known(x.id) && !lately(x.id));
       if (l) fresh.push({ c, id: l.id });
     }
-    const ahead = onRoad.find((c) => !started.includes(c));
+    // The answer to what your opponents play most is the first new line.
+    const met = ((train && train.lines) || []).map(({ course, id }) => ({ c: openings.find((c) => c.id === course), id })).find((x) => x.c && !known(x.id) && !lately(x.id));
+    if (met) fresh.splice(0, fresh.length, met);
+    const ahead = !met && onRoad.find((c) => !started.includes(c));
     if (ahead) {
       const l = ahead.lines.find((x) => !lately(x.id));
       if (l) fresh.push({ c: ahead, id: l.id });
-    } else if (started.length < 2) {
+    } else if (started.length < 2 && !met) {
       for (const c of openings) {
         if (started.includes(c) || c.group !== "repertoire") continue;
         const l = c.lines.find((x) => !lately(x.id));

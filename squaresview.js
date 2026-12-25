@@ -8,7 +8,7 @@
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, mounted() } (mounted: gives the board its size).
 
-const V = "20261229e";
+const V = "20261229l";
 const KEY = "chess-coach.squares";       // { set, side, edge, voice, best: { "all-w": 14 }, hard: { "e4w": 0 to 1 } }
 const SECONDS = 30;
 const GOAL = 12;                         // right in one round: on to the next set

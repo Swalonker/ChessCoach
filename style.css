@@ -3262,6 +3262,25 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .road-tile.done b { color: var(--muted); }
 .road-opts .road-tile b { font-size: 0.72rem; }
 .road-opts .road-tile small { font-size: 0.68rem; }
+/* The four skills of a stage, each as wide as its part of it. */
+.road-skills { list-style: none; display: flex; gap: 6px; margin: -4px 0 0; padding: 0; }
+.road-skills li { flex: 1 1 0; min-width: max-content; }
+.road-skills b { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+.road-skills .road-bar { height: 6px; margin: 3px 0 0; border-radius: 3px; }
+.road-skills .tactics i { background: #e8913a; }
+.road-skills .endgames i { background: var(--good); }
+.road-skills .strategy i { background: #6fa8e6; }
+.road-skills .weak b { color: var(--bad); }
+/* What your opponents play. */
+.road-foes { display: grid; gap: 12px; padding: 12px 0; border-top: 1px solid var(--card-edge); }
+.road-foes h3 { margin: 0 2px; font-family: var(--display); font-size: 1.05rem; }
+.road-foes h4 { display: flex; align-items: center; gap: 4px; margin: 0 2px 5px; font-size: 0.84rem; color: var(--muted); }
+.road-foes h4 svg { width: 18px; height: 18px; filter: drop-shadow(0 0 1px rgba(239, 230, 213, 0.9)); }
+.road-foes .road-opts { --n: 4; }
+.road-foes .road-tile small { white-space: nowrap; }
+.road-foes .btn { justify-self: start; width: auto; }
+@media (max-width: 519.98px) { .road-foes .road-opts { --n: 2; } .road-foes .road-tile b { font-size: 0.84rem; } .road-foes .road-tile small { font-size: 0.74rem; } }
+.road-tile.plan .road-kind { background: #6fa8e6; }
 .road-seq { padding-top: 12px; border-top: 1px solid var(--card-edge); }
 .road-turn { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
 .road-turn-to { min-height: 40px; margin: 0; padding: 6px 12px; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--card-edge); border-radius: 999px; cursor: pointer; }
