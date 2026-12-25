@@ -5,8 +5,8 @@
 // app.js and coursesview.js call him through this module only: it passes on what
 // happens on the page once he sits there, and says nothing while he does not.
 
-import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261229e";
-import * as account from "./account.js?v=20261229e";
+import { SUPABASE_URL, SUPABASE_KEY, AI_COACH_PUBLIC } from "./config.js?v=20261229h";
+import * as account from "./account.js?v=20261229h";
 
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/coach`;
 export const TIPS_KEY = "chess-coach.ai-tips";        // "off" | "few" | "more"
@@ -108,7 +108,7 @@ function seat(how, on, hooks) {
   (hooks.story ? storyAccess() : access()).then(async (a) => {
     // Someone without an account gets the card that offers one, where there is such an offer.
     if (!a.allowed && (a.signedIn || !account.enabled || !(hooks.story || AI_COACH_PUBLIC))) return;
-    try { coach = coach || await import("./aicoach.js?v=20261229e"); } catch (err) { return; }
+    try { coach = coach || await import("./aicoach.js?v=20261229h"); } catch (err) { return; }
     if (document.getElementById("ai-coach") === host) coach[how](on, hooks);
   });
 }
