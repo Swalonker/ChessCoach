@@ -6,7 +6,9 @@ three parquet files of about 295 MB each:
 
     https://huggingface.co/datasets/Lichess/chess-puzzles  (data/train-0000N-of-00003.parquet)
     pip install duckdb chess
-    python3 tools/build_lichess_packs.py <folder with the parquet files> puzzles
+    python3 tools/build_lichess_packs.py <folder with the parquet files> puzzles [group]
+
+With a group ("plans") only the packs and tiles of that group are made again; the others stay as they are.
 
 Writes puzzles/<key>-<level>.json for each set in GROUPS that tools/build_puzzles.py does not
 already make, puzzles/mixed-b-<level>.json and mixed-c-<level>.json (more puzzles of every kind),
@@ -15,10 +17,12 @@ with a board for every tile.
 
 A pack is a list of "id|fen|moves|rating" strings: the position before the opponent's last
 move, that move, then the solution. Mixed packs add a fifth field with the puzzle's themes.
+The sets of the group "plans" are no themes of Lichess: tools/plan_kinds.mjs tells which kind of plan the first
+move of a middlegame puzzle is (needs node).
 Level n (1..12) holds puzzles rated within 100 points of 600 + 200 * (n - 1); the best-liked,
 most-played ones are kept, as in build_puzzles.py.
 """
-import json, os, sys
+import json, os, subprocess, sys
 
 import chess
 import duckdb
@@ -39,6 +43,12 @@ GROUPS = [
         ("xRayAttack", "X-ray attack"), ("quietMove", "Quiet move"), ("defensiveMove", "Defensive move"),
         ("zugzwang", "Zugzwang"), ("advancedPawn", "Advanced pawn"), ("attackingF2F7", "Attack on f2 or f7"),
         ("exposedKing", "Exposed king"), ("kingsideAttack", "Kingside attack"), ("queensideAttack", "Queenside attack")]),
+    # The kinds of plans of planskinds.js, named as on the page of what to improve (PLANS in skillsview.js).
+    ("plans", "Plans", [
+        ("plan-file", "Open files"), ("plan-seventh", "A rook on the seventh"), ("plan-outpost", "Strong squares"),
+        ("plan-break", "Pawn breaks"), ("plan-passed", "Passed pawns"), ("plan-drive", "Push their pieces back"),
+        ("plan-trade", "Trade the right pieces"), ("plan-tension", "When pawns should take"), ("plan-weak", "Weak pawns"),
+        ("plan-king", "Keep your king safe"), ("plan-centre", "Pieces in the centre"), ("plan-wake", "Wake up a sleeping piece")]),
     ("mates", "Checkmates", [
         ("mateIn1", "Mate in 1"), ("mateIn2", "Mate in 2"), ("mateIn3", "Mate in 3"), ("mateIn4", "Mate in 4"),
         ("mateIn5", "Mate in 5"), ("backRankMate", "Back-rank mate"),
@@ -99,6 +109,9 @@ SAMPLES = {
     "bodenMate": "0824f", "doubleBishopMate": "T50Qj", "dovetailMate": "80I4e", "swallowstailMate": "0RGOC",
     "epauletteMate": "9KygJ", "cornerMate": "ekmQk", "triangleMate": "BKtEz", "morphysMate": "3Z6Sc",
     "blindSwineMate": "sbAIO", "killBoxMate": "3ACS6", "vukovicMate": "w5rBz", "balestraMate": "6z8uG",
+    "plan-file": "E3Mjk b1b2", "plan-seventh": "CapkT", "plan-outpost": "ocXLz", "plan-break": "GHJZC", "plan-passed": "smvLD",
+    "plan-drive": "2wPRq", "plan-trade": "6GBpS", "plan-tension": "bM9L5", "plan-weak": "i5aOn f6c3", "plan-king": "q1iNk",
+    "plan-centre": "k3aoa", "plan-wake": "0EGUR g5h4",
     "pawnEndgame": "brodI", "rookEndgame": "YbUY0", "bishopEndgame": "Su6CU", "knightEndgame": "r6qJD",
     "queenEndgame": "2Nufu", "queenRookEndgame": "npFkR", "promotion": "MRBP3", "underPromotion": "ydwbz",
     "enPassant": "05KCZ", "castling": "YYFFU", "veryLong": "BaTAZ", "opening": "rkYcj",
@@ -106,7 +119,7 @@ SAMPLES = {
 }
 
 
-def main(source, out):
+def main(source, out, only=None):
     db = duckdb.connect()
     db.execute("SET threads = 4")
     db.execute(f"""CREATE TABLE p AS SELECT PuzzleId id, FEN fen, Moves moves, Rating::INT r, RatingDeviation::INT rd,
@@ -114,6 +127,13 @@ def main(source, out):
         (Rating::INT - 500) // 200 + 1 lvl
         FROM read_parquet('{source}/*.parquet')""")
     db.execute(f"CREATE TABLE good AS SELECT * FROM p WHERE {GOOD} AND lvl BETWEEN 1 AND {LEVELS}")
+    middle = db.execute("SELECT id, fen, moves FROM good WHERE list_contains(themes, 'middlegame')").fetchall()
+    sort = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan_kinds.mjs")],
+                          input="\n".join("|".join(row) for row in middle), capture_output=True, text=True, check=True).stdout
+    kinds = os.path.join(source, "plan-kinds.txt")
+    with open(kinds, "w") as f:
+        f.write(sort)
+    db.execute(f"CREATE TABLE kinds AS SELECT * FROM read_csv('{kinds}', delim='|', header=false, columns={{'id': 'VARCHAR', 'kind': 'VARCHAR'}})")
     with open(os.path.join(out, "index.json")) as f:
         index = json.load(f)
     index["v"] = index.get("v", 0) + 1       # browsers keep a pack until this number changes
@@ -127,13 +147,13 @@ def main(source, out):
             json.dump(lines, f, separators=(",", ":"))
         packs[name] = len(lines)
 
-    page = []
+    page = [key for key in index.get("page", []) if only and not any(g == only and key in dict(sets) for g, _, sets in GROUPS)]
     for group, _, sets in GROUPS:
-        for key, _ in sets:
+        for key, _ in sets if only in (None, group) else []:
             if key in theirs:
                 continue
             page.append(key)
-            where = "list_has_any(tags, $names)" if group == "openings" else "list_has_any(themes, $names)"
+            where = "id IN (SELECT id FROM kinds WHERE 'plan-' || kind IN (SELECT unnest($names)))" if group == "plans" else "list_has_any(tags, $names)" if group == "openings" else "list_has_any(themes, $names)"
             rows = db.execute(f"""SELECT lvl, id, fen, moves, r, themes FROM (
                 SELECT *, row_number() OVER (PARTITION BY lvl ORDER BY liked DESC, plays DESC, id) k FROM good WHERE {where})
                 WHERE k <= {PER_PACK}""", {"names": TAGS.get(key, [key])}).fetchall()
@@ -145,22 +165,28 @@ def main(source, out):
                 elif name in packs:
                     del packs[name]
     # More puzzles of every kind: the next best-liked ones after those in mixed-<level>.
-    for n in range(1, LEVELS + 1):
+    for n in range(1, LEVELS + 1) if not only else []:
         with open(os.path.join(out, f"mixed-{n:02d}.json")) as f:
             have = [line.split("|")[0] for line in json.load(f)]
         rows = db.execute(f"""SELECT id, fen, moves, r, themes FROM good WHERE lvl = $n AND NOT list_contains($have, id)
             ORDER BY liked DESC, plays DESC, id LIMIT {2 * PER_MIXED}""", {"n": n, "have": have}).fetchall()
         write(f"mixed-b-{n:02d}", rows[:PER_MIXED], True)
         write(f"mixed-c-{n:02d}", rows[PER_MIXED:], True)
-    page += ["mixed-b", "mixed-c"]
+    page += [] if only else ["mixed-b", "mixed-c"]
     for name in [n for n in packs if n.rsplit("-", 1)[0] in before - set(page)]:      # sets that left the page
         os.remove(os.path.join(out, f"{name}.json"))
         del packs[name]
     index["page"] = page
     index["packs"] = dict(sorted(packs.items()))
 
-    groups = []
+    groups, made = [], {}
+    if only:
+        with open(os.path.join(out, "themes.json")) as f:
+            made = {g["id"]: g for g in json.load(f)}
     for group, title, sets in GROUPS:
+        if only and group != only and group in made:
+            groups.append(made[group])
+            continue
         tiles = []
         for key, name in sets:
             tile = {"key": key, "name": name}
@@ -198,4 +224,4 @@ def main(source, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])
