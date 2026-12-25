@@ -72,6 +72,17 @@ visit("a lesson", PHONE, async (page) => {
   await next.click();
   await page.waitForFunction((was) => document.getElementById("so-far").innerText !== was, before);
 });
+visit("who is winning", PHONE, async (page) => {
+  await open(page, "/winning");
+  for (let i = 0; i < 10; i++) {
+    await page.waitForTimeout(400);          // two fast taps count as one (app.js)
+    await page.locator("[data-win-pick]").nth(i % 3).click();
+    must((await page.locator("#win-say p").innerText()).length > 20, "no reason after an answer");
+    await page.waitForTimeout(400);
+    await page.locator('[data-win="next"]').click();
+  }
+  must(/of 10 right/.test(await page.locator(".win-end h2").innerText()), "no result after ten positions");
+});
 visit("a puzzle", PHONE, async (page) => {
   let pack = [];
   page.on("response", async (res) => { if (/\/puzzles\/fork-\d\d\.json/.test(res.url())) pack = await res.json(); });

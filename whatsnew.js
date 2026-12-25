@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: road, puzzles, squares, routine, openings, courses,
+//   view  the page it lives on (a data-view of a #nav button: road, puzzles, winning, squares, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, stats, news, import; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
@@ -168,6 +168,7 @@ export const NEW = [
   { id: "plans-nimzo", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the doubled c-pawns, hunt c4 and shut out his two bishops" },
   { id: "plans-kid", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the King's Indian chain, your storm against his c5" },
   { id: "plans-italian", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the quiet Italian, your knight on f5 and the right moment for d4" },
+  { id: "who-is-winning", date: "2026-12-25", view: "winning", title: "Who is winning? Look at a board, say it, see why" },
   { id: "routine-quiz", date: "2026-12-25", view: "routine", title: "Daily routine: a mixed quiz at your level, and you can stop and go on later" },
   { id: "openings-bar", date: "2026-12-25", view: "openings", title: "Openings: every course and your repertoire on one page, with a bar to pick by first move and your results" },
   { id: "middlegame-bar", date: "2026-12-25", view: "middlegame", title: "Middlegame: tactics, plans and mixed courses on one page, with a bar to pick a kind and what you missed of it" },
