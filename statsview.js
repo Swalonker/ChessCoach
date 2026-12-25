@@ -6,8 +6,8 @@
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Nothing is worked out in the browser except the drawing.
 
-import { loadIndex } from "./courses.js?v=20261228e";
-import { british, dayText } from "./pieces.js?v=20261228e";
+import { loadIndex } from "./courses.js?v=20261228g";
+import { british, dayText } from "./pieces.js?v=20261228g";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -338,7 +338,7 @@ function trainingCard(t, s) {
   const weeks = (t.weeks || []).slice(-12);
   const kinds = t.kinds || [];
   const names = { puzzle: "Puzzles", course: "Course reviews", learn: "New course lines", quiz: "Quiz questions",
-    routine: "Daily routine", endgame: "Endgames", drill: "Drills", book: "Book puzzles" };
+    routine: "Daily routine", endgame: "Endgames", drill: "Drills", book: "Book puzzles", path: "Lessons", read: "Book sections" };
   if (!kinds.length) {
     return `<div class="card wide st-card"><h3>Training</h3><p class="muted">Nothing logged yet.</p></div>`;
   }

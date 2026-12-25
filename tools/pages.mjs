@@ -95,6 +95,7 @@ export function pages() {
     { path: "/media", name: "Chess live", title: "Chess live: tournaments and streamers · e4c5", picture: "media", kicker: "Media",
       about: "Tournament boards move by move, and the chess streamers who are on air now.",
       facts: "Tournament boards and streamers", board: { ...cover("rep-qgd"), side: "w" } },
+    { path: "/improve", name: "What to improve", title: "What to improve · e4c5", hidden: true },
     { path: "/profile", name: "Profile", title: "Profile · e4c5", hidden: true },
     { path: "/stats", name: "Stats", title: "Stats · e4c5", hidden: true },
     { path: "/strategy", name: "Your openings", title: "Your openings · e4c5", hidden: true },

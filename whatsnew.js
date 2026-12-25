@@ -153,6 +153,7 @@ export const NEW = [
   { id: "books-stockfish", date: "2026-12-25", view: "books", title: "Books: where Stockfish knows a better move, the note under the board says so" },
   { id: "plans-carlsbad", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the Carlsbad pawns, both sides of your Queen's Gambit" },
   { id: "plans-french", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the pawn chain, from your French and Caro-Kann Advance" },
+  { id: "skill-ratings", date: "2026-12-25", view: "home", title: "Your rating in openings, loose pieces, tactics, plans and endgames, and what to study to improve each" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
