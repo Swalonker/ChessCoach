@@ -12,9 +12,9 @@
 // The road is walked a day at a time: three steps a day (two stops of the road and the daily
 // routine), kept here so that the home page can say how far today is without the road's page.
 
-import { onLichess, yourRating } from "./sites.js?v=20261227o";
-import { known, practised, streak } from "./courses.js?v=20261227o";
-import { endgameProgress } from "./endgames.js?v=20261227o";
+import { onLichess, yourRating } from "./sites.js?v=20261227l";
+import { known, practised, streak } from "./courses.js?v=20261227l";
+import { endgameProgress } from "./endgames.js?v=20261227l";
 
 /** Where the six stages end, in the numbers of Chess.com. */
 export const EDGES = [1000, 1200, 1400, 1600, 1800, 2000];

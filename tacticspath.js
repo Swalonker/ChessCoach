@@ -14,17 +14,17 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261227o";
-import { legalMoves } from "./core.js?v=20261227o";
-import * as path from "./learnpath.js?v=20261227o";
-import { loadCourse, known, START } from "./courses.js?v=20261227o";
-import { dayText, miniArrow } from "./pieces.js?v=20261227o";
-import { moveTheme } from "./advice.js?v=20261227o";
-import { newTag } from "./whatsnew.js?v=20261227o";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261227o";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261227o";
+import { Position } from "./position.js?v=20261227l";
+import { legalMoves } from "./core.js?v=20261227l";
+import * as path from "./learnpath.js?v=20261227l";
+import { loadCourse, known, START } from "./courses.js?v=20261227l";
+import { dayText, miniArrow } from "./pieces.js?v=20261227l";
+import { moveTheme } from "./advice.js?v=20261227l";
+import { newTag } from "./whatsnew.js?v=20261227l";
+import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261227l";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261227l";
 
-const V = "20261227o";
+const V = "20261227l";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
@@ -512,7 +512,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261227o" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261227l" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}
