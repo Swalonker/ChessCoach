@@ -1,0 +1,113 @@
+course: rep-dutch
+
+@ 1. d4 f5
+? What does ...f5 do?
++ It takes e4 away from White
+- It attacks d4 | The f-pawn looks at e4 and g4.
+- It opens the c8 bishop | That bishop stays at home for a while.
+! White can't play e4 so easily, and later the f-pawn helps your attack on the king.
+after: s:e4
+
+@ -
+? Which one is the stone wall?
++ # 1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6
+- # 1. d4 d5 2. c4 e6 | The Queen's Gambit Declined: the f-pawn is still at home.
+- # 1. d4 d5 2. c4 c6 | The Slav: no pawn on f5.
+- # 1. d4 Nf6 2. c4 g6 3. Nc3 d5 | The Grünfeld.
+! Pawns on c6, d5, e6 and f5, and the square e4 belongs to you.
+
+@ 1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2
+? White's bishop looks down the long diagonal. What do you put in the way?
++ d5
+- c6 | A good move for later. The big stone comes first.
+- b6 | Your rook in the corner stands on that diagonal, and b7 is empty now.
+! The bishop on g2 looks at a pawn that will have two guards.
+after: b:e6d5 xb:c6d5
+
+@ 1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. b3
+? White wants to trade your good bishop with Ba3. How do you stop it?
++ Qe7
+- a5 | It doesn't cover a3.
+- Bc7 | You would leave a3 to White. Cover it instead.
+! Bishop and queen both look at a3 now.
+after: b:e7a3
+
+@ 1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Bf4
+? White offers the bishops. Why is it good to take?
++ White's g-pawn has to take back and the king loses cover
+- You win a pawn | White takes back at once.
+- White's knight has to take back | No white knight looks at f4 here.
+! After gxf4 the g-file is open, and your rook can go to g8 later.
+after: s:g3 b:d6f4
+
+@ 1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Nc3 O-O 8. Qc2
+? Where does your f6 knight want to go?
++ Ne4
+- Ng4 | White plays h3 and you go back.
+- Nh5 | The edge is a poor place here.
+! The wall was built for this square. Two pawns hold the knight there.
+after: b:f5e4 b:d5e4
+
+@ 1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3
+? No bishop on g2, but a knight on c3. What do you play?
++ Bb4
+- Be7 | Playable, but you can stop e4 with a pin.
+- c6 | You don't need the wall here.
+! The pinned knight can't help with e4. Later you take it and leave White with doubled pawns.
+after: b:b4c3 s:e4
+
+@ 1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. e3
+? How does your c8 bishop get into the game?
++ Through b7, after ...b6
+- Through d7, after ...d6 | On d7 it looks at your own pawns. There is a longer diagonal.
+- Through a6, after ...a6 | Your own pawn would stand on that square.
+! From b7 it looks at e4 and at g2.
+after: b:b7e4 s:g2
+
+@ 1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. Bg5 h6 6. Bh4
+? The bishop went to h4. What do you do?
++ g5
+- O-O | Safe, but the bishop is in trouble right now.
+- Qe7 | It breaks the pin. You can win the bishop instead.
+! The bishop has only g3, and then ...f4 shuts the door.
+after: b:g5h4 xb:f5f4
+
+@ 1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. Bd3 Bb7 6. O-O
+? White plays the London. What can your f6 knight attack?
++ The bishop on f4, from h5
+- The bishop on d3, from g4 | From g4 the knight looks at e3, f2 and h2.
+- The queen on d1, from e4 | From e4 it looks at c3, d2, f2 and g3.
+! You trade off White's London bishop or make it run.
+after: b:f6h5 b:h5f4
+
+@ 1. d4 f5 2. e4
+? White gives a pawn. Do you take it?
++ fxe4
+- d6 | White takes on f5 and you have no centre.
+- e6 | White takes on f5 and opens the e-file for free.
+! Take, then develop with ...Nf6. If White wastes time, you are simply a pawn up.
+after: xb:g8f6
+
+@ 1. d4 f5 2. g4
+? White offers the g-pawn. What is the best answer?
++ d5
+- fxg4 | White gets e4 and a big centre. Take e4 away first.
+- g6 | White trades on f5 and your kingside gets weak.
+! Take e4 away. If White takes on f5, your c8 bishop takes back.
+after: s:e4 xb:c8f5
+
+@ 1. d4 f5 2. Bg5
+? White stops your knight from going to f6. How do you develop?
++ g6
+- Nf6 | White takes and doubles your pawns. You can avoid that.
+- d6 | It doesn't help your knight.
+! The bishop goes to g7 and guards f6. Then the knight can come out.
+after: xb:f8g7 s:f6
+
+@ 1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. b3 Qe7 8. Ba3
+? White plays Ba3 anyway. What do you do?
++ Bxa3
+- c5 | Look at a3 and count.
+- O-O | Then White trades. You can win a piece.
+! White's knight takes back, and your queen takes the knight. Two attackers against one guard.
+after: b:d6a3 b:e7a3

@@ -1,0 +1,105 @@
+course: rep-kings-gambit
+
+@ 1. e4 e5 2. f4
+? What do you get for the f-pawn?
++ The centre and an open line towards f7
+- A forced mate | There are quick wins, but only when Black goes wrong.
+- A safer king | The opposite: your king loses a pawn too. You play for speed.
+! When Black takes on f4, no black pawn stands on e5. You get d4 in, and your rook gets the f-file.
+after: w:d2d4 s:f7
+
+@ -
+? Which one is the King's Gambit?
++ # 1. e4 e5 2. f4 exf4 3. Nf3
+- # 1. e4 e5 2. Nc3 Nf6 3. f4 | The Vienna: the knight comes to c3 first.
+- # 1. e4 e5 2. Nf3 Nc6 3. d4 | The Scotch: here the d-pawn opens the centre.
+- # 1. d4 d5 2. c4 | The Queen's Gambit, on the other side of the board.
+! The f-pawn on move two, right after 1.e4 e5.
+
+@ 1. e4 e5 2. f4 exf4
+? Why does Nf3 come before anything else?
++ It stops the queen check on h4
+- It wins the f4 pawn back | A knight on f3 does not attack f4.
+- It attacks f7 | Not from f3. That comes later.
+! The f-pawn is gone, so h4 to e1 is open. Your knight covers h4 and gets ready for e5.
+after: xb:d8h4 w:f3h4
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 g5
+? Black holds the pawn with a chain. How do you break it?
++ h4
+- d4 | Playable, but then ...g4 or ...Bg7 comes and the chain stands.
+- Nxg5 | Black's queen takes the knight. Use a pawn.
+! Hit the foot of the chain at once. If the pawn goes to g4, your knight jumps to e5.
+after: w:h4g5
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4
+? Your knight is attacked. Where does it go?
++ Ne5
+- Ng1 | That is for the lines where a pawn on d6 covers e5.
+- Nh2 | It stands on the edge and attacks only g4.
+! From e5 it looks at g4 and f7.
+after: w:e5g4 w:e5f7
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 d6 4. d4 g5 5. h4 g4
+? The same picture, but Black has played ...d6. Where to now?
++ Ng1
+- Ne5 | The d6 pawn takes it.
+- Ng5 | Black plays ...f6 or ...h6 and the knight is lost.
+! It looks strange, but you own the whole centre and Black's pawns are far from home. The knight comes back through e2.
+after: xb:d6e5 w:d4e5
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 f6
+? Black guards g5 with the f-pawn. What is wrong with that?
++ The diagonal from h5 to e8 is open
+- The knight on g8 has lost its square, that is all | True, but there is something much bigger.
+- The pawn on h7 hangs | Nothing of yours attacks h7.
+! Take on g5 with the knight. If the f-pawn takes back, your queen checks on h5 and the king has to walk.
+after: w:d1h5 w:h5e8
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 d5
+? Black gives the pawn back. What do you play?
++ exd5
+- e5 | Then ...g5 holds f4, and your centre can't move any more.
+- d4 | Black takes on e4 with a hit on your knight.
+! Take, and develop with Bc4 or Nc3. The pawn on f4 is the one you want back.
+after: s:f4
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 Nf6
+? How do you use your centre?
++ e5
+- d3 | It guards e4 and nothing more. You can hit the knight.
+- Nc3 | Then ...d5 gives Black an easy game.
+! The knight has to move, and on h5 it guards f4 from the edge of the board.
+after: w:e5f6
+
+@ 1. e4 e5 2. f4 exf4 3. Nf3 Be7 4. Bc4 Bh4+
+? Black checks. What do you do?
++ Kf1
+- Nxh4 | Black's queen takes back with check.
+- g3 | Black takes, and your king loses its pawns.
+! The king steps aside. Black's bishop will have to move again, and you have the centre.
+after: s:f1
+
+@ 1. e4 e5 2. f4 Bc5
+? The e5 pawn has no guard. Do you take it?
++ No: the queen checks on h4
+- Yes, a pawn is a pawn | Look at h4. The g-pawn can block, but then e4 falls with check and the h1 rook goes.
+- No: the bishop takes on g1 first | That trade would not hurt you. Look at the queen.
+! After ...Qh4+ and g3, Black takes on e4 with a check that also hits the rook on h1.
+after: xb:d8h4 xb:h4e4
+
+@ 1. e4 e5 2. f4 Bc5
+? So what do you play?
++ Nf3
+- d4 | Black takes with the pawn or the bishop.
+- g3 | It covers h4 but weakens the long diagonal to h1.
+! It covers h4, so fxe5 is a threat now. Next come c3 and d4 against the c5 bishop.
+after: w:f3h4 w:f3e5
+
+@ 1. e4 e5 2. f4 f6 3. fxe5 fxe5
+? Black guarded e5 with the f-pawn. What do you see?
++ Qh5+
+- Nf3 | Good development, but there is a check that wins something.
+- d4 | Look for a check first.
+! If the king moves you take on e5. If ...g6 blocks, the queen takes on e5 with check and hits the h8 rook.
+after: w:h5e8 w:h5e5

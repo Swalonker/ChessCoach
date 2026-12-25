@@ -6,9 +6,9 @@
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Only the mistakes card is counted here, from the games on this device (slipsCard).
 
-import { BADGES } from "./core.js?v=20261229v";
-import { loadIndex } from "./courses.js?v=20261229v";
-import { british, dayText } from "./pieces.js?v=20261229v";
+import { BADGES } from "./core.js?v=20261229w";
+import { loadIndex } from "./courses.js?v=20261229w";
+import { british, dayText } from "./pieces.js?v=20261229w";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");

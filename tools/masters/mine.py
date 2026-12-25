@@ -1,7 +1,7 @@
 """Counts where the pieces stand in master games of each opening, and lists
 candidate games for tools/masters/games.pgn.
 
-    python3 tools/masters/mine.py <folder with .pgn files> [--candidates out.tsv]
+    python3 tools/masters/mine.py <folder with .pgn files> [--candidates out.tsv] [--only scotch,vienna]
 
 The games come from the Lumbra Gigabase (over-the-board games; on Hugging Face as
 Lumbra74/LumbrasGigabaseCCBYNC40, 7z archives of PGN files). Only games with a
@@ -11,6 +11,8 @@ Writes tools/masters/heat.json: per opening, how many games were counted and,
 for each of the learner's pieces (N B R Q K), on which square it stood after each
 of moves 12 to 30 (64 counts, a1 b1 ... h8). tools/build_masters.mjs turns the
 counts into the digits the page draws.
+
+With --only: just these openings are counted, the others keep the numbers they have.
 
 With --candidates: one line per game the learner's side won in 50 moves or
 fewer: how many moves it follows the course, the players, the date, the event
@@ -45,6 +47,14 @@ OPENINGS = {
     "kid": ("rep-kid", "b", "", ["d4 Nf6 c4 g6 Nc3 Bg7"]),
     "nimzo": ("rep-qgd", "b", "d2d4 g8f6 c2c4 e7e6 b1c3", ["d4 Nf6 c4 e6 Nc3 Bb4"]),
     "qgd": ("rep-qgd", "b", "d2d4 g8f6 c2c4 e7e6 g1f3", ["d4 Nf6 c4 e6 Nf3 d5", "d4 d5 c4 e6 Nc3 Nf6", "d4 d5 c4 e6 Nf3 Nf6", "d4 Nf6 c4 e6 Nc3 d5"]),
+    "scotch": ("rep-scotch", "w", "", ["e4 e5 Nf3 Nc6 d4 exd4 Nxd4"]),
+    "vienna": ("rep-vienna", "w", "", ["e4 e5 Nc3"]),
+    "najdorf": ("rep-najdorf", "b", "", ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"]),
+    "slav": ("rep-slav", "b", "", ["d4 d5 c4 c6", "d4 d5 Nf3 Nf6 c4 c6", "d4 Nf6 c4 c6 Nf3 d5", "d4 Nf6 c4 c6 Nc3 d5"]),
+    "kings-gambit": ("rep-kings-gambit", "w", "", ["e4 e5 f4"]),
+    "catalan": ("rep-catalan", "w", "", ["d4 Nf6 c4 e6 g3", "d4 Nf6 c4 e6 Nf3 d5 g3", "d4 d5 c4 e6 Nf3 Nf6 g3", "d4 Nf6 Nf3 e6 c4 d5 g3", "d4 Nf6 Nf3 d5 c4 e6 g3"]),
+    "grunfeld": ("rep-grunfeld", "b", "", ["d4 Nf6 c4 g6 Nc3 d5", "d4 Nf6 Nf3 g6 c4 Bg7 Nc3 d5", "d4 Nf6 c4 g6 Nf3 Bg7 Nc3 d5"]),
+    "dutch": ("rep-dutch", "b", "", ["d4 f5"]),
 }
 # A game counts when one of its players is on this list (surnames as the database writes them).
 KNOWN = """Morphy Anderssen Steinitz Lasker Capablanca Alekhine Euwe Botvinnik Smyslov Tal Petrosian Spassky Fischer
@@ -82,6 +92,12 @@ def course_trees():
 def main():
     folder = sys.argv[1]
     cand_path = sys.argv[sys.argv.index("--candidates") + 1] if "--candidates" in sys.argv else None
+    out = os.path.join(ROOT, "tools", "masters", "heat.json")
+    kept = json.load(open(out)) if "--only" in sys.argv else {}
+    if "--only" in sys.argv:
+        only = sys.argv[sys.argv.index("--only") + 1].split(",")
+        for oid in [o for o in OPENINGS if o not in only]:
+            del OPENINGS[oid]
     trees = course_trees()
     heat = {oid: {p: [0] * 64 for p in "NBRQK"} for oid in OPENINGS}
     count = {oid: 0 for oid in OPENINGS}
@@ -140,9 +156,9 @@ def main():
                     if keep and cand_path:
                         cands.append((oid, depth, h.get("Date", ""), white, black, h.get("Event", ""), h.get("Site", ""), res, " ".join(ucis)))
         print(path, sum(count.values()), "games", flush=True)
-    out = os.path.join(ROOT, "tools", "masters", "heat.json")
+    new = {**kept, **{oid: {"games": count[oid], **heat[oid]} for oid in OPENINGS}}
     with open(out, "w") as fh:
-        fh.write("{\n" + ",\n".join(' "%s": %s' % (oid, json.dumps({"games": count[oid], **heat[oid]}, separators=(",", ":"))) for oid in OPENINGS) + "\n}\n")
+        fh.write("{\n" + ",\n".join(' "%s": %s' % (oid, json.dumps(row, separators=(",", ":"))) for oid, row in new.items()) + "\n}\n")
     if cand_path:
         with open(cand_path, "w", encoding="utf-8") as fh:
             for c in sorted(cands, key=lambda c: (c[0], -c[1], c[2])):

@@ -1,0 +1,290 @@
+id: rep-dutch
+title: The Dutch Defence
+side: b
+group: repertoire
+style: 60 60 35 attacker allrounder
+feel: A wall in the centre, an attack at the king
+against: d4
+level: Club
+cover: 1. d4 f5
+blurb: One pawn move takes e4 away from White and points at the king. When White puts the bishop on g2, you build the stone wall: pawns on c6, d5, e6 and f5. When White doesn't, you pin with ...Bb4 and aim ...Bb7 at e4. Two setups against everything, plus answers to the gambits people try on move two.
+
+# The stone wall: White plays g3
+> With the bishop on g2 White looks at your light squares, so you fill them with pawns: c6, d5, e6, f5. The wall holds e4. A knight jumps in there, the bishop on d6 looks at White's king, and the queen comes to e7 or f6. Your weak spots are e5 and the bishop on c8. Trade a pair of knights and bring that bishop out through b7 or d7 and e8.
+## 7.b3 Qe7 8.Ne5
+1. d4 {White takes the centre.} {? White wants e4 too. Take it away with a pawn that also points at the king. [%csl Ye4] | The f-pawn goes two squares.} 1... f5 {The Dutch. White doesn't get e4 so easily, and the f-file side is yours.} 2. c4 {White takes space.} {? Add a piece to e4. [%csl Ye4] | The kingside knight.} 2... Nf6 {Hold e4 a second time.} 3. g3 {White will put the bishop on g2.} {? Open a road for the f8 bishop and prepare the wall. [%csl Yd5] | The e-pawn, one step.} 3... e6 {Now d5 can be guarded by a pawn.} 4. Bg2 {White looks at e4 and d5.} {? White's bishop looks down the long diagonal. Put a stone in the way. [%csl Yd5,Yg2] | The d-pawn goes two squares.} 4... d5 {The bishop on g2 looks at a pawn now.} 5. Nf3 {White looks at e5.} {? Finish the wall. One pawn is missing. [%csl Yd5] | The c-pawn, one step.} 5... c6 {The stone wall: c6, d5, e6, f5.} 6. O-O {White castles.} {? Your bishop has two homes. Which one looks at e5 and at the king? [%csl Ye5,Yh2] | It goes to d6.} 6... Bd6 {It guards e5 and looks at h2.} 7. b3 {White wants Ba3 to trade your good bishop.} {? Stop that trade. [%csl Ya3] | The queen, one step.} 7... Qe7 {Queen and bishop hold a3.} 8. Ne5 {White takes the good square.} {? No need to take at once. Your king. [%csl Yg8] | Castle.} 8... O-O {King safe.} 9. Bb2 {White supports the knight.} {? Ask the e5 knight a question by developing. [%csl Ye5] | The queenside knight, but not to its best-known square.} 9... Nbd7 {It attacks e5.} 10. Nd2 {White supports it with another knight.} {? Gain space on the side where White has loosened the pawns. [%csl Yb3] | The a-pawn goes two squares.} 10... a5 {Next is ...a4 against b3.}
+= Jump to e4 with a knight, play ...a4 or ...b6 and ...Bb7. Trade the e5 knight when you can take back well.
+
+## 7.b3 Qe7 8.a4
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. b3 Qe7 8. a4 {White insists on Ba3.} {? You can't stop it for ever. Fix the queenside pawns before it comes. [%csl Yb4] | The a-pawn goes two squares.} 8... a5 {b4 belongs to you now.} 9. Ba3 {White offers the bishops.} {? Trade, and pull the knight to the edge. [%csl Ya3] | Take.} 9... Bxa3 {The b1 knight or the rook has to take back on a3.} 10. Nxa3 {The knight stands on the edge.} {? Now your king. [%csl Yg8] | Castle.} 10... O-O {King safe. White's knight needs time to come back.}
+= Play ...Nbd7, ...b6 and ...Bb7, and put a knight on e4 or b4.
+
+## 7.Bf4
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Bf4 {White trades your good bishop.} {? If you take, how must White take back? [%csl Yf4,Yg3] | Take.} 7... Bxf4 {White's kingside pawns move.} 8. gxf4 {White holds e5, but the g-file is open.} {? King first. [%csl Yg8] | Castle.} 8... O-O {King safe. The g-file may be yours later.} 9. e3 {White guards f4.} {? Bring a knight that can go to e4 or f6. [%csl Ye4] | The queenside knight goes to d7.} 9... Nbd7 {It looks at e5 and can replace the f6 knight.}
+= Play ...Ne4, ...Kh8 and ...Rg8 for the open file, and ...b6 with ...Bb7. White's king has no g-pawn any more.
+
+## 7.Nc3 O-O 8.Qc2 Ne4
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Nc3 {White develops.} {? King. [%csl Yg8] | Castle.} 7... O-O {King safe.} 8. Qc2 {White looks at e4.} {? The wall was built for one square. [%csl Ye4] | The knight jumps in.} 8... Ne4 {Two pawns hold it. If White takes, you get a strong pawn or an open file.} 9. b3 {White prepares Bb2.} {? The other knight. It should look at e5. [%csl Ye5] | The queenside knight goes to d7.} 9... Nd7 {It watches e5 and can go to f6 behind its friend.} 10. Bb2 {White develops.} {? Make e6 solid and bring your rooks together. [%csl Ye6] | The queen, one step.} 10... Qe7 {Now ...b6 and ...Bb7 can follow.}
+= Play ...b6, ...Bb7 and ...Rae8 or ...Rac8. For an attack bring the rook over with ...Rf6 and ...Rh6.
+
+## 7.Nc3 O-O 8.Bg5
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Nc3 O-O 8. Bg5 {White pins the knight that wants e4.} {? Ask the bishop. [%csl Yg5] | The h-pawn, one step.} 8... h6 {It has to choose.} 9. Bxf6 {White trades.} {? Take back with the piece that then guards e5 and f5. [%csl Yf6] | The queen takes.} 9... Qxf6 {You have two bishops, and the queen looks at the kingside.} 10. e3 {White holds d4.} {? Develop and look at e5. [%csl Ye5] | The queenside knight.} 10... Nd7 {Next is ...g5 or ...b6.}
+= Gain space with ...g5 and attack on the kingside. Your two bishops wait for the centre to open.
+
+## 7.Nc3 O-O 8.Bf4
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Nc3 O-O 8. Bf4 {White offers the bishops.} {? The trade spoils the pawns in front of White's king. [%csl Yf4,Yg3] | Take.} 8... Bxf4 {The g-pawn has to take back.} 9. gxf4 {White holds e5 with a pawn.} {? Your square. [%csl Ye4] | The knight jumps in.} 9... Ne4 {White can't chase it with f3 yet: the knight on f3 is in the way.}
+= Play ...Nd7, ...Kh8, ...Rg8 and ...g5. White's king is behind a broken fence.
+
+## 7.Ne5
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Ne5 {White jumps in early.} {? No panic. King. [%csl Yg8] | Castle.} 7... O-O {King safe.} 8. Nd2 {White wants to bring this knight to f3.} {? Attack the e5 knight with a new piece. [%csl Ye5] | The queenside knight.} 8... Nbd7 {Two pieces look at e5.} 9. Nd3 {It steps back and keeps an eye on e5 and f4.} {? Your square is free. [%csl Ye4] | The f6 knight jumps in.} 9... Ne4 {You have the centre square, and White is still regrouping.}
+= Play ...Qf6 or ...Qe7 and ...b6 with ...Bb7. Trade on d2 only when it helps you.
+
+## 7.Qc2 O-O 8.Bg5
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Qc2 {White looks at f5 and e4.} {? King. [%csl Yg8] | Castle.} 7... O-O {King safe.} 8. Bg5 {White pins.} {? Ask. [%csl Yg5] | The h-pawn, one step.} 8... h6 {It has to choose.} 9. Bxf6 {White gives the bishop.} {? Bring a strong piece to a strong square. [%csl Yf6] | The queen takes.} 9... Qxf6 {Two bishops for you.} 10. Nbd2 {White develops.} {? Look at e5. [%csl Ye5] | The queenside knight.} 10... Nd7 {Every piece but the c8 bishop is ready.}
+= Push ...g5 and ...h5 when White is quiet. The c8 bishop comes out with ...b6.
+
+## 5.Nh3
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nh3 {White wants Bf4 and a knight on f4 or d3.} {? Finish the wall. [%csl Yd5] | The c-pawn, one step.} 5... c6 {The wall stands.} 6. O-O {White castles.} {? The usual home. [%csl Ye5] | The bishop goes to d6.} 6... Bd6 {It looks at f4 and e5.} 7. Bf4 {White offers the trade.} {? This time White's knight would take back well on f4. Don't trade. [%csl Yf4,Yh3] | One step back.} 7... Be7 {Now White's f4 bishop stands where the h3 knight wants to go.}
+= Castle, then ask the bishop with ...h6 and ...g5, or play ...Ne4 and ...Nd7.
+
+## 5.cxd5 exd5
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. cxd5 {White opens a line.} {? Take back so that the c8 bishop gets a road. [%csl Yc8,Yd5] | The e-pawn takes.} 5... exd5 {Your bad bishop isn't bad any more.} 6. Nh3 {White heads for f4.} {? Make d5 solid. [%csl Yd5] | The c-pawn, one step.} 6... c6 {d5 is like a rock.} 7. O-O {White castles.} {? Watch f4. [%csl Yf4] | The bishop goes to d6.} 7... Bd6 {It looks at f4 and e5.}
+= Castle, then ...Re8, ...Nbd7 and ...Ne4. The open e-file is yours.
+
+## 2.g3 first
+1. d4 f5 2. g3 {White plays g3 before c4.} {? The same moves. [%csl Ye4] | The kingside knight.} 2... Nf6 {Hold e4.} 3. Bg2 {White looks at e4.} {? Prepare the wall. [%csl Yd5] | The e-pawn, one step.} 3... e6 {d5 comes next.} 4. Nf3 {White develops.} {? The big stone. [%csl Yd5,Ye4] | The d-pawn goes two squares.} 4... d5 {e4 is yours.} 5. O-O {White castles.} {? The bishop's home. [%csl Ye5] | It goes to d6.} 5... Bd6 {It guards e5.} 6. c4 {Back in the main line.} {? The last stone. [%csl Yd5] | The c-pawn, one step.} 6... c6 {The same wall by another road.}
+= You are in the main line. Against b3 play ...Qe7, against Bf4 trade.
+
+## 2.g3 and 4.Nh3
+1. d4 f5 2. g3 Nf6 3. Bg2 e6 4. Nh3 {White looks at f4.} {? The stone in the middle. [%csl Yd5] | The d-pawn goes two squares.} 4... d5 {Hold e4.} 5. O-O {White castles.} {? The bishop's home. [%csl Yf4] | It goes to d6.} 5... Bd6 {Look at f4.} 6. Bf4 {White offers the trade.} {? White has no c4 yet, so there is no hurry. King. [%csl Yg8] | Castle.} 6... O-O {If White takes on d6, the c-pawn takes back and guards e5.}
+= Play ...c6 or ...c5, ...Nc6 or ...Nbd7 and ...Ne4.
+
+# White plays Nc3: pin it
+> Without a bishop on g2 you don't need the wall. A knight on c3 is an invitation: ...Bb4 pins it. Then ...b6 and ...Bb7 aim at e4, and you take on c3 to give White doubled pawns. Every piece of yours works on the light squares.
+## 4.Nf3 Bb4 5.e3
+1. d4 f5 2. c4 Nf6 3. Nc3 {White wants e4.} {? Open the road of the f8 bishop. [%csl Yb4] | The e-pawn, one step.} 3... e6 {The bishop can reach b4.} 4. Nf3 {White develops.} {? Take away the piece that helps e4. [%csl Yc3,Ye4] | The bishop goes to b4.} 4... Bb4 {The knight is pinned, so e4 is yours.} 5. e3 {White develops slowly.} {? e4 is the square. Aim one more piece at it. [%csl Ye4,Yb7] | The b-pawn, one step.} 5... b6 {The bishop goes to b7.} 6. Bd3 {White fights for e4.} {? The long diagonal. [%csl Ye4] | The c8 bishop.} 6... Bb7 {Pawn, knight and bishop hold e4.} 7. O-O {White castles, and now you can take.} {? The pin is over. Spoil the pawns. [%csl Yc3] | Take the knight.} 7... Bxc3 {White gets doubled pawns.} 8. bxc3 {White takes back.} {? King. [%csl Yg8] | Castle.} 8... O-O {A good, clear position: e4 for you, the c4 pawn to attack.}
+= Play ...Ne4, ...d6 and ...Nd7, and swing a rook over with ...Rf6 and ...Rh6. The doubled c-pawns can't move well.
+
+## 4.Nf3 Bb4 5.Bg5
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. Bg5 {White pins as well.} {? Ask the bishop. If it goes to h4, it has little room. [%csl Yg5,Yh4] | The h-pawn, one step.} 5... h6 {The bishop should take. On h4 it gets into trouble.} 6. Bxf6 {White trades.} {? Before you take back, double the pawns with check. [%csl Yc3] | The bishop takes with check.} 6... Bxc3+ {White has to answer the check.} 7. bxc3 {White takes back.} {? Now your turn. [%csl Yf6] | The queen takes.} 7... Qxf6 {White has doubled pawns, and you have none.} 8. e3 {White guards d4.} {? King. [%csl Yg8] | Castle.} 8... O-O {King safe.}
+= Play ...b6 with ...Bb7, or ...d6 and ...e5. The queen on f6 helps every break.
+
+## 4.Nf3 Bb4 5.g3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. g3 {White wants Bg2 with the knight on c3.} {? Spoil the pawns first. [%csl Yc3] | Take the knight.} 5... Bxc3+ {White has to double the pawns.} 6. bxc3 {White takes back.} {? White's bishop goes to g2. Put yours on the same diagonal. [%csl Yb7] | The b-pawn, one step.} 6... b6 {Fight for the long diagonal.} 7. Bg2 {White takes it first.} {? You too. [%csl Ye4] | The c8 bishop.} 7... Bb7 {The bishops face each other.} 8. O-O {White castles.} {? King. [%csl Yg8] | Castle.} 8... O-O {King safe.}
+= Go after c4 with ...Nc6 and ...Na5 and ...Ba6. White can't guard it with a pawn.
+
+## 4.Nf3 Bb4 5.Qb3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. Qb3 {White hits the bishop.} {? Guard the bishop and hit d4 with one move. [%csl Yb4,Yd4] | The c-pawn goes two squares.} 5... c5 {The bishop has a guard, and d4 is under fire.} 6. dxc5 {White takes.} {? Win it back with a knight that also comes to c5 against the queen. [%csl Yc5,Yb3] | The queenside knight goes to the edge.} 6... Na6 {The knight takes on c5 and hits the queen.}
+= Take on c5 with the knight, castle and play ...b6 and ...Bb7.
+
+## 4.Nf3 Bb4 5.Qc2
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. Qc2 {White keeps the pawns healthy and looks at e4.} {? One more piece at e4. [%csl Ye4] | The b-pawn, one step.} 5... b6 {The bishop comes to b7.} 6. g3 {White wants the long diagonal.} {? Be there first. [%csl Ye4] | The c8 bishop.} 6... Bb7 {It looks at the f3 knight and h1.} 7. Bg2 {White develops.} {? The pinned knight may move soon. Trade it now. [%csl Yc3] | Take on c3.} 7... Bxc3+ {A guard of e4 and d5 is gone.}
+= Castle, play ...d6 and ...Nbd7, and put a knight on e4.
+
+## 4.Nf3 Bb4 5.Bd2
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. Bd2 {White breaks the pin.} {? King first. You take when you like. [%csl Yg8] | Castle.} 5... O-O {King safe.} 6. e3 {White develops.} {? The usual plan. [%csl Ye4] | The b-pawn, one step.} 6... b6 {The bishop comes to b7.} 7. Bd3 {White fights for e4.} {? You too. [%csl Ye4] | The c8 bishop.} 7... Bb7 {Three guards on e4.}
+= Take on c3 when White plays a3, then jump to e4 against the bishop on c3. Prepare ...d6 and ...Nbd7.
+
+## 4.Nf3 Bb4 5.a3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. a3 {White asks at once.} {? Answer the question. [%csl Yc3] | Take the knight.} 5... Bxc3+ {White spent a move to get doubled pawns.} 6. bxc3 {White takes back.} {? The usual plan. [%csl Ye4,Yc4] | The b-pawn, one step.} 6... b6 {The bishop can go to b7 or a6.}
+= Play ...Bb7, castle and ...d6. Later ...Ba6 and ...Nc6 with ...Na5 win the c4 pawn if White is careless.
+
+## 4.Bf4 Bb4
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Bf4 {White develops.} {? Pin. [%csl Yc3] | The bishop goes to b4.} 4... Bb4 {The plan stays the same.} 5. e3 {White develops.} {? White's dark bishop is outside and can't come back to guard c3. [%csl Yc3] | Take the knight.} 5... Bxc3+ {Doubled pawns.} 6. bxc3 {White takes back.} {? King. [%csl Yg8] | Castle.} 6... O-O {King safe.}
+= Play ...b6, ...Bb7 and ...d6. A knight on h5 or e4 bothers the f4 bishop.
+
+## 4.e3 Bb4 5.Bd3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. e3 {White keeps the g1 knight flexible.} {? Pin. [%csl Yc3] | The bishop goes to b4.} 4... Bb4 {Hold e4.} 5. Bd3 {White fights for e4.} {? You too. [%csl Ye4] | The b-pawn, one step.} 5... b6 {The bishop comes to b7 and hits g2.} 6. Nge2 {White guards c3, so there are no doubled pawns.} {? The long diagonal. [%csl Yg2,Ye4] | The c8 bishop.} 6... Bb7 {It looks at g2.} 7. O-O {White castles.} {? You too. [%csl Yg8] | Castle.} 7... O-O {King safe.}
+= If White prepares e4 with f3, step back with ...Be7 or hit back with ...c5 or ...d5. Don't let e4 come for free.
+
+## 4.e3 Bb4 5.a3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. e3 Bb4 5. a3 {White asks.} {? Answer. [%csl Yc3] | Take the knight.} 5... Bxc3+ {Doubled pawns.} 6. bxc3 {White takes back.} {? The usual plan. [%csl Ye4] | The b-pawn, one step.} 6... b6 {The bishop comes to b7 or a6.}
+= Play ...Bb7, castle and ...Ne4. The c4 pawn is a target for ...Nc6 and ...Na5.
+
+## 4.Bg5 Be7
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Bg5 {White pins your knight.} {? This time a guard comes first: break the pin. [%csl Yf6] | The f8 bishop, one step.} 4... Be7 {The f6 knight can move again.} 5. e3 {White develops.} {? King. [%csl Yg8] | Castle.} 5... O-O {King safe.} 6. Bd3 {White fights for e4.} {? The usual plan. [%csl Ye4] | The b-pawn, one step.} 6... b6 {The bishop comes to b7.} 7. Nge2 {White develops.} {? The long diagonal. [%csl Yg2,Ye4] | The c8 bishop.} 7... Bb7 {It hits g2.}
+= Play ...Nc6 or ...Ne4 or ...Nh5 to trade the dark bishops. After that your e4 and g4 squares are strong.
+
+## 4.f3 Bb4
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. f3 {White wants e4 at any price.} {? Pin the helper of e4. [%csl Yc3,Ye4] | The bishop goes to b4.} 4... Bb4 {White has to break the pin.} 5. Bd2 {White breaks it.} {? White's king will stand on an open file soon. Get yours out. [%csl Yg8] | Castle.} 5... O-O {Your rook stands on the f-file.} 6. e4 {White gets it.} {? Open the file for your rook. [%csl Ye4] | The f-pawn takes.} 6... fxe4 {The f8 rook wakes up.} 7. fxe4 {White has a big centre and no pieces out.} {? Hit the centre at once. [%csl Yd4] | The c-pawn goes two squares.} 7... c5 {If White pushes, the e-file and f-file open for you.}
+= After d5 trade on d5 and check on e8. After e5 take on d4. White's king is still in the middle.
+
+## 4.e4 Nxe4 5.Nxe4
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. e4 {White breaks through at once.} {? Take, but with which piece? Trade something. [%csl Ye4] | The knight takes.} 4... Nxe4 {Trade the knight that attacks e4.} 5. Nxe4 {White takes back.} {? Win the pawn. [%csl Ye4] | The f-pawn takes.} 5... fxe4 {You are a pawn up.} 6. Qh5+ {White checks to get it back.} {? Block with a pawn. The rook is safe for one reason you will see. [%csl Yh5] | The g-pawn, one step.} 6... g6 {White's queen has to go on.} 7. Qe5 {She hits h8 and e4.} {? A check comes first, and it helps your king to castle. [%csl Yh8,Ye1] | The f8 bishop checks.} 7... Bb4+ {The f8 square is free now.} 8. Bd2 {White blocks.} {? Trade with check, then castle. [%csl Yd2] | Take on d2.} 8... Bxd2+ {White's king takes back.} 9. Kxd2 {White's king is in the open.} {? Save the rook and put it on the open file. [%csl Yh8,Yf2] | Castle.} 9... O-O {The rook hits f2.}
+= If White's queen takes e4, take on f2 with check. White's king has no shelter, so open more lines with ...c5 or ...d5.
+
+## 4.e4 Nxe4 5.Bd3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. e4 Nxe4 5. Bd3 {White plays for open lines.} {? Trade your only moved piece. [%csl Yc3] | Take the knight.} 5... Nxc3 {White gets doubled pawns and stays a pawn down.} 6. bxc3 {White takes back.} {? Take e5 away and open a road. [%csl Ye5] | The d-pawn, one step.} 6... d6 {White can't use e5.} 7. Nh3 {White wants Qh5+ and Ng5.} {? Cover g5. [%csl Yg5] | The f8 bishop, one step.} 7... Be7 {After Qh5+ your g-pawn blocks.}
+= Play ...g6 against the check, then ...Bf6, ...Qe7 and ...Nc6. You are a clean pawn up.
+
+## 4.a3
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. a3 {White keeps your bishop away from b4.} {? The other bishop then. [%csl Ye4] | The b-pawn, one step.} 4... b6 {It comes to b7.} 5. Nf3 {White develops.} {? The long diagonal. [%csl Ye4] | The c8 bishop.} 5... Bb7 {e4 is yours.}
+= Play ...Be7, castle and ...Ne4. White has spent a move on a3.
+
+## 4.Qc2 Bb4
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Qc2 {White supports e4.} {? Pin. [%csl Yc3,Ye4] | The bishop goes to b4.} 4... Bb4 {e4 has to wait.} 5. e3 {White develops.} {? King. [%csl Yg8] | Castle.} 5... O-O {King safe.} 6. Bd3 {White looks at f5.} {? The usual plan. [%csl Ye4] | The b-pawn, one step.} 6... b6 {The bishop comes to b7.}
+= Play ...Bb7 and ...Nc6 or ...d6. If Nge2 comes, step back with ...Be7 when White plays a3.
+
+## 3.Nf3 e6 4.e3
+1. d4 f5 2. c4 Nf6 3. Nf3 {White keeps the b1 knight at home.} {? Your next move doesn't change. [%csl Yb4] | The e-pawn, one step.} 3... e6 {Open the bishop's road.} 4. e3 {A quiet setup.} {? No knight on c3, no pin. The long diagonal. [%csl Ye4] | The b-pawn, one step.} 4... b6 {The bishop comes to b7.} 5. Be2 {White develops.} {? The long diagonal. [%csl Ye4] | The c8 bishop.} 5... Bb7 {e4 is yours.} 6. O-O {White castles.} {? Clear the way to castle. [%csl Yf8] | The f8 bishop, one step.} 6... Be7 {You castle next.}
+= Castle, jump to e4 and play ...d6 with ...Nd7, or bring the rook over with ...Rf6 and ...Rh6.
+
+# The London and the Jobava
+> The bishop on f4 has a weakness: you can hunt it with ...Nh5. Play ...e6, ...b6 and ...Bb7 first. When White castles, the knight jumps to h5 and White has to give up the bishop or trade it. When White puts a knight on c3, pin it with ...Bb4.
+## 5.Bd3 Bb7 6.O-O Nh5
+1. d4 f5 2. Bf4 {The London.} {? Hold e4. [%csl Ye4] | The kingside knight.} 2... Nf6 {From f6 it can also go to h5 later.} 3. e3 {White builds the triangle.} {? Open the f8 bishop. [%csl Yf8] | The e-pawn, one step.} 3... e6 {A solid base.} 4. Nf3 {White develops.} {? The long diagonal is free. [%csl Ye4] | The b-pawn, one step.} 4... b6 {The bishop comes to b7.} 5. Bd3 {White looks at f5.} {? Take the diagonal. [%csl Ye4] | The c8 bishop.} 5... Bb7 {It looks at f3 and g2.} 6. O-O {White castles.} {? Go hunting. [%csl Yf4] | The knight goes to the edge.} 6... Nh5 {White's best minor piece has to move or be traded.} 7. Bg5 {It hits your queen.} {? Offer the trade. [%csl Yg5] | The f8 bishop blocks.} 7... Be7 {You want the dark bishops off.} 8. Bxe7 {White trades.} {? Take back and free the back rank. [%csl Ye7] | The queen takes.} 8... Qxe7 {White's London bishop is gone.}
+= Castle, bring the knight back to f6 and play ...Ne4 or ...d6 and ...Nd7. Your b7 bishop is the best minor piece on the board.
+
+## 6.O-O Nh5 7.Bg3
+1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. Bd3 Bb7 6. O-O Nh5 7. Bg3 {White lets you take.} {? You came for this bishop. [%csl Yg3] | Take it.} 7... Nxg3 {You have the bishop pair.} 8. hxg3 {The h-file opens in front of White's king.} {? White castled into it. Bring the queen and make room for ...g5. [%csl Yh1] | The queen, towards f6.} 8... Qf6 {Now ...g5 and ...h5 follow.}
+= Push ...g5 and ...h5 and castle long. White's king lives on the side where your pawns run.
+
+## 6.Nbd2 Nh5
+1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. Bd3 Bb7 6. Nbd2 {White waits with castling.} {? The hunt works here too. [%csl Yf4] | The knight goes to the edge.} 6... Nh5 {The bishop has to decide.} 7. Bg5 {White hits the queen.} {? Offer the trade. [%csl Yg5] | The f8 bishop.} 7... Be7 {Trade the dark bishops.} 8. h4 {White supports the bishop and wants an attack.} {? The rook belongs on the f-file. [%csl Yg8] | Castle.} 8... O-O {King and rook in one move.}
+= Take on g5 only if the open h-file doesn't hurt you. Better: ...c5 or ...d6, and the knight back to f6.
+
+## 5.h3
+1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. h3 {White makes a house for the bishop on h2.} {? Then no hunt. Take the diagonal. [%csl Ye4] | The c8 bishop.} 5... Bb7 {e4 is yours.} 6. Be2 {White develops.} {? Clear the way to castle. [%csl Yf8] | The f8 bishop, one step.} 6... Be7 {You castle next.} 7. O-O {White castles.} {? You too. [%csl Yg8] | Castle.} 7... O-O {King safe.}
+= Jump to e4, play ...d6 and ...Nd7, and look at the pawn on h3: ...g5 and ...g4 can hit it.
+
+## 5.c4 Bb7 6.Nc3 Bb4
+1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6 5. c4 {White takes space.} {? Take the diagonal. [%csl Ye4] | The c8 bishop.} 5... Bb7 {e4 is yours.} 6. Nc3 {A knight on c3.} {? You know the answer to that. [%csl Yc3] | Pin it.} 6... Bb4 {White's dark bishop is on f4 and can't come back easily.}
+= Play ...Ne4 against c3, castle and take on c3 when White has to take with the pawn.
+
+## 4.Bd3 b6 5.Nd2
+1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Bd3 {White develops the bishop first.} {? Nothing changes. [%csl Ye4] | The b-pawn, one step.} 4... b6 {The bishop comes to b7 and hits g2.} 5. Nd2 {White guards e4.} {? Hit g2. [%csl Yg2] | The c8 bishop.} 5... Bb7 {White has to look after g2.} 6. Ngf3 {White guards it.} {? The hunt. [%csl Yf4] | The knight goes to the edge.} 6... Nh5 {The London bishop has to decide.}
+= After Bg5 play ...Be7, after Bg3 take it.
+
+## 4.c4 Bb4+
+1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. c4 {White takes space before the knights come out.} {? White's dark bishop is outside. Use the diagonal it left. [%csl Ye1] | The f8 bishop checks.} 4... Bb4+ {White has to block with a knight.} 5. Nc3 {White blocks.} {? The bishop on f4 can't guard c3. [%csl Yc3] | Take.} 5... Bxc3+ {Doubled pawns.} 6. bxc3 {White takes back.} {? King. [%csl Yg8] | Castle.} 6... O-O {King safe.}
+= Play ...b6, ...Bb7 or ...Ba6 against c4, and ...d6.
+
+## The Jobava: 3.Nc3 e6 4.e3
+1. d4 f5 2. Bf4 Nf6 3. Nc3 {White wants Nb5 or e4.} {? Prepare the pin. [%csl Yb4] | The e-pawn, one step.} 3... e6 {The f8 bishop can reach b4.} 4. e3 {White develops.} {? Pin. [%csl Yc3] | The bishop goes to b4.} 4... Bb4 {The knight can't go to b5 any more.} 5. Nf3 {White develops.} {? The usual plan. [%csl Ye4] | The b-pawn, one step.} 5... b6 {The bishop comes to b7.} 6. Bd3 {White looks at f5.} {? The diagonal. [%csl Ye4] | The c8 bishop.} 6... Bb7 {All your minor pieces work on e4.}
+= Castle, take on c3 when it doubles the pawns, and play ...d6 with ...Nbd7.
+
+## 3.h3 and 4.g4
+1. d4 f5 2. Bf4 Nf6 3. h3 {White prepares g4.} {? Go on, and don't fear it. [%csl Yf8] | The e-pawn, one step.} 3... e6 {Solid.} 4. g4 {White attacks on the side.} {? An attack on the side is answered in the centre. [%csl Yd4] | The c-pawn goes two squares.} 4... c5 {Your queen can go to b6 as well, against b2.} 5. e3 {White guards d4.} {? Open lines. White's king has no safe home. [%csl Yd4] | The c-pawn takes.} 5... cxd4 {Now the centre is open.} 6. exd4 {White takes back.} {? Hit d4. [%csl Yd4] | The queenside knight.} 6... Nc6 {White has weak squares everywhere.}
+= Play ...d5, ...Bd6 and ...Qb6. White's g4 pawn will not give a safe king.
+
+# White plays Nf3 without c4
+> Same moves, same ideas: ...e6, ...b6, ...Bb7, and ...Bb4 when a knight stands on c3. When White's bishop comes to g5, ask it with ...h6. A bishop that steps back to h4 can be trapped by your pawns.
+## 3.e3 e6 4.Bd3
+1. d4 f5 2. Nf3 {White develops.} {? Hold e4. [%csl Ye4] | The kingside knight.} 2... Nf6 {The same setup.} 3. e3 {A quiet move.} {? Open the f8 bishop. [%csl Yf8] | The e-pawn, one step.} 3... e6 {A solid base.} 4. Bd3 {White looks at f5.} {? The long diagonal. [%csl Ye4] | The b-pawn, one step.} 4... b6 {The bishop comes to b7.} 5. O-O {White castles.} {? Take the diagonal. [%csl Ye4] | The c8 bishop.} 5... Bb7 {e4 is yours.} 6. b3 {White does the same.} {? Clear the way to castle. [%csl Yf8] | The f8 bishop, one step.} 6... Be7 {You castle next.} 7. Bb2 {White looks at e5.} {? King. [%csl Yg8] | Castle.} 7... O-O {King safe.}
+= Jump to e4 and bring a rook over: ...Rf6 and ...Rh6 with ...Qe8 and ...Qh5. That is the classic Dutch attack.
+
+## 3.Nc3 e6 4.Bg5
+1. d4 f5 2. Nf3 Nf6 3. Nc3 {White wants e4.} {? Prepare the pin. [%csl Yb4] | The e-pawn, one step.} 3... e6 {The f8 bishop can reach b4.} 4. Bg5 {White pins.} {? You can pin too, and yours holds e4. [%csl Yc3] | The bishop goes to b4.} 4... Bb4 {A pin against a pin.} 5. e3 {White develops.} {? Ask the bishop. [%csl Yg5] | The h-pawn, one step.} 5... h6 {It has to choose.} 6. Bxf6 {White trades.} {? Before you take back, double the pawns with check. [%csl Yc3] | The bishop takes with check.} 6... Bxc3+ {White has to answer the check.} 7. bxc3 {White takes back.} {? Now your turn. [%csl Yf6] | The queen takes.} 7... Qxf6 {White has doubled pawns, and you have none.}
+= Castle, play ...d6 and ...c5 or ...b6 with ...Bb7.
+
+## 3.Nc3 e6 4.Bf4
+1. d4 f5 2. Nf3 Nf6 3. Nc3 e6 4. Bf4 {White plays a Jobava setup.} {? Pin. [%csl Yc3] | The bishop goes to b4.} 4... Bb4 {Hold e4.} 5. e3 {White develops.} {? The usual plan. [%csl Ye4] | The b-pawn, one step.} 5... b6 {The bishop comes to b7.}
+= Play ...Bb7, castle and take on c3 at a good moment.
+
+## 3.Nc3 e6 4.e4
+1. d4 f5 2. Nf3 Nf6 3. Nc3 e6 4. e4 {White gives a pawn.} {? Take it with the pawn: it hits the f3 knight. [%csl Yf3,Ye4] | The f-pawn takes.} 4... fxe4 {White's knight has to move.} 5. Ng5 {It goes after e4.} {? Hold the pawn. [%csl Ye4] | The d-pawn goes two squares.} 5... d5 {e4 has a strong guard.} 6. f3 {White opens lines.} {? Send the g5 knight away. [%csl Yg5] | The h-pawn, one step.} 6... h6 {It has to go to the edge.}
+= After Nh3 take on f3 and play ...c5. You are a pawn up with a strong centre.
+
+## 3.Bg5 e6 4.e3 h6 5.Bxf6
+1. d4 f5 2. Nf3 Nf6 3. Bg5 {White wants to trade the knight that holds e4.} {? Let the queen take back. [%csl Yf6] | The e-pawn, one step.} 3... e6 {The queen guards f6.} 4. e3 {White develops.} {? Ask the bishop. [%csl Yg5] | The h-pawn, one step.} 4... h6 {It has to choose.} 5. Bxf6 {White trades.} {? Bring the queen out. [%csl Yf6] | She takes.} 5... Qxf6 {Two bishops for you.} 6. c4 {White takes space.} {? A check that develops. [%csl Ye1] | The f8 bishop.} 6... Bb4+ {White has to block.}
+= Castle, play ...b6 and ...Bb7 or ...d6 and ...e5.
+
+## 3.Bg5 e6 4.e3 h6 5.Bh4
+1. d4 f5 2. Nf3 Nf6 3. Bg5 e6 4. e3 h6 5. Bh4 {White keeps the pin.} {? Chase it further. [%csl Yh4] | The g-pawn goes two squares.} 5... g5 {The bishop has one square left.} 6. Bg3 {It hides on g3.} {? Take e5 away from White's pieces. [%csl Ye5] | The d-pawn, one step.} 6... d6 {The g3 bishop looks at a wall.} 7. h3 {White makes room on h2.} {? Your bishop has a fine diagonal now. [%csl Yd4,Yg7] | The f8 bishop.} 7... Bg7 {It supports ...e5 and guards the king side.}
+= Play ...Nc6 and ...Qe7, then ...e5. You can castle long if White attacks your pawns.
+
+# Other second moves
+> People try to blow you off the board on move two. Remember three things: take the pawn on e4 and develop, answer g4 with ...d5, and answer Bg5 with ...g6. Against 2.Nc3 with 3.Bg5 play ...d5 to stop e4.
+## 2.Nc3 Nf6 3.Bg5 d5 4.Bxf6
+1. d4 f5 2. Nc3 {White wants e4.} {? Hold e4. [%csl Ye4] | The kingside knight.} 2... Nf6 {Pawn and knight look at e4.} 3. Bg5 {White wants to take the knight and push e4.} {? Stop e4 for good. [%csl Ye4] | The d-pawn goes two squares.} 3... d5 {Three guards on e4.} 4. Bxf6 {White trades.} {? Take back and open a road for the f8 bishop. [%csl Yf8] | The e-pawn takes.} 4... exf6 {Two bishops, and the f-pawns guard e5, g5 and e4.} 5. e3 {White develops.} {? Make d5 solid. [%csl Yd5] | The c-pawn, one step.} 5... c6 {d5 is like a rock.} 6. Bd3 {White hits f5.} {? Guard f5 and develop. [%csl Yf5] | The c8 bishop.} 6... Be6 {Everything is covered.}
+= Play ...Bd6, ...Nd7 and ...Qc7, and castle on the side White doesn't attack.
+
+## 2.Nc3 Nf6 3.Bg5 d5 4.e3
+1. d4 f5 2. Nc3 Nf6 3. Bg5 d5 4. e3 {White develops.} {? Now build. [%csl Yf6] | The e-pawn, one step.} 4... e6 {The f8 bishop can break the pin.} 5. Nf3 {White looks at e5.} {? Break the pin. [%csl Yf6] | The f8 bishop, one step.} 5... Be7 {The knight can move again.} 6. Bd3 {White develops.} {? King. [%csl Yg8] | Castle.} 6... O-O {King safe.}
+= Play ...c5 and ...Nc6. White's knight on c3 blocks the c-pawn, so you are the one with a break.
+
+## 2.Bg5 g6 3.Nc3
+1. d4 f5 2. Bg5 {White stops ...Nf6: it would be taken.} {? Prepare the other way to develop. [%csl Yg7] | The g-pawn, one step.} 2... g6 {The bishop goes to g7, and then the knight can come to f6.} 3. Nc3 {White wants e4.} {? The long diagonal. [%csl Yd4] | The f8 bishop.} 3... Bg7 {It hits d4 and guards f6.} 4. h4 {White starts an attack.} {? Ask the bishop. [%csl Yg5] | The h-pawn, one step.} 4... h6 {It has to go.} 5. Bf4 {It steps back.} {? Now the knight can come. [%csl Ye4] | The kingside knight.} 5... Nf6 {Hold e4.}
+= Play ...d6, ...Nc6 and castle, or keep the king in the middle until you see White's plan.
+
+## 2.Bg5 g6 3.e3
+1. d4 f5 2. Bg5 g6 3. e3 {White develops.} {? The long diagonal. [%csl Yd4] | The f8 bishop.} 3... Bg7 {It guards f6.} 4. Nf3 {White develops.} {? Now the knight. [%csl Yf6] | The kingside knight.} 4... Nf6 {If White takes, the bishop takes back.}
+= Castle, play ...d6 and ...Nc6 with ...e5.
+
+## The Staunton Gambit: 2.e4 fxe4 3.Nc3 Nf6 4.Bg5
+1. d4 f5 2. e4 {White gives a pawn for open lines.} {? It is free for now. [%csl Ye4] | Take.} 2... fxe4 {A pawn up.} 3. Nc3 {White attacks e4.} {? Guard it with a new piece. [%csl Ye4] | The kingside knight.} 3... Nf6 {Hold e4.} 4. Bg5 {White wants to take the guard.} {? If White takes on f6, you want a quick home for the king. [%csl Yg7] | The g-pawn, one step.} 4... g6 {The bishop comes to g7.} 5. f3 {White opens lines.} {? Hold the centre. [%csl Ye4] | The d-pawn goes two squares.} 5... d5 {e4 has a pawn as a guard.} 6. Qd2 {White wants to castle long.} {? The long diagonal. [%csl Yd4] | The f8 bishop.} 6... Bg7 {It guards f6 and hits d4.}
+= Play ...Nc6 against d4, take on f3 when it helps, and castle. You are a pawn up.
+
+## 2.e4: 4.Bg5 g6 5.Bxf6
+1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. Bg5 g6 5. Bxf6 {White wins the pawn back.} {? Open a road for the f8 bishop. [%csl Yf8] | The e-pawn takes.} 5... exf6 {Two bishops.} 6. Nxe4 {White has the pawn.} {? Hit the knight and take the centre. [%csl Ye4] | The d-pawn goes two squares.} 6... d5 {The knight has to go back.}
+= Play ...Bg7 or ...Bd6 and castle. The bishop pair is yours, material is even.
+
+## 2.e4: 4.f3
+1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. f3 {White gives a real pawn.} {? Don't open lines for White. Hold the centre. [%csl Ye4] | The d-pawn goes two squares.} 4... d5 {The f3 pawn is in White's own way.} 5. fxe4 {White takes.} {? Take back and take f3 from the knight. [%csl Yf3] | The d-pawn takes.} 5... dxe4 {The g1 knight has lost its best square.} 6. Bg5 {White hits the guard of e4.} {? One more guard. [%csl Ye4] | The c8 bishop.} 6... Bf5 {e4 holds.}
+= Play ...e6, ...Be7 and castle. You are a pawn up, and e4 keeps White's pieces tied.
+
+## 2.e4: 3.f3
+1. d4 f5 2. e4 fxe4 3. f3 {White opens lines at once.} {? Hold the centre. [%csl Ye4] | The d-pawn goes two squares.} 3... d5 {e4 has a guard.} 4. fxe4 {White takes.} {? Take back. [%csl Yf3] | The d-pawn takes.} 4... dxe4 {f3 is no square for White's knight.} 5. Bc4 {White looks at g8 and f7.} {? Develop and shut the way to your king. [%csl Yg8] | The kingside knight.} 5... Nf6 {King side pieces first.} 6. Ne2 {White develops.} {? Hit d4. [%csl Yd4] | The queenside knight.} 6... Nc6 {It can also go to a5 against the c4 bishop.}
+= Play ...Na5 or ...Bg4 or ...e5. You are a pawn up.
+
+## 2.g4 d5 3.gxf5
+1. d4 f5 2. g4 {White wants you to take and lose e4.} {? Don't take. Take e4 away instead. [%csl Ye4] | The d-pawn goes two squares.} 2... d5 {Your c8 bishop looks at g4 now.} 3. gxf5 {White takes.} {? Take back with a developing move. [%csl Yf5] | The c8 bishop.} 3... Bxf5 {White's kingside has a hole on the g-file.} 4. Nc3 {White develops.} {? Hold e4. [%csl Ye4] | The kingside knight.} 4... Nf6 {Pieces out.} 5. Bg5 {White attacks the guard of e4.} {? Hit d4. [%csl Yd4] | The queenside knight.} 5... Nc6 {You are ahead.}
+= Play ...e6, ...Bd6 or ...Bb4 and castle short or long. White's king has no safe side.
+
+## 2.g4 d5 3.g5
+1. d4 f5 2. g4 d5 3. g5 {White stops ...Nf6.} {? The knight has other squares. Hit the centre. [%csl Yd4] | The c-pawn goes two squares.} 3... c5 {White has spent two moves on one pawn.}
+= Play ...Nc6, ...e6 and ...Ne7 or ...Qb6. The pawn on g5 only blocks White's own bishop.
+
+## 2.Qd3
+1. d4 f5 2. Qd3 {White hits f5.} {? Take e4 away, and let the c8 bishop guard f5. [%csl Yf5,Ye4] | The d-pawn goes two squares.} 2... d5 {f5 has a guard.} 3. g4 {White opens lines.} {? This time you can take. [%csl Yg4] | The f-pawn takes.} 3... fxg4 {A pawn.} 4. h3 {White offers another.} {? Don't be greedy. Develop and guard g4. [%csl Yg4] | The kingside knight.} 4... Nf6 {It guards g4.}
+= After hxg4 take with the bishop. Then ...Nc6, ...Qd7 and castle long. You are a pawn up.
+
+## 2.h3
+1. d4 f5 2. h3 {White prepares g4.} {? Develop. [%csl Ye4,Yg4] | The kingside knight.} 2... Nf6 {It looks at e4 and g4.} 3. g4 {There it is.} {? The answer to g4. [%csl Ye4] | The d-pawn goes two squares.} 3... d5 {Don't take: you want e4.} 4. g5 {White chases the knight.} {? Go where you always wanted to go. [%csl Ye4] | The knight jumps in.} 4... Ne4 {A big knight, and White's pawns are loose.}
+= Play ...c5, ...Nc6 and ...e6. If White plays f3, there is a hole on g3.
+
+# Punish their mistakes
+> Against the Dutch people often push e4 too early, or send the dark bishop to h4, where your pawns catch it. And in the stone wall White's little move Ba3 costs a piece when b3 comes first and you answer with ...Qe7.
+## 7.b3 Qe7 8.Ba3?
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. b3 Qe7 8. Ba3? {White wants the trade and forgets to count.} {? Two of your pieces look at a3. Count the guards. [%csl Ya3] | The bishop takes.} 8... Bxa3 {You take a bishop.} 9. Nxa3 {White takes back.} {? And the second one. [%csl Ya3] | The queen takes.} 9... Qxa3 {A whole knight.}
+= Bring the queen back to e7 and castle. You are a piece up.
+
+## 8.Qc2 Ne4 9.Ne5 Nd7 10.f3?
+1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6 7. Nc3 O-O 8. Qc2 Ne4 9. Ne5 {White takes a strong square too.} {? Attack that knight. [%csl Ye5] | The queenside knight.} 9... Nd7 {You want to trade it.} 10. f3? {White chases your knight and opens a diagonal.} {? First remove the piece that can block things. [%csl Yc3] | Take on c3.} 10... Nxc3 {Trade one knight.} 11. Qxc3 {White takes back.} {? And the other. [%csl Ye5] | The d7 knight takes.} 11... Nxe5 {Now a pawn has to come to e5.} 12. dxe5 {White's d-pawn left the diagonal to g1.} {? White played f3. Who stands on g1? [%csl Yg1] | The bishop checks.} 12... Bc5+ {The bishop gets away with check, and e5 is weak.}
+= If White blocks with e3, push ...d4. If the king goes to h1, play ...Qb6 or ...a5 and win the light squares.
+
+## 2.e4 fxe4 3.Nc3 Nf6 4.Nxe4?
+1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. Nxe4? {White hopes for a mate on h5.} {? Count: the knight has no guard. [%csl Ye4] | Take.} 4... Nxe4 {A knight.} 5. Qh5+ {This was the idea.} {? Block. [%csl Yh5] | The g-pawn, one step.} 5... g6 {There is no mate.} 6. Qe5 {White hits h8 and e4.} {? One knight move saves both. [%csl Yh8,Ye4] | Back to f6.} 6... Nf6 {The knight is safe and shuts the diagonal.}
+= Play ...Nc6 to chase the queen, then ...d5 and ...Bg7. You are a piece up.
+
+## 2.e4 fxe4 3.Qh5+?! g6 4.Qe5?
+1. d4 f5 2. e4 fxe4 3. Qh5+?! {White hopes for a quick mate.} {? Block. [%csl Yh5] | The g-pawn, one step.} 3... g6 {The queen has to go again.} 4. Qe5? {White hits h8 and e4.} {? One developing move saves the rook and guards the pawn. [%csl Yh8,Ye4] | The kingside knight.} 4... Nf6 {Everything is covered, and the queen is in your centre.}
+= Chase her with ...Nc6 or ...d6. Every move she makes gives you a free one.
+
+## 3.e4?
+1. d4 f5 2. c4 Nf6 3. e4? {White plays a gambit that doesn't fit with c4.} {? Take the pawn. [%csl Ye4] | The f-pawn takes.} 3... fxe4 {A pawn, guarded by the knight.} 4. Nc3 {White attacks it.} {? Prepare the pin that holds e4. [%csl Yb4,Ye4] | The e-pawn, one step.} 4... e6 {...Bb4 is next.} 5. f3 {White opens lines.} {? Don't open them for White. Hold the centre. [%csl Ye4] | The d-pawn goes two squares.} 5... d5 {e4 has a pawn as a guard.} 6. cxd5 {White breaks it up.} {? Take back and free the c8 bishop. [%csl Yd5,Yc8] | The e-pawn takes.} 6... exd5 {Your centre stands.} 7. fxe4 {White takes.} {? Before you take back, pin the knight. [%csl Yc3] | The f8 bishop.} 7... Bb4 {White can't hold the centre with a pinned knight.}
+= Castle, take on e4 and open the e-file against White's king.
+
+## 5.Bg5 h6 6.Bh4?
+1. d4 f5 2. c4 Nf6 3. Nc3 e6 4. Nf3 Bb4 5. Bg5 h6 6. Bh4? {White keeps the pin and loses the bishop.} {? How many squares does it have? [%csl Yh4] | The g-pawn goes two squares.} 6... g5 {It has one square left.} 7. Bg3 {There it sits.} {? Shut the door. [%csl Yg3] | The f-pawn, one step.} 7... f4 {It is caught between its own pawns.} 8. e4 {White takes what is possible in the centre.} {? Collect. [%csl Yg3] | The f-pawn takes.} 8... fxg3 {A bishop for a pawn.}
+= After hxg3 you can take on e4 with the knight, because the c3 knight is pinned. Or play ...d6 and stay calm. You are a piece up.
+
+## 3.Bg5 e6 4.Nbd2 h6 5.Bh4?
+1. d4 f5 2. Nf3 Nf6 3. Bg5 e6 4. Nbd2 {White wants e4.} {? Ask the bishop before e3 gives it air. [%csl Yg5] | The h-pawn, one step.} 4... h6 {It should take now.} 5. Bh4? {The wrong square.} {? Chase it. [%csl Yh4] | The g-pawn goes two squares.} 5... g5 {One square left.} 6. Bg3 {It hides.} {? Shut the door. [%csl Yg3] | The f-pawn, one step.} 6... f4 {The bishop is caught.}
+= Take on g3 next. White gets a pawn or two and some open lines, so play ...d6 and ...Bg7 and stay calm.
+
+## 3.Bg5 e6 4.e4?
+1. d4 f5 2. Nf3 Nf6 3. Bg5 e6 4. e4? {White pushes too early.} {? Take, and see what your pawn attacks next. [%csl Ye4,Yf3] | The f-pawn takes.} 4... fxe4 {A pawn, and the f3 knight has to move.} 5. Nfd2 {It goes back and attacks e4.} {? Hold it. [%csl Ye4] | The d-pawn goes two squares.} 5... d5 {White has nothing for the pawn.} 6. f3 {White opens lines.} {? Trade. [%csl Yf3] | The e-pawn takes.} 6... exf3 {You are a pawn up.} 7. Nxf3 {White takes back.} {? Break the pin. [%csl Yf6] | The f8 bishop, one step.} 7... Be7 {You castle next.}
+= Castle, then ...c5 or ...Ne4.
+
+## 3.Bg5 d5 4.Bxf6 exf6 5.e4?
+1. d4 f5 2. Nc3 Nf6 3. Bg5 d5 4. Bxf6 exf6 5. e4? {White pushes where your pawns stand ready.} {? Take the pawn. [%csl Ye4] | The d-pawn takes.} 5... dxe4 {A pawn up with two bishops.} 6. Qd2 {White wants to castle long.} {? Pin the knight. [%csl Yc3] | The f8 bishop.} 6... Bb4 {It will cost White time.}
+= Castle, play ...c5 or ...Nc6 and open the centre for your bishops.
+
+## The Jobava: 4.Nb5?!
+1. d4 f5 2. Bf4 Nf6 3. Nc3 e6 4. Nb5?! {White goes for c7.} {? Guard c7 and hit the f4 bishop. [%csl Yc7,Yf4] | The knight goes to the middle.} 4... Nd5 {One move does both.} 5. Bg3 {The bishop steps back.} {? It has no squares. Shut the door. [%csl Yg3] | The f-pawn, one step.} 5... f4 {The bishop is caught.} 6. e4 {White hits your knight in return.} {? Take first. [%csl Yg3] | The f-pawn takes.} 6... fxg3 {A bishop.} 7. exd5 {White takes the knight.} {? Go on with a check. [%csl Ye1] | The f8 bishop.} 7... Bb4+ {White has to use the c-pawn.} 8. c3 {It hits your bishop.} {? One more pawn, with check. [%csl Yf2] | The g-pawn takes.} 8... gxf2+ {The king has to come out.} 9. Kxf2 {The king stands on the open f-file.} {? Castle with a gain of time. [%csl Yf2] | Castle.} 9... O-O+ {Check, and then your bishop steps back.}
+= Bring the bishop back to e7, play ...c6 and take on d5. White's king has lost its home.
+
+## 3.g4?
+1. d4 f5 2. Bf4 Nf6 3. g4? {White throws a pawn.} {? Count the guards of g4. [%csl Yg4] | The knight takes.} 3... Nxg4 {A pawn.} 4. e4 {White opens lines.} {? Cover e5 and open the c8 bishop. [%csl Ye5] | The d-pawn, one step.} 4... d6 {White has no quick attack.}
+= After Nc3 take on e4 and play ...g6 and ...Bg7. You are a pawn up.
