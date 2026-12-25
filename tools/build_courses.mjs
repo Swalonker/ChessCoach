@@ -331,7 +331,7 @@ function planDrawings(fen, me, note, book = false) {
     return "";
   }).replace(/\s+/g, " ").trim();
   const other = me === "w" ? "b" : "w";
-  if (own.length) { const draw = own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)); return { text, draw: book ? draw : draw.slice(0, FEW) }; }
+  if (own.length) { const draw = own.map(({ kind, item }) => (kind === "csl" ? `s:${item.slice(1)}` : `${item[0] === "R" ? other : me}:${item.slice(1)}`)); if (!book && draw.length > FEW) console.log(`   (a plan with ${draw.length} marks of its own, more than ${FEW}: "${text.slice(0, 50)}")`); return { text, draw }; }
   const turn = (side) => { const f = fen.split(" "); if (f[1] !== side) { f[1] = side; f[3] = "-"; } return f.join(" "); };
   const arrows = [], rings = [], seen = new Set(), named = [];
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
@@ -393,6 +393,38 @@ const SQUARE = /^[a-h][1-8]$/;
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const STOPS = /\b(safe from|stop|stops|prevent|prevents|avoid|avoids|against|never|cannot|can't|no more|before|harder)\b/i;
 const HITS = /\b(chase|chases|kick|hit|hits|attack|attacks|pin|pins|pressure|press|target|eyes|aim|aims|win|wins|threat)\b/i;
+// What the moved piece now hits, as the words name it, first named first: next to a "hits" word,
+// the kind ("Pin the bishop", "Hit the base of the chain", "keep the knight under attack"), the
+// centre for a piece on d4, d5, e4 or e5 ("hits back in the centre"), and "Check" for the king.
+// A kind tied to a square ("the c4 pawn", "the knight on d5") names that square, the kind the move
+// took is gone, and the moved piece's own kind before the word is the piece itself ("The knight
+// jumps in. It is hard to chase"). One arrow, two for a fork ("Fork the bishop and the knight").
+const KIND = { p: /\b(pawns?|chain)\b/i, n: /\bknights?\b/i, b: /\bbishops?\b/i, r: /\brooks?\b/i, q: /\bqueens?\b/i, k: /(?!)/ };
+const CENTRE = /\b(centre|center)\b/i, MIDDLE = ["d4", "d5", "e4", "e5"], FORK = /\b(fork|forks)\b/i;
+const TIED = /\b[a-h][1-8][- ](pawn|knight|bishop|rook|queen|king)s?\b|\b(pawn|knight|bishop|rook|queen|king)s? on [a-h][1-8]\b/gi;
+function hitsNamed(text, reach, made) {
+  const blank = text.replace(TIED, (w) => " ".repeat(w.length)), spans = [];
+  for (const h of text.matchAll(new RegExp(`${HITS.source}|${FORK.source}`, "gi"))) {
+    const start = Math.max(0, h.index - 40, text.lastIndexOf(". ", h.index) + 1);
+    const stop = Math.min(h.index + 48, ...[".", "!", "?", ";", ":"].map((c) => text.indexOf(c, h.index)).filter((i) => i >= 0));
+    spans.push({ start, before: blank.slice(start, h.index), word: h.index, after: blank.slice(h.index, stop) });
+  }
+  const check = text.search(/\bchecks?\b/i);
+  const at = (m) => {
+    if (m.captured === "k") return check < 0 ? Infinity : check;
+    if (m.captured === made.captured) return Infinity;
+    let best = Infinity;
+    for (const sp of spans) {
+      const before = m.captured !== made.piece && sp.before.match(KIND[m.captured]), after = sp.after.match(KIND[m.captured]);
+      const mid = MIDDLE.includes(m.to) && (sp.before + sp.after).match(CENTRE);
+      if (before) best = Math.min(best, sp.start + before.index);
+      if (after) best = Math.min(best, sp.word + after.index);
+      if (mid) best = Math.min(best, sp.start + mid.index);
+    }
+    return best;
+  };
+  return reach.map((m) => ({ m, at: at(m) })).filter((x) => x.at < Infinity).sort((a, b) => a.at - b.at).slice(0, FORK.test(text) ? 2 : 1);
+}
 
 function flipTurn(fen) {
   const f = fen.split(" ");
@@ -423,14 +455,14 @@ function marks(text, mine) {
 }
 
 // "{? problem [marks] | hint}" before a move from `before`: { think, see, hint }. The marks
-// are the problem's own, two at most (FEW), and never from the hint, which comes later.
+// are the problem's own, as written (the builder says so when there are more than FEW), and
+// never from the hint, which comes later.
 function problem(raw, before) {
   const cut = raw.indexOf("|"), ask = cut < 0 ? raw : raw.slice(0, cut), hint = cut < 0 ? "" : raw.slice(cut + 1).replace(/\s+/g, " ").trim();
   const { text, draw } = marks(ask, before.split(" ")[1]);
   if (!text) throw new Error(`a problem without words before a move from ${before}`);
-  if (draw.length > FEW) console.log(`   (a problem with ${draw.length} marks, the first ${FEW} kept: "${text.slice(0, 50)}")`);
-  const see = draw.slice(0, FEW);
-  return hint ? { think: text, see, hint } : { think: text, see };
+  if (draw.length > FEW) console.log(`   (a problem with ${draw.length} marks, more than ${FEW}: "${text.slice(0, 50)}")`);
+  return hint ? { think: text, see: draw, hint } : { think: text, see: draw };
 }
 
 // Two marks at most on a board, in the order the words name them (Sebastian, 2026-12-24:
@@ -445,7 +477,11 @@ function drawings(before, uci, note, book = false) {
   const { text, draw: pinned, own } = marks(note, mover);
   const made = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   const after = board.fen(), to = made.to;
-  if (own) return { text, draw: book ? pinned : pinned.slice(0, FEW) };
+  // The note's own marks, as written: whoever pins three squares means all three (the builder says so).
+  if (own) {
+    if (!book && pinned.length > FEW) console.log(`   (a note with ${pinned.length} marks of its own, more than ${FEW}: "${text.slice(0, 50)}")`);
+    return { text, draw: pinned };
+  }
   // Every mark with the place in the text where it is named.
   const named = [], seen = new Set();
   const add = (v, at, ring = false) => { const k = v.replace(/^x/, ""); if (!seen.has(k)) { seen.add(k); named.push({ v, at, ring }); } };
@@ -481,12 +517,14 @@ function drawings(before, uci, note, book = false) {
       if (!done && tok.slice(-2) !== to) add(`s:${tok.slice(-2)}`, at, true);
     }
   }
-  // "Hit", "pin", "pressure": what the moved piece now attacks, where the word says so.
-  const word = text.match(HITS);
+  // "Hit", "pin", "pressure": what the moved piece now attacks. Outside the books one arrow, and
+  // only at what the words name, where they name it (see hitsNamed).
+  const word = text.match(HITS) || (!book && text.match(FORK));
   if (!named.some((n) => !n.ring) && word) {
     const reach = new Chess(flipTurn(after)).moves({ square: to, verbose: true }).filter((m) => m.captured);
     reach.sort((a, b) => VALUE[b.captured] - VALUE[a.captured]);
-    for (const m of reach.slice(0, book ? 2 : 1)) add(`${mover}:${to}${m.to}`, word.index);
+    if (book) for (const m of reach.slice(0, 2)) add(`${mover}:${to}${m.to}`, word.index);
+    else for (const { m, at } of hitsNamed(text, reach, made)) add(`${mover}:${to}${m.to}`, at);
   }
   // One arrow per pawn: "...d6 or ...d5" shows the first.
   const pawns = new Set();
@@ -494,6 +532,8 @@ function drawings(before, uci, note, book = false) {
     if (v.startsWith("s:")) return true;
     const f = v.split(":")[1].slice(0, 2), piece = board.get(f);
     if (!piece || piece.type !== "p") return true;
+    const hit = board.get(v.split(":")[1].slice(2, 4));
+    if (!book && hit && hit.color !== piece.color) return true;   // what a pawn hits: a fork shows both
     if (pawns.has(f)) return false;
     pawns.add(f);
     return true;
