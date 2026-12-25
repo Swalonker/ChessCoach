@@ -136,17 +136,21 @@ export const NEW = [
   { id: "road-daily", date: "2026-12-25", view: "road", title: "Road to 2000, a day at a time: three steps a day and your days in a row" },
   { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
   { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
-  { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4 courses: they leave the book, you find the answer" },
   { id: "board-paste", date: "2026-12-24", view: "board", title: "Analysis board: paste a game, a position or a link from Lichess or Chess.com" },
   { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
   { id: "coach-drag", date: "2026-12-25", view: "courses", title: "Drag the coach's words anywhere: see-through over the board, a tap hides them, a tap brings them back" },
   { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
+  { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
+  { id: "unseen-moves", date: "2026-12-24", view: "courses", title: "1.e4, London, Ruy Lopez: they leave the book, you find the answer" },
+  { id: "board-share", date: "2026-12-25", view: "board", title: "Analysis board: share your position as a link, or copy it for Lichess and Chess.com" },
+  { id: "endgame-classics", date: "2026-12-25", view: "endgames", title: "Endgames: a famous game for every ending, you find the moves" },
   { id: "book-endgame-part3", date: "2026-12-24", view: "books", title: "The Endgame Handbook: eight new chapters, from queen endings to winning a won game" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-25", "courses", "Lesson boards with far fewer arrows and rings, and only for what the coach names"],
   ["2026-12-24", "books", "Books: a square turns red when the voice says it, not before, and the board shows far fewer arrows"],
   ["2026-12-24", "puzzles", "Puzzles go on only with the best move, and Play the solution plays best moves only"],
   ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],
