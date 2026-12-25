@@ -13,6 +13,8 @@
 //   .path-steps > .path-step[data-path-step]   the numbered steps
 //   .path-body#path-body          the open step
 
+import { logAttempt } from "./traininglog.js?v=20261228d";
+
 const KEY = "chess-coach.paths";   // { "<area>:<id>": { done: [step ids], at: step id, t: when } }
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -32,7 +34,7 @@ export function progress(area, id) {
 /** Marks a step done. */
 export function stepDone(area, id, step) {
   const all = read(), p = progress(area, id);
-  if (!p.done.includes(step)) p.done.push(step);
+  if (!p.done.includes(step)) { p.done.push(step); logAttempt("path", `${area}/${id}/${step}`, true); }
   all[`${area}:${id}`] = { ...p, t: Date.now() };
   write(all);
 }
