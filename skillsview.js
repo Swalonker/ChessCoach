@@ -8,19 +8,19 @@
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261227w";
-import { drillIds, openingOf } from "./strategy.js?v=20261227w";
-import { example, openingCourse } from "./recommend.js?v=20261227w";
-import { OPENINGS } from "./openingsdata.js?v=20261227w";
-import { THEMES } from "./tacticsdata.js?v=20261227w";
-import { SCENARIOS } from "./endgames.js?v=20261227w";
-import { kindOf } from "./endpath.js?v=20261227w";
-import { loadIndex } from "./courses.js?v=20261227w";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261227w";
-import { ratingTiles } from "./skilltiles.js?v=20261227w";
-import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261227w";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261227x";
+import { drillIds, openingOf } from "./strategy.js?v=20261227x";
+import { example, openingCourse } from "./recommend.js?v=20261227x";
+import { OPENINGS } from "./openingsdata.js?v=20261227x";
+import { THEMES } from "./tacticsdata.js?v=20261227x";
+import { SCENARIOS } from "./endgames.js?v=20261227x";
+import { kindOf } from "./endpath.js?v=20261227x";
+import { loadIndex } from "./courses.js?v=20261227x";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261227x";
+import { ratingTiles } from "./skilltiles.js?v=20261227x";
+import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261227x";
 
-const V = "20261227w";
+const V = "20261227x";
 const WRONG = "#c94f4f";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
