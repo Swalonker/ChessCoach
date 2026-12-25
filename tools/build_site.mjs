@@ -49,7 +49,7 @@ const spoken = [];                 // when each word of a book is said; made ane
     if (entry.isDirectory()) copy(`${file}/`);
     else {
       try { linkSync(root + file, out + file); } catch (err) { copyFileSync(root + file, out + file); }
-      if (/^(art|champions|courses|engine|eras|puzzles)\//.test(file) && !/\.html$|^puzzles\/.*-\d\d\.json$/.test(file)) others.push(file);
+      if (/^(art|champions|courses|engine|eras|puzzles|voice)\//.test(file) && !/\.html$|^puzzles\/.*-\d\d\.json$/.test(file)) others.push(file);
       if (/^books\/audio\/.*\.json$/.test(file)) spoken.push(file);
     }
   }
