@@ -6,11 +6,11 @@
 // This module is the plumbing: the worker, what is remembered between games
 // (localStorage chess-coach.coach), and the player profile the engine reads.
 
-import { Position } from "./position.js?v=20261229d";
-import { counted } from "./facts.js?v=20261229d";
+import { Position } from "./position.js?v=20261229e";
+import { counted } from "./facts.js?v=20261229e";
 
 const KEY = "chess-coach.coach";
-const V = "20261229d";
+const V = "20261229e";
 const MAX_PUZZLES = 150;
 
 let worker = null;
