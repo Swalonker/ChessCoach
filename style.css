@@ -3625,8 +3625,8 @@ button.upd-row { cursor: pointer; }
 /* The coach's words on the board, over the emptiest rows (coursesview.js boardSay). */
 .board-say { position: absolute; z-index: 5; display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px 9px 8px;
   border-radius: 16px; background: rgba(244, 236, 220, 0.93); color: #241c13; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
-  pointer-events: none; transition: top 220ms ease; }
-.board-say :is(a, button) { pointer-events: auto; }
+  transition: top 220ms ease; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.board-say :is(a, button) { cursor: pointer; }
 .board-say[hidden] { display: none; }
 .board-say .bs-face { flex: none; width: 44px; height: 44px; border-width: 2px; }
 .board-say .bs-words { min-width: 0; }
@@ -3655,8 +3655,8 @@ button.upd-row { cursor: pointer; }
 .course-board.talk-on-board #prompt .course-why { margin-top: 0; }
 /* After a while he steps aside (boardsay.js): see-through, then only his face, which can be dragged anywhere on
    the board and tapped to read him again. Fades only, nothing that moves by itself. */
-.board-say { transition: top 220ms ease, opacity 700ms ease; }
-.board-say.faded { opacity: 0.4; }
+.board-say { transition: top 220ms ease, opacity 700ms ease, background-color 200ms ease; }
+.board-say.faded { opacity: 0.25; }
 .board-say.tucked { opacity: 0; visibility: hidden; transition: top 220ms ease, opacity 300ms ease, visibility 0s linear 300ms; }
 .say-chip { position: absolute; z-index: 6; width: 46px; height: 46px; margin: 0; padding: 3px; border: 0; border-radius: 50%;
   background: rgba(244, 236, 220, 0.96); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); cursor: grab; touch-action: none;
@@ -3668,6 +3668,19 @@ button.upd-row { cursor: pointer; }
 @keyframes say-chip-in { from { opacity: 0; } }
 @media (max-width: 600px) { .say-chip { width: 38px; height: 38px; padding: 2px; } }
 @media (prefers-reduced-motion: reduce) { .board-say, .board-say.tucked { transition: none; } .say-chip { animation: none; } }
+/* His words and his face are dragged by hand too (Sebastian, 2026-12-24), and wherever they lie on the board they are
+   see-through: the squares and the pieces show through, the words keep a light edge to be read by. Off the board they
+   hide nothing and stay as they are. While a piece is picked up, a tap goes through them to the square under them. */
+.board-say.over { background: rgba(244, 236, 220, 0.5); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
+.board-say.over .bs-words { text-shadow: 0 0 2px #f4ecdc, 0 0 5px #f4ecdc; }
+.board-say.held { cursor: grabbing; transition: opacity 700ms ease, background-color 200ms ease; }
+.board-say.flip { flex-direction: row-reverse; padding: 8px 8px 9px 12px; }
+.board-say.rise { align-items: flex-end; }
+.say-chip.over { opacity: 0.55; }
+.board-wrap.picking > :is(.board-say, .say-chip), .board-wrap.picking > .board-say :is(a, button) { pointer-events: none; }
+/* Put beside or under the board, they stand above the column there; still under a piece being dragged (#drag, 20) and the menus. */
+.board-wrap.say-out { z-index: 15; }
+@media (max-width: 600px) { .board-say.flip { padding: 6px 6px 7px 10px; } }
 
 /* -------------------------------------------------- the header on a computer */
 /* The logo, the tabs and the buttons in one row, so that the board gets the height: a laptop shows only 590 to 860 pixels.
@@ -3723,6 +3736,7 @@ button.upd-row { cursor: pointer; }
   [data-board] .category { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-board] .puzzle > .side > .scroll > .card:first-child { margin-top: 8px; }
   [data-board] .board-say { gap: 8px; padding: 6px 10px 7px 6px; border-radius: 13px; }
+  [data-board] .board-say.flip { padding: 6px 6px 7px 10px; }
   [data-board] .board-say .bs-face { width: 30px; height: 30px; }
   [data-board] .board-say .bs-text { font-size: 0.78rem; line-height: 1.28; }
 
