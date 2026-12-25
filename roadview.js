@@ -17,27 +17,35 @@
 //   .road-main    today's steps, and the stage that is open: its forks (openings to pick from) and its stops in order
 //   .road-today   today: the streak, the week, and the three steps as tiles
 //   .road-tile    one stop: what kind it is, a board, its name
+//   .road-skills  the four skills of the open stage, each as wide as its part of it
+//   .road-foes    what your opponents play at the open stage (foes.js), a board per variation: their move in
+//                 orange, the course's answer in blue
+//
+// The road is yours (Sebastian, 2026-12-25: "it has to be tailored ... just make it for me, for the user"): the skill
+// you are weakest in (skills.js) comes round sooner in every stage, a fork begins with the opening you play, and from
+// 1200 on one of today's steps answers what your opponents play most and score best with.
 
-import { Position } from "./position.js?v=20261229r";
-import { PIECES, miniArrow, stillBoard } from "./pieces.js?v=20261229r";
-import { OPENINGS } from "./openingsdata.js?v=20261229r";
-import { THEMES } from "./tacticsdata.js?v=20261229r";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261229r";
-import { BOOKS } from "./authors.js?v=20261229r";
-import { loadIndex, status } from "./courses.js?v=20261229r";
-import { progress, started } from "./learnpath.js?v=20261229r";
-import { STAGES, REST, PUZZLE_PICS } from "./roaddata.js?v=20261229r";
-import * as road from "./road.js?v=20261229r";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261229r";
-import { siteSwitch } from "./first.js?v=20261229r";
-import { doneToday } from "./routine.js?v=20261229r";
+import { Position } from "./position.js?v=20261229t";
+import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261229t";
+import { OPENINGS } from "./openingsdata.js?v=20261229t";
+import { THEMES } from "./tacticsdata.js?v=20261229t";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261229t";
+import { BOOKS } from "./authors.js?v=20261229t";
+import { known, loadBook, loadIndex, status } from "./courses.js?v=20261229t";
+import { progress, started } from "./learnpath.js?v=20261229t";
+import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261229t";
+import { foes, yourTree, coursesOf } from "./foes.js?v=20261229t";
+import * as road from "./road.js?v=20261229t";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261229t";
+import { siteSwitch } from "./first.js?v=20261229t";
+import { doneToday } from "./routine.js?v=20261229t";
 
-const V = "20261229r";
+const V = "20261229t";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
-const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening" };
+const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening", plan: "Plan", foe: "Opening" };
 // Two steps of one day are of two kinds: a book and a course are one kind, and so are the two sorts of fork.
-const FAMILY = { tactic: "tactic", endings: "endings", book: "book", course: "book", puzzles: "puzzles", openings: "opening", lines: "opening" };
+const FAMILY = { tactic: "tactic", endings: "endings", book: "book", course: "book", puzzles: "puzzles", openings: "opening", lines: "opening", plan: "plan", foe: "opening" };
 const PORTION = 5;          // puzzles of a theme that make a day's step
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
 const STAGE_KEY = "chess-coach.road.stage";     // the stage that is open, for this visit
@@ -53,8 +61,8 @@ const ART = [697, 1472];      // the painting's size: the way is drawn in its pi
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let app = null, turn = 0;
 let left = null;            // where the page stood when a stop was opened: Back finds it there again
-let chapters = null;        // courses/road.json, asked for once
-let seen = null;            // what the page was drawn from: { index, books }
+let files = null;           // what the page reads besides the list of courses, asked for once
+let seen = null;            // what the page was drawn from: { index, books, plans, usual, book }
 
 // ------------------------------------------------------------ pictures
 // A small still board with arrows ([[uci, color]]) and ringed squares ([[square, color]]) on it.
@@ -111,7 +119,11 @@ function endingPic(sc) {
     return pic(sc.fen, sc.fen.split(" ")[1], [], arrows, rings);
   });
 }
-const puzzlePic = (id) => once(`p:${id}`, () => { const [fen, move] = PUZZLE_PICS[id]; return pic(fen, "w", ends(move), [[move, IDEA]]); });
+const puzzlePic = (id) => once(`p:${id}`, () => { const [fen, move, side = "w"] = PUZZLE_PICS[id]; return pic(fen, side, ends(move), [[move, IDEA]]); });
+// A pawn structure: its position, with the first of the plan's moves on it ("w:f3e5" an idea of White's, "xw:d4d5" one that is only possible).
+const planPic = (p) => once(`s:${p.id}`, () => pic(p.fen, p.me, [], (p.draw || []).map((d) => d.split(":")).filter(([, uci]) => uci && uci.length === 4).slice(0, 2).map(([kind, uci]) => [uci, kind.slice(-1) === p.me ? IDEA : THEIR, kind[0] === "x"])));
+// What an opponent plays: the position after it, their move and the course's answer.
+const foePic = (f) => once(`f:${f.id}:${f.reply}`, () => pic(f.fen, f.side, ends(f.move), [[f.move, THEIR], ...(f.reply ? [[f.reply, IDEA]] : [])]));
 const chapterPic = (book, c) => once(`b:${book}:${c.at}`, () => pic(c.fen || START, c.side || "w", c.last ? ends(c.last) : []));
 const coverPic = (course) => once(`c:${course.id}`, () => pic(course.cover || START, course.side || "w"));
 
@@ -159,6 +171,13 @@ function tacticStop(stop) {
   const done = steps("tactics", theme.id), over = done.includes("practise") || done.includes("test");
   return { id: `tactic:${theme.id}`, meter: [["path", "tactics", [theme.id]]], from: theme.from, name: theme.name, sub: theme.course ? "Full course" : "", pic: tacticPic(theme),
     part: over ? 1 : Math.min(0.75, done.length / 4), done: over, theme: theme.set, go: go(() => app.open.tactic(theme.id)) };
+}
+function planStop(stop) {
+  const p = seen.plans.find((x) => x.id === stop.id);
+  if (!p) return null;
+  const done = steps("plans", p.id);
+  return { id: `plan:${p.id}`, meter: [["path", "plans", [p.id]]], name: p.name, sub: p.from, pic: planPic(p), part: p.steps.length ? Math.min(1, done.length / p.steps.length) : 0,
+    done: done.includes("test") || (p.steps.length > 0 && p.steps.every((x) => done.includes(x))), go: go(() => app.open.plan(p.id)) };
 }
 function endingsStop(stop) {
   const played = endgameProgress();
@@ -213,7 +232,10 @@ function bookStop(stop, index, books) {
 // A fork: openings to choose from. `lines` asks for every line of one of their courses.
 function forkStop(stop, index, mine) {
   if (stop.first && mine.first && mine.first !== stop.first) return null;
-  const options = stop.ids.map((id) => OPENINGS.find((o) => o.id === id)).filter(Boolean).map((o) => {
+  // An opening you play that the fork does not name joins it.
+  const kind = (o) => o.side + (o.side === "b" ? o.line[0].slice(0, 2) : ""), named = OPENINGS.find((o) => o.id === stop.ids[0]);
+  const own = stop.first || !named ? null : OPENINGS.filter((o) => kind(o) === kind(named) && (mine.plays.get(o.id) || 0) >= 3).sort((a, b) => mine.plays.get(b.id) - mine.plays.get(a.id))[0];
+  const options = [...new Set([...stop.ids, ...(own ? [own.id] : [])])].map((id) => OPENINGS.find((o) => o.id === id)).filter(Boolean).map((o) => {
     const begun = steps("openings", o.id).length, course = index.get(o.course), s = stop.kind === "lines" && course ? status(course) : null;
     if (stop.kind === "lines" && !course) return null;
     const part = s ? (s.total ? s.learned / s.total : 0) : Math.min(1, begun / 3);
@@ -235,11 +257,14 @@ function forkStop(stop, index, mine) {
 }
 
 // What no stop names gets a place too (REST in roaddata.js).
-function withRest(index, books) {
-  const stages = STAGES.map((stage) => ({ name: stage.name, stops: stage.stops.slice() })), all = stages.flatMap((s) => s.stops);
+function withRest(index, books, weakest) {
+  const stages = STAGES.map((stage) => ({ adds: stage.adds, tracks: Object.fromEntries(TRACKS.map((t) => [t.id, (stage.tracks[t.id] || []).slice()])) }));
+  const inIt = (stage) => TRACKS.flatMap((t) => stage.tracks[t.id]), all = stages.flatMap(inIt);
+  const trackOf = (stop) => (stop.kind === "tactic" ? "tactics" : stop.kind === "openings" ? "openings" : stop.kind === "endings" || (stop.book || stop.id) === "book-endgame" ? "endgames" : "strategy");
   const named = (kind, id) => all.some((s) => s.kind === kind && (s.id === id || (s.ids || []).includes(id)));
-  const put = (at, stop) => stages[Math.min(stages.length - 1, Math.max(0, at))].stops.push(stop);
+  const put = (at, stop) => stages[Math.min(stages.length - 1, Math.max(0, at))].tracks[trackOf(stop)].push(stop);
   for (const t of THEMES) if (!named("tactic", t.id)) put(REST.tactic, { kind: "tactic", id: t.id });
+  for (const p of seen.plans) if (!named("plan", p.id)) put(REST.plan, { kind: "plan", id: p.id });
   for (const type of ENDGAME_TYPES) {
     const ids = type.items.map((sc) => sc.id).filter((id) => !named("endings", id));
     if (ids.length) put(REST.endings[type.id] ?? 3, { kind: "endings", name: ids.length === type.items.length ? type.name : `More ${type.name.toLowerCase()}`, ids });
@@ -250,27 +275,51 @@ function withRest(index, books) {
     const mine = all.filter((s) => s.kind === "book" && s.book === course.id), list = chaptersOf(course.id, index, books);
     if (!mine.length) { put(REST.book, { kind: "course", id: course.id }); continue; }
     let first = -1, last = -1;
-    stages.forEach((stage, i) => { if (stage.stops.some((s) => s.kind === "book" && s.book === course.id)) { if (first < 0) first = i; last = i; } });
+    stages.forEach((stage, i) => { if (inIt(stage).some((s) => s.kind === "book" && s.book === course.id)) { if (first < 0) first = i; last = i; } });
     // Its chapters are not known (courses/road.json is older than the book): the whole book, where it began.
     if (!list) { put(first, { kind: "course", id: course.id }); continue; }
     // A chapter that came later follows the book's last stop.
     for (const c of list) if (!mine.some((s) => s.parts.includes(c.title))) put(last, { kind: "book", name: c.title.split(":")[0], book: course.id, parts: [c.title] });
   }
-  return stages;
+  return stages.map((stage) => ({ adds: stage.adds, stops: mixed(stage.tracks, weakest) }));
 }
 
-/** The road as it stands for this player: [{ name, stops: [...], forks, seq, done, total }], and what comes next. */
+// ------------------------------------------------------------ what your opponents play
+const LINES = 2;            // lines of a variation learned in one go
+let met = { sig: "", trees: null, courses: null, at: new Map() };
+/** What you meet at a stage, as tiles: { w: [stop, ...], b: [...] }. Kept per stage until your games change. */
+function foesAt(stage) {
+  const games = app.games(), place = road.standing(games), sig = `${games.length}:${games.length ? games[games.length - 1].key || games[games.length - 1].id : ""}:${place ? place.stage : 0}`;
+  if (stage < OPENINGS_FROM || !games.length || !seen.usual) return { w: [], b: [] };
+  if (met.sig !== sig) met = { sig, trees: yourTree(games, { sans: (pgn) => firstMoves(pgn).trim().split(" ").filter(Boolean), edges: road.EDGES, yours: place ? place.stage : 0 }), courses: met.courses, at: new Map() };
+  if (!met.courses) met.courses = coursesOf(seen.index, seen.book);
+  if (!met.at.has(stage)) met.at.set(stage, foes(met.trees, seen.usual, met.courses, stage));
+  const all = met.at.get(stage), out = {};
+  for (const side of ["w", "b"]) out[side] = all[side].map((f, k) => {
+    const fresh = f.lines.filter((id) => !known(id)), learned = f.lines.length - fresh.length;
+    return { id: `foe:${f.id}`, kind: "foe", key: `foe-${stage}-${side}-${k}`, foe: f, meter: [["lines", f.lines]], name: british(f.name) || f.label, sub: `${f.label} · ${Math.round(100 * f.share)}%`,
+      pic: foePic(f), part: f.lines.length ? learned / f.lines.length : 0, done: f.lines.length > 0 && !fresh.length,
+      // The next lines that answer it; learned already, the likeliest ones again; without a course, the position against the bot.
+      go: go(() => (f.course ? app.open.lines(f.course, (fresh.length ? fresh : f.lines).slice(0, LINES)) : app.open.spar(f.side, f.moves, british(f.name)))) };
+  });
+  return out;
+}
+const byWorth = (a, b) => b.foe.share * (2 - Math.min(50, b.foe.score) / 50) - a.foe.share * (2 - Math.min(50, a.foe.score) / 50);
+
+/** The road as it stands for this player: [{ adds, stops: [...], forks, seq, skills, done, total }], and what comes next. */
 function build() {
   const { index, books } = seen, games = app.games(), mine = habits(games);
   let sets = {};
   try { sets = (JSON.parse(localStorage.getItem("chess-coach.lichess-puzzles")) || {}).sets || {}; } catch (err) { sets = {}; }
-  const stages = withRest(index, books).map((stage, i) => {
+  const low = app.weakest(), weakest = (TRACKS.find((t) => t.parts.includes(low)) || {}).id || "";
+  const stages = withRest(index, books, weakest).map((stage, i) => {
     const stops = stage.stops.map((stop, k) => {
-      const made = stop.kind === "tactic" ? tacticStop(stop) : stop.kind === "endings" ? endingsStop(stop) : stop.kind === "puzzles" ? puzzlesStop(stop, sets)
+      const made = stop.kind === "tactic" ? tacticStop(stop) : stop.kind === "plan" ? planStop(stop) : stop.kind === "endings" ? endingsStop(stop) : stop.kind === "puzzles" ? puzzlesStop(stop, sets)
         : stop.kind === "course" ? courseStop(stop, index) : stop.kind === "book" ? bookStop(stop, index, books) : forkStop(stop, index, mine);
-      return made && { ...made, kind: stop.kind, key: `${i}-${k}`, stage: i };
+      return made && { ...made, kind: stop.kind, track: stop.track, key: `${i}-${k}`, stage: i };
     }).filter(Boolean);
-    return { name: stage.name, at: i, stops, forks: stops.filter((s) => s.fork), seq: stops.filter((s) => !s.fork), done: stops.filter((s) => s.done).length, total: stops.length };
+    const skills = TRACKS.map((t) => { const own = stops.filter((s) => s.track === t.id); return { ...t, of: own.length, done: own.filter((s) => s.done).length, weak: t.id === weakest }; }).filter((t) => t.of);
+    return { adds: stage.adds, at: i, skills, stops, forks: stops.filter((s) => s.fork), seq: stops.filter((s) => !s.fork), done: stops.filter((s) => s.done).length, total: stops.length };
   });
   const place = road.standing(games), at = place ? place.stage : 0;
   // Next: the first stop that is not done, from your stage on; before that a gap that your games show.
@@ -283,13 +332,17 @@ function build() {
   // What the daily routine practises (routine.js): the openings of your road so far, and the tactics up to your stage.
   const reached = stages.slice(0, at + 1).flatMap((s) => s.stops);
   const train = { courses: [...new Set(reached.filter((s) => s.fork).map((s) => s.course))], chapters: reached.filter((s) => s.kind === "tactic").flatMap((s) => s.from) };
-  return { stages, place, next: gap || ahead[0] || null, gap: Boolean(gap), ahead, train };
+  // The variations your opponents play most at your stage; the routine's new opening line answers one of them.
+  const now = at >= OPENINGS_FROM ? foesAt(at) : { w: [], b: [] }, met = [...now.w, ...now.b].filter((f) => f.foe.course).sort(byWorth), foe = met.find((f) => !f.done) || null;
+  train.lines = met.flatMap((f) => f.foe.lines.filter((id) => !known(id)).slice(0, 2).map((id) => ({ course: f.foe.course, id }))).slice(0, 8);
+  return { stages, met, foe, place, next: gap || ahead[0] || null, gap: Boolean(gap), ahead, train };
 }
 
 // ------------------------------------------------------------ the page
 // The numbers on the signs are those of the player's site; without one they are Chess.com's.
 const siteOf = (m) => (m.place ? m.place.site : "");
 const rangeOf = (signs, i) => (i ? `${signs[i - 1]} to ${signs[i]}` : `under ${signs[0]}`);
+const upper = (text) => text[0].toUpperCase() + text.slice(1);
 const bar = (part, done) => `<span class="road-bar"><i style="width:${done ? 100 : Math.round(part * 100)}%"></i></span>`;
 const face = (src) => (src ? `<img class="road-face" src="${esc(src)}?v=${V}" alt="" loading="lazy" width="96" height="96">` : "");
 
@@ -312,23 +365,46 @@ function fork(stop) {
       </button>`).join("")}</div>
     </div>`;
 }
+// The skills of a stage side by side, each as wide as its part of the stage, with how far you are.
+const skillsHtml = (stage) => `<ul class="road-skills">${stage.skills.map((t) => `<li class="${t.id}${t.weak ? " weak" : ""}" style="flex-grow:${t.of}"${t.weak ? ' title="Your weakest part"' : ""}><b>${t.name}</b><span class="road-bar"><i style="width:${Math.round((100 * t.done) / t.of)}%"></i></span></li>`).join("")}</ul>`;
+// What your opponents play at this stage: a board per variation, your colour above.
+function foeTile(stop) {
+  const f = stop.foe;
+  return `<button class="road-tile foe${stop.done ? " done" : ""}" data-road-go="${stop.key}">
+      <span class="road-pic">${stop.pic}</span>
+      ${bar(stop.part, stop.done)}<b>${stop.done ? '<i class="road-tick">✓</i> ' : ""}${esc(stop.name)}</b><small>${esc(stop.sub)}</small>${f.games >= 3 ? `<small${f.score < 45 ? ' class="gain"' : ""}>You score ${f.score}%</small>` : ""}
+    </button>`;
+}
+function foesHtml(at) {
+  if (at < OPENINGS_FROM) return "";
+  if (!app.games().length) return `<section class="road-foes"><h4>Your opponents' openings</h4><button class="btn secondary" data-road-load>Load your games</button></section>`;
+  const met = foesAt(at), row = (side, name) => (met[side].length ? `<div><h4>${PIECES[side === "w" ? "P" : "p"]}${name}</h4><div class="road-opts">${met[side].map(foeTile).join("")}</div></div>` : "");
+  const rows = row("w", "You are White") + row("b", "You are Black");
+  return rows ? `<section class="road-foes"><h3>Your opponents${app.newTag("road-foes")}</h3>${rows}</section>` : "";
+}
 function stageHtml(m, at, signs) {
-  const stage = m.stages[at], turn = (to, text) => (m.stages[to] ? `<button class="road-turn-to" data-road-stage="${to}">${text(esc(m.stages[to].name))}</button>` : "<span></span>");
-  return `<header class="road-stage-head"><h3>${esc(stage.name)}</h3><span class="road-range">${rangeOf(signs, at)}</span><span class="road-count">${stage.done}/${stage.total}</span></header>
+  const stage = m.stages[at], turn = (to, text) => (m.stages[to] ? `<button class="road-turn-to" data-road-stage="${to}">${text(rangeOf(signs, to))}</button>` : "<span></span>");
+  return `<header class="road-stage-head"><h3>${upper(rangeOf(signs, at))}</h3><span class="road-count">${stage.done}/${stage.total}</span></header>
+    ${skillsHtml(stage)}
     ${stage.forks.length ? `<div class="road-forks">${stage.forks.map(fork).join("")}</div>` : ""}
+    ${foesHtml(at)}
     <div class="road-tiles road-seq">${stage.seq.map((stop, k) => tile(stop, k + 1)).join("")}</div>
     <nav class="road-turn" aria-label="Stages of the road">${turn(at - 1, (name) => `<span aria-hidden="true">&#8249;</span> ${name}`)}${turn(at + 1, (name) => `${name} <span aria-hidden="true">&#8250;</span>`)}</nav>`;
 }
 
 // ------------------------------------------------------------ today
-// Today's steps: what comes next on the road (your biggest gain first), the next stop of another kind, and the
-// daily routine. They are picked once a day and stay; a step whose stop left the road makes room for a new pick.
+// Today's steps: what comes next on the road (your biggest gain first), beside it the variation your opponents
+// play most (from 1200 on, once your games are here) or else the next stop of another skill, and the daily
+// routine. They are picked once a day and stay; a step whose stop left the road makes room for a new pick.
 function day(m) {
-  const all = new Map(m.stages.flatMap((s) => s.stops).map((s) => [s.id, s]));
-  const plan = road.dayPlan();
-  if (!plan || plan.steps.some((s) => !all.has(s.id))) {
-    const first = m.next, second = first && (m.ahead.find((s) => s !== first && FAMILY[s.kind] !== FAMILY[first.kind]) || m.ahead.find((s) => s !== first));
-    road.keepDay([first, second].filter(Boolean).map((s) => ({ id: s.id, meter: s.meter, need: s.need || 1 })), m.train);
+  const all = new Map([...m.stages.flatMap((s) => s.stops), ...m.met].map((s) => [s.id, s]));
+  const plan = road.dayPlan(), kept = plan ? plan.steps.filter((s) => all.has(s.id)) : [];
+  if (!plan || kept.length < plan.steps.length) {
+    const other = (a, b) => FAMILY[a.kind] !== FAMILY[b.kind] && a.track !== b.track;
+    const first = m.foe && m.next && FAMILY[m.next.kind] === "opening" ? m.ahead.find((s) => FAMILY[s.kind] !== "opening") || m.next : m.next;
+    const second = m.foe || (first && (m.ahead.find((s) => s !== first && other(s, first)) || m.ahead.find((s) => s !== first)));
+    const fresh = [first, second].filter((s) => s && !kept.some((k) => k.id === s.id)).map((s) => ({ id: s.id, meter: s.meter, need: s.need || 1 }));
+    road.keepDay([...kept, ...fresh].slice(0, 2), m.train);
   } else if (JSON.stringify(plan.train) !== JSON.stringify(m.train)) road.keepTraining(m.train);
   const now = road.today(doneToday());
   return { ...now, steps: now.steps.map((s) => ({ ...s, stop: all.get(s.id) })) };
@@ -378,13 +454,13 @@ function mapHtml(m, open, signs) {
   return `<div class="road-map card">
       <div class="road-art"><img src="art/road-stairs.webp?v=${V}" alt="" width="${ART[0]}" height="${ART[1]}">
         <svg class="road-way" viewBox="0 0 ${ART[0]} ${ART[1]}" preserveAspectRatio="none" aria-hidden="true"><path d="${wayPath(Math.max(0, here), last)}"/>${here > 0 ? `<path class="behind" d="${wayPath(0, here)}"/>` : ""}</svg>
-        ${spots.map((spot) => `<button class="road-spot${!top && spot.stage === now ? " now" : spot.k < here ? " done" : ""}${spot.stage === open ? " on" : ""}" data-road-stage="${spot.stage}" style="left:${spot.x}%;top:${spot.y}%" aria-label="${esc(m.stages[spot.stage].name)}">${!top && spot.stage === now ? PIECES.P : ""}</button>`).join("")}
+        ${spots.map((spot) => `<button class="road-spot${!top && spot.stage === now ? " now" : spot.k < here ? " done" : ""}${spot.stage === open ? " on" : ""}" data-road-stage="${spot.stage}" style="left:${spot.x}%;top:${spot.y}%" aria-label="${esc(rangeOf(signs, spot.stage))}">${!top && spot.stage === now ? PIECES.P : ""}</button>`).join("")}
         ${top ? `<i class="road-spot now" style="left:${WAY[last][0]}%;top:${WAY[last][1]}%">${PIECES.Q}</i>` : ""}
       </div>
       <ol class="road-ladder">
         <li class="road-goal${top ? " now" : ""}"><span class="road-goal-piece">${PIECES.K}</span><b>${goal}</b>${goal === 2000 ? "" : "<small>2000 on Chess.com</small>"}</li>
         ${m.stages.slice().reverse().map((stage) => `<li><button class="road-rung${!top && stage.at === now ? " now" : stage.at < now || top ? " done" : ""}${stage.at === open ? " on" : ""}" data-road-stage="${stage.at}" aria-pressed="${stage.at === open}">
-        <span class="road-rung-name"><b>${esc(stage.name)}</b><small>${rangeOf(signs, stage.at)}</small></span>
+        <span class="road-rung-name"><b>${upper(rangeOf(signs, stage.at))}</b><small>${stage.at ? "+ " : ""}${esc(stage.adds)}</small></span>
         <span class="road-count">${stage.total && stage.done === stage.total ? "✓" : `${stage.done}/${stage.total}`}</span>
       </button></li>`).join("")}</ol>
     </div>`;
@@ -429,6 +505,8 @@ function draw(keep = false) {
     </div>`;
   if (keep) window.scrollTo(0, y);
   const page = app.view.firstElementChild, stops = new Map(m.stages.flatMap((s) => s.stops).map((s) => [s.key, s]));
+  // An opponent's variation: its key names its stage, its colour and its place there.
+  const foeOf = (key) => { const [, at, side, k] = key.split("-"); return foesAt(Number(at))[side][Number(k)]; };
   // Another stage: only its rung, its place on the painting and the stops change, so the painting stays as it is.
   const turnTo = (at) => {
     try { sessionStorage.setItem(STAGE_KEY, String(at)); } catch (err) { /* this page only */ }
@@ -447,7 +525,8 @@ function draw(keep = false) {
     const to = e.target.closest("[data-road-stage]"), b = e.target.closest("[data-road-go]");
     if (to) { app.track("road-stage"); turnTo(Number(to.dataset.roadStage)); return; }
     if (e.target.closest("[data-road-routine]")) { app.track("road-routine"); left = { y: window.scrollY, t: Date.now() }; window.scrollTo(0, 0); app.open.routine(); return; }
-    const stop = b && stops.get(b.dataset.roadGo), picked = stop && stop.fork && b.dataset.roadPick ? stop.options[Number(b.dataset.roadPick)] : stop;
+    if (e.target.closest("[data-road-load]")) { app.track("road-load"); window.scrollTo(0, 0); app.open.load(); return; }
+    const stop = b && (b.dataset.roadGo.startsWith("foe-") ? foeOf(b.dataset.roadGo) : stops.get(b.dataset.roadGo)), picked = stop && stop.fork && b.dataset.roadPick ? stop.options[Number(b.dataset.roadPick)] : stop;
     if (!picked) return;
     app.track(`road-${stop.kind}`);
     picked.go();
@@ -484,16 +563,18 @@ function wireSet(m) {
   };
 }
 
-function loadChapters() {
-  if (!chapters) chapters = fetch(new URL(`./courses/road.json?v=${V}`, import.meta.url))
-    .then((res) => { if (!res.ok) throw new Error(`road: ${res.status}`); return res.json(); })
-    .catch(() => { chapters = null; return {}; });
-  return chapters;
+// The books' chapters, the pawn structures, what players of each rating open with, and the courses' lines. Without
+// one of them the road still stands: only its stops are missing.
+function loadFiles() {
+  const get = (file, none) => fetch(new URL(`./courses/${file}?v=${V}`, import.meta.url)).then((res) => { if (!res.ok) throw new Error(`${file}: ${res.status}`); return res.json(); }).catch(() => { files = null; return none; });
+  if (!files) files = Promise.all([get("road.json", {}), get("plans/index.json", { list: [] }), get("replies.json", null), loadBook().catch(() => { files = null; return {}; })])
+    .then(([books, plans, replies, book]) => ({ books, plans: plans.list, usual: replies && replies.tree, book }));
+  return files;
 }
 
 /**
- * The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(),
- * open.{tactic, ending, opening, puzzles, course, book, routine}. `fresh`: from its top, not from where a stop was opened.
+ * The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(), weakest(),
+ * open.{tactic, plan, ending, opening, lines, spar, puzzles, course, book, routine, load}. `fresh`: from its top, not from where a stop was opened.
  */
 export async function showRoad(deps, fresh = false) {
   app = deps;
@@ -503,9 +584,9 @@ export async function showRoad(deps, fresh = false) {
   app.track("view-road");
   if (!seen) app.loading();
   // Without the list of courses the road still stands: only its books and its every-line forks are missing.
-  const [index, books] = await Promise.all([loadIndex().catch(() => []), loadChapters()]);
+  const [index, more] = await Promise.all([loadIndex().catch(() => []), loadFiles()]);
   if (me !== turn || document.getElementById("app").dataset.view !== "road") return;
-  seen = { index: new Map(index.map((c) => [c.id, c])), books };
+  seen = { index: new Map(index.map((c) => [c.id, c])), ...more };
   draw();
   if (back) window.scrollTo(0, back);
 }

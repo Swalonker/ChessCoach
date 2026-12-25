@@ -15,9 +15,9 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261229r";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261229r";
-import { Position } from "./position.js?v=20261229r";
+import { logAttempt } from "./traininglog.js?v=20261229t";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261229t";
+import { Position } from "./position.js?v=20261229t";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -190,11 +190,14 @@ async function pickOpening(road) {
     const l = c.lines.find((x) => !known(x.id) && !lately(x.id));
     if (l) fresh.push({ c, id: l.id });
   }
-  const ahead = onRoad.find((c) => !started.includes(c));
+  // The answer to what your opponents play most is the first new line.
+  const met = ((train && train.lines) || []).map(({ course, id }) => ({ c: openings.find((c) => c.id === course), id })).find((x) => x.c && !known(x.id) && !lately(x.id));
+  if (met) fresh.splice(0, fresh.length, met);
+  const ahead = !met && onRoad.find((c) => !started.includes(c));
   if (ahead) {
     const l = ahead.lines.find((x) => !lately(x.id));
     if (l) fresh.push({ c: ahead, id: l.id });
-  } else if (started.length < 2) {
+  } else if (started.length < 2 && !met) {
     for (const c of openings) {
       if (started.includes(c) || c.group !== "repertoire") continue;
       const l = c.lines.find((x) => !lately(x.id));
@@ -202,7 +205,7 @@ async function pickOpening(road) {
     }
   }
   // Someone brand new begins with the first line of the first course.
-  const first = !started.length && !ahead && !Object.keys(recent).length && openings.find((c) => c.id === "e4-starter");
+  const first = !started.length && !met && !ahead && !Object.keys(recent).length && openings.find((c) => c.id === "e4-starter");
   if (first) return { course: first.id, line: first.lines[0].id };
   let choice = due.length ? pick(due.slice(0, 3)) : null;
   if (!choice) {
@@ -250,7 +253,7 @@ export function linePicture({ course, line }, name) {
  *   over()                          nothing left to do: back to the routine's page
  *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
  *   rating()                        your rating as far as known
- *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters } (road.js), or null
+ *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters, lines } (road.js), or null
  */
 export function createRoutine(deps) {
   const s = {
