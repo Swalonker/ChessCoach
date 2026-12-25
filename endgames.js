@@ -12,7 +12,7 @@
 // A type has the courses and books that explain it (`learn`, course ids) and,
 // where Lichess has one, a puzzle theme for more positions of the kind.
 
-import { logAttempt } from "./traininglog.js?v=20261229w";
+import { logAttempt } from "./traininglog.js?v=20261229x";
 export const ENDGAME_TYPES = [
 { id: "mates", name: "Checkmates",
   about: "The mates with nothing else on the board. Every won ending comes down to one of them, so they have to be automatic.",
