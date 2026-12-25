@@ -11,8 +11,8 @@
 // app.js hands in the board pages (see showRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261226c";
-import { loadIndex, loadCourse, known } from "./courses.js?v=20261226c";
+import { logAttempt } from "./traininglog.js?v=20261227d";
+import { loadIndex, loadCourse, known } from "./courses.js?v=20261227d";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -124,6 +124,7 @@ export const RING_LINE = "This piece.";
  *   runGame(elo, hooks)             a game against the coach
  *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
  *   rating()                        your rating as far as known
+ *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters } (road.js), or null
  */
 export function createRoutine(deps) {
   const s = {
@@ -178,7 +179,11 @@ export function createRoutine(deps) {
   async function openingLine() {
     let index = [];
     try { index = await loadIndex(); } catch (err) { return null; }
-    const openings = index.filter((c) => c.group !== "tactics" && !c.endgames);
+    // Openings only: a book is read in its own order, and endings have their own stage.
+    const openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
+    // The openings of your road come first among the new ones, one at a time.
+    const train = (deps.road && deps.road()) || null;
+    const onRoad = train ? openings.filter((c) => (train.courses || []).includes(c.id)) : [];
     const now = Date.now();
     const recent = read().seen || {};
     const lately = (id) => recent[id] > now - 3 * 864e5;
@@ -199,7 +204,11 @@ export function createRoutine(deps) {
       const l = c.lines.find((x) => !known(x.id) && !lately(x.id));
       if (l) fresh.push({ c, id: l.id });
     }
-    if (started.length < 2) {
+    const ahead = onRoad.find((c) => !started.includes(c));
+    if (ahead) {
+      const l = ahead.lines.find((x) => !lately(x.id));
+      if (l) fresh.push({ c: ahead, id: l.id });
+    } else if (started.length < 2) {
       for (const c of openings) {
         if (started.includes(c) || c.group !== "repertoire") continue;
         const l = c.lines.find((x) => !lately(x.id));
@@ -234,7 +243,11 @@ export function createRoutine(deps) {
     const target = levelRating(s.level);
     const all = courses.flatMap((course) => course.lines.map((line) => ({ course, line })));
     const fresh = all.filter((x) => !(recent[x.line.id] > now - 14 * 864e5));
-    const pool = (fresh.length ? fresh : all).map((x) => ({ ...x, off: Math.abs((x.line.rating || 1200) - target) }));
+    // What your road teaches up to your stage counts as nearer (by about 200 points).
+    const train = (deps.road && deps.road()) || null;
+    const taught = new Set(((train && train.chapters) || []).map(([course, chapter]) => `${course}|${chapter}`));
+    const onRoad = (x) => taught.has(`${x.course.id}|${(x.course.chapters[x.line.chapter] || {}).title}`);
+    const pool = (fresh.length ? fresh : all).map((x) => ({ ...x, off: Math.abs((x.line.rating || 1200) - target) - (onRoad(x) ? 200 : 0) }));
     pool.sort((a, b) => a.off - b.off);
     const near = pool.filter((x) => x.off <= pool[0].off + 120).slice(0, 4);
     return pick(near);
