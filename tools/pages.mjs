@@ -165,7 +165,7 @@ export function pages() {
     const chess = new Chess(), moves = o.line[0].split(" ").map((san) => chess.move(san)), last = moves.at(-1), mine = last.color === o.side;
     const said = moves.map((m, i) => (i % 2 ? m.san : `${i / 2 + 1}.${m.san}`)).join(" "), arrow = [last.from + last.to];
     return { path: `/openings/${o.id}`, name: o.name, title: `${o.name} (${said}): learn the opening · e4c5`, picture: `opening-${o.id}`, kicker: `Opening for ${sideName(o.side)}`, facts: said,
-      about: `Learn ${/^\d/.test(o.name) ? "" : "the "}${o.name} as ${sideName(o.side)}: the ideas behind the moves, three master games, a bot that plays the book, and where your own games left it.`,
+      about: `Learn ${/^\d/.test(o.name) ? "" : "the "}${o.name} as ${sideName(o.side)}: every line and variation on a board, the ideas behind the moves, three master games, a bot that plays the book, and where your own games left it.`,
       board: { fen: chess.fen(), side: o.side, last: [last.from, last.to], arrows: mine ? arrow : [], theirs: mine ? [] : arrow } };
   };
 

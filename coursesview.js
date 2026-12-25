@@ -4,17 +4,17 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261228k";
-import * as aiCoach from "./coachaccess.js?v=20261228k";
-import { BOOKS } from "./authors.js?v=20261228k";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261228k";
-import { boardSay as onBoard } from "./boardsay.js?v=20261228k";
-import { logAttempt } from "./traininglog.js?v=20261228k";
-import { follow } from "./bookfollow.js?v=20261228k";
-import * as bookEdits from "./bookedits.js?v=20261228k";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261228k";
+import * as core from "./core.js?v=20261228i";
+import * as aiCoach from "./coachaccess.js?v=20261228i";
+import { BOOKS } from "./authors.js?v=20261228i";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261228i";
+import { boardSay as onBoard } from "./boardsay.js?v=20261228i";
+import { logAttempt } from "./traininglog.js?v=20261228i";
+import { follow } from "./bookfollow.js?v=20261228i";
+import * as bookEdits from "./bookedits.js?v=20261228i";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261228i";
 
-const V = "20261228k";
+const V = "20261228i";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -360,7 +360,7 @@ function buttons(course, s) {
 }
 
 function wire(courses, root = app.view) {
-  const find = (id) => loadCourse(courses.find((c) => c.id === id).id);       // the whole course, for the board
+  const find = (id) => { const c = courses.find((x) => x.id === id); return c.home ? c : loadCourse(c.id); };       // the whole course, for the board (or the part on another page)
   for (const b of root.querySelectorAll("[data-open]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(app, b.dataset.open); };
   for (const b of root.querySelectorAll("[data-learn]")) b.onclick = async () => { const c = await find(b.dataset.learn); startLearn(c, status(c).fresh.slice(0, NEW_PER_SESSION)); };
   for (const b of app.view.querySelectorAll("[data-review]")) b.onclick = async () => { const c = await find(b.dataset.review); startReview(c, status(c).due.slice(0, REVIEW_PER_SESSION)); };
@@ -379,18 +379,43 @@ export async function showCourse(deps, id) {
   const [course, questions] = await Promise.all([loadCourse(id), quizReady(id), id.startsWith("book-") && typeface(), id.startsWith("book-") && bookEdits.load(id)]);
   if (run) return;
   window.scrollTo(0, 0);   // a course opens at its top, where Learn, Review and Quiz are
-  const s = status(course), now = Date.now();
   if (course.group === "book") return showBook(course, questions);
   app.nameTab(course.title);
+  courseInto(app.view, course, `<p class="eyebrow">${kindOf(course)}</p>
+      <h2>${esc(course.title)}${newTag("chapter-pictures")}</h2>`, `<button class="btn quiet spaced" id="all-courses">All courses</button>`);
+  // Back to the page the course is listed on: Openings, Middlegame or Endgames.
+  document.getElementById("all-courses").onclick = async () => {
+    const entry = (await loadIndex().catch(() => [])).find((c) => c.id === course.id) || {};
+    if (entry.group === "tactics" && entry.kind !== "Endgame tactics") showMiddlegame(app);
+    else if (entry.endgames && entry.group !== "repertoire" && app.endgames) app.endgames();
+    else showCourses(app);
+  };
+}
+
+/**
+ * A course, or the part of it with these `lines`, inside another page (Courses of an opening,
+ * openpath.js). `home` = { label, go, nav }: what a lesson or a test started here returns to.
+ * The chapters keep their numbers in the course, because its lines and questions name them.
+ */
+export function mountCourse(deps, box, course, lines, home) {
+  app = deps;
+  stop();
+  const kept = new Set(lines);
+  courseInto(box, { ...course, home, lines, tree: undefined, treeQuiz: undefined,
+    chapters: course.chapters.map((ch) => ({ ...ch, lines: ch.lines.filter((l) => kept.has(l)) })) });
+}
+
+// What you learned, the buttons, the other side's replies and the chapters, drawn into `root`.
+function courseInto(root, course, head = "", foot = "") {
+  const s = status(course), now = Date.now();
   const pct = Math.round((100 * s.learned) / s.total);
   const state = (line) => lineState(line, now);
   const tree = replyTree(course);
-  app.view.innerHTML = `<div class="card wide course-head">
-      <p class="eyebrow">${kindOf(course)}</p>
-      <h2>${esc(course.title)}${newTag("chapter-pictures")}</h2>
+  root.innerHTML = `<div class="card wide course-head">
+      ${head}
       <div class="progress"><div class="track"><i style="width:${pct}%"></i></div><span class="label">${s.learned} of ${s.total} learned</span></div>
       ${buttons(course, s)}
-      <button class="btn quiet spaced" id="all-courses">All courses</button>
+      ${foot}
     </div>
     ${tree ? fold(`replies-${course.id}`, `${sideName(them(course))}'s replies${newTag("reply-tree")}`, 0, `<div class="card tree-head" id="tree-box"></div>`, treeOpen === course.id).replace('class="fold"', 'class="fold wide"') : ""}
     <div class="card wide chapters">${chapterRows(course, (l) => known(l.id), newTag("punish-mistakes"))}</div>`;
@@ -402,19 +427,12 @@ export async function showCourse(deps, id) {
     for (const row of box.querySelectorAll("[data-line]")) row.onclick = () => openLine(course, course.lines.find((l) => l.id === row.dataset.line));
   };
   const first = course.chapters.findIndex((ch) => ch.lines.some((l) => !known(l.id)));
-  const open = openChapter(course.id) ?? Math.max(0, first);
-  for (const el of app.view.querySelectorAll("details.chapter")) {
+  const last = openChapter(course.id), open = last !== null && course.chapters[last]?.lines.length ? last : Math.max(0, first);
+  for (const el of root.querySelectorAll("details.chapter")) {
     el.addEventListener("toggle", () => { if (el.open) { fill(el); openChapter(course.id, Number(el.dataset.chapter)); } });
     if (Number(el.dataset.chapter) === open) { fill(el); el.open = true; }
   }
-  wire([course]);
-  // Back to the page the course is listed on: Openings, Middlegame or Endgames.
-  document.getElementById("all-courses").onclick = async () => {
-    const entry = (await loadIndex().catch(() => [])).find((c) => c.id === course.id) || {};
-    if (entry.group === "tactics" && entry.kind !== "Endgame tactics") showMiddlegame(app);
-    else if (entry.endgames && entry.group !== "repertoire" && app.endgames) app.endgames();
-    else showCourses(app);
-  };
+  wire([course], root);
   if (tree) {
     // Its own drop-down near the top (Sebastian, 2026-12-21), drawn when it opens.
     const box = document.getElementById("tree-box"), el = box.closest("details");
@@ -440,10 +458,13 @@ function openChapter(id, set) {
 // into .line-tiles when a chapter opens. The Story's list of an opening (app.js) has the same rows.
 const oneWord = (html) => html.replace(/[^\s<>]*O-O[^\s<>]*/g, '<span class="one-word">$&</span>');   // castling never breaks at its hyphen
 export function chapterRows(course, knows, punish = "") {
+  let no = 0;
   return course.chapters.map((chapter, c) => {
+    if (!chapter.lines.length) return "";       // not in this part of the course
+    no += 1;
     const done = chapter.lines.filter(knows).length, pic = chapterPicture(chapter);
     return `<details class="chapter${done === chapter.lines.length ? " done" : ""}" data-chapter="${c}">
-        <summary><span class="chapter-no">${c + 1}</span>
+        <summary><span class="chapter-no">${no}</span>
           <span class="chapter-pic">${picture(pic)}</span>
           <span class="chapter-name"><b>${oneWord(esc(chapter.title))}${chapter.punish ? punish : ""}</b>
             <span class="chapter-count">${pic.moves ? `${oneWord(esc(pic.moves))} · ` : ""}${done}/${chapter.lines.length}</span></span>
@@ -538,6 +559,7 @@ const answerTo = (kid) => (kid.kids.length === 1 && kid.kids[0].mine !== kid.min
 let treeOpen = null;   // the course whose replies drop-down opens on its page (after "Test me")
 function showTree(course) {
   treeOpen = course.id;
+  if (course.home) return course.home.go();
   return showCourse(app, course.id);
 }
 
@@ -696,7 +718,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261228k");
+const editorCode = () => import("./bookeditor.js?v=20261228i");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2185,7 +2207,7 @@ function bookPuzzle(course, { line, z }, box, panel, k, count, onward) {
 function startLearn(course, lines) {
   if (!lines.length) return;
   app.track("course-learn");
-  run = { course, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
+  run = { course, home: course.home, lines, pos: 0, mode: "learn", results: [], seen: new Set(), intros: new Set() };
   quizReady(course.id);
   loadUnseen(course);
   showLine();
@@ -2195,7 +2217,7 @@ function startLearn(course, lines) {
 function startReview(course, lines, practice = false) {
   if (!lines.length) return;
   app.track("course-review");
-  run = { course, lines, pos: 0, mode: "review", practice, results: [], seen: new Set(), intros: new Set() };
+  run = { course, home: course.home, lines, pos: 0, mode: "review", practice, results: [], seen: new Set(), intros: new Set() };
   quizReady(course.id);
   showLine();
 }
@@ -3645,14 +3667,15 @@ function quizSummary(r) {
   const z = r.quiz;
   run = null;
   practised(r.course.id);
-  app.setNav("courses", { deep: true });
+  const home = r.course.home;
+  app.setNav((home && home.nav) || "courses", { deep: true });
   const more = z.all.length > z.total;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
       <h2>${z.right} of ${z.total} right</h2>
       ${boardRow(z.missed.map((q) => missedPicture(q, r.course)), true)}
       <button class="btn spaced" id="quiz-more">${more ? "More questions" : "Again"}</button>
-      <button class="btn quiet" id="to-course">${z.kind === "replies" ? "Back to the replies" : "Back to the course"}</button>
+      <button class="btn quiet" id="to-course">${home ? esc(home.label) : z.kind === "replies" ? "Back to the replies" : "Back to the course"}</button>
     </div>${streakCard()}`;
   document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all, z.kind);
   document.getElementById("to-course").onclick = () => (z.kind === "replies" ? showTree(r.course) : showCourse(app, r.course.id));

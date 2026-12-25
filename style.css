@@ -2568,13 +2568,15 @@ html:has(#app[data-view="puzzle"]) { overflow-anchor: none; }
   .path.seeing .path-step { flex-direction: row; align-items: center; gap: 10px; padding: 6px; text-align: left; }
   .path.seeing .path-step-pic { flex: none; width: 56px; }
 }
+/* Class "menu": the steps are places to go to in any order, without numbers (an opening's page). */
+.path.menu .path-num { display: none; }
 /* The smallest phones (320 pixels, also a larger one that shows everything bigger): the steps still fit beside each other. */
 @media (max-width: 359px) {
   .tp-page .path-step { flex-direction: column; gap: 3px; padding: 5px 3px; }
   .path.seeing .path-step b { white-space: normal; overflow-wrap: normal; text-align: center; }
 }
 
-/* ---- Openings (openpath.js): the pick board, and the five steps of an opening ---- */
+/* ---- Openings (openpath.js): the pick board, and the page of an opening ---- */
 .open-pick-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 6px; }
 .open-pick-head h2 { margin: 0; font-family: var(--display); font-size: 1.5rem; }
 .open-pick-name { margin: 0; color: var(--accent); font-weight: 600; text-align: right; min-height: 1.3em; }
