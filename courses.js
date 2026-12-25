@@ -10,9 +10,9 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-import { logAttempt } from "./traininglog.js?v=20261226n";
-import { british } from "./pieces.js?v=20261226n";
-const V = "20261226n";
+import { logAttempt } from "./traininglog.js?v=20261226x";
+import { british } from "./pieces.js?v=20261226x";
+const V = "20261226x";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -296,6 +296,26 @@ export function quizPick(questions, n) {
   return questions.map((q, i) => ({ q, i, rank: rank(q), t: all[q.id] ? all[q.id].t : 0 }))
     .sort((x, y) => x.rank - y.rank || (x.rank % 3 === 1 ? x.i - y.i : x.t - y.t))
     .slice(0, n).map((x) => x.q);
+}
+
+// ------------------------------------------------------------ moves a lesson never showed
+// courses/unseen/<course id>.json, built from tools/unseen/*.txt by tools/build_unseen.mjs:
+// for a line's id, the positions where the other side leaves the course with a move
+// that real opponents play there. A position: `fen`, `at` (how many moves of the line
+// came before), `them` ({ uci, label, say, draw }: the new move and what the coach asks),
+// `hint`, `good` ([{ uci, san, why, draw }]: the moves he has words for, the first is
+// the one he shows), `ok` (other moves Stockfish finds as sound) and `bad`
+// ([{ uci, why, reply, draw }]: tempting and wrong, with the answer to it).
+const unseens = new Map();
+/** Puts them on the lines of a course as `line.test`. A lesson goes on without them when they do not load. */
+export function loadUnseen(course) {
+  const id = course.id;
+  if (/^(book|tactics|endgame)-/.test(id)) return Promise.resolve(course);
+  if (!unseens.has(id)) unseens.set(id, fetch(new URL(`./courses/unseen/${id}.json?v=${V}`, import.meta.url))
+    .then((res) => { if (!res.ok) throw new Error(`unseen ${id}: ${res.status}`); return res.json(); })
+    .then((all) => { for (const line of course.lines) if (all[line.id]) line.test = all[line.id]; return course; })
+    .catch(() => { unseens.delete(id); return course; }));
+  return unseens.get(id);
 }
 
 // ------------------------------------------------------------ the tree of replies

@@ -8,8 +8,13 @@
 // the same way: its four rungs end at the first, third and fifth sign.
 //
 // roaddata.js says what is learnt in each stage, roadview.js draws the page.
+//
+// The road is walked a day at a time: three steps a day (two stops of the road and the daily
+// routine), kept here so that the home page can say how far today is without the road's page.
 
-import { onLichess, yourRating } from "./sites.js?v=20261226n";
+import { onLichess, yourRating } from "./sites.js?v=20261226x";
+import { known, practised, streak } from "./courses.js?v=20261226x";
+import { endgameProgress } from "./endgames.js?v=20261226x";
 
 /** Where the six stages end, in the numbers of Chess.com. */
 export const EDGES = [1000, 1200, 1400, 1600, 1800, 2000];
@@ -46,4 +51,72 @@ export function standing(games) {
   if (!now) return null;
   const all = signs(now.site);
   return { site: now.site, speed: now.speed || "", rating: now.rating, stage: stageOf(now.rating, now.site), top: now.rating >= all[all.length - 1], from: told ? "you" : "games" };
+}
+
+// ------------------------------------------------------------ a day on the road
+// roadview.js picks today's steps and keeps them in chess-coach.road-day:
+//   { day, steps: [{ id, meter, base, need }], train }
+// A step is done once its stop has moved on by `need` since it was picked. `meter` says what is
+// counted, as a list of
+//   ["path", area, ids]         steps done on the learning paths (learnpath.js)
+//   ["ends", ids]               endings: 1 for the idea seen, 2 once played out
+//   ["lines", ids]              lines of a course or a book that are learned
+//   ["read", book, from, to]    sections of a book read to their end (coursesview.js keeps them)
+//   ["puzzles", theme]          Lichess puzzles of a theme solved at the first try
+// `train` is what the daily routine practises: the courses of your road's openings and the
+// chapters of the tactics up to your stage.
+const DAY_KEY = "chess-coach.road-day";
+const json = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (err) { return {}; } };
+export function dayOf(t = Date.now()) {
+  const d = new Date(t), pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+/** The sections of a book that were read to their end. */
+export const sectionsRead = (book) => { const list = json(`chess-coach.book.${book}.read`); return Array.isArray(list) ? list : []; };
+
+/** How far the stops of a meter are, as one number that only grows. */
+export function measure(meter) {
+  let n = 0;
+  for (const [what, a, b, c] of meter || []) {
+    if (what === "path") { const all = json("chess-coach.paths"); for (const id of b) n += ((all[`${a}:${id}`] || {}).done || []).length; }
+    if (what === "ends") {
+      const all = json("chess-coach.paths"), played = endgameProgress();
+      for (const id of a) n += played[id] && played[id].done ? 2 : ((all[`endgames:${id}`] || {}).done || []).includes("idea") ? 1 : 0;
+    }
+    if (what === "lines") for (const id of a) n += known(id) ? 1 : 0;
+    if (what === "read") n += sectionsRead(a).filter((at) => at >= b && at < c).length;
+    if (what === "puzzles") n += ((json("chess-coach.lichess-puzzles").sets || {})[a] || [0])[0] || 0;
+  }
+  return n;
+}
+
+/** Today's steps as they were picked, or null when today has none yet. */
+export function dayPlan() {
+  const v = json(DAY_KEY);
+  return v.day === dayOf() && Array.isArray(v.steps) ? v : null;
+}
+/** Keeps today's steps ([{ id, meter, need }]) and what the routine practises. */
+export function keepDay(steps, train) {
+  const plan = { day: dayOf(), steps: steps.map((s) => ({ id: s.id, meter: s.meter, need: s.need, base: measure(s.meter) })), train };
+  try { localStorage.setItem(DAY_KEY, JSON.stringify(plan)); } catch (err) { /* this visit only */ }
+  return plan;
+}
+/** Keeps what the routine practises, without touching today's steps. */
+export function keepTraining(train) {
+  try { localStorage.setItem(DAY_KEY, JSON.stringify({ ...json(DAY_KEY), train })); } catch (err) { /* this visit only */ }
+}
+/** What the daily routine practises on your road: { courses, chapters }, or null before the road was opened. */
+export const training = () => json(DAY_KEY).train || null;
+
+/**
+ * Today on the road: { steps: [{ id, got, need, done }], routine, done, of, streak }, with the routine as the
+ * last step. `steps` is empty until the road's page has picked them. A day with a step done counts for the
+ * streak, the same one as that of the courses (courses.js).
+ */
+export function today(routineDone) {
+  const plan = dayPlan();
+  const steps = (plan ? plan.steps : []).map((s) => { const got = Math.max(0, measure(s.meter) - s.base); return { id: s.id, got: Math.min(got, s.need), need: s.need, done: got >= s.need }; });
+  const done = steps.filter((s) => s.done).length + (routineDone ? 1 : 0);
+  if (done && !streak().today) practised("");
+  return { steps, routine: Boolean(routineDone), done, of: (plan ? steps.length : 2) + 1, streak: streak() };
 }
