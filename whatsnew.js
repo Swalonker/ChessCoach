@@ -155,6 +155,7 @@ export const NEW = [
   { id: "plans-french", date: "2026-12-25", view: "middlegame", title: "Middlegame plans: the pawn chain, from your French and Caro-Kann Advance" },
   { id: "skill-ratings", date: "2026-12-25", view: "home", title: "Your rating in openings, loose pieces, tactics, plans and endgames, and what to study to improve each" },
   { id: "tactic-courses-3", date: "2026-12-25", view: "middlegame", title: "Middlegame: five more full courses, on the fork, the pin, the skewer, the double check and capturing the defender" },
+  { id: "tactic-courses-4", date: "2026-12-25", view: "middlegame", title: "Middlegame: eight more full courses, on the discovered check, the X-ray attack, deflection, attraction, the sacrifice, clearance, interference and the in-between move" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
