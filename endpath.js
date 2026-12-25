@@ -29,7 +29,7 @@ const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishop
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
 const V = "20261227p";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
-const TESTED = ["bishops", "mates", "pawns", "rooks"];      // the kinds of endings that have a test so far
+const TESTED = ["bishop-knight", "bishops", "knights", "mates", "pawns", "rooks"];      // the kinds of endings that have a test so far
 const stepsOf = (sc) => STEPS.filter(([id]) => id !== "test" || TESTED.includes(scenario(sc.id).type.id));    // the tiles of a kind come without their type
 const stepAfter = (sc, id) => { const list = stepsOf(sc); return list[list.findIndex((s) => s[0] === id) + 1]; };
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
