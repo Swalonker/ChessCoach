@@ -680,8 +680,15 @@ let bookEvents = null;                                 // the open book's key an
 let bookReading = false;                               // the voice goes on reading in the next section
 
 function showBook(course, questions, to = null, at = null) {
-  const posKey = `${bookKey(course)}.at`;
+  const posKey = `${bookKey(course)}.at`, readKey = `${bookKey(course)}.read`;
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
+  // A section that was read to its end is remembered: the Road to 2000 counts a chapter by them.
+  const sectionRead = (n) => {
+    try {
+      const list = JSON.parse(localStorage.getItem(readKey) || "[]");
+      if (Array.isArray(list) && !list.includes(n)) localStorage.setItem(readKey, JSON.stringify(list.concat(n).sort((x, y) => x - y)));
+    } catch (e) { /* private mode */ }
+  };
   app.setNav("books", { sub: course.id, name: course.title });
   const c = bookAt(course), chapter = course.chapters[c], s = status(course), now = Date.now();
   if (at === null && to === null) {                    // back in the book: the page you were on
@@ -1292,6 +1299,7 @@ function showBook(course, questions, to = null, at = null) {
       reader.audio.preload = "auto";
       reader.audio.onended = () => {
         setRead(false);
+        sectionRead(c);
         if (!lastSection && stage.isConnected) { bookReading = true; showBook(course, questions, c + 1, 0); }
       };
       reader.from(pages[cur].querySelector("[data-para] .w"));
@@ -1316,10 +1324,11 @@ function showBook(course, questions, to = null, at = null) {
     page.querySelector('[data-flip="-1"]').disabled = cur === 0 && c === 0;
     page.querySelector('[data-flip="1"]').disabled = cur + 1 >= pages.length && lastSection;
     try { localStorage.setItem(posKey, JSON.stringify({ c, i: first(pages[cur]) })); } catch (e) { /* private mode */ }
+    if (lastSection && cur + 1 >= pages.length) sectionRead(c);
   };
   const flip = (dir) => {
     const n = cur + dir;
-    if (n >= pages.length) { if (!lastSection) showBook(course, questions, c + 1, 0); return; }
+    if (n >= pages.length) { sectionRead(c); if (!lastSection) showBook(course, questions, c + 1, 0); return; }
     if (n < 0) { if (c > 0) showBook(course, questions, c - 1, "end"); return; }
     show(n, dir);
     if (reader.on) reader.from(pages[cur].querySelector("[data-para] .w"));          // the voice follows a page you turn
