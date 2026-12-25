@@ -972,7 +972,7 @@ function openImprove(part = null) {
       course: (name, id) => go(() => showCourse(courseDeps(), id).catch(() => openCourses())),
       book: (name, id, at) => visitBook(id, at, { label: "What to improve", go: back(part, "").go }),
       tactic: (name, id) => go(() => openTactics(id)),
-      plans: () => go(openPlans),
+      plans: (name, id) => go(() => openPlans(id)),
       opening: (name, id) => go(() => openOpenings(id)),
       ending: (name, id) => go(() => openEndgames(id)),
       puzzles: (name, key) => go(() => openRun(key, back(part, "What to improve"))),
