@@ -7,15 +7,15 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261226r";
-import { Chess } from "./chess.js?v=20261226r";
-import { Position } from "./position.js?v=20261226r";
-import { british } from "./pieces.js?v=20261226r";
-import { ideas } from "./advice.js?v=20261226r";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261226r";
-import { START, fenFrom, read } from "./pasted.js?v=20261226r";
+import * as core from "./core.js?v=20261227e";
+import { Chess } from "./chess.js?v=20261227e";
+import { Position } from "./position.js?v=20261227e";
+import { british } from "./pieces.js?v=20261227e";
+import { ideas } from "./advice.js?v=20261227e";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261227e";
+import { START, fenFrom, read } from "./pasted.js?v=20261227e";
 
-const V = "20261226r";
+const V = "20261227e";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
@@ -191,7 +191,7 @@ export function showBoard(deps) {
       <option value="">Free play</option>
       <optgroup label="White">${OPENINGS.filter((o) => o.side === "w").map(option).join("")}</optgroup>
       <optgroup label="Black">${OPENINGS.filter((o) => o.side === "b").map(option).join("")}</optgroup>
-    </select><span class="an-io"><button class="an-paste" id="an-paste">Paste${app.newTag("board-paste")}</button><button class="an-paste" id="an-share">Share</button></span></div>
+    </select><span class="an-io"><button class="an-paste" id="an-paste">Paste${app.newTag("board-paste")}</button><button class="an-paste" id="an-share">Share${app.newTag("board-share")}</button></span></div>
     <div class="an-tree" id="an-tree"></div>
     <div class="board-wrap">
       <div id="board"></div>
