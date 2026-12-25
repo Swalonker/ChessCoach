@@ -6811,10 +6811,15 @@ async function reviewFair(r, known) {
   fairCard(box, fair, src, res, "");
 }
 
+// The bar with its range always shows; the reasons behind it fold open (Sebastian, 2026-12-25: "Just make
+// it say under 5%, and then make it collapsible, so that you see why"). Shut until you open it, and it
+// stays the way you left it.
+const FAIR_OPEN_KEY = "chess-coach.fair-open";
+
 function fairCard(box, fair, src, res, busy) {
   const site = src.where === "lichess" ? "Lichess" : "Chess.com";
   if (!res) {
-    box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play</p><h2>${esc(busy)}</h2>
+    box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play</p><p class="fp-sub">${esc(busy)}</p>
       <div class="fp-load"><i id="fp-prog"></i></div></div>`;
     return;
   }
@@ -6827,27 +6832,34 @@ function fairCard(box, fair, src, res, busy) {
       <span class="fp-bar them"><i style="width:${Math.min(100, 100 * mine / max)}%"></i><b>${fmt(mine)}</b></span>
       <span class="fp-bar usual"><i style="width:${Math.min(100, 100 * usual / max)}%"></i><b>${fmt(usual)}</b></span></div>`;
   const pct = (x) => `${Math.round(100 * x)}%`;
-  const k1 = bandOf(one), k2 = many ? bandOf(many) : -1, top = Math.max(k1, k2);
+  // One bar for the whole answer: the higher of this game and their last games.
+  const k1 = bandOf(one), k2 = many ? fair.bandOf(many.chance) : -1, top = Math.max(k1, k2);
   const dots = rc ? rc.each.map((g) => {
     const e = fair.estimate({ ...g, games: 1 }, fair.scaled(g.elo, src.where));
     const b = e ? fair.BANDS[fair.bandOf(e.chance)] : null;
     return `<span class="fp-game ${b ? b.tone : "none"}" title="${b ? b.range : "Too few moves"} · ${pct(g.matched / Math.max(1, g.moves))} Stockfish's first choice"></span>`;
   }).join("") : "";
-  const recentPart = busy ? `<p class="fp-sub">${esc(busy)}</p><div class="fp-load"><i id="fp-prog"></i></div>`
-    : rc && many ? `<p class="fp-sub">Their last ${rc.games} games: <b>${fair.BANDS[k2].range}</b></p>${meter(k2)}<div class="fp-games">${dots}</div>
+  const recentPart = rc && many ? `<p class="fp-sub">Their last ${rc.games} games: <b>${fair.BANDS[k2].range}</b></p><div class="fp-games">${dots}</div>
       <p class="muted small">${rc.moves} moves counted</p>`
     : res.recent && res.recent.failed ? `<p class="muted small">${site} did not give their last games.</p>` : "";
-  const url = esc(fair.reportUrl(src));
+  const report = `<a class="${top >= 2 ? "btn fp-report" : "link fp-report-quiet"}" href="${esc(fair.reportUrl(src))}" target="_blank" rel="noopener">Report on ${site}</a>`;
   box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play${newTag("fair-play")}</p>
-    <h2>${one || res.flag ? `This game: ${fair.BANDS[k1].range}` : "Too few moves to tell"}</h2>
+    ${top >= 0 ? meter(top) : `<p class="fp-sub">Too few moves to tell</p>`}
     ${res.flag ? `<p class="fp-flag">${esc(res.flag)}</p>` : ""}
-    ${one ? `${meter(k1)}
+    ${busy ? `<p class="fp-sub">${esc(busy)}</p><div class="fp-load"><i id="fp-prog"></i></div>` : ""}
+    <details class="fp-why" id="fp-why"${readJson(FAIR_OPEN_KEY, false) === true ? " open" : ""}>
+      <summary>Why<span class="fp-caret" aria-hidden="true">▾</span></summary>
+      ${one ? `<p class="fp-sub">This game: <b>${fair.BANDS[fair.bandOf(one.chance)].range}</b></p>
       <div class="fp-key"><span class="fp-dot them"></span>${esc(src.name)} (${src.elo})<span class="fp-dot usual"></span>Usual at ${src.elo}</div>
       ${bars("Stockfish's first choice", one.match, one.usual.match, pct, 1)}
       ${bars("Average loss", one.acpl, one.usual.acpl, (x) => `${Math.round(x)}`, 120)}
-      <p class="muted small">${res.game.moves} moves counted · an estimate, not proof</p>` : `<p class="muted small">${res.game.moves} moves counted</p>`}
-    ${recentPart}
-    <a class="${top >= 2 ? "btn fp-report" : "link fp-report-quiet"}" href="${url}" target="_blank" rel="noopener">Report on ${site}</a></div>`;
+      <p class="muted small">${res.game.moves} moves counted · an estimate, not proof</p>` : `<p class="muted small">This game: ${res.game.moves} moves counted, too few to tell</p>`}
+      ${recentPart}
+      ${top >= 2 ? "" : report}
+    </details>
+    ${top >= 2 ? report : ""}</div>`;
+  const why = document.getElementById("fp-why");
+  why.ontoggle = () => writeJson(FAIR_OPEN_KEY, why.open);
 }
 
 // The opponent's rating in an imported game, from the PGN's Elo tag.
