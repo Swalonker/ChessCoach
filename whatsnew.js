@@ -156,6 +156,7 @@ export const NEW = [
   { id: "skill-ratings", date: "2026-12-25", view: "home", title: "Your rating in openings, loose pieces, tactics, plans and endgames, and what to study to improve each" },
   { id: "tactic-courses-3", date: "2026-12-25", view: "middlegame", title: "Middlegame: five more full courses, on the fork, the pin, the skewer, the double check and capturing the defender" },
   { id: "tactic-courses-4", date: "2026-12-25", view: "middlegame", title: "Middlegame: eight more full courses, on the discovered check, the X-ray attack, deflection, attraction, the sacrifice, clearance, interference and the in-between move" },
+  { id: "opening-courses", date: "2026-12-25", view: "openings", title: "Openings: tap one and its course opens, with ideas, master games, your games and play beside it" },
   { id: "tactic-courses-5", date: "2026-12-25", view: "middlegame", title: "Middlegame: a full course for all 26 tactics now, with nine new ones, from the quiet move and zugzwang to the back rank and checkmates" },
 ];
 

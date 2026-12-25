@@ -2523,7 +2523,7 @@ const inCourses = (name, pathOf = () => undefined) => (...args) => {
 };
 const showCourses = inCourses("showCourses", () => "/courses"), showMiddlegame = inCourses("showMiddlegame", () => "/middlegame"), showBooks = inCourses("showBooks", () => "/books"),
   showCourse = inCourses("showCourse", (deps, id) => `/${id.startsWith("book-") ? "books" : "courses"}/${id}`),
-  showFirstLines = inCourses("showFirstLines"), learnLines = inCourses("learnLines"), routineLine = inCourses("routineLine"), mountEndgameCourses = inCourses("mountEndgameCourses");
+  showFirstLines = inCourses("showFirstLines"), learnLines = inCourses("learnLines"), mountCourse = inCourses("mountCourse"), routineLine = inCourses("routineLine"), mountEndgameCourses = inCourses("mountEndgameCourses");
 
 // While a page waits for its contents. A page that came with them keeps showing them (early in first.js).
 function loading(text = "Loading…") {
@@ -10769,6 +10769,8 @@ function openingDeps() {
     ],
     play: (spar) => { state.openings = null; showCoachGame(null, null, null, spar); },
     learn: (courseId, lineIds, home) => go(() => learnLines(courseDeps(), courseId, lineIds, home)),
+    course: (box, course, lines, home) => mountCourse(courseDeps(), box, course, lines, home),
+    courseReady: () => coursesView(),       // the code that draws it, so that it is there with the page
     analyse: (moves, flipped) => go(() => openBoard({ moves, flipped })),
     courses: () => go(openCourses),
     load: () => go(showImport) };
