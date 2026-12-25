@@ -116,7 +116,7 @@ export function studied(entry, mine = () => null) {
   }
   if (entry.k === "endgame") return { part: "endgames", method: "play" };
   if (entry.k === "path") {
-    const part = first === "openings" ? "openings" : first === "endgames" ? "endgames" : first === "tactics" ? (second === "hanging" || second === "trapped" ? "loose" : "tactics") : null;
+    const part = first === "openings" ? "openings" : first === "endgames" ? "endgames" : first === "plans" ? "plans" : first === "tactics" ? (second === "hanging" || second === "trapped" ? "loose" : "tactics") : null;
     return part && { part, method: "path" };
   }
   if (!["learn", "course", "quiz", "book", "read"].includes(entry.k)) return null;

@@ -44,8 +44,9 @@ const QUIET = {
   heavy: { name: "Rook and queen moves", book: ["book-plan", "The empty file"] },
   king: { name: "King moves", book: ["book-plan", "Kings on opposite sides"] },
 };
+const endingOf = (fen) => kindOf(fen) || (/q/i.test(fen.split(" ")[0]) ? "more-queens" : /r/i.test(fen.split(" ")[0]) ? "more-rooks" : "more-minor");
 const quietOf = (m) => (/^[a-h]/.test(m.best) ? "pawns" : /^[NB]/.test(m.best) ? "minor" : /^[RQ]/.test(m.best) ? "heavy" : "king");
-// The kinds of endings (endpath.js kindOf). What has more pieces than those is "many".
+// The kinds of endings (endpath.js kindOf); what has more pieces than those goes by its biggest one.
 const ENDS = {
   mates: { name: "Checkmates", puzzles: "endgame", courses: ["endgame-essentials"], chapter: "The lone king" },
   pawns: { name: "Pawn endings", puzzles: "pawnEndgame", courses: ["endgame-pawns", "endgame-essentials"], chapter: "King and one pawn" },
@@ -55,7 +56,9 @@ const ENDS = {
   "bishop-knight": { name: "Bishop against knight", puzzles: "endgame", courses: ["endgame-five-pawns", "endgame-pieces"], chapter: "Bishops and knights" },
   "rook-minor": { name: "Rook against bishop or knight", puzzles: "endgame", courses: ["endgame-pieces"], chapter: "Rook against bishop or knight" },
   queens: { name: "Queen endings", puzzles: "queenEndgame", courses: ["endgame-pieces"], chapter: "Queens" },
-  many: { name: "Endings with more pieces", puzzles: "endgame", courses: ["endgame-five-pawns", "endgame-rooks"], chapter: "Finding the plan" },
+  "more-queens": { name: "Queens with other pieces", puzzles: "queenEndgame", courses: ["endgame-pieces"], chapter: "Queen and pawn" },
+  "more-rooks": { name: "Rooks with other pieces", puzzles: "rookEndgame", courses: ["endgame-rooks"], play: "rook-trade", chapter: "Rooks and many pawns" },
+  "more-minor": { name: "Two pieces or more each", puzzles: "endgame", courses: ["endgame-five-pawns", "endgame-pieces"], play: "five-two", chapter: "Bishops and knights, deeper" },
 };
 
 /**
@@ -67,7 +70,7 @@ function piecesOf(part, games, index, books) {
   for (const game of newestGames(games)) for (const m of game.mistakes) {
     if (m.lichess || partOfMistake(m, game.colour) !== part) continue;
     const me = game.colour === "White" ? "w" : "b";
-    const id = part === "openings" ? `${openingOf(game).family.name}|${game.colour}` : part === "plans" ? quietOf(m) : part === "endgames" ? kindOf(m.fen) || "many" : categoryOf(m, me);
+    const id = part === "openings" ? `${openingOf(game).family.name}|${game.colour}` : part === "plans" ? quietOf(m) : part === "endgames" ? endingOf(m.fen) : categoryOf(m, me);
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push({ m, me });
   }
@@ -92,11 +95,11 @@ function piecesOf(part, games, index, books) {
       ways.puzzles = mine();
       ways.book = toBook(["book-lasker", 0]);
     } else if (part === "endgames") {
-      const e = ENDS[id], play = SCENARIOS.find((sc) => sc.type.id === id);
+      const e = ENDS[id], play = SCENARIOS.find((sc) => (e.play ? sc.id === e.play : sc.type.id === id));
       piece.name = e.name;
       ways.course = toCourse(e.courses);
       ways.play = play && { label: play.name, open: ["ending", play.id] };
-      ways.puzzles = piece.ids.length > 2 ? mine() : { label: `${e.name === "Endings with more pieces" ? "Endgame" : e.name} from Lichess`, open: ["puzzles", e.puzzles] };
+      ways.puzzles = piece.ids.length > 2 ? mine() : { label: `${{ pawnEndgame: "Pawn endings", rookEndgame: "Rook endings", bishopEndgame: "Bishop endings", knightEndgame: "Knight endings", queenEndgame: "Queen endings" }[e.puzzles] || "Endgames"} from Lichess`, open: ["puzzles", e.puzzles] };
       ways.book = toBook(["book-endgame", e.chapter]);
     } else if (part === "plans") {
       const q = QUIET[id];
@@ -124,6 +127,8 @@ const ORDER = { openings: ["course", "path", "puzzles", "book"], loose: ["puzzle
   plans: ["path", "book", "puzzles"], endgames: ["course", "play", "puzzles", "book"] };
 const orderFor = (part, piece, results) => ranked(ORDER[part].filter((k) => piece.ways[k]), results);
 
+const DO = { course: (x) => `study ${x} (course)`, path: (x) => `study ${x} (lesson)`, book: (x) => `read ${x}`, play: (x) => `play out ${x}`,
+  puzzles: (x) => `practise puzzles: ${x}` };
 /**
  * What the home page shows of all this: skills() with, per part, `tip` (what to study to get better at it) and
  * `courses` (ids for the picks under it).
@@ -135,7 +140,7 @@ export async function forHome(games) {
   for (const p of now.parts) {
     const pieces = piecesOf(p.key, games, index, books), results = methods(p.key, games), top = pieces[0];
     const way = top && orderFor(p.key, top, results)[0];
-    p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, study ${top.name}${top.side ? ` as ${top.side}` : ""}.\n${METHODS[way].one}: ${top.ways[way].label}`;
+    p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];
   }
   return now;
