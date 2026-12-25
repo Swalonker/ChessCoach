@@ -1,0 +1,106 @@
+course: rep-vienna
+
+@ 1. e4 e5 2. Nc3
+? Why the knight to c3 first, before f4?
++ It guards e4, so the f-pawn can attack with less risk
+- It attacks e5 | From c3 the knight looks at d5 and b5, not at e5.
+- It lets you castle long next | That takes many more moves. Look at the pawn on e4.
+! In the King's Gambit e4 is often the weak spot. Here a knight already guards it.
+after: w:c3e4 w:f2f4
+
+@ -
+? Which one is the Vienna Game?
++ # 1. e4 e5 2. Nc3 Nf6 3. f4
+- # 1. e4 e5 2. f4 exf4 | The King's Gambit: the f-pawn goes before any knight.
+- # 1. e4 e5 2. Nf3 Nc6 3. Bc4 | The Italian Game: here the kingside knight comes first.
+- # 1. e4 e5 2. Nf3 Nf6 3. Nc3 | A Four Knights setup: the f-pawn is blocked by the knight.
+! The knight on c3 and a free f-pawn: that is the Vienna.
+
+@ 1. e4 e5 2. Nc3 Nf6 3. f4 exf4
+? Black takes. What is the point of 3.f4 now?
++ e5
+- Nf3 | Good later. Look at the knight on f6 first.
+- Qf3 | The queen would stand in the way of your knight. A pawn does more.
+! The e-pawn chases the knight, and it has only g8 to go to.
+after: w:e5f6
+
+@ 1. e4 e5 2. Nc3 Nf6 3. f4 exf4 4. e5 Ng8 5. Nf3
+? Why Nf3 before anything else?
++ It stops the queen check on h4
+- It attacks the f4 pawn | A knight on f3 does not look at f4. Your bishop will.
+- It prepares a check on f7 | No white piece looks at f7 yet.
+! With the f-pawn gone, ...Qh4+ would hurt. The knight covers h4 and guards e5.
+after: xb:d8h4 w:f3h4
+
+@ 1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4
+? What do you play against the strong knight on e4?
++ Nf3
+- Nxd5 | Black's queen takes the knight, or checks on h4 first.
+- d4 | Then ...Qh4+ comes, and your king has to run.
+! First cover h4 and develop. The knight on e4 can be asked to move a bit later.
+draw: s:e4
+
+@ 1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Bg4
+? Where does your queen go?
++ Qe2
+- d3 | Black trades on c3 and your e5 pawn stays loose. The queen can hit something.
+- h3 | Black takes on f3 and your kingside opens.
+! The queen hits the e4 knight, so Black has to decide at once.
+after: w:e2e4
+
+@ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Nf6 4. d3 Bc5
+? How do you make f4 easy to play?
++ Na4
+- f4 | Not yet: the c5 bishop looks at g1, so you could not castle.
+- Bg5 | It pins the knight, but the c5 bishop still stops your plan.
+! The knight hunts the bishop that keeps you from castling after f4.
+after: w:a4c5
+
+@ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5
+? Which black pawn has no guard now?
++ The pawn on g7
+- The pawn on f7 | The king guards f7. Look where the bishop came from.
+- The pawn on e5 | The c6 knight guards it.
+- The pawn on c7 | The queen guards it.
+! The bishop left f8 and the knight still sleeps on g8. Qg4 hits g7 at once.
+after: xw:d1g4 xw:g4g7
+
+@ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6
+? Black guards g7 and looks at f2. Your move?
++ Nd5
+- Qxf6 | Black takes back with the knight and develops for free.
+- Nf3 | Your knight blocks the check on f2, but there is a much stronger jump.
+! It hits the queen and c7 together. After ...Qxf2+ your king steps to d1, and Black's queen is in danger.
+after: w:d5f6 w:d5c7
+
+@ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 g6
+? Where does the queen go?
++ Qf3
+- Qxg6 | Two pawns can take your queen there.
+- Qh4 | Black's queen can take you there.
+! From f3 she threatens mate on f7 together with your bishop.
+after: w:f3f7 w:c4f7
+
+@ 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Nf6 5. Qxg7 Rg8
+? Black hits your queen. What now?
++ Qxf7#
+- Qh6 | Safe, but look at the square next to the king that two of your pieces hit.
+- Qxg8+ | The knight takes your queen.
+! Mate: the c4 bishop guards the queen on f7.
+after: w:c4f7
+
+@ 1. e4 e5 2. Nc3 Nf6 3. f4 Nc6 4. fxe5 Nxe5
+? How do you use the knight on e5?
++ d4
+- Nf3 | Black trades knights and is fine. A pawn wins time.
+- Bb5 | The bishop wins nothing there. A pawn does.
+! The pawn hits the knight, and then e5 hits the other one. Black loses move after move.
+after: w:d4e5 xw:e4e5
+
+@ 1. e4 e5 2. Nc3 Bc5 3. Nf3 Nc6
+? Which small trick works here?
++ Nxe5
+- Bb5 | It pins nothing. Look at c5 and e5 together.
+- d4 | Black takes with the pawn. Take on e5 first, then d4 is a fork.
+! After ...Nxe5 the pawn move d4 hits the bishop and the knight.
+after: xw:d2d4 s:c5 s:e5

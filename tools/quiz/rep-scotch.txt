@@ -1,0 +1,57 @@
+course: rep-scotch
+
+@ 1. e4 e5 2. Nf3 Nc6 3. d4
+? What do you want with d4 on move three?
++ Open the centre before Black has pieces out
+- Win the e5 pawn by force | Black can trade it. You want open roads for your pieces.
+- Keep the game closed | The opposite: pawns leave the centre at once.
+! After the trade your knight stands on d4 and both bishops have free roads.
+after: w:f3d4 w:c1f4 w:f1c4
+
+@ -
+? Which one is the Scotch Game?
++ # 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4
+- # 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 | The Italian Game: the centre stays closed for now.
+- # 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 | The Ruy Lopez: the bishop looks at the c6 knight.
+- # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 | The Open Sicilian: here Black's c-pawn has gone, not the e-pawn.
+! A white knight on d4 and no black pawn on e5.
+
+@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4
+? Your queen is out early. Why is that fine here?
++ The c6 knight that could chase her has just been traded
+- She gives check next move | There is no check. Think about which piece could hit her.
+- Black can never attack her again | Black can, but it costs time. The easy way is gone.
+! Usually ...Nc6 wins time against a queen on d4. That knight has just left the board.
+draw: s:d4
+
+@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 Qf6
+? Black offers the queens. What do you play?
++ Qc4
+- Qxf6 | That gives up your lead. Black takes back with a developing move.
+- Qe3 | Safe, but the pawn on c7 has just lost its guard. Hit it.
+! You are ahead in development, so keep the queens. From c4 she hits c7, the pawn that Black's queen left behind.
+after: w:c4c7
+
+@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5
+? Your knight on d4 is attacked by two pieces. How do you guard it?
++ Be3
+- c3 | It holds d4, but after ...Qf6 you need the bishop there anyway. Develop at once.
+- f3 | That weakens your king and guards nothing.
+! The bishop guards d4 and looks at the c5 bishop behind the knight.
+draw: b:c5d4 b:c6d4
+
+@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3
+? What is your threat?
++ Nxc6, and then your bishop takes on c5
+- Nf5 with mate on g7 | There is no mate there. Look at what hides behind your knight.
+- Bh6 | The bishop has work on the other diagonal.
+! When the knight leaves with a capture, your e3 bishop suddenly attacks c5.
+after: w:d4c6 xw:e3c5
+
+@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6
+? Three black pieces look at d4. What is the solid answer?
++ c3
+- Nxc6 | Black takes on e3 first, and then the queen comes in on b2.
+- Nb3 | The knight leaves, and Black trades on e3 and spoils your pawns.
+! The pawn holds d4 and your knight stays in the middle.
+after: w:c3d4

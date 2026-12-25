@@ -1,0 +1,105 @@
+course: rep-najdorf
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6
+? What does the small move ...a6 do?
++ It keeps White's pieces out of b5
+- It attacks something | It attacks nothing. It takes a square away.
+- It prepares castling long | Your king goes to the kingside. Look at b5.
+! With b5 covered, ...e5 and ...b5 both become possible.
+after: s:b5 b:e7e5 b:b7b5
+
+@ -
+? Which one is the Najdorf?
++ # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6
+- # 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 | The Dragon: the bishop goes to g7.
+- # 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 | The Accelerated Dragon.
+- # 1. e4 e6 2. d4 d5 3. Nc3 Nf6 | The French Defence: no pawn has left the c-file.
+! The pawns on a6 and d6 and the knight on f6: that is the Najdorf.
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4
+? What have you gained with this trade?
++ A centre pawn for a side pawn
+- An extra pawn | White takes back at once. Look at which pawns are gone.
+- A lead in development | It is White who gets a knight out. You gain something else.
+! White's d-pawn left, your c-pawn left. You have two centre pawns against one, and the c-file.
+after: s:d6 s:e7
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3
+? What is your move against the English Attack?
++ e5
+- Nxe4 | The c3 knight guards e4 and takes yours.
+- b6 | Too slow. There is a knight in the middle that can be chased.
+! You win time against the d4 knight and take space in the centre.
+after: b:e5d4
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3
+? Which square do your pieces have to watch from now on?
++ The square d5
+- The square d4 | Your e5 pawn covers d4 already.
+- The square f5 | Your c8 bishop looks at it. The hole is on another square.
+! No black pawn can cover d5 any more, so the bishop and the knight do it.
+after: s:d5 b:f6d5 xb:c8e6
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5
+? Now ...e6 instead of ...e5. Why?
++ If the bishop takes on f6, your queen can take back
+- To lock in the c8 bishop | That is a small price. Look at f6.
+- To attack the g5 bishop | A pawn on e6 attacks nothing on g5. Look at f6.
+! With the e-pawn out of the way the queen looks at f6, and your pawns stay whole.
+after: b:d8f6
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4
+? The bishop looks at f7. What do you play?
++ e6
+- e5 | Then the bishop has an open diagonal and White owns d5.
+- Nxe4 | White's knight on c3 guards e4.
+! Close the diagonal. Next, ...b5 wins time against the bishop.
+after: xw:c4f7 xb:b7b5
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 Be7 9. Qd2 O-O 10. O-O-O Nbd7 11. g4
+? White runs on the kingside. What is your answer?
++ b5
+- h6 | It gives White a hook to open the g-file. Don't wait.
+- g6 | It weakens your king and does not slow White down.
+! Kings stand on opposite sides, so you run too. ...b4 will hit the c3 knight.
+after: xb:b5b4 s:c3
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Nd5
+? White jumps in early. What did the knight leave behind?
++ Nxe4
+- Nxd5 | A trade helps White. Something is free.
+- e6 | Good for a quiet game, but there is a pawn to win.
+! The c3 knight guarded e4. Now the pawn is free, and ...Qa5+ comes next.
+after: s:e4 xb:d8a5
+
+@ 1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Bg5
+? What did White forget?
++ The pawn on e4
+- The pawn on b2 | Your queen can't get there in one move.
+- The knight on d4 | The queen on d1 guards it.
+! Nobody guards e4. After ...Nxe4 the g5 bishop is attacked as well.
+after: b:f6e4 xb:e4g5
+
+@ 1. e4 c5 2. c3
+? How do you make use of the pawn on c3?
++ Nf6
+- d6 | Playable, but it lets White build the big centre for free.
+- e5 | That gives White d5 and a free game.
+! The knight can't come to c3, so e4 has no easy guard. Hit it at once.
+after: b:f6e4
+
+@ 1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. O-O
+? White castled. What do you play?
++ Nxe4
+- e6 | Solid, but something is free.
+- g6 | It lets White push e5 with tricks. Something is free.
+! The e4 pawn hangs. After Bxf7+ and Ng5+ you take everything and stay ahead.
+after: s:e4
+
+@ 1. e4 c5 2. Bc4 e6
+? What is the idea of ...e6?
++ To play ...d5 and hit the bishop
+- To give the queen the way to g5 | The queen stays at home. Look at the c4 bishop.
+- To castle quickly | Later. First there is a bishop to chase.
+! The bishop came out early, and ...d5 wins time against it.
+after: xb:d7d5 s:c4

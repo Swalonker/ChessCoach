@@ -1,0 +1,105 @@
+course: rep-slav
+
+@ 1. d4 d5 2. c4 c6
+? Why guard d5 with the c-pawn and not with the e-pawn?
++ The light-squared bishop keeps its road
+- The c-pawn attacks c4 | A pawn on c6 looks at b5 and d5.
+- It prepares castling long | You castle short. Look at the c8 bishop.
+! A pawn on e6 would lock in the c8 bishop. In the Slav it comes out to f5 or g4.
+after: b:c8f5 xb:c8g4
+
+@ -
+? Which one is the Slav?
++ # 1. d4 d5 2. c4 c6
+- # 1. d4 d5 2. c4 e6 | The Queen's Gambit Declined: here the c8 bishop is locked in.
+- # 1. d4 d5 2. c4 dxc4 | The Queen's Gambit Accepted: Black takes at once.
+- # 1. d4 Nf6 2. c4 g6 | A King's Indian or a Grünfeld.
+! Pawns on c6 and d5, and an open road for the c8 bishop.
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3
+? Both white knights are out. What now?
++ dxc4
+- Bf5 | Too early: White trades on d5 and Qb3 hits b7 and d5.
+- Bg4 | White's Ne5 and Qb3 make trouble. First use the free pawn.
+! White needs time to win the pawn back, and you use it to bring out your bishop.
+after: s:c4 xb:b7b5
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4
+? What does White's a4 give you?
++ The square b4
+- The a4 pawn | The knight on c3 guards it.
+- The square b5 | That is the square White has just taken away.
+! No white pawn can cover b4 now. Your bishop will go there.
+after: s:b4 xb:f8b4
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3
+? Your bishop is on f5. What is next?
++ e6
+- b5 | White's a4 pawn is waiting for that.
+- Bg4 | The bishop stands well on f5. Move something new.
+! First the bishop, then the wall. Now the f8 bishop can come to b4.
+after: b:f8b4
+
+@ 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3
+? White locks in the own bishop. What do you do with yours?
++ Bf5
+- e6 | Then your bishop is locked in too.
+- Bg4 | It works, but Qb3 hits b7 at once. From f5 it also holds e4.
+! Your light bishop gets outside the wall, White's c1 bishop does not.
+after: s:c1
+
+@ 1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 a6
+? What is ...a6 for?
++ It prepares ...b5
+- It stops a check on a4 | A check there would not scare you. Look at b5.
+- It is a waiting move only | It has a clear plan on the queenside.
+! With a6 behind it, the pawn on b5 stands firm and hits c4.
+after: b:b7b5 xb:b5c4
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3
+? White has traded. Where does your b8 knight go?
++ Nc6
+- Nbd7 | It blocks the c8 bishop, and c6 is free now.
+- Na6 | The edge is a poor place. The c-pawn is gone, so use its square.
+! In the other lines a pawn stands on c6. In the Exchange that square belongs to your knight.
+after: s:c6
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Nf3 Nc6 6. Bf4
+? Which move comes first?
++ Bf5
+- e6 | Then the c8 bishop is locked in. Bishop first.
+- g6 | It leaves the d5 pawn without help from the e-pawn.
+! Bishop out, then ...e6. That order is the heart of the Slav.
+after: xb:e7e6
+
+@ 1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bg5 Ne4 6. Nxe4 dxe4 7. e3
+? The fifth rank is open. What do you see?
++ Qa5+
+- e5 | It closes the line you need.
+- Nc6 | A good square, but there is a bishop to win.
+! Check to the king, and along the rank the queen looks at the bishop on g5.
+after: b:a5e1 b:a5g5
+
+@ 1. d4 d5 2. c4 c6 3. c5
+? White pushes past you. How do you punish it?
++ e5
+- b6 | Not bad, but the centre is stronger.
+- Nf6 | Fine, but it lets White play Nf3 and hold the centre.
+! White gave up the pressure on d5, so you can hit d4 at once.
+after: b:e5d4
+
+@ 1. d4 d5 2. Bf4
+? White plays the London. What is your move?
++ c5
+- c6 | Safe, but there is no pawn on c4, so d5 needs no help.
+- Bf5 | Playable, but hitting the centre at once is stronger.
+! Without c4 you can hit d4 in one move, and ...Qb6 will look at b2.
+after: b:c5d4 xb:d8b6
+
+@ 1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3 Nc6 5. c3 Qb6
+? What does your queen attack?
++ The pawn on b2
+- The pawn on f2 | Your own pawn on c5 stands in the way.
+- The bishop on f4 | She does not look along the fourth rank.
+! The bishop left c1, so nobody guards b2 any more.
+after: b:b6b2
