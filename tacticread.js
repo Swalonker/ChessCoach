@@ -5,9 +5,9 @@
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
-import { Position } from "./position.js?v=20261226k";
-import { legalMoves } from "./core.js?v=20261226k";
-import { boardSay } from "./boardsay.js?v=20261226k";
+import { Position } from "./position.js?v=20261227i";
+import { legalMoves } from "./core.js?v=20261227i";
+import { boardSay } from "./boardsay.js?v=20261227i";
 
 const OWN = "#4a8fd6", OTHER = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -258,7 +258,8 @@ export function readChapter(host, chapter, o) {
   let fresh = false;
   wrap.addEventListener("pointerdown", () => { fresh = mode === "again"; }, true);
   wrap.addEventListener("pointerup", (e) => {
-    const el = document.elementFromPoint(e.clientX, e.clientY), sq = el && el.closest(".sq");
+    // Through the coach's words and his face (boardsay.js): a square under them takes the tap.
+    const el = document.elementsFromPoint(e.clientX, e.clientY).find((x) => !x.closest(".board-say, .say-chip")), sq = el && el.closest(".sq");
     if (!sq) return;
     if (mode === "again" && fresh && retry) return retry();
     if (mode !== "tap") return;
