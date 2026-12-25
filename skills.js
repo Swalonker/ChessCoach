@@ -2,8 +2,8 @@
 //
 // Every mistake of the archive belongs to one part: the first ten moves are the opening, and
 // once few pieces are left it is the endgame; what goes wrong between them is a loose piece, a
-// tactic or a plan (weakspots.js says which). Only moves from a position where neither side is far ahead
-// in material count: what someone does in a decided game says little about their level. What a part costs you per move is set against what
+// tactic or a plan (weakspots.js says which). Only moves from a position where neither side is more than a
+// pawn ahead count: what someone does in a decided game says little about their level. What a part costs you per move is set against what
 // it costs players of every rating at the same speed (skillsusual.js, counted on Lichess), and
 // where the two meet is your rating in that part. Few games say little: then it stays close to
 // the rating you have.
@@ -23,7 +23,7 @@ export const PARTS = SKILL_NAMES.map(([key, name]) => ({ key, name }));
 export const partOf = (key) => PARTS.find((p) => p.key === key) || null;
 
 const NEWEST = 100;          // your game of today, not the one of years ago
-const LEAST = { openings: 50, loose: 60, tactics: 60, plans: 60, endgames: 60 };      // moves of yours before a part gets a number
+const LEAST = 40;            // moves of yours, before a part gets a number
 
 const phaseOf = (fen) => {
   const [placement, , , , , full] = fen.split(" ");
@@ -31,7 +31,7 @@ const phaseOf = (fen) => {
   return (placement.match(/[nbrq]/gi) || []).length <= 6 ? "Endgame" : "Middlegame";
 };
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
-const FAR = 3;               // points of material: with more than this between the sides the game is decided
+const FAR = 1;               // points of material: with more than a pawn between the sides the game may well be decided
 function open(fen) {
   let lead = 0;
   for (const c of fen.slice(0, fen.indexOf(" "))) { const worth = VALUE[c.toLowerCase()]; if (worth) lead += c < "a" ? worth : -worth; }
@@ -67,12 +67,15 @@ function factsOf(game) {
 // What a move costs a player of `elo` (Lichess) in a part, in points of winning chances.
 const usual = (part, speed, elo) => Math.exp(COST[speed][part] + (COST.slope[part] * (Math.max(600, Math.min(2600, elo)) - 1500)) / 100);
 
+const SPREAD = 250;          // how much the parts of one player differ (rating points): COST.weight is made with it
+
 /**
- * Your rating in one part over some games, on Lichess's scale, or null when they say too little.
+ * Your rating in one part over some games, on Lichess's scale, and how far luck alone moves it (`give`, one
+ * standard deviation, for games of the same strength), or null when they say too little.
  * `base` is the rating you have. Your cost and the usual one of your rating are compared after COST.weight
  * points of the usual cost were added to both, so a handful of moves cannot swing it.
  */
-function ratingIn(part, games, base, least = LEAST[part]) {
+function ratingIn(part, games, base) {
   let moves = 0, lost = 0, due = 0;
   for (const game of games) {
     const f = factsOf(game), n = f.moves[PHASE[part]];
@@ -80,9 +83,12 @@ function ratingIn(part, games, base, least = LEAST[part]) {
     lost += f.lost[part] || 0;
     due += n * usual(part, f.speed, base);
   }
-  if (moves < least) return null;
+  if (moves < LEAST) return null;
   const weight = COST.weight[part];
-  return base + Math.max(-700, Math.min(700, (100 * Math.log((lost + weight) / (due + weight))) / COST.slope[part]));
+  return {
+    rating: base + Math.max(-700, Math.min(700, (100 * Math.log((lost + weight) / (due + weight))) / COST.slope[part])),
+    give: (SPREAD * Math.sqrt(weight * due)) / (due + weight),
+  };
 }
 
 /**
@@ -94,7 +100,7 @@ export function skills(games) {
   if (!now) return null;
   const list = newestGames(games), base = onLichess(now.rating, now.site);
   const parts = PARTS.map(({ key, name }) => {
-    const raw = ratingIn(key, list, base);
+    const raw = ratingIn(key, list, base)?.rating ?? null;
     const exact = raw === null ? null : now.site === "chesscom" ? onChesscom(raw, "lichess") : raw;
     return { key, name, exact, rating: exact === null ? null : Math.max(100, Math.round(exact / 50) * 50) };
   });
@@ -135,7 +141,8 @@ export function studied(entry, mine = () => null) {
 }
 
 const DAY = 86400000, WINDOW = 14 * DAY;          // study counts for the games of the two weeks after it
-const ENOUGH = 10, TELLS = 8, CLEAR = 40;         // exercises of a kind, games after it, and the difference in rating that says something
+const ENOUGH = 10, TELLS = 8;                     // exercises of a kind, and games after it, before they say something
+const CLEAR = 40, SURE = 1.3;                     // the least gain in rating that counts, and how many times what luck does (nine in ten)
 
 const timeOf = (game) => {
   const m = String(game.when || game.date || "").match(/(\d{4})\D(\d\d)\D(\d\d)(?:\D+(\d\d)\D(\d\d))?/);
@@ -172,13 +179,13 @@ export function methods(part, games, log = attempts()) {
   const show = (raw) => (now.site === "chesscom" ? onChesscom(raw, "lichess") : raw);
   for (const [method, its] of Object.entries(after)) {
     const others = [...rest, ...Object.entries(after).filter(([k]) => k !== method).flatMap(([, list2]) => list2)];
-    const row = out[method], raw = ratingIn(part, its, base), was = ratingIn(part, others, base);
+    const row = out[method], then = ratingIn(part, its, base), was = ratingIn(part, others, base);
     row.games = its.length;
-    if (raw === null || its.length < TELLS) continue;
-    row.rating = Math.round(show(raw) / 50) * 50;
+    if (then === null || its.length < TELLS) continue;
+    row.rating = Math.round(show(then.rating) / 50) * 50;
     if (was === null || others.length < TELLS) continue;
-    row.gain = Math.round(show(raw) - show(was));
-    row.verdict = row.gain >= CLEAR ? "works" : row.gain <= 0 ? "flat" : "";
+    row.gain = Math.round(show(then.rating) - show(was.rating));
+    row.verdict = row.gain >= Math.max(CLEAR, SURE * Math.hypot(then.give, was.give)) ? "works" : row.gain <= 0 ? "flat" : "";
   }
   return out;
 }
