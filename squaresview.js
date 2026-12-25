@@ -9,7 +9,7 @@
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, mounted() } (mounted: gives the board its size).
 
 const V = "20261229o";
-const KEY = "chess-coach.squares";       // { set, side, edge, voice, best: { "all-w": 14 }, hard: { "e4w": 0 to 1 } }
+const KEY = "chess-coach.squares";       // { set, side, voice, best: { "all-w": 14 }, hard: { "e4w": 0 to 1 } }
 const SECONDS = 30;
 const GOAL = 12;                         // right in one round: on to the next set
 const SLOW = 2500;                       // ms: longer than this and you had to count
@@ -29,8 +29,8 @@ let ticking = 0;
 function read() {
   let kept = {};
   try { kept = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* a first visit */ }
-  const { set, side, edge, voice, best, hard } = kept;
-  return { set: SETS.some((s) => s.id === set) ? set : "centre", side: side === "b" ? "b" : "w", edge: Boolean(edge), voice: Boolean(voice), best: best || {}, hard: hard || {} };
+  const { set, side, voice, best, hard } = kept;
+  return { set: SETS.some((s) => s.id === set) ? set : "centre", side: side === "b" ? "b" : "w", voice: Boolean(voice), best: best || {}, hard: hard || {} };
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(my)); } catch (err) { /* this visit only */ }
@@ -64,14 +64,14 @@ async function say(square) {
 }
 
 // ------------------------------------------------------------ the board
-// looks: { e4: "a class" }, names: the squares that show their name, edge: the letters and numbers along it.
-function draw(looks, names, edge) {
+// looks: { e4: "a class" }, names: the squares that show their name.
+// No a to h and 1 to 8 along the edge, unlike every other board: they give the answer away.
+function draw(looks, names) {
   const flipped = my.side === "b";
   let html = "";
   for (let i = 0; i < 64; i++) {
     const row = i >> 3, col = i % 8, file = FILES[flipped ? 7 - col : col], rank = flipped ? row + 1 : 8 - row, name = file + rank;
     html += `<div class="sq ${(row + col) % 2 ? "dark" : "light"}${looks[name] ? ` ${looks[name]}` : ""}" data-sq="${name}">`
-      + (edge && row === 7 ? `<span class="coord file">${file}</span>` : "") + (edge && col === 0 ? `<span class="coord rank">${rank}</span>` : "")
       + (names.includes(name) ? `<b class="sqr-name">${name}</b>` : "") + "</div>";
   }
   el("board").innerHTML = html;
@@ -80,7 +80,7 @@ function draw(looks, names, edge) {
 function drawSet() {
   const { id, squares } = setNow(), looks = {};
   if (id !== "all") for (const s of squares) looks[s] = CENTRE.includes(s) ? "sqr-gold" : "sqr-blue";
-  draw(looks, squares, true);
+  draw(looks, squares);
 }
 
 // One of these squares, the hard ones more often.
@@ -123,7 +123,7 @@ function start() {
   wakeVoice();
   page();
   window.scrollTo(0, 0);                 // the name stands above the board
-  draw({}, [], my.edge);
+  draw({}, []);
   nextSquare();
   let last = performance.now();
   clearInterval(ticking);
@@ -159,7 +159,7 @@ function tap(square) {
     }
     round.fix = false;
     el("sqr-score").textContent = round.right;
-    draw({}, [], my.edge);
+    draw({}, []);
     // The square you found says its name for a moment.
     const found = el("board").querySelector(`[data-sq="${ask}"]`);
     found.innerHTML += `<b class="sqr-name sqr-found">${ask}</b>`;
@@ -176,7 +176,7 @@ function tap(square) {
   for (const s of ALL) if (s[0] === ask[0] || s[1] === ask[1]) looks[s] = "sqr-lane";
   looks[square] = "sqr-missed";
   looks[ask] = "sqr-quick";
-  draw(looks, [square, ask], false);
+  draw(looks, [square, ask]);
   // Letters along the rank, numbers along the file: counted to the square.
   for (const s of ALL) {
     if (s === ask || s === square || looks[s] !== "sqr-lane") continue;
@@ -193,7 +193,7 @@ function finish() {
   page({ ...done, record: before > 0 && done.right > before });
   const looks = {};
   for (const [s, how] of Object.entries(done.marks)) looks[s] = `sqr-${how}`;
-  draw(looks, Object.keys(looks), true);
+  draw(looks, Object.keys(looks));
 }
 
 // ------------------------------------------------------------ the page
@@ -212,7 +212,7 @@ function page(result) {
       <p class="muted">${result && result.record ? "Your best so far" : best ? `Best ${best}` : `Goal: ${GOAL} in ${SECONDS} seconds`}${best && best < GOAL ? ` · goal ${GOAL}` : ""}</p>
       <div class="plan-chips">
         <button data-sqr="w" ${on(my.side === "w")}>White</button><button data-sqr="b" ${on(my.side === "b")}>Black</button>
-        <button data-sqr="edge" ${on(my.edge)}>a–h, 1–8</button><button data-sqr="voice" ${on(my.voice)}>Voice</button>
+        <button data-sqr="voice" ${on(my.voice)}>Voice</button>
       </div></div>`;
   el("sqr-dock").innerHTML = round ? `<button class="btn quiet" data-sqr="stop">Stop</button>`
     : next ? `<div class="pair"><button class="btn quiet" data-sqr="go">Again</button><button class="btn" data-sqr="next">${SETS[at + 1].name}</button></div>`
