@@ -146,7 +146,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
-  ["2026-12-25", "courses", "At most two arrows or rings on a lesson board, only for what the coach names"],
+  ["2026-12-25", "courses", "Lesson boards with far fewer arrows and rings, and only for what the coach names"],
   ["2026-12-24", "books", "Books: a square turns red when the voice says it, not before, and the board shows far fewer arrows"],
   ["2026-12-24", "puzzles", "Puzzles go on only with the best move, and Play the solution plays best moves only"],
   ["2026-12-24", "home", "e4c5 on your Android home screen: share a game with it from the Lichess or Chess.com app, and its review opens"],

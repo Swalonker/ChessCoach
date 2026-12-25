@@ -4,16 +4,16 @@
 //
 // app.js hands in what these pages need (see showCourses).
 
-import * as core from "./core.js?v=20261226x";
-import * as aiCoach from "./coachaccess.js?v=20261226x";
-import { BOOKS } from "./authors.js?v=20261226x";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261226x";
-import { boardSay as onBoard } from "./boardsay.js?v=20261226x";
-import { logAttempt } from "./traininglog.js?v=20261226x";
-import { follow } from "./bookfollow.js?v=20261226x";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261226x";
+import * as core from "./core.js?v=20261227g";
+import * as aiCoach from "./coachaccess.js?v=20261227g";
+import { BOOKS } from "./authors.js?v=20261227g";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261227g";
+import { boardSay as onBoard } from "./boardsay.js?v=20261227g";
+import { logAttempt } from "./traininglog.js?v=20261227g";
+import { follow } from "./bookfollow.js?v=20261227g";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName } from "./courses.js?v=20261227g";
 
-const V = "20261226x";
+const V = "20261227g";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -97,21 +97,36 @@ function branchOf(course, line) {
   return best;
 }
 
-// With `k` moves on the board: an orange ring on the move that leaves the main
-// line (and, while it is the last move, the main line's move as a grey dashed
-// arrow), and on the piece it moved while you answer it.
-function branchMarks(line, k) {
+// With `k` moves on the board: while the move that leaves the main line is the last one,
+// the main line's move as a grey dashed arrow; and an orange ring on the piece it moved,
+// until you have answered it (not under their orange arrow, which ends there: `arrow`).
+function branchMarks(line, k, arrow = false) {
   const br = line.branch;
   if (!br || k < br.at + 1 || k > br.at + 2) return [];
-  const moved = line.moves[br.at].uci.slice(2, 4);
-  const out = [{ square: moved, color: BRANCH }];
-  if (k === br.at + 1) out.push({ uci: br.main.uci, color: MAIN, dashed: true, opacity: 0.9 });
+  const out = [];
+  const there = arrow && !mineAt(line, br.at), it = line.moves[br.at].uci;
+  if (k === br.at + 1 && !(there && sameWay(br.main.uci, it))) out.push({ uci: br.main.uci, color: MAIN, dashed: true, opacity: 0.9 });
+  if (k > br.at + 1 || !there) out.push({ square: it.slice(2, 4), color: BRANCH });
   return out;
+}
+// Two moves of one piece in one direction (...d6 and ...d5): their arrows would lie on each other.
+function sameWay(a, b) {
+  if (a.slice(0, 2) !== b.slice(0, 2)) return false;
+  const way = (m) => [m.charCodeAt(2) - m.charCodeAt(0), m[3] - m[1]], [ax, ay] = way(a), [bx, by] = way(b);
+  return ax * by === ay * bx && ax * bx + ay * by > 0;
 }
 
 // The other side's last move as an orange arrow, so you see which piece went where
 // (Sebastian, 2026-12-21). `k` = moves on the board.
 const theirArrow = (line, k) => (k > 0 && !mineAt(line, k - 1) ? [{ uci: line.moves[k - 1].uci, color: BRANCH, opacity: 0.85 }] : []);
+
+// A page of the lesson with its note: that arrow and two marks at most besides it (Sebastian,
+// 2026-12-24: "I think there's too many arrows now"): what the coach names, and where a line
+// leaves the main line only while there is room.
+function pageMarks(line, k) {
+  const said = drawn(line, k - 1);
+  return [...theirArrow(line, k), ...said, ...branchMarks(line, k, true).slice(0, Math.max(0, 2 - said.length))];
+}
 
 // "instead of 6.Be2" on the move that leaves the main line, "against 6.Be3" on your answer.
 function branchTag(line, at) {
@@ -2147,7 +2162,7 @@ async function showFirst(o) {
     await wait(k === 1 ? 500 : mineAt(line, k - 2) && noteFor(line, k - 2) ? 1500 : 700);
     if (!still(o) || o.phase !== "show") return;
     o.at = k;
-    app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: squares(line.moves[k - 1].uci), arrows: [...theirArrow(line, k), ...drawn(line, k - 1), ...branchMarks(line, k)] });
+    app.Board.show({ fen: fenAt(line, k), legal: [], interactive: false, last: squares(line.moves[k - 1].uci), arrows: pageMarks(line, k) });
     soFar(line, k);
     coach(moveLabel(line, k - 1), noteFor(line, k - 1), branchTag(line, k - 1));
     moved();
@@ -2296,7 +2311,7 @@ function step(o) {
     // ... you can make the equation even without knowing it"): before a move of yours
     // that has a "think", the coach sets out the problem and you find the move.
     if (onMove && mineAt(line, k - 1) && line.moves[k - 1].think && !(o.solved ||= new Set()).has(k)) return thinkShow(o, k, show);
-    const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? [...theirArrow(line, k), ...drawn(line, k - 1), ...branchMarks(line, k)] : [];
+    const arrows = page > N ? marksOf(line.plan.draw, line.me) : onMove ? pageMarks(line, k) : [];
     o.at = k;
     if (animate === false) app.Board.mount({ fen: fenAt(line, k), legal: [], flipped: line.me === "b", last: last ? squares(last.uci) : null, interactive: false, onMove: played });
     app.Board.show({ fen: fenAt(line, k), legal: freeMoves(fenAt(line, k), line, k), interactive: true, both: true, last: last ? squares(last.uci) : null, arrows });
@@ -2789,7 +2804,7 @@ async function play(o) {
     const m = line.moves[o.at];
     const before = fenAt(line, o.at), theirs = !mineAt(line, o.at);
     o.at += 1;
-    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: [...theirArrow(line, o.at), ...branchMarks(line, o.at)] });
+    app.Board.show({ fen: fenAt(line, o.at), legal: [], interactive: false, last: squares(m.uci), arrows: [...theirArrow(line, o.at), ...branchMarks(line, o.at, true)] });
     soFar(line, o.at);
     // From memory too, the coach says why: your move's reason stays, and the
     // reply's reason comes under it (Sebastian, 2026-12-16: know why, not just the lines).
@@ -2839,7 +2854,7 @@ function ask(o) {
 // The board's drawings while you look for a move, with the hint's ring once asked.
 function hintMarks(o) {
   const moment = o.line.ask && o.at === o.line.lead ? marksOf(o.line.ask[1], o.line.me) : [];
-  const marks = [...theirArrow(o.line, o.at), ...moment, ...branchMarks(o.line, o.at)];
+  const marks = [...theirArrow(o.line, o.at), ...moment, ...branchMarks(o.line, o.at, true)];
   return o.hintAt === o.at ? [...marks, { square: o.line.moves[o.at].uci.slice(0, 2), color: SPOT }] : marks;
 }
 

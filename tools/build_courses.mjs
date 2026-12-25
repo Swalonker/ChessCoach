@@ -336,9 +336,22 @@ function planDrawings(fen, me, note, book = false) {
   const arrows = [], rings = [], seen = new Set(), named = [];
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
     if (/\binstead of\b/i.test(sentence)) continue;
-    const stop = STOPS.test(sentence);
-    for (const [, dots, tok] of sentence.matchAll(/(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g)) {
-      const sides = dots ? ["b"] : [me, other];
+    let gone = [];
+    for (const hit of sentence.matchAll(/(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g)) {
+      const [, dots, tok] = hit, stop = book ? STOPS.test(sentence) : isStopped(sentence, hit.index, hit[0]);
+      // "Bring the knight from d2 to f1 and g3": the way of the piece, not rings or a pawn move.
+      const trip = !book && SQUARE.test(tok) && /\bfrom $/.test(sentence.slice(0, hit.index)) && sentence.slice(hit.index + tok.length).match(/^ to ([a-h][1-8])(?: and ([a-h][1-8]))?\b/);
+      const walker = trip && new Chess(fen).get(tok);
+      if (walker) {
+        const stops = [tok, trip[1], trip[2]].filter(Boolean);
+        for (let i = 1; i < stops.length; i += 1) named.push(`${walker.color}:${stops[i - 1]}${stops[i]}`);
+        gone = [...gone, ...stops];
+        continue;
+      }
+      if (gone.includes(tok)) { gone.splice(gone.indexOf(tok), 1); continue; }
+      // "a knight on d5", "bring the knight to f3", "the e5 pawn": a square, not a pawn move.
+      const place = !book && !dots && SQUARE.test(tok) && /\b(on|to|at|into|through|via|the|eyes|towards?|over|against|hits?|guards?|controls?|covers?|squares,?)\s$/i.test(sentence.slice(0, hit.index));
+      const sides = place ? [] : dots ? ["b"] : !book && theirsStopped(sentence, hit.index) ? [other, me] : [me, other];
       let done = false;
       for (const side of sides) {
         const m = tryMove(turn(side), tok);
@@ -393,6 +406,18 @@ const SQUARE = /^[a-h][1-8]$/;
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const STOPS = /\b(safe from|stop|stops|prevent|prevents|avoid|avoids|against|never|cannot|can't|no more|before|harder)\b/i;
 const HITS = /\b(chase|chases|kick|hit|hits|attack|attacks|pin|pins|pressure|press|target|eyes|aim|aims|win|wins|threat)\b/i;
+// Outside the books: is the move named at `at` of the sentence one that is stopped, or not on yet?
+// The stop word stands before it ("Stop ...Bf5", "before ...e6") with no go word in between
+// ("Stop Nb5 and prepare ...c5": ...c5 is on), or right after it ("...d5 is harder now").
+const STOPPED = /\b(safe from|stops?|prevents?|avoids?|against|never|cannot|can't|hardly|no more|before)\b/gi, GOES = /\b(prepares?|ready|next|then|follows?|plays?|push|supports?)\b/i;
+const AFTERWARDS = /^\S*(?: \S+){0,3} (never|cannot|can't|no longer|no more|harder|impossible)\b/i;
+function isStopped(sentence, at, tok) {
+  const before = sentence.slice(0, at), last = [...before.matchAll(STOPPED)].pop();
+  if (last && !GOES.test(before.slice(last.index + last[0].length).replace(/^( \w+)? play\b/, ""))) return true;
+  return AFTERWARDS.test(sentence.slice(at + tok.length).split(/[,;:]/)[0]);
+}
+// "Stop Ne5": the other side's move, also where a piece of yours could go there.
+const theirsStopped = (sentence, at) => /\b(stops?|prevents?)\s+(\S+ (and|or) )?(\d+\.)?$/i.test(sentence.slice(0, at));
 // What the moved piece now hits, as the words name it, first named first: next to a "hits" word,
 // the kind ("Pin the bishop", "Hit the base of the chain", "keep the knight under attack"), the
 // centre for a piece on d4, d5, e4 or e5 ("hits back in the centre"), and "Check" for the king.
@@ -491,10 +516,10 @@ function drawings(before, uci, note, book = false) {
     const from = text.indexOf(sentence, offset);
     offset = from + sentence.length;
     if (/\binstead of\b/i.test(sentence)) continue;     // what is not played
-    const stop = STOPS.test(sentence);
     const re = /(\.\.\.)?\b([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])\b/g;
     for (const hit of sentence.matchAll(re)) {
       const [, dots, tok] = hit, at = from + hit.index;
+      const stop = book ? STOPS.test(sentence) : isStopped(sentence, hit.index, hit[0]);
       if (SQUARE.test(tok)) {
         if (tok === to || tok === made.from) continue;           // the move itself is on the board already
         // "...b5": a pawn move of Black's.
@@ -509,6 +534,7 @@ function drawings(before, uci, note, book = false) {
       }
       // A move: whose? "...Bf5" is Black's. Otherwise the side that can play it.
       const tries = dots ? [["b", mover === "b" ? flipTurn(after) : after]] : [[mover, flipTurn(after)], [other, after]];
+      if (!book && theirsStopped(sentence, hit.index)) tries.reverse();
       let done = false;
       for (const [side, fen] of tries) {
         const m = tryMove(fen, tok);
