@@ -1,34 +1,25 @@
 // What to work on next, from your rating and your own games.
 //
-// Two things decide it. Your rating says what matters at your level (below 1000
-// games are lost to loose pieces, then tactics, then plans, then endgames).
+// Two things decide it. Your rating says which courses fit your level.
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Position } from "./position.js?v=20261229s";
-import { onLichess } from "./sites.js?v=20261229s";
+import { Position } from "./position.js?v=20261229w";
+import { onLichess } from "./sites.js?v=20261229w";
 
-// The ladder: what decides games at each rating, and the courses that fit, best first. The ratings are Chess.com's.
+// The courses that fit each rating, best first. The ratings are Chess.com's.
 const BANDS = [
-  { upTo: 1000, name: "Loose pieces", tip: "Games are decided by pieces left unprotected: you hang them or miss free ones.",
-    courses: ["tactics-mates", "e4-starter", "endgame-essentials", "tactics-double"] },
-  { upTo: 1400, name: "Tactics", tip: "Games are decided by short combinations: forks, pins and attacks on the king.",
-    courses: ["tactics-double", "tactics-king", "tactics-lure", "endgame-pawns", "book-capablanca"] },
-  { upTo: 1800, name: "Plans", tip: "Games are decided by what you do in quiet positions: where your pieces go and which pawn breaks to play.",
-    courses: ["book-capablanca", "tactics-surprise", "tactics-king", "endgame-rooks", "endgame-pieces", "book-nimzowitsch"] },
-  { upTo: Infinity, name: "Endgames", tip: "Games are decided after the trade-offs: converting small edges and holding worse endings.",
-    courses: ["endgame-five-pawns", "book-nimzowitsch", "endgame-rooks", "book-lasker"] },
+  { upTo: 1000, courses: ["tactics-mates", "e4-starter", "endgame-essentials", "tactics-double"] },
+  { upTo: 1400, courses: ["tactics-double", "tactics-king", "tactics-lure", "endgame-pawns", "book-capablanca"] },
+  { upTo: 1800, courses: ["book-capablanca", "tactics-surprise", "tactics-king", "endgame-rooks", "endgame-pieces", "book-nimzowitsch"] },
+  { upTo: Infinity, courses: ["endgame-five-pawns", "book-nimzowitsch", "endgame-rooks", "book-lasker"] },
 ];
 
-// Where a rung ends in the numbers of `site`: Lichess's are higher for the same player (sites.js), so there it is 1400, 1700 and 1950.
+// Where a band ends in the numbers of `site`: Lichess's are higher for the same player (sites.js), so there it is 1400, 1700 and 1950.
 const edge = (band, site) => (site === "lichess" && Number.isFinite(band.upTo) ? Math.round(onLichess(band.upTo, "chesscom") / 50) * 50 : band.upTo);
 
-/** The rung of a rating on `site`. */
+/** The band of a rating on `site`. */
 export const bandOf = (rating, site = "") => (rating ? BANDS.findIndex((b) => rating < edge(b, site)) : 1);
-
-/** The ladder as it is shown to someone who plays on `site`: every rung with its `range`. */
-export const ladder = (site = "") => BANDS.map((b, i) => ({ ...b,
-  range: !i ? `under ${edge(b, site)}` : Number.isFinite(b.upTo) ? `${edge(BANDS[i - 1], site)} to ${edge(b, site)}` : `${edge(BANDS[i - 1], site)} and up` }));
 
 // The endgame course for each band.
 const ENDGAMES = ["endgame-essentials", "endgame-pawns", "endgame-rooks", "endgame-five-pawns"];

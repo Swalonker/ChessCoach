@@ -171,6 +171,7 @@ export const NEW = [
   { id: "who-is-winning", date: "2026-12-25", view: "winning", title: "Who is winning? Look at a board, say it, see why" },
   { id: "routine-quiz", date: "2026-12-25", view: "routine", title: "Daily routine: a mixed quiz at your level, and you can stop and go on later" },
   { id: "profile-stats", date: "2026-12-25", view: "profile", title: "Profile and Stats are one page now, with Import my games, and it fills a computer screen" },
+  { id: "profile-slips", date: "2026-12-25", view: "profile", title: "Profile: your inaccuracies, mistakes, misses and blunders, for each part of the game" },
   { id: "openings-bar", date: "2026-12-25", view: "openings", title: "Openings: every course and your repertoire on one page, with a bar to pick by first move and your results" },
   { id: "middlegame-bar", date: "2026-12-25", view: "middlegame", title: "Middlegame: tactics, plans and mixed courses on one page, with a bar to pick a kind and what you missed of it" },
   { id: "books-bar", date: "2026-12-25", view: "books", title: "Books: pick by what they teach" },
@@ -181,6 +182,7 @@ export const NEW = [
   { id: "course-rep-vienna", date: "2026-12-25", view: "openings" },
   { id: "course-rep-najdorf", date: "2026-12-25", view: "openings" },
   { id: "course-rep-slav", date: "2026-12-25", view: "openings" },
+  { id: "road-foes", date: "2026-12-25", view: "road", title: "Road to 2000: what your opponents play, and every skill at every stage" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
