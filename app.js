@@ -42,7 +42,7 @@ import * as quest from "./quest.js?v=20261228w";
 import * as aiCoach from "./coachaccess.js?v=20261228w";
 import * as own from "./mypuzzles.js?v=20261228w";
 import { BotEngine, chooseMove } from "./bots.js?v=20261228w";
-import { createRoutine, doneToday, greeting } from "./routine.js?v=20261228w";
+import { STAGES as ROUTINE, createRoutine, doneToday, greeting, halfWay, learnsSquares, setLearnsSquares, startOver } from "./routine.js?v=20261228w";
 import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261228w";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261228w";
 import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261228w";
@@ -1030,7 +1030,7 @@ async function homeRecommend() {
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
     ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}${gameTiles(skills && skills.more)}</div>` : `<div class="rec-ladder">${ladder(site).map((b, i) => `<button class="rung${i === band ? " now" : i < band ? " done" : ""}" data-rung="${i}" data-tip="${esc(b.tip)}">
       <b>${b.name}</b><small>${b.range}</small></button>`).join("")}</div>`}
-    ${roadButton()}
+    <div class="rec-go">${routineButton()}${roadButton()}</div>
     ${habit ? `<div class="rec-main">
       ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
       <div class="rec-what"><span class="tile-badge">Your habit${newTag("habits")}</span>
@@ -1059,6 +1059,7 @@ async function homeRecommend() {
   });
   const practise = document.getElementById("rec-practise");
   if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
+  document.getElementById("rec-routine").onclick = () => { track("recommend-routine"); window.scrollTo(0, 0); go(doneToday() && !halfWay() ? showRoutine : () => startRoutine()); };
   document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
   const lesson = document.getElementById("rec-habit");
   if (lesson) lesson.onclick = () => { track("recommend-habit"); openHabit(habit.key); };
@@ -5977,8 +5978,7 @@ async function coachGameEnd(g, score, how) {
     if (g.from) { state.coachGame = null; g.from.back(); } else if (g.spar && g.spar.home) { state.coachGame = null; g.spar.home.go(); } else showCoachSetup(); };
   if (g.routine) {
     document.getElementById("dock").innerHTML = `<div><button class="btn" id="routine-done">Done</button></div>`;
-    // A routine started as a step of the road ends on the road.
-    document.getElementById("routine-done").onclick = () => { window.scrollTo(0, 0); go(state.routineFrom === "road" ? () => openRoad() : showRoutine); };
+    document.getElementById("routine-done").onclick = routineDone;
     routineInView(document.querySelector("#result .walk-say") || document.querySelector("#ai-coach .ai-log"));
   }
   track(`coach-game-${score === 1 ? "win" : score === 0.5 ? "draw" : "loss"}`);
@@ -6797,10 +6797,15 @@ async function reviewFair(r, known) {
   fairCard(box, fair, src, res, "");
 }
 
+// The bar with its range always shows; the reasons behind it fold open (Sebastian, 2026-12-25: "Just make
+// it say under 5%, and then make it collapsible, so that you see why"). Shut until you open it, and it
+// stays the way you left it.
+const FAIR_OPEN_KEY = "chess-coach.fair-open";
+
 function fairCard(box, fair, src, res, busy) {
   const site = src.where === "lichess" ? "Lichess" : "Chess.com";
   if (!res) {
-    box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play</p><h2>${esc(busy)}</h2>
+    box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play</p><p class="fp-sub">${esc(busy)}</p>
       <div class="fp-load"><i id="fp-prog"></i></div></div>`;
     return;
   }
@@ -6813,27 +6818,34 @@ function fairCard(box, fair, src, res, busy) {
       <span class="fp-bar them"><i style="width:${Math.min(100, 100 * mine / max)}%"></i><b>${fmt(mine)}</b></span>
       <span class="fp-bar usual"><i style="width:${Math.min(100, 100 * usual / max)}%"></i><b>${fmt(usual)}</b></span></div>`;
   const pct = (x) => `${Math.round(100 * x)}%`;
-  const k1 = bandOf(one), k2 = many ? bandOf(many) : -1, top = Math.max(k1, k2);
+  // One bar for the whole answer: the higher of this game and their last games.
+  const k1 = bandOf(one), k2 = many ? fair.bandOf(many.chance) : -1, top = Math.max(k1, k2);
   const dots = rc ? rc.each.map((g) => {
     const e = fair.estimate({ ...g, games: 1 }, fair.scaled(g.elo, src.where));
     const b = e ? fair.BANDS[fair.bandOf(e.chance)] : null;
     return `<span class="fp-game ${b ? b.tone : "none"}" title="${b ? b.range : "Too few moves"} · ${pct(g.matched / Math.max(1, g.moves))} Stockfish's first choice"></span>`;
   }).join("") : "";
-  const recentPart = busy ? `<p class="fp-sub">${esc(busy)}</p><div class="fp-load"><i id="fp-prog"></i></div>`
-    : rc && many ? `<p class="fp-sub">Their last ${rc.games} games: <b>${fair.BANDS[k2].range}</b></p>${meter(k2)}<div class="fp-games">${dots}</div>
+  const recentPart = rc && many ? `<p class="fp-sub">Their last ${rc.games} games: <b>${fair.BANDS[k2].range}</b></p><div class="fp-games">${dots}</div>
       <p class="muted small">${rc.moves} moves counted</p>`
     : res.recent && res.recent.failed ? `<p class="muted small">${site} did not give their last games.</p>` : "";
-  const url = esc(fair.reportUrl(src));
+  const report = `<a class="${top >= 2 ? "btn fp-report" : "link fp-report-quiet"}" href="${esc(fair.reportUrl(src))}" target="_blank" rel="noopener">Report on ${site}</a>`;
   box.innerHTML = `<div class="card rv-fair"><p class="eyebrow">Fair play${newTag("fair-play")}</p>
-    <h2>${one || res.flag ? `This game: ${fair.BANDS[k1].range}` : "Too few moves to tell"}</h2>
+    ${top >= 0 ? meter(top) : `<p class="fp-sub">Too few moves to tell</p>`}
     ${res.flag ? `<p class="fp-flag">${esc(res.flag)}</p>` : ""}
-    ${one ? `${meter(k1)}
+    ${busy ? `<p class="fp-sub">${esc(busy)}</p><div class="fp-load"><i id="fp-prog"></i></div>` : ""}
+    <details class="fp-why" id="fp-why"${readJson(FAIR_OPEN_KEY, false) === true ? " open" : ""}>
+      <summary>Why<span class="fp-caret" aria-hidden="true">▾</span></summary>
+      ${one ? `<p class="fp-sub">This game: <b>${fair.BANDS[fair.bandOf(one.chance)].range}</b></p>
       <div class="fp-key"><span class="fp-dot them"></span>${esc(src.name)} (${src.elo})<span class="fp-dot usual"></span>Usual at ${src.elo}</div>
       ${bars("Stockfish's first choice", one.match, one.usual.match, pct, 1)}
       ${bars("Average loss", one.acpl, one.usual.acpl, (x) => `${Math.round(x)}`, 120)}
-      <p class="muted small">${res.game.moves} moves counted · an estimate, not proof</p>` : `<p class="muted small">${res.game.moves} moves counted</p>`}
-    ${recentPart}
-    <a class="${top >= 2 ? "btn fp-report" : "link fp-report-quiet"}" href="${url}" target="_blank" rel="noopener">Report on ${site}</a></div>`;
+      <p class="muted small">${res.game.moves} moves counted · an estimate, not proof</p>` : `<p class="muted small">This game: ${res.game.moves} moves counted, too few to tell</p>`}
+      ${recentPart}
+      ${top >= 2 ? "" : report}
+    </details>
+    ${top >= 2 ? report : ""}</div>`;
+  const why = document.getElementById("fp-why");
+  why.ontoggle = () => writeJson(FAIR_OPEN_KEY, why.open);
 }
 
 // The opponent's rating in an imported game, from the PGN's Elo tag.
@@ -10769,6 +10781,12 @@ function openOpenings(id, step) {
   later(() => import("./openpath.js?v=20261228w"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
+// The home card's gold button: today's routine, in one tap (Sebastian, 2026-12-25: "some daily thing you can do").
+function routineButton() {
+  const at = halfWay(), done = doneToday() && !at;
+  return `<button class="${done ? "btn quiet" : "btn"}" id="rec-routine">Daily routine${done ? ` <span aria-hidden="true">✓</span><span class="unseen">, done today</span>` : at ? `: ${at} of ${ROUTINE.length}` : ""}${newTag("routine-quiz")}</button>`;
+}
+
 // The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
 function roadButton() {
   const d = roadToday(doneToday()), lit = d.streak.today;
@@ -10812,35 +10830,70 @@ function openRoad(fresh) {
 }
 
 // ------------------------------------------------------ the daily routine
-// One opening line, one middlegame and one endgame tactics line, drop-in
-// puzzles, then a game. routine.js decides what comes and how hard; the stages
-// run on the course board, the tactics runner and the Coach board.
+// One opening line, one middlegame and one endgame tactics line, drop-in puzzles, a mixed quiz, then a
+// game. routine.js decides what comes and how hard; the stages run on the course board, the tactics
+// runner, the quiz page (dailyquiz.js) and the Coach board.
+const routineRating = () => {
+  try { return buildProfile(state.games, [], state.stats.player).rating; } catch (err) { return 1000; }
+};
+// Whether the quiz asks for the names of the squares: your own switch, else by your rating.
+const asksSquares = () => learnsSquares() ?? routineRating() < 1400;
 function showRoutine() {
   state.puzzle = null;
   state.replay = null;
   state.tactics = null;
   setNav("routine");
   track("view-routine");
-  const done = doneToday();
-  const stages = ["Opening", "Middlegame", "Endgame", "Puzzles", "Game"];
+  const done = doneToday(), at = halfWay(), squares = asksSquares();
   view.innerHTML = `<div class="card routine-start">
-      <div class="course-coach routine-say"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(done ? "Done for today. Want another round?" : greeting())}</p></div>
-      <h2>Daily routine</h2>
-      <ol class="routine-strip${done ? " all-done" : ""}">${stages.map((n) => `<li class="${done ? "done" : ""}"><i></i><span>${n}</span></li>`).join("")}</ol>
-      <button class="btn" id="routine-go">${done ? "Again" : "Start"}</button>
+      <div class="course-coach routine-say"><div class="course-who">${routineFace()}</div><p class="walk-say">${esc(at ? "There you are. Shall we go on?" : done ? "Done for today. Want another round?" : greeting())}</p></div>
+      <h2>Daily routine${newTag("routine-quiz")}</h2>
+      <ol class="routine-strip${done && !at ? " all-done" : ""}">${ROUTINE.map((n, i) => `<li class="${(done && !at) || i < at ? "done" : at && i === at ? "now" : ""}"><i></i><span>${n}</span></li>`).join("")}</ol>
+      <button class="switch-row" id="routine-squares" role="switch" aria-checked="${squares}"><span>I'm still learning the squares</span><i></i></button>
+      <button class="btn" id="routine-go">${at ? "Continue" : done ? "Again" : "Start"}</button>
+      ${at ? `<button class="btn quiet" id="routine-new">Start over</button>` : ""}
     </div>`;
   document.getElementById("routine-go").onclick = () => startRoutine();
+  const fresh = document.getElementById("routine-new"), box = document.getElementById("routine-squares");
+  if (fresh) fresh.onclick = () => { startOver(); startRoutine(); };
+  box.onclick = () => { setLearnsSquares(!asksSquares()); box.setAttribute("aria-checked", String(asksSquares())); };
 }
+
+// A puzzle of a pack as the boards here want it: from your move on, with the moves before it.
+function packPuzzle(p) {
+  const board = new Chess(p.fen), first = p.moves[0];
+  const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+  return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating,
+    themes: p.themes, lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
+}
+
+// The quiz of the routine. False when it cannot be made (no connection): then the game comes right away.
+async function routineQuiz(hooks, over, game) {
+  const at = navCount, still = () => navCount === at;
+  loading();
+  const known = knownSkills();
+  try {
+    const { runQuiz } = await import("./dailyquiz.js?v=20261228w");
+    if (!still()) return true;
+    return await runQuiz({ view, Board, setNav, track, buzz, strip: routineStrip(hooks), face: routineFace(),
+      legalMoves: core.legalMoves, fenAfter: core.fenAfter, sanOf: core.sanOf, pack: quest.packPuzzles, ready: packPuzzle,
+      words: (fen, uci, me) => `${upper(describe(fen, uci, me))}.` },
+    { rating: routineRating(), level: hooks.level, course: hooks.course, weakest: known && known.weakest, squares: asksSquares() },
+    (result) => ({ say: over(result), buttons: [{ name: "Done", quiet: true, go: routineDone }, { name: "Play a game", go: game }] }), still);
+  } catch (err) { return !still(); }
+}
+const upper = (text) => text.replace(/^./, (c) => c.toUpperCase());
+// A routine started as a step of the road ends on the road.
+const routineDone = () => { window.scrollTo(0, 0); go(state.routineFrom === "road" ? () => openRoad() : showRoutine); };
 
 // `from`: "road" when it is today's step of the Road to 2000, so that Done returns there.
 function startRoutine(from) {
   state.routineFrom = from === "road" ? from : null;
   track("routine-start");
   const r = createRoutine({
-    rating: () => {
-      try { return buildProfile(state.games, [], state.stats.player).rating; } catch (err) { return 1000; }
-    },
+    rating: routineRating,
     road: () => roadTraining(),
+    runQuiz: (hooks, over) => routineQuiz(hooks, over, () => r.game()),
     runLine: (course, line, hooks) => routineLine(courseDeps(), course, line, hooks),
     runPuzzle: (p, hooks) => {
       state.puzzle = null;
@@ -10854,10 +10907,7 @@ function startRoutine(from) {
       const [p] = await quest.lessonPuzzles("mixed", level, 1);
       if (!p) return null;
       quest.markSeen([p.id]);
-      const board = new Chess(p.fen), first = p.moves[0];
-      const m = board.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
-      return { id: p.id, fen: board.fen(), me: board.turn(), solution: p.moves.slice(1), last: first, lastSan: m.san, rating: p.rating,
-        themes: p.themes, lead: { frames: quest.leadFrames(p.fen, p.before), moves: [first] } };
+      return packPuzzle(p);
     },
   });
   r.next();
