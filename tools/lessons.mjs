@@ -8,6 +8,7 @@
 //     are kept: run it with the engine after a change to a line. What it said before is remembered, so a
 //     second run only looks at what is new.
 //   --jobs n           how many Stockfishes at the same time (4)
+// BOOKS=<folder> in front of it looks for the books somewhere else than in courses/ (books that are not live yet).
 //
 // A course: { id, chapters: [{ id, step, name, sub, as, me, key, pages }], names ({ openings: "Endings" }:
 //   another name for a step) }. key: the page whose board stands for the chapter.
@@ -93,7 +94,7 @@ function checkWords(text, max, what, fail) {
   for (const [, ref] of text.matchAll(/\[\[([^|\]]+)\|/g)) {
     if (/^https:\/\//.test(ref)) continue;
     const [id, ch] = ref.split(":");
-    try { books[id] = books[id] || JSON.parse(readFileSync(`${ROOT}courses/${id}.json`, "utf8")); } catch (err) { fail(`${what}: no book ${id}`); continue; }
+    try { books[id] = books[id] || JSON.parse(readFileSync(`${process.env.BOOKS || `${ROOT}courses`}/${id}.json`, "utf8")); } catch (err) { fail(`${what}: no book ${id}`); continue; }
     const c = books[id].chapters[Number(ch)];
     if (!c) fail(`${what}: ${id} has no chapter ${ch}`); else { linked[ref] = c.title; console.log(`    link: ${books[id].title}, "${c.title}"`); }
   }

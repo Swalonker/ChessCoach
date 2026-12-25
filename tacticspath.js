@@ -21,7 +21,7 @@ import { loadCourse, known, START } from "./courses.js?v=20261228a";
 import { dayText, miniArrow } from "./pieces.js?v=20261228a";
 import { moveTheme } from "./advice.js?v=20261228a";
 import { newTag } from "./whatsnew.js?v=20261228a";
-import { THEMES, CLASSICS } from "./tacticsdata.js?v=20261228a";
+import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261228a";
 import { readChapter, marks, endOf } from "./tacticread.js?v=20261228a";
 
 const V = "20261228a";
@@ -38,6 +38,7 @@ let courses = null;          // the tactics courses, by id
 let turn = 0;                // goes up whenever the board is given something else to do
 let picked = null;           // the theme on the pick page's board
 let opening = "";            // what the caption under the board says before the first move
+const ORDER = GROUPS.flatMap((g) => g.themes.map((id) => THEMES.find((t) => t.id === id)));      // as the pick page shows them
 
 // ------------------------------------------------------------ the lines
 function uciOf(board, san) {
@@ -84,7 +85,7 @@ function linesOf(theme) {
       const course = courses[id], chapter = course && course.chapters.find((c) => c.title === title);
       return chapter ? chapter.lines.map((line) => { line.course = course; return line; }) : [];
     }).sort((a, b) => (a.rating || 0) - (b.rating || 0));
-    const first = theme.from[0], course = courses[first[0]], chapter = course && course.chapters.find((c) => c.title === first[1]);
+    const first = theme.from[0], course = first && courses[first[0]], chapter = course && course.chapters.find((c) => c.title === first[1]);
     theme.about = (chapter && chapter.about) || "";
   }
   return theme.lines;
@@ -103,7 +104,8 @@ async function loadChapters(theme) {
   if (!theme.course || theme.chapters) return;
   const got = await fetch(new URL(`./courses/tactics/${theme.id}.json?v=${V}`, import.meta.url));
   if (!got.ok) throw new Error(`${theme.id}: ${got.status}`);
-  theme.chapters = (await got.json()).chapters;
+  const course = await got.json();
+  Object.assign(theme, { chapters: course.chapters, names: course.names || {}, books: course.books || {} });
 }
 function places() { try { return JSON.parse(localStorage.getItem(PLACE)) || {}; } catch (err) { return {}; } }
 const placeIn = (theme) => ({ at: {}, done: [], open: null, test: {}, ...places()[theme.id] });
@@ -250,6 +252,49 @@ const between = (a, b, c) => {            // is square b on the line from a to c
   return false;
 };
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+const uciMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+// The three below follow the rules by which Lichess names the theme of a puzzle, so that this page and
+// Puzzles mean the same by a word. A piece stands badly when it can be taken and nobody guards it, or
+// something cheaper can take it.
+function standsBadly(board, sq, owner) {
+  const by = attackers(board, sq, owner === "w" ? "b" : "w");
+  return by.length > 0 && (!attackers(board, sq, owner).length || by.some((x) => WORTH[board.get(x).type] < WORTH[board.get(sq).type]));
+}
+const worthOf = (board, colour) => board.pieces(colour).reduce((n, p) => n + (p.type === "k" ? 0 : WORTH[p.type]), 0);
+// Your best move takes a piece and nobody can take back, now or a move later. When their last move took
+// something on that same square (the clock in the position then stands at 0), it is only an exchange.
+function hangs(after, mv, pv, me, m) {
+  const them = me === "w" ? "b" : "w", ahead = (board) => worthOf(board, me) - worthOf(board, them);
+  if (!mv.captured || mv.captured === "p" || attackers(after, mv.to, them).length) return false;
+  if ((m.last_move || "").slice(2, 4) === mv.to && m.fen.split(" ")[4] === "0") return false;
+  const board = new Position(after.fen());
+  for (const u of pv.slice(1, 3)) board.move(uciMove(u));
+  return ahead(board) >= ahead(after);
+}
+// The pawn on f2 or f7 is taken (now or with the next move) while their king stands at home beside it.
+function homePawn(before, after, mv, pv, them) {
+  const pawn = them === "b" ? "f7" : "f2";
+  const home = (board) => { const king = board.get(them === "b" ? "e8" : "e1"), on = board.get(pawn); return Boolean(king && king.type === "k" && king.color === them && on && on.color === them); };
+  if (mv.to === pawn) return home(before);
+  if (!pv[2] || pv[2].slice(2, 4) !== pawn) return false;
+  const board = new Position(after.fen());
+  board.move(uciMove(pv[1]));
+  return home(board);
+}
+// After your best move one of their pieces stands badly and has no good square, and your next move takes it.
+function shutIn(after, reply, next, them) {
+  if (!reply || !next || after.inCheck()) return false;
+  const to = next.slice(2, 4), sq = reply.slice(2, 4) === to ? reply.slice(0, 2) : to, on = after.get(sq);
+  if (!on || on.color !== them || "pk".includes(on.type) || !standsBadly(after, sq, them)) return false;
+  const king = after.board().flat().find((p) => p && p.type === "k" && p.color === them);
+  const line = attackers(after, sq, them === "w" ? "b" : "w").some((x) => between(x, sq, king.square) && "brq".includes(after.get(x).type));
+  if (line) return false;                                                             // pinned to the king: another tactic
+  const fen = after.fen();
+  return after.moves().filter((u) => u.startsWith(sq)).every((u) => {
+    const board = new Position(fen), m = board.move(uciMove(u));
+    return !(m.captured && WORTH[m.captured] >= WORTH[on.type]) && standsBadly(board, m.to, them);
+  });
+}
 export function themesOf(m, me) {
   const found = new Set();
   const them = me === "w" ? "b" : "w";
@@ -261,6 +306,7 @@ export function themesOf(m, me) {
   if (!mv) return found;
   const pv = Array.isArray(m.best_pv) ? m.best_pv : [];
   if (m.tag !== "Missed tactic" && m.tag !== "Missed mate") return found;
+  try { if (homePawn(before, after, mv, pv, them)) found.add("f7"); } catch (err) { /* the line stops early */ }
   if (m.tag === "Missed mate") {
     found.add("mates");
     try {
@@ -291,6 +337,10 @@ export function themesOf(m, me) {
     if (now.some((sq) => sq !== mv.to && !was.has(sq) && between(sq, mv.from, p.square)
       && (p.type === "k" || loose || WORTH[p.type] > WORTH[after.get(sq).type]))) found.add("discovered");
   }
+  try {
+    if (hangs(after, mv, pv, me, m)) found.add("hanging");
+    if (shutIn(after, pv[1], pv[2], them)) found.add("trapped");
+  } catch (err) { /* the line stops early */ }
   // The best move took a piece, and the next one takes what that piece guarded.
   if (mv.captured && pv[2] && pv[2].slice(2, 4) !== mv.to) {
     const target = pv[2].slice(2, 4), on = before.get(target);
@@ -314,11 +364,14 @@ function missed() {
   }
   return out;
 }
-const DETECTED = new Set(["fork", "pin", "skewer", "discovered", "doublecheck", "defender", "backrank", "mates"]);
+const DETECTED = new Set(["fork", "pin", "skewer", "discovered", "doublecheck", "defender", "hanging", "trapped", "f7", "backrank", "mates"]);
 
 // ------------------------------------------------------------ the steps of a theme
 function stepsOf(theme) {
-  if (theme.course) return [{ id: "theory", name: "Theory" }, { id: "openings", name: "Openings" }, { id: "classic", name: "Classic" }, { id: "test", name: "Test" }, { id: "games", name: "Your games" }];
+  if (theme.course) {
+    const names = { theory: "Theory", openings: "Openings", classic: "Classic", test: "Test", ...theme.names };
+    return [...Object.entries(names).map(([id, name]) => ({ id, name })), ...(DETECTED.has(theme.id) ? [{ id: "games", name: "Your games" }] : [])];
+  }
   const list = [{ id: "idea", name: "Idea" }];
   if (theme.classic) list.push({ id: "classic", name: "Classic" });
   list.push({ id: "practise", name: "Practise" });
@@ -333,7 +386,7 @@ function stepPics(theme, list, mine) {
     if (chapter) pic = chapterPic(chapter);
     else if (s.id === "idea") pic = themePic(theme);
     else if (s.id === "classic") { const line = classicLine(theme); pic = picture(line, line.lead, line.ask[1]); }
-    else if (s.id === "practise") { const lines = linesOf(theme), line = lines[Math.min(1, lines.length - 1)]; pic = picture(line, 1); }
+    else if (s.id === "practise") { const lines = linesOf(theme), line = lines[Math.min(1, lines.length - 1)]; pic = line ? picture(line, 1) : picture(demoLine(theme), 0, []); }
     else if (mine && mine.length) pic = minePic(mine[0]);
     else pic = app.stillBoard(START, "w");
     return { ...s, pic, done: p.done.includes(s.id) };
@@ -367,17 +420,17 @@ export async function showTactics(theme, deps) {
   }
   if (me !== turn || !document.querySelector(`#nav [data-view="${VIEW}"].current`)) return;
   const mine = missed();
-  // What the board opens on: the theme you were in, else the one you miss most, else the first not done.
+  // What the board opens on: the theme you were in, else the one you miss most, else the first course not done.
   const begun = path.started(AREA).map((p) => THEMES.find((t) => t.id === p.id)).find((t) => t && !finished(t));
-  const worst = THEMES.filter((t) => mine[t.id] && !finished(t)).sort((a, b) => mine[b.id].length - mine[a.id].length)[0];
-  const first = begun || worst || THEMES.find((t) => !finished(t)) || THEMES[0];
+  const worst = ORDER.filter((t) => mine[t.id] && !finished(t)).sort((a, b) => mine[b.id].length - mine[a.id].length)[0];
+  const first = begun || worst || ORDER.find((t) => t.course && !finished(t)) || ORDER.find((t) => !finished(t)) || ORDER[0];
   const why = begun ? "Carry on" : worst ? "Most missed in your games" : "Start here";
   picked = first.id;
-  const list = THEMES.map((t) => {
+  const tile = (t) => {
     const n = doneCount(t), all = stepsOf(t).length, miss = (mine[t.id] || []).length;
-    return { id: t.id, name: t.name, sub: t.say, pic: themePic(t), on: t.id === picked,
-      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? `Full course${newTag("tactic-course")}` : miss ? `Missed ${miss}× in your games` : "" };
-  });
+    return { id: t.id, name: t.name, pic: themePic(t), on: t.id === picked,
+      tag: n >= all ? "✓ Done" : n ? `${n} of ${all}` : t.course ? "Full course" : miss ? `Missed ${miss}×` : "" };
+  };
   // "Tactics" and "Plans": the row that takes you from one half of the middlegame to the other.
   app.view.innerHTML = `${app.middlePills ? app.middlePills("tactics") : ""}<div class="path-pick with-board tp-pick">
     <div class="path-pick-board"><div class="card tp-now">
@@ -386,7 +439,7 @@ export async function showTactics(theme, deps) {
       <div class="tp-now-foot"><div><p class="eyebrow" id="tp-why">${esc(why)}</p><h2 id="tp-name">${esc(first.name)}</h2></div>
         <button class="btn" id="tp-go">${doneCount(first) ? "Continue" : "Start"}</button></div>
     </div></div>
-    <div><h3 class="section">Middlegame tactics${newTag("tactics-path")}</h3>${path.tiles(list)}
+    <div>${GROUPS.map((g, i) => `<h3 class="section">${esc(g.name)}${i ? "" : newTag("tactic-courses-2") || newTag("tactic-course") || newTag("tactics-path")}</h3>${path.tiles(g.themes.map((id) => tile(THEMES.find((t) => t.id === id))))}`).join("")}
       <button class="btn quiet tp-old" id="tp-old">All middlegame courses</button></div>
   </div>`;
   if (app.wirePills) app.wirePills(app.view);
@@ -424,7 +477,7 @@ async function openTheme(id, at = null) {
     path.stepAt(AREA, id, step);
     if (theme.course) keepPlace(theme, (x) => { x.open = chapter; });
     const inside = chapter && theme.chapters.find((c) => c.id === chapter);
-    app.view.innerHTML = path.shell({ back: inside ? "Openings" : "Tactics", pic: themePic(theme), eyebrow: inside ? theme.name : "Middlegame tactics", title: inside ? inside.name : theme.name,
+    app.view.innerHTML = path.shell({ back: inside ? list.find((s) => s.id === "openings").name : "Tactics", pic: themePic(theme), eyebrow: inside ? theme.name : "Middlegame tactics", title: inside ? inside.name : theme.name,
       steps: stepPics(theme, list, mine), at: step });
     app.view.querySelector(".path").classList.add(...(theme.course ? ["seeing", "tp-course"] : ["tp-page"]));      // the steps in one row, so that the board is in view
     document.getElementById("app").dataset.layout = "theme";
@@ -460,7 +513,16 @@ function read(ctx, chapter, end, more = {}) {
   } },
   title: chapter.name, eyebrow: chapter.as ? `You play ${chapter.as}` : "",
   onPage: (i) => { head.querySelector(".tr-n").textContent = `${i + 1} / ${chapter.pages.length}`; keepPlace(theme, (x) => { x.at[chapter.id] = i; }); },
-  book: (id, at) => app.book(id, at, theme.name), ...more });
+  book: async (id, at, title) => { app.loading(); app.book(id, await chapterAt(id, at, title), theme.name); }, books: theme.books, ...more });
+}
+// A book can get new chapters after the course was written: then the title of the chapter counts, not its number.
+async function chapterAt(id, at, title) {
+  try {
+    const { chapters } = await loadCourse(id);
+    if (!title || (chapters[at] && chapters[at].title === title)) return at;
+    const found = chapters.findIndex((c) => c.title === title);
+    return found < 0 ? at : found;
+  } catch (err) { return at; }
 }
 // On to the step after this one, which is done with it.
 const onwards = (ctx, step) => { const next = ctx.after(step); return { label: `Next: ${next.name}`, go: () => { path.stepDone(AREA, ctx.theme.id, step); ctx.go(next.id); } }; };
@@ -474,8 +536,9 @@ function stepOpenings(ctx) {
   const { theme, body } = ctx, all = theme.chapters.filter((c) => c.step === "openings"), place = placeIn(theme);
   if (ctx.chapter) {
     const left = all.find((c) => c !== ctx.chapter && !place.done.includes(c.id));
-    return read(ctx, ctx.chapter, left ? { label: "Next opening", go: () => ctx.go("openings", left.id) } : onwards(ctx, "openings"),
-      { up: { label: "Openings", go: () => ctx.go("openings") } });
+    const plural = ctx.list.find((s) => s.id === "openings").name;
+    return read(ctx, ctx.chapter, left ? { label: `Next ${plural.toLowerCase().replace(/s$/, "")}`, go: () => ctx.go("openings", left.id) } : onwards(ctx, "openings"),
+      { up: { label: plural, go: () => ctx.go("openings") } });
   }
   const tag = (c) => (place.done.includes(c.id) ? "✓ Done" : place.at[c.id] ? `${place.at[c.id] + 1} of ${c.pages.length}` : `You play ${c.as}`);
   body.innerHTML = path.tiles(all.map((c) => ({ id: c.id, name: c.name, sub: c.sub, pic: chapterPic(c), tag: tag(c) })))
@@ -583,6 +646,14 @@ function stepClassic(ctx) {
 // ---- 3. Practise: the tactics course lines of the theme, then fresh puzzles.
 function stepPractise(ctx) {
   const { theme, body } = ctx, lines = linesOf(theme);
+  const puzzles = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
+  if (!lines.length) {
+    body.innerHTML = `<div class="tp-stage"><div class="tp-board"><div class="tp-still">${picture(demoLine(theme), 0, [])}</div></div>
+      <div class="card tp-side"><div class="pair tp-actions"><button class="btn" id="tp-fresh">New puzzles</button>${nextRow(ctx, "practise", true)}</div></div></div>`;
+    wireNext(ctx, "practise");
+    document.getElementById("tp-fresh").onclick = () => { path.stepDone(AREA, theme.id, "practise"); puzzles(); };
+    return;
+  }
   const now = Date.now();
   const fresh = lines.filter((l) => !known(l.id)), due = lines.filter((l) => known(l.id) && known(l.id).d <= now);
   const isDone = !fresh.length;
@@ -605,7 +676,7 @@ function stepPractise(ctx) {
   // here (Sebastian, 2026-12-24: "When you click next make sure it goes to the next puzzle not just
   // the overview with all the puzzles").
   path.wirePick(body, (id) => run(lines, Math.max(0, lines.findIndex((l) => l.id === id))));
-  document.getElementById("tp-fresh").onclick = () => { turn += 1; app.track("tactics-fresh"); app.puzzles(theme.set, theme.name); };
+  document.getElementById("tp-fresh").onclick = puzzles;
 }
 
 // ---- 4. Your games: where you missed this tactic, as puzzles from your own games.
