@@ -2,7 +2,7 @@
 // A new account fills it in right away (two short screens), an older one is asked on a quiet page and may say Later.
 // The answers are one setting, chess-coach.about-you, so account.js saves them to the account like the others.
 // Nobody but you sees them on the site. How many people gave which answer: analytics.about_people in supabase/.
-import * as account from "./account.js?v=20261230b";
+import * as account from "./account.js?v=20261230f";
 
 const KEY = "chess-coach.about-you", LATER = "e4c5.about-later";
 const DAY = 24 * 60 * 60 * 1000;
@@ -184,7 +184,8 @@ export function openAbout({ then = null, out = "" } = {}) {
   el.showModal();
 }
 
-const isNew = (snap) => snap.created && Date.now() - snap.created < DAY;
+/** An account of today: it gets the questions about you and the tour (app.js). */
+export const isNew = (snap) => snap.created && Date.now() - snap.created < DAY;
 
 /** An account was made on the way to something: first who you are, then that (wall.js). */
 export function aboutFirst(then) {

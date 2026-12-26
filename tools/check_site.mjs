@@ -183,6 +183,23 @@ visit("the welcome and the question for an account", PHONE, async (page) => {
   await page.waitForTimeout(300);
   must(!(await wall.count()), "someone with an account is asked for one");
 }, true);
+visit("the tour", PHONE, async (page) => {
+  await open(page, "/");
+  await page.locator("#options-button").click();
+  await page.locator("#option-tour").click();
+  const seen = [];
+  for (let i = 0; i < 8; i++) {
+    if (i) { await page.waitForTimeout(450); await page.locator('[data-tour="next"]').click(); }
+    await page.waitForTimeout(450);
+    const now = await page.evaluate(() => ({ path: location.pathname, ring: !document.querySelector(".tour-ring").hidden,
+      free: document.querySelector(".tour-ring").getBoundingClientRect().bottom <= document.querySelector(".tour-card").getBoundingClientRect().top }));
+    must(now.ring && now.free, `step ${i + 1} covers what it is about, or has no ring`);
+    seen.push(now.path);
+  }
+  must(seen.join(" ") === "/ /openings /puzzles /road /scout /profile /media /", `went to ${seen.join(" ")}`);
+  await page.locator('[data-start="road"]').click();
+  await page.waitForFunction(() => location.pathname === "/road" && !document.querySelector("dialog"));
+});
 visit("a second visit, and one without a connection", PHONE, async (page, context) => {
   await open(page, "/courses/rep-london");
   await page.evaluate(() => navigator.serviceWorker.ready);
