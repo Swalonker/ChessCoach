@@ -198,6 +198,7 @@ export const NEW = [
   { id: "one-button", date: "2026-12-26", view: "home", title: "Home: one button for today's training, then your game, with your plan and the reason for each step" },
   { id: "gems", date: "2026-12-26", view: "profile", title: "Your brilliant and tricky moves have a sign, in Recent games and in the game review" },
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
+  { id: "coach-voice", date: "2026-12-26", view: "coach", title: "Your coach has a voice: each champion speaks with his own accent" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
