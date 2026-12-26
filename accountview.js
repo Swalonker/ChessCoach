@@ -5,6 +5,7 @@
 // keeps it up to date while it is showing.
 
 import * as account from "./account.js?v=20261229z";
+import { LEVELS, strength } from "./passwords.js?v=20261229z";
 import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261229z";
 
 function esc(text) {
@@ -25,6 +26,27 @@ const field = (id, label, attrs, hint = "") => `<label class="field" for="${id}"
 const NAME = `type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required`;
 const EMAIL = `type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required`;
 const pass = (kind) => `type="password" autocomplete="${kind}" minlength="${account.MIN_PASSWORD}" required`;
+
+// A password you choose is typed twice: a slip would lock you out.
+// The bar under the first one shows how strong it is, while you type.
+const METER = `<span class="acct-strength" data-level="0"><i></i><i></i><i></i></span><span class="acct-level" role="status">At least ${account.MIN_PASSWORD} characters.</span>`;
+const twice = (label) => field("acct-password", label, `${pass("new-password")} data-strength`, METER)
+  + field("acct-repeat", `Confirm your ${label.toLowerCase()}`, pass("new-password"));
+function sameTwice({ password, repeat }) {
+  if (password !== repeat) throw new Error(repeat ? "The two passwords are not the same." : "Type your password a second time to confirm it.");
+}
+
+function measure(input) {
+  const form = input.form, level = strength(input.value, [form.querySelector("#acct-username"), form.querySelector("#acct-email")]
+    .map((el) => (el ? el.value.split("@")[0] : "")).concat(account.snapshot().username));
+  form.querySelector(".acct-strength").dataset.level = level;
+  form.querySelector(".acct-level").textContent = !level ? `At least ${account.MIN_PASSWORD} characters.`
+    : `${LEVELS[level]} strength${level < 3 ? ". Longer is stronger." : ""}`;
+}
+document.addEventListener("input", (event) => {
+  const form = event.target.form, input = form && form.querySelector("[data-strength]");
+  if (input) measure(input);                      // also when the name changes: a password with your name in it is weak
+});
 
 function ago(ms) {
   const s = Math.round((Date.now() - ms) / 1000);
@@ -140,13 +162,14 @@ function signedOut(page, gameCount, redraw) {
       <p class="muted${games ? "" : " known"}">${esc(keep)}</p>
       ${tabs}
       <form novalidate>${noteLine}
-        ${field("acct-username", "Username", NAME, "3 to 20 letters, digits, _ or -. Other players see this name.")}
+        ${field("acct-username", "Username", NAME, "Letters, digits, _ or -. Other players see it.")}
         ${field("acct-email", "Email", EMAIL, "Only used to log in. Nobody else sees it.")}
-        ${field("acct-password", "Password", pass("new-password"), `At least ${account.MIN_PASSWORD} characters.`)}
+        ${twice("Password")}
         <p class="form-error" role="alert" hidden></p>
         <button class="btn" type="submit">Create account</button>
       </form></div>`;
-    submit(page.querySelector("form"), "Creating your account…", async ({ username, email, password }) => {
+    submit(page.querySelector("form"), "Creating your account…", async ({ username, email, password, repeat }) => {
+      sameTwice({ password, repeat });
       const made = await account.signUp(email.trim(), password, username.trim());
       if (made.confirm) {
         unsure = { email: email.trim(), password, sent: Date.now() };
@@ -242,11 +265,12 @@ function newPassword(page, toast) {
   page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
     <h2>Choose a new password</h2>
     <form novalidate>
-      ${field("acct-password", "New password", pass("new-password"), `At least ${account.MIN_PASSWORD} characters.`)}
+      ${twice("New password")}
       <p class="form-error" role="alert" hidden></p>
       <button class="btn" type="submit">Save password</button>
     </form></div>`;
-  submit(page.querySelector("form"), "Saving…", async ({ password }) => {
+  submit(page.querySelector("form"), "Saving…", async ({ password, repeat }) => {
+    sameTwice({ password, repeat });
     await account.changePassword(password);
     toast("Your new password is saved.");
   });
@@ -281,7 +305,7 @@ function signedIn(page, snap, toast, gameCount, redraw) {
         <button class="btn quiet" type="submit">Save username</button>
       </form>
       <form novalidate id="acct-pass-form">
-        ${field("acct-password", "New password", pass("new-password"), `At least ${account.MIN_PASSWORD} characters.`)}
+        ${twice("New password")}
         <p class="form-error" role="alert" hidden></p>
         <button class="btn quiet" type="submit">Save password</button>
       </form>
@@ -313,9 +337,11 @@ function signedIn(page, snap, toast, gameCount, redraw) {
     await account.setUsername(username.trim());
     toast(`You are ${username.trim()} now.`);
   });
-  submit(document.getElementById("acct-pass-form"), "Saving…", async ({ password }) => {
+  submit(document.getElementById("acct-pass-form"), "Saving…", async ({ password, repeat }) => {
+    sameTwice({ password, repeat });
     await account.changePassword(password);
-    page.querySelector("#acct-pass-form input").value = "";
+    document.getElementById("acct-pass-form").reset();
+    measure(document.querySelector("#acct-pass-form [data-strength]"));
     toast("Your new password is saved.");
   });
   submit(document.getElementById("acct-delete-form"), "Deleting…", async ({ confirm }) => {
