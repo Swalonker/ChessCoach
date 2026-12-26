@@ -109,6 +109,7 @@ function signedOut(page, gameCount, redraw) {
       <button type="button" role="tab" data-mode="login" aria-selected="${mode !== "create"}">Log in</button>
       <button type="button" role="tab" data-mode="create" aria-selected="${mode === "create"}">Create account</button>
     </div>`;
+  if (!note && account.snapshot().gone) note = "This account does not exist any more, so you are logged out. Your games are still on this device.";
   const noteLine = note ? `<p class="acct-note" role="status">${esc(note)}</p>` : "";
 
   if (mode === "check" && unsure) return checkInbox(page, redraw);
@@ -228,7 +229,9 @@ function chooseName(page, snap, toast) {
       ${field("acct-username", "Username", NAME, "3 to 20 letters, digits, _ or -.")}
       <p class="form-error" role="alert" hidden></p>
       <button class="btn" type="submit">Save username</button>
+      <button class="btn quiet" type="button" id="acct-out">Log out</button>
     </form></div>`;
+  page.querySelector("#acct-out").onclick = (event) => { event.currentTarget.disabled = true; account.signOut(); };
   submit(page.querySelector("form"), "Saving…", async ({ username }) => {
     await account.setUsername(username.trim());
     toast(`You are ${username.trim()} now.`);
