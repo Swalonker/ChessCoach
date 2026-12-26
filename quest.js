@@ -15,8 +15,8 @@
 export const QUEST_KEY = "chess-coach.quest-story";
 const OLD_QUEST_KEY = "chess-coach.quest";
 const SEEN_KEY = "chess-coach.quest-seen";
-const V = "20261230o";
-import { loadCourse } from "./courses.js?v=20261230o";
+const V = "20261230q";
+import { loadCourse } from "./courses.js?v=20261230q";
 
 export const LEVELS = 11;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack

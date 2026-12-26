@@ -4739,6 +4739,63 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .svc.on .link { padding: 8px 4px; font-size: 0.88rem; }
 .svc.on i { color: var(--good); font-style: normal; font-weight: 700; }
 .svc-host:not(:empty) { margin-top: 12px; }
+/* The tour for a new account (tour.js): the page stays in view, a ring around the tab it is about, the card
+   under it on a computer and at the bottom of a phone */
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: hidden; }
+.tour::backdrop { background: none; }
+.tour-ring { position: absolute; border-radius: 9px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 200vmax rgba(0, 0, 0, 0.52); }
+.tour-ring[hidden] { display: block; left: 50%; top: 0; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.52); }
+.card.tour-card { position: absolute; left: var(--left, 12px); top: var(--top, 12px); width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: 0; overflow-y: auto; border-color: var(--accent); }
+.tour h2 { margin: 0; font-size: 1.4rem; }
+.tour-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; margin: 14px 0 6px; }
+.tour-tiles :is(.board-row, figure) { display: block; margin: 0; min-width: 0; }
+.tour-tiles .board-row > button { width: 100%; }
+.tour-tiles img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: 3px; }
+.tour-tiles :is(figcaption, .board-word) { display: block; margin-top: 7px; font-size: 0.82rem; line-height: 1.3; text-align: center; }
+.tour-tiles b { display: block; color: var(--accent); font-weight: 600; }
+.tour-tiles.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tour-tiles.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tour-tiles.n1 { grid-template-columns: minmax(0, 1fr); }
+.tour-tiles.n1 figure { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; }
+.tour-tiles.n1 figcaption { margin: 0; font-size: 1rem; line-height: 1.4; text-align: left; }
+.tour-tiles.n1 b { margin-bottom: 4px; }
+.tour-dots { display: flex; justify-content: center; gap: 7px; margin-top: 12px; }
+.tour-dots i { width: 8px; height: 8px; border: 1px solid var(--accent); border-radius: 50%; }
+.tour-dots i.on { background: var(--accent); }
+.tour-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tour-foot .btn { margin-top: 12px; }
+.tour-foot .btn[hidden] { display: none; }
+.tour-foot .btn[hidden] + .btn { grid-column: 1 / -1; }
+.tour-card > [data-tour="skip"] { position: absolute; right: 8px; top: 8px; padding: 10px 8px; }
+@media (max-width: 699px) {
+  .card.tour-card { left: 10px; top: auto; bottom: calc(env(safe-area-inset-bottom) + 10px); width: calc(100vw - 20px); padding: 14px; }
+  .tour-tiles.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tour-tiles.n4 :is(figure, .board-row > figure) { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 9px; align-items: center; }
+  .tour-tiles.n4 figcaption { margin: 0; text-align: left; }
+  .tour-tiles.n1 figure { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
+  .tour-tiles.n1 figcaption { font-size: 0.94rem; }
+}
+@media (max-width: 359px) {
+  .tour-tiles.n4 { gap: 12px 8px; }
+  .tour-tiles.n4 :is(figure, .board-row > figure) { grid-template-columns: 44px minmax(0, 1fr); gap: 7px; }
+  .tour-tiles.n4 b { font-size: 0.78rem; }
+  .tour-tiles.n6 { gap: 6px 8px; margin: 4px 0 0; }
+  .tour-tiles.n6 figcaption { margin-top: 3px; }
+  .tour-tiles.n6 :is(.tree-board, img) { width: 50px; margin: 0 auto; }
+}
+/* A phone on its side: the card stands beside the tabs. */
+@media (max-height: 500px) {
+  .card.tour-card { left: auto; right: 10px; top: auto; bottom: 8px; width: min(430px, 58vw); max-height: calc(100dvh - 16px); padding: 10px 14px; }
+  .tour-tiles { gap: 8px 10px; margin: 8px 0 4px; }
+  .tour-tiles.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tour-tiles.n4 :is(figure, .board-row > figure) { display: block; }
+  .tour-tiles.n4 figcaption { margin-top: 7px; text-align: center; }
+  .tour-tiles.n2 :is(.tree-board, img) { width: 118px; margin: 0 auto; }
+  .tour-tiles.n6 :is(.tree-board, img) { width: 40px; margin: 0 auto; }
+  .tour-tiles.n6 figcaption { margin-top: 4px; }
+  .tour-dots { display: none; }
+  .tour-foot .btn { margin-top: 6px; padding: 8px; }
+}
 
 /* -------------------------------------------------------------- Profile: the player */
 .player { padding: 0; overflow: hidden; }
