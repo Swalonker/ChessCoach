@@ -22,10 +22,10 @@ import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pie
 import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261230t";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261230t";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261230t";
-import { example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261230t";
+import { example } from "./recommend.js?v=20261230t";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261230t";
 import { changeCard, ratingTiles } from "./skilltiles.js?v=20261230t";
-import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261230t";
+import { standing as roadStanding, trainedToday, training as roadTraining } from "./road.js?v=20261230t";
 import { playerProfile } from "./profile.js?v=20261230t";
 import { Chess } from "./chess.js?v=20261230t";
 import { Position, gameMoves } from "./position.js?v=20261230t";
@@ -46,8 +46,8 @@ import * as aiCoach from "./coachaccess.js?v=20261230t";
 import * as own from "./mypuzzles.js?v=20261230t";
 import { coach, drawPicker, faceImg, faceUrl } from "./coaches.js?v=20261230t";
 import { BotEngine, chooseMove } from "./bots.js?v=20261230t";
-import { STAGES as ROUTINE, createRoutine, doneToday, halfWay, learnsSquares, routineStrip, setLearnsSquares, startOver, todaysOpening } from "./routine.js?v=20261230t";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261230t";
+import { OWN as OWN_STEP, createRoutine, doneToday, learnsSquares, linePicture, ownMistakes, routineStrip, setLearnsSquares, startOver, todaysOpening } from "./routine.js?v=20261230t";
+import { started as coursesStarted, streak as courseStreak, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261230t";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261230t";
 import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261230t";
 
@@ -150,7 +150,6 @@ const state = {
   hints: [],
   result: null,
   replay: null,         // {fens, lasts, moves, index, arrows} once a puzzle is over
-  planned: [],          // today's course steps of "Your plan", as far as known
   importing: null,      // AbortController while an import runs
   open: new Set(),      // games of a first visit still being analysed: their puzzles can be solved already
   desktop: null,        // the desktop-app API, where Claude offers one
@@ -933,22 +932,9 @@ async function homeCourse() {
       <span class="course-go" aria-hidden="true">›</span></button>
     <div class="progress"><div class="track"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></div>
       <span class="label">${s.learned} of ${s.total} lines</span></div>
-    <button class="btn" data-home-course>${s.due.length ? `Review ${s.due.length}` : s.learned ? "Learn the next line" : "Start learning"}</button>`;
+    <button class="btn quiet" data-home-course>${s.due.length ? `Review ${s.due.length}` : s.learned ? "Learn the next line" : "Start learning"}</button>`;
   box.hidden = false;
   for (const b of box.querySelectorAll("[data-home-course]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(courseDeps(), c.id); };
-}
-
-// Today's course steps of "Your plan" (stats_plan in the account's database), for a
-// signed-in account whose database has it; else nothing. Never waits more than 2 seconds.
-async function plannedToday() {
-  await account.ready(3000);
-  if (!account.enabled || !account.snapshot().signedIn) return [];
-  try {
-    const rows = await Promise.race([account.rpc("stats_plan", { days: 1 }),
-      new Promise((resolve) => setTimeout(() => resolve([]), 2000))]);
-    return (Array.isArray(rows) ? rows : []).filter((r) => r.course_id && !["puzzles", "endgames"].includes(r.course_id))
-      .map((r) => ({ id: r.course_id }));
-  } catch (err) { return []; }
 }
 
 // Your rating in each part of the game (skills.js, fetched when it is needed; Sebastian, 2026-12-25: "it shows how
@@ -1002,66 +988,33 @@ function improveDeps(part = null) {
     } };
 }
 
-// What to work on next, on the home page: your rating in each part of the game (before any games, a
-// button per skill), the weak spot that costs you most (a position from your own games, with the move
-// you played), and three courses picked from your rating and your games.
+// The top of the home page (today.js): one button for what comes now, today's plan with the reason for every step,
+// and what it rests on: your rating in each part of the game, and what changed in your games. Without games the
+// ratings are four buttons, one a skill.
 const changePic = (pic, wrong) => `${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, wrong ? WRONG : MINE, pic.side === "b")}</svg>`;
+const todayCode = () => import("./today.js?v=20261230t");
+// Your accounts, else the names your games came in under: where you play, and where your next game is looked for.
+const playAccounts = () => { const typed = yourAccounts(); return typed.length ? typed : accountsIn(state.games).slice(0, 2); };
+const playSite = () => (playAccounts()[0] || {}).site || remembered("site", "chesscom");
 async function homeRecommend() {
   // Your rating is the one the Road to 2000 goes by (road.js): by the rating you typed there, else by your games.
-  const now = roadStanding(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
-  const spots = state.games.length ? weakSpots(state.games) : null;
-  const top = spots && spots.cats[0];
-  if (!rating && !top) return;
-  let all;
-  try { all = await courseIndex(); } catch (err) { return; }
-  // Your habit takes the place of the weak spot once it is known for these games. The first time it gets a
-  // moment; when that is not enough, the weak spot stands there and the habit is ready at the next visit.
-  const kept = top ? knownHabits() : null;
-  const habits = !top ? null : kept || await Promise.race([learnHabits(), new Promise((done) => setTimeout(done, 900, null))]);
+  const now = roadStanding(state.games), spots = state.games.length ? weakSpots(state.games) : null;
+  if (!now && !questRating() && !(spots && spots.cats[0])) return;
+  // Your habit gets a moment the first time; when that is not enough, the weak spot stands there and the habit is ready at the next visit.
+  const kept = spots ? knownHabits() : null;
+  const [today] = await Promise.all([todayCode().catch(() => null), !spots ? null : kept || Promise.race([learnHabits(), new Promise((done) => setTimeout(done, 900, null))])]);
   if (kept && kept.old) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => learnHabits()), 1500);
-  const habit = habits && habits.list[0] ? { ...habits.list[0], pic: habits.pic } : null;
   const box = document.getElementById("home-recommend");
-  if (!box) return;
-  const worst = openingReport(state.games).filter((g) => g.games >= 2 && g.mistakesPerGame > 0)
-    .sort((a, b) => b.avgLoss - a.avgLoss).find((g) => openingCourse(g.name, g.colour)) || null;
-  const byId = new Map(all.map((c) => [c.id, c]));
-  const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
+  if (!box || !today) return;
   let skills = state.games.length ? knownSkills() : null;
-  // The courses under it train your weakest part first.
-  const focus = () => { const p = skills && skills.parts.find((x) => x.key === (skills.focus || skills.weakest)); return p && p.courses ? { why: `${p.name} ${p.rating}`, ids: p.courses } : null; };
-  const tiles = () => coursePicks({ rating, site, top, worst, finished, focus: focus(), has: (id) => byId.has(id), planned: state.planned, next: skills && skills.next }).map((p) => {
-    const c = byId.get(p.id), s = courseStatus(c);
-    return `<button class="rec-tile" data-rec="${c.id}">
-        <span class="rec-cover">${stillBoard(c.cover, c.side)}</span>
-        <span class="tile-badge ${p.tag}">${esc(p.why)}</span>
-        <strong>${esc(c.title)}${p.tag === "plan" ? newTag("plan-home") : ""}</strong>
-        ${s.learned ? `<small>${s.learned} of ${s.total}</small>` : ""}</button>`;
-  }).join("");
-  const pic = top && example(top.own);
-
-  // His king picture (Sebastian, 2026-12-24: "more simple and modern"): the wide one on a computer, beside
-  // the ladder and your biggest gain; the tall one on a phone, above the ladder. No heading, no explaining
-  // lines (his words: "this over explaining ... don't do that").
+  // His king picture (Sebastian, 2026-12-24: "more simple and modern"): the wide one on a computer, beside the
+  // button; the tall one on a phone, above it.
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
+    <div id="today"></div></div>
+    <h3 class="td-based">${state.games.length ? "Based on your games" : "Pick a skill"}</h3>
     ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}
-    <div class="rec-go">${routineButton()}${roadButton()}</div>
-    ${habit ? `<div class="rec-main">
-      ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
-      <div class="rec-what"><span class="tile-badge">Your habit${newTag("habits")}</span>
-        <h2>${esc(habit.title)}</h2>
-        ${habit.share ? `<div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, habit.share)}%"></i></div>
-          <div class="line"><span class="count">${percent(habit.share)} of your lost points · ${habit.count} times</span></div></div>` : ""}
-        <button class="btn" id="rec-habit">Start</button></div>
-    </div>` : top ? `<div class="rec-main">
-      ${pic ? `<div class="rec-board">${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, WRONG, pic.side === "b")}</svg></div>` : ""}
-      <div class="rec-what"><span class="tile-badge">Your biggest gain</span>
-        <h2>${top.icon} ${esc(top.name)}</h2>
-        <div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, top.share)}%"></i></div>
-          <div class="line"><span class="count">${percent(top.share)} of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
-        <button class="btn" id="rec-practise">Practise ${esc(top.name.toLowerCase())}</button></div>
-    </div>` : ""}</div>
-    ${skills && skills.change ? `<div id="rec-change">${changeCard(skills.change, changePic)}</div>` : ""}
-    <div class="rec-tiles">${tiles()}</div>`;
+    ${skills && skills.change ? `<div id="rec-change">${changeCard(skills.change, changePic)}</div>` : ""}`;
+  const draw = mountToday(document.getElementById("today"), today, () => skills);
   box.hidden = false;
   // What changed in your games, or another approach for a part that stays weak (changes.js). Its buttons come with the code behind it.
   const changed = document.getElementById("rec-change");
@@ -1076,21 +1029,6 @@ async function homeRecommend() {
       b.onclick(e);
     });
   };
-  // The steps of your plan come from the account a moment later. The card doesn't wait for them, and the page under it stays where it is.
-  plannedToday().then((planned) => {
-    if (JSON.stringify(planned) === JSON.stringify(state.planned)) return;
-    state.planned = planned;
-    const row = box.isConnected && box.querySelector(".rec-tiles");
-    if (!row) return;
-    row.style.minHeight = `${row.offsetHeight}px`;
-    row.innerHTML = tiles();
-  });
-  const practise = document.getElementById("rec-practise");
-  if (practise) practise.onclick = () => { track("recommend-practise"); practiseWeak(top); };
-  document.getElementById("rec-routine").onclick = () => { track("recommend-routine"); window.scrollTo(0, 0); go(doneToday() && !halfWay() ? showRoutine : () => startRoutine()); };
-  document.getElementById("rec-road").onclick = () => { track("recommend-road"); window.scrollTo(0, 0); go(() => openRoad(true)); };
-  const lesson = document.getElementById("rec-habit");
-  if (lesson) lesson.onclick = () => { track("recommend-habit"); openHabit(habit.key); };
   const parts = document.getElementById("rec-skills");
   if (parts) {
     parts.onclick = (e) => {
@@ -1105,9 +1043,7 @@ async function homeRecommend() {
       skills = now;
       parts.innerHTML = ratingTiles(skills);
       if (changed) { changed.style.minHeight = `${changed.offsetHeight}px`; changed.innerHTML = skills && skills.change ? changeCard(skills.change, changePic) : ""; }
-      const row = box.querySelector(".rec-tiles");
-      row.style.minHeight = `${row.offsetHeight}px`;
-      row.innerHTML = tiles();
+      draw();
     }).catch(() => {})), skills ? 1500 : 0);
   }
   // A rung opens its practice (Sebastian, 2026-12-21: "click on end games, it immediately takes
@@ -1118,13 +1054,106 @@ async function homeRecommend() {
     const i = Number(b.dataset.rung);
     return go([showPuzzles, openEndgames, openPlans, openOpenings][i]);
   };
-  box.querySelector(".rec-tiles").onclick = (e) => {
-    const b = e.target.closest("[data-rec]");
-    if (!b) return;
-    track("recommend-course");
-    window.scrollTo(0, 0);
-    showCourse(courseDeps(), b.dataset.rec);
+}
+
+// Today's button and plan (today.js) in `card`: on the home page, and in the Stats without the button. `skills()` = your ratings
+// as they are known now. Gives a function that draws it again.
+function mountToday(card, today, skills = knownSkills, button = true) {
+  const spots = state.games.length ? weakSpots(state.games) : null, newest = state.games.slice().sort(byNewest), site = playSite();
+  let opening = null;
+  const plan = () => {
+    const at = today.turn(state.games.length), mine = ownPicture(today), weak = today.weakParts(state.games.length ? skills() : null), habits = spots ? knownHabits() : null;
+    let game = null;
+    if (at === "review") {
+      const moves = gameMoves(newest[0]), end = moves[moves.length - 1];
+      game = { opponent: newest[0].opponent, pic: end && { fen: end.after, side: newest[0].colour === "Black" ? "b" : "w", last: squaresOf(end.uci) } };
+    }
+    const work = weak[0] && weak[0].work.pic;
+    return today.todayHtml({ turn: at, site, game, streak: courseStreak(), button, tag: newTag(button ? "one-button" : "one-plan"),
+      why: today.reasons({ spots, habit: habits && habits.list[0], opening, weak, games: newest }),
+      pics: { ...(opening ? { 0: linePicture(opening) } : {}), ...(work ? { 3: { fen: work.fen, side: work.side, last: [], hits: [work.uci] } } : {}), ...(mine ? { [OWN_STEP]: mine } : {}) } });
   };
+  const draw = () => { if (card.isConnected) card.innerHTML = plan(); };
+  draw();
+  // The opening of today: first what your opponents play, worked out once a day, then the line that answers it.
+  const known = state.games.length && !trainedToday() ? import("./roadview.js?v=20261230t").then((m) => m.findTraining(roadDeps())).catch(() => {}) : null;
+  Promise.resolve(known).then(() => todaysOpening(roadTraining())).then((found) => { opening = found; draw(); }).catch(() => {});
+  card.onclick = (e) => {
+    const step = e.target.closest("[data-today]"), pressed = e.target.closest("#today-go, #today-play, #today-more"), at = today.turn(state.games.length);
+    if (!step && !pressed) return;
+    const train = (n) => { track("today-train"); window.scrollTo(0, 0); go(() => startRoutine("home", n)); };
+    // A game on your own site opens beside this page (the button is a link); here the button then waits for that game.
+    const played = () => { track("today-play"); today.wentToPlay(state.games.length); setTimeout(draw, 400); };
+    if (step) {
+      const n = Number(step.dataset.today);
+      if (n !== today.PLAY_STEP) return train(n);
+      window.open(today.playUrl(site), "_blank", "noopener");
+      return played();
+    }
+    if (pressed.id === "today-more") { window.scrollTo(0, 0); return go(showRoutine); }
+    if (pressed.id === "today-play" || at === "play") return played();
+    if (at === "train") return train();
+    if (at === "load") return loadPlayed(pressed);
+    track("today-review");
+    window.scrollTo(0, 0);
+    today.lookedOver();
+    reviewLoadedGame(newest[0], { back: showHome, backLabel: "Home" });
+  };
+  return draw;
+}
+
+// The games you played since you left for your site, from the button of the home page. `quiet`: you came back
+// to this page and did not ask; then only a game that is there says something.
+async function loadPlayed(button, quiet = false) {
+  const mine = playAccounts(), site = siteName(playSite());
+  if (!canFetch() || !mine.length) return quiet ? null : go(showImport);
+  if (state.importing) return quiet ? null : toast("Your games are already being analysed.");
+  if (button) { button.disabled = true; button.textContent = "Loading…"; }
+  const controller = new AbortController(), again = () => { if (button && button.isConnected) { button.disabled = false; button.textContent = "Load my game"; } };
+  state.importing = controller;
+  let records = [];
+  try {
+    const { games, reached } = await newestOf(mine, 10, quiet ? () => {} : waitChip, controller.signal), fresh = newestFirst(games).slice(0, 10);
+    if (!fresh.length) {
+      if (!quiet) toast(reached ? `No new game on ${site} yet. A finished game can take a few minutes to show up there.` : `${site} could not be reached just now.`, !reached);
+      return;
+    }
+    busyCard(true);
+    try { ({ records } = await analyseGames(fresh, mine[0].name, SPEEDS.fast, controller.signal, howFar(fresh.length, 10))); }
+    catch (err) { records = these(fresh); if (!(err && err.name === "AbortError")) toast(notAnalysed(err), true); }
+    if (records.length) {
+      track("today-loaded");
+      rememberSeenGames();
+      state.fresh = { games: records.length, ids: records.flatMap((g) => g.mistakes.filter(core.clearIdea).map((m) => m.id)) };
+    }
+  } finally {
+    state.importing = null;
+    waitChip(null);
+    busyCard(false);
+    again();
+  }
+  if (records.length && document.getElementById("today")) showHome();
+}
+// Back from your game: it is looked for once, without a tap.
+document.addEventListener("visibilitychange", () => {
+  const button = document.visibilityState === "visible" && document.getElementById("today-go");
+  if (button) todayCode().then((today) => { if (today.turn(state.games.length) === "load" && today.awayFor() > 120000) loadPlayed(button, true); }).catch(() => {});
+});
+
+// Your own mistakes for today's training: one of the habit that costs you most, one from each of your two weakest parts, then the
+// others, the costliest first. What you solved, or have seen and is not due again, stays out.
+function ownToPractise(today) {
+  const habit = (knownHabits() || { list: [] }).list[0], day = core.today(), all = new Map(allMistakes().map((m) => [m.id, m]));
+  const good = (id) => { const m = all.get(id); return m && core.clearIdea(m) && !(m.box >= 5) && (!m.seen || !m.due || m.due <= day); };
+  const lists = [(habit && habit.ids) || [], ...today.weakParts(knownSkills()).slice(0, 2).map((p) => p.work.ids)].map((ids) => ids.filter(good));
+  const first = [0, 1, 2].flatMap((i) => lists.map((ids) => ids[i])).filter(Boolean);
+  return [...new Set([...first, ...[...all.values()].sort((a, b) => b.drop - a.drop).map((m) => m.id).filter(good)])];
+}
+// The first of them as a picture, with the move you played in red.
+function ownPicture(today) {
+  const [id] = state.games.length ? ownToPractise(today) : [], { mistake: m } = (id && findMistake(id)) || {};
+  ownMistakes(Boolean(m));
+  return m ? { fen: m.fen, side: m.fen.split(" ")[1], last: m.last_move ? squaresOf(m.last_move) : [], hits: m.played ? [sanToUci(m.fen, m.played)] : [] } : null;
 }
 
 // "What's new", day by day (Sebastian, 2026-12-23: "make it per day ... if you click on one
@@ -2281,7 +2310,7 @@ function progressCard(report, buttons = true) {
       <p class="muted">${esc(record)}.</p>
       <ul class="wins">${report.good.map((line) => `<li>${rich(line)}</li>`).join("")}</ul>
       ${report.board ? `<div class="best-game"><p><strong>${esc(report.board.title)}</strong><br><span class="muted">${esc(report.board.caption)}</span></p>
-        ${buttons && report.board.key ? `<div class="best-game-buttons"><button class="btn" data-game="${esc(report.board.key)}">Replay ▶</button>
+        ${buttons && report.board.key ? `<div class="best-game-buttons"><button class="btn quiet" data-game="${esc(report.board.key)}">Replay ▶</button>
         <button class="btn quiet" data-review="${esc(report.board.key)}">Full review</button></div>` : ""}</div>` : ""}
       </div>
       ${report.board ? `<div class="lesson-board" data-progress="1"></div>` : ""}
@@ -2460,6 +2489,7 @@ function showMorning(boards, fresh) {
       <h2>${boards.length ? `${boards.length === 3 ? "Three" : boards.length === 2 ? "Two" : "One"} good move${boards.length === 1 ? "" : "s"} you played` : "Ready to train"}</h2>
       <p class="muted">${esc(head)}${newCount ? `, with ${fresh.reduce((n, g) => n + g.mistakes.filter(core.clearIdea).length, 0)} new puzzles` : ""}.
         ${boards.length ? "Each move was checked by the engine." : ""}</p>
+      <button class="btn" id="to-training">Start today's training</button>
     </div>
     ${boards.map((b, i) => `<div class="card daily">
       <p class="eyebrow">${b.isNew ? "From a new game" : "From your games"} · ${esc(THEMES[b.motif] ? THEMES[b.motif].one : "a good move")}</p>
@@ -2468,11 +2498,10 @@ function showMorning(boards, fresh) {
         ? `You practised <strong>${b.practised} puzzle${b.practised === 1 ? "" : "s"}</strong> on ${esc(THEMES[b.motif].name)}. Here you found it yourself in a real game: the training is working.`
         : `<strong>${b.practised} of your mistakes</strong> were about ${esc(THEMES[b.motif].name)}. Here you already found it in a real game.`}</p>
       <div class="lesson-board" data-daily="${i}"></div>
-    </div>`).join("")}
-    <button class="btn" id="to-training">Start today's training</button>`;
+    </div>`).join("")}`;
   state.daily = { boards, fresh };
   mountBoards(view, [], null);
-  document.getElementById("to-training").onclick = () => { window.scrollTo(0, 0); showHome(); };
+  document.getElementById("to-training").onclick = () => { track("today-train"); window.scrollTo(0, 0); go(() => startRoutine("home")); };
 }
 
 // The games you had at your last visit, so the next visit can say what is new.
@@ -2967,7 +2996,8 @@ function showProfile(tab) {
     rating: document.getElementById("me-rating"), more: document.getElementById("me-more"), account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     games: () => state.games, countInaccuracies,
-    // Where a step of "Your plan" leads.
+    // Your plan of today, the one of the home page.
+    plan: (box) => todayCode().then((today) => { if (box.isConnected && state.games.length) { mountToday(box, today, knownSkills, false); box.hidden = false; } }).catch(() => {}),
     open: (target) => {
       window.scrollTo(0, 0);
       if (target === "puzzles") go(showPuzzles);
@@ -7178,6 +7208,7 @@ function routineTacticDone(run, t) {
     <div class="card idea">
       <h2>${esc(core.sanOf(puzzle.fen, first))}</h2>
       <p>${esc(describe(puzzle.fen, first, puzzle.me).replace(/^./, (c) => c.toUpperCase()))}.${idea.words ? ` <strong>Idea:</strong> ${esc(idea.words)}` : ""}</p>
+      ${puzzle.slip ? `<p class="muted">In your game you played ${esc(puzzle.slip)}.</p>` : ""}
     </div>`;
   tacticLine(t);
   document.getElementById("dock").innerHTML = `<div><button class="btn" id="routine-next">${esc((said && said.button) || "Next")}</button></div>`;
@@ -10746,20 +10777,6 @@ function openOpenings(id, step) {
   later(() => import("./openpath.js?v=20261230t"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
-// The home card's gold button: today's routine, in one tap (Sebastian, 2026-12-25: "some daily thing you can do").
-function routineButton() {
-  const at = halfWay(), done = doneToday() && !at;
-  return `<button class="${done ? "btn quiet" : "btn"}" id="rec-routine">Daily routine${done ? ` <span aria-hidden="true">✓</span><span class="unseen">, done today</span>` : at ? `: ${at} of ${ROUTINE.length}` : ""}${newTag("routine-tiles")}</button>`;
-}
-
-// The home card's way to the road, with today on it: the days in a row and a dot per step of the day.
-function roadButton() {
-  const d = roadToday(doneToday()), lit = d.streak.today;
-  const flame = d.streak.count ? `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg><b aria-hidden="true">${d.streak.count}</b><span class="unseen">, ${d.streak.count} ${d.streak.count === 1 ? "day" : "days"} in a row</span>` : "";
-  const dots = Array.from({ length: d.of }, (x, k) => `<i${k < d.done ? ' class="done"' : ""}></i>`).join("");
-  return `<button class="rec-road${lit ? " lit" : ""}" id="rec-road">Road to 2000${newTag("road-daily")}${flame}<span class="unseen">, today ${d.done} of ${d.of}</span><span class="rec-day" aria-hidden="true">${dots}</span> <span aria-hidden="true">&#8250;</span></button>`;
-}
-
 // The Road to 2000 (e4c5.org/road, roadview.js): everything above in the order to learn it at your
 // rating. A stop opens its own page; Back, or the button of a run or a book, returns to the road.
 function roadDeps() {
@@ -10814,10 +10831,10 @@ function showRoutine() {
   state.puzzle = null;
   state.replay = null;
   state.tactics = null;
-  later(() => Promise.all([import("./routineview.js?v=20261230t"), todaysOpening(roadTraining()).catch(() => null)]), ([{ drawRoutine }, opening]) => {
+  later(() => Promise.all([import("./routineview.js?v=20261230t"), todaysOpening(roadTraining()).catch(() => null), todayCode()]), ([{ drawRoutine }, opening, today]) => {
     setNav("routine");
     track("view-routine");
-    drawRoutine({ view, newTag, opening, face: faceUrl(), squares: asksSquares(),
+    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: faceUrl(), squares: asksSquares(),
       learns: () => { setLearnsSquares(!asksSquares()); return asksSquares(); },
       go: (step) => startRoutine(null, step),
       again: () => { startOver(); startRoutine(); } });
@@ -10838,26 +10855,31 @@ async function routineQuiz(hooks, over, { next, game }) {
   loading();
   const known = knownSkills();
   try {
-    const { runQuiz } = await import("./dailyquiz.js?v=20261230t");
+    const [{ runQuiz }, today] = await Promise.all([import("./dailyquiz.js?v=20261230t"), todayCode()]);
     if (!still()) return true;
     return await runQuiz({ view, Board, setNav, track, buzz, strip: routineStrip(hooks), face: routineFace(),
       legalMoves: core.legalMoves, fenAfter: core.fenAfter, sanOf: core.sanOf, pack: quest.packPuzzles, ready: packPuzzle,
       words: (fen, uci, me) => `${upper(describe(fen, uci, me))}.` },
     { rating: routineRating(), level: hooks.level, course: hooks.course, weakest: known && known.weakest, squares: asksSquares() },
     (result) => {
+      // The day's training is done: a real game comes next, on your own site. Without one, a game against the coach.
+      const canPlay = state.games.length > 0, play = () => { window.open(today.playUrl(playSite()), "_blank", "noopener"); today.wentToPlay(state.games.length); go(showHome); };
       const { say, more } = over(result), done = { name: "Done", quiet: true, go: routineDone };
-      return { say, buttons: [done, more ? { name: "Next", go: next } : { name: "Play a game", go: game }] };
+      return { say, buttons: [done, more ? { name: "Next", go: next } : canPlay ? { name: `Play on ${siteName(playSite())}`, go: play } : { name: "Play a game", go: game }] };
     }, still);
   } catch (err) { return !still(); }
 }
 const upper = (text) => text.replace(/^./, (c) => c.toUpperCase());
-// A routine started as a step of the road ends on the road.
-const routineDone = () => { window.scrollTo(0, 0); go(state.routineFrom === "road" ? () => openRoad() : showRoutine); };
+// A routine started from the road or the home page ends there.
+const routineDone = () => { window.scrollTo(0, 0); go({ road: () => openRoad(), home: showHome }[state.routineFrom] || showRoutine); };
 
-// `from`: "road" when it is today's step of the Road to 2000, so that Done returns there. `step`: the one to do
+// `from`: "road" (today's step of the Road to 2000) or "home", so that Done returns there. `step`: the one to do
 // now, whatever is open before it.
-function startRoutine(from, step) {
-  state.routineFrom = from === "road" ? from : null;
+async function startRoutine(from, step) {
+  const at = navCount, today = await todayCode();
+  if (navCount !== at) return;
+  const weak = today.weakParts(state.games.length ? knownSkills() : null).slice(0, 2);
+  state.routineFrom = from || null;
   track("routine-start");
   const r = createRoutine({
     rating: routineRating,
@@ -10873,8 +10895,17 @@ function startRoutine(from, step) {
       showTactic();
     },
     runGame: (elo, hooks) => { window.scrollTo(0, 0); track("routine-game"); showCoachGame(null, null, { ...hooks, elo }); },
-    puzzles: async (level) => {
-      const [p] = await quest.lessonPuzzles("mixed", level, 1);
+    // Your own mistakes, and how you did on them.
+    own: () => (state.games.length ? ownToPractise(today) : []),
+    weak: () => weak.flatMap((p) => p.courses || []),
+    ownPuzzle: (id) => { const p = yoursInRun(id); return p && { ...p, against: (findMistake(id).game || {}).opponent || "" }; },
+    ownTried: yoursTried,
+    ownAsk: () => HABIT_ASKS[((knownHabits() || { list: [] }).list[0] || {}).key] || "",
+    // Two of three puzzles are about what costs most in your two weakest parts (n is -1 for the easy one at the end).
+    puzzles: async (level, n) => {
+      const about = n >= 0 && n % 3 < 2 && (weak[n % 3] || weak[0]), spots = !about && !weak.length && n >= 0 && n % 2 === 0 && state.games.length ? weakSpots(state.games) : null;
+      const theme = about ? about.work.set : spots && spots.cats[0] && spots.cats[0].theme;
+      const [own] = theme ? await quest.lessonPuzzles(theme, level, 1).catch(() => []) : [], p = own || (await quest.lessonPuzzles("mixed", level, 1))[0];
       if (!p) return null;
       quest.markSeen([p.id]);
       return packPuzzle(p);
@@ -11031,7 +11062,6 @@ function openScout() {
         state.run = null;
         state.seenBefore = null;
         state.open.clear();
-        state.planned = [];
         if (state.importing) state.importing.abort();       // those games belong to someone else
       } else if (what.stats) startDay();
       fillOptions();

@@ -101,10 +101,12 @@ export function keepDay(steps, train) {
   try { localStorage.setItem(DAY_KEY, JSON.stringify(plan)); } catch (err) { /* this visit only */ }
   return plan;
 }
-/** Keeps what the routine practises, without touching today's steps. */
+/** Keeps what the routine practises, without touching today's steps; `trained` is the day it was worked out. */
 export function keepTraining(train) {
-  try { localStorage.setItem(DAY_KEY, JSON.stringify({ ...json(DAY_KEY), train })); } catch (err) { /* this visit only */ }
+  try { localStorage.setItem(DAY_KEY, JSON.stringify({ ...json(DAY_KEY), train, trained: dayOf() })); } catch (err) { /* this visit only */ }
 }
+/** Whether that was worked out today. */
+export const trainedToday = () => json(DAY_KEY).trained === dayOf();
 /** What the daily routine practises on your road: { courses, chapters, lines }, or null before the road was opened. */
 export const training = () => json(DAY_KEY).train || null;
 

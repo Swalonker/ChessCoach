@@ -55,14 +55,14 @@ const told = (h) => (h ? h.list.filter((x) => x.sure && x.score > 0) : []);
 /**
  * What app.js keeps of it, so that the home page's card needs none of this code and the card on the Weak spots
  * page stands there at once on a later visit:
- * {sig, games, rating, list: [{key, name, title, ask, share, count, ratio, gap}], pic: {fen, side, last, marks} | null,
+ * {sig, games, rating, list: [{key, name, title, ask, share, count, ratio, gap, ids}], pic: {fen, side, last, marks} | null,
  *  card: what cardOf() gives}
  */
 export async function summary(games) {
   const h = await find(games), list = told(h);
   const top = list[0], row = top && examplesOf(top, 1)[0];
   return { sig: signature(games), games: h ? h.games : 0, rating: h ? h.rating : null,
-    list: list.map((x) => ({ key: x.key, name: x.name, title: x.title, ask: x.ask, share: x.share, count: x.count, ratio: x.ratio, gap: x.gap })),
+    list: list.map((x) => ({ key: x.key, name: x.name, title: x.title, ask: x.ask, share: x.share, count: x.count, ratio: x.ratio, gap: x.gap, ids: (x.ids || []).slice(0, 40) })),
     pic: row ? pictureOf(row, top.key) : null, card: cardOf(h) };
 }
 export { signature };
