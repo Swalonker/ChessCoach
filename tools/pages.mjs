@@ -100,6 +100,7 @@ export function pages() {
     { path: "/stats", name: "Profile", title: "Profile · e4c5", hidden: true },
     { path: "/strategy", name: "Your openings", title: "Your openings · e4c5", hidden: true },
     { path: "/account", name: "Account", title: "Account · e4c5", hidden: true },
+    { path: "/settings", name: "Settings", title: "Settings · e4c5", hidden: true },
   ];
   for (const page of main) if (page.hidden) page.about = main[0].about;
 
