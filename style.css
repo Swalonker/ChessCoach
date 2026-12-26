@@ -5036,3 +5036,20 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .td-steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .td-step, .td-day { grid-template: auto 1fr / minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; }
 }
+
+/* Brilliant and tricky moves (gems.js): signs in the list of games, at the end of the names */
+.history-row > .gems { grid-area: 1 / 2; justify-self: end; align-self: center; z-index: 1; display: flex; gap: 6px; }
+.history-row > .gems:empty { display: none; }
+.history-row > .who { grid-column: 2; grid-row: 1; }
+.history-row > .who:has(+ .gems > :nth-child(1)) { padding-right: 38px; }
+.history-row > .who:has(+ .gems > :nth-child(2)) { padding-right: 70px; }
+.gem.brilliant { --c: #1fa8b8; }
+.gem.tricky { --c: #a779d6; }
+.gems .gem { position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--c); color: #fff;
+  font: 800 0.86rem/1 var(--body); letter-spacing: -0.02em; cursor: pointer; }
+.gems .gem::after { content: ""; position: absolute; inset: -9px -3px; }        /* room for a thumb */
+.gems .gem:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.gems .gem small { position: absolute; right: -4px; bottom: -4px; min-width: 14px; border-radius: 7px; background: var(--card); color: var(--text); font-size: 0.64rem; line-height: 14px; }
+.rv-count.gem { background: var(--c); color: #fff; font-weight: 700; }
+.rv-mv.gem { background: color-mix(in srgb, var(--c) 20%, transparent); }
+@media (max-width: 600px) { .history-row > :is(.who, .gems) { grid-row: 1 / 3; } }

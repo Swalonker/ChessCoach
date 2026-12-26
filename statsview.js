@@ -6,10 +6,10 @@
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Only the mistakes card is counted here, from the games on this device (slipsCard); the time of day and the strength of opponents are in besttime.js.
 
-import { BADGES } from "./core.js?v=20261230z";
-import { loadIndex } from "./courses.js?v=20261230z";
-import { keptRows, ratingLines, rowsHere } from "./besttime.js?v=20261230z";
-import { british, dayText } from "./pieces.js?v=20261230z";
+import { BADGES } from "./core.js?v=20261231a";
+import { loadIndex } from "./courses.js?v=20261231a";
+import { keptRows, ratingLines, rowsHere } from "./besttime.js?v=20261231a";
+import { british, dayText } from "./pieces.js?v=20261231a";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
