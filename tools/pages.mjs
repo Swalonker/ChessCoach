@@ -88,7 +88,7 @@ export function pages() {
       facts: "Book moves, engine lines, the coach's view", board: { fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", side: "w", last: ["b8", "c6"], arrows: ["f1b5", "d2d4"] } },
     { path: "/coach", name: "Play the coach", title: "Play chess against a coach · e4c5", picture: "coach", kicker: "Train",
       about: "A game against a coach who plays at your level, and who stops you when a move really matters.",
-      facts: "A game at your level", art: "art/coach.webp" },
+      facts: "A game at your level", art: "art/champ-jose-capablanca.webp" },
     { path: "/scout", name: "Scout your opponent", title: "Scout your next chess opponent · e4c5", picture: "scout", kicker: "Scout",
       about: "Type the username of your next opponent and see their openings, their results and where they go wrong.",
       facts: "Their openings, their mistakes", board: { ...cover("sicilian-dragon"), side: "w" } },

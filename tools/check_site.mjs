@@ -109,7 +109,7 @@ visit("a game against the coach", PHONE, async (page) => {
   const says = (words) => page.waitForFunction((words) => ((document.getElementById("note") || {}).innerText || "").includes(words), words, { timeout: 30000 });
   await says("Your move");
   await tap(page, "e2", "e4");
-  await says("The coach played");
+  await says("Capablanca played");
 });
 visit("the analysis board", COMPUTER, async (page) => {
   await open(page, "/analysis");
