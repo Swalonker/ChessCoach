@@ -150,6 +150,7 @@ visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhon
   await page.locator("#options-button").click();
   await page.locator("#option-install").click();
   await page.locator(".install-steps", { hasText: "Add to Home Screen" }).waitFor();
+  await page.waitForTimeout(450);          // "Got it" can stand where the option stood: a tap within 400 ms there counts as a double tap (app.js)
   await page.locator(".install-steps .btn").click();
   // The dialog's close event comes a moment after the tap, and only then is it removed.
   await page.locator(".install-steps").waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
