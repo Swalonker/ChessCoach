@@ -7,13 +7,13 @@
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, rating, playOut(fen, name, idea, back) }.
 
-export { load } from "./winning.js?v=20261229z";
-import { CHOICES, SETS, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261229z";
-import { PIECES, boardRow } from "./pieces.js?v=20261229z";
-import { Position } from "./position.js?v=20261229z";
-import { logAttempt } from "./traininglog.js?v=20261229z";
+export { load } from "./winning.js?v=20261230c";
+import { CHOICES, SETS, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261230c";
+import { PIECES, boardRow } from "./pieces.js?v=20261230c";
+import { Position } from "./position.js?v=20261230c";
+import { logAttempt } from "./traininglog.js?v=20261230c";
 
-const V = "20261229z";
+const V = "20261230c";
 const FACE = `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 const ROUND = 10;
 const MINE = "#2e9e5b", THEIRS = "#d9a441";
