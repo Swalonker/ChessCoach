@@ -194,6 +194,7 @@ export const NEW = [
   { id: "log-in-with", date: "2026-12-26", view: "home", title: "Log in with Google and other accounts you have" },
   { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
   { id: "one-plan", date: "2026-12-26", view: "profile", title: "Your plan follows your weakest parts, plans and openings included" },
+  { id: "your-week", date: "2026-12-26", view: "home", title: "Home: Conquer and Play, with a week of training that changes with what helps you" },
   { id: "one-button", date: "2026-12-26", view: "home", title: "Home: one button for today's training, then your game, with your plan and the reason for each step" },
 ];
 
