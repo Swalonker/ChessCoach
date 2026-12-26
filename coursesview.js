@@ -4,20 +4,20 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261230i";
-import * as core from "./core.js?v=20261230i";
-import * as aiCoach from "./coachaccess.js?v=20261230i";
-import { BOOKS } from "./authors.js?v=20261230i";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230i";
-import { boardSay as onBoard } from "./boardsay.js?v=20261230i";
-import { logAttempt } from "./traininglog.js?v=20261230i";
-import { routineStrip } from "./routine.js?v=20261230i";
-import { follow } from "./bookfollow.js?v=20261230i";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261230i";
-import * as bookEdits from "./bookedits.js?v=20261230i";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261230i";
+import { OPENINGS } from "./openingsdata.js?v=20261230j";
+import * as core from "./core.js?v=20261230j";
+import * as aiCoach from "./coachaccess.js?v=20261230j";
+import { BOOKS } from "./authors.js?v=20261230j";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230j";
+import { boardSay as onBoard } from "./boardsay.js?v=20261230j";
+import { logAttempt } from "./traininglog.js?v=20261230j";
+import { routineStrip } from "./routine.js?v=20261230j";
+import { follow } from "./bookfollow.js?v=20261230j";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261230j";
+import * as bookEdits from "./bookedits.js?v=20261230j";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261230j";
 
-const V = "20261230i";
+const V = "20261230j";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -630,7 +630,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261230i");
+const editorCode = () => import("./bookeditor.js?v=20261230j");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
