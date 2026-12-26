@@ -11,12 +11,12 @@
 // The page behind it is skillsview.js, and what works for you best (courses, puzzles, books or
 // endings) is methods() below: how well a part went in the games after each kind of study.
 
-import { gameMoves } from "./position.js?v=20261230e";
-import { categoryOf } from "./weakspots.js?v=20261230e";
-import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261230e";
-import { attempts } from "./traininglog.js?v=20261230e";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261230e";
-import { COST } from "./skillsusual.js?v=20261230e";
+import { gameMoves } from "./position.js?v=20261230g";
+import { categoryOf } from "./weakspots.js?v=20261230g";
+import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261230g";
+import { attempts } from "./traininglog.js?v=20261230g";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261230g";
+import { COST } from "./skillsusual.js?v=20261230g";
 
 /** The parts, in the order of a game. */
 export const PARTS = SKILL_NAMES.map(([key, name]) => ({ key, name }));
@@ -144,7 +144,8 @@ const DAY = 86400000, WINDOW = 14 * DAY;          // study counts for the games 
 const ENOUGH = 10, TELLS = 8;                     // exercises of a kind, and games after it, before they say something
 const CLEAR = 40, SURE = 1.3;                     // the least gain in rating that counts, and how many times what luck does (nine in ten)
 
-const timeOf = (game) => {
+/** When a game was played, in ms, or 0. */
+export const timeOf = (game) => {
   const m = String(game.when || game.date || "").match(/(\d{4})\D(\d\d)\D(\d\d)(?:\D+(\d\d)\D(\d\d))?/);
   return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 23), +(m[5] || 59)) : 0;      // "2026.12.24 18:03:11", UTC
 };
@@ -195,4 +196,75 @@ export function ranked(kinds, results) {
   const place = (k) => { const r = results[k]; return !r ? 1 : r.verdict === "works" ? 0 : r.verdict === "flat" ? 3 : 1; };
   return kinds.map((k, i) => ({ k, i })).sort((a, b) => place(a.k) - place(b.k)
     || (place(a.k) === 0 ? results[b.k].gain - results[a.k].gain : 0) || a.i - b.i).map((x) => x.k);
+}
+
+// ------------------------------------------------------- does it help, and when to try something else
+// Sebastian, 2026-12-26: "if it's a consistency in it being bad, then just swap it to like, okay, maybe this doesn't
+// work, so maybe you have to try it like this, maybe more positional play".
+const RECENT = 60 * DAY;                          // training of longer ago says little about now
+const FAIR = 30, SINCE = 8;                       // exercises before a part counts as really trained; games with that part in it, before and since
+const BETTER = 0.85, STILL = 1, TOLD = 1.64;   // what a part costs you now, as a share of before: a clear gain (and how many times what luck does), no gain
+
+// What a part cost you in some games beside what it costs your rating, how sure that is, and in points per ten moves.
+function costIn(part, games, base) {
+  const rows = games.map((g) => { const f = factsOf(g), n = f.moves[PHASE[part]]; return { n, lost: f.lost[part] || 0, due: n * usual(part, f.speed, base) }; }).filter((r) => r.n);
+  const sum = (key) => rows.reduce((all, r) => all + r[key], 0), moves = sum("n"), due = sum("due");
+  if (moves < LEAST || rows.length < SINCE || !due) return null;
+  const share = sum("lost") / due;
+  return { games: rows.length, share, spread: Math.sqrt(rows.reduce((all, r) => all + (r.lost - share * r.due) ** 2, 0)) / due, per: (10 * sum("lost")) / moves };
+}
+
+/**
+ * Per part whether your training helps: { openings: { state, done, since (ms), games (since then, with that part in them), was, now, tried: [method], failed: [method] }, ... }.
+ *   none    hardly trained, or no games from before it
+ *   early   too few exercises or games to say
+ *   better  you lose clearly less there than before you began
+ *   stuck   really trained, enough games since, and every way you tried left it as it was
+ * was and now: points of winning chances lost per ten moves in that part, before the training and since it (null: too few games).
+ */
+export function trends(games, log = attempts(), now = Date.now()) {
+  const you = yourRating(games), out = {};
+  const ids = new Map();
+  for (const g of games) for (const m of g.mistakes) if (!m.lichess) ids.set(m.id, () => partOfMistake(m, g.colour));
+  const mine = (key) => (ids.has(key) ? ids.get(key)() : null);
+  const all = log.filter((e) => now - e.t < RECENT).map((e) => ({ t: e.t, what: studied(e, mine) })).filter((x) => x.what);
+  const list = newestGames(games, 400).map((g) => ({ g, t: timeOf(g) }));
+  const base = you ? onLichess(you.rating, you.site) : 0;
+  for (const { key } of PARTS) {
+    const own = all.filter((x) => x.what.part === key), row = { state: "none", done: own.length, since: own.length ? own[0].t : null, games: 0, was: null, now: null, tried: [], failed: [] };
+    out[key] = row;
+    if (!you || own.length < ENOUGH) continue;
+    const before = list.filter((x) => x.t && x.t < own[0].t).slice(0, NEWEST).map((x) => x.g), was = costIn(key, before, base);
+    if (!was || !was.share) continue;
+    row.state = "early";
+    row.was = was.per;
+    const after = (t) => list.filter((x) => x.t > t).slice(0, NEWEST).map((x) => x.g);
+    const against = (t) => {
+      const c = costIn(key, after(t), base);
+      if (!c) return "early";
+      return c.share <= BETTER * was.share && was.share - c.share >= TOLD * Math.hypot(c.spread, was.spread) ? "better" : c.share > STILL * was.share ? "stuck" : "early";
+    };
+    const from = own[ENOUGH - 1].t, since = costIn(key, after(from), base);
+    row.games = after(from).filter((g) => factsOf(g).moves[PHASE[key]]).length;
+    row.now = since && since.per;
+    const ways = new Map();
+    for (const x of own) ways.set(x.what.method, [...(ways.get(x.what.method) || []), x.t]);
+    row.tried = [...ways].filter(([, t]) => t.length >= ENOUGH).map(([method]) => method);
+    row.failed = row.tried.filter((method) => against(ways.get(method)[ENOUGH - 1]) === "stuck");
+    row.state = against(from) === "better" ? "better" : own.length >= FAIR && row.failed.length && row.failed.length === row.tried.length ? "stuck" : "early";
+  }
+  return out;
+}
+
+// Where a part that does not move may really be decided, the likeliest first.
+const ROUND = { openings: ["plans", "tactics"], loose: ["tactics", "plans"], tactics: ["loose", "plans"], plans: ["tactics", "endgames"], endgames: ["plans", "tactics"] };
+/**
+ * Another approach for a part that stays weak: { way: "method", method } first, another way to study the same thing; after two
+ * of those { way: "part", part }, the part of the game that comes before it. Null when it is not stuck. `kinds` = how it can be studied.
+ */
+export function approach(part, all, kinds) {
+  if (all[part].state !== "stuck") return null;
+  const left = kinds.filter((k) => !all[part].tried.includes(k)), round = ROUND[part].find((p) => all[p].done < FAIR && all[p].state !== "stuck");
+  if (left.length && (all[part].tried.length < 2 || !round)) return { way: "method", method: left[0] };
+  return { way: "part", part: round || ROUND[part][0] };
 }
