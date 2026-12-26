@@ -2,9 +2,9 @@
 // opens the page behind it, rings its tab, and says in small pictures what is under it. The last step asks where to start.
 //   startTour(app)  app: go(view) opens a page, start: { games, lines, road } do what the last step offers,
 //                   hasGames, track, done() (closed on the way)
-import { boardRow } from "./pieces.js?v=20261230s";
+import { boardRow } from "./pieces.js?v=20261230w";
 
-const V = "20261230s";
+const V = "20261230w";
 const BLUE = "#5b9ae0", ORANGE = "#e9963e", GREEN = "#74b37d";
 const board = (name, what, fen, marks = [], more = {}) => ({ fen: `${fen} w - - 0 1`, side: "w", marks, word: `<b>${name}</b>${what}`, ...more });
 const picture = (name, what, src) => ({ src, name, what });
@@ -14,7 +14,7 @@ const E4C5 = ["rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR", [{ uci: "e2e4",
 
 // view: the page behind it; at: what the ring goes around, the first of these that is in view.
 const STEPS = [
-  { view: "home", at: ".main-load, #home-button", title: "Your games", tiles: [
+  { view: "home", at: ".main-load, #today-go, #home-button", title: "Your games", tiles: [
     board("Your mistakes become puzzles", "Load your games from Chess.com or Lichess. Where you missed something, you get to find it. The logo brings you back here.", MATE, [{ uci: "h5f7", color: BLUE }]) ] },
   { view: "openings", at: "#learn-tab", title: "Learn", tiles: [
     board("Openings", "The first moves, and why", ...E4C5),
