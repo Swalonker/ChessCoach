@@ -8,26 +8,26 @@
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261230q";
-import { drillIds, openingOf } from "./strategy.js?v=20261230q";
-import { example, openingCourse } from "./recommend.js?v=20261230q";
-import { OPENINGS } from "./openingsdata.js?v=20261230q";
-import { THEMES } from "./tacticsdata.js?v=20261230q";
-import { SCENARIOS } from "./endgames.js?v=20261230q";
-import { kindOf } from "./endpath.js?v=20261230q";
-import { puzzleThemes } from "./quest.js?v=20261230q";
-import { loadIndex } from "./courses.js?v=20261230q";
-import { shapesOf } from "./planshape.js?v=20261230q";
-import { planOf } from "./planskinds.js?v=20261230q";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261230q";
-import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261230q";
-import { changes } from "./changes.js?v=20261230q";
-import { HABITS } from "./habits.js?v=20261230q";
-import { changeCard, ratingTiles } from "./skilltiles.js?v=20261230q";
-import { newTag } from "./whatsnew.js?v=20261230q";
-import { METHODS, PARTS, approach, methods, newestGames, partOf, partOfMistake, ranked, skills, studied, trends } from "./skills.js?v=20261230q";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261230r";
+import { drillIds, openingOf } from "./strategy.js?v=20261230r";
+import { example, openingCourse } from "./recommend.js?v=20261230r";
+import { OPENINGS } from "./openingsdata.js?v=20261230r";
+import { THEMES } from "./tacticsdata.js?v=20261230r";
+import { SCENARIOS } from "./endgames.js?v=20261230r";
+import { kindOf } from "./endpath.js?v=20261230r";
+import { puzzleThemes } from "./quest.js?v=20261230r";
+import { loadIndex } from "./courses.js?v=20261230r";
+import { shapesOf } from "./planshape.js?v=20261230r";
+import { planOf } from "./planskinds.js?v=20261230r";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261230r";
+import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261230r";
+import { changes } from "./changes.js?v=20261230r";
+import { HABITS } from "./habits.js?v=20261230r";
+import { changeCard, ratingTiles } from "./skilltiles.js?v=20261230r";
+import { newTag } from "./whatsnew.js?v=20261230r";
+import { METHODS, PARTS, approach, methods, newestGames, partOf, partOfMistake, ranked, skills, studied, trends } from "./skills.js?v=20261230r";
 
-const V = "20261230q";
+const V = "20261230r";
 const WRONG = "#c94f4f", RIGHT = "#2e9e5b";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
@@ -261,7 +261,8 @@ const DO = { course: (x) => `study ${x} (course)`, path: (x) => `study ${x} (les
   puzzles: () => "practise puzzles" };
 /**
  * What the home page shows of all this: skills() with, per part, `tip` (what to study to get better at it) and
- * `courses` (ids for the picks under it).
+ * `courses` (ids of what teaches it) and `work`, what costs most there, for today's training: { name, side, set (its puzzles), ids (of your
+ * own mistakes), pic }.
  */
 export async function forHome(games) {
   const now = skills(games);
@@ -269,6 +270,7 @@ export async function forHome(games) {
   const [index, books, shapes] = await Promise.all([loadIndex(), bookChapters(), planShapes()]);
   for (const p of now.parts) {
     const pieces = piecesOf(p.key, games, index, books, shapes), results = methods(p.key, games), top = pieces[0];
+    p.work = p.rating && top ? { name: top.name, side: top.side || "", set: top.set, ids: top.ids, pic: top.pic && { fen: top.pic.fen, side: top.pic.side, uci: top.pic.uci } } : null;
     const way = top && orderFor(p.key, top, results)[0];
     p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];

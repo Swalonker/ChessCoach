@@ -1,5 +1,5 @@
 // The page of the daily routine (e4c5.org/routine): the step you are at, the coach with your days in a row, and
-// the six steps as boards. A step that is done shows the board it left; any step can be opened.
+// the steps of the day as boards. A step that is done shows the board it left; any step can be opened.
 //
 // Laid out like the Puzzles page, which Sebastian likes (2026-12-25: "the layout of puzzles I really like").
 // routine.js decides what comes and keeps the day; app.js starts a step.
@@ -7,27 +7,27 @@
 // Markup (style.css, block "the page of the daily routine"):
 //   .rt-now     what comes next: its board, its name and the gold button
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
-//   .rt-steps   the six steps
+//   .rt-steps   the steps
 
-import { STAGES, didToday, greeting, halfWay, linePicture } from "./routine.js?v=20261230q";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261230q";
-import { streak } from "./courses.js?v=20261230q";
+import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, stepsNow } from "./routine.js?v=20261230r";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261230r";
+import { streak } from "./courses.js?v=20261230r";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
-const GAME = STAGES.length - 1;
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
 // What a step looks like before it is done.
-const LOOK = [
+export const LOOK = [
   { fen: "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", side: "w", last: ["f1", "b5"] },
   { fen: "r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/R3K2R w KQkq - 0 1", side: "w", arrow: "d5c7", hits: ["c7e8", "c7a8"] },
   { fen: "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1", side: "w", ring: "e4" },
   { fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", side: "w", arrow: "d1d8" },
   { fen: "8/8/8/8/8/8/8/8 w - - 0 1", side: "w", last: ["c6"], ask: true },
   { fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", side: "w" },
+  { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", side: "w", arrow: "h5f7" },
 ];
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-function board({ fen, side, last, arrow, hits = [], ring, ask }) {
+export function board({ fen, side, last, arrow, hits = [], ring, ask }) {
   const over = hits.map((uci) => miniArrow(uci, HITS, side === "b")).join("") + (arrow ? miniArrow(arrow, MINE, side === "b") : "")
     + (ring ? `<circle cx="${"abcdefgh".indexOf(ring[0]) + 0.5}" cy="${8 - ring[1] + 0.5}" r="0.42" fill="none" stroke="${SPOT}" stroke-width="0.12"/>` : "")
     + (ask ? `<text x="2.5" y="2.87" text-anchor="middle" font-size="1" font-weight="700" fill="#2b2117">?</text>` : "");
@@ -35,13 +35,13 @@ function board({ fen, side, last, arrow, hits = [], ring, ask }) {
 }
 
 /**
- * Draws the page. `deps`: { view, newTag, opening (todaysOpening), face (the coach's picture), squares (the switch is on),
+ * Draws the page. `deps`: { view, newTag, opening (todaysOpening), mine (a position of your own mistakes), face (the coach's picture), squares (the switch is on),
  * learns() turns it and says how it stands, go(step) starts a step, again() starts another round }.
  */
 export function drawRoutine(deps) {
   const { view, opening } = deps, did = didToday(), s = streak();
-  const at = STAGES.findIndex((name, i) => !did[i]), over = at < 0 || at === GAME, begun = halfWay() > 0;
-  const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : LOOK[i]);
+  const steps = stepsNow(), at = steps.find((i) => !did[i]) ?? -1, over = at < 0 || at === GAME, begun = halfWay() > 0;
+  const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : i === OWN && deps.mine ? deps.mine : LOOK[i]);
   const small = (i) => (did[i] ? did[i].word || did[i].name : i === 0 && opening ? opening.course.title : "");
   const now = at < 0 ? GAME : at, first = now === 0 && opening;
 
@@ -56,9 +56,9 @@ export function drawRoutine(deps) {
     </section>
     <section class="card rt-steps">
       <h2>Today</h2>
-      <div class="path-tiles">${STAGES.map((name, i) => `<button class="path-tile${did[i] ? " done" : ""}${i === at ? " next" : ""}" data-step="${i}">
+      <div class="path-tiles">${steps.map((i, k) => `<button class="path-tile${did[i] ? " done" : ""}${i === at ? " next" : ""}" data-step="${i}">
         <span class="path-tile-pic">${board(picture(i))}</span>
-        <b><i class="rt-no" aria-hidden="true">${did[i] ? "✓" : i + 1}</i>${name}${did[i] ? `<span class="unseen">, done</span>` : ""}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}</button>`).join("")}</div>
+        <b><i class="rt-no" aria-hidden="true">${did[i] ? "✓" : k + 1}</i>${STAGES[i]}${did[i] ? `<span class="unseen">, done</span>` : ""}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}</button>`).join("")}</div>
     </section>
     <section class="card rt-coach">
       <span class="rt-face"><img src="${deps.face}" alt="Coach" width="336" height="336"></span>
