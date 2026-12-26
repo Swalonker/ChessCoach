@@ -202,6 +202,7 @@ export const NEW = [
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-26", "home", "Settings, Account: the frames sit right again"],
+  ["2026-12-26", "profile", "The champions' portraits show the whole head and shoulders"],
   ["2026-12-26", "profile", "A little flag beside your country, and beside the players you met"],
   ["2026-12-26", "profile", "Import your games at the top of your profile"],
   ["2026-12-26", "profile", "Insights: your games first, then when you play your best"],
