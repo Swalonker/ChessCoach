@@ -194,6 +194,7 @@ export const NEW = [
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-26", "home", "A tour of the site: Show me around, in Options"],
+  ["2026-12-26", "home", "Options: move the pieces by tapping squares, by dragging, or both"],
   ["2026-12-26", "profile", "Your rating chart shows every speed you play: rapid, blitz and bullet, each on its own line"],
   ["2026-12-26", "profile", "Your profile has your own picture, your name, your country and a few words about you"],
   ["2026-12-26", "home", "A free account keeps your games and progress, and opens every lesson, puzzle, book and game"],

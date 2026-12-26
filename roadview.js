@@ -25,22 +25,22 @@
 // you are weakest in (skills.js) comes round sooner in every stage, a fork begins with the opening you play, and from
 // 1200 on one of today's steps answers what your opponents play most and score best with.
 
-import { Position } from "./position.js?v=20261230d";
-import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261230d";
-import { OPENINGS } from "./openingsdata.js?v=20261230d";
-import { THEMES } from "./tacticsdata.js?v=20261230d";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230d";
-import { BOOKS } from "./authors.js?v=20261230d";
-import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230d";
-import { progress, started } from "./learnpath.js?v=20261230d";
-import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230d";
-import { foes, yourTree, coursesOf } from "./foes.js?v=20261230d";
-import * as road from "./road.js?v=20261230d";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261230d";
-import { siteSwitch } from "./first.js?v=20261230d";
-import { doneToday } from "./routine.js?v=20261230d";
+import { Position } from "./position.js?v=20261230g";
+import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261230g";
+import { OPENINGS } from "./openingsdata.js?v=20261230g";
+import { THEMES } from "./tacticsdata.js?v=20261230g";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230g";
+import { BOOKS } from "./authors.js?v=20261230g";
+import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230g";
+import { progress, started } from "./learnpath.js?v=20261230g";
+import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230g";
+import { foes, yourTree, coursesOf } from "./foes.js?v=20261230g";
+import * as road from "./road.js?v=20261230g";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261230g";
+import { siteSwitch } from "./first.js?v=20261230g";
+import { doneToday } from "./routine.js?v=20261230g";
 
-const V = "20261230d";
+const V = "20261230g";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening", plan: "Plan", foe: "Opening" };
