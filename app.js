@@ -1571,7 +1571,7 @@ function wireWeakCard() {
 function showWeakSpots() {
   state.puzzle = null;
   state.replay = null;
-  setNav("puzzles", { deep: true });
+  setNav("puzzles", { deep: true, tries: [] });
   document.getElementById("app").dataset.view = "weak";
   const page = cameFrom();
   track("view-weak-spots");
@@ -1873,7 +1873,7 @@ function growRun(run) {
 // The whole flow from one click: download, analyse, make puzzles. With games here already it looks at your account on
 // the other site too.
 async function quickLoad() {
-  if (!wall.ask(() => { if (document.getElementById("main-load")) quickLoad(); })) return;
+  if (state.games.length && !wall.ask(() => { if (document.getElementById("main-load")) quickLoad(); })) return;
   const button = document.getElementById("main-load");
   const box = siteBox("main-site"), user = document.getElementById("main-user");
   const typed = core.nameFrom(user.value), username = typed.name;
@@ -2590,11 +2590,11 @@ function setNav(current, opts) {
   // In a book opened from a lesson the way back takes the place of the tabs on a phone.
   if (visiting && !(current === "books" && opts && opts.sub === visiting.id)) leaveBook();
   if (visiting) frame.dataset.layout = "theme";
-  // Whatever is started asks for an account (wall.js); the greeting of the day (its name comes
+  // Whatever is started may ask for an account (wall.js); the greeting of the day (its name comes
   // right after this) and the opening scene of the Story are not started.
-  const at = navCount, named = Boolean(current) && Object.hasOwn(PATHS, current), deep = !named || Boolean(opts && opts.deep);
+  const at = navCount, named = Boolean(current) && Object.hasOwn(PATHS, current), tries = opts && opts.tries, deep = !named || Boolean(tries || (opts && opts.deep));
   if (!deep) wall.screen(false);
-  else setTimeout(() => { if (navCount === at && frame.dataset.view !== "greeting" && !view.querySelector(".q-cut-frame")) wall.screen(true); });
+  else setTimeout(() => { if (navCount === at && frame.dataset.view !== "greeting" && !view.querySelector(".q-cut-frame")) wall.screen(true, tries); });
 }
 
 // ------------------------------------------------------------ addresses
@@ -3309,7 +3309,7 @@ function showImport() {
     showHome();
     return toast("Your games are being analysed. You can add more when that is done.");
   }
-  setNav("home", { deep: true });
+  setNav("home", { deep: true, tries: [] });
   document.getElementById("app").dataset.layout = "narrow";
   track("import-opened");
   const page = cameFrom();
@@ -3523,7 +3523,7 @@ async function analyseGames(games, player, nodes, signal, onProgress, onRecord) 
 async function runImport(games, player, nodes) {
   const first = !state.games.length, controller = new AbortController();
   state.importing = controller;
-  setNav("home", { deep: true });
+  setNav("home", { deep: true, tries: [] });
   view.innerHTML = `<div class="card main-card hero busy"><div class="hero-text">
       <h2>Analysing your games</h2>
       ${progressHtml("Starting the engine…")}
@@ -3565,7 +3565,7 @@ async function runImport(games, player, nodes) {
     rememberSeenGames();
     return showLoadedGame(records[0]);
   }
-  setNav("home", { deep: true });
+  setNav("home", { deep: true, tries: [] });
   // The end of the analysis: what went well in the new games, then a few
   // lessons on the board, all taken from your own games.
   const recap = sinceLastTime(state.games, state.seenBefore);
@@ -3628,7 +3628,7 @@ function showPuzzle(practice = false) {
   const { game, mistake } = found;
   const drop = run.drop && !practice ? run.drop : null;
   state.finale = null;
-  setNav(null);
+  setNav(null, { tries: ["puzzle", mistake.id] });
   document.getElementById("app").dataset.view = "puzzle";
   state.hints = [];
   state.result = null;
@@ -4473,7 +4473,7 @@ const onceMore = (go) => { const b = document.getElementById("missed-again"); if
 const mistakesAt = (ids) => ids.map(findMistake).filter(Boolean).map(({ mistake: m }) => ({ id: m.id, fen: m.fen, uci: sanToUci(m.fen, m.best), last: m.last_move })).filter((m) => m.uci);
 
 function showSummary() {
-  setNav(null);
+  setNav(null, { tries: [] });
   const page = cameFrom(), again = Boolean(state.run && state.run.again);
   const results = (state.run && state.run.results) || [];
   const missed = mistakesAt(results.filter((r) => !r.correct && r.id).map((r) => r.id));
@@ -4643,7 +4643,7 @@ async function walkEnding() {
   const plies = gameMoves(game);
   const from = Math.max(0, walk.stop);
   state.puzzle = null;
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "puzzle";
   const word = { Win: "You won", Loss: "You lost", Draw: "A draw" }[game.result] || "Game over";
   view.innerHTML = `<div class="puzzle${walk.stop >= 0 ? " continued" : ""}"><div class="stage">
@@ -4723,7 +4723,7 @@ function showOpening() {
   // Skip the start of the line when only the last few moves should be shown.
   if (o.auto && o.ask > 0 && leadMoves() !== Infinity) o.at = Math.max(0, o.ask - 2 * leadMoves());
   run.current = o;
-  setNav(null);
+  setNav(null, { tries: ["lesson", line.name || line.id] });
   document.getElementById("app").dataset.view = "puzzle";
   const asked = line.moves.filter((m) => m.mine && !m.demo).length;
   view.innerHTML = `<div class="puzzle"><div class="stage">
@@ -4878,7 +4878,7 @@ function openingDone() {
 function openingSummary() {
   const results = (state.openings && state.openings.results) || [];
   state.openings = null;
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "";
   const clean = results.filter((r) => r.clean).length, page = cameFrom();
   view.innerHTML = `<div class="card"><p class="eyebrow">Opening trainer</p>
@@ -4917,7 +4917,7 @@ async function showEndgame(which, path = null) {
   const me = sc.fen.split(" ")[1];
   const g = { sc, index, which, path, me, fen: sc.fen, moves: 0, tries: 0, slips: 0, shown: 0, last: null, hint: null, busy: false };
   state.endgame = g;
-  setNav(own ? sc.nav || "courses" : path ? "endgames" : null, { deep: true });
+  setNav(own ? sc.nav || "courses" : path ? "endgames" : null, { deep: true, tries: ["endgames", sc.id || sc.fen] });
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle endgame-play"><div class="stage">
     <p class="category">${own ? "Play it out" : esc(sc.type.name)} · goal: ${sc.goal === "win" ? "win" : "draw"}</p>
@@ -5370,7 +5370,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   g.resumed = Boolean(left);
   if (left) for (const key of ["found", "missed", "remembered", "spotted", "crucials", "title"]) g[key] = left[key] || g[key];
   state.coachGame = g;
-  setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true });          // the tabs stay, so you can leave the game any time
+  setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true, tries: rival || routine ? null : left ? [] : ["game", Date.now()] });          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}${g.clock && g.noHelp ? " clocked" : ""}"><div class="stage">
     ${routine ? routineStrip(routine) : ""}
@@ -6250,7 +6250,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   state.puzzle = null;
   state.replay = null;
   state.coachGame = null;
-  setNav("");
+  setNav("", { tries: ["review", gameId || (known && known.id) || moves.join(" ").slice(0, 200)] });
   Object.assign(document.getElementById("app").dataset, { view: "puzzle", layout: "review" });
   const flipped = me === "b";
   view.innerHTML = `<div class="puzzle game-review"><div class="stage">
@@ -7009,7 +7009,7 @@ async function liveTactics(angle, rating) {
 async function startTactics(angle, name, home) {
   state.puzzle = null;
   state.replay = null;
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "";
   view.innerHTML = `<div class="card"><p class="eyebrow">Tactics</p><h2>${esc(name)}</h2>
     <p class="muted">Fetching ${TACTIC_COUNT} puzzles…</p></div>`;
@@ -7066,8 +7066,9 @@ function showTactic() {
   const puzzle = run.puzzles[run.pos];
   const t = { puzzle, at: 0, tries: 0, slips: 0, times: [], hints: 0 };
   run.current = t;
+  const tries = run.quest || run.routine ? null : ["puzzle", puzzle.id || puzzle.fen];        // without an account (wall.js)
   // A run of Lichess puzzles has an address of its own; the board takes the place of the tabs.
-  if (run.feed) { setNav("puzzles", { sub: run.feed.slug, name: run.feed.title }); document.getElementById("nav").hidden = true; } else setNav(null);
+  if (run.feed) { setNav("puzzles", { sub: run.feed.slug, name: run.feed.title, tries }); document.getElementById("nav").hidden = true; } else setNav(null, { tries });
   document.getElementById("app").dataset.view = "puzzle";
   const rt = run.routine;
   view.innerHTML = `<div class="puzzle${rt ? " routine-board" : ""}"><div class="stage">
@@ -7463,7 +7464,7 @@ function tacticSummary() {
   state.tactics = null;
   if (run && run.quest) return questPuzzlesDone(run, results);
   if (run && run.own) return ownPuzzlesDone(run, results);
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "";
   const clean = results.filter((r) => r.clean).length, page = cameFrom(), missed = slipsOf(run, results);
   view.innerHTML = `<div class="card"><p class="eyebrow">Tactics · ${esc(run ? run.name : "")}</p>
@@ -7504,7 +7505,7 @@ function startOwnPuzzles(ids = null, back = showCoachSetup) {
 function ownPuzzlesDone(run, results) {
   window.scrollTo(0, 0);
   if (results.length < 2) return run.back();
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "";
   const clean = results.filter((r) => r.clean).length, missed = slipsOf(run, results);
   view.innerHTML = `<div class="card"><p class="eyebrow">Your own puzzles</p>
@@ -8449,7 +8450,7 @@ async function planLichess(focus) {
 
 async function startLichessDrop(focus) {
   state.puzzle = null;
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "";
   view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run</p><h2>Fetching puzzles from Lichess…</h2>
     <p class="muted">Each one comes from a real game.</p></div>`;
@@ -8524,7 +8525,7 @@ async function enterStage() {
       dock.innerHTML = "";
       setNote(`▶ Fast-forwarding to the ${drop.phases[run.pos].toLowerCase()}…`);
     } else {
-      setNav(null);
+      setNav(null, { tries: [] });
       view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run</p><h2>Finding the puzzles in your game…</h2>
         <p class="muted">The engine is looking for the moments worth a puzzle.</p></div>`;
     }
@@ -8750,7 +8751,7 @@ async function findFinale(plan, after) {
 function dropSummary() {
   const run = state.run, drop = run.drop;
   const solved = drop.outcome.filter(Boolean).length, page = cameFrom();
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "";
   view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run · ${esc(drop.focus)}</p>
       <h2>${solved} of ${drop.phases.length} solved without help</h2>
@@ -8768,7 +8769,7 @@ async function showFinale() {
   if (!drop) return showHome();
   state.puzzle = null;
   state.replay = null;
-  setNav(null);
+  setNav(null, { tries: [] });
   document.getElementById("app").dataset.view = "puzzle";
   if (!drop.finale) {
     view.innerHTML = `<div class="card"><p class="eyebrow">Drop-in run</p><h2>Finding the finish…</h2>
@@ -10573,7 +10574,7 @@ function openSettings(section) {
 wall.mountWall({
   toast, track, gameCount: () => state.games.length,
   inside: () => routes.on && Boolean(routes.here.sub || routes.here.view === "board"),
-  leave: () => { if (routes.on && routes.here.deep) history.back(); else go(showHome); },
+  leave: () => { if (routes.on && routes.here.deep) history.back(); else go(routes.here.view === "puzzles" ? showPuzzles : showHome); },
 });
 mountAbout(() => window.chessCoachStarted && ["home", "profile", "account"].includes(document.getElementById("app").dataset.view));
 
@@ -10591,7 +10592,7 @@ function openBots() {
 
 // The Courses pages live in coursesview.js: lines to learn, then review on a schedule.
 function courseDeps() {
-  return { view, loading, setNav, mayStart: wall.ask, nameTab, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
+  return { view, loading, setNav, mayTurn: wall.askPage, nameTab, newTag, Board, setNote, toast, track, autoPlay, MINE, THEIRS, stillBoard, mateBanner,
     // A course ending played out against the engine from its first position.
     endgames: () => { window.scrollTo(0, 0); go(openEndgames); },
     // From a course back to the page it is listed on.

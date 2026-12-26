@@ -202,6 +202,7 @@ export const NEW = [
 const ALSO = [
   ["2026-12-26", "home", "The colours and the headings are the old ones again"],
   ["2026-12-26", "profile", "Insights: who is worth playing stands beside where your points go"],
+  ["2026-12-26", "home", "Try puzzles, a lesson, a game and your own games before you make an account"],
   ["2026-12-26", "profile", "Importing your games from Lichess works again"],
   ["2026-12-26", "home", "Settings: move the pieces by tapping squares, by dragging, or both"],
   ["2026-12-26", "profile", "Your rating chart shows every speed you play: rapid, blitz and bullet, each on its own line"],

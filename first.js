@@ -297,7 +297,7 @@ if (atHome && newcomer()) {
     ])}<figure><img src="art/ai-coach.webp?v=${V}" width="336" height="336" alt=""><figcaption>A coach at your level</figcaption></figure></div>
     <p class="early-free">Free for early members</p>
     <button class="btn" data-form="create">Create a free account</button>
-    <button class="btn secondary" data-form="">Look around first</button>
+    <button class="btn secondary" data-form="">Try it first</button>
     <p class="welcome-foot"><button class="link" data-form="login">Log in</button><a class="link" href="about.html">About e4c5</a></p>`;
   box.onclick = (event) => {
     const button = event.target.closest("[data-form]"), form = button ? button.dataset.form : "";

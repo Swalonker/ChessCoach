@@ -743,7 +743,7 @@ function showMaster(n) {
   const guessFrom = Math.max(bookEnd, Math.min(16, list.length - 10));
   const s = { at: 0, guess: false, found: 0, asked: 0, tries: 0, timer: null };
   const mineAt = (k) => (k % 2 === 0) === (o.side === "w");
-  app.setNav("openings", { deep: true });
+  app.setNav("openings", { deep: true, tries: ["openings", o.id] });
   document.getElementById("app").dataset.view = "puzzle";
   document.getElementById("app").dataset.layout = "theme";      // no tabs on a phone, as on the page it came from
   app.view.innerHTML = `<div class="puzzle open-master"><div class="stage">
