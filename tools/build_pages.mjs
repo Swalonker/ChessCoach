@@ -60,9 +60,9 @@ ${MARK}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   ${block}
-  <meta name="theme-color" content="#17130f">
+  <meta name="theme-color" content="#171512">
   <link rel="icon" type="image/png" href="/favicon.png?v=2">
-  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <style>html { background: #171512; color: #efe6d5; } a { color: #cfa85a; }</style>
   <script>
     // Goes on as index.html, which shows this address, and keeps the title and picture above.
     (function () {
@@ -100,7 +100,7 @@ for (const [file, page] of [["index.html", byPath.get("/")], ["about.html", list
 }
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...shown.map((p) => p.path), "/about"].map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join("\n")}
+${[...shown.map((p) => p.path), "/about", "/privacy"].map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join("\n")}
 </urlset>
 `);
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

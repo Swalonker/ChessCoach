@@ -1,5 +1,5 @@
-// Accounts for the website: sign-in with email and password (Supabase), a
-// public username, and the archive and progress saved to the account.
+// Accounts for the website: sign-in with email and password or with another
+// service such as Google (Supabase), a public username, and the archive and progress saved to the account.
 //
 // The app keeps working from this browser's own storage exactly as before.
 // While someone is signed in, every save is also sent to their account, and
@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261230g";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261230q";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -47,6 +47,28 @@ const acct = {
   gone: false,           // logged out because the account was deleted somewhere else
 };
 let hooks = null, raw = null;
+
+// Someone who went to Google or another service comes back to the page they left, with the answer in the address.
+// `came` is what they went for: {id, link (connecting it to the account they have), error}. A "no" is taken out of
+// the address here, before Supabase reads it: it would log out the person who only wanted to connect a service.
+const WENT_KEY = "e4c5.went", SERVICES_KEY = "e4c5.services";
+const inAddress = (name) => new URLSearchParams(location.hash.slice(1)).get(name) || new URLSearchParams(location.search).get(name) || "";
+let came = null;
+if (enabled) {
+  try { came = JSON.parse(sessionStorage.getItem(WENT_KEY)); sessionStorage.removeItem(WENT_KEY); } catch (err) { /* did not go anywhere */ }
+  if (!came || typeof came.id !== "string" || !/[#&?](access_token|code|error|error_code|error_description)=/.test(location.hash + location.search)) came = null;
+  else {
+    came.error = [inAddress("error"), inAddress("error_code"), inAddress("error_description")].filter(Boolean).join(" ");
+    if (came.error) history.replaceState(history.state, "", location.pathname);
+  }
+}
+/** What someone brought back from another service: {id, link, error}, or null. It is told once; `link` asks for one kind only. */
+export function cameBack(link) {
+  if (!came || Boolean(came.link) !== link) return null;
+  const back = came;
+  came = null;
+  return back;
+}
 const listeners = new Set();
 
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
@@ -65,9 +87,18 @@ export function snapshot() {
     sync: acct.sync, syncError: acct.syncError, lastSync: acct.lastSync, last: acct.last,
     recovery: acct.recovery,
     gone: acct.gone,
+    named: acct.user ? namesFrom(acct.user) : null,
     created: acct.user ? Date.parse(acct.user.created_at) || 0 : 0,
     waiting,
   };
+}
+
+// The first and last name a service gave, to fill in the form about yourself with. Discord and Twitch only have nicknames.
+function namesFrom(user) {
+  const known = user.user_metadata || {}, by = (user.app_metadata || {}).provider;
+  if (!["google", "linkedin_oidc", "facebook"].includes(by)) return null;
+  const words = String(known.full_name || known.name || "").trim().split(/\s+/);
+  return { first: String(known.given_name || words[0] || "").slice(0, 40), last: String(known.family_name || words.slice(1).join(" ")).slice(0, 40) };
 }
 
 function hasStoredSession() {
@@ -262,6 +293,8 @@ export function ready(ms) {
 function friendly(error) {
   const text = String((error && (error.message || error.error_description)) || error || "");
   const code = error && error.code;
+  if (/manual_linking_disabled|manual linking is disabled/i.test(text + code)) return "Connecting another account is not possible at the moment.";
+  if (/provider is not enabled|provider_disabled/i.test(text + code)) return "Logging in this way is switched off at the moment.";
   if (/invalid login credentials/i.test(text)) return "That email and password do not match an account.";
   if (/already registered|already been registered|user_already_exists/i.test(text + code)) return "That email already has an account. Log in instead.";
   if (/email not confirmed/i.test(text)) return "Confirm your email first: open the link in the email you were sent.";
@@ -334,6 +367,58 @@ export async function signIn(email, password) {
     if (error.code === "email_not_confirmed" || /email not confirmed/i.test(String(error.message))) throw Object.assign(new Error(friendly(error)), { unconfirmed: true });
     fail(error);
   }
+}
+
+// ------------------------------------------------------------ other services: Google, Discord and so on
+let asking = null;
+/** The services that are switched on in Supabase (Authentication, Sign In / Providers), so a new one needs no new version of the site. */
+export function services() {
+  if (!enabled) return Promise.resolve([]);
+  if (!asking) {
+    asking = fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then(({ external }) => {
+        const on = Object.keys(external || {}).filter((id) => external[id] === true);
+        try { localStorage.setItem(SERVICES_KEY, JSON.stringify(on)); } catch (err) { /* asked again next time */ }
+        return on;
+      });
+    asking.catch(() => { asking = null; });
+  }
+  return asking.catch(() => servicesBefore());
+}
+/** The same as this browser heard it last time, so the buttons are there at once. */
+export function servicesBefore() {
+  try { const on = JSON.parse(localStorage.getItem(SERVICES_KEY)); return Array.isArray(on) ? on : []; } catch (err) { return []; }
+}
+
+// The page is left here. It comes back at the same address, `came` above.
+async function goTo(id, link) {
+  const c = await client().catch(fail);
+  const options = { redirectTo: location.origin + location.pathname };
+  if (id === "google") options.queryParams = { prompt: "select_account" };
+  if (link) await flush();
+  try { sessionStorage.setItem(WENT_KEY, JSON.stringify({ id, link })); } catch (err) { /* it comes back without a word about it */ }
+  const { error } = await (link ? c.auth.linkIdentity({ provider: id, options }) : c.auth.signInWithOAuth({ provider: id, options })).catch((err) => ({ error: err }));
+  if (!error) return;
+  try { sessionStorage.removeItem(WENT_KEY); } catch (err) { /* fine */ }
+  fail(error);
+}
+/** Log in with a service, or make an account with it. An account with the same confirmed email is the same account. */
+export const continueWith = (id) => goTo(id, false);
+/** Connect a service to the account you are logged in to. */
+export const connect = (id) => goTo(id, true);
+
+/** The ways into this account: [{provider, identity_id, …}]; "email" is one of them. */
+export async function connections() {
+  const c = await client().catch(fail);
+  const { data, error } = await c.auth.getUserIdentities().catch((err) => ({ error: err }));
+  if (error) fail(error);
+  return data.identities;
+}
+export async function disconnect(identity) {
+  const c = await client().catch(fail);
+  const { error } = await c.auth.unlinkIdentity(identity).catch((err) => ({ error: err }));
+  if (error) fail(error);
 }
 
 /** Send the email with the confirmation link once more. */

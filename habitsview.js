@@ -11,19 +11,19 @@
 // A lesson is a screen below Puzzles like the Weak spots page; it has no address of its own. The page shell
 // (numbered steps, what is done) is learnpath.js, the board beside the coach is that of the tactics path.
 
-import * as path from "./learnpath.js?v=20261230g";
-import { Position } from "./position.js?v=20261230g";
-import { legalMoves } from "./core.js?v=20261230g";
-import { dayText, miniArrow, stillBoard } from "./pieces.js?v=20261230g";
-import { habitsSoon, examplesOf, framesOf, pictureOf, sceneOf, strikes } from "./habits.js?v=20261230g";
-import { USUAL } from "./habitsusual.js?v=20261230g";
-import { newTag } from "./whatsnew.js?v=20261230g";
+import * as path from "./learnpath.js?v=20261230q";
+import { Position } from "./position.js?v=20261230q";
+import { legalMoves } from "./core.js?v=20261230q";
+import { dayText, miniArrow, stillBoard } from "./pieces.js?v=20261230q";
+import { habitsSoon, examplesOf, framesOf, pictureOf, sceneOf, strikes } from "./habits.js?v=20261230q";
+import { USUAL } from "./habitsusual.js?v=20261230q";
+import { newTag } from "./whatsnew.js?v=20261230q";
+import { faceImg } from "./coaches.js?v=20261230q";
 
-const V = "20261230g";
+const V = "20261230q";
 const AREA = "habits";        // the name of these lessons in learnpath.js
 const THEIRS = "#e8913a", THREAT = "#d1524b", MINE = "#2e9e5b", SLIP = "#c94f4f", REPLY = "#d9a441", SPOT = "#e0b93a";
 const GOOD = "#74b37d";       // a good move that is not the best one (the Good badge of core.js)
-const FACE = `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const rich = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -232,7 +232,7 @@ const boardHtml = `<div class="board-wrap"><div id="board"></div><svg id="arrows
 const stage = (more = "") => `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face">${FACE}</span>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face">${faceImg()}</span>
           <div class="hb-beside"><p class="course-move"><span id="hb-move"></span><span class="hb-n" id="hb-n"></span></p><div class="hb-meter" id="hb-meter"></div></div></div>
         <p class="walk-say" id="hb-cap"></p></div>
       <div class="tp-dock" id="hb-dock"></div>
@@ -413,7 +413,7 @@ function stepTheir(ctx) {
 function stepPractise(ctx, step = "practise") {
   const { x, body } = ctx, rows = examplesOf(x, 8), ids = x.ids.slice(0, 10);
   const start = (list) => { turn += 1; app.track("habit-practise"); path.stepDone(AREA, x.key, step); app.drill(list, `Your habit · ${x.name}`, x.key); };
-  body.innerHTML = `<div class="hb-ask"><div class="course-coach"><div class="course-who"><span class="q-face course-face">${FACE}</span></div><p class="walk-say">${esc(x.ask)}</p></div>
+  body.innerHTML = `<div class="hb-ask"><div class="course-coach"><div class="course-who"><span class="q-face course-face">${faceImg()}</span></div><p class="walk-say">${esc(x.ask)}</p></div>
       <button class="btn" id="hb-drill">Practise ${ids.length === 1 ? "it" : ids.length}</button></div>
     ${path.tiles(rows.filter((r) => r.m.id).map((r) => ({ id: r.m.id, name: r.n ? `${r.n} games` : gameLine(r.game), pic: still(pictureOf(r, x.key)) })))}`;
   document.getElementById("hb-drill").onclick = () => start(ids);
@@ -423,7 +423,7 @@ function stepPractise(ctx, step = "practise") {
 // ---- Win it: the positions you were winning, played out against a bot.
 function stepWin(ctx) {
   const { x, body } = ctx, rows = examplesOf(x, 6);
-  body.innerHTML = `<div class="hb-ask"><div class="course-coach"><div class="course-who"><span class="q-face course-face">${FACE}</span></div><p class="walk-say">${esc(x.ask)}</p></div></div>
+  body.innerHTML = `<div class="hb-ask"><div class="course-coach"><div class="course-who"><span class="q-face course-face">${faceImg()}</span></div><p class="walk-say">${esc(x.ask)}</p></div></div>
     ${path.tiles(rows.map((r, i) => ({ id: String(i), name: gameLine(r.game), pic: still({ ...pictureOf(r, x.key), fen: r.m.fen, marks: [] }), tag: "You are winning" })))}`;
   path.wirePick(body, (i) => {
     const row = rows[Number(i)], s = sceneOf(row.m, row.game);
@@ -437,7 +437,7 @@ function stepWin(ctx) {
 // A page of charts: they stand where the board stands in the other steps, the coach's question beside them.
 const facts = (charts, ctx, step) => `<div class="tp-stage hb-facts">
     <div class="card hb-charts">${charts}</div>
-    <div class="card tp-side"><div class="course-coach hb-says"><div class="course-who"><span class="q-face course-face">${FACE}</span></div><p class="walk-say">${esc(ctx.x.ask)}</p></div>
+    <div class="card tp-side"><div class="course-coach hb-says"><div class="course-who"><span class="q-face course-face">${faceImg()}</span></div><p class="walk-say">${esc(ctx.x.ask)}</p></div>
       ${nextRow(ctx, step)}</div></div>`;
 
 // ---- Your clock: what is left of your time move by move, how often you are short of it, and the games it cost.

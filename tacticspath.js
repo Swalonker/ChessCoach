@@ -14,21 +14,21 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261230g";
-import { legalMoves } from "./core.js?v=20261230g";
-import * as path from "./learnpath.js?v=20261230g";
-import { loadIndex, loadCourse, courseTile, status, known, START } from "./courses.js?v=20261230g";
-import { dayText, miniArrow } from "./pieces.js?v=20261230g";
-import { moveTheme } from "./advice.js?v=20261230g";
-import { newTag } from "./whatsnew.js?v=20261230g";
-import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261230g";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261230g";
+import { Position } from "./position.js?v=20261230q";
+import { legalMoves } from "./core.js?v=20261230q";
+import * as path from "./learnpath.js?v=20261230q";
+import { loadIndex, loadCourse, courseTile, status, known, START } from "./courses.js?v=20261230q";
+import { dayText, miniArrow } from "./pieces.js?v=20261230q";
+import { moveTheme } from "./advice.js?v=20261230q";
+import { newTag } from "./whatsnew.js?v=20261230q";
+import { faceImg } from "./coaches.js?v=20261230q";
+import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261230q";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261230q";
 
-const V = "20261230g";
+const V = "20261230q";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
-const FACE = `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const wide = () => window.matchMedia("(min-width: 900px)").matches;
@@ -546,7 +546,7 @@ function read(ctx, chapter, end, more = {}) {
   const { theme, body } = ctx, head = app.view.querySelector(".path-head"), place = placeIn(theme);
   head.insertAdjacentHTML("beforeend", `<span class="tr-n"></span>`);
   app.track("tactics-course");
-  readChapter(body, chapter, { Board: app.Board, face: FACE, at: place.at[chapter.id], end: { label: end.label, go: () => {
+  readChapter(body, chapter, { Board: app.Board, face: faceImg(), at: place.at[chapter.id], end: { label: end.label, go: () => {
     keepPlace(theme, (x) => { x.at[chapter.id] = 0; if (!x.done.includes(chapter.id)) x.done.push(chapter.id); });
     end.go();
   } },
@@ -616,7 +616,7 @@ async function stepIdea(ctx) {
   body.innerHTML = `<div class="tp-stage">
     <div class="tp-board">${boardHtml}</div>
     <div class="card tp-side">
-      <div class="course-coach"><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=20261230g" alt="Coach"></span><p class="course-move" id="tp-move"></p></div>
+      <div class="course-coach"><div class="course-who"><span class="q-face course-face">${faceImg()}</span><p class="course-move" id="tp-move"></p></div>
         <p class="walk-say" id="tp-cap"></p></div>
       <div class="tp-dock" id="tp-dock"></div>
       ${theme.about ? `<p class="muted tp-about">${esc(theme.about)}</p>` : ""}

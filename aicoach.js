@@ -14,13 +14,14 @@
 // signed-in accounts only, and only those the function lets in. coachaccess.js
 // knows who that is and loads this module for them; nobody else downloads it.
 
-import { AI_COACH_PUBLIC } from "./config.js?v=20261230g";
-import * as account from "./account.js?v=20261230g";
-import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261230g";
-import { Engine } from "./core.js?v=20261230g";
-import { Chess } from "./chess.js?v=20261230g";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261230g";
-import { ask as engineAsk } from "./coachgame.js?v=20261230g";
+import { AI_COACH_PUBLIC } from "./config.js?v=20261230q";
+import * as account from "./account.js?v=20261230q";
+import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261230q";
+import { Engine } from "./core.js?v=20261230q";
+import { Chess } from "./chess.js?v=20261230q";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261230q";
+import { ask as engineAsk } from "./coachgame.js?v=20261230q";
+import { faceImg } from "./coaches.js?v=20261230q";
 
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
@@ -306,15 +307,15 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const V = "20261230g";
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
+const V = "20261230q";
+const face = () => `<span class="q-face ai-face">${faceImg()}</span>`;
 
 function render(g) {
   const ai = g.ai;
   if (!live(g)) return;
   if (!begun(g) && !ai.intro) { ai.host.innerHTML = ""; return; }
   if (ai.login) {
-    ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<div><p class="muted ai-intro">${ai.login === true ? MESSAGES.login : esc(ai.login)}</p>
+    ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${face()}<div><p class="muted ai-intro">${ai.login === true ? MESSAGES.login : esc(ai.login)}</p>
       ${ai.hooks.onLogin ? '<button class="btn secondary" id="ai-login">Make an account</button>' : ""}</div></div></div>`;
     const b = document.getElementById("ai-login");
     if (b) b.onclick = ai.hooks.onLogin;
@@ -346,7 +347,7 @@ function render(g) {
         <button class="btn" type="submit" aria-label="Send">➤</button>
       </form>${left}</div>`;
   } else ai.host.innerHTML = `<div class="card ai-coach" role="group" aria-label="Coach">
-      <div class="ai-top">${ai.course ? "" : FACE}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
+      <div class="ai-top">${ai.course ? "" : face()}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
       ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>` : ""}
       ${closed ? "" : `<form class="ai-form" id="ai-form">
         <input id="ai-input" type="text" maxlength="${MAX_QUESTION}" placeholder="${placeholder}" autocomplete="off" enterkeyhint="send" aria-label="Your question for the coach">

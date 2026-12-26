@@ -1,10 +1,10 @@
-// The tour: once for a new account, and again from the Options menu. It goes through the site itself: every step
+// The tour: once for a new account, and again from the Settings page (About). It goes through the site itself: every step
 // opens the page behind it, rings its tab, and says in small pictures what is under it. The last step asks where to start.
 //   startTour(app)  app: go(view) opens a page, start: { games, lines, road } do what the last step offers,
 //                   hasGames, track, done() (closed on the way)
-import { boardRow } from "./pieces.js?v=20261230g";
+import { boardRow } from "./pieces.js?v=20261230q";
 
-const V = "20261230g";
+const V = "20261230q";
 const BLUE = "#5b9ae0", ORANGE = "#e9963e", GREEN = "#74b37d";
 const board = (name, what, fen, marks = [], more = {}) => ({ fen: `${fen} w - - 0 1`, side: "w", marks, word: `<b>${name}</b>${what}`, ...more });
 const picture = (name, what, src) => ({ src, name, what });

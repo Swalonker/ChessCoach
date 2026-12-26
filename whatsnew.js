@@ -121,7 +121,7 @@ export const NEW = [
   { id: "hint-rings", date: "2026-12-23", view: "puzzles", title: "Hints you can see: rings on the pieces" },
   { id: "course-book-plan", date: "2026-12-23", view: "books", title: "New book: What Do I Do Now?" },
   { id: "tactics-path", date: "2026-12-23", view: "middlegame", title: "Middlegame: learn a tactic from its idea, a famous game and your games" },
-  { id: "home-screen-app", date: "2026-12-23", view: "home", title: "e4c5 on your home screen: install it from Options" },
+  { id: "home-screen-app", date: "2026-12-23", view: "home", title: "e4c5 on your home screen: install it from Settings" },
   { id: "openings-path", date: "2026-12-23", view: "openings", title: "Openings: pick one on a board, then learn it in five steps" },
   { id: "endgame-path", date: "2026-12-24", view: "endgames", title: "Endgames: see the idea, play it out, find it in your games" },
   { id: "coach-on-board", date: "2026-12-24", view: "courses", title: "Courses: the coach talks on the board, and The slow Italian is taught idea first" },
@@ -137,7 +137,7 @@ export const NEW = [
   { id: "review-try", date: "2026-12-24", view: "home", title: "Game review: play your own move on the board and see what it is worth" },
   { id: "fair-play", date: "2026-12-24", view: "home", title: "Game review: the chance your opponent cheated, in this game and their last games, with a report link" },
   { id: "board-paste", date: "2026-12-24", view: "board", title: "Analysis board: paste a game, a position or a link from Lichess or Chess.com" },
-  { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Options" },
+  { id: "vibration", date: "2026-12-24", view: "home", title: "Vibration on your phone: tap a move and you feel it. You can switch it off under Settings" },
   { id: "coach-drag", date: "2026-12-25", view: "courses", title: "On your phone: drag the coach's words anywhere, see-through over the board, a tap hides them, a tap brings them back" },
   { id: "course-dragon-ideas", date: "2026-12-25", view: "courses", title: "Accelerated Dragon: find every move from its idea" },
   { id: "course-qgd-ideas", date: "2026-12-25", view: "courses", title: "Nimzo-Indian and QGD: find every move from its idea" },
@@ -188,14 +188,20 @@ export const NEW = [
   { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
   { id: "best-time", date: "2026-12-26", view: "profile", title: "Profile: when you play your best, and which opponents are worth playing" },
+  { id: "coach-pick", date: "2026-12-26", view: "coach", title: "Choose your coach: eleven world champions, from Steinitz to Fischer" },
   { id: "changes", date: "2026-12-26", view: "home", title: "See what changed in your games since you trained, and what to try when it does not help" },
+  { id: "log-in-with", date: "2026-12-26", view: "home", title: "Log in with Google and other accounts you have" },
+  { id: "profile-look", date: "2026-12-26", view: "profile", title: "A new profile page: your ratings, your games and your stats in tabs" },
+  { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
-  ["2026-12-26", "home", "A tour of the site: Show me around, in Options"],
-  ["2026-12-26", "home", "Options: move the pieces by tapping squares, by dragging, or both"],
+  ["2026-12-26", "home", "Try puzzles, a lesson, a game and your own games before you make an account"],
+  ["2026-12-26", "home", "A tour of the site: Show me around, in Settings under About"],
+  ["2026-12-26", "profile", "Importing your games from Lichess works again"],
+  ["2026-12-26", "home", "Settings: move the pieces by tapping squares, by dragging, or both"],
   ["2026-12-26", "profile", "Your rating chart shows every speed you play: rapid, blitz and bullet, each on its own line"],
   ["2026-12-26", "profile", "Your profile has your own picture, your name, your country and a few words about you"],
   ["2026-12-26", "home", "A free account keeps your games and progress, and opens every lesson, puzzle, book and game"],

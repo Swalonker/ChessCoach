@@ -148,7 +148,8 @@ visit("an open tab when an update goes live", { ...PHONE, serviceWorkers: "block
 visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" }, async (page) => {
   await open(page, "/");
   await page.locator("#options-button").click();
-  await page.locator("#option-install").click();
+  await page.locator('.set-menu [data-section="about"]').click();
+  await page.locator("#set-install").click();
   await page.locator(".install-steps", { hasText: "Add to Home Screen" }).waitFor();
   await page.waitForTimeout(450);          // "Got it" can stand where the option stood: a tap within 400 ms there counts as a double tap (app.js)
   await page.locator(".install-steps .btn").click();
@@ -166,6 +167,13 @@ visit("the welcome and the question for an account", PHONE, async (page) => {
   await open(page, "/courses/rep-london");
   await page.locator(".welcome [data-form='']").click();
   const start = page.locator("#view [data-learn]").first(), wall = page.locator("dialog.wall");
+  // The first lesson is free; the next one asks.
+  await start.click();
+  await page.locator(".course-board #board").waitFor();
+  await page.waitForTimeout(300);
+  must(!(await wall.count()), "the first lesson asks for an account");
+  await page.evaluate(() => localStorage.setItem("e4c5.tried", JSON.stringify({ lesson: ["another one"], page: Array.from({ length: 9 }, (_, i) => String(i)) })));
+  await open(page, "/courses/rep-london");
   await start.click();
   await wall.locator("#acct-username").waitFor();
   await wall.locator("#wall-back").click();
@@ -174,20 +182,22 @@ visit("the welcome and the question for an account", PHONE, async (page) => {
   await open(page, "/");
   await page.waitForTimeout(300);
   must(!(await page.locator(".welcome").count()), "the welcome comes twice");
-  await page.locator("#main-user").fill("someone");
-  await page.locator("#main-load").click();
+  await open(page, "/books/book-capablanca");
+  const turn = page.locator('.book-page.on [data-flip="1"]');
+  await turn.click();
+  must(!(await wall.count()), "the last free page asks for an account");
+  await turn.click();
   await wall.locator("#acct-email").waitFor();
   // Someone with an account on this device goes on, also when the account does not answer.
   await page.evaluate(() => localStorage.setItem("e4c5.auth", "{}"));
   await wall.locator("#wall-back").click();
-  await page.locator("#main-load").click();
+  await turn.click();
   await page.waitForTimeout(300);
   must(!(await wall.count()), "someone with an account is asked for one");
 }, true);
 visit("the tour", PHONE, async (page) => {
-  await open(page, "/");
-  await page.locator("#options-button").click();
-  await page.locator("#option-tour").click();
+  await open(page, "/settings/about");
+  await page.locator("#set-tour").click();
   const seen = [];
   for (let i = 0; i < 8; i++) {
     if (i) { await page.waitForTimeout(450); await page.locator('[data-tour="next"]').click(); }

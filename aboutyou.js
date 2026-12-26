@@ -2,7 +2,7 @@
 // A new account fills it in right away (two short screens), an older one is asked on a quiet page and may say Later.
 // The answers are one setting, chess-coach.about-you, so account.js saves them to the account like the others.
 // Nobody but you sees them on the site. How many people gave which answer: analytics.about_people in supabase/.
-import * as account from "./account.js?v=20261230g";
+import * as account from "./account.js?v=20261230q";
 
 const KEY = "chess-coach.about-you", LATER = "e4c5.about-later";
 const DAY = 24 * 60 * 60 * 1000;
@@ -38,15 +38,21 @@ function face(you, cls = "") {
 /** Your picture for the button in the header, or nothing. */
 export const smallFace = () => (read().pic ? face(read(), "small") : "");
 
+/** What the Profile page shows of you: name, facts, bio and your picture (or your first letter). */
+export function aboutMe() {
+  const you = account.known() ? read() : {};
+  const facts = [you.country && called("region", you.country), you.language && called("language", you.language), WORK[you.work], GOAL[you.goal]].filter(Boolean);
+  return { name: [you.first, you.last].filter(Boolean).join(" "), facts, bio: you.bio || "", pic: Boolean(you.pic), face: face(you) };
+}
+
 /** The card with your details. `edit` in it (data-about) opens the form: wireCard. */
 export function aboutCard() {
   if (!account.known()) return "";
-  const you = read(), name = [you.first, you.last].filter(Boolean).join(" ");
-  const facts = [you.country && called("region", you.country), you.language && called("language", you.language), WORK[you.work], GOAL[you.goal]].filter(Boolean);
-  return `<div class="card about-card">${face(you)}
+  const { name, facts, bio, face: pic } = aboutMe();
+  return `<div class="card about-card">${pic}
       <div><h2>${esc(name || account.snapshot().username || "You")}</h2>
         ${facts.length ? `<p class="about-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
-        ${you.bio ? `<p class="about-bio">${esc(you.bio)}</p>` : ""}</div>
+        ${bio ? `<p class="about-bio">${esc(bio)}</p>` : ""}</div>
       <button class="btn quiet" data-about>${name ? "Edit" : "Fill in your profile"}</button>
     </div>`;
 }
@@ -87,7 +93,7 @@ let box = null;
 /** The form. `then` runs when it closes, filled in or not; `out` is the word on the button that leaves it empty, if there is one. */
 export function openAbout({ then = null, out = "" } = {}) {
   if (box) return;
-  const you = read(), el = document.createElement("dialog");
+  const you = { ...account.snapshot().named, ...read() }, el = document.createElement("dialog");
   const mine = (navigator.language || "").slice(0, 2).toLowerCase();
   let pic = you.pic, step = 1;
   el.className = "card window about";
