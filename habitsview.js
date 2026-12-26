@@ -11,16 +11,16 @@
 // A lesson is a screen below Puzzles like the Weak spots page; it has no address of its own. The page shell
 // (numbered steps, what is done) is learnpath.js, the board beside the coach is that of the tactics path.
 
-import * as path from "./learnpath.js?v=20261230q";
-import { Position } from "./position.js?v=20261230q";
-import { legalMoves } from "./core.js?v=20261230q";
-import { dayText, miniArrow, stillBoard } from "./pieces.js?v=20261230q";
-import { habitsSoon, examplesOf, framesOf, pictureOf, sceneOf, strikes } from "./habits.js?v=20261230q";
-import { USUAL } from "./habitsusual.js?v=20261230q";
-import { newTag } from "./whatsnew.js?v=20261230q";
-import { faceImg } from "./coaches.js?v=20261230q";
+import * as path from "./learnpath.js?v=20261230r";
+import { Position } from "./position.js?v=20261230r";
+import { legalMoves } from "./core.js?v=20261230r";
+import { dayText, miniArrow, stillBoard } from "./pieces.js?v=20261230r";
+import { habitsSoon, examplesOf, framesOf, pictureOf, sceneOf, strikes } from "./habits.js?v=20261230r";
+import { USUAL } from "./habitsusual.js?v=20261230r";
+import { newTag } from "./whatsnew.js?v=20261230r";
+import { faceImg } from "./coaches.js?v=20261230r";
 
-const V = "20261230q";
+const V = "20261230r";
 const AREA = "habits";        // the name of these lessons in learnpath.js
 const THEIRS = "#e8913a", THREAT = "#d1524b", MINE = "#2e9e5b", SLIP = "#c94f4f", REPLY = "#d9a441", SPOT = "#e0b93a";
 const GOOD = "#74b37d";       // a good move that is not the best one (the Good badge of core.js)
@@ -55,14 +55,14 @@ const told = (h) => (h ? h.list.filter((x) => x.sure && x.score > 0) : []);
 /**
  * What app.js keeps of it, so that the home page's card needs none of this code and the card on the Weak spots
  * page stands there at once on a later visit:
- * {sig, games, rating, list: [{key, name, title, ask, share, count, ratio, gap}], pic: {fen, side, last, marks} | null,
+ * {sig, games, rating, list: [{key, name, title, ask, share, count, ratio, gap, ids}], pic: {fen, side, last, marks} | null,
  *  card: what cardOf() gives}
  */
 export async function summary(games) {
   const h = await find(games), list = told(h);
   const top = list[0], row = top && examplesOf(top, 1)[0];
   return { sig: signature(games), games: h ? h.games : 0, rating: h ? h.rating : null,
-    list: list.map((x) => ({ key: x.key, name: x.name, title: x.title, ask: x.ask, share: x.share, count: x.count, ratio: x.ratio, gap: x.gap })),
+    list: list.map((x) => ({ key: x.key, name: x.name, title: x.title, ask: x.ask, share: x.share, count: x.count, ratio: x.ratio, gap: x.gap, ids: (x.ids || []).slice(0, 40) })),
     pic: row ? pictureOf(row, top.key) : null, card: cardOf(h) };
 }
 export { signature };

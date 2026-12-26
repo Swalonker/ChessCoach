@@ -25,23 +25,23 @@
 // you are weakest in (skills.js) comes round sooner in every stage, a fork begins with the opening you play, and from
 // 1200 on one of today's steps answers what your opponents play most and score best with.
 
-import { Position } from "./position.js?v=20261230q";
-import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261230q";
-import { OPENINGS } from "./openingsdata.js?v=20261230q";
-import { THEMES } from "./tacticsdata.js?v=20261230q";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230q";
-import { BOOKS } from "./authors.js?v=20261230q";
-import { faceUrl } from "./coaches.js?v=20261230q";
-import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230q";
-import { progress, started } from "./learnpath.js?v=20261230q";
-import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230q";
-import { foes, yourTree, coursesOf } from "./foes.js?v=20261230q";
-import * as road from "./road.js?v=20261230q";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261230q";
-import { siteSwitch } from "./first.js?v=20261230q";
-import { doneToday } from "./routine.js?v=20261230q";
+import { Position } from "./position.js?v=20261230r";
+import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261230r";
+import { OPENINGS } from "./openingsdata.js?v=20261230r";
+import { THEMES } from "./tacticsdata.js?v=20261230r";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230r";
+import { BOOKS } from "./authors.js?v=20261230r";
+import { faceUrl } from "./coaches.js?v=20261230r";
+import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230r";
+import { progress, started } from "./learnpath.js?v=20261230r";
+import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230r";
+import { foes, yourTree, coursesOf } from "./foes.js?v=20261230r";
+import * as road from "./road.js?v=20261230r";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261230r";
+import { siteSwitch } from "./first.js?v=20261230r";
+import { doneToday } from "./routine.js?v=20261230r";
 
-const V = "20261230q";
+const V = "20261230r";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening", plan: "Plan", foe: "Opening" };
@@ -335,7 +335,7 @@ function build() {
   const train = { courses: [...new Set(reached.filter((s) => s.fork).map((s) => s.course))], chapters: reached.filter((s) => s.kind === "tactic").flatMap((s) => s.from) };
   // The variations your opponents play most at your stage; the routine's new opening line answers one of them.
   const now = at >= OPENINGS_FROM ? foesAt(at) : { w: [], b: [] }, met = [...now.w, ...now.b].filter((f) => f.foe.course).sort(byWorth), foe = met.find((f) => !f.done) || null;
-  train.lines = met.flatMap((f) => f.foe.lines.filter((id) => !known(id)).slice(0, 2).map((id) => ({ course: f.foe.course, id }))).slice(0, 8);
+  train.lines = met.flatMap((f) => f.foe.lines.filter((id) => !known(id)).slice(0, 2).map((id) => ({ course: f.foe.course, id, games: f.foe.games, score: f.foe.score }))).slice(0, 8);
   return { stages, met, foe, place, next: gap || ahead[0] || null, gap: Boolean(gap), ahead, train };
 }
 
@@ -577,6 +577,14 @@ function loadFiles() {
  * The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(), weakest(),
  * open.{tactic, plan, ending, opening, lines, spar, puzzles, course, book, routine, load}. `fresh`: from its top, not from where a stop was opened.
  */
+/** What the daily routine practises on this road, worked out without its page (the home page asks once a day). */
+export async function findTraining(deps) {
+  app = deps;
+  const [index, more] = await Promise.all([loadIndex(), loadFiles()]);
+  seen = { index: new Map(index.map((c) => [c.id, c])), ...more };
+  road.keepTraining(build().train);
+}
+
 export async function showRoad(deps, fresh = false) {
   app = deps;
   const me = (turn += 1), back = !fresh && left && Date.now() - left.t < 30 * 60 * 1000 ? left.y : 0;

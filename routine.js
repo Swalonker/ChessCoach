@@ -1,4 +1,4 @@
-// The daily routine: one opening line from your courses, one middlegame and one
+// The daily routine: one opening line from your courses, a few of your own mistakes, one middlegame and one
 // endgame tactics line, a few drop-in puzzles, then a game against the coach.
 //
 // It adapts as you go, without saying so. A stage played clean and quick makes
@@ -8,16 +8,16 @@
 // coach's words follow your form, from a nudge towards the idea when a move takes
 // long to "Today it's all you, boss." on a day above expectations.
 //
-// Between the puzzles and the game comes a quiz of eight questions of every kind (dailyquiz.js). With these five
+// Between the puzzles and the game comes a quiz of eight questions of every kind (dailyquiz.js). With these
 // the day is done: the game is there for who has time. A routine you leave half way goes on where it was, the same
 // day, and any step can be taken out of turn (the tiles of its page, routineview.js).
 //
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261230q";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261230q";
-import { Position } from "./position.js?v=20261230q";
+import { logAttempt } from "./traininglog.js?v=20261230r";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261230r";
+import { Position } from "./position.js?v=20261230r";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -39,8 +39,11 @@ function write(v) {
 }
 /** Whether today's routine is done. */
 export const doneToday = () => read().day === dayOf();
-export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game"];
-const PUZZLES = 3, QUIZ = 4, GAME = 5;
+// The numbers are kept with a day, so a new step gets the next one; ORDER says where it comes.
+export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game", "Your games"];
+const PUZZLES = 3, QUIZ = 4;
+export const GAME = 5, OWN = 6;
+const ORDER = [0, OWN, 1, 2, 3, 4, GAME], OWN_PUZZLES = 3;
 
 // Today's routine, kept at every step: { day, s (its state) }. s.did = { step: the picture it left }.
 function todays() {
@@ -50,7 +53,14 @@ function todays() {
   if (!run.s.did) run.s.did = Object.fromEntries(Array.from({ length: run.s.stage || 0 }, (x, i) => [i, {}]));
   return run.s;
 }
-const complete = (s) => STAGES.every((name, i) => i === GAME || s.did[i]);
+// Your own mistakes are a step only for who has some: s.own, null until the day has begun.
+const has = (s, i) => i !== OWN || Boolean(s.own && s.own.length);
+const complete = (s) => STAGES.every((name, i) => i === GAME || s.did[i] || !has(s, i));
+let mine = false;
+/** app.js says whether there are own mistakes to practise, before a day has begun. */
+export const ownMistakes = (some) => { mine = some; };
+/** The steps of today, in order. */
+export const stepsNow = () => { const s = todays(); return ORDER.filter((i) => (s ? has(s, i) : i !== OWN || mine)); };
 /** How many steps of today's unfinished routine are done; 0 when there is none to go on with. */
 export const halfWay = () => { const s = todays(); return s && !complete(s) ? Object.keys(s.did).length : 0; };
 /** What today's steps left: { step: { fen, side, last, arrow, name, word } }. */
@@ -191,7 +201,7 @@ async function pickOpening(road) {
     if (l) fresh.push({ c, id: l.id });
   }
   // The answer to what your opponents play most is the first new line.
-  const met = ((train && train.lines) || []).map(({ course, id }) => ({ c: openings.find((c) => c.id === course), id })).find((x) => x.c && !known(x.id) && !lately(x.id));
+  const met = ((train && train.lines) || []).map(({ course, id, games, score }) => ({ c: openings.find((c) => c.id === course), id, met: { games, score } })).find((x) => x.c && !known(x.id) && !lately(x.id));
   if (met) fresh.splice(0, fresh.length, met);
   const ahead = !met && onRoad.find((c) => !started.includes(c));
   if (ahead) {
@@ -218,17 +228,17 @@ async function pickOpening(road) {
     choice = all.length ? pick(all) : null;
   }
   if (!choice) return null;
-  return { course: choice.c.id, line: choice.id };
+  return { course: choice.c.id, line: choice.id, met: choice.met || null };
 }
-/** Today's opening, picked once so that the page can show it before you start: { course, line }, or null without a connection. */
+/** Today's opening, picked once so that the page can show it before you start: { course, line, met ({ games, score } of yours against it, when it answers what your opponents play) }, or null without a connection. */
 export async function todaysOpening(road) {
   const kept = read().next, today = dayOf();
   const choice = kept && kept.day === today ? kept : await pickOpening(road);
   if (!choice) return null;
   try {
     const course = await loadCourse(choice.course), line = course.lines.find((l) => l.id === choice.line) || course.lines[0];
-    if (choice !== kept) write({ ...read(), next: { day: today, course: course.id, line: line.id } });
-    return { course, line };
+    if (choice !== kept) write({ ...read(), next: { day: today, course: course.id, line: line.id, met: choice.met } });
+    return { course, line, met: choice.met || null };
   } catch (err) { return null; }
 }
 /** A line as a picture: an opening where it ends, a tactic (`from` its start) at your first move. */
@@ -251,7 +261,12 @@ export function linePicture({ course, line }, name) {
  *   runGame(elo, hooks)             a game against the coach
  *   runQuiz(options, over)          the mixed quiz; false when it cannot be made
  *   over()                          nothing left to do: back to the routine's page
- *   puzzles(level)                  one puzzle of a pack level ({ id, fen, moves, rating, themes, before })
+ *   puzzles(level, n)               the n-th puzzle, of a pack level ({ id, fen, moves, rating, themes, before })
+ *   own()                           ids of your own mistakes to practise, the one that matters most first
+ *   ownPuzzle(id)                   one of them as a puzzle, or null when it is gone
+ *   ownTried(id, clean)             how it went
+ *   ownAsk()                        the question that belongs to your habit, or ""
+ *   weak()                          ids of the courses that teach your weakest parts
  *   rating()                        your rating as far as known
  *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters, lines } (road.js), or null
  */
@@ -263,6 +278,7 @@ export function createRoutine(deps) {
   s.start = s.level;
   s.peak = s.level;
   Object.assign(s, todays());
+  if (!s.own) s.own = Object.keys(s.did).length ? [] : deps.own().slice(0, OWN_PUZZLES);      // a day begun without it stays as it was
   const passed = new Set();       // steps that could not load: not asked for again
 
   const keepRun = () => write({ ...read(), run: { day: dayOf(), s } });
@@ -317,10 +333,12 @@ export function createRoutine(deps) {
     const target = levelRating(s.level);
     const all = courses.flatMap((course) => course.lines.map((line) => ({ course, line })));
     const fresh = all.filter((x) => !(recent[x.line.id] > now - 14 * 864e5));
-    // What your road teaches up to your stage counts as nearer (by about 200 points).
+    // What your road teaches up to your stage counts as nearer (by about 200 points), and so do
+    // the courses for your weakest parts.
     const train = (deps.road && deps.road()) || null;
     const taught = new Set(((train && train.chapters) || []).map(([course, chapter]) => `${course}|${chapter}`));
-    const onRoad = (x) => taught.has(`${x.course.id}|${(x.course.chapters[x.line.chapter] || {}).title}`);
+    const weak = new Set(deps.weak ? deps.weak() : []);
+    const onRoad = (x) => weak.has(x.course.id) || taught.has(`${x.course.id}|${(x.course.chapters[x.line.chapter] || {}).title}`);
     const pool = (fresh.length ? fresh : all).map((x) => ({ ...x, off: Math.abs((x.line.rating || 1200) - target) - (onRoad(x) ? 200 : 0) }));
     pool.sort((a, b) => a.off - b.off);
     const near = pool.filter((x) => x.off <= pool[0].off + 120).slice(0, 4);
@@ -328,8 +346,12 @@ export function createRoutine(deps) {
   }
 
   // ---- the stages
+  function strip(stage) {
+    const steps = ORDER.filter((i) => has(s, i));
+    return { stage: steps.indexOf(stage), stages: steps.map((i) => STAGES[i]), ticks: steps.map((i) => Boolean(s.did[i])) };
+  }
   const hooksFor = (stage, theme, opening = false) => ({
-    stage, stages: STAGES, label: "", ticks: STAGES.map((name, i) => Boolean(s.did[i])),
+    ...strip(stage), label: "",
     hint: () => ideaFor(theme, opening),
     ring: RING_LINE,
     patient: opening ? 14000 : 60000,       // first nudge after this long on one move
@@ -339,13 +361,13 @@ export function createRoutine(deps) {
     quiet: () => s.streak >= 3,
   });
 
-  // A step is done: its picture is kept, and with the fifth the day is done.
+  // A step is done: its picture is kept, and with the last one the day is done.
   function finished(stage, picture) {
     s.did[stage] = picture;
     keepRun();
     if (stage !== GAME && complete(s)) dayDone();
   }
-  const open = () => STAGES.findIndex((name, i) => i !== GAME && !s.did[i] && !passed.has(i));
+  const open = () => ORDER.find((i) => i !== GAME && has(s, i) && !s.did[i] && !passed.has(i)) ?? -1;
 
   // The step to do: the first that is open, or the one that was asked for.
   async function next(asked) {
@@ -357,6 +379,7 @@ export function createRoutine(deps) {
       return nextPuzzle();
     }
     if (stage === QUIZ) return quiz();
+    if (stage === OWN) { if (s.did[stage]) Object.assign(s, { ownAt: 0, ownRight: 0 }); return nextOwn(); }
     const opening = stage === 0, found = opening ? await todaysOpening(deps.road && deps.road()) : await tacticsLine(STAGES[stage]);
     if (!found) { passed.add(stage); return next(); }
     const { course, line } = found, chapter = course.chapters[line.chapter].title;
@@ -376,6 +399,30 @@ export function createRoutine(deps) {
       next: () => next() });
   }
 
+  // Your own mistakes: the ones of the habit that costs you most, on the board where they happened.
+  async function nextOwn() {
+    keepRun();
+    const n = s.ownAt || 0, id = s.own[n];
+    if (!id) {
+      if (s.ownLast) finished(OWN, { ...s.ownLast, word: `${s.ownRight || 0} of ${n}` });
+      else passed.add(OWN);
+      return next();
+    }
+    const puzzle = deps.ownPuzzle(id);
+    if (!puzzle) { s.own.splice(n, 1); return nextOwn(); }
+    const hooks = hooksFor(OWN, "");
+    return deps.runPuzzle(puzzle, { ...hooks, label: `Your game${puzzle.against ? ` against ${puzzle.against}` : ""}`, first: n === 0, n, hint: () => deps.ownAsk() || hooks.hint(),
+      done: (r) => {
+        const clean = !r.slips && !r.revealed;
+        s.ownAt = n + 1;
+        if (clean) s.ownRight = (s.ownRight || 0) + 1;
+        s.ownLast = { fen: puzzle.fen, side: puzzle.me, last: [], arrow: puzzle.solution[0] };
+        deps.ownTried(id, clean);
+        return score("own", r);
+      },
+      next: nextOwn });
+  }
+
   // Puzzles climb until you are clearly challenged (two stages that were not easy
   // in this part, or the most there are), then one easy puzzle to close.
   async function nextPuzzle() {
@@ -389,7 +436,7 @@ export function createRoutine(deps) {
     }
     if (s.closing) s.closingTries = (s.closingTries || 0) + 1;
     let puzzle = null;
-    try { puzzle = await deps.puzzles(s.level); } catch (err) { puzzle = null; }
+    try { puzzle = await deps.puzzles(s.level, s.closing ? -1 : s.puzzles); } catch (err) { puzzle = null; }
     if (!puzzle) return puzzlesDone();
     remember(puzzle.id);
     const n = s.puzzles;
