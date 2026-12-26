@@ -8,24 +8,24 @@
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261230g";
-import { drillIds, openingOf } from "./strategy.js?v=20261230g";
-import { example, openingCourse } from "./recommend.js?v=20261230g";
-import { OPENINGS } from "./openingsdata.js?v=20261230g";
-import { THEMES } from "./tacticsdata.js?v=20261230g";
-import { SCENARIOS } from "./endgames.js?v=20261230g";
-import { kindOf } from "./endpath.js?v=20261230g";
-import { puzzleThemes } from "./quest.js?v=20261230g";
-import { loadIndex } from "./courses.js?v=20261230g";
-import { shapesOf } from "./planshape.js?v=20261230g";
-import { planOf } from "./planskinds.js?v=20261230g";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261230g";
-import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261230g";
-import { HABITS } from "./habits.js?v=20261230g";
-import { ratingTiles } from "./skilltiles.js?v=20261230g";
-import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261230g";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261230e";
+import { drillIds, openingOf } from "./strategy.js?v=20261230e";
+import { example, openingCourse } from "./recommend.js?v=20261230e";
+import { OPENINGS } from "./openingsdata.js?v=20261230e";
+import { THEMES } from "./tacticsdata.js?v=20261230e";
+import { SCENARIOS } from "./endgames.js?v=20261230e";
+import { kindOf } from "./endpath.js?v=20261230e";
+import { puzzleThemes } from "./quest.js?v=20261230e";
+import { loadIndex } from "./courses.js?v=20261230e";
+import { shapesOf } from "./planshape.js?v=20261230e";
+import { planOf } from "./planskinds.js?v=20261230e";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261230e";
+import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261230e";
+import { HABITS } from "./habits.js?v=20261230e";
+import { ratingTiles } from "./skilltiles.js?v=20261230e";
+import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261230e";
 
-const V = "20261230g";
+const V = "20261230e";
 const WRONG = "#c94f4f", RIGHT = "#2e9e5b";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
