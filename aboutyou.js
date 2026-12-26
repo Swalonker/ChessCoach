@@ -3,6 +3,7 @@
 // The answers are one setting, chess-coach.about-you, so account.js saves them to the account like the others.
 // Nobody but you sees them on the site. How many people gave which answer: analytics.about_people in supabase/.
 import * as account from "./account.js?v=20261231f";
+import { flag } from "./flags.js?v=20261231f";
 
 const KEY = "chess-coach.about-you", LATER = "e4c5.about-later";
 const LOOK = "chess-coach.profile-look";  // how your profile looks: a setting of its own, so it goes along with the account too
@@ -79,16 +80,16 @@ export function aboutMe() {
   const you = account.known() ? read() : {};
   const facts = [you.country && called("region", you.country), you.language && called("language", you.language), WORK[you.work], GOAL[you.goal]].filter(Boolean);
   const look = account.known() ? readLook() : { cover: "", avatar: "", opening: "", champion: "", piece: "" };
-  return { name: [you.first, you.last].filter(Boolean).join(" "), facts, bio: you.bio || "", pic: Boolean(you.pic || look.avatar), face: face({ ...you, avatar: look.avatar }), look };
+  return { name: [you.first, you.last].filter(Boolean).join(" "), facts, flag: flag(you.country), bio: you.bio || "", pic: Boolean(you.pic || look.avatar), face: face({ ...you, avatar: look.avatar }), look };
 }
 
 /** The card with your details. `edit` in it (data-about) opens the form: wireCard. */
 export function aboutCard() {
   if (!account.known()) return "";
-  const { name, facts, bio, face: pic } = aboutMe();
+  const { name, facts, flag: land, bio, face: pic } = aboutMe();
   return `<div class="card about-card">${pic}
       <div><h2>${esc(name || account.snapshot().username || "You")}</h2>
-        ${facts.length ? `<p class="about-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
+        ${facts.length ? `<p class="about-facts">${land}${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
         ${bio ? `<p class="about-bio">${esc(bio)}</p>` : ""}</div>
       <button class="btn quiet" data-about>${name ? "Edit" : "Fill in your profile"}</button>
     </div>`;
@@ -144,7 +145,7 @@ export function openAbout({ then = null, out = "" } = {}) {
           <label class="field">Last name<input type="text" name="last" autocomplete="family-name" maxlength="40" placeholder="Optional" value="${esc(you.last || "")}"></label>
         </div>
         <div class="pair">
-          <label class="field">Country<select name="country" autocomplete="country">${options("region", COUNTRIES, you.country, "Choose")}</select></label>
+          <label class="field">Country<span class="flag-of">${flag(you.country)}</span><select name="country" autocomplete="country">${options("region", COUNTRIES, you.country, "Choose")}</select></label>
           <label class="field">Language<select name="language">${options("language", LANGUAGES, you.language || mine, "Choose")}</select></label>
         </div>
         <p class="about-private">Other players do not see this.</p>
@@ -161,6 +162,7 @@ export function openAbout({ then = null, out = "" } = {}) {
       <button class="btn quiet" type="button" data-out>${out}</button>
     </form>`;
   const form = el.querySelector("form"), error = el.querySelector(".form-error"), leave = el.querySelector("[data-out]"), main = form.querySelector("[type=submit]");
+  form.elements.country.onchange = (e) => { form.querySelector(".flag-of").innerHTML = flag(e.target.value); };
   const wrong = (text) => { error.textContent = text; error.hidden = !text; };
   const show = (n) => {
     step = n;

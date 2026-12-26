@@ -31,6 +31,8 @@ export function coach() {
   return COACHES.find((c) => c.id === id) || COACHES.find((c) => c.id === FIRST);
 }
 export const faceUrl = (c = coach()) => `${c.face}?v=${V}`;
+/** His whole card, with the frame and his name: for a square place with room for it. Round places take faceUrl. */
+export const cardUrl = (c = coach()) => `${c.face.replace("art/champions/", "art/champ-")}?v=${V}`;
 /** The coach's picture, for inside a .q-face. Ask for it when you draw: the choice can change. */
 export const faceImg = () => `<img src="${faceUrl()}" alt="${coach().name}">`;
 
@@ -40,7 +42,7 @@ export const faceImg = () => `<img src="${faceUrl()}" alt="${coach().name}">`;
  */
 export function drawPicker(host, changed = () => {}) {
   host.innerHTML = `<div class="pick-coach"><div class="pick-now"><span class="q-face course-face"></span><p class="walk-say" aria-live="polite"></p></div>
-    <div class="pick-grid" role="group" aria-label="Your coach">${COACHES.map((c) => `<button type="button" data-coach="${c.id}"><img src="${faceUrl(c)}" alt="" width="200" height="200" loading="lazy"><span>${c.name}</span></button>`).join("")}</div></div>`;
+    <div class="pick-grid" role="group" aria-label="Your coach">${COACHES.map((c) => `<button type="button" data-coach="${c.id}"><img src="${cardUrl(c)}" alt="" width="328" height="322" loading="lazy"><span>${c.name}</span></button>`).join("")}</div></div>`;
   const show = () => {
     const c = coach();
     host.querySelector(".pick-now .q-face").innerHTML = faceImg();

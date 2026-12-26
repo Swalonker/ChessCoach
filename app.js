@@ -31,6 +31,7 @@ import { signs as roadSigns, standing as roadStanding, trainedToday, training as
 import { playerProfile } from "./profile.js?v=20261231f";
 import { Chess } from "./chess.js?v=20261231f";
 import { Position, gameMoves } from "./position.js?v=20261231f";
+import { findFlags, flagOf } from "./flags.js?v=20261231f";
 import { threat, gainOf, swing } from "./facts.js?v=20261231f";
 import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261231f";
 import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261231f";
@@ -45,7 +46,7 @@ import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparW
 import * as quest from "./quest.js?v=20261231f";
 import * as aiCoach from "./coachaccess.js?v=20261231f";
 import * as own from "./mypuzzles.js?v=20261231f";
-import { coach, drawPicker, faceImg, faceUrl } from "./coaches.js?v=20261231f";
+import { coach, drawPicker, cardUrl, faceImg } from "./coaches.js?v=20261231f";
 import { BotEngine, chooseMove } from "./bots.js?v=20261231f";
 import { OWN as OWN_STEP, createRoutine, doneToday, learnsSquares, linePicture, ownMistakes, halfWay, routineStrip, setLearnsSquares, startOver, todaysOpening, trainedOn } from "./routine.js?v=20261231f";
 import { started as coursesStarted, loadIndex as courseIndex } from "./courses.js?v=20261231f";
@@ -984,10 +985,9 @@ async function homeRecommend() {
   let skills = state.games.length ? knownSkills() : null;
   // His king picture (Sebastian, 2026-12-24: "more simple and modern"): the wide one on a computer, beside the
   // button; the tall one on a phone, above it.
-  box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
+  box.innerHTML = `${state.games.length ? `<div class="td-first"><h3 class="td-based">Based on your games</h3><div id="rec-skills">${ratingTiles(skills)}</div></div>` : ""}<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
     <div id="today"></div></div>
-    <h3 class="td-based">${state.games.length ? "Based on your games" : "Pick a skill"}</h3>
-    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}`;
+    ${state.games.length ? "" : `<h3 class="td-based">Pick a skill</h3>${`<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}`}`;
   const draw = mountToday(document.getElementById("today"), today, () => skills);
   box.hidden = false;
   const parts = document.getElementById("rec-skills");
@@ -2349,69 +2349,14 @@ function writeJson(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* a convenience only */ }
 }
 
-// A different greeting and tip each day, in turn, so no two days in a row match.
-const GREETINGS = [
-  "Time to learn something new.",
-  "A few minutes of chess a day adds up.",
-  "Every master was once a beginner.",
-  "Today's games are tomorrow's lessons.",
-  "Small improvements, every day.",
-  "Let's sharpen those tactics.",
-  "Your pieces are waiting. Ready when you are.",
-  "Good players look at their wins. Great players look at their mistakes.",
-  "One good habit can save a hundred games.",
-  "The board is set. Let's see what you've learned.",
-  "Fresh day, fresh puzzles.",
-  "Calm mind, sharp moves.",
-  "Let's turn yesterday's slips into today's strengths.",
-  "Coffee, chess, progress.",
-];
-const TIPS = [
-  "Before each move, look at your opponent's checks and captures.",
-  "Ask what your opponent's last move wants.",
-  "Bring your last piece into play before you attack.",
-  "When you are ahead, trade pieces.",
-  "A knight on the rim is dim.",
-  "Rooks belong on open files.",
-  "Castle early, before the centre opens.",
-  "Count attackers and defenders before you capture.",
-  "In the endgame, your king is a fighting piece.",
-  "Don't move the same piece twice in the opening without a reason.",
-  "A passed pawn wants to run: push it.",
-  "Look for the forcing move first: checks, captures, threats.",
-];
-const dayNumber = () => Math.floor(new Date(core.today() + "T12:00:00").getTime() / 86400000);
-
-function hello() {
-  const hour = new Date().getHours();
-  const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  return state.stats.player ? `${part}, ${state.stats.player}` : part;
-}
-
-// The first visit of the day: a greeting while new games download and are
-// analysed, then three good moves from those games, checked by the engine.
-// You can leave its page at any time: the rest goes on by itself.
+// The first visit of the day: the home page at once, while new games download and are
+// analysed behind it. When they are in, the home page is drawn again with them.
 const greetingDue = () => state.games.length > 0 && readJson(DAILY_KEY, "") !== core.today();
 async function morning(synced) {
   const day = core.today();
   writeJson(DAILY_KEY, day);
-  setNav(null);
-  document.getElementById("app").dataset.view = "greeting";
-  const n = dayNumber();
-  view.innerHTML = `<div class="card greeting">
-      <p class="eyebrow">${esc(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))}</p>
-      <h2>${esc(hello())}.</h2>
-      <p class="lead">${esc(GREETINGS[n % GREETINGS.length])}</p>
-      <div id="demo" class="demo"></div>
-      <p class="tip"><strong>Tip of the day:</strong> ${esc(TIPS[(n * 5) % TIPS.length])}</p>
-      ${progressHtml("Getting ready…")}
-      <button class="btn" id="wait-drop">Play a drop-in run while you wait ⤓</button>
-      <button class="btn secondary" id="skip">Skip to training</button>
-    </div>`;
-  playDemo(document.getElementById("demo"));
-  document.getElementById("wait-drop").onclick = () => { window.scrollTo(0, 0); startDrop(); };
-  const text = document.getElementById("main-status"), say = waitChip;
-  document.getElementById("skip").onclick = () => { window.scrollTo(0, 0); showHome(); };
+  showHome();
+  const say = waitChip;
 
   // What your other devices saved comes first, so nothing is downloaded or analysed twice.
   await synced;
@@ -2438,77 +2383,9 @@ async function morning(synced) {
   state.importing = null;
   const puzzles = fresh.flatMap((g) => g.mistakes.filter(core.clearIdea).map((m) => m.id));
   if (fresh.length) state.fresh = { games: fresh.length, ids: puzzles };
-  if (!text.isConnected) {                   // you went on to another page meanwhile
-    if (fresh.length) analysedMeanwhile(analysed(fresh), puzzles.length);
-    else { waitChip(null); busyCard(false); }
-    return;
-  }
-
-  // 2. Three good moves, from the new games first, each confirmed by the engine.
-  say("Picking three good moves from your games…", 85);
-  const here = () => text.isConnected;
-  const boards = await goodMoves(day, new Set(fresh.map((g) => g.id)), here,
-    (n) => { if (here()) say(`Checking good moves: ${n} of 3 found`, 85 + 5 * n); });
-  if (!here()) return;
-  waitChip(null);
-  showMorning(boards, fresh);
-}
-
-async function goodMoves(day, prefer, wanted, onFound) {
-  const shown = readJson(SHOWN_KEY, {});
-  const cutoff = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-  for (const k of Object.keys(shown)) if (shown[k] < cutoff) delete shown[k];
-  const candidates = goodMoveCandidates(state.games, day, new Set(Object.keys(shown)), 24, prefer);
-  const boards = [], { tried } = practisedThemes(state.games);
-  try { await state.engine.start(); } catch (err) { return boards; }
-  for (const c of candidates) {
-    if (boards.length >= 3 || !wanted()) break;
-    try {
-      const me = c.before.split(" ")[1];
-      const before = await core.chancesFor(state.engine, c.before, me, DAILY_NODES);
-      const after = await core.chancesFor(state.engine, core.fenAfter(c.before, [c.uci]), me, DAILY_NODES);
-      const loss = Math.max(0, before.chances - after.chances);
-      const name = core.moveBadge(loss, before.best === c.uci);
-      if (!["Best", "Excellent", "Good"].includes(name) || after.chances < 40) continue;
-      const board = goodMoveBoard(c, { name, ...core.BADGES[name] });
-      board.isNew = prefer.has(c.game.id);
-      board.tried = tried;
-      boards.push(board);
-      shown[c.key] = day;
-      writeJson(SHOWN_KEY, shown);
-      onFound(boards.length);
-    } catch (err) { /* skip this one */ }
-  }
-  return boards;
-}
-
-
-
-function showMorning(boards, fresh) {
-  setNav(null);
-  document.getElementById("app").dataset.view = "greeting";
-  const newCount = fresh.length;
-  const head = newCount
-    ? `${newCount} new game${newCount === 1 ? "" : "s"} analysed`
-    : "Your games, checked again";
-  view.innerHTML = `<div class="card greeting done">
-      <p class="eyebrow">${esc(hello())}</p>
-      <h2>${boards.length ? `${boards.length === 3 ? "Three" : boards.length === 2 ? "Two" : "One"} good move${boards.length === 1 ? "" : "s"} you played` : "Ready to train"}</h2>
-      <p class="muted">${esc(head)}${newCount ? `, with ${fresh.reduce((n, g) => n + g.mistakes.filter(core.clearIdea).length, 0)} new puzzles` : ""}.
-        ${boards.length ? "Each move was checked by the engine." : ""}</p>
-      <button class="btn" id="to-training">Onward</button>
-    </div>
-    ${boards.map((b, i) => `<div class="card daily">
-      <p class="eyebrow">${b.isNew ? "From a new game" : "From your games"} · ${esc(THEMES[b.motif] ? THEMES[b.motif].one : "a good move")}</p>
-      <h2>${esc(b.title)}</h2>
-      <p class="trained">${b.tried
-        ? `You practised <strong>${b.practised} puzzle${b.practised === 1 ? "" : "s"}</strong> on ${esc(THEMES[b.motif].name)}. Here you found it yourself in a real game: the training is working.`
-        : `<strong>${b.practised} of your mistakes</strong> were about ${esc(THEMES[b.motif].name)}. Here you already found it in a real game.`}</p>
-      <div class="lesson-board" data-daily="${i}"></div>
-    </div>`).join("")}`;
-  state.daily = { boards, fresh };
-  mountBoards(view, [], null);
-  document.getElementById("to-training").onclick = () => { firstStep(); track("today-train"); window.scrollTo(0, 0); go(() => startRoutine("home")); };
+  if (!fresh.length) { waitChip(null); busyCard(false); return; }
+  analysedMeanwhile(analysed(fresh), puzzles.length);
+  if (document.getElementById("app").dataset.view === "home" && window.scrollY < 200) showHome();
 }
 
 // The games you had at your last visit, so the next visit can say what is new.
@@ -2978,11 +2855,11 @@ function showProfile(tab) {
   const profile = tooFewGames() ? null : playerProfile(state.games), report = profile && sinceLastTime(state.games, state.seenBefore);
   const part = (name, html) => `<section class="me" id="me-${name}" role="tabpanel" aria-label="${PROFILE_TABS[name]}"${profile && name !== profileTab ? " hidden" : ""}>${html}</section>`;
   view.innerHTML = `${playerCard(profile)}
-    ${profile ? part("overview", `<div id="me-charts"></div>${gameHistory(true)}<div class="me-aside">${styleCard(profile)}${medalsCard()}${updatesCard()}</div><div id="me-facts" hidden></div>${progressCard(report)}${importStrip()}${routes.on ? asApp.card(state.games.length) : ""}`)
+    ${profile ? part("overview", `${importStrip()}<div id="me-charts"></div>${gameHistory(true)}<div class="me-aside">${styleCard(profile)}${medalsCard()}${updatesCard()}</div><div id="me-facts" hidden></div>${progressCard(report)}${routes.on ? asApp.card(state.games.length) : ""}`)
       : `<section class="me">${importStrip()}</section>`}
     ${part("stats", `<div class="me-stats" id="me-rating"></div><div class="me-stats" id="me-more"></div>`)}
-    ${profile ? part("insights", `<div class="card" id="me-when" hidden></div><div class="card" id="me-strength" hidden></div>
-      ${profile.blind ? pointsCard(profile) : ""}<div class="card" id="me-whole"></div>`) : medalsCard()}`;
+    ${profile ? part("insights", `<div class="card" id="me-whole"></div>
+      <div class="card" id="me-when" hidden></div><div class="card" id="me-strength" hidden></div>${profile.blind ? pointsCard(profile) : ""}`) : medalsCard()}`;
   const tabs = [...view.querySelectorAll(".me-tabs button")];
   const open = (name) => {
     profileTab = name;
@@ -3050,7 +2927,7 @@ function playerCard(profile) {
       <div class="player-top">${you.pic || !name ? you.face : `<span class="about-face"><b aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase())}</b></span>`}
         <div class="player-who"><h2>${esc(name)}</h2>
           ${you.name && you.name.toLowerCase() !== name.toLowerCase() ? `<p class="player-name">${esc(you.name)}</p>` : ""}
-          ${you.facts.length ? `<p class="about-facts">${you.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
+          ${you.facts.length ? `<p class="about-facts">${you.flag}${you.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
           ${on ? `<p class="me-title"><img src="art/${esc(on.id)}.webp?v=${ART_V}" alt=""><span><b>${esc(on.title)}</b><small>${esc(on.name)} · ${on.year}</small></span></p>` : ""}
         </div>
         <div class="player-do">${account.known() ? `<button class="btn quiet" data-about>Edit profile${newTag("profile-look")}</button>` : ""}<button class="btn quiet" id="me-settings">Settings</button></div>
@@ -3073,7 +2950,7 @@ function styleCard(profile) {
   const { type, enough, gm } = profile, n = state.games.length;
   if (!enough) return `<div class="card me-style"><h3>Your style</h3><p class="muted">Too few moves in ${n} game${n === 1 ? "" : "s"} to read a style from.</p></div>`;
   return `<div class="card me-style">
-      <div class="me-like"><span class="me-art"><img src="art/champions/${esc(gm.id)}.webp?v=${ART_V}" alt=""></span>
+      <div class="me-like"><span class="me-art"><img src="art/champ-${esc(gm.id)}.webp?v=${ART_V}" alt=""></span>
         <div><h3>${esc(type.name)}</h3><p class="muted">You play like <b>${esc(gm.name)}</b></p></div></div>
       <p class="me-text">${esc(type.text)}${profile.firm ? "" : ` <span class="muted">An early read: it firms up from about ten games.</span>`}</p>
       <div class="me-meters">${profile.meters.map((m) => `
@@ -4595,7 +4472,7 @@ function historyRow(g, bySite) {
   const you = g.colour === "White" ? "w" : "b";
   return `<div class="history-row" data-game="${esc(g.key)}">
       <span class="mark ${esc(g.result.toLowerCase())}">${RESULT_MARK[g.result] || "?"}</span>
-      <button class="who"><span><i class="dot ${you}"></i>You${site ? `<small>${site}</small>` : ""}</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${esc(g.opponent)}</span></button>
+      <button class="who"><span><i class="dot ${you}"></i>You${site ? `<small>${site}</small>` : ""}</span><span><i class="dot ${you === "w" ? "b" : "w"}"></i>${flagOf(siteOf(g.pgn), g.opponent)}${esc(g.opponent)}</span></button>
       <span class="gems">${gemSigns(g)}</span>
       <span class="num">${accuracy(g)}%</span>
       <span class="num puz${n ? "" : " none"}" data-word="${n === 1 ? "puzzle" : "puzzles"}">${n || "–"}</span>
@@ -4635,7 +4512,8 @@ function wireHistory() {
   const list = view.querySelector(".history-list:not(.brief)");
   if (!list) return;
   // Back from a game, the list is where you left it. After an import it starts at the top.
-  const n = state.games.length;
+  const n = state.games.length, flags = () => { if (canFetch()) findFlags(list, download); };
+  flags();
   if (state.historyAt && state.historyAt.games === n) list.scrollTop = state.historyAt.top;
   let rows = list.querySelectorAll(".history-row").length;
   const note = list.onscroll = () => { state.historyAt = { games: n, top: list.scrollTop, rows, open: list.classList.contains("open") }; };
@@ -4646,6 +4524,7 @@ function wireHistory() {
       more.disconnect();
       list.insertAdjacentHTML("beforeend", games.slice(rows, rows += HISTORY_STEP).map((g) => historyRow(g, bySite)).join(""));
       note();
+      flags();
       watch();
     });
     const watch = () => { if (rows < n) for (const el of [...list.children].slice(-30)) more.observe(el); };
@@ -10918,7 +10797,7 @@ function showRoutine() {
   later(() => Promise.all([import("./routineview.js?v=20261231f"), todayCode().then((today) => todaysOpening(roadFor(dayTheme(today).today))).catch(() => null), todayCode()]), ([{ drawRoutine }, opening, today]) => {
     setNav("routine");
     track("view-routine");
-    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: faceUrl(), squares: asksSquares(),
+    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: cardUrl(), squares: asksSquares(),
       learns: () => { setLearnsSquares(!asksSquares()); return asksSquares(); },
       go: (step) => startRoutine(null, step),
       again: () => { startOver(); startRoutine(); } });
