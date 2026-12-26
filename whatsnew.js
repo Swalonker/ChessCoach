@@ -187,6 +187,7 @@ export const NEW = [
   { id: "course-rep-catalan", date: "2026-12-25", view: "openings" },
   { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
+  { id: "board-look", date: "2026-12-26", view: "home", title: "Options, Board and pieces: 12 boards, 7 piece sets, animations from simple to anime, and tap or drag" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
