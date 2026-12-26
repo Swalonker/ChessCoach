@@ -294,7 +294,7 @@ if (atHome && newcomer()) {
     <div class="welcome-row">${boardRow([
       { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", side: "w", marks: [{ uci: "h5f7", color: blue }], word: "Your own mistakes as puzzles" },
       { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", marks: [{ uci: "e2e4", color: blue }, { uci: "c7c5", color: orange }], word: "Openings, endgames and whole books" },
-    ])}<figure><img src="art/champions/jose-capablanca.webp?v=${V}" width="230" height="230" alt=""><figcaption>A coach at your level</figcaption></figure></div>
+    ])}<figure><img src="art/champ-jose-capablanca.webp?v=${V}" width="328" height="322" alt=""><figcaption>A coach at your level</figcaption></figure></div>
     <p class="early-free">Free for early members</p>
     <button class="btn" data-form="create">Create a free account</button>
     <button class="btn secondary" data-form="">Try it first</button>
