@@ -49,9 +49,9 @@ export function pages() {
   const books = of("book"), face = (book) => (book.teacher === "morphy" ? null : BOOKS[book.teacher].face);   // of Morphy there are only initials
 
   const main = [
-    { path: "/", name: "Your games become puzzles", title: "e4c5: your chess games become puzzles", picture: "home", kicker: "Chess training",
-      about: "Load your games from Chess.com or Lichess and practise your own mistakes. With openings, endgames, chess books on a board and a coach who plays at your level.",
-      facts: "Practise your own mistakes", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
+    { path: "/", name: "Get better at chess", title: "e4c5 chess coach: get better at chess with your own games", picture: "home", kicker: "Chess training",
+      about: "How do you get better at chess? Analyze your Chess.com or Lichess games, see what costs you points and train exactly that. Turn your results into progress.",
+      facts: "Turn your results into progress", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
     { path: "/road", name: "Road to 2000", title: "The road to 2000: what to learn at your chess rating · e4c5", picture: "road", kicker: "Quest",
       about: `One path from your first games to a rating of 2000: ${STAGES.reduce((n, stage) => n + stage.stops.length, 0)} stops through openings, tactics, endgames and chess books, in the order to learn them. It starts where your Lichess or Chess.com rating puts you.`,
       facts: "What to learn at your rating", art: "art/recommend-banner-phone.webp" },
@@ -182,6 +182,6 @@ export function pages() {
   all.moved = { "/courses": "/openings", "/middlegame/courses": "/middlegame", "/endgames/courses": "/endgames" };
   // about.html is a page of its own, not one of the app's.
   all.about = { path: "/about", name: "About e4c5", title: "About e4c5", picture: "about", kicker: "Chess training", facts: "Made by Sebastian Walonker", board: main[0].board,
-    about: "e4c5.org is a chess training site made by Sebastian Walonker." };
+    about: "e4c5 analyzes your chess games, finds what costs you points and builds your training around it. Made by Sebastian Walonker." };
   return all;
 }
