@@ -14,7 +14,7 @@ const E4C5 = ["rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR", [{ uci: "e2e4",
 
 // view: the page behind it; at: what the ring goes around, the first of these that is in view.
 const STEPS = [
-  { view: "home", at: ".main-load, #home-button", title: "Your games", tiles: [
+  { view: "home", at: ".main-load, #today-go, #home-button", title: "Your games", tiles: [
     board("Your mistakes become puzzles", "Load your games from Chess.com or Lichess. Where you missed something, you get to find it. The logo brings you back here.", MATE, [{ uci: "h5f7", color: BLUE }]) ] },
   { view: "openings", at: "#learn-tab", title: "Learn", tiles: [
     board("Openings", "The first moves, and why", ...E4C5),

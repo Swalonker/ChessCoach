@@ -1,4 +1,4 @@
-// The day on the home page: two buttons, Conquer (the training) and Play (a game on your own site), and under them your week
+// The day on the home page: two buttons, Onward (the training) and Play (a game on your own site), and under them your week
 // (week.js). Sebastian, 2026-12-26: "one button and you press it, and then one button on chess.com".
 //
 // The first button always leads to what you learn from now: the training of today (routine.js), the game you just played, or
@@ -6,7 +6,7 @@
 // stands with the steps of today and what in your games each one comes from.
 
 import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261230w";
-import { stillBoard } from "./pieces.js?v=20261230w";
+import { PIECES, stillBoard } from "./pieces.js?v=20261230w";
 import { board as picture, LOOK } from "./routineview.js?v=20261230w";
 import { SKILL_NAMES } from "./skilltiles.js?v=20261230w";
 import { siteName } from "./sites.js?v=20261230w";
@@ -106,12 +106,24 @@ function weekHtml({ days }, rows, tag) {
     ${rows.length ? `<h3>What works for you</h3><div class="td-works">${rows.map((r) => `<button class="td-work ${r.tone}" data-part="${r.key}"><b>${r.tone === "up" ? "▲ " : ""}${esc(r.part)}</b>${bar(r.share)}<small>${esc(r.words)}</small></button>`).join("")}</div>` : ""}</div>`;
 }
 
+// The road over the button: a pawn sets out at the first sign and is another piece at each one, a king at the last (Sebastian,
+// 2026-12-26: "from 1,000 to 2,000, a pawn and a line. The pawn becomes a knight, a bishop, a rook, a queen, and at the 2,000 a king").
+const RANKS = [["P", "Pawn"], ["N", "Knight"], ["B", "Bishop"], ["R", "Rook"], ["Q", "Queen"], ["K", "King"]];
+/** `rating` on the site whose signs these are (signs() of road.js), or null: the pawn stands at the start. */
+export function roadHtml({ rating, signs }) {
+  const next = signs.findIndex((sign) => (rating || 0) < sign), at = next < 0 ? signs.length - 1 : Math.max(0, next - 1), step = 100 / (signs.length - 1);
+  const far = at * step + (next > 0 ? step * (rating - signs[at]) / (signs[next] - signs[at]) : 0), [piece, name] = RANKS[at];
+  return `<button class="td-road" data-road aria-label="${rating ? `${rating}: ` : ""}you are a ${name.toLowerCase()}${next < 0 ? "" : `, ${RANKS[Math.max(1, next)][1].toLowerCase()} at ${signs[Math.max(1, next)]}`}">
+      <span class="td-line" style="--far:${far.toFixed(1)}%"><i></i><span class="td-me">${rating ? `<b>${rating}</b>` : ""}${PIECES[piece]}</span></span>
+      <span class="td-signs">${signs.map((sign, i) => `<span class="${i <= at ? "past" : ""}">${PIECES[RANKS[i][0]]}<small>${sign}</small></span>`).join("")}</span></button>`;
+}
+
 const WORDS = { load: "Load my game", review: "Review my game" };
 /**
  * The buttons and the week. `state`: { turn, week (week.js), works (its rows), why (reasons), pics ({ step: the board of a step as
- * routineview.js draws it }), site, game (the one to review), streak, tag (html), button: false for the Stats: the week and the steps of today }.
+ * routineview.js draws it }), site, game (the one to review), road (what roadHtml takes), tag (html), button: false for the Stats: the week and the steps of today }.
  */
-export function todayHtml({ turn: at, week, works, why, pics, site, game, streak, tag = "", button = true }) {
+export function todayHtml({ turn: at, week, works, why, pics, site, game, road, tag = "", button = true }) {
   const steps = stepsNow(), did = didToday(), next = steps.find((i) => i !== GAME && !did[i]) ?? GAME, now = week.today;
   if (!button) {
     const pic = (i) => (did[i] && did[i].fen ? did[i] : pics[i] || LOOK[i]), name = (i) => (i === GAME ? siteName(site) : STAGES[i]);
@@ -125,15 +137,15 @@ export function todayHtml({ turn: at, week, works, why, pics, site, game, streak
     };
     return `${weekHtml(week, works, tag)}<div class="td-plan"><h3>Today</h3><div class="td-steps" style="--n:${steps.length}">${steps.map(step).join("")}</div></div>`;
   }
-  const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "How did it go?" : "Now play a game";
+  const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "Your last game" : "Now play a game";
   const first = at === "play" ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).length} of ${steps.length - 1} done` : "Today's training"}</small>` : at === "play" ? "<small>One more round</small>" : `<small>${siteName(site)}</small>`;
-  return `<div class="td-now">
+  return `${roadHtml(road)}<div class="td-now">
       <span class="td-board" aria-hidden="true">${at === "review" && game.pic ? stillBoard(game.pic.fen, game.pic.side, game.pic.last) : at === "play" || at === "load" ? picture(LOOK[GAME]) : dayPic(now)}</span>
-      <div class="td-say"><p class="eyebrow">${WEEKDAY(new Date())}${streak.count ? ` · ${streak.count} ${streak.count === 1 ? "day" : "days"} in a row` : ""}${tag}</p>
+      <div class="td-say">
         <h2>${esc(title)}</h2>${at === "train" && now.name ? `<p class="td-name">${esc(now.name)}</p>` : ""}</div>
-      <div class="td-go"><button class="btn td-btn ${first}" id="today-go"><b>${WORDS[at] || "Conquer"}</b>${small}</button>
+      <div class="td-go"><button class="btn td-btn ${first}" id="today-go"><b>${WORDS[at] || "Onward"}</b>${small}</button>
         <a class="btn td-btn ${at === "play" ? "" : "quiet"}" id="today-play" href="${playUrl(site)}" target="_blank" rel="noopener"><b>Play</b><small>on ${siteName(site)}</small></a></div>
       <ol class="td-dots" aria-hidden="true">${steps.filter((i) => i !== GAME).map((i) => `<li class="${did[i] || doneToday() ? "done" : i === next ? "now" : ""}"></li>`).join("")}</ol>
     </div>
-    ${weekHtml(week, works, "")}`;
+    ${weekHtml(week, [], tag)}`;
 }

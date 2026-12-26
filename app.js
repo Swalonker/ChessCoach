@@ -26,7 +26,7 @@ import { weakSpots, weekPlan } from "./weakspots.js?v=20261230w";
 import { example } from "./recommend.js?v=20261230w";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261230w";
 import { changeCard, ratingTiles } from "./skilltiles.js?v=20261230w";
-import { standing as roadStanding, trainedToday, training as roadTraining } from "./road.js?v=20261230w";
+import { signs as roadSigns, standing as roadStanding, trainedToday, training as roadTraining } from "./road.js?v=20261230w";
 import { playerProfile } from "./profile.js?v=20261230w";
 import { Chess } from "./chess.js?v=20261230w";
 import { Position, gameMoves } from "./position.js?v=20261230w";
@@ -47,7 +47,7 @@ import * as own from "./mypuzzles.js?v=20261230w";
 import { coach, drawPicker, faceImg, faceUrl } from "./coaches.js?v=20261230w";
 import { BotEngine, chooseMove } from "./bots.js?v=20261230w";
 import { OWN as OWN_STEP, createRoutine, doneToday, learnsSquares, linePicture, ownMistakes, halfWay, routineStrip, setLearnsSquares, startOver, todaysOpening, trainedOn } from "./routine.js?v=20261230w";
-import { started as coursesStarted, streak as courseStreak, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261230w";
+import { started as coursesStarted, loadIndex as courseIndex } from "./courses.js?v=20261230w";
 import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261230w";
 import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261230w";
 
@@ -911,32 +911,6 @@ const STORAGE_NOTE = {
 // one by one: Lasker's cafe, then the other eras on 2026-12-17: "just a banner of that time
 // with the champ"); Steinitz keeps the first one, and a missing file falls back to it.
 const STORY_BANNER = "story-banner", ERA_BANNERS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-// The course to go on with, on the home page: the one with lines due, else the
-// one you practised last, else a first repertoire; with its board and one button.
-async function homeCourse() {
-  let all;
-  try { all = await courseIndex(); } catch (err) { return; }
-  const box = document.getElementById("home-course");
-  if (!box) return;
-  const last = courseReps(), rows = all.filter((c) => c.group !== "book").map((c) => ({ c, s: courseStatus(c) }));
-  const recent = (r) => (last[r.c.id] && last[r.c.id].last) || 0;
-  const going = rows.filter((r) => r.s.learned && (r.s.due.length || r.s.fresh.length));
-  const pick = going.sort((a, b) => (b.s.due.length ? 1 : 0) - (a.s.due.length ? 1 : 0) || recent(b) - recent(a))[0]
-    || rows.find((r) => r.c.group === "repertoire" && r.s.fresh.length);
-  if (!pick) return;
-  const { c, s } = pick;
-  box.innerHTML = `<button class="course-top" data-home-course>
-      ${c.cover ? `<span class="course-cover">${stillBoard(c.cover, c.side)}</span>` : ""}
-      <span class="course-name"><span class="eyebrow">${s.learned ? "Your course" : "Recommended course"}</span>
-        <h2>${esc(c.title)}</h2></span>
-      <span class="course-go" aria-hidden="true">›</span></button>
-    <div class="progress"><div class="track"><i style="width:${Math.round((100 * s.learned) / s.total)}%"></i></div>
-      <span class="label">${s.learned} of ${s.total} lines</span></div>
-    <button class="btn quiet" data-home-course>${s.due.length ? `Review ${s.due.length}` : s.learned ? "Learn the next line" : "Start learning"}</button>`;
-  box.hidden = false;
-  for (const b of box.querySelectorAll("[data-home-course]")) b.onclick = () => { window.scrollTo(0, 0); showCourse(courseDeps(), c.id); };
-}
-
 // Your rating in each part of the game (skills.js, fetched when it is needed; Sebastian, 2026-12-25: "it shows how
 // at what elo your current strategies are, or like your openings are about 1100 and your tactics are at 1800").
 // What the home page shows of it is kept, so that it is there at once; learnSkills() works it out anew.
@@ -1007,38 +981,14 @@ async function homeRecommend() {
   const box = document.getElementById("home-recommend");
   if (!box || !today) return;
   let skills = state.games.length ? knownSkills() : null;
-  const habit = spots ? (knownHabits() || { list: [] }).list[0] : null;
   // His king picture (Sebastian, 2026-12-24: "more simple and modern"): the wide one on a computer, beside the
   // button; the tall one on a phone, above it.
   box.innerHTML = `<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
     <div id="today"></div></div>
     <h3 class="td-based">${state.games.length ? "Based on your games" : "Pick a skill"}</h3>
-    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}
-    ${habit || (skills && skills.change) ? `<div class="td-facts">${habit ? `<div class="rec-main">
-      ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
-      <div class="rec-what"><span class="tile-badge">Your habit</span>
-        <h3>${esc(habit.title)}</h3>
-        ${habit.share ? `<div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, habit.share)}%"></i></div>
-          <div class="line"><span class="count">${percent(habit.share)} of your lost points · ${habit.count} times</span></div></div>` : ""}
-        <button class="btn quiet" id="rec-habit">Look at it</button></div></div>` : ""}
-    ${skills && skills.change ? `<div id="rec-change">${changeCard(skills.change, changePic)}</div>` : ""}</div>` : ""}`;
+    ${state.games.length ? `<div id="rec-skills">${ratingTiles(skills)}</div>` : `<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}`;
   const draw = mountToday(document.getElementById("today"), today, () => skills);
   box.hidden = false;
-  const lesson = document.getElementById("rec-habit");
-  if (lesson) lesson.onclick = () => { track("recommend-habit"); go(() => openHabit(habit.key)); };
-  // What changed in your games, or another approach for a part that stays weak (changes.js). Its buttons come with the code behind it.
-  const changed = document.getElementById("rec-change");
-  if (changed) changed.onclick = (e) => {
-    const c = skills.change, b = e.target.closest("[data-do], .imp-board");
-    if (!c || !b || (!b.dataset.do && !c.look)) return;
-    const at = c.parts[0];
-    later(skillsCode, ({ wireChange }) => {
-      const one = changed.querySelector("[data-change]");
-      if (!one) return;
-      wireChange(one, c, improveDeps(at));
-      b.onclick(e);
-    });
-  };
   const parts = document.getElementById("rec-skills");
   if (parts) {
     parts.onclick = (e) => {
@@ -1052,7 +1002,6 @@ async function homeRecommend() {
       if (!box.isConnected || JSON.stringify(now) === JSON.stringify(skills)) return;
       skills = now;
       parts.innerHTML = ratingTiles(skills);
-      if (changed) { changed.style.minHeight = `${changed.offsetHeight}px`; changed.innerHTML = skills && skills.change ? changeCard(skills.change, changePic) : ""; }
       draw();
     }).catch(() => {})), skills ? 1500 : 0);
   }
@@ -1066,10 +1015,50 @@ async function homeRecommend() {
   };
 }
 
+// What stands out in your games, on the Overview of the Profile: what changed, and the habit that costs you most
+// (Sebastian, 2026-12-26: off the home page, "I can find it in overview").
+async function mountFacts(box) {
+  let drawn = "";
+  const draw = (skills) => {
+    if (!box.isConnected) return;
+    const habit = (knownHabits() || { list: [] }).list[0], change = skills && skills.change;
+    box.hidden = !habit && !change;
+    const html = `${habit ? `<div class="card rec-main">
+      ${habit.pic ? `<div class="rec-board">${stillBoard(habit.pic.fen, habit.pic.side, habit.pic.last)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${habit.pic.marks.map((a) => miniArrow(a.uci, a.color, habit.pic.side === "b", a.dashed)).join("")}</svg></div>` : ""}
+      <div class="rec-what"><span class="tile-badge">Your habit</span>
+        <h3>${esc(habit.title)}</h3>
+        ${habit.share ? `<div class="plan-row weak-row first"><div class="bar"><i style="width:${Math.max(2, habit.share)}%"></i></div>
+          <div class="line"><span class="count">${percent(habit.share)} of your lost points · ${habit.count} times</span></div></div>` : ""}
+        <button class="btn quiet" id="rec-habit">Look at it</button></div></div>` : ""}
+    ${change ? `<div class="card" id="rec-change">${changeCard(change, changePic)}</div>` : ""}`;
+    if (html === drawn) return;
+    box.innerHTML = drawn = html;
+    const lesson = document.getElementById("rec-habit");
+    if (lesson) lesson.onclick = () => { track("recommend-habit"); go(() => openHabit(habit.key)); };
+    // What changed in your games, or another approach for a part that stays weak (changes.js). Its buttons come with the code behind it.
+    const changed = document.getElementById("rec-change");
+    if (changed) changed.onclick = (e) => {
+      const c = change, b = e.target.closest("[data-do], .imp-board");
+      if (!c || !b || (!b.dataset.do && !c.look)) return;
+      const at = c.parts[0];
+      later(skillsCode, ({ wireChange }) => {
+        const one = changed.querySelector("[data-change]");
+        if (!one) return;
+        wireChange(one, c, improveDeps(at));
+        b.onclick(e);
+      });
+    };
+  };
+  draw(knownSkills());
+  await learnHabits().catch(() => {});
+  learnSkills().then(draw, () => draw(knownSkills()));
+}
+
 // Today's button and plan (today.js) in `card`: on the home page, and in the Stats without the button. `skills()` = your ratings
 // as they are known now. Gives a function that draws it again.
 function mountToday(card, today, skills = knownSkills, button = true) {
   const spots = state.games.length ? weakSpots(state.games) : null, newest = state.games.slice().sort(byNewest), site = playSite();
+  const now = roadStanding(state.games), road = { rating: now && now.rating, signs: roadSigns(now ? now.site : site) };
   let opening = null, week = null;
   const plan = () => {
     const at = today.turn(state.games.length), mine = ownPicture(today), weak = today.weakParts(state.games.length ? skills() : null), habits = spots ? knownHabits() : null;
@@ -1078,10 +1067,10 @@ function mountToday(card, today, skills = knownSkills, button = true) {
       const moves = gameMoves(newest[0]), end = moves[moves.length - 1];
       game = { opponent: newest[0].opponent, pic: end && { fen: end.after, side: newest[0].colour === "Black" ? "b" : "w", last: squaresOf(end.uci) } };
     }
-    const now = dayTheme(today, state.games.length ? skills() : null), work = now.today.pic || (weak[0] && weak[0].work.pic);
-    week = now;
-    return today.todayHtml({ turn: at, week, works: today.works(state.games.length ? skills() : null), site, game, streak: courseStreak(), button, tag: newTag(button ? "one-button" : "one-plan"),
-      why: today.reasons({ spots, habit: habits && habits.list[0], opening, weak: withDay(today, now.today, weak), games: newest }),
+    const plan = dayTheme(today, state.games.length ? skills() : null), work = plan.today.pic || (weak[0] && weak[0].work.pic);
+    week = plan;
+    return today.todayHtml({ turn: at, week, works: today.works(state.games.length ? skills() : null), site, game, button, road, tag: newTag(button ? "one-button" : "one-plan"),
+      why: today.reasons({ spots, habit: habits && habits.list[0], opening, weak: withDay(today, week.today, weak), games: newest }),
       pics: { ...(opening ? { 0: linePicture(opening) } : {}), ...(work && work.uci ? { 3: { fen: work.fen, side: work.side, last: [], hits: [work.uci] } } : {}), ...(mine ? { [OWN_STEP]: mine } : {}) } });
   };
   const draw = () => { if (card.isConnected) card.innerHTML = plan(); };
@@ -1090,11 +1079,12 @@ function mountToday(card, today, skills = knownSkills, button = true) {
   const known = state.games.length && !trainedToday() ? import("./roadview.js?v=20261230w").then((m) => m.findTraining(roadDeps())).catch(() => {}) : null;
   Promise.resolve(known).then(() => todaysOpening(roadFor(week.today))).then((found) => { opening = found; draw(); }).catch(() => {});
   card.onclick = (e) => {
-    const step = e.target.closest("[data-today]"), pressed = e.target.closest("#today-go, #today-play"), day = e.target.closest("[data-day]"), part = e.target.closest("[data-part]"), at = today.turn(state.games.length);
-    if (!step && !pressed && !day && !part) return;
+    const step = e.target.closest("[data-today]"), pressed = e.target.closest("#today-go, #today-play"), day = e.target.closest("[data-day]"), part = e.target.closest("[data-part]"), way = e.target.closest("[data-road]"), at = today.turn(state.games.length);
+    if (!step && !pressed && !day && !part && !way) return;
     const top = () => window.scrollTo(0, 0), train = (n) => { track("today-train"); top(); go(() => startRoutine("home", n)); };
     // A game on your own site opens beside this page (the button is a link); here the button then waits for that game.
     const played = () => { track("today-play"); today.wentToPlay(state.games.length); setTimeout(draw, 400); };
+    if (way) { track("today-road"); top(); return go(openRoad); }
     if (part) { top(); return go(() => openImprove(part.dataset.part)); }
     if (day) {
       const { theme, state: how } = week.days[Number(day.dataset.day)], habit = (knownHabits() || { list: [] }).list[0];
@@ -1243,23 +1233,12 @@ function showHome() {
   // your game"); the Story banner lives on the Story page only.
   let html = `<div class="card wide recommend" id="home-recommend" hidden></div>`;
 
-  const report = sinceLastTime(state.games, state.seenBefore);
   state.finale = null;
   const saved = state.run && !state.run.drop && !state.run.walk && state.run.pos < state.run.ids.length ? state.run : loadRun();
   if (saved) state.run = saved;
-  // Your games are the centre of the page (Sebastian, 2026-12-21: "the game history is more
-  // important", the import "smaller ... in a card next to the game history", no "games become
-  // puzzles" card): the history with the small import card beside it, then what went well.
-  // Puzzles, the drop-in run and your best move live on the Puzzles page.
+  // With games the page is the button and the plan, and nothing else (Sebastian, 2026-12-26: "There is one button, you press
+  // it, and then you get better at playing chess. And that's it"). Your games, how you play and what's new are on the Profile.
   if (!state.games.length) html += mainCard(plan, saved, "", mistakes, true);
-  else {
-    // What's new sits under the import card, beside the game history (Sebastian, 2026-12-22).
-    html += `<section class="home-mid wide">${gameHistory()}<div class="home-side">${mainCard(plan, saved, "", mistakes, true)}${updatesCard()}</div></section>`;
-    html += progressCard(report);
-  }
-
-  if (routes.on) html += asApp.card(state.games.length);
-  html += `<div class="card wide home-course" id="home-course" hidden></div>`;
 
   if (state.engineState === "failed") {
     html += `<div class="verdict error"><strong>The chess engine could not start in this browser.</strong>
@@ -1278,9 +1257,7 @@ function showHome() {
       <a href="about.html">About</a>.` : ""}</p>`;
   const kept = keepEarly(html);
   if (!kept) view.innerHTML = html;
-  homeCourse();
   homeRecommend();
-  mountBoards(view, [], report);
   const demo = document.getElementById("demo");
   if (kept) writeJson(DEMO_KEY, 0);        // its board already plays the first game
   else if (demo) playDemo(demo);
@@ -1301,14 +1278,6 @@ function showHome() {
     if (button) button.onclick = showImport;
   }
   wireMain();
-  wireHistory();
-  wireUpdates();
-  const installCard = document.getElementById("install-card");
-  if (installCard) {
-    installCard.querySelector("[data-install]").onclick = () => asApp.install(track);
-    document.getElementById("install-close").onclick = () => { asApp.closeCard(); installCard.remove(); };
-  }
-  for (const el of view.querySelectorAll(".history-list, [data-game]:not(.history-row), [data-review]:not(.review-btn)")) el.onclick = tapGame;
   const installButton = document.getElementById("install");
   if (installButton) installButton.onclick = () => {
     // Called straight from the click, as the platform requires.
@@ -2526,7 +2495,7 @@ function showMorning(boards, fresh) {
       <h2>${boards.length ? `${boards.length === 3 ? "Three" : boards.length === 2 ? "Two" : "One"} good move${boards.length === 1 ? "" : "s"} you played` : "Ready to train"}</h2>
       <p class="muted">${esc(head)}${newCount ? `, with ${fresh.reduce((n, g) => n + g.mistakes.filter(core.clearIdea).length, 0)} new puzzles` : ""}.
         ${boards.length ? "Each move was checked by the engine." : ""}</p>
-      <button class="btn" id="to-training">Conquer</button>
+      <button class="btn" id="to-training">Onward</button>
     </div>
     ${boards.map((b, i) => `<div class="card daily">
       <p class="eyebrow">${b.isNew ? "From a new game" : "From your games"} · ${esc(THEMES[b.motif] ? THEMES[b.motif].one : "a good move")}</p>
@@ -2991,6 +2960,13 @@ ${state.games.length ? `<div class="card">
 // this device say is drawn here; statsview.js fills the two .me-stats parts with what the account's database counts.
 const PROFILE_TABS = { overview: "Overview", stats: "Stats", insights: "Insights" };
 let profileTab = "overview";
+function wireInstall() {
+  const card = document.getElementById("install-card");
+  if (!card) return;
+  card.querySelector("[data-install]").onclick = () => asApp.install(track);
+  document.getElementById("install-close").onclick = () => { asApp.closeCard(); card.remove(); };
+}
+
 function showProfile(tab) {
   state.puzzle = null;
   // Back from a game or a course shows the tab you left; the menu starts at the first one.
@@ -2998,10 +2974,11 @@ function showProfile(tab) {
   else if (tapped.menu) profileTab = "overview";
   setNav("profile");
   track("view-profile");
-  const profile = tooFewGames() ? null : playerProfile(state.games);
+  const profile = tooFewGames() ? null : playerProfile(state.games), report = profile && sinceLastTime(state.games, state.seenBefore);
   const part = (name, html) => `<section class="me" id="me-${name}" role="tabpanel" aria-label="${PROFILE_TABS[name]}"${profile && name !== profileTab ? " hidden" : ""}>${html}</section>`;
   view.innerHTML = `${playerCard(profile)}
-    ${profile ? part("overview", `<div id="me-charts"></div>${gameHistory(true)}<div class="me-aside">${styleCard(profile)}${medalsCard()}</div>${importStrip()}`) : `<section class="me">${importStrip()}</section>`}
+    ${profile ? part("overview", `<div id="me-charts"></div>${gameHistory(true)}<div class="me-aside">${styleCard(profile)}${medalsCard()}${updatesCard()}</div><div id="me-facts" hidden></div>${progressCard(report)}${importStrip()}${routes.on ? asApp.card(state.games.length) : ""}`)
+      : `<section class="me">${importStrip()}</section>`}
     ${part("stats", `<div class="me-stats" id="me-rating"></div><div class="me-stats" id="me-more"></div>`)}
     ${profile ? part("insights", `<div class="card" id="me-when" hidden></div><div class="card" id="me-strength" hidden></div>
       ${profile.blind ? pointsCard(profile) : ""}<div class="card" id="me-whole"></div>`) : medalsCard()}`;
@@ -3019,7 +2996,12 @@ function showProfile(tab) {
   wireMain();
   wireNoGames();
   wireHistory();
-  for (const list of view.querySelectorAll(".history-list")) list.onclick = tapGame;
+  wireUpdates();
+  wireInstall();
+  mountBoards(view, [], report);
+  const facts = document.getElementById("me-facts");
+  if (facts) mountFacts(facts);
+  for (const el of view.querySelectorAll(".history-list, .best-game-buttons button")) el.onclick = tapGame;
   const improve = document.getElementById("me-improve");
   if (improve) improve.onclick = () => go(() => openImprove());
   // What you make of your games: off the home page, here between the stats (Sebastian, 2026-12-25).
@@ -11007,7 +10989,7 @@ function openTour() {
       track, hasGames: () => state.games.length > 0, done: home,
       go: (name) => (name === "home" ? go(showHome) : page(name)),
       start: {
-        games() { home(); const user = document.getElementById("main-user"); if (user && !state.games.length) user.focus(); },
+        games() { if (state.games.length) return go(() => showProfile("overview")); home(); const user = document.getElementById("main-user"); if (user) user.focus(); },
         lines() { window.scrollTo(0, 0); if (coursesStarted()) page("openings"); else go(openFirstLines); },
         road() { window.scrollTo(0, 0); page("road"); },
       },

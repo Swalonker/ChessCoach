@@ -381,12 +381,12 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   #app[data-view] #view > .card.lesson > .lesson-board { align-self: start; }
 
   /* Wide cards use the width: text beside the board, text beside the buttons. */
-  #app[data-view="home"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
-  #app[data-view="home"] .progress-card.with-board .progress-text { display: flex; flex-direction: column; }
-  #app[data-view="home"] .progress-card.with-board .best-game { margin-top: auto; }
-  #app[data-view="home"] .progress-card.with-board .lesson-board { align-self: center; }
-  #app[data-view="home"] .progress-card.with-board .lesson-board { margin: 0; }
-  #app[data-view="home"] .progress-card.with-board .mini { margin-top: 0; }
+  #app[data-view="profile"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  #app[data-view="profile"] .progress-card.with-board .progress-text { display: flex; flex-direction: column; }
+  #app[data-view="profile"] .progress-card.with-board .best-game { margin-top: auto; }
+  #app[data-view="profile"] .progress-card.with-board .lesson-board { align-self: center; }
+  #app[data-view="profile"] .progress-card.with-board .lesson-board { margin: 0; }
+  #app[data-view="profile"] .progress-card.with-board .mini { margin-top: 0; }
   #view > :is(.span, .wide) .recommends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
   #view > :is(.span, .wide) > .btn ~ .btn { margin-top: 8px; }
   #app[data-view="home"] .lessons-teaser { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: center; }
@@ -3146,8 +3146,9 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
    that block keeps the room he needs free. */
 @media (min-width: 960px), (max-height: 500px) and (orientation: landscape) {
   .rec-top { position: relative; margin: -16px -16px 0; padding: 16px; }
-  .rec-top .td-now { min-height: 232px; margin-right: 200px; }
-  .rec-top .rec-banner { position: absolute; top: 0; right: 0; width: auto; height: 264px;
+  .rec-top .td-now { min-height: 232px; margin-right: 230px; }
+  .rec-top .td-road { width: calc(100% - 230px); }
+  .rec-top .rec-banner { position: absolute; top: 0; right: 0; width: auto; height: 330px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
 }
 /* Phone and tablet: the tall picture across the card. Its empty top is cut so the crown (8.6% down) sits
@@ -4676,7 +4677,6 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .change-does { grid-area: does; align-self: end; display: flex; flex-wrap: wrap; gap: 8px; }
 .change-does .btn { width: auto; margin: 0; padding: 8px 16px; }
 .imp-board.opens, #rec-change .change:has([data-do]) .imp-board { cursor: pointer; }
-#rec-change { margin: 0 0 12px; }
 .rec-tile .tile-badge.anew { color: #2b0f0b; background: var(--bad); }
 @media (max-width: 699px) {
   .change { grid-template: "board what" auto "does does" auto / 92px minmax(0, 1fr); gap: 10px 12px; }
@@ -4806,7 +4806,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .me-tabs { padding: 0 12px; }
   .me-tabs button { flex: none; padding: 15px 18px; font-size: 1rem; }
   .me-tabs button[aria-selected="true"]::after { left: 12px; right: 12px; border-radius: 3px 3px 0 0; }
-  #me-overview > :is(#me-charts, .me-import) { grid-column: 1 / -1; }
+  #me-overview > :is(#me-charts, #me-facts, .progress-card, .install-card, .me-import) { grid-column: 1 / -1; }
   #me-overview > .history { grid-column: span 8; }
   #me-overview > .me-aside { grid-column: span 4; }
   .me-aside { gap: 16px; }
@@ -4890,7 +4890,18 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 
 /* Today (today.js): the one button of the home page, and under it the plan of the day with the reason for each step.
    The plan alone stands in the Stats too. */
-.td-now { display: grid; grid-template: "board say" auto "go go" auto "dots dots" auto / 92px minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+.td-now { display: grid; grid-template: "board say" auto "go go" auto "dots dots" auto / 92px minmax(0, 1fr); gap: 12px 14px; align-items: center; }
+.td-road { display: block; width: 100%; margin: 0 0 18px; padding: 62px 18px 0; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
+.td-line { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--card-edge); }
+.td-line i { position: absolute; inset: 0 auto 0 0; width: var(--far); border-radius: 3px; background: var(--accent); }
+.td-me { position: absolute; left: var(--far); bottom: 2px; display: grid; justify-items: center; width: 46px; margin-left: -23px; }
+.td-me svg { display: block; width: 46px; height: 46px; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7)); }
+.td-me b { font-size: 0.86rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.td-signs { display: flex; justify-content: space-between; margin: 7px -18px 0; }
+.td-signs > span { display: grid; justify-items: center; width: 36px; opacity: 0.5; }
+.td-signs > .past { opacity: 1; }
+.td-signs svg { display: block; width: 24px; height: 24px; }
+.td-signs small { font-size: 0.74rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .td-board, .td-pic { position: relative; display: block; }
 .td-board { grid-area: board; }
 .td-say { grid-area: say; align-self: end; min-width: 0; }
@@ -4928,15 +4939,19 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .td-work .bar { height: 5px; margin: 0; }
 .td-work small { color: var(--muted); }
 .td-work.up b { color: var(--good); }
-.td-facts { display: grid; gap: 14px; margin-top: 14px; }
-.td-facts h3 { margin: 6px 0; font-size: 1.1rem; }
+#me-facts { display: grid; gap: 12px; }
+#me-facts[hidden] { display: none; }
+#me-facts > .card { margin: 0; }
+#me-facts .rec-main:not(:has(.rec-board)) { display: block; }
+.me .home-updates h3 { font: 700 1.17rem/1.25 var(--display); letter-spacing: 0; text-transform: none; color: var(--text); margin: 0 0 6px; }
+#me-facts h3 { margin: 6px 0; font-size: 1.1rem; }
 @media (hover: hover) { .td-step:hover, .td-day:hover { background: var(--raised); } }
 @media (min-width: 960px), (max-height: 500px) and (orientation: landscape) {
   .td-now { grid-template: "board say" 1fr "board go" auto "board dots" auto / 220px minmax(0, 460px); gap: 12px 24px; }
   .td-say { align-self: end; }
   .td-say h2 { font-size: 2rem; }
   .td-go .td-btn { flex: 0 1 220px; }
-  .td-facts { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); align-items: start; }
+  #me-facts { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
   .td-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .td-dots { margin: 4px 0 6px; }
   .td-steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }

@@ -30,7 +30,7 @@ function write(v) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (err) { /* this visit only */ }
 }
 
-const themeOf = (p, piece, rank) => ({ key: p.key, part: PART.get(p.key), name: piece.name, side: piece.side, set: piece.set, ids: piece.ids, courses: piece.courses, pic: piece.pic,
+const themeOf = (p, piece, rank) => ({ key: p.key, part: PART.get(p.key), name: piece.name === "Other openings" ? "" : piece.name, side: piece.side, set: piece.set, ids: piece.ids, courses: piece.courses, pic: piece.pic,
   rating: p.rating, lowest: rank === 0, up: (p.trend || {}).state === "better" });
 
 /** The themes of seven days, the one that matters most first. `weak` = weakParts() of today.js, `habit` = { title, ids, pic, share } or null. */
