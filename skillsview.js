@@ -21,9 +21,11 @@ import { shapesOf } from "./planshape.js?v=20261230h";
 import { planOf } from "./planskinds.js?v=20261230h";
 import { miniArrow, stillBoard } from "./pieces.js?v=20261230h";
 import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261230h";
+import { changes } from "./changes.js?v=20261230h";
 import { HABITS } from "./habits.js?v=20261230h";
-import { ratingTiles } from "./skilltiles.js?v=20261230h";
-import { METHODS, PARTS, methods, newestGames, partOf, partOfMistake, ranked, skills } from "./skills.js?v=20261230h";
+import { changeCard, ratingTiles } from "./skilltiles.js?v=20261230h";
+import { newTag } from "./whatsnew.js?v=20261230h";
+import { METHODS, PARTS, approach, methods, newestGames, partOf, partOfMistake, ranked, skills, studied, trends } from "./skills.js?v=20261230h";
 
 const V = "20261230h";
 const WRONG = "#c94f4f", RIGHT = "#2e9e5b";
@@ -201,6 +203,60 @@ const orderFor = (part, piece, results) => {
   return [...order.filter((k) => !wide(k)), ...order.filter(wide)];
 };
 
+// ------------------------------------------------------------ what changed, and another approach
+const day = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const WAY = { course: "a course", puzzles: "puzzles", book: "a book", play: "playing endings out", path: "a lesson" };
+// Why another part comes first when one does not move: what the button says of it.
+const ROUTE = { plans: "Positional play", tactics: "Tactics", loose: "Loose pieces", endgames: "Endgames", openings: "Openings" };
+const WAITS = { openings: ["opening"], loose: ["hanging", "free", "takeback"], tactics: ["fork", "pin", "tactic", "missedMate", "allowedMate"], plans: ["middlegame"], endgames: ["endgame"] };
+const LOW_NAME = { openings: "openings are", loose: "eye for loose pieces is", tactics: "tactics are", plans: "plans are", endgames: "endgames are" };
+
+/**
+ * The cards of what changed, and what they mean for the recommendations: { cards: [{ ...changeCard(), parts, home (belongs on the home page) }],
+ * next (recommend.js picks), done: the parts that got better }. `pieces(key)` = piecesOf() of a part.
+ */
+function changeCards(games, now, index, pieces) {
+  const course = new Map(index.map((c) => [c.id, c])), all = trends(games), cards = [], next = { first: null, also: null, skip: [], not: [] }, better = [];
+  const order = now.parts.filter((p) => p.rating !== null).sort((a, b) => a.exact - b.exact);
+  const round = (x) => Math.round(x * 10) / 10;
+  for (const p of order) {
+    const t = all[p.key], weak = p.key === now.weakest || p.exact <= now.base - 50;
+    const rows = t.was === null ? [] : [{ name: "Winning chances lost per 10 moves", was: round(t.was), now: t.now === null ? null : round(t.now), unit: "%", note: t.state === "better" ? "up" : t.state === "stuck" ? "down" : "" }];
+    const note = `${t.done} exercises since ${day(t.since)} · ${t.games} games since${p.key === "endgames" ? " with an ending" : ""}`;
+    if (t.state === "better") {
+      better.push(p.key);
+      next.skip.push(...WAITS[p.key]);
+      const then = order.find((q) => q.key !== p.key && all[q.key].state !== "better");
+      cards.push({ id: `part:${p.key}`, parts: [p.key], home: 2, tone: "up", badge: "Getting better", title: `Your ${LOW_NAME[p.key]} getting better`, rows, note, does: then ? [{ label: `Next: ${then.name.toLowerCase()}`, open: ["part", then.key] }] : [] });
+    } else if (t.state === "stuck" && weak) {
+      const own = pieces(p.key), kinds = ORDER[p.key].filter((k) => own.some((x) => x.ways[k])), to = approach(p.key, all, kinds);
+      const its = to.way === "part" ? pieces(to.part) : own, how = its.find((x) => (to.way === "part" ? Object.keys(x.ways).length : x.ways[to.method])) || null;
+      const label = to.way === "part" ? ROUTE[to.part] : how ? how.ways[to.method].label : "", tried = t.failed.map((m) => WAY[m]).join(" and ");
+      const ids = its.flatMap((x) => (to.way === "part" ? [x.ways.course, x.ways.book] : [x.ways[to.method]])).filter((w) => w && (w.open[0] === "course" || w.open[0] === "book")).map((w) => w.open[1]);
+      cards.push({ id: `part:${p.key}`, parts: [p.key], home: 0, tone: "anew", badge: "Try another way", title: `${p.name}: no gain yet from ${tried}`, rows, note, pic: how && how.pic, wrong: true,
+        does: to.way === "part" ? [{ label: `Try ${label.toLowerCase()} instead`, open: ["part", to.part] }] : how ? [{ label: `Try ${WAY[to.method]}: ${label}`, open: [...how.ways[to.method].open], name: how.name }] : [] });
+      next.skip.push(...WAITS[p.key]);
+      // What did not help stays out of the picks: with another part everything of this one, else the kinds that were tried.
+      next.not.push(...index.filter((c) => { const w = studied({ k: "course", r: `${c.id}/` }); return w && w.part === p.key && (to.way === "part" || t.failed.includes(w.method)); }).map((c) => c.id));
+      if (!next.first && ids.length) next.first = { why: to.way === "part" ? `Instead of ${p.name.toLowerCase()}` : "Another way", ids: [...new Set(ids)] };
+    }
+  }
+  for (const c of changes(games)) {
+    const title = course.get(c.course), told = c.way === "more" || c.way === "less", r = c.result, v = r ? r.verdict : "";
+    const words = title ? { more: `You play ${title.title} more`, less: `You play ${title.title} less`, same: title.title } : c;
+    const since = c.trained && (c.trained.course ? (course.get(c.trained.course) || { title: "your course" }).title : { puzzles: "puzzles on it", path: "lessons on it", play: "playing endings out", book: "a book on it", course: "a course on it" }[c.trained.method]);
+    const then = c.next.map((id) => course.get(id)).filter((x) => x && !(c.trained && c.trained.course === x.id && c.next.length > 1) && !next.not.includes(x.id))[0];
+    const rows = [{ name: title ? `Share ${c.unit}` : c.unit[0].toUpperCase() + c.unit.slice(1), was: c.was, now: c.now, unit: "%", note: "" }];
+    if (r) rows.push({ name: `Your score ${c.on}`, was: r.was, now: r.now, unit: "%", note: v === "better" ? "up" : v === "worse" ? "down" : "" });
+    cards.push({ id: c.key, parts: c.parts, home: told ? 1 : 9, tone: v === "better" ? "up" : v === "worse" ? "down" : told ? "" : "quiet", badge: told ? "New in your games" : c.way === "early" ? `Too early to say: ${c.games[1]} of 12 games` : "No change yet",
+      title: words[told ? c.way : "same"], pic: c.pic, look: c.pic && { key: c.pic.key, ply: c.pic.ply }, rows,
+      note: c.trained ? `Since you started ${since} (${day(c.since)}): ${c.games[1]} games, set against ${c.games[0]} before` : `Your last ${c.games[1]} games, set against ${c.games[0]} before`,
+      does: then && told ? [{ label: `Next: ${then.title}`, open: [then.group === "book" ? "book" : "course", then.id, ...(then.group === "book" ? [0] : [])] }] : [] });
+    if (told && !next.also && c.next.length) next.also = { why: words[c.way], ids: c.next };
+  }
+  return { cards, next, better };
+}
+
 const DO = { course: (x) => `study ${x} (course)`, path: (x) => `study ${x} (lesson)`, book: (x) => `read ${x}`, play: (x) => `play out ${x}`,
   puzzles: () => "practise puzzles" };
 /**
@@ -217,6 +273,11 @@ export async function forHome(games) {
     p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];
   }
+  const { cards, next, better } = changeCards(games, now, index, (key) => piecesOf(key, games, index, books, shapes));
+  // Training that works moves the advice on to the next part; what stands on the home page is the one card that asks for something.
+  now.focus = (now.parts.filter((p) => p.rating !== null && !better.includes(p.key)).sort((a, b) => a.exact - b.exact)[0] || { key: now.weakest }).key;
+  now.next = next;
+  now.change = cards.filter((c) => c.home < 9).sort((a, b) => a.home - b.home)[0] || null;
   return now;
 }
 
@@ -266,6 +327,7 @@ export async function showImprove(deps, key = null) {
   if (deps.nav() !== nav) return;
   const whole = GAMES[part.key] ? gameParts(games) : null, mine = whole && whole.find((p) => p.key === part.key);
   const pieces = piecesOf(part.key, games, index, books, shapes, deps.habits()), results = whole ? {} : methods(part.key, games);
+  const changed = whole ? [] : changeCards(games, now, index, (key) => (key === part.key ? pieces : piecesOf(key, games, index, books, shapes))).cards.filter((c) => c.parts.includes(part.key));
   // What a piece is: words, and the board of its puzzles with the move to find (puzzles/themes.json).
   const tiles = new Map(sets.flatMap((g) => g.tiles.map((t) => [t.key, { ...t, right: g.id !== "openings" }])));
   const about = (p, i) => {
@@ -276,6 +338,7 @@ export async function showImprove(deps, key = null) {
   deps.view.innerHTML = `${whole ? `<div class="pz-tabs imp-tabs wide">${GAME_PARTS.map((p) => `<button class="side-pick${p.key === part.key ? " on" : ""}" data-skill="${p.key}" aria-pressed="${p.key === part.key}">${p.name}</button>`).join("")}</div>` : `<div class="card wide imp-top">${ratingTiles(now, part.key)}</div>`}
     <section class="imp wide" data-part="${part.key}">
       ${mine ? gamesCard(mine) : ""}
+      ${changed.length ? `<div class="card imp-changes"><h2>Your games before and now${newTag("changes")}</h2><div class="changes">${changed.map((c) => changeCard(c, changeBoard)).join("")}</div></div>` : ""}
       <div class="imp-list">${pieces.length ? pieces.map((p, i) => {
         const order = orderFor(part.key, p, results);
         return `<article class="card imp-piece">${board(p)}
@@ -300,6 +363,10 @@ export async function showImprove(deps, key = null) {
     b.onpointerenter = b.onfocus = () => place(b);
   }
   deps.view.querySelector(".imp").onclick = () => only(null);
+  for (const box of deps.view.querySelectorAll("[data-change]")) {
+    const c = changed.find((x) => x.id === box.dataset.change);
+    wireChange(box, c, deps);
+  }
   for (const b of deps.view.querySelectorAll("[data-look]")) b.onclick = () => { deps.track("improve-game"); deps.open.game(b.dataset.look, Number(b.dataset.ply)); };
   for (const b of deps.view.querySelectorAll("[data-way]")) b.onclick = () => {
     const [i, k] = b.dataset.way.split(":"), p = pieces[Number(i)], [what, ...rest] = p.ways[k].open;
@@ -307,4 +374,19 @@ export async function showImprove(deps, key = null) {
     window.scrollTo(0, 0);
     deps.open[what](p.name, ...rest);
   };
+}
+
+/** The small board on a changeCard(). */
+export const changeBoard = (pic, wrong) => `${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, wrong ? WRONG : RIGHT, pic.side === "b")}</svg>`;
+
+/** The buttons of a changeCard(), and its board, which opens the game it is from. */
+export function wireChange(box, c, deps) {
+  for (const b of box.querySelectorAll("[data-do]")) b.onclick = () => {
+    const { open: [what, ...rest], name = c.title } = c.does[Number(b.dataset.do)];
+    deps.track("change-next");
+    window.scrollTo(0, 0);
+    if (what === "part") deps.part(rest[0]); else deps.open[what](name, ...rest);
+  };
+  const board = c.look && box.querySelector(".imp-board");
+  if (board) { board.classList.add("opens"); board.onclick = () => { deps.track("change-game"); deps.open.game(c.look.key, c.look.ply); }; }
 }

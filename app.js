@@ -24,7 +24,7 @@ import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planF
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261230h";
 import { example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261230h";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261230h";
-import { ratingTiles } from "./skilltiles.js?v=20261230h";
+import { changeCard, ratingTiles } from "./skilltiles.js?v=20261230h";
 import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261230h";
 import { playerProfile } from "./profile.js?v=20261230h";
 import { Chess } from "./chess.js?v=20261230h";
@@ -973,8 +973,12 @@ function openImprove(part = null) {
   state.replay = null;
   state.openings = null;
   state.tactics = null;
+  later(skillsCode, ({ showImprove }) => showImprove(improveDeps(part), part), part ? `/improve/${part}` : "/improve");
+}
+// What that page and the card of what changed in your games (on the home page too) open.
+function improveDeps(part = null) {
   const back = (key, name) => ({ name, go: () => (routes.on ? history.back() : openImprove(key)) });
-  later(skillsCode, ({ showImprove }) => showImprove({ view, loading, setNav, track, noGames, wireNoGames,
+  return { view, loading, setNav, track, noGames, wireNoGames,
     nav: () => navCount,
     games: () => state.games,
     part: (key) => go(() => openImprove(key)),
@@ -994,12 +998,13 @@ function openImprove(part = null) {
       opening: (name, id) => go(() => openOpenings(id)),
       ending: (name, id) => go(() => openEndgames(id)),
       puzzles: (name, key, ids) => go(() => openRun(key, back(part, "Improve"), ids)),
-    } }, part), part ? `/improve/${part}` : "/improve");
+    } };
 }
 
 // What to work on next, on the home page: your rating in each part of the game (before any games, a
 // button per skill), the weak spot that costs you most (a position from your own games, with the move
 // you played), and three courses picked from your rating and your games.
+const changePic = (pic, wrong) => `${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, wrong ? WRONG : MINE, pic.side === "b")}</svg>`;
 async function homeRecommend() {
   // Your rating is the one the Road to 2000 goes by (road.js): by the rating you typed there, else by your games.
   const now = roadStanding(state.games), rating = now ? now.rating : questRating(), site = now ? now.site : "";
@@ -1022,8 +1027,8 @@ async function homeRecommend() {
   const finished = new Set(all.filter((c) => { const s = courseStatus(c); return s.learned === s.total; }).map((c) => c.id));
   let skills = state.games.length ? knownSkills() : null;
   // The courses under it train your weakest part first.
-  const focus = () => { const p = skills && skills.parts.find((x) => x.key === skills.weakest); return p && p.courses ? { why: `${p.name} ${p.rating}`, ids: p.courses } : null; };
-  const tiles = () => coursePicks({ rating, site, top, worst, finished, focus: focus(), has: (id) => byId.has(id), planned: state.planned }).map((p) => {
+  const focus = () => { const p = skills && skills.parts.find((x) => x.key === (skills.focus || skills.weakest)); return p && p.courses ? { why: `${p.name} ${p.rating}`, ids: p.courses } : null; };
+  const tiles = () => coursePicks({ rating, site, top, worst, finished, focus: focus(), has: (id) => byId.has(id), planned: state.planned, next: skills && skills.next }).map((p) => {
     const c = byId.get(p.id), s = courseStatus(c);
     return `<button class="rec-tile" data-rec="${c.id}">
         <span class="rec-cover">${stillBoard(c.cover, c.side)}</span>
@@ -1054,8 +1059,22 @@ async function homeRecommend() {
           <div class="line"><span class="count">${percent(top.share)} of your lost points · ${top.count} mistake${top.count === 1 ? "" : "s"}</span></div></div>
         <button class="btn" id="rec-practise">Practise ${esc(top.name.toLowerCase())}</button></div>
     </div>` : ""}</div>
+    ${skills && skills.change ? `<div id="rec-change">${changeCard(skills.change, changePic)}</div>` : ""}
     <div class="rec-tiles">${tiles()}</div>`;
   box.hidden = false;
+  // What changed in your games, or another approach for a part that stays weak (changes.js). Its buttons come with the code behind it.
+  const changed = document.getElementById("rec-change");
+  if (changed) changed.onclick = (e) => {
+    const c = skills.change, b = e.target.closest("[data-do], .imp-board");
+    if (!c || !b || (!b.dataset.do && !c.look)) return;
+    const at = c.parts[0];
+    later(skillsCode, ({ wireChange }) => {
+      const one = changed.querySelector("[data-change]");
+      if (!one) return;
+      wireChange(one, c, improveDeps(at));
+      b.onclick(e);
+    });
+  };
   // The steps of your plan come from the account a moment later. The card doesn't wait for them, and the page under it stays where it is.
   plannedToday().then((planned) => {
     if (JSON.stringify(planned) === JSON.stringify(state.planned)) return;
@@ -1084,6 +1103,7 @@ async function homeRecommend() {
       if (!box.isConnected || JSON.stringify(now) === JSON.stringify(skills)) return;
       skills = now;
       parts.innerHTML = ratingTiles(skills);
+      if (changed) { changed.style.minHeight = `${changed.offsetHeight}px`; changed.innerHTML = skills && skills.change ? changeCard(skills.change, changePic) : ""; }
       const row = box.querySelector(".rec-tiles");
       row.style.minHeight = `${row.offsetHeight}px`;
       row.innerHTML = tiles();
