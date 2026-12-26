@@ -87,7 +87,7 @@ let box = null;
 /** The form. `then` runs when it closes, filled in or not; `out` is the word on the button that leaves it empty, if there is one. */
 export function openAbout({ then = null, out = "" } = {}) {
   if (box) return;
-  const you = read(), el = document.createElement("dialog");
+  const you = { ...account.snapshot().named, ...read() }, el = document.createElement("dialog");
   const mine = (navigator.language || "").slice(0, 2).toLowerCase();
   let pic = you.pic, step = 1;
   el.className = "card window about";

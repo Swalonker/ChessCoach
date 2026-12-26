@@ -188,6 +188,7 @@ export const NEW = [
   { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
   { id: "best-time", date: "2026-12-26", view: "profile", title: "Profile: when you play your best, and which opponents are worth playing" },
+  { id: "log-in-with", date: "2026-12-26", view: "home", title: "Log in with Google and other accounts you have" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

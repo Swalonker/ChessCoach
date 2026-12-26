@@ -4671,3 +4671,27 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .speed-switch button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .speed-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .st-rating .speed-switch { margin: 8px 0 6px; }
+
+/* Logging in with Google and others (connected.js): the buttons above the forms, and the connected accounts */
+.svc-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.svc { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--radius);
+  font: inherit; font-weight: 600; font-size: 0.92rem; color: #fff; cursor: pointer; }
+.svc svg { flex: none; }
+.svc:disabled { opacity: 0.5; }
+.svc[data-service="google"], .svc[data-service="apple"] { background: #fff; color: #1f1f1f; }
+.svc[data-service="discord"] { background: #5865f2; }
+.svc[data-service="twitch"] { background: #9146ff; }
+.svc[data-service="linkedin_oidc"] { background: #0a66c2; }
+.svc[data-service="facebook"] { background: #0866ff; }
+.svc-list:not(.all) .svc { flex: 1 1 98px; }
+.svc-list:not(.all) .svc:first-child { flex-basis: 100%; font-size: 1rem; }
+.svc-or { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; color: var(--muted); font-size: 0.85rem; }
+.svc-or::before, .svc-or::after { content: ""; flex: 1; height: 1px; background: var(--card-edge); }
+.svc-list.all { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.svc-list.all .svc { justify-content: flex-start; padding-left: 14px; min-width: 0; }
+.svc.on { cursor: default; background: var(--bg) !important; border-color: var(--card-edge); color: var(--text) !important; }
+.svc.on span { flex: 1; min-width: 0; }
+.svc.on small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc.on .link { padding: 8px 4px; font-size: 0.88rem; }
+.svc.on i { color: var(--good); font-style: normal; font-weight: 700; }
+.svc-host:not(:empty) { margin-top: 12px; }
