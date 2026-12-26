@@ -60,9 +60,9 @@ ${MARK}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   ${block}
-  <meta name="theme-color" content="#171512">
+  <meta name="theme-color" content="#17130f">
   <link rel="icon" type="image/png" href="/favicon.png?v=2">
-  <style>html { background: #171512; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
   <script>
     // Goes on as index.html, which shows this address, and keeps the title and picture above.
     (function () {
