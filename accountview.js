@@ -6,6 +6,7 @@
 
 import * as account from "./account.js?v=20261230m";
 import { LEVELS, strength } from "./passwords.js?v=20261230m";
+import { drawConnected, serviceButtons, whyNot } from "./connected.js?v=20261230m";
 import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261230m";
 
 function esc(text) {
@@ -88,6 +89,8 @@ export function drawAccount(page, { toast, gameCount }, start, say = "") {
   if (stop) stop();
   mode = start;
   note = say;
+  const back = account.cameBack(false);
+  if (back && back.error) note = whyNot(back);
 
   let drawn = "", person = "";
   const draw = (snap) => {
@@ -161,7 +164,7 @@ function signedOut(page, gameCount, redraw) {
       <h2>Create your account</h2>
       <p class="muted${games ? "" : " known"}">${esc(keep)}</p>
       ${tabs}
-      <form novalidate>${noteLine}
+      <form novalidate>${noteLine}<div class="svc-slot"></div>
         ${field("acct-username", "Username", NAME, "Letters, digits, _ or -. Other players see it.")}
         ${field("acct-email", "Email", EMAIL, "Only used to log in. Nobody else sees it.")}
         ${twice("Password")}
@@ -182,7 +185,7 @@ function signedOut(page, gameCount, redraw) {
       <h2>Log in</h2>
       <p class="muted known">Your games, puzzles and progress follow you to every device you log in on.</p>
       ${tabs}
-      <form novalidate>${noteLine}
+      <form novalidate>${noteLine}<div class="svc-slot"></div>
         ${field("acct-email", "Email", EMAIL)}
         ${field("acct-password", "Password", pass("current-password"))}
         <p class="form-error" role="alert" hidden></p>
@@ -201,6 +204,7 @@ function signedOut(page, gameCount, redraw) {
     if (forgot) forgot.onclick = () => { mode = "reset"; note = ""; redraw(); };
   }
   keepMail(page);
+  serviceButtons(page.querySelector(".svc-slot"), page.querySelector(".form-error"));
   for (const tab of page.querySelectorAll(".acct-tabs button")) {
     tab.onclick = () => { mode = tab.dataset.mode; note = ""; redraw(); };
   }
@@ -298,6 +302,7 @@ function signedIn(page, snap, toast, gameCount, redraw) {
         <button class="btn secondary" id="acct-out">Log out</button>
       </div>
     </div>
+    <div class="svc-host"></div>
     <details class="card acct-more"><summary>Change username or password</summary>
       <form novalidate id="acct-name-form">
         ${field("acct-username", "Username", `${NAME} value="${esc(snap.username)}"`, "3 to 20 letters, digits, _ or -.")}
@@ -321,6 +326,7 @@ function signedIn(page, snap, toast, gameCount, redraw) {
     </details>`;
 
   wireCard(page);
+  drawConnected(page.querySelector(".svc-host"), toast);
   document.getElementById("acct-sync").onclick = async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
