@@ -198,6 +198,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-26", "home", "Try puzzles, a lesson, a game and your own games before you make an account"],
   ["2026-12-26", "profile", "Importing your games from Lichess works again"],
   ["2026-12-26", "home", "Settings: move the pieces by tapping squares, by dragging, or both"],
   ["2026-12-26", "profile", "Your rating chart shows every speed you play: rapid, blitz and bullet, each on its own line"],

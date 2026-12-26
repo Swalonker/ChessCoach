@@ -21,14 +21,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261230m";
-import { Chess } from "./chess.js?v=20261230m";
-import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261230m";
-import { PIECES, miniArrow } from "./pieces.js?v=20261230m";
-import * as path from "./learnpath.js?v=20261230m";
-import { OPENINGS } from "./openingsdata.js?v=20261230m";
+import * as core from "./core.js?v=20261230n";
+import { Chess } from "./chess.js?v=20261230n";
+import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261230n";
+import { PIECES, miniArrow } from "./pieces.js?v=20261230n";
+import * as path from "./learnpath.js?v=20261230n";
+import { OPENINGS } from "./openingsdata.js?v=20261230n";
 
-const V = "20261230m";
+const V = "20261230n";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -743,7 +743,7 @@ function showMaster(n) {
   const guessFrom = Math.max(bookEnd, Math.min(16, list.length - 10));
   const s = { at: 0, guess: false, found: 0, asked: 0, tries: 0, timer: null };
   const mineAt = (k) => (k % 2 === 0) === (o.side === "w");
-  app.setNav("openings", { deep: true });
+  app.setNav("openings", { deep: true, tries: ["openings", o.id] });
   document.getElementById("app").dataset.view = "puzzle";
   document.getElementById("app").dataset.layout = "theme";      // no tabs on a phone, as on the page it came from
   app.view.innerHTML = `<div class="puzzle open-master"><div class="stage">

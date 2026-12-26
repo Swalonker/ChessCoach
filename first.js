@@ -2,9 +2,9 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES, boardRow } from "./pieces.js?v=20261230m";
+import { PIECES, boardRow } from "./pieces.js?v=20261230n";
 
-const V = "20261230m";
+const V = "20261230n";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -142,7 +142,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
-  import("./coursesview.js?v=20261230m").catch(() => {});
+  import("./coursesview.js?v=20261230n").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
@@ -297,7 +297,7 @@ if (atHome && newcomer()) {
     ])}<figure><img src="art/ai-coach.webp?v=${V}" width="336" height="336" alt=""><figcaption>A coach at your level</figcaption></figure></div>
     <p class="early-free">Free for early members</p>
     <button class="btn" data-form="create">Create a free account</button>
-    <button class="btn secondary" data-form="">Look around first</button>
+    <button class="btn secondary" data-form="">Try it first</button>
     <p class="welcome-foot"><button class="link" data-form="login">Log in</button><a class="link" href="about.html">About e4c5</a></p>`;
   box.onclick = (event) => {
     const button = event.target.closest("[data-form]"), form = button ? button.dataset.form : "";
