@@ -2,9 +2,9 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES, boardRow } from "./pieces.js?v=20261230u";
+import { PIECES, boardRow } from "./pieces.js?v=20261230z";
 
-const V = "20261230u";
+const V = "20261230z";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -142,7 +142,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
-  import("./coursesview.js?v=20261230u").catch(() => {});
+  import("./coursesview.js?v=20261230z").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
@@ -294,7 +294,7 @@ if (atHome && newcomer()) {
     <div class="welcome-row">${boardRow([
       { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", side: "w", marks: [{ uci: "h5f7", color: blue }], word: "Your own mistakes as puzzles" },
       { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", marks: [{ uci: "e2e4", color: blue }, { uci: "c7c5", color: orange }], word: "Openings, endgames and whole books" },
-    ])}<figure><img src="art/ai-coach.webp?v=${V}" width="336" height="336" alt=""><figcaption>A coach at your level</figcaption></figure></div>
+    ])}<figure><img src="art/champions/jose-capablanca.webp?v=${V}" width="200" height="200" alt=""><figcaption>A coach at your level</figcaption></figure></div>
     <p class="early-free">Free for early members</p>
     <button class="btn" data-form="create">Create a free account</button>
     <button class="btn secondary" data-form="">Try it first</button>

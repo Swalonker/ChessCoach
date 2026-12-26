@@ -15,9 +15,9 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261230u";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261230u";
-import { Position } from "./position.js?v=20261230u";
+import { logAttempt } from "./traininglog.js?v=20261230z";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261230z";
+import { Position } from "./position.js?v=20261230z";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -37,13 +37,15 @@ function read() {
 function write(v) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (err) { /* a convenience only */ }
 }
+/** Whether the training was done on a day ("2026-12-26"): kept for the last four weeks. */
+export const trainedOn = (day) => { const { days, day: last } = read(); return last === day || (days || []).includes(day); };
 /** Whether today's routine is done. */
 export const doneToday = () => read().day === dayOf();
 // The numbers are kept with a day, so a new step gets the next one; ORDER says where it comes.
 export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game", "Your games"];
 const PUZZLES = 3, QUIZ = 4;
 export const GAME = 5, OWN = 6;
-const ORDER = [0, OWN, 1, 2, 3, 4, GAME], OWN_PUZZLES = 3;
+const ORDER = [0, OWN, 1, 2, 3, 4, GAME], OWN_PUZZLES = 3, OWN_DAY = 5;
 
 // Today's routine, kept at every step: { day, s (its state) }. s.did = { step: the picture it left }.
 function todays() {
@@ -176,13 +178,14 @@ async function pickOpening(road) {
   let index = [];
   try { index = await loadIndex(); } catch (err) { return null; }
   // Openings only: a book is read in its own order, and endings have their own stage.
-  const openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
+  const now = Date.now(), recent = read().seen || {}, lately = (id) => recent[id] > now - 3 * 864e5;
+  let openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
+  // On a day about an opening it is that one, as long as it has a line you did not just see.
+  const about = openings.filter((c) => ((road && road.about) || []).includes(c.id) && c.lines.some((l) => !lately(l.id)));
+  if (about.length) openings = about.slice(0, 1);
   // The openings of your road come first among the new ones, one at a time.
   const train = road || null;
   const onRoad = train ? openings.filter((c) => (train.courses || []).includes(c.id)) : [];
-  const now = Date.now();
-  const recent = read().seen || {};
-  const lately = (id) => recent[id] > now - 3 * 864e5;
   // Lines due for review come first (one of the most overdue); otherwise a line you
   // know or a new line, picked at random, skipping what the routine showed lately.
   const started = openings.filter((c) => c.lines.some((l) => known(l.id)));
@@ -232,12 +235,12 @@ async function pickOpening(road) {
 }
 /** Today's opening, picked once so that the page can show it before you start: { course, line, met ({ games, score } of yours against it, when it answers what your opponents play) }, or null without a connection. */
 export async function todaysOpening(road) {
-  const kept = read().next, today = dayOf();
-  const choice = kept && kept.day === today ? kept : await pickOpening(road);
+  const kept = read().next, today = dayOf(), about = ((road && road.about) || []).join();
+  const choice = kept && kept.day === today && (kept.about || "") === about ? kept : await pickOpening(road);
   if (!choice) return null;
   try {
     const course = await loadCourse(choice.course), line = course.lines.find((l) => l.id === choice.line) || course.lines[0];
-    if (choice !== kept) write({ ...read(), next: { day: today, course: course.id, line: line.id, met: choice.met } });
+    if (choice !== kept) write({ ...read(), next: { day: today, course: course.id, line: line.id, met: choice.met, about } });
     return { course, line, met: choice.met || null };
   } catch (err) { return null; }
 }
@@ -263,6 +266,7 @@ export function linePicture({ course, line }, name) {
  *   over()                          nothing left to do: back to the routine's page
  *   puzzles(level, n)               the n-th puzzle, of a pack level ({ id, fen, moves, rating, themes, before })
  *   own()                           ids of your own mistakes to practise, the one that matters most first
+ *   ownDay()                        today is about your habit: more of them
  *   ownPuzzle(id)                   one of them as a puzzle, or null when it is gone
  *   ownTried(id, clean)             how it went
  *   ownAsk()                        the question that belongs to your habit, or ""
@@ -278,7 +282,7 @@ export function createRoutine(deps) {
   s.start = s.level;
   s.peak = s.level;
   Object.assign(s, todays());
-  if (!s.own) s.own = Object.keys(s.did).length ? [] : deps.own().slice(0, OWN_PUZZLES);      // a day begun without it stays as it was
+  if (!s.own) s.own = Object.keys(s.did).length ? [] : deps.own().slice(0, deps.ownDay && deps.ownDay() ? OWN_DAY : OWN_PUZZLES);      // a day begun without it stays as it was
   const passed = new Set();       // steps that could not load: not asked for again
 
   const keepRun = () => write({ ...read(), run: { day: dayOf(), s } });
@@ -471,7 +475,8 @@ export function createRoutine(deps) {
   }
 
   function dayDone() {
-    write({ ...read(), day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: mood(), elo: gameElo(), at: Date.now() } });
+    const had = read();
+    write({ ...had, days: [...new Set([...(had.days || []), dayOf()])].slice(-28), day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: mood(), elo: gameElo(), at: Date.now() } });
     practised("");
   }
 

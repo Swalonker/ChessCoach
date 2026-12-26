@@ -11,12 +11,12 @@
 // The page behind it is skillsview.js, and what works for you best (courses, puzzles, books or
 // endings) is methods() below: how well a part went in the games after each kind of study.
 
-import { gameMoves } from "./position.js?v=20261230u";
-import { categoryOf } from "./weakspots.js?v=20261230u";
-import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261230u";
-import { attempts } from "./traininglog.js?v=20261230u";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261230u";
-import { COST } from "./skillsusual.js?v=20261230u";
+import { gameMoves } from "./position.js?v=20261230z";
+import { categoryOf } from "./weakspots.js?v=20261230z";
+import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261230z";
+import { attempts } from "./traininglog.js?v=20261230z";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261230z";
+import { COST } from "./skillsusual.js?v=20261230z";
 
 /** The parts, in the order of a game. */
 export const PARTS = SKILL_NAMES.map(([key, name]) => ({ key, name }));
@@ -257,6 +257,8 @@ export function trends(games, log = attempts(), now = Date.now()) {
 }
 
 // Where a part that does not move may really be decided, the likeliest first.
+/** The part that comes before one that does not move. */
+export const behind = (part) => ROUND[part][0];
 const ROUND = { openings: ["plans", "tactics"], loose: ["tactics", "plans"], tactics: ["loose", "plans"], plans: ["tactics", "endgames"], endgames: ["plans", "tactics"] };
 /**
  * Another approach for a part that stays weak: { way: "method", method } first, another way to study the same thing; after two

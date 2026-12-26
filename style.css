@@ -381,12 +381,12 @@ a.recommend .why { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem;
   #app[data-view] #view > .card.lesson > .lesson-board { align-self: start; }
 
   /* Wide cards use the width: text beside the board, text beside the buttons. */
-  #app[data-view="home"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
-  #app[data-view="home"] .progress-card.with-board .progress-text { display: flex; flex-direction: column; }
-  #app[data-view="home"] .progress-card.with-board .best-game { margin-top: auto; }
-  #app[data-view="home"] .progress-card.with-board .lesson-board { align-self: center; }
-  #app[data-view="home"] .progress-card.with-board .lesson-board { margin: 0; }
-  #app[data-view="home"] .progress-card.with-board .mini { margin-top: 0; }
+  #app[data-view="profile"] .progress-card.with-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  #app[data-view="profile"] .progress-card.with-board .progress-text { display: flex; flex-direction: column; }
+  #app[data-view="profile"] .progress-card.with-board .best-game { margin-top: auto; }
+  #app[data-view="profile"] .progress-card.with-board .lesson-board { align-self: center; }
+  #app[data-view="profile"] .progress-card.with-board .lesson-board { margin: 0; }
+  #app[data-view="profile"] .progress-card.with-board .mini { margin-top: 0; }
   #view > :is(.span, .wide) .recommends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
   #view > :is(.span, .wide) > .btn ~ .btn { margin-top: 8px; }
   #app[data-view="home"] .lessons-teaser { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: center; }
@@ -4676,7 +4676,6 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .change-does { grid-area: does; align-self: end; display: flex; flex-wrap: wrap; gap: 8px; }
 .change-does .btn { width: auto; margin: 0; padding: 8px 16px; }
 .imp-board.opens, #rec-change .change:has([data-do]) .imp-board { cursor: pointer; }
-#rec-change { margin: 0 0 12px; }
 .rec-tile .tile-badge.anew { color: #2b0f0b; background: var(--bad); }
 @media (max-width: 699px) {
   .change { grid-template: "board what" auto "does does" auto / 92px minmax(0, 1fr); gap: 10px 12px; }
@@ -4806,7 +4805,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .me-tabs { padding: 0 12px; }
   .me-tabs button { flex: none; padding: 15px 18px; font-size: 1rem; }
   .me-tabs button[aria-selected="true"]::after { left: 12px; right: 12px; border-radius: 3px 3px 0 0; }
-  #me-overview > :is(#me-charts, .me-import) { grid-column: 1 / -1; }
+  #me-overview > :is(#me-charts, #me-facts, .progress-card, .install-card, .me-import) { grid-column: 1 / -1; }
   #me-overview > .history { grid-column: span 8; }
   #me-overview > .me-aside { grid-column: span 4; }
   .me-aside { gap: 16px; }
@@ -4970,7 +4969,18 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 
 /* Today (today.js): the one button of the home page, and under it the plan of the day with the reason for each step.
    The plan alone stands in the Stats too. */
-.td-now { display: grid; grid-template: "board say" auto "board go" 1fr "dots dots" auto / 92px minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+.td-now { display: grid; grid-template: "board say" auto "go go" auto "dots dots" auto / 92px minmax(0, 1fr); gap: 12px 14px; align-items: center; }
+.td-road { display: block; width: 100%; margin: 14px 0 0; padding: 62px 18px 0; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
+.td-line { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--card-edge); }
+.td-line i { position: absolute; inset: 0 auto 0 0; width: var(--far); border-radius: 3px; background: var(--accent); }
+.td-me { position: absolute; left: var(--far); bottom: 2px; display: grid; justify-items: center; width: 46px; margin-left: -23px; }
+.td-me svg { display: block; width: 46px; height: 46px; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7)); }
+.td-me b { font-size: 0.86rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.td-signs { display: flex; justify-content: space-between; margin: 7px -18px 0; }
+.td-signs > span { display: grid; justify-items: center; width: 36px; opacity: 0.5; }
+.td-signs > .past { opacity: 1; }
+.td-signs svg { display: block; width: 24px; height: 24px; }
+.td-signs small { font-size: 0.74rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .td-board, .td-pic { position: relative; display: block; }
 .td-board { grid-area: board; }
 .td-say { grid-area: say; align-self: end; min-width: 0; }
@@ -4980,33 +4990,49 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .td-name { color: var(--muted); }
 .td-go { grid-area: go; display: flex; flex-wrap: wrap; gap: 8px; }
 .td-go .btn { flex: 1 1 auto; width: auto; margin: 0; padding: 10px 16px; text-align: center; text-decoration: none; }
-.td-go .td-btn { flex-basis: 100%; padding: 15px 20px; font-size: 1.15rem; }
+.td-go .td-btn { flex: 1 1 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 11px 12px; }
+.td-btn b { font-family: var(--display); font-size: 1.35rem; line-height: 1.15; }
+.td-btn small { font-size: 0.78rem; font-weight: 500; opacity: 0.8; }
 .td-dots { grid-area: dots; display: flex; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
 .td-dots li { flex: 1; height: 5px; border-radius: 3px; background: var(--card-edge); }
 .td-dots .done { background: var(--good); }
 .td-dots .now { background: var(--accent); }
 .td-plan > h3, .td-based { margin: 22px 0 10px; font-size: 1.05rem; }
 #st-plan .td-plan > h3 { margin-top: 0; }
-.td-steps { display: grid; gap: 6px; }
-.td-step { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; min-width: 0; margin: 0; padding: 6px; font: inherit; text-align: left; color: var(--text);
+.td-steps, .td-week { display: grid; gap: 6px; }
+.td-step, .td-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; min-width: 0; margin: 0; padding: 6px; font: inherit; text-align: left; color: var(--text);
   background: none; border: 0; border-radius: var(--radius); cursor: pointer; }
 .td-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .td-what b { display: flex; align-items: center; font-size: 0.95rem; line-height: 1.2; }
 .td-what .td-name { overflow: hidden; font-size: 0.86rem; line-height: 1.25; }
 .td-what small { font-size: 0.78rem; line-height: 1.25; color: var(--muted); }
 .td-what .bar { height: 5px; margin: 3px 0 1px; }
-.td-step.next { background: var(--raised); }
-.td-step.next .mini-board { box-shadow: 0 0 0 2px var(--accent); }
-.td-step.done .rt-no { min-width: 16px; height: 16px; border-radius: 4px; font-size: 0.66rem; background: var(--good); color: var(--accent-ink); }
-.td-step.done .td-pic { opacity: 0.6; }
-@media (hover: hover) { .td-step:hover { background: var(--raised); } }
+.td-step.next, .td-day.today { background: var(--raised); }
+.td-step.next .mini-board, .td-day.today .mini-board { box-shadow: 0 0 0 2px var(--accent); }
+.td-step.done .rt-no, .td-day.done .rt-no { min-width: 16px; height: 16px; border-radius: 4px; font-size: 0.66rem; background: var(--good); color: var(--accent-ink); }
+.td-step.done .td-pic, .td-day:is(.done, .missed) .td-pic { opacity: 0.6; }
+.td-day.missed .td-what { opacity: 0.6; }
+.td-day.today .td-what small:first-child { color: var(--accent); }
+.td-works { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.td-work { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 12px; font: inherit; text-align: left; color: var(--text); background: var(--raised); border: 0; border-radius: var(--radius); cursor: pointer; }
+.td-work .bar { height: 5px; margin: 0; }
+.td-work small { color: var(--muted); }
+.td-work.up b { color: var(--good); }
+#me-facts { display: grid; gap: 12px; }
+#me-facts[hidden] { display: none; }
+#me-facts > .card { margin: 0; }
+#me-facts .rec-main:not(:has(.rec-board)) { display: block; }
+.me .home-updates h3 { font: 700 1.17rem/1.25 var(--display); letter-spacing: 0; text-transform: none; color: var(--text); margin: 0 0 6px; }
+#me-facts h3 { margin: 6px 0; font-size: 1.1rem; }
+@media (hover: hover) { .td-step:hover, .td-day:hover { background: var(--raised); } }
 @media (min-width: 960px), (max-height: 500px) and (orientation: landscape) {
   .td-now { grid-template: "board say" 1fr "board go" auto "board dots" auto / 220px minmax(0, 460px); gap: 12px 24px; }
   .td-say { align-self: end; }
   .td-say h2 { font-size: 2rem; }
-  .td-go .btn { flex: 0 1 auto; }
-  .td-go .td-btn { min-width: 260px; }
+  .td-go .td-btn { flex: 0 1 220px; }
+  #me-facts { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .td-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .td-dots { margin: 4px 0 6px; }
   .td-steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-  .td-step { grid-template: auto 1fr / minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; }
+  .td-step, .td-day { grid-template: auto 1fr / minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; }
 }
