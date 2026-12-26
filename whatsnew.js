@@ -195,6 +195,7 @@ export const NEW = [
   { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
   { id: "one-plan", date: "2026-12-26", view: "profile", title: "Your plan follows your weakest parts, plans and openings included" },
   { id: "one-button", date: "2026-12-26", view: "home", title: "Home: one button for today's training, then your game, with your plan and the reason for each step" },
+  { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

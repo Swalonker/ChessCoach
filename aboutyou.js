@@ -2,9 +2,11 @@
 // A new account fills it in right away (two short screens), an older one is asked on a quiet page and may say Later.
 // The answers are one setting, chess-coach.about-you, so account.js saves them to the account like the others.
 // Nobody but you sees them on the site. How many people gave which answer: analytics.about_people in supabase/.
-import * as account from "./account.js?v=20261230r";
+import * as account from "./account.js?v=20261230u";
 
 const KEY = "chess-coach.about-you", LATER = "e4c5.about-later";
+const LOOK = "chess-coach.profile-look";  // how your profile looks: a setting of its own, so it goes along with the account too
+const V = "20261230u";
 const DAY = 24 * 60 * 60 * 1000;
 const PICTURE = 256;                       // the side of the saved picture in pixels, about 15 kB
 export const WORK = { school: "At school", study: "Studying", work: "Working", retired: "Retired", other: "Something else" };
@@ -30,19 +32,54 @@ export function read() {
 }
 export const filled = () => Boolean(read().first);
 
+// The characters you can be instead of a photo: drawings of this site, nobody who exists.
+export const AVATARS = `rook-general red-knight knight-prodigy ice-queen detective mathematician trickster pawn-juggler quiet-scholar grand-dame
+  sacrifice-artist storm-bringer silent-dragon endgame-wizard endgame-empress gambit-rogue gambit-duchess time-master phoenix-prodigy iron-defender
+  desert-oracle theory-professor speed-racer old-guard`.split(/\s+/);
+export const COVERS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];      // "0" = the time machine, the rest a painting of an era
+export const PIECE_NAMES = { k: "King", q: "Queen", r: "Rook", b: "Bishop", n: "Knight", p: "Pawn" };
+export const avatarUrl = (id, small = false) => `art/${id}${small ? "-s" : ""}.webp?v=${V}`;
+export const coverUrl = (id, small = false) => `art/story-banner${id === "0" ? "" : `-${id}`}${small ? "-s" : ""}.webp?v=${V}`;
+
+/** How you made your profile look: {cover, avatar, opening, champion, piece}. Only what this site knows comes back. */
+export function readLook() {
+  let look = null;
+  try { look = JSON.parse(localStorage.getItem(LOOK)); } catch (err) { /* nothing yet */ }
+  look = look && typeof look === "object" ? look : {};
+  const word = (value) => (typeof value === "string" && /^[a-z0-9-]{1,40}$/.test(value) ? value : "");
+  return {
+    cover: COVERS.includes(look.cover) ? look.cover : "",          // "" = no cover
+    avatar: AVATARS.includes(look.avatar) ? look.avatar : "", opening: word(look.opening), champion: word(look.champion),
+    piece: Object.hasOwn(PIECE_NAMES, look.piece) ? look.piece : "",
+  };
+}
+/** Keep it. False when the browser has no room. */
+export function saveLook(look) {
+  try { localStorage.setItem(LOOK, JSON.stringify({ ...look, at: Date.now() })); return true; } catch (err) { return false; }
+}
+/** Your few words, changed on their own (the rest of your answers stays). */
+export function saveBio(bio) {
+  try { localStorage.setItem(KEY, JSON.stringify({ ...read(), bio: String(bio).trim().slice(0, BIO), at: Date.now() })); return true; } catch (err) { return false; }
+}
+export const BIO = 300;
+
 function face(you, cls = "") {
   const letter = (you.first || account.snapshot().username || "?").trim().charAt(0).toUpperCase();
-  return `<span class="about-face ${cls}">${you.pic ? `<img src="${you.pic}" alt="">` : `<b aria-hidden="true">${esc(letter)}</b>`}</span>`;
+  const avatar = "avatar" in you ? you.avatar : readLook().avatar;        // a character you chose stands in for the photo
+  return `<span class="about-face ${cls}">${avatar ? `<img src="${avatarUrl(avatar, cls === "small")}" alt="">` : you.pic ? `<img src="${you.pic}" alt="">` : `<b aria-hidden="true">${esc(letter)}</b>`}</span>`;
 }
+/** A face for the form that changes it: `avatar` and `pic` as they are chosen there. */
+export const faceOf = (choice, cls = "") => face({ ...read(), ...choice }, cls);
 
 /** Your picture for the button in the header, or nothing. */
-export const smallFace = () => (read().pic ? face(read(), "small") : "");
+export const smallFace = () => (read().pic || readLook().avatar ? face(read(), "small") : "");
 
 /** What the Profile page shows of you: name, facts, bio and your picture (or your first letter). */
 export function aboutMe() {
   const you = account.known() ? read() : {};
   const facts = [you.country && called("region", you.country), you.language && called("language", you.language), WORK[you.work], GOAL[you.goal]].filter(Boolean);
-  return { name: [you.first, you.last].filter(Boolean).join(" "), facts, bio: you.bio || "", pic: Boolean(you.pic), face: face(you) };
+  const look = account.known() ? readLook() : { cover: "", avatar: "", opening: "", champion: "", piece: "" };
+  return { name: [you.first, you.last].filter(Boolean).join(" "), facts, bio: you.bio || "", pic: Boolean(you.pic || look.avatar), face: face({ ...you, avatar: look.avatar }), look };
 }
 
 /** The card with your details. `edit` in it (data-about) opens the form: wireCard. */
@@ -67,7 +104,7 @@ export function wireCard(root) {
 }
 
 // A picture from the phone or the computer: its middle, small, without the place and time a camera writes in it.
-async function shrink(file) {
+export async function shrink(file) {
   const url = URL.createObjectURL(file), img = new Image();
   try {
     img.src = url;
@@ -95,7 +132,7 @@ export function openAbout({ then = null, out = "" } = {}) {
   if (box) return;
   const you = { ...account.snapshot().named, ...read() }, el = document.createElement("dialog");
   const mine = (navigator.language || "").slice(0, 2).toLowerCase();
-  let pic = you.pic, step = 1;
+  let pic = you.pic, step = 1, photo = false;
   el.className = "card window about";
   el.setAttribute("aria-label", "About you");
   el.innerHTML = `<form novalidate>
@@ -117,7 +154,7 @@ export function openAbout({ then = null, out = "" } = {}) {
         ${chips("work", WORK, you.work)}
         <h3>What brings you to chess?</h3>
         ${chips("goal", GOAL, you.goal)}
-        <label class="field">A few words about you<textarea name="bio" rows="2" maxlength="160" placeholder="Optional">${esc(you.bio || "")}</textarea></label>
+        <label class="field">A few words about you<textarea name="bio" rows="3" maxlength="${BIO}" placeholder="Optional">${esc(you.bio || "")}</textarea></label>
       </section>
       <p class="form-error" role="alert" hidden></p>
       <button class="btn" type="submit">Next</button>
@@ -156,7 +193,8 @@ export function openAbout({ then = null, out = "" } = {}) {
     if (!file) return;
     try {
       pic = await shrink(file);
-      el.querySelector(".about-pick .about-face").outerHTML = face({ pic }, "big");
+      photo = true;
+      el.querySelector(".about-pick .about-face").outerHTML = face({ pic, avatar: "" }, "big");
       el.querySelector(".about-pick .link").textContent = "Change your picture";
       wrong("");
     } catch (err) { wrong("This picture does not open here. Try a JPG or PNG."); }
@@ -176,6 +214,7 @@ export function openAbout({ then = null, out = "" } = {}) {
     if (!answers.goal) return wrong("What brings you to chess? Pick one.");
     try { localStorage.setItem(KEY, JSON.stringify({ ...answers, pic, at: Date.now() })); }
     catch (err) { return wrong("There is no room left in this browser to save this."); }
+    if (photo && readLook().avatar) saveLook({ ...readLook(), avatar: "" });        // a new photo takes the character's place
     close();
   };
   const back = () => {
