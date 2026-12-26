@@ -57,7 +57,7 @@ export const NEW = [
   { id: "story-hint", date: "2026-12-17", view: "quest" },
   { id: "plan-steps", date: "2026-12-17", view: "courses", title: "Courses: tick off an opening's plan step by step" },
   { id: "story-board-fold", date: "2026-12-17", view: "quest" },
-  { id: "story-era-banner", date: "2026-12-17", view: "quest", title: "Story: a painting for each of the 19 eras" },
+  { id: "story-era-banner", date: "2026-12-17", view: "quest", title: "Story: a painting for every era" },
   { id: "story-board-plays", date: "2026-12-17", view: "quest", title: "Story: every era open, its opening on a board" },
   { id: "course-quiz", date: "2026-12-17", view: "courses", title: "Opening quizzes on board pictures" },
   { id: "book-principles", date: "2026-12-18", view: "board", title: "Book principles on the analysis board" },

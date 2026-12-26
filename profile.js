@@ -5,8 +5,8 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { gameMoves } from "./position.js?v=20261229x";
-import { drillIds } from "./strategy.js?v=20261229x";
+import { gameMoves } from "./position.js?v=20261229y";
+import { drillIds } from "./strategy.js?v=20261229y";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
 const cache = new Map();
@@ -104,7 +104,7 @@ const TYPES = {
   },
 };
 
-// The world champions, placed on the three style meters
+// The world champions from Steinitz to Fischer (nobody who is alive), placed on the three style meters
 // (initiative, sharpness, simplifying) and given the style they stand for.
 const CHAMPIONS = [
   ["wilhelm-steinitz", "Wilhelm Steinitz", [40, 45, 55], "positional"],
@@ -118,14 +118,6 @@ const CHAMPIONS = [
   ["tigran-petrosian", "Tigran Petrosian", [25, 30, 50], "positional"],
   ["boris-spassky", "Boris Spassky", [70, 60, 45], "attacker"],
   ["bobby-fischer", "Bobby Fischer", [68, 65, 55], "tactician"],
-  ["anatoly-karpov", "Anatoly Karpov", [40, 35, 60], "positional"],
-  ["garry-kasparov", "Garry Kasparov", [88, 80, 35], "attacker"],
-  ["vladimir-kramnik", "Vladimir Kramnik", [40, 40, 75], "strategist"],
-  ["viswanathan-anand", "Viswanathan Anand", [65, 80, 45], "tactician"],
-  ["magnus-carlsen", "Magnus Carlsen", [52, 48, 80], "strategist"],
-  ["ding-liren", "Ding Liren", [45, 50, 55], "allrounder"],
-  ["gukesh-dommaraju", "Gukesh Dommaraju", [62, 75, 45], "tactician"],
-  ["javokhir-sindarov", "Javokhir Sindarov", [70, 78, 40], "tactician"],
 ].map(([id, name, at, type]) => ({ id, name, at, type }));
 
 /** The world champion closest to these meter values; a shared style label counts. */

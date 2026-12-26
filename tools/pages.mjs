@@ -69,7 +69,7 @@ export function pages() {
       facts: `${books.length} chess books on a board`, board: cover((books.find((c) => c.id === "book-nimzowitsch") || books[0]).id),
       faces: [...new Set(books.map(face).filter(Boolean))].slice(0, 6) },
     { path: "/story", name: "Story", title: "Chess history, one champion at a time · e4c5", picture: "story", kicker: "Chess history",
-      about: "Travel through chess history and learn from every world champion: their openings, their endgames and their best ideas.",
+      about: "Travel through chess history and learn from the world champions, from Steinitz to Fischer: their openings, their endgames and their best ideas.",
       facts: "One champion at a time", art: "art/scene-1-1.webp" },
     { path: "/puzzles", name: "Puzzles", title: "Chess puzzles by theme · e4c5", picture: "puzzles", kicker: "Train",
       about: `${count(Math.floor(packs.puzzles / 1000) * 1000)} chess puzzles from Lichess by theme and at your level, beside the ones from your own games.`,
