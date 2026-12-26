@@ -5,14 +5,14 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261230y";
-import { PIECES, stillBoard } from "./pieces.js?v=20261230y";
-import { board as picture, LOOK } from "./routineview.js?v=20261230y";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261230y";
-import { siteName } from "./sites.js?v=20261230y";
-import { HABIT } from "./week.js?v=20261230y";
+import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231b";
+import { PIECES, stillBoard } from "./pieces.js?v=20261231b";
+import { board as picture, LOOK } from "./routineview.js?v=20261231b";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261231b";
+import { siteName } from "./sites.js?v=20261231b";
+import { HABIT } from "./week.js?v=20261231b";
 
-export { HABIT, week, works } from "./week.js?v=20261230y";
+export { HABIT, week, works } from "./week.js?v=20261231b";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, seen: the game you looked over }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
@@ -106,7 +106,7 @@ function weekHtml({ days }, rows, tag) {
     ${rows.length ? `<h3>What works for you</h3><div class="td-works">${rows.map((r) => `<button class="td-work ${r.tone}" data-part="${r.key}"><b>${r.tone === "up" ? "▲ " : ""}${esc(r.part)}</b>${bar(r.share)}<small>${esc(r.words)}</small></button>`).join("")}</div>` : ""}</div>`;
 }
 
-// The road over the button: a pawn sets out at the first sign and is another piece at each one, a king at the last (Sebastian,
+// The road between the buttons and the week: a pawn sets out at the first sign and is another piece at each one, a king at the last (Sebastian,
 // 2026-12-26: "from 1,000 to 2,000, a pawn and a line. The pawn becomes a knight, a bishop, a rook, a queen, and at the 2,000 a king").
 const RANKS = [["P", "Pawn"], ["N", "Knight"], ["B", "Bishop"], ["R", "Rook"], ["Q", "Queen"], ["K", "King"]];
 /** `rating` on the site whose signs these are (signs() of road.js), or null: the pawn stands at the start. */
@@ -139,7 +139,7 @@ export function todayHtml({ turn: at, week, works, why, pics, site, game, road, 
   }
   const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "Your last game" : "Now play a game";
   const first = at === "play" ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).length} of ${steps.length - 1} done` : "Today's training"}</small>` : at === "play" ? "<small>One more round</small>" : `<small>${siteName(site)}</small>`;
-  return `${roadHtml(road)}<div class="td-now">
+  return `<div class="td-now">
       <span class="td-board" aria-hidden="true">${at === "review" && game.pic ? stillBoard(game.pic.fen, game.pic.side, game.pic.last) : at === "play" || at === "load" ? picture(LOOK[GAME]) : dayPic(now)}</span>
       <div class="td-say">
         <h2>${esc(title)}</h2>${at === "train" && now.name ? `<p class="td-name">${esc(now.name)}</p>` : ""}</div>
@@ -147,5 +147,5 @@ export function todayHtml({ turn: at, week, works, why, pics, site, game, road, 
         <a class="btn td-btn ${at === "play" ? "" : "quiet"}" id="today-play" href="${playUrl(site)}" target="_blank" rel="noopener"><b>Play</b><small>on ${siteName(site)}</small></a></div>
       <ol class="td-dots" aria-hidden="true">${steps.filter((i) => i !== GAME).map((i) => `<li class="${did[i] || doneToday() ? "done" : i === next ? "now" : ""}"></li>`).join("")}</ol>
     </div>
-    ${weekHtml(week, [], tag)}`;
+    ${roadHtml(road)}${weekHtml(week, [], tag)}`;
 }
