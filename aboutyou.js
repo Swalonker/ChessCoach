@@ -190,7 +190,8 @@ export function openAbout({ then = null, out = "" } = {}) {
   el.showModal();
 }
 
-const isNew = (snap) => snap.created && Date.now() - snap.created < DAY;
+/** An account of today: it gets the questions about you and the tour (app.js). */
+export const isNew = (snap) => snap.created && Date.now() - snap.created < DAY;
 
 /** An account was made on the way to something: first who you are, then that (wall.js). */
 export function aboutFirst(then) {

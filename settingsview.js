@@ -16,7 +16,7 @@ const SECTIONS = [
   { id: "coach", name: "Coach", words: "portrait champion choose your coach", options: ["option-alerts", "option-tries", "option-ai-tips"], icon: `<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V17c3.5 2.6 8.5 2.6 12 0v-5.5M22 9v6"/>` },
   { id: "games", name: "Games", words: "import chess.com lichess pgn username", icon: `<path d="M12 3v11M8 10.5l4 4 4-4M4 16v3.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V16"/>` },
   { id: "account", name: "Account", words: "username password email log out delete connected google", icon: `<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>` },
-  { id: "about", name: "About", words: "install app home screen version linkedin made by", icon: `<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>` },
+  { id: "about", name: "About", words: "tour show me around help install app home screen version linkedin made by", icon: `<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>` },
 ];
 const wide = () => matchMedia("(min-width: 960px)").matches;
 
@@ -97,11 +97,13 @@ export function showSettings(app) {
     about() {
       const foot = document.querySelector("#options .options-foot"), link = foot.querySelector(".linkedin");
       body.innerHTML = `${app.install.way() ? `<div class="set-row"><span class="set-say"><b>e4c5 as an app</b></span><button class="btn quiet" id="set-install">Install</button></div>` : ""}
+        ${app.tour ? `<div class="set-row"><span class="set-say"><b>A tour of the site</b></span><button class="btn quiet" id="set-tour">Show me around</button></div>` : ""}
         <div class="set-row"><span class="set-say"><b>Made by</b></span><span class="set-value">Sebastian Walonker ${link.outerHTML}</span></div>
         <div class="set-row"><span class="set-say"><b>Version</b></span><span class="set-value">${esc(app.version)}</span></div>
         <a class="btn quiet link" href="about.html">About e4c5</a>`;
       const install = body.querySelector("#set-install");
       if (install) install.onclick = app.install.go;
+      if (app.tour) body.querySelector("#set-tour").onclick = app.tour;
     },
   };
   function logIn() {

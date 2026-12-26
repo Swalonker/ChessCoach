@@ -201,7 +201,7 @@ export const rowsHere = (games) => games.map((g) => rowOf(g.pgn, g.colour !== "B
 const KEEP = "chess-coach.when-games", WEEK = 7 * 86400000;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || null; } catch (err) { return null; } };
 const accountsOf = (games) => { const seen = new Set(); return accountsIn(games).filter((a) => a.games >= 5 && !seen.has(a.site) && seen.add(a.site)); };
-// The "2": what was kept before 2026.12.30i lacks the games of Lichess, so it is fetched again.
+// The "2": what was kept before 2026.12.30s lacks the games of Lichess, so it is fetched again.
 const whoOf = (accounts) => "2 " + accounts.map((a) => `${a.site}:${a.name.toLowerCase()}`).sort().join(" ");
 
 export function keptRows(games) {

@@ -261,7 +261,8 @@ const DO = { course: (x) => `study ${x} (course)`, path: (x) => `study ${x} (les
   puzzles: () => "practise puzzles" };
 /**
  * What the home page shows of all this: skills() with, per part, `tip` (what to study to get better at it) and
- * `courses` (ids for the picks under it).
+ * `courses` (ids of what teaches it) and `work`, what costs most there, for today's training: { name, side, set (its puzzles), ids (of your
+ * own mistakes), pic }.
  */
 export async function forHome(games) {
   const now = skills(games);
@@ -269,6 +270,7 @@ export async function forHome(games) {
   const [index, books, shapes] = await Promise.all([loadIndex(), bookChapters(), planShapes()]);
   for (const p of now.parts) {
     const pieces = piecesOf(p.key, games, index, books, shapes), results = methods(p.key, games), top = pieces[0];
+    p.work = p.rating && top ? { name: top.name, side: top.side || "", set: top.set, ids: top.ids, pic: top.pic && { fen: top.pic.fen, side: top.pic.side, uci: top.pic.uci } } : null;
     const way = top && orderFor(p.key, top, results)[0];
     p.tip = !p.rating ? "Not enough moves yet" : !top ? "Nothing lost here lately" : `To improve your ${p.key === "loose" ? "eye for loose pieces" : p.name.toLowerCase()}, ${DO[way](top.ways[way].label)}.\nMost lost on: ${top.name}${top.side ? ` as ${top.side}` : ""}`;
     p.courses = [...new Set(pieces.flatMap((x) => orderFor(p.key, x, results).map((k) => x.ways[k].open)).filter(([what]) => what === "course" || what === "book").map(([, id]) => id))];
