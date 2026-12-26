@@ -100,7 +100,7 @@ for (const [file, page] of [["index.html", byPath.get("/")], ["about.html", list
 }
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...shown.map((p) => p.path), "/about"].map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join("\n")}
+${[...shown.map((p) => p.path), "/about", "/privacy"].map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join("\n")}
 </urlset>
 `);
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

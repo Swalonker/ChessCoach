@@ -188,8 +188,10 @@ export const NEW = [
   { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
   { id: "best-time", date: "2026-12-26", view: "profile", title: "Profile: when you play your best, and which opponents are worth playing" },
+  { id: "coach-pick", date: "2026-12-26", view: "coach", title: "Choose your coach: eleven world champions, from Steinitz to Fischer" },
   { id: "changes", date: "2026-12-26", view: "home", title: "See what changed in your games since you trained, and what to try when it does not help" },
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "A new profile page: your rating graphs with a forecast, your games, your stats and insights" },
+  { id: "log-in-with", date: "2026-12-26", view: "home", title: "Log in with Google and other accounts you have" },
   { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
 ];
 
@@ -198,6 +200,7 @@ export const NEW = [
 const ALSO = [
   ["2026-12-26", "home", "The colours and the headings are the old ones again"],
   ["2026-12-26", "profile", "Insights: who is worth playing stands beside where your points go"],
+  ["2026-12-26", "home", "Try puzzles, a lesson, a game and your own games before you make an account"],
   ["2026-12-26", "profile", "Importing your games from Lichess works again"],
   ["2026-12-26", "home", "Settings: move the pieces by tapping squares, by dragging, or both"],
   ["2026-12-26", "profile", "Your rating chart shows every speed you play: rapid, blitz and bullet, each on its own line"],

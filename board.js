@@ -7,15 +7,16 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261230k";
-import { Chess } from "./chess.js?v=20261230k";
-import { Position } from "./position.js?v=20261230k";
-import { british } from "./pieces.js?v=20261230k";
-import { ideas } from "./advice.js?v=20261230k";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261230k";
-import { START, fenFrom, read } from "./pasted.js?v=20261230k";
+import * as core from "./core.js?v=20261230o";
+import { Chess } from "./chess.js?v=20261230o";
+import { Position } from "./position.js?v=20261230o";
+import { british } from "./pieces.js?v=20261230o";
+import { ideas } from "./advice.js?v=20261230o";
+import { faceImg } from "./coaches.js?v=20261230o";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261230o";
+import { START, fenFrom, read } from "./pasted.js?v=20261230o";
 
-const V = "20261230k";
+const V = "20261230o";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
@@ -203,7 +204,7 @@ export function showBoard(deps) {
       <h2 id="an-name"></h2>
       <p class="an-variation" id="an-variation"></p>
       <div class="course-coach" id="an-coach" hidden>
-        <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="an-to-move"></p></div>
+        <div class="course-who"><span class="q-face course-face">${faceImg()}</span><p class="course-move" id="an-to-move"></p></div>
         <div class="walk-say an-say" id="an-say"></div>
         <div class="an-champ" id="an-champ" hidden></div>
         <div class="an-course" id="an-course"></div>

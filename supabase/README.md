@@ -50,3 +50,15 @@ The site works with "Confirm email" (Authentication, Sign In / Providers, Email)
 - Set up custom SMTP first (Authentication, Emails, SMTP Settings). Supabase's own mailer only writes to the
   project's team, so nobody else could finish signing up.
 - Authentication, URL Configuration: the Site URL is `https://e4c5.org`, or the link leads somewhere else.
+
+## Logging in with Google and other services
+
+The buttons ask Supabase which services are on (`/auth/v1/settings`), so one that is switched on appears on the site by
+itself: Google, Apple, Discord, Twitch, LinkedIn (OIDC), Facebook (`connected.js`). In the dashboard, under Authentication:
+
+- URL Configuration: add `https://e4c5.org/**` to the Redirect URLs, or people come back on the home page.
+- Sign In / Providers: "Allow manual linking" on, for "Connected accounts" on the account page.
+- Sign In / Providers, the service: paste its Client ID and secret. The service itself needs the callback address
+  `https://<project>.supabase.co/auth/v1/callback`.
+
+Google, Facebook and LinkedIn ask for a privacy policy: `https://e4c5.org/privacy`.

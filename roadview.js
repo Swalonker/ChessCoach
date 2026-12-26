@@ -25,22 +25,23 @@
 // you are weakest in (skills.js) comes round sooner in every stage, a fork begins with the opening you play, and from
 // 1200 on one of today's steps answers what your opponents play most and score best with.
 
-import { Position } from "./position.js?v=20261230k";
-import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261230k";
-import { OPENINGS } from "./openingsdata.js?v=20261230k";
-import { THEMES } from "./tacticsdata.js?v=20261230k";
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230k";
-import { BOOKS } from "./authors.js?v=20261230k";
-import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230k";
-import { progress, started } from "./learnpath.js?v=20261230k";
-import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230k";
-import { foes, yourTree, coursesOf } from "./foes.js?v=20261230k";
-import * as road from "./road.js?v=20261230k";
-import { siteBox, siteName, yourRating } from "./sites.js?v=20261230k";
-import { siteSwitch } from "./first.js?v=20261230k";
-import { doneToday } from "./routine.js?v=20261230k";
+import { Position } from "./position.js?v=20261230o";
+import { PIECES, british, miniArrow, stillBoard } from "./pieces.js?v=20261230o";
+import { OPENINGS } from "./openingsdata.js?v=20261230o";
+import { THEMES } from "./tacticsdata.js?v=20261230o";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230o";
+import { BOOKS } from "./authors.js?v=20261230o";
+import { faceUrl } from "./coaches.js?v=20261230o";
+import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230o";
+import { progress, started } from "./learnpath.js?v=20261230o";
+import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230o";
+import { foes, yourTree, coursesOf } from "./foes.js?v=20261230o";
+import * as road from "./road.js?v=20261230o";
+import { siteBox, siteName, yourRating } from "./sites.js?v=20261230o";
+import { siteSwitch } from "./first.js?v=20261230o";
+import { doneToday } from "./routine.js?v=20261230o";
 
-const V = "20261230k";
+const V = "20261230o";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const IDEA = "#4a8fd6", THEIR = "#e8913a", MINE = "#2e9e5b", GOLD = "#d9a441", WRONG = "#c94f4f", SPOT = "#e0b93a";
 const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book", puzzles: "Puzzles", openings: "Opening", lines: "Opening", plan: "Plan", foe: "Opening" };
@@ -429,7 +430,7 @@ function todayHtml(m, d) {
       <div class="road-tiles road-day">${d.steps.map((step, k) => dayTile(m, step, k + 1, k === open)).join("")}
         <button class="road-tile routine${d.routine ? " done" : ""}${open < 0 && !d.routine ? " next" : ""}" data-road-routine>
           <span class="road-tag"><i class="road-no">${d.routine ? "✓" : no}</i><span class="road-kind">Play</span></span>
-          <span class="road-pic road-coach"><img src="art/ai-coach.webp?v=${V}" alt="" width="336" height="336"></span>
+          <span class="road-pic road-coach"><img src="${faceUrl()}" alt="" width="336" height="336"></span>
           ${bar(0, d.routine)}<b>Daily routine</b>
         </button></div>
     </section>`;

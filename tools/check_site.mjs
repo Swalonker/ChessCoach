@@ -167,6 +167,13 @@ visit("the welcome and the question for an account", PHONE, async (page) => {
   await open(page, "/courses/rep-london");
   await page.locator(".welcome [data-form='']").click();
   const start = page.locator("#view [data-learn]").first(), wall = page.locator("dialog.wall");
+  // The first lesson is free; the next one asks.
+  await start.click();
+  await page.locator(".course-board #board").waitFor();
+  await page.waitForTimeout(300);
+  must(!(await wall.count()), "the first lesson asks for an account");
+  await page.evaluate(() => localStorage.setItem("e4c5.tried", JSON.stringify({ lesson: ["another one"], page: Array.from({ length: 9 }, (_, i) => String(i)) })));
+  await open(page, "/courses/rep-london");
   await start.click();
   await wall.locator("#acct-username").waitFor();
   await wall.locator("#wall-back").click();
@@ -175,13 +182,16 @@ visit("the welcome and the question for an account", PHONE, async (page) => {
   await open(page, "/");
   await page.waitForTimeout(300);
   must(!(await page.locator(".welcome").count()), "the welcome comes twice");
-  await page.locator("#main-user").fill("someone");
-  await page.locator("#main-load").click();
+  await open(page, "/books/book-capablanca");
+  const turn = page.locator('.book-page.on [data-flip="1"]');
+  await turn.click();
+  must(!(await wall.count()), "the last free page asks for an account");
+  await turn.click();
   await wall.locator("#acct-email").waitFor();
   // Someone with an account on this device goes on, also when the account does not answer.
   await page.evaluate(() => localStorage.setItem("e4c5.auth", "{}"));
   await wall.locator("#wall-back").click();
-  await page.locator("#main-load").click();
+  await turn.click();
   await page.waitForTimeout(300);
   must(!(await wall.count()), "someone with an account is asked for one");
 }, true);
