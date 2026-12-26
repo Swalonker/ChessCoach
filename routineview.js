@@ -61,7 +61,7 @@ export function drawRoutine(deps) {
         <b><i class="rt-no" aria-hidden="true">${did[i] ? "✓" : k + 1}</i>${STAGES[i]}${did[i] ? `<span class="unseen">, done</span>` : ""}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}</button>`).join("")}</div>
     </section>
     <section class="card rt-coach">
-      <span class="rt-face"><img src="${deps.face}" alt="Coach" width="336" height="336"></span>
+      <span class="rt-face"><img src="${deps.face}" alt="Coach" width="328" height="322"></span>
       <div class="routine-say"><p class="walk-say">${esc(begun ? "There you are. Shall we go on?" : over ? "Good work today." : greeting())}</p></div>
       <div class="rt-week${s.today ? " lit" : ""}">${s.count ? `<span class="road-flame">${FLAME}<b>${s.count}</b>${s.count === 1 ? "day" : "days"} in a row</span>` : ""}
         <ol class="streak-week">${s.week.map((w) => `<li class="${w.done ? "done" : ""}${w.today ? " today" : ""}${w.future ? " future" : ""}"><i></i><span>${w.letter}</span></li>`).join("")}</ol></div>

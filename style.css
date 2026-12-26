@@ -3238,8 +3238,8 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .road-today.lit .road-flame .flame, .rec-road.lit .flame { fill: #e8913a; }
 .road-tiles.road-day { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 360px) { .road-today .streak-week { gap: 3px; } .road-today-head { gap: 6px; } }
-.road-coach { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--card-edge); }
-.road-coach img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.road-coach { display: block; aspect-ratio: 1; }
+.road-coach img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .road-tile small.gain { color: var(--bad); font-weight: 600; }
 /* Today on the home page's button: the flame and a dot per step. */
 .rec-road .flame { width: 14px; height: 14px; margin-right: -2px; }
@@ -4363,8 +4363,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   background: radial-gradient(120% 140% at 0 0, #3a2b17, var(--card) 62%); }
 .me-head.early { grid-template-columns: minmax(0, 1fr); }
 .me-head > :is(.me-text, .me-meters, .me-score) { grid-column: 1 / -1; }
-.me-art { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px var(--accent), 0 8px 22px rgba(0, 0, 0, 0.4); }
-.me-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.me-art { display: block; aspect-ratio: 1; }
+.me-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .me-who h2 { margin: 0; font-size: 1.7rem; line-height: 1.15; }
 .me-like, .me-text { margin: 0; }
 .me-like { margin-top: 4px; }
@@ -4470,8 +4470,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .rt-steps .done .rt-no { background: var(--good); color: var(--accent-ink); }
 .rt-steps .next .rt-no { background: var(--accent); color: var(--accent-ink); }
 .rt-coach { display: grid; grid-template: "face say" 1fr "face week" auto "squares squares" auto / 116px minmax(0, 1fr); gap: 12px 18px; }
-.rt-face { grid-area: face; align-self: start; aspect-ratio: 1; overflow: hidden; border-radius: 8px; }
-.rt-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rt-face { grid-area: face; align-self: start; aspect-ratio: 1; }
+.rt-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .rt-coach .routine-say { grid-area: say; margin: 0; }
 .rt-coach .walk-say { margin: 0; width: fit-content; }
 .rt-coach .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
@@ -4636,7 +4636,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .pick-years { display: block; font-size: 0.85em; opacity: 0.75; }
 .pick-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
 .pick-grid button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 0.86rem; line-height: 1.25; cursor: pointer; }
-.pick-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); margin-bottom: 6px; }
+.pick-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: var(--radius); margin-bottom: 6px; }
 .pick-grid button:hover img { box-shadow: 0 0 0 2px var(--card-edge); }
 .pick-grid button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
 .pick-grid button[aria-pressed="true"] img { box-shadow: 0 0 0 3px var(--accent); }

@@ -46,7 +46,7 @@ import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparW
 import * as quest from "./quest.js?v=20261231c";
 import * as aiCoach from "./coachaccess.js?v=20261231c";
 import * as own from "./mypuzzles.js?v=20261231c";
-import { coach, drawPicker, faceImg, faceUrl } from "./coaches.js?v=20261231c";
+import { coach, drawPicker, cardUrl, faceImg } from "./coaches.js?v=20261231c";
 import { BotEngine, chooseMove } from "./bots.js?v=20261231c";
 import { OWN as OWN_STEP, createRoutine, doneToday, learnsSquares, linePicture, ownMistakes, halfWay, routineStrip, setLearnsSquares, startOver, todaysOpening, trainedOn } from "./routine.js?v=20261231c";
 import { started as coursesStarted, loadIndex as courseIndex } from "./courses.js?v=20261231c";
@@ -3074,7 +3074,7 @@ function styleCard(profile) {
   const { type, enough, gm } = profile, n = state.games.length;
   if (!enough) return `<div class="card me-style"><h3>Your style</h3><p class="muted">Too few moves in ${n} game${n === 1 ? "" : "s"} to read a style from.</p></div>`;
   return `<div class="card me-style">
-      <div class="me-like"><span class="me-art"><img src="art/champions/${esc(gm.id)}.webp?v=${ART_V}" alt=""></span>
+      <div class="me-like"><span class="me-art"><img src="art/champ-${esc(gm.id)}.webp?v=${ART_V}" alt=""></span>
         <div><h3>${esc(type.name)}</h3><p class="muted">You play like <b>${esc(gm.name)}</b></p></div></div>
       <p class="me-text">${esc(type.text)}${profile.firm ? "" : ` <span class="muted">An early read: it firms up from about ten games.</span>`}</p>
       <div class="me-meters">${profile.meters.map((m) => `
@@ -10912,7 +10912,7 @@ function showRoutine() {
   later(() => Promise.all([import("./routineview.js?v=20261231c"), todayCode().then((today) => todaysOpening(roadFor(dayTheme(today).today))).catch(() => null), todayCode()]), ([{ drawRoutine }, opening, today]) => {
     setNav("routine");
     track("view-routine");
-    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: faceUrl(), squares: asksSquares(),
+    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: cardUrl(), squares: asksSquares(),
       learns: () => { setLearnsSquares(!asksSquares()); return asksSquares(); },
       go: (step) => startRoutine(null, step),
       again: () => { startOver(); startRoutine(); } });
