@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261229y";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261229z";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -44,6 +44,7 @@ const acct = {
   syncError: "",
   lastSync: 0,
   recovery: false,       // arrived through a password-reset link
+  gone: false,           // logged out because the account was deleted somewhere else
 };
 let hooks = null, raw = null;
 const listeners = new Set();
@@ -63,6 +64,8 @@ export function snapshot() {
     needsUsername: Boolean(acct.user) && acct.profileKnown && !acct.username,
     sync: acct.sync, syncError: acct.syncError, lastSync: acct.lastSync, last: acct.last,
     recovery: acct.recovery,
+    gone: acct.gone,
+    created: acct.user ? Date.parse(acct.user.created_at) || 0 : 0,
     waiting,
   };
 }
@@ -195,6 +198,9 @@ function client() {
   return clientPromise;
 }
 
+/** Someone has an account here: signed in, or remembered from before (also without a connection). */
+export const known = () => !enabled || Boolean(acct.user) || hasStoredSession();
+
 let settled = false, settle = null;
 const firstSync = new Promise((resolve) => { settle = () => { settled = true; resolve(); }; });
 
@@ -212,6 +218,7 @@ async function onAuth(event, session) {
     emit();
     return;
   }
+  acct.gone = false;
   if (user.id !== before) {
     await adopt(user.id);
     if (!still(user)) return;
@@ -261,6 +268,9 @@ function friendly(error) {
   if (/password should be at least|weak_password/i.test(text + code)) return `Choose a longer password, at least ${MIN_PASSWORD} characters.`;
   if (/unable to validate email|invalid format|email_address_invalid/i.test(text + code)) return "That does not look like an email address.";
   if (/signups? (are )?(not allowed|disabled)/i.test(text)) return "New accounts are switched off at the moment.";
+  if (/email rate limit|over_email_send_rate_limit/i.test(text + code)) return "No more emails can be sent right now. Try again in an hour.";
+  if (/you can only request this after/i.test(text)) return "An email was sent a moment ago. Wait a minute, then try again.";
+  if (/error sending|email address not authorized|email_address_not_authorized/i.test(text + code)) return "The confirmation email could not be sent. Try again later.";
   if (/rate limit|too many/i.test(text)) return "Too many tries. Wait a minute and try again.";
   if (/failed to fetch|networkerror|load failed|fetch/i.test(text)) return "The account service could not be reached. Check your connection and try again.";
   return text || "Something went wrong. Try again.";
@@ -283,6 +293,15 @@ async function usernameTaken(c, name) {
   return data.length > 0 && !(acct.user && data[0].id === acct.user.id);
 }
 
+// Names that sound official are kept back by the database (reserved_names). It is asked first, so the form can say so;
+// a database that does not know the question yet has no such names.
+const RESERVED = (name) => new Error(`The username ${name} is reserved. Pick another.`);
+async function notReserved(c, name) {
+  let kept = false;
+  try { kept = (await c.rpc("name_reserved", { name })).data === true; } catch (err) { /* saving the name says it too */ }
+  if (kept) throw RESERVED(name);
+}
+
 /** Create an account. Resolves {confirm: true} when the email must be confirmed first. */
 export async function signUp(email, password, username) {
   const bad = checkUsername(username);
@@ -290,6 +309,7 @@ export async function signUp(email, password, username) {
   needEmail(email);
   if (password.length < MIN_PASSWORD) throw new Error(`Choose a longer password, at least ${MIN_PASSWORD} characters.`);
   const c = await client().catch(fail);
+  await notReserved(c, username);
   if (await usernameTaken(c, username)) throw new Error(`The username ${username} is taken. Pick another.`);
   acct.wanted = username;
   const { data, error } = await c.auth.signUp({
@@ -310,8 +330,23 @@ export async function signIn(email, password) {
   if (!password) throw new Error("Type your password.");
   const c = await client().catch(fail);
   const { error } = await c.auth.signInWithPassword({ email, password }).catch((err) => ({ error: err }));
+  if (error) {
+    if (error.code === "email_not_confirmed" || /email not confirmed/i.test(String(error.message))) throw Object.assign(new Error(friendly(error)), { unconfirmed: true });
+    fail(error);
+  }
+}
+
+/** Send the email with the confirmation link once more. */
+export async function resendConfirmation(email) {
+  needEmail(email);
+  const c = await client().catch(fail);
+  const { error } = await c.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + "/" } }).catch((err) => ({ error: err }));
   if (error) fail(error);
 }
+
+// A link from an email that no longer works brings its reason along in the address (#error_code=otp_expired).
+/** True when this page was opened with such a link. */
+export const badLink = /[#&?]error_(code|description)=/.test(location.hash + location.search);
 
 /** Calls one of the account's SQL functions (the Stats page's stats_* functions). */
 export async function rpc(name, args) {
@@ -333,14 +368,29 @@ export async function accessToken() {
 }
 
 /** Log out on this device. The games and progress stay in this browser. */
+/** Log out on this device. It always works, also without a connection or when the server refuses. The games stay here. */
 export async function signOut() {
-  const c = await client().catch(fail);
-  await flush().catch(() => {});
-  const { error } = await c.auth.signOut({ scope: "local" }).catch((err) => ({ error: err }));
-  if (error && !/session/i.test(String(error.message))) fail(error);
+  const wait = (job, ms) => Promise.race([Promise.resolve(job).catch(() => {}), new Promise((resolve) => setTimeout(resolve, ms))]);
+  await wait(flush(), 4000);
+  await wait(client().then((c) => c.auth.signOut({ scope: "local" })), 4000);
+  try { localStorage.removeItem(SESSION_KEY); } catch (err) { /* nothing was remembered */ }
   meta = null; saveMeta();
   acct.recovery = false;
+  if (acct.user) await onAuth("SIGNED_OUT", null);
 }
+
+// The account was deleted somewhere else while this device was still logged in: saving to it fails because its person
+// is not there any more (foreign key, 23503). Log out and say so (snapshot().gone). The next account made here takes
+// this device's games along, as after "Delete my account".
+const GONE = "This account does not exist any more. Your games are still on this device.";
+const isGone = (error) => Boolean(error) && error.code === "23503";
+async function gone(user) {
+  if (!still(user)) return;
+  acct.gone = true;
+  disown();
+  await signOut();
+}
+function disown() { try { localStorage.removeItem(OWNER_KEY); } catch (err) { /* fine */ } }
 
 export async function sendReset(email) {
   needEmail(email);
@@ -364,6 +414,7 @@ export async function deleteAccount() {
   const c = await client().catch(fail);
   const { error } = await c.rpc("delete_my_account");
   if (error) fail(error);
+  disown();
   await c.auth.signOut({ scope: "local" }).catch(() => {});
   meta = null; saveMeta();
 }
@@ -385,6 +436,11 @@ async function loadProfile() {
       if (USERNAME.test(wanted)) {
         const made = await c.from("profiles").insert({ id: user.id, username: wanted });
         if (!made.error) acct.username = wanted;
+        else if (made.error.code === "23505") {          // another tab with the same login was first: then the name is there
+          const again = await c.from("profiles").select("username").eq("id", user.id).limit(1);
+          if (!still(user)) return;
+          if (again.data && again.data.length) acct.username = again.data[0].username;
+        } else if (isGone(made.error)) return void await gone(user);
       }
     }
     acct.wanted = "";
@@ -401,12 +457,18 @@ export async function setUsername(name) {
   if (bad) throw new Error(bad);
   if (!acct.user) throw new Error("Log in first.");
   const c = await client().catch(fail);
-  const had = Boolean(acct.username);
-  const { error } = had
-    ? await c.from("profiles").update({ username: name }).eq("id", acct.user.id)
-    : await c.from("profiles").insert({ id: acct.user.id, username: name });
+  // Ask the account, not this page, if there is a name already: another tab may have made it, or looking it up failed.
+  // Only then does "already there" always mean that someone else has the name.
+  const change = () => c.from("profiles").update({ username: name }).eq("id", acct.user.id).select("username");
+  let { data, error } = await change();
+  if (!error && !data.length) {
+    ({ error } = await c.from("profiles").insert({ id: acct.user.id, username: name }));
+    if (error && error.code === "23505" && /profiles_pkey/.test(error.message)) ({ error } = await change());
+  }
   if (error) {
     if (error.code === "23505") throw new Error(`The username ${name} is taken. Pick another.`);
+    if (isGone(error)) { await gone(acct.user); throw new Error(GONE); }
+    if (error.code === "23514" && /reserved/.test(error.message)) throw RESERVED(name);
     fail(error);
   }
   acct.username = name; acct.profileKnown = true;
@@ -618,6 +680,7 @@ function flush() {
       if (acct.sync === "error") { acct.sync = "idle"; acct.syncError = ""; emit(); }
     } catch (err) {
       acct.sync = "error"; acct.syncError = friendly(err); emit();
+      if (isGone(err) && acct.user) gone(acct.user);
     }
   });
 }
@@ -684,6 +747,7 @@ export function sync(pulled = () => {}) {            // pulled: this device has 
     } catch (err) {
       console.warn("Chess Coach account sync:", err && err.message ? err.message : err);
       acct.sync = "error"; acct.syncError = friendly(err);
+      if (isGone(err) && acct.user) gone(acct.user);
     }
     emit();
     tell();

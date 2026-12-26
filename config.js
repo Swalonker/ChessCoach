@@ -7,10 +7,9 @@
 export const SUPABASE_URL = "https://zdsbrtotoalrmalstiej.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_x7iedw07ZiGhmUkTDLY8QA_L9QiefNA";
 
-// Supabase's built-in mailer only delivers to the project owner's own address.
-// Set this to true once the project sends mail through its own SMTP service;
-// the "Forgot your password?" link then appears on the login form.
-export const PASSWORD_EMAILS = false;
+// "Forgot your password?" on the login form. It needs a mail service of our own in Supabase
+// (its built-in mailer only writes to the project's owner): Resend, since 2026-12-26.
+export const PASSWORD_EMAILS = true;
 
 // The AI coach (aicoach.js, supabase/functions/coach) answers only the accounts
 // listed in the function's COACH_ALLOW secret. While that list is short, keep

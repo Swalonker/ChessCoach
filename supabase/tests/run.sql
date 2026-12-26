@@ -215,4 +215,56 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: the editors are not public'; end $$;
 rollback;
 
+-- ------------------------------------------------------------------ who uses the site
+begin;
+insert into public.user_data (user_id, key, value, t) values
+  (:A, 'ls:chess-coach.about-you', jsonb_build_object('v', '{"first": "Ann", "country": "NL", "language": "nl", "work": "study", "goal": "better"}'), 1),
+  (:B, 'ls:chess-coach.about-you', jsonb_build_object('v', '{"first": "Bob", "country": "NL", "language": "en"}'), 1);
+insert into public.profiles (id, username, created_at) values (:A, 'ann', '2026-12-26'), (:B, 'bob', '2026-12-26')
+  on conflict (id) do update set created_at = excluded.created_at;
+select test.eq('people per answer', (select string_agg(question || ' ' || answer || ' ' || people || ' ' || percent, ', ' order by question, answer) from analytics.about_people),
+  'country NL 2 100, goal better 1 100, language en 1 50, language nl 1 50, work study 1 100');
+select test.eq('new accounts that filled it in', (select accounts || ' ' || filled_in from analytics.about_signups limit 1), '2 2');
+update public.user_data set value = '{"v": "{broken"}' where user_id = :B and key = 'ls:chess-coach.about-you';
+select test.eq('broken answers count as none', (select people from analytics.about_people where question = 'country'), 1::bigint);
+set local role authenticated;
+do $$ begin
+  perform 1 from analytics.about_people;
+  raise exception 'FAILED: a visitor counted the people';
+exception when insufficient_privilege then raise notice 'ok: the counts are not public'; end $$;
+rollback;
+
+-- ------------------------------------------------------------------ usernames nobody can take
+select test.eq('reserved: ' || n, public.name_reserved(n)::text, 'true') from unnest(array['admin', 'Admin', 'ADM1N', 'adm1n_', 'a-d-m-i-n', 'admin2', 'site_admin',
+  'siteadmin', 'support', 'Supp0rt', 'support_team', 'john-support', 'no-reply', 'e4c5', 'E4C5_official', 'the_e4c5', 'moderator1', 'official_joe', 'founder',
+  'chess_com', 'MagnusCarlsen', 'Magnus_Carlsen1', 'magnus-carlsen', 'Seb4stian', 'walonker', 'l1chess', 'user', 'nul1', 'maximevachierlagrave']) n;
+select test.eq('free: ' || n, public.name_reserved(n)::text, 'false') from unnest(array['badminton_fan', 'sebastian92', 'SicilianSeb', 'modern_defence', 'stafford',
+  'rook_lover', 'supporter', 'magnus', 'KnightOwl', 'coachella', 'ann', '12345', 'team_red', 'e4e5', 'anand', 'c4c5']) n;
+begin;
+insert into auth.users values ('cccccccc-0000-0000-0000-00000000000c', 'c@test.local');
+insert into public.profiles (id, username) values (:A, 'admin') on conflict (id) do update set username = 'admin';
+grant usage on schema test to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', true);
+update public.profiles set username = 'Admin' where id = :A;
+select test.eq('who has such a name keeps it', (select username from public.profiles where id = :A), 'Admin');
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-00000000000c', true);
+do $$ begin
+  insert into public.profiles (id, username) values ('cccccccc-0000-0000-0000-00000000000c', 'Supp0rt');
+  raise exception 'FAILED: someone took a reserved name';
+exception when check_violation then raise notice 'ok: a new account cannot take a reserved name'; end $$;
+insert into public.profiles (id, username) values ('cccccccc-0000-0000-0000-00000000000c', 'casual_player');
+do $$ begin
+  update public.profiles set username = 'e4c5team' where id = 'cccccccc-0000-0000-0000-00000000000c';
+  raise exception 'FAILED: someone changed to a reserved name';
+exception when check_violation then raise notice 'ok: nor change to one'; end $$;
+do $$ begin
+  perform public.give_name('c@test.local', 'support');
+  raise exception 'FAILED: someone gave himself a name';
+exception when insufficient_privilege then raise notice 'ok: only the SQL Editor gives one away'; end $$;
+reset role;
+select test.eq('the SQL Editor gives one', public.give_name('C@test.local', 'support'), 'C@test.local is support now');
+select test.eq('and it is there', (select username from public.profiles where id = 'cccccccc-0000-0000-0000-00000000000c'), 'support');
+rollback;
+
 select 'all SQL tests passed' as result;

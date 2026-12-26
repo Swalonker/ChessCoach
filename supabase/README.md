@@ -14,6 +14,8 @@ account's saves land in `public.user_data` as JSON, and everything else here is 
 | `migrations/20261224000000_sites.sql` | `stats_sites` and `stats_rating_trends`: Lichess and Chess.com side by side (games, results, score, mistakes and latest rating per site) and a rating chart for each site; every other stats function already counts both sites together |
 | `migrations/20261225000000_book_edits.sql` | Edit mode for the books: who may change them (`book_editors`, filled by hand), the published changes (`book_edits`, readable by everyone) and `publish_book_edits`, the only way to write them |
 | `migrations/20261226000000_phases.sql` | The app writes Opening, Middlegame and Endgame with a capital, the database counts them in small letters: a trigger stores them that way, and the rows that are there are put right |
+| `migrations/20261227000000_about_people.sql` | `analytics.about_people` and `analytics.about_signups`: what people filled in about themselves, counted per country, language, work and goal, without names; only for the SQL Editor |
+| `migrations/20261227100000_reserved_names.sql` | `reserved_names` with a trigger on `profiles`: usernames that sound official, and their look-alikes (`adm1n`, `Supp0rt`), cannot be taken on the site; `give_name(email, name)` in the SQL Editor gives one to an account of the owner |
 
 Every file is safe to run more than once. To apply one by hand: Supabase dashboard,
 SQL Editor, New query, paste the file, Run.
@@ -40,3 +42,11 @@ psql -f supabase/tests/run.sql
 select * from warehouse.data_quality();   -- every check should show 0 failing rows
 select analytics.refresh();               -- rebuild mart_daily now instead of at 03:15 UTC
 ```
+
+## Emails (confirming an account)
+
+The site works with "Confirm email" (Authentication, Sign In / Providers, Email) on or off. With it on:
+
+- Set up custom SMTP first (Authentication, Emails, SMTP Settings). Supabase's own mailer only writes to the
+  project's team, so nobody else could finish signing up.
+- Authentication, URL Configuration: the Site URL is `https://e4c5.org`, or the link leads somewhere else.

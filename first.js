@@ -2,9 +2,9 @@
 // for a username with a small board that plays a famous game. index.html asks for this small
 // file ahead of the app, which takes seconds to arrive on a phone. The app then takes the
 // same card over, with what was typed in it (keepEarly in app.js).
-import { PIECES } from "./pieces.js?v=20261229y";
+import { PIECES, boardRow } from "./pieces.js?v=20261229z";
 
-const V = "20261229y";
+const V = "20261229z";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -114,7 +114,8 @@ export function demoBoard(el, which = 0) {
 // the header was pressed. The app does both as soon as it is there (app.js). page: the whole page
 // came with its address (tools/build_site.mjs) and stays until the app draws it.
 // free: nobody is in the middle of something there.
-export const early = { card: null, go: false, tap: null, page: false, over() {}, free() {} };
+// form: opens the form for an account (wall.js); asked: which form was asked for before the app was there.
+export const early = { card: null, go: false, tap: null, page: false, over() {}, free() {}, form: null, asked: "" };
 
 // The logo: a close-up of the middle of the board (c3 to f6), where 1.e4 c5 is played once when the site opens.
 (function logo() {
@@ -141,7 +142,7 @@ if (opened && !document.querySelector("#view > *")) {
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: new URL(`./courses/${file}.json?v=${V}`, import.meta.url).href });
     document.head.append(link);
   }
-  import("./coursesview.js?v=20261229y").catch(() => {});
+  import("./coursesview.js?v=20261229z").catch(() => {});
   if (opened[1] === "books" && opened[2]) for (const style of ["", "bold "]) document.fonts.load(`${style}16px "Libre Caslon Text"`).catch(() => {});
 }
 
@@ -278,3 +279,34 @@ if (atHome && newcomer()) {
     rememberTaps();
   }
 } else if (early.page) accountButton();
+
+// ------------------------------------------------------- the welcome
+// Once per browser, for someone without an account: what this site is, and the way to an account.
+(function welcome() {
+  const SEEN = "e4c5.welcome", inside = window.claude && typeof window.claude.use === "function";
+  if (!window.e4c5Routes || window.e4c5Drawing || window.e4c5NoWall || inside || location.pathname === "/account") return;
+  if (/[#&?](access_token|code|token_hash|error_code|error_description)=/.test(location.hash + location.search)) return;       // a link from an email
+  try { if (localStorage.getItem("e4c5.auth") || localStorage.getItem(SEEN)) return; } catch (err) { return; }                  // it would come back every time
+  const box = document.createElement("dialog"), blue = "#5b9ae0", orange = "#e9963e";
+  box.className = "card window welcome";
+  box.setAttribute("aria-labelledby", "welcome-title");
+  box.innerHTML = `<h2 id="welcome-title" tabindex="-1" autofocus>Welcome to e4c5</h2>
+    <div class="welcome-row">${boardRow([
+      { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", side: "w", marks: [{ uci: "h5f7", color: blue }], word: "Your own mistakes as puzzles" },
+      { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", marks: [{ uci: "e2e4", color: blue }, { uci: "c7c5", color: orange }], word: "Openings, endgames and whole books" },
+    ])}<figure><img src="art/ai-coach.webp?v=${V}" width="336" height="336" alt=""><figcaption>A coach at your level</figcaption></figure></div>
+    <p class="early-free">Free for early members</p>
+    <button class="btn" data-form="create">Create a free account</button>
+    <button class="btn secondary" data-form="">Look around first</button>
+    <p class="welcome-foot"><button class="link" data-form="login">Log in</button><a class="link" href="about.html">About e4c5</a></p>`;
+  box.onclick = (event) => {
+    const button = event.target.closest("[data-form]"), form = button ? button.dataset.form : "";
+    if (event.target !== box && !button) return;
+    if (form && early.form) early.form(form);
+    else early.asked = form;
+    box.close();
+  };
+  box.onclose = () => { try { localStorage.setItem(SEEN, String(Date.now())); } catch (err) { /* asked again next time */ } box.remove(); };
+  document.body.append(box);
+  box.showModal();
+})();
