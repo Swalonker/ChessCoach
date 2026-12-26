@@ -5,14 +5,14 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261230s";
-import { stillBoard } from "./pieces.js?v=20261230s";
-import { board as picture, LOOK } from "./routineview.js?v=20261230s";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261230s";
-import { siteName } from "./sites.js?v=20261230s";
-import { HABIT } from "./week.js?v=20261230s";
+import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261230w";
+import { stillBoard } from "./pieces.js?v=20261230w";
+import { board as picture, LOOK } from "./routineview.js?v=20261230w";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261230w";
+import { siteName } from "./sites.js?v=20261230w";
+import { HABIT } from "./week.js?v=20261230w";
 
-export { HABIT, week, works } from "./week.js?v=20261230s";
+export { HABIT, week, works } from "./week.js?v=20261230w";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, seen: the game you looked over }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };

@@ -14,18 +14,18 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261230s";
-import { legalMoves } from "./core.js?v=20261230s";
-import * as path from "./learnpath.js?v=20261230s";
-import { loadIndex, loadCourse, courseTile, status, known, START } from "./courses.js?v=20261230s";
-import { dayText, miniArrow } from "./pieces.js?v=20261230s";
-import { moveTheme } from "./advice.js?v=20261230s";
-import { newTag } from "./whatsnew.js?v=20261230s";
-import { faceImg } from "./coaches.js?v=20261230s";
-import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261230s";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261230s";
+import { Position } from "./position.js?v=20261230w";
+import { legalMoves } from "./core.js?v=20261230w";
+import * as path from "./learnpath.js?v=20261230w";
+import { loadIndex, loadCourse, courseTile, status, known, START } from "./courses.js?v=20261230w";
+import { dayText, miniArrow } from "./pieces.js?v=20261230w";
+import { moveTheme } from "./advice.js?v=20261230w";
+import { newTag } from "./whatsnew.js?v=20261230w";
+import { faceImg } from "./coaches.js?v=20261230w";
+import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261230w";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261230w";
 
-const V = "20261230s";
+const V = "20261230w";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
