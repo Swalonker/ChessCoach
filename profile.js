@@ -1,5 +1,4 @@
-// Player profile: what kind of player the archive shows, where the points go,
-// and puzzle sets chosen to fit.
+// Player profile: what kind of player the archive shows, and where the points go.
 //
 // The style reading comes from the moves themselves, compared with the
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
@@ -67,40 +66,22 @@ const TYPES = {
   attacker: {
     name: "Attacker", article: "an",
     text: "You play for the initiative. Your pieces head for your opponent's half of the board and for the king, and you would rather decide the game in the middlegame than nurse it into an ending.",
-    strength: "attack", stretch: "defence",
-    strengthWhy: "You create attacking chances. These are the ones you did not finish.",
-    stretchWhy: "Attackers lose games to the threats they overlook while attacking.",
-    themes: ["kingsideAttack", "sacrifice", "attackingF2F7"], stretchThemes: ["defensiveMove", "quietMove"],
   },
   tactician: {
     name: "Tactical player", article: "a",
     text: "You play concrete, forcing chess. You are the one who starts the captures and keeps the position sharp, and your games are decided by calculation more than by slow plans.",
-    strength: "attack", stretch: "positional",
-    strengthWhy: "Sharp positions are where you live. These are the shots you missed in them.",
-    stretchWhy: "When nothing can be calculated, a tactical player needs a plan instead.",
-    themes: ["fork", "discoveredAttack", "deflection"], stretchThemes: ["quietMove", "endgame"],
   },
   positional: {
     name: "Positional player", article: "a",
     text: "You build up quietly. You make fewer forcing moves than the players you face, keep the position under control and let the pressure grow move by move.",
-    strength: "positional", stretch: "attack",
-    strengthWhy: "Quiet positions are your ground. These are the ones where your move let the grip slip.",
-    stretchWhy: "A good position still has to be cashed in. These are forcing wins you passed by.",
-    themes: ["quietMove", "trappedPiece", "advantage"], stretchThemes: ["mateIn2", "kingsideAttack", "sacrifice"],
   },
   strategist: {
     name: "Strategist", article: "a",
     text: "You play the long game. Queens come off early in your games and many of them are decided in the endgame, where a plan is worth more than a trick.",
-    strength: "endgame", stretch: "attack",
-    strengthWhy: "You steer for endings. These are the endgame moves that cost you.",
-    stretchWhy: "Before the ending there is a middlegame. These are attacking chances you passed by.",
-    themes: ["endgame", "rookEndgame", "zugzwang"], stretchThemes: ["kingsideAttack", "mateIn2"],
   },
   allrounder: {
     name: "All-rounder", article: "an",
     text: "No strong lean either way. You mix quiet moves and forcing play in about the same proportion as the players you face.",
-    strength: null, stretch: null, strengthWhy: "", stretchWhy: "",
-    themes: ["mix"], stretchThemes: [],
   },
 };
 
@@ -127,16 +108,9 @@ export function closestGm(values, key) {
   return CHAMPIONS.reduce((best, gm) => (far(gm) < far(best) ? gm : best));
 }
 
-const THEME_NAMES = {
-  kingsideAttack: "Kingside attack", sacrifice: "Sacrifice", attackingF2F7: "Attacking f2 or f7",
-  defensiveMove: "Defensive move", quietMove: "Quiet move", fork: "Fork", discoveredAttack: "Discovered attack",
-  deflection: "Deflection", endgame: "Endgame", trappedPiece: "Trapped piece", advantage: "Convert an advantage",
-  mateIn2: "Mate in 2", rookEndgame: "Rook endgame", zugzwang: "Zugzwang", mix: "Healthy mix",
-};
-
 /**
  * The profile of the player whose games are in the archive, or null without games.
- * {games, firm, type, meters, evidence, skills, blind, sets, themes}
+ * {games, firm, type, meters, evidence, skills, blind}
  */
 export function playerProfile(games) {
   const read = games.map(features).filter((f) => f.ok);
@@ -181,27 +155,6 @@ export function playerProfile(games) {
       share: total ? Math.round((100 * lost) / total) : 0, ids: drillIds(own) };
   }).sort((a, b) => b.lost - a.lost);
   const blind = skills[0] && skills[0].lost > 0 ? skills[0] : null;
-  const bySkill = Object.fromEntries(skills.map((s) => [s.key, s]));
-
-  // Puzzle sets from your own games, chosen for the type. No skill appears twice.
-  const sets = [];
-  const used = new Set();
-  const add = (label, skill, why) => {
-    if (!skill || used.has(skill.key) || !skill.ids.length) return;
-    used.add(skill.key);
-    sets.push({ label, skill: skill.name, ids: skill.ids, why,
-      title: `${label} · ${skill.name}` });
-  };
-  if (blind) add("Fix your blind spot", blind, `${blind.share}% of the winning chances you lose go here: ${blind.what}.`);
-  add("Sharpen your strength", bySkill[type.strength], type.strengthWhy);
-  add("Train against your style", bySkill[type.stretch] || skills.find((s) => !used.has(s.key) && s.ids.length), 
-    type.stretchWhy || "The second place where your points go.");
-
-  const link = (theme, reason) => ({ name: THEME_NAMES[theme], url: "https://lichess.org/training/" + theme, reason });
-  const themes = [
-    ...type.themes.map((t) => link(t, key === "allrounder" ? "A bit of everything, to match how you play" : "Fits how you play")),
-    ...type.stretchThemes.map((t) => link(t, "Against your style, to round you out")),
-  ];
 
   return {
     games: n,
@@ -224,6 +177,6 @@ export function playerProfile(games) {
       `${pct(endings)}% of your games reach an endgame, and the queens are off by move 25 in ${pct(earlyQueens)}%.`,
       `Your average game lasts ${length} moves; ${pct(short)}% are over before move 30.`,
     ],
-    skills, blind, sets, themes,
+    skills, blind,
   };
 }

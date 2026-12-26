@@ -292,11 +292,11 @@ function overlay(list, centre, prefix) {
     if (a.thin) {
       // An idea line: thin and dotted, from just outside the piece to a dot on its target.
       const len = Math.hypot(x2 - x1, y2 - y1) || 1, sx = x1 + (x2 - x1) * 0.3 / len, sy = y1 + (y2 - y1) * 0.3 / len;
-      return `<g class="idea"><line x1="${sx}" y1="${sy}" x2="${x2}" y2="${y2}" stroke="#171512" stroke-width="0.15"
+      return `<g class="idea"><line x1="${sx}" y1="${sy}" x2="${x2}" y2="${y2}" stroke="#17130f" stroke-width="0.15"
                   stroke-linecap="round" opacity="0.7"/>
         <line x1="${sx}" y1="${sy}" x2="${x2}" y2="${y2}" stroke="${a.color}" stroke-width="0.08"
                   stroke-linecap="round" stroke-dasharray="0.14 0.14"/>
-        <circle cx="${x2}" cy="${y2}" r="0.13" fill="${a.color}" stroke="#171512" stroke-width="0.04"/></g>`;
+        <circle cx="${x2}" cy="${y2}" r="0.13" fill="${a.color}" stroke="#17130f" stroke-width="0.04"/></g>`;
     }
     // Stop a little short of the centre, so the head sits inside the square.
     const length = Math.hypot(x2 - x1, y2 - y1), cut = 0.22 / length;
@@ -308,9 +308,9 @@ function overlay(list, centre, prefix) {
     if (a.label) {
       // A numbered badge at the start of the arrow: the order of the moves.
       const bx = x1 + (x2 - x1) * 0.18 / Math.max(1, length / 1.6), by = y1 + (y2 - y1) * 0.18 / Math.max(1, length / 1.6);
-      out += `<circle cx="${bx}" cy="${by}" r="0.2" fill="${a.color}" stroke="#171512" stroke-width="0.03"/>
+      out += `<circle cx="${bx}" cy="${by}" r="0.2" fill="${a.color}" stroke="#17130f" stroke-width="0.03"/>
         <text x="${bx}" y="${by + 0.075}" text-anchor="middle" font-size="0.22" font-weight="700"
-              font-family="Karla, sans-serif" fill="#171512">${esc(a.label)}</text>`;
+              font-family="Karla, sans-serif" fill="#17130f">${esc(a.label)}</text>`;
     }
     return out;
   });
@@ -2086,7 +2086,7 @@ function drawIcon() {
     g.roundRect(x, y, w, h, r);
     g.fill();
   };
-  tile(0, 0, size, size, 56, "#171512");
+  tile(0, 0, size, size, 56, "#17130f");
   const pad = 52, cell = (size - 2 * pad) / 2, gap = 5;
   [["#ead7b2", "#a97a52"], ["#a97a52", "#cfa85a"]].forEach((row, y) =>
     row.forEach((colour, x) =>
@@ -2922,7 +2922,7 @@ ${state.games.length ? `<div class="card">
 // Who you are as a player, your games and your training on one page (Sebastian, 2026-12-25: "you have profile and
 // stats. I want you to combine them", and "the import my games can also just be under that page"). What the games on
 // this device say is drawn here; statsview.js fills the two .me-stats parts with what the account's database counts.
-const PROFILE_TABS = { overview: "Overview", games: "Games", stats: "Stats", insights: "Insights" };
+const PROFILE_TABS = { overview: "Overview", stats: "Stats", insights: "Insights" };
 let profileTab = "overview";
 function showProfile(tab) {
   state.puzzle = null;
@@ -2932,14 +2932,12 @@ function showProfile(tab) {
   setNav("profile");
   track("view-profile");
   const profile = tooFewGames() ? null : playerProfile(state.games);
-  const rated = state.games.filter((g) => /\[UTCTime "\d/.test(g.pgn || "") && /\[WhiteElo "\d/.test(g.pgn)).length >= 3;
   const part = (name, html) => `<section class="me" id="me-${name}" role="tabpanel" aria-label="${PROFILE_TABS[name]}"${profile && name !== profileTab ? " hidden" : ""}>${html}</section>`;
   view.innerHTML = `${playerCard(profile)}
-    ${profile ? part("overview", `<div class="me-ratings" id="me-ratings"${rated ? "" : " hidden"}></div>${recentGames()}<div class="me-aside">${styleCard(profile)}${medalsCard()}</div>`) : ""}
-    ${part("games", importStrip() + (profile ? gameHistory() : ""))}
+    ${profile ? part("overview", `<div id="me-charts"></div>${gameHistory(true)}<div class="me-aside">${styleCard(profile)}${medalsCard()}</div>${importStrip()}`) : `<section class="me">${importStrip()}</section>`}
     ${part("stats", `<div class="me-stats" id="me-rating"></div><div class="me-stats" id="me-more"></div>`)}
     ${profile ? part("insights", `<div class="card" id="me-when" hidden></div><div class="card" id="me-strength" hidden></div>
-      <div class="card" id="me-whole"></div>${profile.blind ? pointsCard(profile) + setsCard(profile) : ""}${themesCard(profile)}`) : medalsCard()}`;
+      ${profile.blind ? pointsCard(profile) : ""}<div class="card" id="me-whole"></div>`) : medalsCard()}`;
   const tabs = [...view.querySelectorAll(".me-tabs button")];
   const open = (name) => {
     profileTab = name;
@@ -2947,7 +2945,6 @@ function showProfile(tab) {
     for (const one of Object.keys(PROFILE_TABS)) document.getElementById("me-" + one).hidden = one !== name;
   };
   for (const b of tabs) b.onclick = () => open(b.dataset.tab);
-  for (const b of view.querySelectorAll("[data-open-tab]")) b.onclick = () => { window.scrollTo(0, 0); open(b.dataset.openTab); };
   const edit = view.querySelector("[data-about]");
   if (edit) edit.onclick = () => openAbout({ out: "Cancel", then: () => { if (edit.isConnected) showProfile(); } });
   const settings = document.getElementById("me-settings");
@@ -2964,11 +2961,8 @@ function showProfile(tab) {
     whole.innerHTML = gamesHtml(state.games);
     for (const b of whole.querySelectorAll("[data-part]")) b.onclick = () => { window.scrollTo(0, 0); go(() => openImprove(b.dataset.part)); };
   }, "/profile");
-  for (const button of view.querySelectorAll("button[data-set]")) {
-    const set = profile.sets[Number(button.dataset.set)];
-    button.onclick = () => { window.scrollTo(0, 0); startDrill(set.ids, set.title); };
-  }
   const numbers = {
+    charts: document.getElementById("me-charts"), toStats: () => { window.scrollTo(0, 0); open("stats"); },
     rating: document.getElementById("me-rating"), more: document.getElementById("me-more"), account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     games: () => state.games, countInaccuracies,
@@ -2981,12 +2975,6 @@ function showProfile(tab) {
       else go(() => showCourse(courseDeps(), target).catch(() => openOpenings()));
     } };
   later(() => import("./statsview.js?v=20261230q"), ({ mountStats }) => mountStats(numbers), "/profile");
-  const ratings = document.getElementById("me-ratings");
-  if (ratings) later(() => import("./besttime.js?v=20261230q"), ({ ratingLines, rowsHere, keptRows }) => {
-    ratings.innerHTML = speedTiles(ratingLines([...rowsHere(state.games), ...keptRows(state.games)]));
-    ratings.hidden = !ratings.childElementCount;
-    for (const b of ratings.children) b.onclick = () => { window.scrollTo(0, 0); open("stats"); };
-  }, "/profile");
   const when = document.getElementById("me-when");
   if (when) later(() => Promise.all([import("./besttime.js?v=20261230q"), import("./statsview.js?v=20261230q")]), ([{ mountBestTimes }, { moreGames }]) => mountBestTimes(when, document.getElementById("me-strength"),
     { games: state.games, download: canFetch() ? download : null, busy: () => Boolean(state.importing), newTag, tell: () => moreGames(numbers) }), "/profile");
@@ -3001,46 +2989,24 @@ function playerCard(profile) {
   const slips = games.length ? (games.reduce((n, g) => n + g.mistakes.length, 0) / games.length).toFixed(1).replace(/\.0$/, "") : "0";
   const exact = games.length ? Math.round(games.reduce((n, g) => n + accuracy(g), 0) / games.length) : 0;
   const part = (n, cls, what) => (n ? `<span class="st-${cls}" style="flex:${n}" title="${n} ${what}"></span>` : "");
-  return `<div class="card pl-card">
-      <div class="pl-top">${you.pic || !name ? you.face : `<span class="about-face"><b aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase())}</b></span>`}
-        <div class="pl-who"><h2>${esc(name)}</h2>
-          ${you.name && you.name.toLowerCase() !== name.toLowerCase() ? `<p class="pl-name">${esc(you.name)}</p>` : ""}
+  return `<div class="card player">
+      <div class="player-top">${you.pic || !name ? you.face : `<span class="about-face"><b aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase())}</b></span>`}
+        <div class="player-who"><h2>${esc(name)}</h2>
+          ${you.name && you.name.toLowerCase() !== name.toLowerCase() ? `<p class="player-name">${esc(you.name)}</p>` : ""}
           ${you.facts.length ? `<p class="about-facts">${you.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
           ${you.bio ? `<p class="about-bio">${esc(you.bio)}</p>` : ""}
           ${on ? `<p class="me-title"><img src="art/${esc(on.id)}.webp?v=${ART_V}" alt=""><span><b>${esc(on.title)}</b><small>${esc(on.name)} · ${on.year}</small></span></p>` : ""}
         </div>
-        <div class="pl-do">${account.known() ? `<button class="btn quiet" data-about>Edit profile</button>` : ""}<button class="btn quiet" id="me-settings">Settings</button></div>
+        <div class="player-do">${account.known() ? `<button class="btn quiet" data-about>Edit profile</button>` : ""}<button class="btn quiet" id="me-settings">Settings</button></div>
       </div>
-      ${profile ? `<div class="pl-facts">
+      ${profile ? `<div class="player-facts">
         <div><b>${games.length}</b><span>Games</span></div><div><b>${score}%</b><span>Score</span></div>
         <div><b>${exact}%</b><span>Accuracy</span></div><div><b>${slips}</b><span>Mistakes a game</span></div>
-        <div class="pl-ended"><div class="st-wdl" role="img" aria-label="${won} won, ${drawn} drawn, ${lost} lost">${part(won, "win", "won")}${part(drawn, "draw", "drawn")}${part(lost, "loss", "lost")}</div>
+        <div class="player-ended"><div class="st-wdl" role="img" aria-label="${won} won, ${drawn} drawn, ${lost} lost">${part(won, "win", "won")}${part(drawn, "draw", "drawn")}${part(lost, "loss", "lost")}</div>
           <p><span class="st-up">${won} won</span><span>${drawn} drawn</span><span class="st-down">${lost} lost</span></p></div>
       </div>
       <div class="me-tabs" role="tablist">${Object.entries(PROFILE_TABS).map(([id, word]) =>
         `<button role="tab" data-tab="${id}" aria-selected="${id === profileTab}" aria-controls="me-${id}">${word}</button>`).join("")}</div>` : ""}
-    </div>`;
-}
-
-// Your rating at each speed you play, with its line: the games on this device and the older results kept by besttime.js.
-function speedTiles(lines) {
-  return lines.filter((l) => l.points.length >= 3).sort((a, b) => b.points.length - a.points.length).slice(0, 4).map((l) => {
-    const pts = l.points.slice(-60), vals = pts.map((p) => p.avg10), now = pts[pts.length - 1], change = now.my_rating - pts[0].my_rating;
-    const lo = Math.min(...vals), high = Math.max(...vals) - lo || 1, x = (i) => (100 * i) / (vals.length - 1), y = (v) => 27 - (24 * (v - lo)) / high;
-    const d = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-    return `<button class="card rate-tile"><span class="rate-name"><i class="st-dot st-dot-${l.site === "lichess" ? "lichess" : "chesscom"}"></i>${esc(l.speed[0].toUpperCase() + l.speed.slice(1))}</span>
-        <span class="rate-now"><b>${now.my_rating}</b><small class="${change < 0 ? "st-down" : "st-up"}">${change < 0 ? "−" : "+"}${Math.abs(change)}</small></span>
-        <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="rate-fill" d="${d}L100,30L0,30Z"/><path class="rate-line" d="${d}"/></svg>
-        <span class="rate-site">${l.site === "lichess" ? "Lichess" : "Chess.com"} · ${pts.length} games</span></button>`;
-  }).join("");
-}
-
-// The newest games; the whole list is one tab further.
-function recentGames() {
-  const games = state.games.slice().sort(byNewest), bySite = mixed(games);
-  return `<div class="card history recent">
-      <div class="history-top"><h3>Recent games</h3><button class="link" data-open-tab="games">All ${games.length} games</button></div>
-      <div class="history-list brief">${HISTORY_HEAD}${games.slice(0, 8).map((g) => historyRow(g, bySite)).join("")}</div>
     </div>`;
 }
 
@@ -3086,28 +3052,6 @@ function pointsCard(profile) {
           <div class="bar"><i style="width:${Math.max(2, sk.share)}%"></i></div>
         </div>`).join("")}
       <button class="btn secondary" id="me-improve">What to improve</button>
-    </div>`;
-}
-
-// The puzzle sets that fit your style, each with its first position.
-function setsCard(profile) {
-  const board = (id) => {
-    for (const g of state.games) for (const m of g.mistakes) if (m.id === id) return stillBoard(m.fen, g.colour === "White" ? "w" : "b");
-    return "";
-  };
-  return `<div class="card me-sets"><h3>Puzzles from your games</h3>
-      ${profile.sets.length ? `<div class="me-set-row">${profile.sets.map((set, i) => `<div class="me-set">
-        <span class="me-set-board">${board(set.ids[0])}</span>
-        <div><p class="eyebrow">${esc(set.label)}</p><b>${esc(set.skill)}</b></div>
-        <button class="btn ${i ? "secondary" : ""}" data-set="${i}">${set.ids.length} puzzle${set.ids.length === 1 ? "" : "s"}</button>
-      </div>`).join("")}</div>` : `<p class="muted">None are open right now.</p>`}
-    </div>`;
-}
-
-function themesCard(profile) {
-  return `<div class="card me-themes"><h3>New puzzles for your style</h3>
-      <div class="recommends">${profile.themes.map((t) => `<a class="recommend" href="${esc(t.url)}" target="_blank" rel="noopener">
-        <span class="what">${esc(t.name)}</span></a>`).join("")}</div>
     </div>`;
 }
 
@@ -4593,17 +4537,18 @@ function historyRow(g, bySite) {
       <span class="date">${dayText(g.date)}</span>
       <button class="review-btn" data-review="${esc(g.key)}" title="Full analysis: every move labelled, evaluation graph, visual aids">Review</button></div>`;
 }
-function gameHistory() {
+// `rolling`: the Overview of the Profile page, where the whole list scrolls inside its card.
+function gameHistory(rolling = false) {
   const games = state.games.slice().sort(byNewest), was = state.historyAt && state.historyAt.games === games.length ? state.historyAt : { rows: 0 };
   const rows = Math.max(HISTORY_STEP, was.rows), open = Boolean(was.open) && !tapped.menu;       // back from a game it is as you left it, from the menu it is short
   const all = games.length > HISTORY_SHOWN, bySite = mixed(games);
-  return `<div class="card history">
-    <div class="history-top"><h2>Game history</h2>${all ? `<span class="history-count">${games.length} games</span>` : ""}</div>
+  return `<div class="card history${rolling ? " rolling" : ""}">
+    <div class="history-top">${rolling ? "<h3>Recent games</h3>" : "<h2>Game history</h2>"}${all ? `<span class="history-count">${games.length} games</span>` : ""}</div>
     <div class="history-list${open ? " open" : ""}">
       ${HISTORY_HEAD}
       ${games.slice(0, rows).map((g) => historyRow(g, bySite)).join("")}
     </div>
-    ${all ? `<button class="history-all" id="history-all" aria-expanded="${open}">${open ? "Show fewer" : `All ${games.length} games`}</button>` : ""}
+    ${all && !rolling ? `<button class="history-all" id="history-all" aria-expanded="${open}">${open ? "Show fewer" : `All ${games.length} games`}</button>` : ""}
   </div>`;
 }
 
@@ -10591,7 +10536,7 @@ function openSettings(section) {
     track("view-settings");
     showSettings({ view, setNav, toast, account, openAbout, aboutMe, drawAccount, section, open: openSettings,
       games: () => state.games, accounts: yourAccounts, siteName, version: VERSION, tour: routes.on && openTour,
-      importGames: () => { window.scrollTo(0, 0); go(() => showProfile("games")); },
+      importGames: () => { window.scrollTo(0, 0); go(() => showProfile("overview")); },
       install: { way: () => routes.on && asApp.way(), go: () => asApp.install(track) } });
   }, "/settings");
 }

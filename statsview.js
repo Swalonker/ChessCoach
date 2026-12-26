@@ -43,6 +43,7 @@ let kept = null;          // what the account answered last: { who, data, titles
 export function mountStats(deps) {
   const { rating, more, account } = deps;
   if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  drawOverview(deps);
   if (!account.enabled) {
     more.innerHTML = `<div class="card"><p>Ratings, openings and training are counted on <a href="https://e4c5.org/profile">e4c5.org</a>, with an account.</p></div>`;
     return;
@@ -109,38 +110,65 @@ const chosen = {};          // the speed you look at, per site
 const speedSwitch = (i, all, at) => `<div class="speed-switch">${all.map((t, k) => `<button data-at="${i} ${k}" aria-pressed="${k === at}">${esc(t.speed[0].toUpperCase() + t.speed.slice(1))}</button>`).join("")}</div>`;
 
 /** Your older games are in (besttime.js): the charts may have more speeds now. */
-export function moreGames(deps) { if (kept && document.body.contains(deps.rating)) show(deps); }
+export function moreGames(deps) { if (!document.body.contains(deps.rating)) return; if (kept) show(deps); else drawOverview(deps); }
+
+// One rating chart per site (Lichess and Chess.com ratings are not on the same scale), each with the speeds you play
+// there: [[line, line …], …]. The account draws the speed you play most on a site, the others come from your games
+// here, each a line of its own: "I only play rapid, but if you play blitz, it's in there as well, right?" (Sebastian,
+// 2026-12-26). So does the whole chart of a site the account has none of.
+function speedsOf(data, games, enough = OTHER_SPEED) {
+  const lines = ratingLines([...rowsHere(games), ...keptRows(games)]).filter((l) => l.points.length >= enough).sort((a, b) => b.points.length - a.points.length);
+  const trends = (Array.isArray(data.trends) && data.trends.length ? data.trends : data.trend ? [data.trend] : []).filter(hasChart);
+  const known = trends.map((t) => [t, ...lines.filter((l) => l.site === t.site && l.speed !== t.speed)]);
+  const rest = [...new Set(lines.map((l) => l.site))].filter((site) => !known.some(([t]) => t.site === site));
+  return [...known, ...rest.map((site) => lines.filter((l) => l.site === site))];
+}
+
+// Draws the charts of `speeds` with `card(i, line, choose)` into `box`; the speed you choose is drawn in its place.
+const atSpeed = (all) => Math.max(0, all.findIndex((t) => t.speed === chosen[all[0].site]));
+const chartOf = (speeds, i, card) => { const all = speeds[i], at = atSpeed(all); return card(i, all[at], all.length > 1 ? speedSwitch(i, all, at) : ""); };
+function chooseSpeed(box, speeds, card, e) {
+  const button = e.target.closest(".speed-switch button");
+  if (!button) return false;
+  const [i, k] = button.dataset.at.split(" ").map(Number);
+  chosen[speeds[i][0].site] = speeds[i][k].speed;
+  button.closest(".st-rating").outerHTML = chartOf(speeds, i, card);
+  box.querySelector(`.speed-switch button[data-at="${i} ${k}"]`).focus();
+  return true;
+}
+
+// The Overview: those charts with the forecast, there at once from the games on this device. A tap opens Stats, where
+// it says why (Sebastian, 2026-12-26: "when you click it, you go to stats so that you see the graph, and then the
+// stats tells you why it is this way").
+function drawOverview(deps) {
+  const box = deps.charts;
+  if (!box) return;
+  const { data, titles } = kept || { data: {}, titles: new Map() }, speeds = speedsOf(data, deps.games(), 3);
+  box.hidden = !speeds.length;
+  const width = !wideScreen() ? 340 : speeds.length > 1 ? 520 : 1080;
+  const card = (i, line, choose) => trendCard(line, data.learning, (id) => COURSE_NAME[id] || titles.get(id) || id, null, width, choose, true);
+  box.innerHTML = `<div class="st-ratings">${speeds.map((_, i) => chartOf(speeds, i, card)).join("")}</div>`;
+  box.onclick = (e) => { if (!chooseSpeed(box, speeds, card, e) && e.target.closest(".st-rating")) deps.toStats(); };
+}
 
 function show(deps) {
   const { data, titles } = kept, { rating, more, newTag } = deps;
   const nameOf = (id) => COURSE_NAME[id] || titles.get(id) || id;
-  // One rating chart per site (Lichess and Chess.com ratings are not on the same scale);
-  // before the sites migration has run, only the chart of the site you play most.
-  const trends = (Array.isArray(data.trends) && data.trends.length ? data.trends : data.trend ? [data.trend] : []).filter(hasChart);
+  drawOverview(deps);
+  const speeds = speedsOf(data, deps.games());
   const sites = Array.isArray(data.sites) ? data.sites.filter((x) => x.games) : [];
   const learnt = learningCard(data.learning, nameOf, newTag("stats-forecast"));
   // The chart on a computer: half the page, two thirds beside the courses, or all of it.
-  const width = !wideScreen() ? 340 : trends.length > 1 ? 520 : learnt ? 700 : 1080;
-  // The account draws the speed you play most on a site. The others come from your games here, each a line of its own:
-  // "I only play rapid, but if you play blitz, it's in there as well, right?" (Sebastian, 2026-12-26).
-  const lines = ratingLines([...rowsHere(deps.games()), ...keptRows(deps.games())]).filter((l) => l.points.length >= OTHER_SPEED);
-  const speeds = trends.map((t) => [t, ...lines.filter((l) => l.site === t.site && l.speed !== t.speed).sort((a, b) => b.points.length - a.points.length)]);
-  const chart = (i) => { const all = speeds[i], at = Math.max(0, all.findIndex((t) => t.speed === chosen[all[0].site])); return trendCard(all[at], data.learning, nameOf, sites.find((x) => x.site === all[0].site), width, all.length > 1 ? speedSwitch(i, all, at) : ""); };
-  const charts = trends.map((t, i) => chart(i));
-  const rest = sites.length > 1 ? sites.filter((x) => !trends.some((t) => t.site === x.site)) : [];
+  const width = !wideScreen() ? 340 : speeds.length > 1 ? 520 : learnt ? 700 : 1080;
+  const card = (i, line, choose) => trendCard(line, data.learning, nameOf, sites.find((x) => x.site === line.site), width, choose);
+  const charts = speeds.map((_, i) => chartOf(speeds, i, card));
+  const rest = sites.length > 1 ? sites.filter((x) => !speeds.some(([t]) => t.site === x.site)) : [];
   rating.innerHTML = [
     charts.length || learnt ? `<div class="st-ratings${charts.length === 1 && learnt ? " beside" : ""}">${charts.join("")}${learnt}</div>` : "",
     rest.length ? `<div class="card st-card st-rest">${rest.map(siteLine).join("")}</div>` : "",
     data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
   ].join("");
-  rating.onclick = (e) => {
-    const button = e.target.closest(".speed-switch button");
-    if (!button) return;
-    const [i, k] = button.dataset.at.split(" ").map(Number), card = button.closest(".st-rating");
-    chosen[speeds[i][0].site] = speeds[i][k].speed;
-    card.outerHTML = chart(i);
-    rating.querySelector(`.speed-switch button[data-at="${i} ${k}"]`).focus();
-  };
+  rating.onclick = (e) => chooseSpeed(rating, speeds, card, e);
   const row = (...cards) => (cards.some(Boolean) ? `<div class="st-pair">${cards.join("")}</div>` : "");
   more.innerHTML = [
     data.openings ? openingsCard(data.openings, deps) : "",
@@ -215,7 +243,7 @@ const hasChart = (t) => chartPoints(t).length >= 3;
 const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
 
 // `site`: the row of stats_sites for this chart; `width`: how wide it is drawn, so that its words keep their size.
-function trendCard(t, learning, nameOf, site, width, choose = "") {
+function trendCard(t, learning, nameOf, site, width, choose = "", brief = false) {
   const pts = chartPoints(t);
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
   const day = (p) => dayText(p.played_at);
@@ -245,7 +273,7 @@ function trendCard(t, learning, nameOf, site, width, choose = "") {
   }
   return `<div class="card st-card st-rating"><div class="st-rating-top"><h3>${dot(t.site)}${esc(siteName(t.site))}</h3>
       <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
-        <small>${esc(t.speed)}</small></p></div>${choose}
+        <small>${esc(t.speed)}</small></p>${brief ? `<button class="st-why">Why? ›</button>` : ""}</div>${choose}
     <svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${first.my_rating} to ${lastP.my_rating}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="st-grid"/><text x="${padL - 4}" y="${y(v) + 3}" class="st-axis" text-anchor="end">${v}</text>`).join("")}
       ${marks}
@@ -257,6 +285,7 @@ function trendCard(t, learning, nameOf, site, width, choose = "") {
       <text x="${W - padR}" y="${H - 4}" class="st-axis" text-anchor="end">${esc(day(lastP))}</text>
     </svg>
     <div class="st-legend"><span><i class="st-key-raw"></i>Each game</span><span><i class="st-key-avg"></i>Last 10 games</span>${starts.length ? `<span><i class="st-key-start"></i>Started a course</span>` : ""}${best ? `<span><i class="st-key-ahead"></i>With ${esc(nameOf(best.course_id))}</span>` : ""}</div>
+    ${brief && best ? `<p class="st-soon"><b>${signed(best.gain)}</b><span>Forecast for ${L.horizon_days} days with ${esc(nameOf(best.course_id))}</span></p>` : ""}
     ${site ? siteLine({ ...site, site: "", all: Boolean(choose) }) : ""}
   </div>`;
 }
