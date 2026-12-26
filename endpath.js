@@ -13,21 +13,22 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230l";
-import { ENDLINES } from "./endlines.js?v=20261230l";
-import { END_CLASSICS } from "./endclassics.js?v=20261230l";
-import { Chess } from "./chess.js?v=20261230l";
-import { newTag } from "./whatsnew.js?v=20261230l";
-import { loadIndex, courseTile } from "./courses.js?v=20261230l";
-import * as LP from "./learnpath.js?v=20261230l";
-import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261230l";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230m";
+import { ENDLINES } from "./endlines.js?v=20261230m";
+import { END_CLASSICS } from "./endclassics.js?v=20261230m";
+import { Chess } from "./chess.js?v=20261230m";
+import { newTag } from "./whatsnew.js?v=20261230m";
+import { faceImg } from "./coaches.js?v=20261230m";
+import { loadIndex, courseTile } from "./courses.js?v=20261230m";
+import * as LP from "./learnpath.js?v=20261230m";
+import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261230m";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
 const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
   "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
-const V = "20261230l";
+const V = "20261230m";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
 const stepAfter = (id) => STEPS[STEPS.findIndex((s) => s[0] === id) + 1];
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
@@ -324,7 +325,7 @@ function ideaStep(sc, body, open) {
       <div class="end-see-board"><div id="end-board"></div>
         <p class="end-move"><span id="end-move"></span><span class="end-dots" id="end-dots"></span></p></div>
       <div class="end-see-side">
-        <div class="end-coach"><span class="q-face"><img src="art/ai-coach.webp?v=${app.V}" alt="Coach"></span>
+        <div class="end-coach"><span class="q-face">${faceImg()}</span>
           <p class="end-say" id="end-say"></p></div>
         <div class="end-ctl" id="end-ctl"></div>
       </div></div>`;
@@ -497,7 +498,7 @@ async function testStep(sc, body, open) {
   if (place.done) return testResult(sc, body, open, test, place);
   testLook(true);
   const count = app.view.querySelector(".tr-n");
-  reader = readChapter(body, test, { Board: app.Board, face: `<img src="art/ai-coach.webp?v=${app.V}" alt="Coach">`, at: place.at, title: stepName("test"),
+  reader = readChapter(body, test, { Board: app.Board, face: faceImg(), at: place.at, title: stepName("test"),
     onPage: (i) => { count.textContent = `${i + 1} / ${pages.length}`; keepPlace(sc.id, { at: i }); },
     onSolved: (i, first) => { const { right } = placeIn(sc.id); if (!(i in right)) keepPlace(sc.id, { right: { ...right, [i]: first } }); },
     end: { label: "Your result", go: () => {

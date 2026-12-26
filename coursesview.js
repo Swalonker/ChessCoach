@@ -4,20 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261230l";
-import * as core from "./core.js?v=20261230l";
-import * as aiCoach from "./coachaccess.js?v=20261230l";
-import { BOOKS } from "./authors.js?v=20261230l";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230l";
-import { boardSay as onBoard } from "./boardsay.js?v=20261230l";
-import { logAttempt } from "./traininglog.js?v=20261230l";
-import { routineStrip } from "./routine.js?v=20261230l";
-import { follow } from "./bookfollow.js?v=20261230l";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261230l";
-import * as bookEdits from "./bookedits.js?v=20261230l";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261230l";
+import { OPENINGS } from "./openingsdata.js?v=20261230m";
+import * as core from "./core.js?v=20261230m";
+import * as aiCoach from "./coachaccess.js?v=20261230m";
+import { BOOKS } from "./authors.js?v=20261230m";
+import { faceImg } from "./coaches.js?v=20261230m";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230m";
+import { boardSay as onBoard } from "./boardsay.js?v=20261230m";
+import { logAttempt } from "./traininglog.js?v=20261230m";
+import { routineStrip } from "./routine.js?v=20261230m";
+import { follow } from "./bookfollow.js?v=20261230m";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261230m";
+import * as bookEdits from "./bookedits.js?v=20261230m";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261230m";
 
-const V = "20261230l";
+const V = "20261230m";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -31,7 +32,7 @@ let run = null;                   // the session on the board
 // Whose portrait speaks in the coach's place: a book course is taught by its author.
 function teacherImg() {
   const t = run && run.course && BOOKS[run.course.teacher];
-  return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
+  return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : faceImg();
 }
 const quizzes = {};               // the questions of the courses that were opened: {course id: [question...]}
 const quizReady = (id) => loadQuiz(id).then((list) => { quizzes[id] = list; return list; }).catch(() => []);
@@ -630,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261230l");
+const editorCode = () => import("./bookeditor.js?v=20261230m");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);

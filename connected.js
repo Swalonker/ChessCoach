@@ -1,7 +1,7 @@
 // Logging in with an account you have somewhere else: the buttons on the log in and sign up forms, and the list of
 // connected accounts. Which services there are is decided in Supabase (account.services): one that is switched on
 // there shows up here by itself, one that is not stays away.
-import * as account from "./account.js?v=20261230l";
+import * as account from "./account.js?v=20261230m";
 
 // In the order in which they are shown. `id` is Supabase's name for it.
 const SERVICES = [
