@@ -4919,3 +4919,9 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .me .rolling .history-list > * { width: auto; }
 .me .rolling .history-head { position: sticky; top: 0; z-index: 2; background: var(--card); }
 @media (min-width: 960px) { .me .rolling .history-list { flex: 1 1 520px; height: auto; min-height: 520px; contain: size; } }
+
+/* A little flag beside a country or a player (flags.js) */
+.flag { display: inline-block; width: 18px; height: 12px; border-radius: 2px; object-fit: cover; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.about-facts .flag { width: 21px; height: 14px; align-self: center; }
+.history-row .flag { margin-right: 6px; }
+.field .flag-of { margin-left: 8px; }
