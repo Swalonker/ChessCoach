@@ -2,7 +2,7 @@
 // A new account fills it in right away (two short screens), an older one is asked on a quiet page and may say Later.
 // The answers are one setting, chess-coach.about-you, so account.js saves them to the account like the others.
 // Nobody but you sees them on the site. How many people gave which answer: analytics.about_people in supabase/.
-import * as account from "./account.js?v=20261230l";
+import * as account from "./account.js?v=20261230n";
 
 const KEY = "chess-coach.about-you", LATER = "e4c5.about-later";
 const DAY = 24 * 60 * 60 * 1000;
@@ -93,7 +93,7 @@ let box = null;
 /** The form. `then` runs when it closes, filled in or not; `out` is the word on the button that leaves it empty, if there is one. */
 export function openAbout({ then = null, out = "" } = {}) {
   if (box) return;
-  const you = read(), el = document.createElement("dialog");
+  const you = { ...account.snapshot().named, ...read() }, el = document.createElement("dialog");
   const mine = (navigator.language || "").slice(0, 2).toLowerCase();
   let pic = you.pic, step = 1;
   el.className = "card window about";

@@ -9,9 +9,9 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the six steps
 
-import { STAGES, didToday, greeting, halfWay, linePicture } from "./routine.js?v=20261230l";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261230l";
-import { streak } from "./courses.js?v=20261230l";
+import { STAGES, didToday, greeting, halfWay, linePicture } from "./routine.js?v=20261230n";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261230n";
+import { streak } from "./courses.js?v=20261230n";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 const GAME = STAGES.length - 1;
