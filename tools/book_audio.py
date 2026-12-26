@@ -1,6 +1,9 @@
 """Read a book of the Books page aloud: one MP3 per section plus the time of every word.
 
-    python tools/book_audio.py book-nimzowitsch [--only=1,2] [--voice=bm_lewis] [--speed=0.9] [--resume]
+    python tools/book_audio.py book-nimzowitsch [--only=1,2] [--voice=bm_lewis] [--speed=0.9] [--resume] [--out=DIR]
+
+--voice=capablanca (or any champion of coach_voices.py) reads in that champion's accent voice.
+--out=DIR writes there in place of books/audio/<id> (to try a voice without touching the book).
 
 --resume skips the sections already recorded with the current way of saying moves.
 
@@ -15,6 +18,7 @@ the reader uses, so word i of a paragraph on the page is word i here. Word times
 sentence are spread by the length of the spoken word: the voice model gives no timings of its own.
 """
 import json, os, re, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
@@ -134,9 +138,13 @@ def main():
     course = json.load(open(os.path.join(ROOT, "courses", f"{book}.json")))
     only = {int(x) for x in opt["only"].split(",")} if opt.get("only") else None
     voice, speed = opt.get("voice", "bm_lewis"), float(opt.get("speed", "0.9"))
+    champion = None
+    if voice in __import__("coach_voices").VOICES:
+        from coach_voices import champion_audio
+        champion = voice
     kdir = os.environ.get("KOKORO_DIR", os.path.expanduser("~/tts"))
     k = Kokoro(os.path.join(kdir, "kokoro.onnx"), os.path.join(kdir, "voices.bin"))
-    out_dir = os.path.join(ROOT, "books", "audio", book)
+    out_dir = opt.get("out") or os.path.join(ROOT, "books", "audio", book)
     os.makedirs(out_dir, exist_ok=True)
     gap_s, gap_p = 0.28, 0.7
     for n, chapter in enumerate(course["chapters"], 1):
@@ -152,7 +160,8 @@ def main():
             for group in sentences(words):
                 line = " ".join(spoken_[i] for i in group).strip()
                 if not re.search(r"\w", line): continue
-                audio, sr = k.create(line, voice=voice, speed=speed, lang="en-gb")
+                if champion: audio, sr = champion_audio(k, champion, line, float(opt["speed"]) if opt.get("speed") else None)
+                else: audio, sr = k.create(line, voice=voice, speed=speed, lang="en-gb")
                 # trim the silence the model puts round a sentence, so word times line up better
                 loud = np.where(np.abs(audio) > 0.01)[0]
                 if len(loud): audio = audio[max(loud[0] - 400, 0): loud[-1] + 1200]
