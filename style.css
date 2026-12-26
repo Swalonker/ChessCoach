@@ -3533,6 +3533,8 @@ button.upd-row { cursor: pointer; }
 .book-board .sq .book-count .d { background: rgba(66, 135, 210, 0.92); }
 /* Home: Game history holds every game. */
 .history-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.gems-left { margin-left: auto; color: #1fa8b8; font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gems-left[hidden] { display: none; }
 .history-count { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .history-all { display: block; width: 100%; padding: 13px 0 4px; font: inherit; font-size: 0.9rem; text-align: left; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .history-all::before { content: "\25B8"; display: inline-block; width: 1.1em; }

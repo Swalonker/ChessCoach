@@ -1,10 +1,10 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261231e";
-import { Position, replay, headersOf } from "./position.js?v=20261231e";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261231e";
-import { confirmGems, gemsIn } from "./gems.js?v=20261231e";
+import { Chess } from "./chess.js?v=20261231f";
+import { Position, replay, headersOf } from "./position.js?v=20261231f";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261231f";
+import { GEM_RULES, confirmGems, gemsIn } from "./gems.js?v=20261231f";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -501,6 +501,7 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
     avg_loss: losses.length ? Math.round((100 * losses.reduce((a, b) => a + b, 0)) / losses.length) / 100 : 0,
   });
   record.gems = gemsOf(game.moves, record, looks);
+  record.gemsBy = GEM_RULES;
   return record;
 }
 
@@ -622,6 +623,10 @@ const gemsFrom = (plies, evs) => gemsIn(plies, {
 export const sureGems = (plies, looks, nodes, look) => confirmGems(plies, looks, () => gemsFrom(plies, looks), nodes * CONFIRM_FACTOR, look);
 
 /** Your brilliant and tricky moves in a game, for the list of games: [{ply, kind}]. `looks` as in reviewFrom(). */
+/** True when the game's signs were found by today's rules. */
+export const gemsKnown = (game) => Boolean(game.gems) && game.gemsBy === GEM_RULES;
+export const gemRules = GEM_RULES;
+
 export const gemsOf = (plies, game, looks) => reviewFrom(plies, game.colour === "Black" ? "b" : "w", looks, game).moves
   .filter((m) => m.mine && m.gem).map((m) => ({ ply: m.ply, kind: m.gem }));
 
