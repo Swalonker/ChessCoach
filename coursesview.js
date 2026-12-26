@@ -8,6 +8,7 @@ import { OPENINGS } from "./openingsdata.js?v=20261230n";
 import * as core from "./core.js?v=20261230n";
 import * as aiCoach from "./coachaccess.js?v=20261230n";
 import { BOOKS } from "./authors.js?v=20261230n";
+import { faceImg } from "./coaches.js?v=20261230n";
 import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230n";
 import { boardSay as onBoard } from "./boardsay.js?v=20261230n";
 import { logAttempt } from "./traininglog.js?v=20261230n";
@@ -31,7 +32,7 @@ let run = null;                   // the session on the board
 // Whose portrait speaks in the coach's place: a book course is taught by its author.
 function teacherImg() {
   const t = run && run.course && BOOKS[run.course.teacher];
-  return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
+  return t ? `<img src="${t.face}?v=${V}" alt="${t.name}">` : faceImg();
 }
 const quizzes = {};               // the questions of the courses that were opened: {course id: [question...]}
 const quizReady = (id) => loadQuiz(id).then((list) => { quizzes[id] = list; return list; }).catch(() => []);

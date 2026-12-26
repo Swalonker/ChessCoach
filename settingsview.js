@@ -5,6 +5,7 @@
 // this page shows the same row as a switch or a list and passes every change on to it. So a new option needs its row
 // there, and its id in SECTIONS below; without the id it stands under General.
 
+import { drawPicker } from "./coaches.js?v=20261230n";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
@@ -12,7 +13,7 @@ const SECTIONS = [
   { id: "profile", name: "Profile", words: "picture name country language bio username", icon: `<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>` },
   { id: "board", name: "Board", options: ["option-hand", "option-vibration", "option-drop"], icon: `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/><path class="solid" d="M3.5 3.5H12V12H3.5zM12 12h8.5v8.5H12z"/>` },
   { id: "training", name: "Training", options: ["option-autoplay", "option-lead"], icon: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="solid" cx="12" cy="12" r="1.5"/>` },
-  { id: "coach", name: "Coach", options: ["option-alerts", "option-tries", "option-ai-tips"], icon: `<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V17c3.5 2.6 8.5 2.6 12 0v-5.5M22 9v6"/>` },
+  { id: "coach", name: "Coach", words: "portrait champion choose your coach", options: ["option-alerts", "option-tries", "option-ai-tips"], icon: `<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V17c3.5 2.6 8.5 2.6 12 0v-5.5M22 9v6"/>` },
   { id: "games", name: "Games", words: "import chess.com lichess pgn username", icon: `<path d="M12 3v11M8 10.5l4 4 4-4M4 16v3.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V16"/>` },
   { id: "account", name: "Account", words: "username password email log out delete connected google", icon: `<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>` },
   { id: "about", name: "About", words: "install app home screen version linkedin made by", icon: `<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>` },
@@ -109,7 +110,8 @@ export function showSettings(app) {
   }
   if (parts[at.id]) return parts[at.id]();
 
-  body.innerHTML = at.options.map(optionHtml).join("");
+  body.innerHTML = `${at.id === "coach" ? `<div class="set-coach"></div>` : ""}${at.options.map(optionHtml).join("")}`;
+  if (at.id === "coach") drawPicker(body.firstChild);
   for (const field of body.querySelectorAll("[data-for]")) field.onchange = () => {
     const own = document.getElementById(field.dataset.for);
     if (own.type === "checkbox") own.checked = field.checked; else own.value = field.value;

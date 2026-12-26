@@ -18,6 +18,7 @@ import { Position, gameMoves } from "./position.js?v=20261230n";
 import * as path from "./learnpath.js?v=20261230n";
 import { miniArrow } from "./pieces.js?v=20261230n";
 import { newTag } from "./whatsnew.js?v=20261230n";
+import { faceImg } from "./coaches.js?v=20261230n";
 import { readChapter, marks, endOf } from "./tacticread.js?v=20261230n";
 import { keysOf, runs, pawnMoves, pawnCover, LAST } from "./planshape.js?v=20261230n";
 
@@ -25,7 +26,6 @@ const V = "20261230n";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "plans";         // the name of this path in learnpath.js
 const OWN = "#4a8fd6";
-const FACE = `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 const STEPS = { pawns: "Pawns", plans: "Plans", game: "Game", test: "Test", play: "Play" };
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -306,7 +306,7 @@ function read(ctx, chapter, end, more = {}) {
   const { s, body } = ctx, head = app.view.querySelector(".path-head"), place = placeIn(s);
   head.insertAdjacentHTML("beforeend", `<span class="tr-n"></span>`);
   app.track("plans-course");
-  readChapter(body, chapter, { Board: app.Board, face: FACE, at: place.at[chapter.id], end: { label: end.label, go: () => {
+  readChapter(body, chapter, { Board: app.Board, face: faceImg(), at: place.at[chapter.id], end: { label: end.label, go: () => {
     keepPlace(s, (x) => { x.at[chapter.id] = 0; if (!x.done.includes(chapter.id)) x.done.push(chapter.id); });
     end.go();
   } },

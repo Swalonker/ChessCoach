@@ -31,6 +31,7 @@ import { OPENINGS } from "./openingsdata.js?v=20261230n";
 import { THEMES } from "./tacticsdata.js?v=20261230n";
 import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261230n";
 import { BOOKS } from "./authors.js?v=20261230n";
+import { faceUrl } from "./coaches.js?v=20261230n";
 import { known, loadBook, loadIndex, status } from "./courses.js?v=20261230n";
 import { progress, started } from "./learnpath.js?v=20261230n";
 import { STAGES, TRACKS, OPENINGS_FROM, REST, PUZZLE_PICS, mixed } from "./roaddata.js?v=20261230n";
@@ -429,7 +430,7 @@ function todayHtml(m, d) {
       <div class="road-tiles road-day">${d.steps.map((step, k) => dayTile(m, step, k + 1, k === open)).join("")}
         <button class="road-tile routine${d.routine ? " done" : ""}${open < 0 && !d.routine ? " next" : ""}" data-road-routine>
           <span class="road-tag"><i class="road-no">${d.routine ? "✓" : no}</i><span class="road-kind">Play</span></span>
-          <span class="road-pic road-coach"><img src="art/ai-coach.webp?v=${V}" alt="" width="336" height="336"></span>
+          <span class="road-pic road-coach"><img src="${faceUrl()}" alt="" width="336" height="336"></span>
           ${bar(0, d.routine)}<b>Daily routine</b>
         </button></div>
     </section>`;
