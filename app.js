@@ -991,7 +991,9 @@ function improveDeps(part = null) {
 // ratings are four buttons, one a skill.
 const changePic = (pic, wrong) => `${stillBoard(pic.fen, pic.side)}<svg class="mini-arrows" viewBox="0 0 8 8" preserveAspectRatio="none">${miniArrow(pic.uci, wrong ? WRONG : MINE, pic.side === "b")}</svg>`;
 const todayCode = () => import("./today.js?v=20261230p");
-const playSite = () => (yourAccounts()[0] || {}).site || remembered("site", "chesscom");
+// Your accounts, else the names your games came in under: where you play, and where your next game is looked for.
+const playAccounts = () => { const typed = yourAccounts(); return typed.length ? typed : accountsIn(state.games).slice(0, 2); };
+const playSite = () => (playAccounts()[0] || {}).site || remembered("site", "chesscom");
 async function homeRecommend() {
   // Your rating is the one the Road to 2000 goes by (road.js): by the rating you typed there, else by your games.
   const now = roadStanding(state.games), spots = state.games.length ? weakSpots(state.games) : null;
@@ -1101,7 +1103,7 @@ function mountToday(card, today, skills = knownSkills, button = true) {
 // The games you played since you left for your site, from the button of the home page. `quiet`: you came back
 // to this page and did not ask; then only a game that is there says something.
 async function loadPlayed(button, quiet = false) {
-  const mine = yourAccounts(), site = siteName(playSite());
+  const mine = playAccounts(), site = siteName(playSite());
   if (!canFetch() || !mine.length) return quiet ? null : go(showImport);
   if (state.importing) return quiet ? null : toast("Your games are already being analysed.");
   if (button) { button.disabled = true; button.textContent = "Loading…"; }

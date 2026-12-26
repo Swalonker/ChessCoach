@@ -4815,8 +4815,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .td-now { grid-template: "board say" 1fr "board go" auto "board dots" auto / 220px minmax(0, 460px); gap: 12px 24px; }
   .td-say { align-self: end; }
   .td-say h2 { font-size: 2rem; }
-  .td-go .td-btn { flex: 1 1 200px; }
   .td-go .btn { flex: 0 1 auto; }
+  .td-go .td-btn { min-width: 260px; }
   .td-dots { margin: 4px 0 6px; }
   .td-steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .td-step { grid-template: auto 1fr / minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; }
