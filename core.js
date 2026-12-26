@@ -1,9 +1,10 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261230r";
-import { Position, replay, headersOf } from "./position.js?v=20261230r";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261230r";
+import { Chess } from "./chess.js?v=20261230u";
+import { Position, replay, headersOf } from "./position.js?v=20261230u";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261230u";
+import { confirmGems, gemsIn } from "./gems.js?v=20261230u";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -488,13 +489,19 @@ export async function analyseGame(game, player, engine, nodes, { onPosition, onM
     before = after;
     if (onPosition) onPosition(i + 1, game.moves.length);
   }
+  await sureGems(game.moves, looks, nodes, async (list) => {
+    if (signal && signal.aborted) throw new DOMException("Analysis stopped", "AbortError");
+    for (const k of list) await look(k, k ? game.moves[k - 1].after : game.moves[0].before, nodes * CONFIRM_FACTOR);
+  });
   if (onLooks) onLooks(looks);
 
   // Average winning chances lost per move: lower is better.
-  return Object.assign(record, {
+  Object.assign(record, {
     moves: losses.length,
     avg_loss: losses.length ? Math.round((100 * losses.reduce((a, b) => a + b, 0)) / losses.length) / 100 : 0,
   });
+  record.gems = gemsOf(game.moves, record, looks);
+  return record;
 }
 
 // --------------------------------------------------------- game review
@@ -521,9 +528,10 @@ export const SLIPS = ["inaccuracy", "mistake", "blunder"];
  * uci, san}), `me` is "w" or "b". `share(jobs, work)` lends engines (withEngines in app.js), which work side
  * by side. `looks` are the evaluations that are there already, one per position ({cp from White's view, mate,
  * pv, budget}); the others are filled in as they come, and the full list is returned. `known` is the record
- * analyseGame() made of this game, if there is one. `onProgress(fraction)` reports, `signal` aborts.
+ * analyseGame() made of this game, if there is one. `onProgress(fraction)` reports, `signal` aborts. `gems`: the second
+ * look is only for the brilliant and tricky moves.
  */
-export async function lookAtGame(plies, me, share, nodes, { known, looks = [], onProgress = () => {}, signal } = {}) {
+export async function lookAtGame(plies, me, share, nodes, { known, looks = [], onProgress = () => {}, signal, gems = false } = {}) {
   if (!plies.length) throw new Error("There are no moves in this game.");
   const fens = [plies[0].before, ...plies.map((p) => p.after)];
   const stop = () => { if (signal && signal.aborted) throw new DOMException("Review stopped", "AbortError"); };
@@ -551,7 +559,7 @@ export async function lookAtGame(plies, me, share, nodes, { known, looks = [], o
   // A cheap search can misjudge a position: a move that looks like a mistake is looked at again, as in
   // analyseGame(). Yours were already, if the game was analysed before.
   const again = nodes * CONFIRM_FACTOR, sure = (i) => looks[i].budget >= again || !looks[i].pv.length;
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 3 && !gems; round++) {
     const doubts = new Set();
     plies.forEach((p, i) => {
       if ((known && toMove(p.before) === me) || looks[i].pv[0] === p.uci || lossOf(looks, i, p) < MISTAKE_DROP) return;
@@ -560,6 +568,7 @@ export async function lookAtGame(plies, me, share, nodes, { known, looks = [], o
     if (!doubts.size) break;
     await look([...doubts].sort((a, b) => a - b), again, (part) => onProgress(0.75 + 0.25 * (round + part) / (round + 1)));
   }
+  await sureGems(plies, looks, nodes, (list) => look(list, again, () => {}));
   onProgress(1);
   return looks;
 }
@@ -603,6 +612,19 @@ export function inaccuraciesIn(plies, game, looks) {
   return n;
 }
 
+const gemsFrom = (plies, evs) => gemsIn(plies, {
+  loss: (i) => lossOf(evs, i, plies[i]),
+  chances: (i) => winPct((toMove(plies[i].before) === "w" ? 1 : -1) * evs[i + 1].cp),
+  best: (i) => evs[i].pv[0] === plies[i].uci,
+});
+
+/** Looks again at the brilliant and tricky moves (gems.js) in `looks`. `look(places)` does it, with `nodes` times CONFIRM_FACTOR. */
+export const sureGems = (plies, looks, nodes, look) => confirmGems(plies, looks, () => gemsFrom(plies, looks), nodes * CONFIRM_FACTOR, look);
+
+/** Your brilliant and tricky moves in a game, for the list of games: [{ply, kind}]. `looks` as in reviewFrom(). */
+export const gemsOf = (plies, game, looks) => reviewFrom(plies, game.colour === "Black" ? "b" : "w", looks, game).moves
+  .filter((m) => m.mine && m.gem).map((m) => ({ ply: m.ply, kind: m.gem }));
+
 /**
  * The review of a game, move by move, for both sides: what each move was worth, the better line, the accuracy.
  * `evs` are the evaluations from lookAtGame(). What `known` (the record of the game) calls a mistake is one of
@@ -628,7 +650,7 @@ export function reviewFrom(plies, me, evs, known = null) {
     say(i, m.wp_before, m.tag === "Missed mate" ? MATE_CP : 0, m.best_pv);
     say(i + 1, m.wp_before - m.drop, m.tag === "Allowed mate" ? -MATE_CP : 0, m.refutation);
   }
-  const loss = { w: [], b: [] }, pawns = { w: [], b: [] };
+  const loss = { w: [], b: [] }, pawns = { w: [], b: [] }, gems = new Map(gemsFrom(plies, list).map((x) => [x.ply, x]));
   const capped = (cp) => Math.max(-1000, Math.min(1000, cp));
   const moves = plies.map((p, i) => {
     const mover = toMove(p.before), sign = mover === "w" ? 1 : -1, mine = mover === me, drop = lossOf(list, i, p), puzzle = found.get(i);
@@ -637,9 +659,10 @@ export function reviewFrom(plies, me, evs, known = null) {
     let label = LABEL[moveBadge(drop, list[i].pv[0] === p.uci)];
     if (puzzle) label = puzzle.severity.toLowerCase();
     else if (known && mine && drop >= MISTAKE_DROP && label !== "best") label = "inaccuracy";
-    const best = line(p.before, list[i]), no = p.before.split(" ")[5];
+    const best = line(p.before, list[i]), no = p.before.split(" ")[5], gem = SLIPS.includes(label) ? null : gems.get(i);
     return { ply: i, number: `${no}${mover === "w" ? "." : "..."}`, san: `${p.san}${{ inaccuracy: "?!", mistake: "?", blunder: "??" }[label] || ""}`, uci: p.uci, fen_before: p.before,
       eval_before: sign * list[i].cp, eval_after: sign * list[i + 1].cp, drop: puzzle ? puzzle.drop : drop, class: label,
+      gem: gem ? gem.kind : "", take: gem ? gem.take : "",        // brilliant or tricky, and the move that takes what it offers
       get best_san() { return best()[0] || ""; }, get best_line() { return best(); },
       mover: mover === "w" ? "white" : "black", mine };
   });
