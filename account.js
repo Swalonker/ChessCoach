@@ -63,6 +63,7 @@ export function snapshot() {
     needsUsername: Boolean(acct.user) && acct.profileKnown && !acct.username,
     sync: acct.sync, syncError: acct.syncError, lastSync: acct.lastSync, last: acct.last,
     recovery: acct.recovery,
+    created: acct.user ? Date.parse(acct.user.created_at) || 0 : 0,
     waiting,
   };
 }
@@ -289,6 +290,15 @@ async function usernameTaken(c, name) {
   return data.length > 0 && !(acct.user && data[0].id === acct.user.id);
 }
 
+// Names that sound official are kept back by the database (reserved_names). It is asked first, so the form can say so;
+// a database that does not know the question yet has no such names.
+const RESERVED = (name) => new Error(`The username ${name} is reserved. Pick another.`);
+async function notReserved(c, name) {
+  let kept = false;
+  try { kept = (await c.rpc("name_reserved", { name })).data === true; } catch (err) { /* saving the name says it too */ }
+  if (kept) throw RESERVED(name);
+}
+
 /** Create an account. Resolves {confirm: true} when the email must be confirmed first. */
 export async function signUp(email, password, username) {
   const bad = checkUsername(username);
@@ -296,6 +306,7 @@ export async function signUp(email, password, username) {
   needEmail(email);
   if (password.length < MIN_PASSWORD) throw new Error(`Choose a longer password, at least ${MIN_PASSWORD} characters.`);
   const c = await client().catch(fail);
+  await notReserved(c, username);
   if (await usernameTaken(c, username)) throw new Error(`The username ${username} is taken. Pick another.`);
   acct.wanted = username;
   const { data, error } = await c.auth.signUp({
@@ -428,6 +439,7 @@ export async function setUsername(name) {
     : await c.from("profiles").insert({ id: acct.user.id, username: name });
   if (error) {
     if (error.code === "23505") throw new Error(`The username ${name} is taken. Pick another.`);
+    if (error.code === "23514" && /reserved/.test(error.message)) throw RESERVED(name);
     fail(error);
   }
   acct.username = name; acct.profileKnown = true;

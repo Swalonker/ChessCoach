@@ -10,6 +10,7 @@
 // Someone who has an account but no connection just goes on (known in account.js).
 import * as account from "./account.js?v=20261229z";
 import { drawAccount } from "./accountview.js?v=20261229z";
+import { aboutFirst } from "./aboutyou.js?v=20261229z";
 import { early } from "./first.js?v=20261229z";
 
 const START = `[data-win-pick], [data-sqr="go"], #scout-go, #spar-load, #main-file, #import, #end-next, #path-body [data-b="1"], #show-move, #hint,
@@ -64,7 +65,7 @@ function open(form, { then = null, deep = false, say = "" } = {}) {
     if (!snap.signedIn) return;
     went = Boolean(then || box.deep);
     shut();
-    if (then) then();
+    aboutFirst(then);
   }) };
   drawAccount(el.querySelector(".account"), app, form, say);
   el.showModal();

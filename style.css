@@ -4574,3 +4574,38 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .acct-check { text-align: center; }
 .acct-check strong { color: var(--text); overflow-wrap: anywhere; }
 .acct-mail { width: 64px; margin: 6px auto 10px; display: block; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Who you are (aboutyou.js): the form after a new account, the card on Profile and Account, the picture in the header */
+.about-face { display: grid; place-items: center; flex: none; width: 72px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #4a3524; box-shadow: 0 0 0 2px var(--accent); }
+.about-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.about-face b { font-family: var(--display); font-size: 2rem; color: var(--text); }
+.about-face.big { width: 88px; margin: 0 auto; }
+.about-face.small { width: 22px; box-shadow: 0 0 0 1px var(--accent); }
+.about-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.about-card h2 { margin: 0; overflow-wrap: anywhere; }
+.about-card .btn { width: auto; margin: 0; }
+.about-card p { margin: 4px 0 0; }
+.about-facts { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--muted); font-size: 0.9rem; }
+.about-facts span:not(:last-child)::after { content: "·"; margin-left: 8px; }
+.about-bio { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .about-card { grid-template-columns: auto minmax(0, 1fr); } .about-card .btn { grid-column: 1 / -1; width: 100%; } }
+.card.about { width: min(430px, calc(100vw - 24px)); }
+.about h2 { margin-bottom: 14px; text-align: center; }
+.about h3 { margin: 16px 0 10px; font-family: var(--display); font-size: 1.15rem; text-align: center; }
+.about-pick { position: relative; display: block; text-align: center; cursor: pointer; }
+.about-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.about-pick .link { display: inline-block; padding: 8px 4px 0; color: var(--accent); font-size: 0.92rem; }
+.about-pick:focus-within .about-face { outline: 2px solid var(--accent); outline-offset: 4px; }
+.about .field { min-width: 0; margin: 10px 0 0; }
+.about .field select { text-overflow: ellipsis; }
+.about .field textarea { margin: 6px 0 0; font: inherit; color: var(--text); resize: none; }
+.about form > .btn { margin-top: 14px; }
+.about form > .btn + .btn { margin-top: 10px; }
+.about-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.about-chips label { position: relative; }
+.about-chips label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.about-chips input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+.about-chips span { display: block; padding: 11px 8px; border: 1px solid var(--card-edge); border-radius: var(--radius); background: var(--bg); text-align: center; font-weight: 600; cursor: pointer; }
+.about-chips input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.about-chips input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.about-private { margin: 12px 0 0; color: var(--muted); font-size: 0.82rem; text-align: center; }

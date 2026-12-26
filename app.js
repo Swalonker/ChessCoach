@@ -37,6 +37,7 @@ import { buildBot, openingName } from "./bots.js?v=20261229z";
 import * as account from "./account.js?v=20261229z";
 import { showAccount, mountAccountButton } from "./accountview.js?v=20261229z";
 import * as wall from "./wall.js?v=20261229z";
+import { aboutCard, mountAbout, wireCard } from "./aboutyou.js?v=20261229z";
 import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261229z";
 import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261229z";
 import * as quest from "./quest.js?v=20261229z";
@@ -2905,6 +2906,7 @@ function showProfile() {
   track("view-profile");
   const profile = tooFewGames() ? null : playerProfile(state.games);
   view.innerHTML = `<div class="me">
+      ${aboutCard()}
       ${profile ? profileHead(profile) : ""}
       ${importStrip()}
       <div class="me-stats" id="me-rating"></div>
@@ -2914,6 +2916,7 @@ function showProfile() {
       ${profile ? themesCard(profile) : ""}
       ${medalsCard()}
     </div>`;
+  wireCard(view);
   wireMain();
   wireNoGames();
   const improve = document.getElementById("me-improve");
@@ -10563,6 +10566,7 @@ wall.mountWall({
   inside: () => routes.on && Boolean(routes.here.sub || routes.here.view === "board"),
   leave: () => { if (routes.on && routes.here.deep) history.back(); else go(showHome); },
 });
+mountAbout(() => window.chessCoachStarted && ["home", "profile", "account"].includes(document.getElementById("app").dataset.view));
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {

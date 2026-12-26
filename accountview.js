@@ -5,6 +5,7 @@
 // keeps it up to date while it is showing.
 
 import * as account from "./account.js?v=20261229z";
+import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261229z";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
@@ -260,7 +261,8 @@ function savedLines(snap, games) {
 }
 
 function signedIn(page, snap, toast, gameCount, redraw) {
-  page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
+  page.innerHTML = `${aboutCard()}
+    <div class="card"><p class="eyebrow">Your account</p>
       <h2>${esc(snap.username || "Your account")}</h2>
       <p class="muted">Logged in as ${esc(snap.email)}.</p>
       <div class="acct-state">${savedLines(snap, gameCount())}</div>
@@ -291,6 +293,7 @@ function signedIn(page, snap, toast, gameCount, redraw) {
       </form>
     </details>`;
 
+  wireCard(page);
   document.getElementById("acct-sync").onclick = async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
@@ -332,10 +335,12 @@ export function mountAccountButton(open) {
   if (!there) options.parentNode.insertBefore(button, options);
   const label = (snap) => {
     const known = snap.signedIn || snap.waiting, name = known ? (snap.username || "Account") : "Log in";
-    button.innerHTML = `<span class="acct-dot${known ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span><span class="acct-name">${esc(name)}</span>`;
+    const pic = known && snap.sync !== "error" ? smallFace() : "";
+    button.innerHTML = `${pic || `<span class="acct-dot${known ? (snap.sync === "error" ? " bad" : " on") : ""}" aria-hidden="true"></span>`}<span class="acct-name">${esc(name)}</span>`;
     button.setAttribute("aria-label", known ? `Your account: ${name}` : "Log in or create an account");
     button.classList.toggle("attention", snap.signedIn && snap.needsUsername);
   };
   account.subscribe(label);
+  addEventListener("about-you", () => label(account.snapshot()));
   label(account.snapshot());
 }
