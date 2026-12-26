@@ -4,7 +4,7 @@
 // A new coach is one line in COACHES and one square picture, 400 pixels or more. Never a living
 // player: that is a rule of this site.
 
-const V = "20261231b";
+const V = "20261231c";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
 // name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
