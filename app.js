@@ -39,7 +39,7 @@ import { buildBot, openingName } from "./bots.js?v=20261231a";
 import * as account from "./account.js?v=20261231a";
 import { drawAccount, showAccount, mountAccountButton } from "./accountview.js?v=20261231a";
 import * as wall from "./wall.js?v=20261231a";
-import { aboutMe, filled as aboutFilled, isNew as newAccount, mountAbout, openAbout } from "./aboutyou.js?v=20261231a";
+import { aboutMe, coverUrl, filled as aboutFilled, isNew as newAccount, mountAbout, openAbout } from "./aboutyou.js?v=20261231a";
 import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261231a";
 import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261231a";
 import * as quest from "./quest.js?v=20261231a";
@@ -2990,8 +2990,12 @@ function showProfile(tab) {
     for (const one of Object.keys(PROFILE_TABS)) document.getElementById("me-" + one).hidden = one !== name;
   };
   for (const b of tabs) b.onclick = () => open(b.dataset.tab);
-  const edit = view.querySelector("[data-about]");
-  if (edit) edit.onclick = () => openAbout({ out: "Cancel", then: () => { if (edit.isConnected) showProfile(); } });
+  // Edit profile: how it looks (profilelook.js), and from there your name and country (aboutyou.js).
+  const edit = view.querySelector("[data-about]"), again = () => { if (edit.isConnected) showProfile(); };
+  const look = () => import("./profilelook.js?v=20261231a");
+  if (edit) edit.onclick = () => look().then(({ openLook }) => openLook({ then: again, details: () => openAbout({ out: "Cancel", then: again }) }), () => noCode("/profile"));
+  const favs = document.getElementById("me-favs");
+  if (favs) later(look, ({ favourites }) => { favs.outerHTML = favourites(aboutMe().look); }, "/profile");
   const settings = document.getElementById("me-settings");
   if (settings) settings.onclick = () => { window.scrollTo(0, 0); go(() => openSettings()); };
   wireMain();
@@ -3040,16 +3044,19 @@ function playerCard(profile) {
   const slips = games.length ? (games.reduce((n, g) => n + g.mistakes.length, 0) / games.length).toFixed(1).replace(/\.0$/, "") : "0";
   const exact = games.length ? Math.round(games.reduce((n, g) => n + accuracy(g), 0) / games.length) : 0;
   const part = (n, cls, what) => (n ? `<span class="st-${cls}" style="flex:${n}" title="${n} ${what}"></span>` : "");
-  return `<div class="card player">
+  const { cover, opening, champion, piece } = you.look, favs = [opening, champion, piece].filter(Boolean).length;
+  return `<div class="card player${cover ? " covered" : ""}">
+      ${cover ? `<div class="player-cover" style="background-image:url('${coverUrl(cover)}')"></div>` : ""}
       <div class="player-top">${you.pic || !name ? you.face : `<span class="about-face"><b aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase())}</b></span>`}
         <div class="player-who"><h2>${esc(name)}</h2>
           ${you.name && you.name.toLowerCase() !== name.toLowerCase() ? `<p class="player-name">${esc(you.name)}</p>` : ""}
           ${you.facts.length ? `<p class="about-facts">${you.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
-          ${you.bio ? `<p class="about-bio">${esc(you.bio)}</p>` : ""}
           ${on ? `<p class="me-title"><img src="art/${esc(on.id)}.webp?v=${ART_V}" alt=""><span><b>${esc(on.title)}</b><small>${esc(on.name)} · ${on.year}</small></span></p>` : ""}
         </div>
-        <div class="player-do">${account.known() ? `<button class="btn quiet" data-about>Edit profile</button>` : ""}<button class="btn quiet" id="me-settings">Settings</button></div>
+        <div class="player-do">${account.known() ? `<button class="btn quiet" data-about>Edit profile${newTag("profile-look")}</button>` : ""}<button class="btn quiet" id="me-settings">Settings</button></div>
       </div>
+      ${you.bio ? `<p class="player-bio">${esc(you.bio)}</p>` : ""}
+      ${favs ? `<div class="player-favs" id="me-favs" data-n="${favs}"></div>` : ""}
       ${profile ? `<div class="player-facts">
         <div><b>${games.length}</b><span>Games</span></div><div><b>${score}%</b><span>Score</span></div>
         <div><b>${exact}%</b><span>Accuracy</span></div><div><b>${slips}</b><span>Mistakes a game</span></div>
