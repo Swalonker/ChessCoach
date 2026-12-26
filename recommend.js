@@ -4,8 +4,8 @@
 // Your games say where your own points go: the weak spot that costs you most.
 // The picks are courses and books the site has, with a reason each.
 
-import { Position } from "./position.js?v=20261230d";
-import { onLichess } from "./sites.js?v=20261230d";
+import { Position } from "./position.js?v=20261230e";
+import { onLichess } from "./sites.js?v=20261230e";
 
 // The courses that fit each rating, best first. The ratings are Chess.com's.
 const BANDS = [
@@ -87,25 +87,31 @@ export function example(mistakes, colourOf) {
  *   finished ids of courses you have learned to the end
  *   rating   yours, in the numbers of `site`
  *   focus    the part of your game that needs you most: { why, ids of courses, best first } or null
+ *   next     what the changes in your games ask for (skillsview.js forHome): { first: { why, ids } (another approach for a part
+ *            that stays weak), also: { why, ids } (what follows from how you play now), skip: [weak spots that can wait],
+ *            not: [course ids that did not help] }
  * The first pick trains your weak spot, the next fits your rating, then the
  * opening you lose most in; the band's other courses fill what is left.
  */
-export function picks({ rating, site = "", top, worst, finished = new Set(), has = () => true, size = 3, planned = [], focus = null }) {
+export function picks({ rating, site = "", top, worst, finished = new Set(), has = () => true, size = 3, planned = [], focus = null, next = null }) {
   const band = bandOf(rating, site), out = [];
+  const not = new Set((next && next.not) || []);
   const add = (id, why, tag) => {
-    if (!id || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
+    if (!id || not.has(id) || out.length >= size || finished.has(id) || !has(id) || out.some((p) => p.id === id)) return false;
     out.push({ id, why, tag });
     return true;
   };
   // Today's steps of "Your plan" (the account's SQL plan, stats_plan) come first.
   for (const p of planned) add(p.id, "Your plan", "plan");
-  if (top) {
+  if (next && next.first) next.first.ids.some((id) => add(id, next.first.why, "anew"));
+  if (top && !(next && next.skip.includes(top.key))) {
     if (top.key === "opening" && worst) {
       const c = openingCourse(worst.name, worst.colour);
       if (c) add(c.id, top.name, "weak");
     }
     forWeakSpot(top.key, band).some((id) => add(id, top.name, "weak"));
   }
+  if (next && next.also) next.also.ids.some((id) => add(id, next.also.why, "level"));
   // The part of your game with the lowest rating (skills.js) comes before what fits your rating as a whole.
   if (focus) { let n = 0; for (const id of focus.ids) if (n < 2 && add(id, focus.why, "level")) n += 1; }
   const level = rating ? `At ${Math.round(rating / 50) * 50}` : "At your level";
