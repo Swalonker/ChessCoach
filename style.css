@@ -4562,6 +4562,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .welcome-foot { display: flex; justify-content: center; gap: 26px; margin: 8px 0 -8px; }
 .welcome-foot .link { padding: 10px 4px; color: var(--accent); font-size: 0.95rem; }
 .card.wall { width: min(430px, calc(100vw - 24px)); }
+.wall > h2 { margin-bottom: 12px; font-size: 1.35rem; }
+.wall > h2 ~ .account h2:has(~ .acct-tabs) { display: none; }
 .wall .account > .card { margin: 10px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .wall .account :is(.eyebrow, .known) { display: none; }
 .wall .acct-tabs { margin-top: 10px; }

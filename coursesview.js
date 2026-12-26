@@ -4,20 +4,20 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261230j";
-import * as core from "./core.js?v=20261230j";
-import * as aiCoach from "./coachaccess.js?v=20261230j";
-import { BOOKS } from "./authors.js?v=20261230j";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230j";
-import { boardSay as onBoard } from "./boardsay.js?v=20261230j";
-import { logAttempt } from "./traininglog.js?v=20261230j";
-import { routineStrip } from "./routine.js?v=20261230j";
-import { follow } from "./bookfollow.js?v=20261230j";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261230j";
-import * as bookEdits from "./bookedits.js?v=20261230j";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261230j";
+import { OPENINGS } from "./openingsdata.js?v=20261230l";
+import * as core from "./core.js?v=20261230l";
+import * as aiCoach from "./coachaccess.js?v=20261230l";
+import { BOOKS } from "./authors.js?v=20261230l";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261230l";
+import { boardSay as onBoard } from "./boardsay.js?v=20261230l";
+import { logAttempt } from "./traininglog.js?v=20261230l";
+import { routineStrip } from "./routine.js?v=20261230l";
+import { follow } from "./bookfollow.js?v=20261230l";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261230l";
+import * as bookEdits from "./bookedits.js?v=20261230l";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261230l";
 
-const V = "20261230j";
+const V = "20261230l";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -630,7 +630,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261230j");
+const editorCode = () => import("./bookeditor.js?v=20261230l");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -1351,8 +1351,8 @@ function showBook(book, questions, to = null, at = null) {
     try { localStorage.setItem(posKey, JSON.stringify({ c, i: first(pages[cur]) })); } catch (e) { /* private mode */ }
     if (lastSection && cur + 1 >= pages.length) sectionRead(c);
   };
-  const flip = (dir) => {
-    if (dir > 0 && app.mayStart && !app.mayStart()) return;       // a swipe; the buttons ask by themselves (wall.js)
+  const flip = (dir, swiped = false) => {
+    if (dir > 0 && swiped && app.mayTurn && !app.mayTurn()) return;       // the buttons ask by themselves (wall.js)
     const n = cur + dir;
     if (n >= pages.length) { sectionRead(c); if (!lastSection) showBook(course, questions, c + 1, 0); return; }
     if (n < 0) { if (c > 0) showBook(course, questions, c - 1, "end"); return; }
@@ -1374,7 +1374,7 @@ function showBook(book, questions, to = null, at = null) {
   const onKey = (ev) => {
     if (!stage.isConnected) { bookEvents(); bookEvents = null; return; }
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.target.closest && ev.target.closest("input, textarea, select"))) return;
-    if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); flip(1); }
+    if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); flip(1, true); }
     if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); flip(-1); }
   };
   const onSize = () => {
@@ -1429,7 +1429,7 @@ function showBook(book, questions, to = null, at = null) {
     if (x0 === null) return;
     const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
     x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) flip(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) flip(dx < 0 ? 1 : -1, true);
   }, { passive: true });
 }
 
@@ -2200,7 +2200,7 @@ function showLine() {
   branchesOf(course, line);
   const o = { line, at: 0, tries: 0, slips: 0, phase: run.mode === "learn" && !run.again ? "step" : "play", prefix: knownPrefix(course, line), times: [], hints: 0 };
   run.current = o;
-  app.setNav(null);
+  app.setNav(null, { tries: ["lesson", `${course.id}/${line.id}`] });
   document.getElementById("app").dataset.view = "puzzle";
   app.view.innerHTML = `<div class="puzzle course-board${run.routine ? " routine-board" : ""}${run.routine && run.routine.top ? " tp-run" : ""}"><div class="stage">
     ${run.routine ? run.routine.top || routineStrip(run.routine) : `<div class="progress">
@@ -3420,7 +3420,7 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 function summary() {
   const r = run;
   run = null;
-  app.setNav((r.home && r.home.nav) || "courses", { deep: true });
+  app.setNav((r.home && r.home.nav) || "courses", { deep: true, tries: [] });
   const clean = r.results.filter((x) => x.clean).length;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)}</p>
@@ -3552,7 +3552,7 @@ function startQuiz(course, questions, kind = "quiz") {
   app.track(kind === "quiz" ? "course-quiz" : "course-replies");
   run = { course, lines: [], pos: 0, mode: "quiz", results: [], quiz: { kind, all: questions, list, at: 0, right: 0, total: list.length, missed: [], second: false } };
   window.scrollTo(0, 0);
-  app.setNav(null);
+  app.setNav(null, { tries: ["quiz", course.id] });
   document.getElementById("app").dataset.view = "puzzle";
   app.view.innerHTML = `<div class="puzzle course-board quiz-board"><div class="stage">
     <div class="progress"><div class="track"><i id="quiz-track"></i></div><span class="label" id="quiz-label"></span></div>
@@ -3602,7 +3602,7 @@ function quizSummary(r) {
   run = null;
   practised(r.course.id);
   const home = r.course.home;
-  app.setNav((home && home.nav) || "courses", { deep: true });
+  app.setNav((home && home.nav) || "courses", { deep: true, tries: [] });
   const more = z.all.length > z.total;
   app.view.innerHTML = `<div class="card">
       <p class="eyebrow">${esc(r.course.title)} · ${z.kind === "replies" ? `${sideName(them(r.course))}'s replies` : "Quiz"}</p>
