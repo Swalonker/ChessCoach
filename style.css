@@ -4617,3 +4617,57 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .acct-strength[data-level="2"] i:nth-child(-n + 2) { background: var(--accent); }
 .acct-strength[data-level="3"] i { background: var(--good); }
 .acct-level { display: block; margin-top: 5px; }
+
+/* When you play your best (besttime.js): bars up or down from an even score against players of your rating. */
+.bt-both { display: grid; gap: 22px; }
+.bt-both > div { min-width: 0; }
+.bt-say { margin: 0 0 6px; }
+.bt-say b { display: block; font-size: 1.12rem; line-height: 1.25; }
+.bt-say span { color: var(--muted); font-size: 0.9rem; }
+.bt-cols { display: flex; gap: 8px; margin-top: 12px; }
+.bt-days { gap: 4px; }
+.bt-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.bt-val { font-weight: 700; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.bt-days .bt-val { font-size: 0.82rem; }
+.bt-track { position: relative; width: 100%; height: 120px; margin: 4px 0 6px; }
+.bt-track::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; border-top: 1px solid var(--muted); opacity: 0.6; }
+.bt-track i { position: absolute; left: 50%; width: min(80%, 48px); transform: translateX(-50%); background: var(--info); border-radius: 3px; }
+.bt-col.best i { background: var(--good); }
+.bt-col.hardest i { background: var(--bad); }
+.bt-col.best :is(.bt-val, .bt-sky) { color: var(--good); }
+.bt-col.hardest :is(.bt-val, .bt-sky) { color: var(--bad); }
+.bt-col.few :is(.bt-val, .bt-sky, .bt-lab) { color: var(--muted); }
+.bt-sky { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bt-lab { font-size: 0.82rem; }
+.bt-n, .bt-foot { font-size: 0.75rem; color: var(--muted); }
+.bt-foot { margin: 14px 0 0; }
+@media (min-width: 960px) {
+  .bt-both { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 44px; }
+  .bt-both.bt-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+  .bt-both > div { display: flex; flex-direction: column; }
+  .bt-both .bt-cols { margin-top: auto; padding-top: 12px; }
+}
+/* Who is worth playing (besttime.js). */
+.bs-rows { display: grid; gap: 18px; }
+.bs-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bs-say { font-weight: 700; font-size: 0.92rem; }
+.bs-row.good :is(.bs-say, .bs-points b) { color: var(--good); }
+.bs-row.bad :is(.bs-say, .bs-points b) { color: #ffb3a8; }
+.bs-row.few .bs-say { color: var(--muted); font-weight: 400; }
+.bs-track { position: relative; height: 16px; margin: 6px 0; border-radius: 4px; background: var(--card-edge); }
+.bs-track i { display: block; height: 100%; border-radius: 4px; background: var(--info); }
+.bs-row.good .bs-track i { background: var(--good); }
+.bs-row.bad .bs-track i { background: var(--bad); }
+.bs-track u { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 1.5px var(--card); }
+.bs-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bs-facts b { color: var(--text); }
+.bs-points { margin-left: auto; white-space: nowrap; }
+.bs-legend { margin-top: 16px; }
+.bs-legend .bs-score { background: var(--info); }
+.bs-legend .bs-mark { width: 3px; height: 14px; background: var(--text); }
+/* One rating per speed: which one you look at. */
+.speed-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.speed-switch button { min-height: 40px; padding: 6px 14px; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--card-edge); border-radius: 20px; cursor: pointer; }
+.speed-switch button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.speed-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-rating .speed-switch { margin: 8px 0 6px; }

@@ -4,11 +4,12 @@
 // each section is one stats_* function, called here through account.rpc().
 // Every count is over the games of all sites together; ratings stay per site
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
-// Only the mistakes card is counted here, from the games on this device (slipsCard).
+// Only the mistakes card is counted here, from the games on this device (slipsCard); the time of day and the strength of opponents are in besttime.js.
 
-import { BADGES } from "./core.js?v=20261230a";
-import { loadIndex } from "./courses.js?v=20261230a";
-import { british, dayText } from "./pieces.js?v=20261230a";
+import { BADGES } from "./core.js?v=20261230d";
+import { loadIndex } from "./courses.js?v=20261230d";
+import { keptRows, ratingLines, rowsHere } from "./besttime.js?v=20261230d";
+import { british, dayText } from "./pieces.js?v=20261230d";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -18,8 +19,6 @@ const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone
 const FUNCTIONS = [
   ["summary", "stats_summary", () => ({})],
   ["openings", "stats_openings", () => ({ min_games: 2 })],
-  ["day", "stats_time_of_day", () => ({ tz: tz() })],
-  ["gap", "stats_rating_gap", () => ({})],
   ["phases", "stats_phases", () => ({})],
   ["trend", "stats_rating_trend", () => ({})],
   ["clock", "stats_clock", () => ({})],
@@ -105,6 +104,13 @@ async function load(deps, who, wait) {
   show(deps);
 }
 
+const OTHER_SPEED = 10;     // games at another speed before it has a line
+const chosen = {};          // the speed you look at, per site
+const speedSwitch = (i, all, at) => `<div class="speed-switch">${all.map((t, k) => `<button data-at="${i} ${k}" aria-pressed="${k === at}">${esc(t.speed[0].toUpperCase() + t.speed.slice(1))}</button>`).join("")}</div>`;
+
+/** Your older games are in (besttime.js): the charts may have more speeds now. */
+export function moreGames(deps) { if (kept && document.body.contains(deps.rating)) show(deps); }
+
 function show(deps) {
   const { data, titles } = kept, { rating, more, newTag } = deps;
   const nameOf = (id) => COURSE_NAME[id] || titles.get(id) || id;
@@ -115,18 +121,30 @@ function show(deps) {
   const learnt = learningCard(data.learning, nameOf, newTag("stats-forecast"));
   // The chart on a computer: half the page, two thirds beside the courses, or all of it.
   const width = !wideScreen() ? 340 : trends.length > 1 ? 520 : learnt ? 700 : 1080;
-  const charts = trends.map((t) => trendCard(t, data.learning, nameOf, sites.find((x) => x.site === t.site), width));
+  // The account draws the speed you play most on a site. The others come from your games here, each a line of its own:
+  // "I only play rapid, but if you play blitz, it's in there as well, right?" (Sebastian, 2026-12-26).
+  const lines = ratingLines([...rowsHere(deps.games()), ...keptRows(deps.games())]).filter((l) => l.points.length >= OTHER_SPEED);
+  const speeds = trends.map((t) => [t, ...lines.filter((l) => l.site === t.site && l.speed !== t.speed).sort((a, b) => b.points.length - a.points.length)]);
+  const chart = (i) => { const all = speeds[i], at = Math.max(0, all.findIndex((t) => t.speed === chosen[all[0].site])); return trendCard(all[at], data.learning, nameOf, sites.find((x) => x.site === all[0].site), width, all.length > 1 ? speedSwitch(i, all, at) : ""); };
+  const charts = trends.map((t, i) => chart(i));
   const rest = sites.length > 1 ? sites.filter((x) => !trends.some((t) => t.site === x.site)) : [];
   rating.innerHTML = [
     charts.length || learnt ? `<div class="st-ratings${charts.length === 1 && learnt ? " beside" : ""}">${charts.join("")}${learnt}</div>` : "",
     rest.length ? `<div class="card st-card st-rest">${rest.map(siteLine).join("")}</div>` : "",
     data.plan && data.plan.length ? planCard(data.plan, data.openings || [], deps) : "",
   ].join("");
+  rating.onclick = (e) => {
+    const button = e.target.closest(".speed-switch button");
+    if (!button) return;
+    const [i, k] = button.dataset.at.split(" ").map(Number), card = button.closest(".st-rating");
+    chosen[speeds[i][0].site] = speeds[i][k].speed;
+    card.outerHTML = chart(i);
+    rating.querySelector(`.speed-switch button[data-at="${i} ${k}"]`).focus();
+  };
   const row = (...cards) => (cards.some(Boolean) ? `<div class="st-pair">${cards.join("")}</div>` : "");
   more.innerHTML = [
     data.openings ? openingsCard(data.openings, deps) : "",
-    row(slipsCard(data.phases, deps), data.training ? trainingCard(data.training) : ""),
-    row(data.day ? dayCard(data.day) : "", data.gap ? gapCard(data.gap) : "", data.clock ? clockCard(data.clock) : ""),
+    row(slipsCard(data.phases, deps), data.training ? trainingCard(data.training) : "", data.clock ? clockCard(data.clock) : ""),
   ].join("");
   countSmall(deps);
   for (const b of [...rating.querySelectorAll("[data-go]"), ...more.querySelectorAll("[data-go]")]) b.onclick = () => deps.open(b.dataset.go);
@@ -188,7 +206,7 @@ function rows(items, max) {
 // ------------------------------------------------------------ sections
 // The games of one site: how many, the score and how they ended.
 function siteLine(x) {
-  return `<div class="st-site"><p class="st-om">${x.site ? `${dot(x.site)}<b>${esc(siteName(x.site))}</b> · ` : ""}${x.games} games · <b class="${isUp(x.score >= 55 ? 1 : x.score <= 45 ? -1 : 0)}">${pct(x.score)}</b> score · ${num(x.mistakes_per_game)} mistakes a game</p>
+  return `<div class="st-site"><p class="st-om">${x.site ? `${dot(x.site)}<b>${esc(siteName(x.site))}</b> · ` : ""}${x.all ? "All speeds · " : ""}${x.games} games · <b class="${isUp(x.score >= 55 ? 1 : x.score <= 45 ? -1 : 0)}">${pct(x.score)}</b> score · ${num(x.mistakes_per_game)} mistakes a game</p>
     ${wdl(x.wins, x.draws, x.losses)}</div>`;
 }
 
@@ -197,7 +215,7 @@ const hasChart = (t) => chartPoints(t).length >= 3;
 const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
 
 // `site`: the row of stats_sites for this chart; `width`: how wide it is drawn, so that its words keep their size.
-function trendCard(t, learning, nameOf, site, width) {
+function trendCard(t, learning, nameOf, site, width, choose = "") {
   const pts = chartPoints(t);
   const L = learning && learning.site === t.site && learning.speed === t.speed ? learning : null;
   const day = (p) => dayText(p.played_at);
@@ -227,7 +245,7 @@ function trendCard(t, learning, nameOf, site, width) {
   }
   return `<div class="card st-card st-rating"><div class="st-rating-top"><h3>${dot(t.site)}${esc(siteName(t.site))}</h3>
       <p class="st-big">${lastP.my_rating}<span class="${change >= 0 ? "st-up" : "st-down"}">${change >= 0 ? "+" : "−"}${Math.abs(Math.round(change))}</span>
-        <small>${esc(t.speed)}</small></p></div>
+        <small>${esc(t.speed)}</small></p></div>${choose}
     <svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${first.my_rating} to ${lastP.my_rating}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="st-grid"/><text x="${padL - 4}" y="${y(v) + 3}" class="st-axis" text-anchor="end">${v}</text>`).join("")}
       ${marks}
@@ -239,7 +257,7 @@ function trendCard(t, learning, nameOf, site, width) {
       <text x="${W - padR}" y="${H - 4}" class="st-axis" text-anchor="end">${esc(day(lastP))}</text>
     </svg>
     <div class="st-legend"><span><i class="st-key-raw"></i>Each game</span><span><i class="st-key-avg"></i>Last 10 games</span>${starts.length ? `<span><i class="st-key-start"></i>Started a course</span>` : ""}${best ? `<span><i class="st-key-ahead"></i>With ${esc(nameOf(best.course_id))}</span>` : ""}</div>
-    ${site ? siteLine({ ...site, site: "" }) : ""}
+    ${site ? siteLine({ ...site, site: "", all: Boolean(choose) }) : ""}
   </div>`;
 }
 
@@ -349,28 +367,6 @@ function slipsCard(counted, { games }) {
   return `<div class="card st-card"><h3>Mistakes a game</h3>
     ${columns(overall.map((x, i) => ({ ...x, cls: ["st-opening", "st-middlegame", "st-endgame"][i] })))}
     ${slips}${trend}${tags}</div>`;
-}
-
-function dayCard(d) {
-  const parts = (d.parts || []);
-  if (!parts.length) return "";
-  const days = d.days || [];
-  return `<div class="card st-card"><h3>Time of day</h3>
-    ${columns(parts.map((p) => ({ label: p.part, value: p.score, text: pct(p.score), sub: `${p.games} games`,
-      title: `${p.wins} won, ${p.draws} drawn, ${p.losses} lost` })), 100, "st-score-cols")}
-    ${days.length > 2 ? `<h4>Day of the week</h4>${columns(days.map((x) => ({ label: x.day, value: x.score, text: pct(x.score),
-      sub: String(x.games), title: `${x.games} games` })), 100, "st-score-cols st-small")}` : ""}
-  </div>`;
-}
-
-function gapCard(list) {
-  if (list.length < 2) return "";
-  const label = (g) => (g === 0 ? "Even" : g > 0 ? `+${g}` : `−${-g}`);
-  return `<div class="card st-card"><h3>Against stronger and weaker players</h3>
-    ${columns(list.map((b) => ({ label: label(b.gap), value: b.score, text: pct(b.score), sub: `${b.games}`,
-      title: `${b.games} games: ${b.wins} won, ${b.draws} drawn, ${b.losses} lost` })), 100, "st-score-cols st-small")}
-    <div class="st-axis-note"><span>Weaker</span><span>Opponent's rating</span><span>Stronger</span></div>
-  </div>`;
 }
 
 function clockCard(c) {
