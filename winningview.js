@@ -12,9 +12,9 @@ import { CHOICES, SETS, marksOf, read, write, remember, round as pick } from "./
 import { PIECES, boardRow } from "./pieces.js?v=20261230p";
 import { Position } from "./position.js?v=20261230p";
 import { logAttempt } from "./traininglog.js?v=20261230p";
+import { faceImg } from "./coaches.js?v=20261230p";
 
 const V = "20261230p";
-const FACE = `<img src="art/ai-coach.webp?v=${V}" alt="Coach">`;
 const ROUND = 10;
 const MINE = "#2e9e5b", THEIRS = "#d9a441";
 const SIGNS = ["Pieces", "Kings", "Room", "Pawns"];
@@ -94,10 +94,10 @@ function tell(p, choice) {
   el("win-bar").firstElementChild.style.width = `${share}%`;
   el("win-num").textContent = `${p.cp > 0 ? "+" : p.cp < 0 ? "−" : ""}${(Math.abs(p.cp) / 100).toFixed(1)}`;
   const head = `<b class="${right ? "good" : "bad"}">${right ? "Right." : "Not quite."}</b> ${right ? "" : `<b>${CHOICES[p.answer]}.</b> `}`;
-  el("win-side").innerHTML = `<div class="course-coach routine-say"><div class="course-who"><span class="q-face ai-face">${FACE}</span></div><p class="walk-say">${head}${p.text}</p></div><div class="win-signs"></div>`;
+  el("win-side").innerHTML = `<div class="course-coach routine-say"><div class="course-who"><span class="q-face ai-face">${faceImg()}</span></div><p class="walk-say">${head}${p.text}</p></div><div class="win-signs"></div>`;
   for (const box of el("win-page").querySelectorAll(".win-signs")) box.innerHTML = signs(p);
   // On a phone the words take the place of the tabs, so that they are in view with the whole board.
-  el("win-say").innerHTML = `${FACE}<p>${head}${p.text}</p>`;
+  el("win-say").innerHTML = `${faceImg()}<p>${head}${p.text}</p>`;
   el("win-say").hidden = false;
   el("win-page").classList.add("told");
   el("win-dock").innerHTML = `<div class="${p.answer === 0 ? "trio" : "pair"}"><button class="btn quiet" data-win="line">Show me</button>

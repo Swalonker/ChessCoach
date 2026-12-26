@@ -43,6 +43,7 @@ import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparW
 import * as quest from "./quest.js?v=20261230p";
 import * as aiCoach from "./coachaccess.js?v=20261230p";
 import * as own from "./mypuzzles.js?v=20261230p";
+import { coach, drawPicker, faceImg, faceUrl } from "./coaches.js?v=20261230p";
 import { BotEngine, chooseMove } from "./bots.js?v=20261230p";
 import { OWN as OWN_STEP, createRoutine, doneToday, learnsSquares, linePicture, ownMistakes, routineStrip, setLearnsSquares, startOver, todaysOpening } from "./routine.js?v=20261230p";
 import { started as coursesStarted, streak as courseStreak, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261230p";
@@ -5156,7 +5157,8 @@ function showCoachSetup() {
       <p class="setup-label">Play as</p>
       <div class="colour-picks">${pick("w", "White")}${pick("b", "Black")}${pick("random", "Random")}</div>
       <button class="btn" id="coach-play">Play</button></div>
-    </div>${last ? lastGameCard(last) : ""}</div>${sparCard()}${ownPuzzlesCard()}${coachGamesCard()}`;
+    </div>${last ? lastGameCard(last) : ""}</div>${coachPickCard()}${sparCard()}${ownPuzzlesCard()}${coachGamesCard()}`;
+  wireCoachPick();
   wireSpar();
   wireOwnLists(showCoachSetup, "Coach menu");
   wireLevelPicker("setup", () => showCoachSetup());
@@ -5167,6 +5169,25 @@ function showCoachSetup() {
   for (const id of ["coach-play", "setup-board"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0); showCoachGame(); };
   if (left) for (const id of ["open-board", "open-go"]) document.getElementById(id).onclick = () => { window.scrollTo(0, 0);
     showCoachGame(null, null, null, null, left.from ? { ...left.from, back: showCoachSetup, backLabel: "Coach menu" } : null, left); };
+}
+
+// Who the coach is (coaches.js): one row with the face, and all of them once you open it.
+function coachPickCard() {
+  return `<details class="card coach-pick"><summary><span class="q-face big">${faceImg()}</span>
+      <span class="coach-pick-who"><span class="eyebrow">Your coach${newTag("coach-pick")}</span><b>${esc(coach().name)}</b></span><span class="coach-pick-go">Change</span></summary>
+      <div class="coach-pick-all"></div></details>`;
+}
+function wireCoachPick() {
+  const card = view.querySelector(".coach-pick");
+  card.addEventListener("toggle", () => {
+    card.querySelector(".coach-pick-go").textContent = card.open ? "Close" : "Change";
+    const all = card.querySelector(".coach-pick-all");
+    if (card.open && !all.firstChild) drawPicker(all, (c) => {
+      card.querySelector("summary .q-face").innerHTML = faceImg();
+      card.querySelector(".coach-pick-who b").textContent = c.name;
+      track("coach-picked");
+    });
+  });
 }
 
 // A game against the coach that is not over yet is kept after every move, so a phone call, a closed tab or a tap on
@@ -5342,7 +5363,7 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
     plies: [], looks: from && from.looks ? from.looks.slice() : [],          // the moves as pliesOf() gives them, and what Stockfish saw
     insight: null, crucial: null, walk: null, layers: aidLayers(), spotted: 0, crucials: 0,
     spar: spar ? { ...spar, left: false } : null, from, preset: from ? from.moves.length : spar ? spar.moves.length : 0,
-    quest: rival, who: rival ? rival.who.name : spar ? "The sparring bot" : from ? "The bot" : "The coach", noHelp: Boolean(rival && rival.kind !== "character" && rival.kind !== "match"),
+    quest: rival, who: rival ? rival.who.name : spar ? "The sparring bot" : from ? "The bot" : coach().short, noHelp: Boolean(rival && rival.kind !== "character" && rival.kind !== "match"),
     alertOnly: Boolean(rival && (rival.kind === "mini" || rival.kind === "t1")),
     req: rival && rival.req ? { ...rival.req, failed: false } : null,
     clock: rival && rival.clock ? { base: rival.clock.base, inc: rival.clock.inc * 1000, left: { w: rival.clock.base * 1000, b: rival.clock.base * 1000 }, side: null, since: 0, timer: null, paused: 0 } : null };
@@ -5806,7 +5827,7 @@ function showWalk(g, index, hint = false) {
   g.said = 0;
   // The coach says each step himself: his portrait, his words in a speech bubble.
   coachCard(g, `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span>
+      <span class="q-face walk-face">${faceImg()}</span>
       <div class="walk-head"><p class="eyebrow">${g.crucial ? "Crucial moment · " : ""}step ${g.walk.index + 1} of ${steps.length}</p>
       <h2>${esc(step.title)}</h2></div></div>
       <div class="body">
@@ -5852,7 +5873,7 @@ function coachCard(g, html) {
 function coachSay(g, text, hold = 0) {
   if (g.walk) return;
   coachCard(g, `<div class="card walk walk-coach coach-says"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
+      <span class="q-face walk-face">${faceImg()}</span></div>
       <div class="body"><p class="walk-say">${esc(text)}</p></div></div>`);
   g.said = hold;
 }
@@ -7107,7 +7128,7 @@ async function nextOfRun(run) {
 }
 
 // ---- The daily routine's puzzles (routine.js) run here, one at a time.
-const routineFace = () => `<span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span>`;
+const routineFace = () => `<span class="q-face course-face">${faceImg()}</span>`;
 function routineCoachBox() {
   return `<div class="course-coach" id="r-coach" hidden><div class="course-who">${routineFace()}</div><p class="walk-say" id="r-say"></p></div>`;
 }
@@ -9281,7 +9302,7 @@ async function questExplore(n) {
   const fenNow = () => (ex.at ? ex.moves[ex.at - 1].fen : start);
   box.innerHTML = `<div class="board-wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
     <p class="q-ex-moves" id="q-ex-moves"></p>
-    <div class="course-coach routine-say q-ex-coach" id="q-ex-coach" hidden><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
+    <div class="course-coach routine-say q-ex-coach" id="q-ex-coach" hidden><div class="course-who"><span class="q-face course-face">${faceImg()}</span></div>
       <p class="walk-say" id="q-ex-say"></p></div>
     <div class="q-ex-nav"><button class="btn quiet" id="q-ex-back" data-key="-1" aria-label="Back">◀ Back</button><button class="btn quiet" id="q-ex-fwd" data-key="1" aria-label="Forward">Forward ▶</button><button class="btn quiet" id="q-ex-start">Start again</button></div>`;
   const numbered = (fen, san) => `${fen.split(" ")[5]}${fen.split(" ")[1] === "b" ? "..." : "."}${san}`;
@@ -9905,7 +9926,7 @@ function questScene(n, then = () => showQuest(n), lastLabel = "To the map") {
     // A picture with a board: the board stands on the picture's free side (under it on a phone).
     // The coach's why sits over the picture on a phone, so the board below it never moves, and on a
     // computer in the column of the words, which keeps a place for it.
-    const why = `<div class="course-coach routine-say q-flash-coach" id="flash-why" hidden><div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span></div>
+    const why = `<div class="course-coach routine-say q-flash-coach" id="flash-why" hidden><div class="course-who"><span class="q-face course-face">${faceImg()}</span></div>
           <p class="walk-say"></p></div>`;
     const stage = (inner) => (img && line ? `<div class="q-flash-wrap"><div class="q-flash-stage" style="--r:${right};--w:${width}">${inner}
         <div class="demo q-flash-board on-pic" id="flash-board"></div></div>${fl ? why : ""}</div><p class="demo-moves" id="flash-moves" aria-hidden="true"></p>`
@@ -9969,7 +9990,7 @@ function introStep(i) {
   if (!box) return;
   const [title, text] = INTRO_STEPS[i], last = i === INTRO_STEPS.length - 1;
   box.innerHTML = `<div class="card walk walk-coach"><div class="walk-top">
-      <span class="q-face walk-face"><img src="art/ai-coach.webp?v=${ART_V}" alt="Coach"></span>
+      <span class="q-face walk-face">${faceImg()}</span>
       <div class="walk-head"><h2>${esc(title)}</h2></div></div>
       <div class="body"><p class="walk-say">${esc(text)}</p>
       <div class="walk-dots">${INTRO_STEPS.map((s, k) => `<button class="walk-dot${k === i ? " on" : ""}" data-step="${k}" aria-label="Step ${k + 1}"></button>`).join("")}</div>
@@ -10809,7 +10830,7 @@ function showRoutine() {
   later(() => Promise.all([import("./routineview.js?v=20261230p"), todaysOpening(roadTraining()).catch(() => null), todayCode()]), ([{ drawRoutine }, opening, today]) => {
     setNav("routine");
     track("view-routine");
-    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: `art/ai-coach.webp?v=${ART_V}`, squares: asksSquares(),
+    drawRoutine({ view, newTag, opening, mine: ownPicture(today), face: faceUrl(), squares: asksSquares(),
       learns: () => { setLearnsSquares(!asksSquares()); return asksSquares(); },
       go: (step) => startRoutine(null, step),
       again: () => { startOver(); startRoutine(); } });

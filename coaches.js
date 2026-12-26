@@ -1,0 +1,55 @@
+// Who your coach is: the portrait beside the coach's words everywhere on the site, and the name in
+// a game against them. You pick one on the Coach page. The words themselves stay the same.
+//
+// A new coach is one line in COACHES and one square picture, 400 pixels or more. Never a living
+// player: that is a rule of this site.
+
+const V = "20261230p";
+const KEY = "chess-coach.coach-who";       // goes along with your account
+
+// name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
+export const COACHES = [
+  { id: "coach", name: "The coach", short: "The coach", face: "art/ai-coach.webp", says: "Let's look at your games together." },
+  { id: "steinitz", name: "Wilhelm Steinitz", short: "Steinitz", reign: "1886–1894", face: "art/champions/wilhelm-steinitz.webp", says: "I was the first world champion. Collect small advantages, then attack." },
+  { id: "lasker", name: "Emanuel Lasker", short: "Lasker", reign: "1894–1921", face: "art/champions/emanuel-lasker.webp", says: "I was champion for 27 years, longer than anyone since." },
+  { id: "capablanca", name: "José Capablanca", short: "Capablanca", reign: "1921–1927", face: "art/champions/jose-capablanca.webp", says: "Clear, simple moves. Then the endgame wins itself." },
+  { id: "alekhine", name: "Alexander Alekhine", short: "Alekhine", reign: "1927–1935, 1937–1946", face: "art/champions/alexander-alekhine.webp", says: "Attack, and calculate one move deeper than the other side." },
+  { id: "euwe", name: "Max Euwe", short: "Euwe", reign: "1935–1937", face: "art/champions/max-euwe.webp", says: "I taught maths in Amsterdam. Logic wins chess games too." },
+  { id: "botvinnik", name: "Mikhail Botvinnik", short: "Botvinnik", reign: "1948–1957, 1958–1960, 1961–1963", face: "art/champions/mikhail-botvinnik.webp", says: "Prepare well and learn from every loss. I won my title back twice." },
+  { id: "smyslov", name: "Vasily Smyslov", short: "Smyslov", reign: "1957–1958", face: "art/champions/vasily-smyslov.webp", says: "Harmony: give every piece its place." },
+  { id: "tal", name: "Mikhail Tal", short: "Tal", reign: "1960–1961", face: "art/champions/mikhail-tal.webp", says: "They called me the Magician from Riga. Shall we sacrifice something?" },
+  { id: "petrosian", name: "Tigran Petrosian", short: "Petrosian", reign: "1963–1969", face: "art/champions/tigran-petrosian.webp", says: "See what they want first, and stop it before it starts." },
+  { id: "spassky", name: "Boris Spassky", short: "Spassky", reign: "1969–1972", face: "art/champions/boris-spassky.webp", says: "Attack, defend, play the endgame: learn to do it all." },
+  { id: "fischer", name: "Bobby Fischer", short: "Fischer", reign: "1972–1975", face: "art/champions/bobby-fischer.webp", says: "Play every game to win. A draw is not enough." },
+];
+
+/** The coach you chose; the house coach until then. */
+export function coach() {
+  let id = "";
+  try { id = JSON.parse(localStorage.getItem(KEY) || '""'); } catch (err) { /* not readable: the house coach */ }
+  return COACHES.find((c) => c.id === id) || COACHES[0];
+}
+export const faceUrl = (c = coach()) => `${c.face}?v=${V}`;
+/** The coach's picture, for inside a .q-face. Ask for it when you draw: the choice can change. */
+export const faceImg = () => `<img src="${faceUrl()}" alt="${coach().id === "coach" ? "Coach" : coach().name}">`;
+
+/**
+ * The choice itself, drawn into `host`: the chosen coach with a word from them, and everybody's
+ * portrait below. A tap chooses. `changed(coach)` runs after each choice.
+ */
+export function drawPicker(host, changed = () => {}) {
+  host.innerHTML = `<div class="pick-coach"><div class="pick-now"><span class="q-face course-face"></span><p class="walk-say" aria-live="polite"></p></div>
+    <div class="pick-grid" role="group" aria-label="Your coach">${COACHES.map((c) => `<button type="button" data-coach="${c.id}"><img src="${faceUrl(c)}" alt="" width="200" height="200" loading="lazy"><span>${c.name}</span></button>`).join("")}</div></div>`;
+  const show = () => {
+    const c = coach();
+    host.querySelector(".pick-now .q-face").innerHTML = faceImg();
+    host.querySelector(".pick-now .walk-say").innerHTML = `<b>${c.name}</b>${c.reign ? `<span class="pick-years">World champion ${c.reign}</span>` : "<br>"}${c.says}`;
+    for (const b of host.querySelectorAll("[data-coach]")) b.setAttribute("aria-pressed", String(b.dataset.coach === c.id));
+  };
+  for (const b of host.querySelectorAll("[data-coach]")) b.onclick = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(b.dataset.coach)); } catch (err) { /* private window: nothing is kept */ }
+    show();
+    changed(coach());
+  };
+  show();
+}
