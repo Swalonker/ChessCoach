@@ -7,14 +7,14 @@
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, rating, playOut(fen, name, idea, back) }.
 
-export { load } from "./winning.js?v=20261230p";
-import { CHOICES, SETS, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261230p";
-import { PIECES, boardRow } from "./pieces.js?v=20261230p";
-import { Position } from "./position.js?v=20261230p";
-import { logAttempt } from "./traininglog.js?v=20261230p";
-import { faceImg } from "./coaches.js?v=20261230p";
+export { load } from "./winning.js?v=20261230r";
+import { CHOICES, SETS, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261230r";
+import { PIECES, boardRow } from "./pieces.js?v=20261230r";
+import { Position } from "./position.js?v=20261230r";
+import { logAttempt } from "./traininglog.js?v=20261230r";
+import { faceImg } from "./coaches.js?v=20261230r";
 
-const V = "20261230p";
+const V = "20261230r";
 const ROUND = 10;
 const MINE = "#2e9e5b", THEIRS = "#d9a441";
 const SIGNS = ["Pieces", "Kings", "Room", "Pawns"];
