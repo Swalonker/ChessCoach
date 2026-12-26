@@ -12,6 +12,7 @@ import { Chess } from "./chess.js?v=20261230b";
 import { Position } from "./position.js?v=20261230b";
 import { british } from "./pieces.js?v=20261230b";
 import { ideas } from "./advice.js?v=20261230b";
+import { faceImg } from "./coaches.js?v=20261230b";
 import { pick as bookPick, bookOf } from "./principles.js?v=20261230b";
 import { START, fenFrom, read } from "./pasted.js?v=20261230b";
 
@@ -203,7 +204,7 @@ export function showBoard(deps) {
       <h2 id="an-name"></h2>
       <p class="an-variation" id="an-variation"></p>
       <div class="course-coach" id="an-coach" hidden>
-        <div class="course-who"><span class="q-face course-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span><p class="course-move" id="an-to-move"></p></div>
+        <div class="course-who"><span class="q-face course-face">${faceImg()}</span><p class="course-move" id="an-to-move"></p></div>
         <div class="walk-say an-say" id="an-say"></div>
         <div class="an-champ" id="an-champ" hidden></div>
         <div class="an-course" id="an-course"></div>

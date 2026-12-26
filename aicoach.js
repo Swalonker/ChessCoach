@@ -21,6 +21,7 @@ import { Engine } from "./core.js?v=20261230b";
 import { Chess } from "./chess.js?v=20261230b";
 import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261230b";
 import { ask as engineAsk } from "./coachgame.js?v=20261230b";
+import { faceImg } from "./coaches.js?v=20261230b";
 
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
@@ -307,14 +308,14 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
 const V = "20261230b";
-const FACE = `<span class="q-face ai-face"><img src="art/ai-coach.webp?v=${V}" alt="Coach"></span>`;
+const face = () => `<span class="q-face ai-face">${faceImg()}</span>`;
 
 function render(g) {
   const ai = g.ai;
   if (!live(g)) return;
   if (!begun(g) && !ai.intro) { ai.host.innerHTML = ""; return; }
   if (ai.login) {
-    ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${FACE}<div><p class="muted ai-intro">${ai.login === true ? MESSAGES.login : esc(ai.login)}</p>
+    ai.host.innerHTML = `<div class="card ai-coach"><div class="ai-top">${face()}<div><p class="muted ai-intro">${ai.login === true ? MESSAGES.login : esc(ai.login)}</p>
       ${ai.hooks.onLogin ? '<button class="btn secondary" id="ai-login">Make an account</button>' : ""}</div></div></div>`;
     const b = document.getElementById("ai-login");
     if (b) b.onclick = ai.hooks.onLogin;
@@ -346,7 +347,7 @@ function render(g) {
         <button class="btn" type="submit" aria-label="Send">➤</button>
       </form>${left}</div>`;
   } else ai.host.innerHTML = `<div class="card ai-coach" role="group" aria-label="Coach">
-      <div class="ai-top">${ai.course ? "" : FACE}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
+      <div class="ai-top">${ai.course ? "" : face()}${closed ? "" : `<div class="ai-chips">${quick.map((q, i) => `<button type="button" class="aid-pill${q.go ? " ai-next" : ""}" data-quick="${i}">${esc(q.label)}</button>`).join("")}</div>`}</div>
       ${bubbles || waiting ? `<div class="ai-log" id="ai-log" aria-live="polite">${bubbles}${waiting}</div>` : ""}
       ${closed ? "" : `<form class="ai-form" id="ai-form">
         <input id="ai-input" type="text" maxlength="${MAX_QUESTION}" placeholder="${placeholder}" autocomplete="off" enterkeyhint="send" aria-label="Your question for the coach">
