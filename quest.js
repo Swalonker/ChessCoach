@@ -1,6 +1,8 @@
-// Quest: a time traveler's journey through chess history. Nineteen maps, one
-// era for every world champion, in the order they held the title: see "time
-// travel" near the end. The older lessons and boss bookkeeping below still
+// Quest: a time traveler's journey through chess history. Eleven maps, one era
+// for every world champion from Steinitz to Fischer, in the order they held the
+// title: see "time travel" near the end. No living player is a character here
+// (Sebastian, 2026-12-26: he wants to be able to charge for the site); progress saved in the
+// later eras stays in the save, unread. The older lessons and boss bookkeeping below still
 // carry saved progress over.
 //
 // This module is the data and the bookkeeping (localStorage chess-coach.quest,
@@ -16,7 +18,7 @@ const SEEN_KEY = "chess-coach.quest-seen";
 const V = "20261229z";
 import { loadCourse } from "./courses.js?v=20261229z";
 
-export const LEVELS = 19;
+export const LEVELS = 11;
 export const PACKS = 12;                                // puzzle packs: puzzles/<theme>-01 … -12, rated 600 + 200 per pack
 export const LESSON_PUZZLES = 6;
 export const PUZZLE_CLEAN = 10, PUZZLE_HELPED = 5;      // points per puzzle
@@ -28,8 +30,8 @@ export const HALF = 3;                                  // lessons before the mi
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
-/** The rating a level is built around: its puzzles and its opponents (600 at level 1, 2800 at level 19). */
-export const levelRating = (n) => 600 + 10 * Math.round((220 * (n - 1)) / (LEVELS - 1));
+/** The rating a level is built around: its puzzles and its opponents (600 at level 1, 1820 at level 11). */
+export const levelRating = (n) => 600 + 10 * Math.round((220 * (n - 1)) / 18);
 /** The puzzle pack rated nearest to a level. */
 export const packLevel = (n) => clamp(Math.round((levelRating(n) - 600) / 200) + 1, 1, PACKS);
 
@@ -40,7 +42,7 @@ export const packLevel = (n) => clamp(Math.round((levelRating(n) - 600) / 200) +
  */
 // How sharp each champion plays, 0 to 100 (the Profile style card's sharpness meter):
 // a boss with a high number prefers captures and checks when moves are close.
-const SHARP = [45, 55, 30, 75, 55, 45, 35, 90, 30, 60, 65, 35, 80, 40, 80, 48, 50, 75, 78];
+const SHARP = [45, 55, 30, 75, 55, 45, 35, 90, 30, 60, 65];
 export const CHAMPIONS = [
   ["wilhelm-steinitz", "Wilhelm Steinitz", 1886, "Beat Johannes Zukertort in a match played in New York, St. Louis and New Orleans, and became the first official world champion.", "He taught that an attack has to be earned: collect small advantages first."],
   ["emanuel-lasker", "Emanuel Lasker", 1894, "Took the title from Steinitz and kept it for 27 years, longer than anyone since.", "He played the person across the board as much as the position."],
@@ -53,14 +55,6 @@ export const CHAMPIONS = [
   ["tigran-petrosian", "Tigran Petrosian", 1963, "Iron Tigran beat Botvinnik in Moscow.", "He stops your plans before you have them. Danger is gone before you see it."],
   ["boris-spassky", "Boris Spassky", 1969, "Beat Petrosian in Moscow at the second attempt.", "A universal player: attack, defence and endgames all come easily to him."],
   ["bobby-fischer", "Bobby Fischer", 1972, "Beat Spassky in Reykjavik in the Match of the Century and ended 24 years of Soviet champions.", "Precise, energetic, and never satisfied with a draw."],
-  ["anatoly-karpov", "Anatoly Karpov", 1975, "Became champion when Fischer would not defend his title, then proved himself in ten years of tournaments.", "The boa constrictor: he takes away your space and squeezes."],
-  ["garry-kasparov", "Garry Kasparov", 1985, "Beat Karpov in Moscow at 22, the youngest champion ever then.", "Dynamic attacks backed by enormous preparation."],
-  ["vladimir-kramnik", "Vladimir Kramnik", 2000, "Beat Kasparov in London, with the Berlin Defence as his wall.", "Solid as a rock, and deadly once he gets a small edge."],
-  ["viswanathan-anand", "Viswanathan Anand", 2007, "Won the title tournament in Mexico City and defended it against Kramnik, Topalov and Gelfand.", "The Tiger of Madras sees tactics faster than anyone."],
-  ["magnus-carlsen", "Magnus Carlsen", 2013, "Beat Anand in Chennai and held the title for ten years.", "He keeps playing equal positions until you crack."],
-  ["ding-liren", "Ding Liren", 2023, "Beat Ian Nepomniachtchi in Astana in a rapid tie-break, China's first world champion.", "Calm and deep, with a counterpunch when you overreach."],
-  ["gukesh-dommaraju", "Gukesh Dommaraju", 2024, "Beat Ding in Singapore at 18, the youngest world champion in history.", "Fearless fighting chess and long, accurate calculation."],
-  ["javokhir-sindarov", "Javokhir Sindarov", 2026, "Won the Candidates, then beat Gukesh 7½–5½ near Geneva at 21.", "The newest champion: sharp, quick and hard to stop."],
 ].map(([slug, name, year, title, style], i) => ({ id: `champ-${slug}`, slug, name, year, title, style, level: i + 1, sharp: SHARP[i] }));
 
 /** The champion of a level. */
@@ -74,11 +68,7 @@ export const HALL_OF_FAME = { id: "champ-hall-of-fame", name: "Hall of Fame" };
 const MINIS = [["speed-demon", "The Speed Demon"], ["blitz-phenom", "The Blitz Phenom"], ["time-master", "The Time Master"],
   ["tactical-phenom", "The Tactical Phenom"], ["gambit-duchess", "The Gambit Duchess"], ["blitz-emperor", "The Blitz Emperor"],
   ["maestro-of-chaos", "The Maestro of Chaos"], ["hyper-modern-rebel", "The Hyper-Modern Rebel"], ["sandstorm", "The Sandstorm"],
-  ["tactical-pharaoh", "The Tactical Pharaoh"], ["mathematician", "The Mathematician"], ["calculation-machine", "The Calculation Machine"],
-  // Levels 13 to 19: the cards that were the bosses before the champions took over.
-  ["iron-veteran", "The Iron Veteran"], ["chess-tiger", "The Chess Tiger"], ["strategic-architect", "The Strategic Architect"],
-  ["silent-assassin", "The Silent Assassin"], ["theory-king", "The Theory King"], ["endgame-wizard", "The Endgame Wizard"],
-  ["grandmaster-queen", "The Grandmaster Queen"]];
+  ["tactical-pharaoh", "The Tactical Pharaoh"], ["mathematician", "The Mathematician"]];
 
 const G = "#2e9e5b", R = "#c94f4f";     // the move, what it hits
 
@@ -203,26 +193,15 @@ export function cast(level) {
 // ------------------------------------------------------------ era players
 // Sebastian's Chess-Cards: players named after a city and a trait, drawn in the
 // era they come from (the folder names). In the levels of the champions who held
-// the title then, they take the place of the characters and the mini-boss, and
-// they play that era's openings (eras/<era>.json, from the champions' games of
-// those years: tools/eras/build_eras.py). art/era-<slug>.webp is the card.
+// the title then, they take the place of the characters and the mini-boss.
+// art/era-<slug>.webp is the card. Only the two oldest folders are in use: the cards
+// of the 1990s and later look too much like players who are alive, and so does the
+// Madras Tactician.
 const ERA_NAMES = {
   "1950s": ["The Leningrad Architect", "The Harlem Virtuoso", "The Tokyo Tactician", "The Havana Metronome", "The Bombay Calculator",
     "The Buenos Aires Duchess", "The Alexandria Oracle", "The Reykjavik Prodigy", "The Beirut Strategist", "The Melbourne Defender"],
   "1953-1962": ["The Riga Magician", "The Montevideo Prodigy", "The Moscow Patriarch", "The Curacao Contender", "The Kyoto Endgame Master",
     "The Warsaw Empress", "The Madras Tactician", "The Belgrade Virtuoso", "The Casablanca Strategist", "The Brooklyn Phenom"],
-  "1991-2001": ["The Beijing Trailblazer", "The Baku Dominator", "The Budapest Phenom", "The Madras Lightning", "The Harlem Strategist",
-    "The Riga Firebrand", "The Bogota Prodigy", "The Sofia Architect", "The Nairobi Defender", "The Amman Tactician"],
-  "1991-2014": ["The Budapest Valkyrie", "The Novosibirsk Titan", "The Dakar Blitzmaster", "The Havana Virtuoso", "The Chennai Lightning",
-    "The Tbilisi Tactician", "The Lima Prodigy", "The Cairo Architect", "The Reykjavik Maverick", "The Seoul Strategist"],
-  "1996-1999": ["The Budapest Pioneer", "The St. Petersburg Wall", "The Toronto Speedster", "The Seoul Calculator", "The Seville Virtuoso",
-    "The Accra Strategist", "The Minsk Tactician", "The Santiago Prodigy", "The Cairo Endgame Sage", "The Seattle Innovator"],
-  "2001-2004": ["The Wenzhou Empress", "The Tula Fortress", "The Doha Tactician", "The Caracas Prodigy", "The Lviv Calculator",
-    "The Hyderabad Phenom", "The Johannesburg Strategist", "The Bucharest Virtuoso", "The Montreal Architect", "The Oslo Maverick"],
-  "2006-2008": ["The Jinhua Sovereign", "The Krasnoyarsk Engine", "The Nairobi Lightning", "The Monterrey Prodigy", "The Chennai Virtuoso",
-    "The Tbilisi Strategist", "The Bamako Defender", "The Lviv Architect", "The Manila Tactician", "The Bergen Phenom"],
-  "2010-2017": ["The Xinghua Prodigy", "The Oslo Dominator", "The Lviv Tactician", "The Baton Rouge Speedster", "The Accra Virtuoso",
-    "The Havana Architect", "The Mumbai Calculator", "The Bari Strategist"],
 };
 // How sharp the trait on the banner sounds, 0 to 100 (as SHARP for the champions).
 const TRAITS = { magician: 95, firebrand: 90, blitzmaster: 85, lightning: 80, speedster: 80, maverick: 80, tactician: 75,
@@ -239,17 +218,8 @@ const span = (era, from, to) => Array.from({ length: to - from + 1 }, (_, k) => 
 const ERA_LEVELS = {
   6: span("1950s", 0, 6),                                                      // Botvinnik
   7: [...span("1950s", 7, 9), ...span("1953-1962", 0, 3)],                    // Smyslov
-  8: span("1953-1962", 4, 9),                                                  // Tal (his mini-boss stays)
-  12: span("1996-1999", 0, 6),                                                 // Karpov, FIDE champion 1993-1999
-  13: span("1991-2001", 0, 6),                                                 // Kasparov
-  14: span("2001-2004", 0, 6),                                                 // Kramnik
-  15: span("2006-2008", 0, 6),                                                 // Anand
-  16: span("2010-2017", 0, 6),                                                 // Carlsen
-  17: [...span("1996-1999", 7, 9), ...span("1991-2001", 7, 9), ["1991-2014", 0]],
-  18: [...span("2001-2004", 7, 9), ...span("2006-2008", 7, 9), ["1991-2014", 1]],
-  19: [["2010-2017", 7], ...span("1991-2014", 2, 7)],
+  8: [...span("1953-1962", 4, 5), ...span("1953-1962", 7, 9)],                 // Tal (his mini-boss stays)
 };
-// Not placed yet: 1991-2014 cards 9 and 10 (The Reykjavik Maverick, The Seoul Strategist).
 
 // ---------------------------------------------------------------- progress
 // { v, start, cells: { "5.fork": { p, g, won } }, mini: { "5": { won, tries } }, boss: { ... } }
@@ -273,7 +243,7 @@ export function loadQuest() {
 // Before the champions, the quest had 12 levels rated 600 + 200 per level.
 // Saved progress moves to the level with the nearest rating; the levels you
 // could play stay open (`reach`), and the medals you won stay yours.
-export const fromOldLevel = (old) => clamp(Math.round(1 + ((old - 1) * 200 * (LEVELS - 1)) / 2200), 1, LEVELS);
+export const fromOldLevel = (old) => clamp(Math.round(1 + ((old - 1) * 200 * 18) / 2200), 1, LEVELS);
 function fromTwelve(old) {
   const move = (key) => String(fromOldLevel(Number(key)));
   const cells = {};
@@ -608,7 +578,7 @@ export const TILES = 100;                       // a map drawn by the site
 // Until an era has its own picture it shows era 1's park (Sebastian, 2026-12-14:
 // "were starting at this one and will add the rest later").
 // Stones + 1 (the champion's board) on each era's art; eras without their own art use era 1's park.
-const MAP_TILES = { 1: 89, 2: 59, 3: 56, 4: 60, 5: 59, 6: 52, 7: 52, 8: 54, 9: 59, 10: 57, 11: 58, 12: 63, 13: 58, 14: 59, 16: 61, 17: 61, 18: 57, 19: 59 };
+const MAP_TILES = { 1: 89, 2: 59, 3: 56, 4: 60, 5: 59, 6: 52, 7: 52, 8: 54, 9: 59, 10: 57, 11: 58 };
 export const mapArtOf = (level) => (MAP_TILES[level] ? level : 1);
 export const tilesOf = (level) => MAP_TILES[mapArtOf(level)] || TILES;
 const CHALLENGER_TILES = [20, 40, 60, 80], RIFT_TILES = [37, 67, 97], LESSON_SLOTS = [3, 9, 15];
@@ -624,7 +594,7 @@ export const CLOCKS = {
 // Each era teaches its champion's opening (Sebastian, 2026-12-16: "youre going to visit all the
 // greats to learn from them. learn what they did best"; plan doc "Quest: learn from the greats").
 // An era's lessons are the lines of these course chapters, in order, up to `n`. Era 1 is the whole
-// Ruy Lopez (his pick on 2026-12-16, in place of the London); era 19 reviews one line of each era.
+// Ruy Lopez (his pick on 2026-12-16, in place of the London).
 export const ERA_OPENINGS = {
   1: { n: 20, src: [["rep-ruy"]] },
   2: { n: 13, src: [["rep-qgd", [2]], ["rep-d4", [0]]] },               // Lasker: the Queen's Gambit Declined
@@ -637,14 +607,6 @@ export const ERA_OPENINGS = {
   9: { n: 15, src: [["rep-caro"]] },                                    // Petrosian: the Caro-Kann
   10: { n: 15, src: [["rep-e4", [2, 3]]] },                             // Spassky: open games and the Alapin
   11: { n: 15, src: [["rep-e4", [4, 5, 6, 7]]] },                       // Fischer: 1.e4, best by test
-  12: { n: 15, src: [["rep-e5", [1, 0, 2]]] },                          // Karpov: the Ruy Lopez from Black's side
-  13: { n: 15, src: [["rep-kid"]] },                                    // Kasparov: the King's Indian
-  14: { n: 15, src: [["rep-qgd", [3, 0, 1]]] },                         // Kramnik: the Catalan and the Nimzo-Indian
-  15: { n: 15, src: [["rep-scandi"], ["rep-e4", [9]]] },                // Anand: the Scandinavian
-  16: { n: 15, src: [["rep-london"]] },                                 // Carlsen: the London
-  17: { n: 15, src: [["rep-qgd", [4, 5]]] },                            // Ding: 1.d4 and 1.c4 setups
-  18: { n: 15, src: [["rep-e5", [3]], ["e4-starter", [0]]] },           // Gukesh: 1...e5 and the Italian
-  19: { n: 15, review: [2, 16] },                                        // Sindarov: one line from each era 2-16
 };
 const OPENING_NAMES = { "rep-london": "the London", "rep-caro": "the Caro-Kann", "e4-starter": "1.e4", "rep-french": "the French",
   "rep-d4": "the Queen's Gambit", "rep-qgd": "the Nimzo-Indian and QGD", "rep-e4": "1.e4", "sicilian-dragon": "the Accelerated Dragon",
@@ -652,9 +614,7 @@ const OPENING_NAMES = { "rep-london": "the London", "rep-caro": "the Caro-Kann",
 // What an era teaches, short, for the era menu (Sebastian, 2026-12-17: "put what youre learning next
 // to the name in the drop down"). Keep in step with ERA_OPENINGS.
 const ERA_LEARNS = { 1: "Ruy Lopez", 2: "Queen's Gambit Declined", 3: "Queen's Gambit", 4: "Alekhine, Italian", 5: "Slav, Indians",
-  6: "French", 7: "English", 8: "Accelerated Dragon", 9: "Caro-Kann", 10: "Open games, Alapin", 11: "1.e4 against the rest",
-  12: "Ruy Lopez as Black", 13: "King's Indian", 14: "Catalan, Nimzo", 15: "Scandinavian", 16: "London",
-  17: "Against 1.c4, 1.d4", 18: "1...e5, Italian", 19: "Every opening" };
+  6: "French", 7: "English", 8: "Accelerated Dragon", 9: "Caro-Kann", 10: "Open games, Alapin", 11: "1.e4 against the rest" };
 export const eraLearns = (level) => ERA_LEARNS[level] || "";
 export const openingName = (courseId) => OPENING_NAMES[courseId] || "the opening";
 
@@ -952,26 +912,26 @@ export const riftLine = (level, t) => fixedLine(level, t, "rift", (x) => x.n ===
   (x) => x.n !== level || eraCourseIds(level).includes(x.c));
 
 /** A challenger: the player, their clock and any second condition. */
-// Every challenger is one of Sebastian's Chess-Cards (2026-12-15: "make the character you play
-// against in quest the characters in the folders i added"): four per map, 76 cards for 19 maps.
-// The older-looking cards (1950s, 1953-1962) stand in the first five eras; the modern folders
-// go to the champions of their own years (Karpov to Carlsen) and fill the rest. A card plays its
-// folder's openings (eras/<era>.json) only on a map from its own time.
+// Every challenger is one of Sebastian's cards (2026-12-15: "make the character you play
+// against in quest the characters in the folders i added"), four per map: the older Chess-Cards
+// (1950s, 1953-1962) in the first five eras, after that his characters in timeless clothes,
+// who are nobody in particular. [id, name, sharp] is such a character.
 const CHALLENGERS = {
   1: span("1950s", 0, 3), 2: span("1950s", 4, 7), 3: [...span("1950s", 8, 9), ...span("1953-1962", 0, 1)],
-  4: span("1953-1962", 2, 5), 5: span("1953-1962", 6, 9),
-  6: span("1991-2014", 0, 3), 7: span("1991-2014", 4, 7), 8: span("1991-2001", 4, 7), 9: span("1996-1999", 4, 7),
-  10: span("2001-2004", 4, 7), 11: span("2006-2008", 4, 7),
-  12: span("1996-1999", 0, 3), 13: span("1991-2001", 0, 3), 14: span("2001-2004", 0, 3), 15: span("2006-2008", 0, 3),
-  16: span("2010-2017", 0, 3), 17: [...span("1991-2001", 8, 9), ...span("1996-1999", 8, 9)],
-  18: [...span("2001-2004", 8, 9), ...span("2006-2008", 8, 9)], 19: span("2010-2017", 4, 7),
+  4: span("1953-1962", 2, 5), 5: [["pawn-juggler", "The Pawn Juggler", 65], ...span("1953-1962", 7, 9)],
+  6: [["quiet-scholar", "The Quiet Scholar", 30], ["iron-defender", "The Iron Defender", 20], ["grand-dame", "The Grand Dame", 40], ["theory-king", "The Theory King", 45]],
+  7: [["endgame-sage", "The Endgame Sage", 25], ["positional-queen", "The Positional Queen", 30], ["detective", "The Detective", 45], ["rook-general", "The Rook General", 60]],
+  8: [["trickster", "The Trickster", 80], ["emerald-rook", "The Emerald Rook", 55], ["unorthodox-general", "The Unorthodox General", 75], ["sacrifice-artist", "The Sacrifice Artist", 95]],
+  9: [["old-guard", "The Old Guard", 20], ["silent-tactician", "The Silent Tactician", 60], ["iron-veteran", "The Iron Veteran", 25], ["strategic-architect", "The Strategic Architect", 30]],
+  10: [["gambit-rogue", "The Gambit Rogue", 85], ["red-knight", "The Red Knight", 65], ["endgame-empress", "The Endgame Empress", 35], ["endgame-wizard", "The Endgame Wizard", 30]],
+  11: [["mathematician", "The Mathematician", 50], ["stealth-maestro", "The Stealth Maestro", 60], ["silent-calculator", "The Silent Calculator", 55], ["grandmaster-queen", "The Grandmaster Queen", 65]],
 };
-const OWN_TIME = new Set([12, 13, 14, 15, 16, 17, 18, 19]);
-/** The card a challenger tile shows: { id, name, era?, sharp }. */
+/** The card a challenger tile shows: { id, name, sharp }. */
 export function challengerCard(level, i) {
-  const [era, k] = CHALLENGERS[clamp(level, 1, LEVELS)][clamp(i, 0, 3)], card = eraCard(era, k);
-  if (!OWN_TIME.has(level)) delete card.era;
-  return card;
+  const card = CHALLENGERS[clamp(level, 1, LEVELS)][clamp(i, 0, 3)];
+  if (card.length === 3) return { id: card[0], name: card[1], sharp: card[2] };
+  const { id, name, sharp } = eraCard(...card);
+  return { id, name, sharp };
 }
 
 export function challenger(level, t) {
@@ -1026,9 +986,7 @@ export const SKILLS = {
   3: ["simple technique", "Capablanca's clarity"], 4: ["attacking combinations", "Alekhine's combinations"],
   5: ["logic and theory", "Euwe's logic"], 6: ["preparation", "Botvinnik's method"], 7: ["harmony of the pieces", "Smyslov's harmony"],
   8: ["sacrifices", "Tal's sacrifices"], 9: ["prophylaxis", "Petrosian's prophylaxis"], 10: ["universal play", "Spassky's all-round game"],
-  11: ["precision", "Fischer's precision"], 12: ["the squeeze", "Karpov's squeeze"], 13: ["dynamic attack", "Kasparov's dynamism"],
-  14: ["solid defence", "Kramnik's wall"], 15: ["speed", "Anand's speed"], 16: ["the endgame grind", "Carlsen's grind"],
-  17: ["deep calculation", "Ding's calculation"], 18: ["calculation and nerve", "Gukesh's nerve"], 19: ["everything together", "The whole journey"],
+  11: ["precision", "Fischer's precision"],
 };
 export const skillOf = (level) => (SKILLS[level] || ["", ""])[0];
 export const achievementTitle = (level) => (SKILLS[level] || [])[1] || `Conquered the ${champion(level).name.split(" ").pop()} era`;
