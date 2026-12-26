@@ -4,9 +4,9 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261230h";
-import { LEVELS, strength } from "./passwords.js?v=20261230h";
-import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261230h";
+import * as account from "./account.js?v=20261230m";
+import { LEVELS, strength } from "./passwords.js?v=20261230m";
+import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261230m";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
@@ -360,7 +360,7 @@ export function mountAccountButton(open) {
   const button = there || document.createElement("button");     // first.js puts it there on a first visit
   button.id = "account-button";
   button.className = "options-button account-button";
-  button.onclick = open;
+  button.onclick = () => open(account.snapshot());
   if (!there) options.parentNode.insertBefore(button, options);
   const label = (snap) => {
     const known = snap.signedIn || snap.waiting, name = known ? (snap.username || "Account") : "Log in";

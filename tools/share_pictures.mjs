@@ -54,7 +54,7 @@ const style = `
   @font-face { font-family: Caslon; font-weight: 700; src: url(${url("fonts/caslon-2.woff2", "font/woff2")}); }
   @font-face { font-family: Karla; font-weight: 400 700; src: url(${url("fonts/karla-0.woff2", "font/woff2")}); }
   * { box-sizing: border-box; margin: 0; }
-  body { position: relative; width: 1200px; height: 630px; background: #17130f; color: #efe6d5; font-family: Karla; overflow: hidden; }
+  body { position: relative; width: 1200px; height: 630px; background: #171512; color: #efe6d5; font-family: Karla; overflow: hidden; }
   .board, .art { position: absolute; left: 48px; top: 48px; width: 534px; height: 534px; border: 3px solid #4a3524; outline: 2px solid #cfa85a; border-radius: 2px; }
   .art { object-fit: cover; }
   .board { display: grid; grid-template-columns: repeat(8, 66px); grid-template-rows: repeat(8, 66px); }
