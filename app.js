@@ -1,5 +1,5 @@
 // Bumped on each release, with the ?v= on every import, so browsers load the new files.
-const VERSION = "2026.12.29x";
+const VERSION = "2026.12.29y";
 // The stylesheet carries the same version as the code, so a phone never pairs
 // new code with an old cached style.css.
 {
@@ -12,40 +12,40 @@ const VERSION = "2026.12.29x";
 // (Stockfish as WebAssembly), the analysis, the coach and the training sessions.
 
 // First, so it sees the storage as the last visit left it.
-import { logAttempt } from "./traininglog.js?v=20261229x";
-import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261229x";
-import * as asApp from "./install.js?v=20261229x";
-import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261229x";
-import * as core from "./core.js?v=20261229x";
-import { openArchive } from "./store.js?v=20261229x";
-import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261229x";
-import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261229x";
-import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261229x";
-import { weakSpots, weekPlan } from "./weakspots.js?v=20261229x";
-import { example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229x";
-import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229x";
-import { ratingTiles } from "./skilltiles.js?v=20261229x";
-import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229x";
-import { playerProfile } from "./profile.js?v=20261229x";
-import { Chess } from "./chess.js?v=20261229x";
-import { Position, gameMoves } from "./position.js?v=20261229x";
-import { threat, gainOf, swing } from "./facts.js?v=20261229x";
-import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261229x";
-import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261229x";
-import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261229x";
-import { buildBot, openingName } from "./bots.js?v=20261229x";
-import * as account from "./account.js?v=20261229x";
-import { showAccount, mountAccountButton } from "./accountview.js?v=20261229x";
-import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261229x";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261229x";
-import * as quest from "./quest.js?v=20261229x";
-import * as aiCoach from "./coachaccess.js?v=20261229x";
-import * as own from "./mypuzzles.js?v=20261229x";
-import { BotEngine, chooseMove } from "./bots.js?v=20261229x";
-import { STAGES as ROUTINE, createRoutine, doneToday, halfWay, learnsSquares, routineStrip, setLearnsSquares, startOver, todaysOpening } from "./routine.js?v=20261229x";
-import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261229x";
-import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261229x";
-import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261229x";
+import { logAttempt } from "./traininglog.js?v=20261229y";
+import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.js?v=20261229y";
+import * as asApp from "./install.js?v=20261229y";
+import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261229y";
+import * as core from "./core.js?v=20261229y";
+import { openArchive } from "./store.js?v=20261229y";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261229y";
+import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261229y";
+import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261229y";
+import { weakSpots, weekPlan } from "./weakspots.js?v=20261229y";
+import { example, openingCourse, picks as coursePicks } from "./recommend.js?v=20261229y";
+import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261229y";
+import { ratingTiles } from "./skilltiles.js?v=20261229y";
+import { standing as roadStanding, today as roadToday, training as roadTraining } from "./road.js?v=20261229y";
+import { playerProfile } from "./profile.js?v=20261229y";
+import { Chess } from "./chess.js?v=20261229y";
+import { Position, gameMoves } from "./position.js?v=20261229y";
+import { threat, gainOf, swing } from "./facts.js?v=20261229y";
+import { SCENARIOS, endgameProgress, recordEndgame } from "./endgames.js?v=20261229y";
+import { repertoire, dueLines, recordLine, written } from "./openings.js?v=20261229y";
+import { dropIn, finaleBanner, DROP_KEY } from "./dropin.js?v=20261229y";
+import { buildBot, openingName } from "./bots.js?v=20261229y";
+import * as account from "./account.js?v=20261229y";
+import { showAccount, mountAccountButton } from "./accountview.js?v=20261229y";
+import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261229y";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261229y";
+import * as quest from "./quest.js?v=20261229y";
+import * as aiCoach from "./coachaccess.js?v=20261229y";
+import * as own from "./mypuzzles.js?v=20261229y";
+import { BotEngine, chooseMove } from "./bots.js?v=20261229y";
+import { STAGES as ROUTINE, createRoutine, doneToday, halfWay, learnsSquares, routineStrip, setLearnsSquares, startOver, todaysOpening } from "./routine.js?v=20261229y";
+import { started as coursesStarted, loadIndex as courseIndex, status as courseStatus, reps as courseReps } from "./courses.js?v=20261229y";
+import { LAYERS as AID_LAYERS, DEFAULT_LAYERS, drawAids, clearAids, walkthrough } from "./insight.js?v=20261229y";
+import { lessons, sinceLastTime, describe, ideas, featuredGame, liveGame, INK, goodMoveCandidates, goodMoveBoard, practisedThemes, THEMES, LATEST } from "./advice.js?v=20261229y";
 
 const kingOf = (board, colour) => {
   for (const row of board.board()) for (const p of row) if (p && p.type === "k" && p.color === colour) return p.square;
@@ -900,7 +900,7 @@ const STORAGE_NOTE = {
 // An era with its own banner shows it once your story reaches it (Sebastian sends them
 // one by one: Lasker's cafe, then the other eras on 2026-12-17: "just a banner of that time
 // with the champ"); Steinitz keeps the first one, and a missing file falls back to it.
-const STORY_BANNER = "story-banner", ERA_BANNERS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+const STORY_BANNER = "story-banner", ERA_BANNERS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 // The course to go on with, on the home page: the one with lines due, else the
 // one you practised last, else a first repertoire; with its board and one button.
 async function homeCourse() {
@@ -944,7 +944,7 @@ async function plannedToday() {
 // at what elo your current strategies are, or like your openings are about 1100 and your tactics are at 1800").
 // What the home page shows of it is kept, so that it is there at once; learnSkills() works it out anew.
 const SKILLS_KEPT = "chess-coach.skills";
-const skillsCode = () => import("./skillsview.js?v=20261229x");
+const skillsCode = () => import("./skillsview.js?v=20261229y");
 function knownSkills() {
   try {
     const kept = JSON.parse(localStorage.getItem(SKILLS_KEPT));
@@ -1238,7 +1238,7 @@ function showHome() {
 // the other ones from Lichess"): your games beside Lichess, a board for every theme,
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
-const puzzlesView = () => import("./puzzlesview.js?v=20261229x");
+const puzzlesView = () => import("./puzzlesview.js?v=20261229y");
 const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics, tried: yoursTried });
 
 function showPuzzles() {
@@ -1586,7 +1586,7 @@ function showWeakSpots() {
 // fetched when it is needed). What the home page shows of it is kept from the last time it was worked out for
 // these games, so that its card is there at once.
 const HABITS_KEPT = "chess-coach.habits", HABITS_FROM = 20;      // from so many mistakes on there is something to tell
-const habitsCode = () => import("./habitsview.js?v=20261229x");
+const habitsCode = () => import("./habitsview.js?v=20261229y");
 const habitsFor = () => `${state.games.length}.${allMistakes().length}`;
 // What is kept may be from before your latest games (`old`): a habit does not change with a few games, and the
 // page of the habit works it out anew. It is no use once games were taken away or many came in.
@@ -2498,7 +2498,7 @@ const outdated = (home) => home.includes('type="module"') && ownFiles().some((fi
 // not there yet when the site opens: the first of these pages waits for it, and the app
 // asks for it when everything else is done. From then on these are plain calls.
 let coursesThere = null;
-const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261229x"));
+const coursesView = async () => coursesThere || (coursesThere = await import("./coursesview.js?v=20261229y"));
 const inCourses = (name, pathOf = () => undefined) => (...args) => {
   if (coursesThere) return coursesThere[name](...args);
   const at = navCount;
@@ -2913,7 +2913,7 @@ function showProfile() {
   if (improve) improve.onclick = () => go(() => openImprove());
   // What you make of your games: off the home page, here between the stats (Sebastian, 2026-12-25).
   const whole = document.getElementById("me-games");
-  if (whole) later(() => import("./skillsgames.js?v=20261229x"), ({ gamesHtml }) => {
+  if (whole) later(() => import("./skillsgames.js?v=20261229y"), ({ gamesHtml }) => {
     whole.innerHTML = gamesHtml(state.games);
     for (const b of whole.querySelectorAll("[data-part]")) b.onclick = () => { window.scrollTo(0, 0); go(() => openImprove(b.dataset.part)); };
   }, "/profile");
@@ -2921,7 +2921,7 @@ function showProfile() {
     const set = profile.sets[Number(button.dataset.set)];
     button.onclick = () => { window.scrollTo(0, 0); startDrill(set.ids, set.title); };
   }
-  later(() => import("./statsview.js?v=20261229x"), ({ mountStats }) => mountStats({
+  later(() => import("./statsview.js?v=20261229y"), ({ mountStats }) => mountStats({
     rating: document.getElementById("me-rating"), more: document.getElementById("me-more"), account, stillBoard, Chess, newTag,
     login: () => { window.scrollTo(0, 0); go(openAccount); },
     games: () => state.games, countInaccuracies,
@@ -6184,7 +6184,7 @@ async function showGameReview({ moves, me, title, review = null, back = null, ba
   r.site = siteOf(r.pgn);
   state.review = r;
   // For the line under a slip that is one of your habits (habitChip): there before the first slip is shown, or not at all.
-  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261229x").then((m) => { habitsMod = m; }).catch(() => {});
+  if (known && !habitsMod && knownHabits()) import("./habits.js?v=20261229y").then((m) => { habitsMod = m; }).catch(() => {});
   // The board and the moves are there at once; what each move was worth follows.
   const show = (to) => { r.index = Math.max(0, Math.min(plies.length, to)); r.own = null; renderReviewMove(r); };
   r.go = (to) => { r.touched = true; show(to); };
@@ -6748,7 +6748,7 @@ async function reviewFair(r, known) {
   const box = document.getElementById("rv-fair");
   if (!box || !known || !known.pgn) return;
   let fair;
-  try { fair = await import("./fairplay.js?v=20261229x"); } catch (err) { return; }
+  try { fair = await import("./fairplay.js?v=20261229y"); } catch (err) { return; }
   const src = fair.sourceOf(known);
   if (!src || state.review !== r) return;
   const them = r.me === "w" ? "b" : "w";
@@ -8052,7 +8052,7 @@ async function youVs(main, news) {
     <p class="muted">Your bot (${you.rating}, from your ${you.games} games) plays ${esc(rival.name)}'s bot
       (${rival.rating}, from ${rival.games} game${rival.games === 1 ? "" : "s"} at ${esc(rival.event)}). Each plays their own openings at their own level.</p>
     <div id="you-vs-board"></div>`;
-  later(() => import("./botsview.js?v=20261229x"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
+  later(() => import("./botsview.js?v=20261229y"), ({ mountBattle }) => mountBattle(document.getElementById("you-vs-board"),
     youWhite ? you : rival, youWhite ? rival : you,
     { flip: !youWhite, eyebrow: `You vs ${rival.name} · bots`, deps: { view, setNav, download, canFetch, toast, PIECES } }));
 }
@@ -8857,7 +8857,7 @@ function finaleWon(fin, fen, uci, how, replySan = "") {
 // board, six puzzles rated for the level (the tactics runner), then a game
 // against that tactic's character (the coach game, with alerts). Mini-bosses
 // and bosses are the same game with every kind of help switched off.
-const ART_V = "20261229x";
+const ART_V = "20261229y";
 const COACH_TOP = 2200;       // the coaching engine's strongest level; above it Stockfish plays
 const questFace = (who, cls = "") => `<span class="q-face ${cls}"><img src="art/${esc(who.id)}-s.webp?v=${ART_V}" alt="" loading="lazy"></span>`;
 const questMedal = (m, cls = "") => `<span class="medal ${m.kind === "boss" ? "gold" : "silver"} ${cls}" title="${esc(m.name)} · level ${m.level}"><img src="art/${esc(m.id)}-s.webp?v=${ART_V}" alt="${esc(m.name)}" loading="lazy"></span>`;
@@ -8918,7 +8918,7 @@ function showQuest(level = null) {
       <div class="card quest-card tmap-head">
         <div class="tmap-bar"><label class="q-era"><select id="q-era" aria-label="Era">${quest.LEVEL_NAMES.map((name, i) => {
           const k = i + 1, mark = quest.bossBeaten(q, k) ? " ★" : quest.levelOpen(q, k) ? "" : " 🔒";
-          return `<option value="${k}" ${k === n ? "selected" : ""}>${quest.champion(k).year} · ${esc(({ 17: "Ding", 18: "Gukesh" })[k] || quest.champion(k).name.split(" ").pop())}${quest.eraLearns(k) ? ` · ${esc(quest.eraLearns(k))}` : ""}${mark}</option>`;
+          return `<option value="${k}" ${k === n ? "selected" : ""}>${quest.champion(k).year} · ${esc(quest.champion(k).name.split(" ").pop())}${quest.eraLearns(k) ? ` · ${esc(quest.eraLearns(k))}` : ""}${mark}</option>`;
         }).join("")}</select></label>
         <button class="q-info" id="q-info" aria-label="What the symbols mean" aria-expanded="false" aria-controls="q-legend">i</button></div>
         <div id="q-legend" hidden>${questLegend(n)}</div>
@@ -9071,69 +9071,6 @@ const MAP_ART = {
     [402, 845], [340, 848], [279, 847], [215, 831], [170, 798], [173, 752], [207, 715], [260, 691], [332, 673], [401, 666], [465, 663],
     [521, 649], [587, 632], [635, 599], [627, 554], [590, 518], [522, 496], [461, 492], [398, 491], [335, 494], [274, 492], [214, 474],
     [169, 439], [189, 398],
-  ] },
-  // Era 12, Karpov's Baguio (1344x2986): 62 stones, then the champion's board.
-  12: { h: 1777, board: [404, 226], machine: [595, 179], pawnBoard: [470, 268], pawnMachine: [595, 280], stones: [
-    [515, 1763], [457, 1720], [393, 1693], [329, 1670], [270, 1647], [221, 1618], [193, 1577], [210, 1535], [257, 1506], [312, 1488], [370, 1470],
-    [424, 1454], [481, 1430], [537, 1406], [587, 1373], [627, 1337], [626, 1293], [576, 1262], [526, 1231], [460, 1216], [396, 1205], [330, 1197],
-    [270, 1178], [226, 1148], [218, 1108], [250, 1073], [300, 1046], [358, 1033], [417, 1026], [477, 1020], [535, 1006], [588, 988], [624, 954],
-    [631, 912], [590, 877], [529, 854], [466, 851], [404, 850], [343, 851], [276, 849], [221, 832], [178, 800], [176, 755], [216, 718],
-    [277, 699], [338, 679], [399, 670], [461, 665], [525, 657], [580, 636], [627, 607], [624, 565], [588, 535], [526, 524], [464, 514],
-    [404, 518], [343, 520], [285, 521], [229, 505], [187, 478], [188, 442], [227, 415],
-  ] },
-  // Era 13, Kasparov's Moscow (1344x2986): 57 stones, then the champion's board.
-  13: { h: 1777, board: [410, 238], machine: [642, 190], pawnBoard: [483, 285], pawnMachine: [642, 280], stones: [
-    [250, 1739], [253, 1688], [260, 1640], [295, 1598], [340, 1561], [384, 1531], [430, 1502], [472, 1477], [516, 1449], [544, 1414], [530, 1375],
-    [488, 1348], [429, 1334], [372, 1325], [321, 1308], [281, 1280], [273, 1243], [302, 1210], [318, 1173], [272, 1148], [226, 1120], [216, 1081],
-    [248, 1046], [300, 1022], [361, 1007], [420, 1003], [479, 996], [542, 985], [595, 966], [630, 935], [640, 892], [596, 858], [529, 838],
-    [468, 833], [405, 835], [341, 837], [279, 835], [217, 820], [171, 788], [176, 746], [208, 707], [272, 683], [341, 670], [401, 662],
-    [468, 657], [532, 646], [592, 628], [634, 593], [637, 552], [595, 517], [526, 498], [462, 495], [402, 495], [337, 496], [275, 495],
-    [212, 481], [171, 451],
-  ] },
-  // Era 14, Kramnik's London (1344x2986): 58 stones, then the champion's board.
-  14: { h: 1777, board: [397, 226], machine: [635, 196], pawnBoard: [476, 278], pawnMachine: [635, 280], stones: [
-    [431, 1766], [365, 1729], [299, 1692], [255, 1649], [246, 1600], [276, 1555], [318, 1521], [373, 1490], [430, 1461], [480, 1432], [535, 1402],
-    [586, 1373], [626, 1336], [627, 1290], [588, 1252], [527, 1227], [460, 1214], [394, 1206], [329, 1194], [268, 1176], [223, 1145], [215, 1104],
-    [246, 1067], [297, 1042], [357, 1032], [417, 1023], [477, 1017], [536, 1005], [583, 979], [631, 951], [634, 908], [587, 873], [526, 851],
-    [464, 849], [402, 846], [340, 847], [277, 830], [226, 815], [176, 799], [176, 756], [222, 723], [268, 691], [335, 677], [401, 666],
-    [463, 662], [523, 650], [585, 631], [629, 598], [630, 554], [590, 520], [520, 499], [460, 494], [399, 494], [335, 495], [273, 492],
-    [212, 476], [165, 444], [170, 406],
-  ] },
-  // Era 16, Carlsen's fjord (1344x2986): 60 stones, then the champion's board.
-  16: { h: 1777, board: [516, 271], machine: [688, 226], pawnBoard: [569, 311], pawnMachine: [688, 315], stones: [
-    [388, 1769], [421, 1725], [416, 1686], [377, 1651], [325, 1629], [258, 1615], [203, 1586], [180, 1549], [175, 1507], [207, 1465], [265, 1438],
-    [330, 1420], [393, 1413], [461, 1408], [517, 1396], [575, 1371], [614, 1338], [607, 1297], [582, 1257], [524, 1232], [460, 1217], [400, 1207],
-    [340, 1193], [289, 1173], [248, 1143], [239, 1104], [265, 1067], [305, 1039], [359, 1022], [415, 1011], [471, 1007], [527, 995], [576, 978],
-    [612, 947], [614, 907], [567, 883], [521, 859], [462, 854], [405, 855], [348, 857], [289, 851], [233, 832], [191, 805], [189, 765],
-    [226, 727], [279, 705], [340, 692], [400, 683], [458, 676], [512, 664], [567, 645], [605, 616], [608, 577], [572, 545], [515, 530],
-    [459, 524], [402, 515], [346, 506], [317, 476], [344, 441],
-  ] },
-  // Era 17, Ding's Wenzhou (1344x2986): 60 stones, then the champion's board.
-  17: { h: 1777, board: [516, 268], machine: [688, 220], pawnBoard: [569, 311], pawnMachine: [688, 310], stones: [
-    [388, 1770], [421, 1726], [416, 1686], [377, 1651], [325, 1629], [258, 1615], [202, 1587], [189, 1547], [174, 1507], [208, 1465], [265, 1439],
-    [329, 1420], [393, 1413], [460, 1408], [518, 1394], [574, 1372], [615, 1338], [607, 1298], [579, 1257], [524, 1232], [459, 1217], [400, 1207],
-    [340, 1193], [289, 1174], [248, 1143], [239, 1104], [267, 1067], [305, 1039], [359, 1021], [415, 1011], [472, 1007], [527, 995], [576, 978],
-    [612, 947], [613, 908], [571, 874], [521, 860], [462, 855], [405, 855], [348, 857], [289, 851], [233, 832], [190, 806], [190, 764],
-    [226, 727], [279, 705], [340, 692], [400, 683], [458, 676], [514, 665], [567, 645], [605, 616], [608, 577], [570, 545], [517, 529],
-    [458, 524], [402, 519], [346, 506], [317, 476], [344, 442],
-  ] },
-  // Era 18, Gukesh's Chennai (1344x2986): 56 stones, then the champion's board.
-  18: { h: 1777, board: [423, 251], machine: [668, 198], pawnBoard: [502, 284], pawnMachine: [668, 277], stones: [
-    [436, 1767], [380, 1730], [323, 1695], [282, 1654], [263, 1608], [276, 1562], [320, 1526], [374, 1495], [432, 1467], [487, 1441], [541, 1416],
-    [588, 1385], [627, 1346], [623, 1302], [583, 1265], [523, 1240], [459, 1223], [397, 1211], [339, 1180], [279, 1178], [236, 1150], [226, 1112],
-    [255, 1077], [305, 1051], [357, 1035], [414, 1010], [475, 1016], [529, 1003], [583, 982], [617, 949], [615, 910], [568, 884], [521, 858],
-    [464, 850], [404, 848], [343, 830], [288, 843], [230, 829], [192, 799], [188, 760], [226, 727], [278, 707], [334, 696], [391, 688],
-    [446, 680], [501, 668], [550, 648], [578, 616], [574, 580], [534, 554], [475, 539], [414, 533], [349, 529], [290, 519], [230, 499],
-    [203, 463],
-  ] },
-  // Era 19, Sindarov's Uzbekistan (1344x2986): 58 stones, then the champion's board.
-  19: { h: 1777, board: [397, 232], machine: [615, 179], pawnBoard: [463, 268], pawnMachine: [615, 268], stones: [
-    [382, 1730], [327, 1696], [280, 1660], [255, 1614], [268, 1565], [314, 1524], [371, 1489], [429, 1458], [481, 1427], [535, 1400], [592, 1371],
-    [627, 1333], [629, 1287], [587, 1250], [528, 1225], [458, 1210], [395, 1202], [329, 1190], [268, 1173], [224, 1142], [215, 1101], [246, 1064],
-    [299, 1039], [357, 1027], [417, 1021], [477, 1016], [539, 1003], [592, 983], [635, 949], [635, 908], [590, 876], [524, 852], [465, 846],
-    [404, 847], [340, 849], [279, 847], [215, 832], [170, 798], [167, 754], [206, 717], [267, 693], [337, 679], [400, 669], [461, 664],
-    [524, 640], [588, 636], [633, 600], [635, 557], [590, 521], [527, 501], [455, 479], [396, 489], [337, 498], [274, 489], [212, 480],
-    [170, 446], [167, 405], [202, 369],
   ] },
 };
 for (const a of Object.values(MAP_ART)) a.tiles = [...a.stones, a.board];
@@ -9545,7 +9482,7 @@ async function tileInfo(n, t, at, shut, locked = false) {
       ${quest.championWantsOpening(n) ? `<ul class="q-conds"><li>Win</li><li>Play ${esc(quest.openingName(quest.CHAPTER_ONE.course))}</li></ul>` : ""}` + go("Play the champion");
   } else {
     const next = n < quest.LEVELS ? quest.champion(n + 1) : null;
-    html = head(next ? `${next.year}` : "The end of time", next ? esc(next.name) : "") + (now && next ? `<button class="btn" id="tile-go">Travel to ${next.year}</button>` : "");
+    html = head(next ? `${next.year}` : "The end of the journey", next ? esc(next.name) : "") + (now && next ? `<button class="btn" id="tile-go">Travel to ${next.year}</button>` : "");
   }
   box.innerHTML = html;
   const b = document.getElementById("tile-go");
@@ -9739,11 +9676,6 @@ const SCENES = {
     { flash: "endgame" },
     { pic: "learn", at: 30, caption: "Time to learn from the best", say: "Learn my opening well, traveler: the Ruy Lopez. When you know it, come and sit at my board.",
       board: { san: "e4 e5 Nf3 Nc6 Bb5", spot: [0.035, 0.28] } },
-  ],
-  18: [
-    { pic: 1, caption: "Chennai, 2024" },
-    { pic: 2, at: 40, say: "A visitor from another time? I have been waiting at this board all night." },
-    { pic: 3, at: 30, say: "I became world champion at eighteen. Sit down, and show me what your journey has taught you." },
   ],
 };
 const hasScene = (n) => Boolean(SCENES[n]);
@@ -10026,14 +9958,6 @@ const CHAMP_TALK = {
   9: ["I see danger before it is born. Try to surprise me.", "Patience. Let us begin."],
   10: ["I can play any kind of position. Choose your battle.", "Good. The board is yours."],
   11: ["I don't believe in psychology. I believe in good moves.", "Let's play."],
-  12: ["I squeeze. Move by move, until nothing is left for you.", "Take your time. I have plenty."],
-  13: ["I sit down to win, not to draw. Do you?", "Then attack me. If you can."],
-  14: ["I took the title behind a wall nobody could break. Will you find the door?", "Begin, traveler."],
-  15: ["Fast or slow, I am ready. Are you?", "Good luck. You will need it."],
-  16: ["I play good moves and wait for mistakes. They always come.", "Your move."],
-  17: ["I have known doubt at this board, and I have known victory. Let us play.", "A calm mind. Begin."],
-  18: ["You made it all the way to me. Show me what the journey taught you.", "Let us play, traveler."],
-  19: ["The last champion of your journey. After me there is only your own time.", "Make it count."],
 };
 const fill = (text, map) => text.replace(/\{(\w+)\}/g, (_, k) => map[k] || "");
 function faceLines(rival) {
@@ -10125,7 +10049,7 @@ function questGameIntro(rival) {
   const req = rival.req;
   return `<div class="card prompt q-intro ${kind}" id="prompt">
       <img src="art/${esc(who.id)}.webp?v=${ART_V}" alt="">
-      <div><p class="eyebrow">Tile ${rival.id} · ${kind === "boss" ? `World champion · ${who.champion ? who.champion.year : ""}` : `Challenger · ${esc(who.era || String(quest.champion(level).year))}`}</p>
+      <div><p class="eyebrow">Tile ${rival.id} · ${kind === "boss" ? `World champion · ${who.champion ? who.champion.year : ""}` : `Challenger · ${quest.champion(level).year}`}</p>
         <h2>${esc(who.name)}</h2>
         <p>About ${who.elo} · ${esc(rival.clock.name)}</p>
         ${kind === "challenger" || req ? `<ul class="q-conds" id="q-conds">
@@ -10224,34 +10148,6 @@ async function championBot(champ) {
   return championBots.get(champ.slug);
 }
 
-// An era's opening book (eras/<era>.json: what was played in the champions'
-// games of those years, both sides, first ten moves); null when it cannot load.
-const ERA_PLIES = 20;
-const eraBooks = new Map();
-function eraBook(era) {
-  if (!eraBooks.has(era)) {
-    eraBooks.set(era, fetch(`eras/${encodeURIComponent(era)}.json?v=${ART_V}`)
-      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
-      .then((data) => { if (!data) eraBooks.delete(era); return data && data.book; }));
-  }
-  return eraBooks.get(era);
-}
-// A book move, weighted by how often it was played and by the player's own taste:
-// every player likes some moves more than others, the same ones every game.
-function eraBookMove(book, fen, who) {
-  const entry = book[fen.split(" ").slice(0, 4).join(" ")];
-  if (!entry) return null;
-  const legal = new Set(core.legalMoves(fen));
-  const taste = (text) => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
-  const options = Object.entries(entry).filter(([uci]) => legal.has(uci))
-    .map(([uci, n]) => [uci, Math.pow(n, 0.85) * (0.3 + 1.4 * taste(`${who}|${fen}|${uci}`))]);
-  const total = options.reduce((a, [, w]) => a + w, 0);
-  if (!total) return null;
-  let pick = Math.random() * total;
-  for (const [uci, w] of options) { pick -= w; if (pick < 0) return uci; }
-  return options[0][0];
-}
-
 // The opponent's move. A world champion boss plays from their own games (above).
 // Otherwise, up to 2200 the coaching engine plays (and steers toward
 // the lesson's tactic); above that Stockfish does, at full strength at the top.
@@ -10261,12 +10157,6 @@ async function questMove(g) {
   if (req && !req.failed && g.moves.length < req.plies) {
     const fen = g.chess.fen(), uci = req.moves[g.moves.length];
     if (core.legalMoves(fen).includes(uci)) return { mv: uci, san: core.sanOf(fen, uci) };
-  }
-  // A player of an era opens the way that era did, in their own taste.
-  if (g.quest.who.era && g.moves.length < ERA_PLIES) {
-    const book = await eraBook(g.quest.who.era);
-    const fen = g.chess.fen(), uci = book ? eraBookMove(book, fen, g.quest.who.id) : null;
-    if (uci) return { mv: uci, san: core.sanOf(fen, uci) };
   }
   // A world champion plays their own openings and leans toward their style, at the level's strength.
   const champ = g.quest.kind === "boss" && g.quest.who.champion ? await championBot(g.quest.who.champion) : null;
@@ -10554,7 +10444,7 @@ mountAccountButton(() => { window.scrollTo(0, 0); go(openAccount); });
 
 // The Bots page lives in botsview.js; it gets what it needs from here.
 function openBots() {
-  later(() => import("./botsview.js?v=20261229x"), ({ showBots }) => showBots({
+  later(() => import("./botsview.js?v=20261229y"), ({ showBots }) => showBots({
     view, setNav, download, canFetch, toast, PIECES,
     // Your own games, for a bot of yourself: under every name you play.
     myGames: () => {
@@ -10633,7 +10523,7 @@ function openEndgames(sub) {
   state.replay = null;
   state.endgame = null;
   state.openings = null;
-  later(() => import("./endpath.js?v=20261229x"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
+  later(() => import("./endpath.js?v=20261229y"), (m) => (typeof sub === "string" ? m.showPath(endDeps(), sub) : m.showEndpath(endDeps())),
     typeof sub === "string" ? `/endgames/${sub}` : "/endgames");
 }
 
@@ -10645,8 +10535,8 @@ function openTactics(theme = null) {
   state.openings = null;
   state.tactics = null;
   const clear = () => { state.puzzle = null; state.replay = null; state.tactics = null; window.scrollTo(0, 0); };
-  later(() => import("./tacticspath.js?v=20261229x"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
-    plans: async (deps) => (await import("./planspath.js?v=20261229x")).planTiles(deps),
+  later(() => import("./tacticspath.js?v=20261229y"), ({ showTactics }) => showTactics(typeof theme === "string" ? theme : null, { view, loading, setNav, Board, stillBoard, track,
+    plans: async (deps) => (await import("./planspath.js?v=20261229y")).planTiles(deps),
     openPlans: (sub) => { clear(); go(() => openPlans(sub)); },
     openCourse: (id) => { clear(); go(() => showCourse(courseDeps(), id)); },
     games: () => state.games,
@@ -10670,9 +10560,9 @@ function openPlans(sub = null) {
   state.tactics = null;
   const id = typeof sub === "string" && sub.startsWith("plan-") ? sub.slice(5) : null;
   const clear = () => { state.puzzle = null; state.replay = null; window.scrollTo(0, 0); };
-  later(() => import("./planspath.js?v=20261229x"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
+  later(() => import("./planspath.js?v=20261229y"), ({ showPlans }) => showPlans(id, { view, loading, setNav, Board, stillBoard, track,
     // The bar over the page is the one of the Tactics page (tacticspath.js), which has the other kinds.
-    bar: async (deps, plans) => (await import("./tacticspath.js?v=20261229x")).middleBar(deps, plans),
+    bar: async (deps, plans) => (await import("./tacticspath.js?v=20261229y")).middleBar(deps, plans),
     openTactics: () => go(() => openTactics()),
     games: () => state.games,
     importGames: showImport,
@@ -10694,7 +10584,7 @@ function openBoard(given) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./board.js?v=20261229x"), ({ showBoard, setMoves, paste }) => {
+  later(() => import("./board.js?v=20261229y"), ({ showBoard, setMoves, paste }) => {
     if (given && Array.isArray(given.moves)) setMoves(given);
     showBoard({ view, setNav, Board, toast, track, newTag, MINE, THEIRS, yours: yoursAmong, waitChip, gameByLink,
       openCourse: (id) => { window.scrollTo(0, 0); showCourse(courseDeps(), id); } });
@@ -10707,7 +10597,7 @@ function openWinning() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./winningview.js?v=20261229x").then(async (m) => { await m.load(); return m; }), ({ showWinning }) => showWinning({ view, setNav, track, newTag, buzz, Board, rating: myRating() || 0,
+  later(() => import("./winningview.js?v=20261229y").then(async (m) => { await m.load(); return m; }), ({ showWinning }) => showWinning({ view, setNav, track, newTag, buzz, Board, rating: myRating() || 0,
     playOut: (sc) => { window.scrollTo(0, 0); showEndgame({ ...sc, nav: "winning", backLabel: "Back" }); } }), "/winning");
 }
 
@@ -10716,7 +10606,7 @@ function openSquares() {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./squaresview.js?v=20261229x"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
+  later(() => import("./squaresview.js?v=20261229y"), ({ showSquares }) => showSquares({ view, setNav, track, newTag, buzz, mounted: () => seatBoard() }), "/squares");
 }
 
 // The Openings page lives in openpath.js: pick an opening on a board, then its
@@ -10745,7 +10635,7 @@ function openOpenings(id, step) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
-  later(() => import("./openpath.js?v=20261229x"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
+  later(() => import("./openpath.js?v=20261229y"), ({ showOpenings }) => showOpenings(openingDeps(), id, step), id ? `/openings/${id}` : "/openings");
 }
 
 // The home card's gold button: today's routine, in one tap (Sebastian, 2026-12-25: "some daily thing you can do").
@@ -10800,7 +10690,7 @@ function openRoad(fresh) {
   state.replay = null;
   state.openings = null;
   state.tactics = null;
-  later(() => import("./roadview.js?v=20261229x"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
+  later(() => import("./roadview.js?v=20261229y"), ({ showRoad }) => showRoad(roadDeps(), fresh === true), "/road");
 }
 
 // ------------------------------------------------------ the daily routine
@@ -10816,7 +10706,7 @@ function showRoutine() {
   state.puzzle = null;
   state.replay = null;
   state.tactics = null;
-  later(() => Promise.all([import("./routineview.js?v=20261229x"), todaysOpening(roadTraining()).catch(() => null)]), ([{ drawRoutine }, opening]) => {
+  later(() => Promise.all([import("./routineview.js?v=20261229y"), todaysOpening(roadTraining()).catch(() => null)]), ([{ drawRoutine }, opening]) => {
     setNav("routine");
     track("view-routine");
     drawRoutine({ view, newTag, opening, face: `art/ai-coach.webp?v=${ART_V}`, squares: asksSquares(),
@@ -10840,7 +10730,7 @@ async function routineQuiz(hooks, over, { next, game }) {
   loading();
   const known = knownSkills();
   try {
-    const { runQuiz } = await import("./dailyquiz.js?v=20261229x");
+    const { runQuiz } = await import("./dailyquiz.js?v=20261229y");
     if (!still()) return true;
     return await runQuiz({ view, Board, setNav, track, buzz, strip: routineStrip(hooks), face: routineFace(),
       legalMoves: core.legalMoves, fenAfter: core.fenAfter, sanOf: core.sanOf, pack: quest.packPuzzles, ready: packPuzzle,
@@ -10931,7 +10821,7 @@ function firstLinesNow() {
 function openScout() {
   state.puzzle = null;
   track("view-scout");
-  later(() => import("./scoutview.js?v=20261229x"), ({ showScout }) => showScout({
+  later(() => import("./scoutview.js?v=20261229y"), ({ showScout }) => showScout({
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
