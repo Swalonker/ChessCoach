@@ -148,7 +148,8 @@ visit("an open tab when an update goes live", { ...PHONE, serviceWorkers: "block
 visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" }, async (page) => {
   await open(page, "/");
   await page.locator("#options-button").click();
-  await page.locator("#option-install").click();
+  await page.locator('.set-menu [data-section="about"]').click();
+  await page.locator("#set-install").click();
   await page.locator(".install-steps", { hasText: "Add to Home Screen" }).waitFor();
   await page.waitForTimeout(450);          // "Got it" can stand where the option stood: a tap within 400 ms there counts as a double tap (app.js)
   await page.locator(".install-steps .btn").click();
