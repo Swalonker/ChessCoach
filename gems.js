@@ -1,6 +1,6 @@
 // The moves of a game that deserve a sign of their own: a brilliant move ("!!") and a tricky one ("!?").
 //
-// Brilliant: you give up a piece, or a rook for a knight or bishop, and it is the best there is. Stockfish says how good
+// Brilliant: you give up a piece, or a rook for a knight or bishop, and it is a good move (best or close to it). Stockfish says how good
 // the move is, the board says that something is really given: they can take it, and what you take back does not make up for it.
 //
 // Tricky: a sound move that leaves something to take, they take it, and that is their mistake: a trap that worked.
@@ -8,15 +8,18 @@
 // Both are read from what the engine saw in the game (`looks`, one evaluation per position, see lookAtGame in core.js),
 // so they need no search of their own. core.js has the moves looked at a second time before it believes them.
 
-import { Position } from "./position.js?v=20261231a";
-import { VALUE, exchange, passed } from "./facts.js?v=20261231a";
+import { Position } from "./position.js?v=20261231f";
+import { VALUE, exchange, passed } from "./facts.js?v=20261231f";
 
 const GIVEN = 2;              // points: a knight for a pawn, a rook for a bishop
-const SOUND = 2, FAIR = 5;    // winning chances a brilliant and a tricky move may give up (the Excellent and Good badges)
+const SOUND = 5, FAIR = 5;    // winning chances a brilliant and a tricky move may give up (the Excellent and Good badges)
 const FELL = 10;              // and what the answer to a trap costs at least (a mistake)
-const EVEN = 45;              // a sacrifice that leaves you worse is not brilliant
-const WON = 90;               // from here on nearly every move wins: only the engine's own choice or a mate counts
-const AHEAD = 5;              // with a rook more than they have it takes no courage
+const EVEN = 40;              // a sacrifice that leaves you worse is not brilliant
+const WON = 95;               // from here on nearly every move wins: only the engine's own choice or a mate counts
+const AHEAD = 9;              // with a rook more than they have it takes no courage
+
+/** Counts up when the rules above change, so that games marked by older rules are looked at again. */
+export const GEM_RULES = 2;
 
 const other = (colour) => (colour === "w" ? "b" : "w");
 const points = (board, colour) => board.pieces(colour).reduce((sum, p) => sum + VALUE[p.type], 0);
