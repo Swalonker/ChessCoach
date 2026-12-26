@@ -18,9 +18,7 @@ import * as asApp from "./install.js?v=20261230a";
 import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261230a";
 import * as core from "./core.js?v=20261230a";
 import { openArchive } from "./store.js?v=20261230a";
-import { PIECES, boardRow, british, dayText, drawPiece, miniArrow, stillBoard } from "./pieces.js?v=20261230a";
-import { look, readLook } from "./look.js?v=20261230a";
-import { checked, clearFx, mateFx, showMoves } from "./movefx.js?v=20261230a";
+import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261230a";
 import { firstCard, loadForm, siteSwitch, demoBoard, FAMOUS, early } from "./first.js?v=20261230a";
 import { isAttack, openingReport, drillIds, recommendations, PLAN_PUZZLES, planFamilies } from "./strategy.js?v=20261230a";
 import { weakSpots, weekPlan } from "./weakspots.js?v=20261230a";
@@ -364,17 +362,14 @@ const Board = (() => {
       const row = i >> 3, col = i % 8, rank = config.flipped ? row + 1 : 8 - row, name = files[col] + rank;
       const symbol = position[name] || "", there = boardEl.children[i];
       const piece = symbol && "piece" + (dragging && name === selected ? " ghost" : "");
-      const now = ["sq", (row + col) % 2 ? "dark" : "light", name === selected && "selected",
+      const look = ["sq", (row + col) % 2 ? "dark" : "light", name === selected && "selected",
         config.last && config.last.includes(name) && "last", config.lane && config.lane.includes(name) && "lane",
         goals.includes(name) && (symbol ? "target occupied" : "target")].filter(Boolean).join(" ");
-      if (there && there.dataset.sq === name && there.symbol === symbol && !there.hasAttribute("style")
+      if (there && there.dataset.sq === name && there.className === look && there.symbol === symbol
         && there.childElementCount === (row === 7) + (col === 0) + (symbol !== "")
-        && (!symbol || (there.lastChild.className === piece && !there.lastChild.hasAttribute("style")))) {
-        if (there.className !== now) there.className = now;            // the piece stays, and goes on moving
-        continue;
-      }
+        && (!symbol || (there.lastChild.className === piece && !there.lastChild.hasAttribute("style")))) continue;
       const sq = document.createElement("div");
-      sq.className = now;
+      sq.className = look;
       sq.dataset.sq = name;
       sq.symbol = symbol;
       sq.innerHTML = (row === 7 ? `<span class="coord file">${files[col]}</span>` : "") + (col === 0 ? `<span class="coord rank">${rank}</span>` : "")
@@ -383,35 +378,36 @@ const Board = (() => {
     }
   }
 
-  // Show what changed between two positions as moves (movefx.js), so that yours, the opponent's
-  // replies and a wrong try being taken back read as moves, not jumps. `dropped`: put down by hand.
-  function slide(before, dropped = false) {
+  // Slide the pieces that moved between two positions, so moves (yours, the
+  // opponent's replies, a wrong try being taken back) read as moves, not jumps.
+  function slide(before) {
     if (calm() || !before) return;
-    const wrap = boardEl.closest(".board-wrap"), changed = Object.keys({ ...before, ...position }).filter((sq) => before[sq] !== position[sq]);
-    if (!changed.length || !wrap) return;
-    if (changed.length > 6) return clearFx(wrap);          // a new position, not a move
-    const sources = changed.filter((sq) => before[sq]), moves = [], white = (sym) => sym === sym.toUpperCase();
+    const changed = Object.keys({ ...before, ...position }).filter((sq) => before[sq] !== position[sq]);
+    if (!changed.length || changed.length > 6) return;     // a new position, not a move
+    const sources = changed.filter((sq) => before[sq] && before[sq] !== position[sq]);
     const xy = (sq) => {
       const file = "abcdefgh".indexOf(sq[0]), rank = Number(sq[1]);
       return config.flipped ? [7 - file, rank - 1] : [file, 8 - rank];
     };
     for (const to of changed.filter((sq) => position[sq])) {
+      const white = (sym) => sym === sym.toUpperCase();
       // The same piece, or a pawn that promoted on the last rank.
-      let i = sources.findIndex((from) => from !== to && before[from] === position[to]);
+      let i = sources.findIndex((from) => before[from] === position[to]);
       if (i < 0 && (to[1] === "8" || to[1] === "1")) {
-        i = sources.findIndex((from) => from !== to && before[from].toLowerCase() === "p" && white(before[from]) === white(position[to]));
+        i = sources.findIndex((from) => before[from].toLowerCase() === "p" && white(before[from]) === white(position[to]));
       }
       if (i < 0) continue;
-      const from = sources.splice(i, 1)[0], el = boardEl.querySelector(`[data-sq="${to}"] .piece`);
-      if (el) moves.push({ el, from: xy(from), to: xy(to), symbol: position[to], promoted: before[from] !== position[to] });
+      const from = sources.splice(i, 1)[0];
+      const piece = boardEl.querySelector(`[data-sq="${to}"] .piece`);
+      if (!piece) continue;
+      const [x1, y1] = xy(from), [x2, y2] = xy(to);
+      piece.style.transform = `translate(${(x1 - x2) * 100}%, ${(y1 - y2) * 100}%)`;
+      piece.style.zIndex = 4;
+      piece.getBoundingClientRect();                          // start from the old square
+      piece.style.transition = "transform 240ms cubic-bezier(.3,.7,.2,1)";
+      piece.style.transform = "";
+      piece.addEventListener("transitionend", () => { piece.style.zIndex = ""; piece.style.transition = ""; }, { once: true });
     }
-    if (!moves.length) return;
-    moves.sort((a, b) => /k/i.test(b.symbol) - /k/i.test(a.symbol));     // castling: the king first
-    // One piece fewer, of the other side: it was taken (also in passing).
-    const gone = sources.filter((sq) => white(before[sq]) !== white(moves[0].symbol));
-    const taken = gone.length === 1 && Object.keys(before).length === Object.keys(position).length + 1 ? { at: xy(gone[0]), symbol: before[gone[0]] } : null;
-    const king = checked(position, white(moves[0].symbol) ? "b" : "w");
-    showMoves({ wrap, moves, taken, check: king && xy(king), dropped });
   }
 
   // A short reaction of the board's edge: "good" glows softly once, "bad" shows red once.
@@ -469,7 +465,7 @@ const Board = (() => {
     selected = null;
     locked = true;
     draw();
-    slide(before, !animate);
+    if (animate) slide(before);
     config.onMove(from + to + piece);
   }
 
@@ -554,13 +550,14 @@ const Board = (() => {
     if (!config.interactive || locked) return;
     let sq = squareAt(e.clientX, e.clientY);
     if (!sq) return;
-    if (look.hand !== "drag" && selected && sq !== selected && tryMove(selected, sq, true)) return;   // tap, then tap
+    const how = moveHand();
+    if (how !== "drag" && selected && sq !== selected && tryMove(selected, sq, true)) return;   // tap, then tap
     // A piece of the side that has just moved: a page can take that move back (onOther says where the piece stands then).
     held = sq;
     if (config.onOther && !selected && position[sq] && !mine(position[sq])) sq = config.onOther(sq) || sq;
-    if (look.hand === "tap" && sq === selected) {
+    if (how === "tap" && sq === selected) {
       selected = null;                                                   // tapped again: put down
-    } else if (mine(position[sq]) && targets[sq] && look.hand === "tap") {
+    } else if (mine(position[sq]) && targets[sq] && how === "tap") {
       selected = sq;
     } else if (mine(position[sq]) && targets[sq]) {
       selected = sq;
@@ -599,7 +596,7 @@ const Board = (() => {
     // Released on its own square, or where you touched it: the piece stays selected for tap-then-tap.
     const sq = squareAt(e.clientX, e.clientY);
     if (sq && sq !== selected && sq !== held && tryMove(selected, sq, false)) return;
-    if (look.hand === "drag") selected = null;                           // only a drag moves a piece: it goes back
+    if (moveHand() === "drag") selected = null;                          // only a drag moves a piece: it goes back
     draw();
   }
 
@@ -4629,6 +4626,9 @@ const OPENING_TRIES = 3;
 
 // Option: play the moves you already know for you, and stop only where there is something to find.
 const autoPlay = () => readJson("chess-coach.autoplay", true) !== false;
+// How you move a piece: "tap" (its square, then the other one), "drag", or both.
+const HAND_KEY = "chess-coach.hand";
+const moveHand = () => { const how = readJson(HAND_KEY, "both"); return how === "tap" || how === "drag" ? how : "both"; };
 
 // Option: how many moves are shown before your turn ("all", or a number of full moves).
 const leadMoves = () => { const n = readJson("chess-coach.lead", "all"); return n === "all" ? Infinity : Math.max(0, Number(n) || 0); };
@@ -5485,8 +5485,6 @@ function mateBanner(wrap, fen) {
   const loser = fen.split(" ")[1];
   const el = finaleBanner(wrap, { headline: "Checkmate!", line: loser === "b" ? "1–0" : "0–1", king: PIECES[loser === "w" ? "K" : "k"] });
   el.classList.add("mate");
-  const lost = [...wrap.querySelectorAll("#board .sq")].findIndex((sq) => sq.symbol === (loser === "w" ? "K" : "k"));
-  if (lost >= 0 && !calm()) mateFx(wrap, [lost % 8, lost >> 3]);
   setTimeout(() => { if (el.isConnected) el.classList.add("out"); }, 2800);
   setTimeout(() => el.remove(), 3300);
 }
@@ -9449,7 +9447,7 @@ function questLegend(n) {
 }
 
 // You, on the map: a gold pawn on the tile you stand on.
-const PAWN = drawPiece("classic", "P").replace("<svg", '<svg width="100%" height="100%"').replace('fill="#fff"', 'fill="#e9b949"').replace('stroke="#000"', 'stroke="#3a2a10"');
+const PAWN = PIECES.P.replace("<svg", '<svg width="100%" height="100%"').replace('fill="#fff"', 'fill="#e9b949"').replace('stroke="#000"', 'stroke="#3a2a10"');
 function tmapHtml(n, at, shut) {
   const artOf = quest.mapArtOf(n), art = MAP_ART[artOf] && MAP_ART[artOf].tiles.length === quest.tilesOf(n) ? MAP_ART[artOf] : null, L = art || tmapLayout();
   const fog = shut ? 0 : at + 7;          // tiles past this one are under the clouds
@@ -10358,6 +10356,8 @@ let fillOptions = () => {};
   if (button && menu) {
     const box = document.getElementById("option-autoplay");
     box.onchange = () => { writeJson("chess-coach.autoplay", box.checked); toast(box.checked ? "Moves you know are played for you." : "You play every move yourself."); };
+    const hand = document.getElementById("option-hand");
+    hand.onchange = () => writeJson(HAND_KEY, hand.value);
     const lead = document.getElementById("option-lead");
     lead.onchange = () => { writeJson("chess-coach.lead", lead.value === "all" ? "all" : Number(lead.value));
       toast(lead.value === "all" ? "The whole line is shown before your turn." : lead.value === "0" ? "You start right at your move." : `The last ${lead.value} move${lead.value === "1" ? "" : "s"} are shown before your turn.`); };
@@ -10391,14 +10391,9 @@ let fillOptions = () => {};
     }
     const sync = () => { lead.disabled = !box.checked; };
     // The menu shows what is saved; an account can bring other choices from another device.
-    document.getElementById("option-look").onclick = () => {
-      close();
-      track("board-look");
-      import("./lookview.js?v=20261230a").then(({ showLook }) => showLook(), () => noCode());
-    };
     fillOptions = () => {
-      readLook();
       box.checked = autoPlay();
+      hand.value = moveHand();
       vibration.checked = vibrates();
       lead.value = String(readJson("chess-coach.lead", "all"));
       if (!lead.value) lead.value = "all";

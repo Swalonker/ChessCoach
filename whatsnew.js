@@ -187,12 +187,12 @@ export const NEW = [
   { id: "course-rep-catalan", date: "2026-12-25", view: "openings" },
   { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
-  { id: "board-look", date: "2026-12-26", view: "home", title: "Options, Board and pieces: 12 boards, 7 piece sets, animations from simple to anime, and tap or drag" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-26", "home", "Options: move the pieces by tapping squares, by dragging, or both"],
   ["2026-12-26", "profile", "Your profile has your own picture, your name, your country and a few words about you"],
   ["2026-12-26", "home", "A free account keeps your games and progress, and opens every lesson, puzzle, book and game"],
   ["2026-12-25", "squares", "Learn the squares: no letters and numbers beside the board any more, they gave the answer away"],

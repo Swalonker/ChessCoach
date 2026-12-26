@@ -60,13 +60,6 @@
       addEventListener("unhandledrejection", (event) => look(event.reason, String((event.reason && event.reason.stack) || "")));
     })();
   </script>
-  <script>
-    // The board in the player's own colours from the first moment (look.js).
-    try {
-      var look = JSON.parse(localStorage.getItem("chess-coach.look"));
-      if (look) document.documentElement.dataset.squares = look.board;
-    } catch (err) { /* the usual colours */ }
-  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -96,7 +89,14 @@
       </span>
       <div id="options" class="options card" hidden>
         <p class="eyebrow">Options</p>
-        <button class="btn secondary look-option" id="option-look"><span class="look-sample" aria-hidden="true"></span>Board and pieces</button>
+        <label class="option stacked">
+          <span><strong>How you move the pieces</strong></span>
+          <select id="option-hand">
+            <option value="both">Tap or drag</option>
+            <option value="tap">Tap squares</option>
+            <option value="drag">Drag pieces</option>
+          </select>
+        </label>
         <label class="option">
           <input type="checkbox" id="option-autoplay" checked>
           <span><strong>Play the moves I know for me</strong>
@@ -204,9 +204,6 @@
   <link rel="modulepreload" href="whatsnew.js?v=20261230a">
   <link rel="modulepreload" href="install.js?v=20261230a">
   <link rel="modulepreload" href="vibrate.js?v=20261230a">
-  <link rel="modulepreload" href="look.js?v=20261230a">
-  <link rel="modulepreload" href="piecesets.js?v=20261230a">
-  <link rel="modulepreload" href="movefx.js?v=20261230a">
   <link rel="modulepreload" href="coachgame.js?v=20261230a">
   <link rel="modulepreload" href="account.js?v=20261230a">
   <link rel="modulepreload" href="config.js?v=20261230a">
