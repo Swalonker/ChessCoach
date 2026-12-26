@@ -2,8 +2,8 @@
 // A new account fills it in right away (two short screens), an older one is asked on a quiet page and may say Later.
 // The answers are one setting, chess-coach.about-you, so account.js saves them to the account like the others.
 // Nobody but you sees them on the site. How many people gave which answer: analytics.about_people in supabase/.
-import * as account from "./account.js?v=20261230t";
-import { flag } from "./flags.js?v=20261230t";
+import * as account from "./account.js?v=20261230y";
+import { flag } from "./flags.js?v=20261230y";
 
 const KEY = "chess-coach.about-you", LATER = "e4c5.about-later";
 const DAY = 24 * 60 * 60 * 1000;

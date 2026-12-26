@@ -194,15 +194,18 @@ export const NEW = [
   { id: "log-in-with", date: "2026-12-26", view: "home", title: "Log in with Google and other accounts you have" },
   { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
   { id: "one-plan", date: "2026-12-26", view: "profile", title: "Your plan follows your weakest parts, plans and openings included" },
+  { id: "your-week", date: "2026-12-26", view: "home", title: "Home: Onward and Play, and a week of training that changes with what helps you" },
   { id: "one-button", date: "2026-12-26", view: "home", title: "Home: one button for today's training, then your game, with your plan and the reason for each step" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-26", "home", "Settings, Account: the frames sit right again"],
   ["2026-12-26", "profile", "A little flag beside your country, and beside the players you met"],
   ["2026-12-26", "profile", "Import your games at the top of your profile"],
   ["2026-12-26", "profile", "Insights: your games first, then when you play your best"],
+  ["2026-12-26", "coach", "Your coach is always a champion now: Capablanca, until you choose another"],
   ["2026-12-26", "home", "A tour of the site: Show me around, in Settings under About"],
   ["2026-12-26", "home", "The colours and the headings are the old ones again"],
   ["2026-12-26", "profile", "Insights: who is worth playing stands beside where your points go"],

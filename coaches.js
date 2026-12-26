@@ -4,12 +4,11 @@
 // A new coach is one line in COACHES and one square picture, 400 pixels or more. Never a living
 // player: that is a rule of this site.
 
-const V = "20261230t";
+const V = "20261230y";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
 // name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
 export const COACHES = [
-  { id: "coach", name: "The coach", short: "The coach", face: "art/ai-coach.webp", says: "Let's look at your games together." },
   { id: "steinitz", name: "Wilhelm Steinitz", short: "Steinitz", reign: "1886–1894", face: "art/champions/wilhelm-steinitz.webp", says: "I was the first world champion. Collect small advantages, then attack." },
   { id: "lasker", name: "Emanuel Lasker", short: "Lasker", reign: "1894–1921", face: "art/champions/emanuel-lasker.webp", says: "I was champion for 27 years, longer than anyone since." },
   { id: "capablanca", name: "José Capablanca", short: "Capablanca", reign: "1921–1927", face: "art/champions/jose-capablanca.webp", says: "Clear, simple moves. Then the endgame wins itself." },
@@ -23,15 +22,17 @@ export const COACHES = [
   { id: "fischer", name: "Bobby Fischer", short: "Fischer", reign: "1972–1975", face: "art/champions/bobby-fischer.webp", says: "Play every game to win. A draw is not enough." },
 ];
 
-/** The coach you chose; the house coach until then. */
+const FIRST = "capablanca";                // until you choose (first.js shows him in the welcome too)
+
+/** The coach you chose. */
 export function coach() {
   let id = "";
-  try { id = JSON.parse(localStorage.getItem(KEY) || '""'); } catch (err) { /* not readable: the house coach */ }
-  return COACHES.find((c) => c.id === id) || COACHES[0];
+  try { id = JSON.parse(localStorage.getItem(KEY) || '""'); } catch (err) { /* not readable: the first one */ }
+  return COACHES.find((c) => c.id === id) || COACHES.find((c) => c.id === FIRST);
 }
 export const faceUrl = (c = coach()) => `${c.face}?v=${V}`;
 /** The coach's picture, for inside a .q-face. Ask for it when you draw: the choice can change. */
-export const faceImg = () => `<img src="${faceUrl()}" alt="${coach().id === "coach" ? "Coach" : coach().name}">`;
+export const faceImg = () => `<img src="${faceUrl()}" alt="${coach().name}">`;
 
 /**
  * The choice itself, drawn into `host`: the chosen coach with a word from them, and everybody's
@@ -43,7 +44,7 @@ export function drawPicker(host, changed = () => {}) {
   const show = () => {
     const c = coach();
     host.querySelector(".pick-now .q-face").innerHTML = faceImg();
-    host.querySelector(".pick-now .walk-say").innerHTML = `<b>${c.name}</b>${c.reign ? `<span class="pick-years">World champion ${c.reign}</span>` : "<br>"}${c.says}`;
+    host.querySelector(".pick-now .walk-say").innerHTML = `<b>${c.name}</b><span class="pick-years">World champion ${c.reign}</span>${c.says}`;
     for (const b of host.querySelectorAll("[data-coach]")) b.setAttribute("aria-pressed", String(b.dataset.coach === c.id));
   };
   for (const b of host.querySelectorAll("[data-coach]")) b.onclick = () => {

@@ -21,14 +21,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261230t";
-import { Chess } from "./chess.js?v=20261230t";
-import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261230t";
-import { PIECES, miniArrow } from "./pieces.js?v=20261230t";
-import * as path from "./learnpath.js?v=20261230t";
-import { OPENINGS } from "./openingsdata.js?v=20261230t";
+import * as core from "./core.js?v=20261230y";
+import { Chess } from "./chess.js?v=20261230y";
+import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261230y";
+import { PIECES, miniArrow } from "./pieces.js?v=20261230y";
+import * as path from "./learnpath.js?v=20261230y";
+import { OPENINGS } from "./openingsdata.js?v=20261230y";
 
-const V = "20261230t";
+const V = "20261230y";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
