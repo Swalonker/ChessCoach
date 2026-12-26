@@ -7,15 +7,15 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261229x";
-import { Chess } from "./chess.js?v=20261229x";
-import { Position } from "./position.js?v=20261229x";
-import { british } from "./pieces.js?v=20261229x";
-import { ideas } from "./advice.js?v=20261229x";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261229x";
-import { START, fenFrom, read } from "./pasted.js?v=20261229x";
+import * as core from "./core.js?v=20261229z";
+import { Chess } from "./chess.js?v=20261229z";
+import { Position } from "./position.js?v=20261229z";
+import { british } from "./pieces.js?v=20261229z";
+import { ideas } from "./advice.js?v=20261229z";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261229z";
+import { START, fenFrom, read } from "./pasted.js?v=20261229z";
 
-const V = "20261229x";
+const V = "20261229z";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown

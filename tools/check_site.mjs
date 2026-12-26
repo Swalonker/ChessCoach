@@ -26,9 +26,11 @@ const same = [];                          // addresses where the app drew someth
 
 // ------------------------------------------------------------ what is tried
 const tries = [];                         // { name, run }
-const visit = (name, screen, use) => tries.push({ name, async run() {
+// Lessons, puzzles and games ask for an account (wall.js): only `asks` sees the welcome and that question.
+const visit = (name, screen, use, asks = false) => tries.push({ name, async run() {
   const context = await browser.newContext(screen), page = await context.newPage(), wrong = [];
   page.setDefaultTimeout(15000);
+  if (!asks) await context.addInitScript(() => { window.e4c5NoWall = true; });
   page.on("pageerror", (err) => wrong.push(err.message));
   page.on("console", (m) => { if (m.type() === "error" && !/net::|Failed to load resource|ERR_/.test(m.text())) wrong.push(m.text()); });
   try { await use(page, context); } catch (err) { wrong.push(err.message.split("\n")[0]); } finally { await context.close(); }
@@ -159,6 +161,28 @@ visit("the way onto the home screen", { ...PHONE, userAgent: "Mozilla/5.0 (iPhon
   });
   for (const [src, there] of app) must(there, `the manifest names ${src}, which is not there`);
 });
+visit("the welcome and the question for an account", PHONE, async (page) => {
+  await open(page, "/courses/rep-london");
+  await page.locator(".welcome [data-form='']").click();
+  const start = page.locator("#view [data-learn]").first(), wall = page.locator("dialog.wall");
+  await start.click();
+  await wall.locator("#acct-username").waitFor();
+  await wall.locator("#wall-back").click();
+  await start.waitFor();
+  must(!(await wall.count()) && new URL(page.url()).pathname === "/courses/rep-london", "Back does not lead to the course");
+  await open(page, "/");
+  await page.waitForTimeout(300);
+  must(!(await page.locator(".welcome").count()), "the welcome comes twice");
+  await page.locator("#main-user").fill("someone");
+  await page.locator("#main-load").click();
+  await wall.locator("#acct-email").waitFor();
+  // Someone with an account on this device goes on, also when the account does not answer.
+  await page.evaluate(() => localStorage.setItem("e4c5.auth", "{}"));
+  await wall.locator("#wall-back").click();
+  await page.locator("#main-load").click();
+  await page.waitForTimeout(300);
+  must(!(await wall.count()), "someone with an account is asked for one");
+}, true);
 visit("a second visit, and one without a connection", PHONE, async (page, context) => {
   await open(page, "/courses/rep-london");
   await page.evaluate(() => navigator.serviceWorker.ready);

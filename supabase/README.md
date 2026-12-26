@@ -40,3 +40,11 @@ psql -f supabase/tests/run.sql
 select * from warehouse.data_quality();   -- every check should show 0 failing rows
 select analytics.refresh();               -- rebuild mart_daily now instead of at 03:15 UTC
 ```
+
+## Emails (confirming an account)
+
+The site works with "Confirm email" (Authentication, Sign In / Providers, Email) on or off. With it on:
+
+- Set up custom SMTP first (Authentication, Emails, SMTP Settings). Supabase's own mailer only writes to the
+  project's team, so nobody else could finish signing up.
+- Authentication, URL Configuration: the Site URL is `https://e4c5.org`, or the link leads somewhere else.

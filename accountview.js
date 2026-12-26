@@ -4,7 +4,7 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261229x";
+import * as account from "./account.js?v=20261229z";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>
@@ -12,9 +12,11 @@ function esc(text) {
 }
 
 let stop = null;       // stops listening when another page is shown
-let mode = "login";    // login | create | reset
+let mode = "login";    // login | create | reset | check
 let note = "";         // a line shown once above the form, such as "Check your email"
 let mail = "";         // the email typed so far: it stays when you go from one form to the other
+let unsure = null;     // {email, password, sent}: an account whose email is not confirmed yet (mode "check")
+const WAIT = 60;       // seconds between two emails; Supabase refuses a second one sooner
 
 const field = (id, label, attrs, hint = "") => `<label class="field" for="${id}">${label}
     <input id="${id}" ${attrs}>${hint ? `<small>${hint}</small>` : ""}</label>`;
@@ -49,14 +51,20 @@ function submit(form, busy, action) {
 }
 
 export function showAccount(deps) {
-  const { view, setNav, toast, gameCount } = deps;
-  if (stop) stop();
+  const { view, setNav } = deps;
   setNav("account");
-  note = "";
   const page = document.createElement("div");
   page.className = "account";
   view.innerHTML = "";
   view.appendChild(page);
+  drawAccount(page, deps, unsure ? "check" : mode === "check" ? "login" : mode);
+}
+
+/** The forms in a box of their own, not on the account page: `start` is "create" or "login", `say` a line above the form. */
+export function drawAccount(page, { toast, gameCount }, start, say = "") {
+  if (stop) stop();
+  mode = start;
+  note = say;
 
   let drawn = "", person = "";
   const draw = (snap) => {
@@ -71,7 +79,7 @@ export function showAccount(deps) {
     const state = now === person && page.querySelector(".acct-state");
     person = now;
     if (state) { state.innerHTML = savedLines(snap, gameCount()); return; }
-    if (snap.signedIn) mode = "login";     // after logging out, the page offers to log in again
+    if (snap.signedIn) { mode = "login"; unsure = null; }     // after logging out, the page offers to log in again
     if (snap.waiting) page.innerHTML = `<div class="card"><p class="muted">Loading your account…</p></div>`;
     else if (snap.signedIn && snap.recovery) newPassword(page, toast);
     else if (snap.signedIn && snap.needsUsername) chooseName(page, snap, toast);
@@ -102,6 +110,8 @@ function signedOut(page, gameCount, redraw) {
     </div>`;
   const noteLine = note ? `<p class="acct-note" role="status">${esc(note)}</p>` : "";
 
+  if (mode === "check" && unsure) return checkInbox(page, redraw);
+
   if (mode === "reset") {
     page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
       <h2>Forgot your password?</h2>
@@ -125,7 +135,7 @@ function signedOut(page, gameCount, redraw) {
   if (mode === "create") {
     page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
       <h2>Create your account</h2>
-      <p class="muted">${esc(keep)}</p>
+      <p class="muted${games ? "" : " known"}">${esc(keep)}</p>
       ${tabs}
       <form novalidate>${noteLine}
         ${field("acct-username", "Username", NAME, "3 to 20 letters, digits, _ or -. Other players see this name.")}
@@ -137,14 +147,15 @@ function signedOut(page, gameCount, redraw) {
     submit(page.querySelector("form"), "Creating your account…", async ({ username, email, password }) => {
       const made = await account.signUp(email.trim(), password, username.trim());
       if (made.confirm) {
-        mode = "login"; note = "Almost there: open the link in the email you were just sent, then log in here.";
+        unsure = { email: email.trim(), password, sent: Date.now() };
+        mode = "check"; note = "";
         redraw();
       }
     });
   } else {
     page.innerHTML = `<div class="card"><p class="eyebrow">Your account</p>
       <h2>Log in</h2>
-      <p class="muted">Your games, puzzles and progress follow you to every device you log in on.</p>
+      <p class="muted known">Your games, puzzles and progress follow you to every device you log in on.</p>
       ${tabs}
       <form novalidate>${noteLine}
         ${field("acct-email", "Email", EMAIL)}
@@ -154,7 +165,12 @@ function signedOut(page, gameCount, redraw) {
         ${account.canResetPassword ? `<button class="btn secondary" type="button" id="acct-forgot">Forgot your password?</button>` : ""}
       </form></div>`;
     submit(page.querySelector("form"), "Logging in…", async ({ email, password }) => {
-      await account.signIn(email.trim(), password);
+      try { await account.signIn(email.trim(), password); } catch (err) {
+        if (!err.unconfirmed) throw err;
+        unsure = { email: email.trim(), password, sent: 0 };
+        mode = "check"; note = "";
+        redraw();
+      }
     });
     const forgot = document.getElementById("acct-forgot");
     if (forgot) forgot.onclick = () => { mode = "reset"; note = ""; redraw(); };
@@ -163,6 +179,43 @@ function signedOut(page, gameCount, redraw) {
   for (const tab of page.querySelectorAll(".acct-tabs button")) {
     tab.onclick = () => { mode = tab.dataset.mode; note = ""; redraw(); };
   }
+}
+
+// The account is made and waits for the link in the email. Opened in this browser, the link logs in here too
+// (Supabase tells the other tabs); opened somewhere else, "I opened the link" does it.
+function checkInbox(page, redraw) {
+  const { email, password } = unsure;
+  page.innerHTML = `<div class="card acct-check"><p class="eyebrow">Your account</p>
+    <svg class="acct-mail" viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="5"/><path d="M4 6l28 22L60 6"/></svg>
+    <h2>Check your inbox</h2>
+    <p class="muted">Open the link we sent to <strong>${esc(email)}</strong>. Not there? Look in your spam folder.</p>
+    <form novalidate>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn" type="submit">I opened the link</button>
+      <button class="btn secondary" type="button" id="acct-resend">Send it again</button>
+      <button class="btn quiet" type="button" id="acct-other">Use another email</button>
+    </form></div>`;
+  const form = page.querySelector("form"), again = page.querySelector("#acct-resend"), error = page.querySelector(".form-error");
+  submit(form, "Logging in…", async () => {
+    try { await account.signIn(email, password); } catch (err) {
+      throw err.unconfirmed ? new Error("Your email is not confirmed yet. Open the link in the email first.") : err;
+    }
+  });
+  const count = () => {
+    if (!again.isConnected) return;
+    const left = unsure ? Math.ceil(WAIT - (Date.now() - unsure.sent) / 1000) : 0;
+    again.disabled = left > 0;
+    again.textContent = left > 0 ? `Send it again in ${left} s` : "Send it again";
+    if (left > 0) setTimeout(count, 1000);
+  };
+  count();
+  again.onclick = async () => {
+    again.disabled = true;
+    error.hidden = true;
+    try { await account.resendConfirmation(email); if (unsure) unsure.sent = Date.now(); } catch (err) { error.textContent = err.message; error.hidden = false; }
+    count();
+  };
+  page.querySelector("#acct-other").onclick = () => { unsure = null; mail = ""; mode = "create"; redraw(); };
 }
 
 // ------------------------------------------------------------ signed in

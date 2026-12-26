@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261229x";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261229z";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -195,6 +195,9 @@ function client() {
   return clientPromise;
 }
 
+/** Someone has an account here: signed in, or remembered from before (also without a connection). */
+export const known = () => !enabled || Boolean(acct.user) || hasStoredSession();
+
 let settled = false, settle = null;
 const firstSync = new Promise((resolve) => { settle = () => { settled = true; resolve(); }; });
 
@@ -261,6 +264,9 @@ function friendly(error) {
   if (/password should be at least|weak_password/i.test(text + code)) return `Choose a longer password, at least ${MIN_PASSWORD} characters.`;
   if (/unable to validate email|invalid format|email_address_invalid/i.test(text + code)) return "That does not look like an email address.";
   if (/signups? (are )?(not allowed|disabled)/i.test(text)) return "New accounts are switched off at the moment.";
+  if (/email rate limit|over_email_send_rate_limit/i.test(text + code)) return "No more emails can be sent right now. Try again in an hour.";
+  if (/you can only request this after/i.test(text)) return "An email was sent a moment ago. Wait a minute, then try again.";
+  if (/error sending|email address not authorized|email_address_not_authorized/i.test(text + code)) return "The confirmation email could not be sent. Try again later.";
   if (/rate limit|too many/i.test(text)) return "Too many tries. Wait a minute and try again.";
   if (/failed to fetch|networkerror|load failed|fetch/i.test(text)) return "The account service could not be reached. Check your connection and try again.";
   return text || "Something went wrong. Try again.";
@@ -310,8 +316,23 @@ export async function signIn(email, password) {
   if (!password) throw new Error("Type your password.");
   const c = await client().catch(fail);
   const { error } = await c.auth.signInWithPassword({ email, password }).catch((err) => ({ error: err }));
+  if (error) {
+    if (error.code === "email_not_confirmed" || /email not confirmed/i.test(String(error.message))) throw Object.assign(new Error(friendly(error)), { unconfirmed: true });
+    fail(error);
+  }
+}
+
+/** Send the email with the confirmation link once more. */
+export async function resendConfirmation(email) {
+  needEmail(email);
+  const c = await client().catch(fail);
+  const { error } = await c.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + "/" } }).catch((err) => ({ error: err }));
   if (error) fail(error);
 }
+
+// A link from an email that no longer works brings its reason along in the address (#error_code=otp_expired).
+/** True when this page was opened with such a link. */
+export const badLink = /[#&?]error_(code|description)=/.test(location.hash + location.search);
 
 /** Calls one of the account's SQL functions (the Stats page's stats_* functions). */
 export async function rpc(name, args) {

@@ -42,6 +42,9 @@
     li + li { margin-top: 6px; }
     a { color: var(--accent); }
     .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .parts a { display: block; border: 1px solid var(--card-edge); border-radius: var(--radius); overflow: hidden; }
+    .parts img { display: block; width: 100%; height: auto; }
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--radius); font-weight: 700;
       text-decoration: none; border: 1px solid var(--card-edge); color: var(--text); background: var(--bg); }
     .btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -53,15 +56,39 @@
     <a class="back" href="./">&larr; e4c5</a>
     <h1>About e4c5</h1>
     <p class="by">Made by Sebastian Walonker</p>
+    <div class="card">
+      <p>I built e4c5 to learn from my own games. It turns every big mistake into a puzzle and builds the training around it: courses, a daily routine, a Quest through chess history and a coach that plays at your level.</p>
+    </div>
+
+    <div class="parts">
+      <a href="/"><img src="share/home.jpg" width="1200" height="630" alt="Your games become puzzles"></a>
+      <a href="/openings"><img src="share/openings.jpg" width="1200" height="630" alt="Openings"></a>
+      <a href="/endgames"><img src="share/endgames.jpg" width="1200" height="630" alt="Endgames"></a>
+      <a href="/books"><img src="share/books.jpg" width="1200" height="630" alt="Books"></a>
+      <a href="/puzzles"><img src="share/puzzles.jpg" width="1200" height="630" alt="Puzzles"></a>
+      <a href="/coach"><img src="share/coach.jpg" width="1200" height="630" alt="Play the coach"></a>
+    </div>
+
+    <div class="card">
+      <h2>Your account</h2>
+      <ul>
+        <li>Free for early members, with every course, book and puzzle</li>
+        <li>It keeps your email, your username, your games and your progress. Only your username is shown to others</li>
+        <li>Your email is only used for your account</li>
+        <li>What you ask the AI coach goes to Claude, made by Anthropic, together with the position</li>
+        <li>Visits are counted without cookies</li>
+        <li><strong>Delete my account</strong> on your <a href="/account">account page</a> removes all of it from the server</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Who made it</h2>
     <div class="links">
       <a class="btn main" href="https://www.linkedin.com/in/sebastian-walonker/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" rx="4" fill="currentColor"/><path fill="#cfa85a" d="M6.2 9.5h2.6V18H6.2zM7.5 5.4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM10.4 9.5h2.5v1.2c.4-.7 1.3-1.4 2.6-1.4 2.7 0 3.2 1.8 3.2 4.1V18h-2.6v-4.1c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V18h-2.6z"/></svg>LinkedIn</a>
       <a class="btn" href="https://github.com/Swalonker" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></svg>GitHub</a>
     </div>
-
-    <div class="card">
-      <p>I built e4c5 to learn from my own games. It turns every big mistake into a puzzle and builds the training around it: courses, a daily routine, a Quest through chess history and a coach that plays at your level.</p>
     </div>
 
     <div class="card">
