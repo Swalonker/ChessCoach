@@ -187,11 +187,13 @@ export const NEW = [
   { id: "course-rep-catalan", date: "2026-12-25", view: "openings" },
   { id: "course-rep-grunfeld", date: "2026-12-25", view: "openings" },
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
+  { id: "best-time", date: "2026-12-26", view: "profile", title: "Profile: when you play your best, and which opponents are worth playing" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-26", "profile", "Your rating chart shows every speed you play: rapid, blitz and bullet, each on its own line"],
   ["2026-12-26", "profile", "Your profile has your own picture, your name, your country and a few words about you"],
   ["2026-12-26", "home", "A free account keeps your games and progress, and opens every lesson, puzzle, book and game"],
   ["2026-12-25", "squares", "Learn the squares: no letters and numbers beside the board any more, they gave the answer away"],
