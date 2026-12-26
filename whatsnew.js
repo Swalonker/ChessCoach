@@ -208,6 +208,7 @@ const ALSO = [
   ["2026-12-26", "profile", "A little flag beside your country, and beside the players you met"],
   ["2026-12-26", "profile", "Import your games at the top of your profile"],
   ["2026-12-26", "profile", "Insights: your games first, then when you play your best"],
+  ["2026-12-26", "home", "The site opens on your home page, also on the first visit of the day"],
   ["2026-12-26", "coach", "Your coach is always a champion now: Capablanca, until you choose another"],
   ["2026-12-26", "home", "A tour of the site: Show me around, in Settings under About"],
   ["2026-12-26", "home", "The colours and the headings are the old ones again"],
