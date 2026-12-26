@@ -9,9 +9,9 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the steps
 
-import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, stepsNow } from "./routine.js?v=20261231d";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261231d";
-import { streak } from "./courses.js?v=20261231d";
+import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, stepsNow } from "./routine.js?v=20261231e";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261231e";
+import { streak } from "./courses.js?v=20261231e";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
@@ -61,7 +61,7 @@ export function drawRoutine(deps) {
         <b><i class="rt-no" aria-hidden="true">${did[i] ? "✓" : k + 1}</i>${STAGES[i]}${did[i] ? `<span class="unseen">, done</span>` : ""}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}</button>`).join("")}</div>
     </section>
     <section class="card rt-coach">
-      <span class="rt-face"><img src="${deps.face}" alt="Coach" width="336" height="336"></span>
+      <span class="rt-face"><img src="${deps.face}" alt="Coach" width="328" height="322"></span>
       <div class="routine-say"><p class="walk-say">${esc(begun ? "There you are. Shall we go on?" : over ? "Good work today." : greeting())}</p></div>
       <div class="rt-week${s.today ? " lit" : ""}">${s.count ? `<span class="road-flame">${FLAME}<b>${s.count}</b>${s.count === 1 ? "day" : "days"} in a row</span>` : ""}
         <ol class="streak-week">${s.week.map((w) => `<li class="${w.done ? "done" : ""}${w.today ? " today" : ""}${w.future ? " future" : ""}"><i></i><span>${w.letter}</span></li>`).join("")}</ol></div>
