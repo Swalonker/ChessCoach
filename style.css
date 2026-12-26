@@ -3146,9 +3146,8 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
    that block keeps the room he needs free. */
 @media (min-width: 960px), (max-height: 500px) and (orientation: landscape) {
   .rec-top { position: relative; margin: -16px -16px 0; padding: 16px; }
-  .rec-top .td-now { min-height: 232px; margin-right: 230px; }
-  .rec-top .td-road { width: calc(100% - 230px); }
-  .rec-top .rec-banner { position: absolute; top: 0; right: 0; width: auto; height: 330px;
+  .rec-top .td-now { min-height: 232px; margin-right: 200px; }
+  .rec-top .rec-banner { position: absolute; top: 0; right: 0; width: auto; height: 264px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
 }
 /* Phone and tablet: the tall picture across the card. Its empty top is cut so the crown (8.6% down) sits
@@ -4891,7 +4890,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 /* Today (today.js): the one button of the home page, and under it the plan of the day with the reason for each step.
    The plan alone stands in the Stats too. */
 .td-now { display: grid; grid-template: "board say" auto "go go" auto "dots dots" auto / 92px minmax(0, 1fr); gap: 12px 14px; align-items: center; }
-.td-road { display: block; width: 100%; margin: 0 0 18px; padding: 62px 18px 0; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
+.td-road { display: block; width: 100%; margin: 14px 0 0; padding: 62px 18px 0; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
 .td-line { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--card-edge); }
 .td-line i { position: absolute; inset: 0 auto 0 0; width: var(--far); border-radius: 3px; background: var(--accent); }
 .td-me { position: absolute; left: var(--far); bottom: 2px; display: grid; justify-items: center; width: 46px; margin-left: -23px; }
