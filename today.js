@@ -4,11 +4,11 @@
 // The button goes round: train (the daily routine, routine.js), play a game on your own site, load that game, look it
 // over, play the next one. Where it stands is kept for the day. app.js gives every state its action (homeToday).
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261230w";
-import { stillBoard } from "./pieces.js?v=20261230w";
-import { board as picture, LOOK } from "./routineview.js?v=20261230w";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261230w";
-import { siteName } from "./sites.js?v=20261230w";
+import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261230v";
+import { stillBoard } from "./pieces.js?v=20261230v";
+import { board as picture, LOOK } from "./routineview.js?v=20261230v";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261230v";
+import { siteName } from "./sites.js?v=20261230v";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, seen: the game you looked over }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
