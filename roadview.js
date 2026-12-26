@@ -334,7 +334,7 @@ function build() {
   const train = { courses: [...new Set(reached.filter((s) => s.fork).map((s) => s.course))], chapters: reached.filter((s) => s.kind === "tactic").flatMap((s) => s.from) };
   // The variations your opponents play most at your stage; the routine's new opening line answers one of them.
   const now = at >= OPENINGS_FROM ? foesAt(at) : { w: [], b: [] }, met = [...now.w, ...now.b].filter((f) => f.foe.course).sort(byWorth), foe = met.find((f) => !f.done) || null;
-  train.lines = met.flatMap((f) => f.foe.lines.filter((id) => !known(id)).slice(0, 2).map((id) => ({ course: f.foe.course, id }))).slice(0, 8);
+  train.lines = met.flatMap((f) => f.foe.lines.filter((id) => !known(id)).slice(0, 2).map((id) => ({ course: f.foe.course, id, games: f.foe.games, score: f.foe.score }))).slice(0, 8);
   return { stages, met, foe, place, next: gap || ahead[0] || null, gap: Boolean(gap), ahead, train };
 }
 
@@ -576,6 +576,14 @@ function loadFiles() {
  * The page. `deps` is what app.js lends it: view, setNav, loading, track, newTag, games(), spot(), weakest(),
  * open.{tactic, plan, ending, opening, lines, spar, puzzles, course, book, routine, load}. `fresh`: from its top, not from where a stop was opened.
  */
+/** What the daily routine practises on this road, worked out without its page (the home page asks once a day). */
+export async function findTraining(deps) {
+  app = deps;
+  const [index, more] = await Promise.all([loadIndex(), loadFiles()]);
+  seen = { index: new Map(index.map((c) => [c.id, c])), ...more };
+  road.keepTraining(build().train);
+}
+
 export async function showRoad(deps, fresh = false) {
   app = deps;
   const me = (turn += 1), back = !fresh && left && Date.now() - left.t < 30 * 60 * 1000 ? left.y : 0;
