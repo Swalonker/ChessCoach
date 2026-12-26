@@ -189,6 +189,7 @@ export const NEW = [
   { id: "course-rep-dutch", date: "2026-12-25", view: "openings" },
   { id: "best-time", date: "2026-12-26", view: "profile", title: "Profile: when you play your best, and which opponents are worth playing" },
   { id: "changes", date: "2026-12-26", view: "home", title: "See what changed in your games since you trained, and what to try when it does not help" },
+  { id: "log-in-with", date: "2026-12-26", view: "home", title: "Log in with Google and other accounts you have" },
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "A new profile page: your ratings, your games and your stats in tabs" },
   { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
 ];

@@ -8,10 +8,11 @@
 //   ask(then)    loading your games, and turning the page of a book with a swipe
 // This is a question, not a lock: the site's files are public and the database has rules of its own.
 // Someone who has an account but no connection just goes on (known in account.js).
-import * as account from "./account.js?v=20261230j";
-import { drawAccount } from "./accountview.js?v=20261230j";
-import { aboutFirst } from "./aboutyou.js?v=20261230j";
-import { early } from "./first.js?v=20261230j";
+import * as account from "./account.js?v=20261230l";
+import { drawAccount } from "./accountview.js?v=20261230l";
+import { whyNot } from "./connected.js?v=20261230l";
+import { aboutFirst } from "./aboutyou.js?v=20261230l";
+import { early } from "./first.js?v=20261230l";
 
 const START = `[data-win-pick], [data-sqr="go"], #scout-go, #spar-load, #main-file, #import, #end-next, #path-body [data-b="1"], #show-move, #hint,
   #book-read, #book-contents, [data-flip="1"], #app[data-view="books"] [data-step="1"], .an-opt, .an-line, #an-paste`;
@@ -100,8 +101,44 @@ export function mountWall(a) {
   early.form = (form) => { if (!free()) open(form); };
 }
 
+// A new account made with Google or another service has no username yet: that comes first, then who you are.
+// Someone who said no there, or whom the service did not let in, gets the form again with the reason.
+function nameAfterService() {
+  const back = account.cameBack(false);
+  if (!back) return;
+  if (back.error) { if (!account.known()) open("login", { say: whyNot(back) }); return; }
+  let done = false;
+  const look = (snap) => {
+    if (done || !snap.signedIn || !(snap.username || snap.needsUsername)) return;
+    done = true;
+    setTimeout(() => stop(), 0);
+    if (snap.username || /^\/(settings\/)?account$/.test(location.pathname)) return;       // the account page asks for it itself
+    chooseName();
+  };
+  const stop = account.subscribe(look);
+  look(account.snapshot());
+}
+function chooseName() {
+  const el = document.createElement("dialog");
+  el.className = "card window wall";
+  el.setAttribute("aria-label", "Your account");
+  el.innerHTML = `<div class="account"></div>`;
+  el.oncancel = (event) => event.preventDefault();       // Log out is the way out
+  document.body.append(el);
+  const stop = account.subscribe((snap) => {
+    if (snap.signedIn && !snap.username) return;
+    stop();
+    el.close();
+    el.remove();
+    if (snap.signedIn) { went = app.inside(); aboutFirst(null); }
+  });
+  drawAccount(el.querySelector(".account"), app, "login");
+  el.showModal();
+}
+
 /** What waited for the app: a button of the welcome, or a link from an email that is too old. */
 export function wallAtStart() {
+  nameAfterService();
   if (account.badLink) history.replaceState(history.state, "", location.pathname);
   if (account.badLink && !account.known()) open("login", { say: "That link does not work any more. Log in, and you can have a new one sent." });
   else if (early.asked) early.form(early.asked);
