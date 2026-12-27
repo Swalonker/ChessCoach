@@ -289,6 +289,14 @@ export async function forHome(games) {
   return now;
 }
 
+/** Every card of what changed in your games, as What to improve shows them, for the recap of a week (recapview.js). */
+export async function changesNow(games) {
+  const now = skills(games);
+  if (!now) return [];
+  const [index, books, shapes] = await Promise.all([loadIndex(), bookChapters(), planShapes()]);
+  return changeCards(games, now, index, (key) => piecesOf(key, games, index, books, shapes)).cards;
+}
+
 const LOW = 600, HIGH = 2200;
 
 // ------------------------------------------------------------ the page

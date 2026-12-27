@@ -11,6 +11,7 @@ import { board as picture, LOOK } from "./routineview.js?v=20261231v";
 import { SKILL_NAMES } from "./skilltiles.js?v=20261231v";
 import { siteName } from "./sites.js?v=20261231v";
 import { HABIT } from "./week.js?v=20261231v";
+import { unseen as newRecap } from "./recap.js?v=20261231v";
 
 export { HABIT, week, works } from "./week.js?v=20261231v";
 
@@ -112,7 +113,7 @@ function weekHtml({ days }, rows, tag) {
       <span class="td-pic">${dayPic(t)}</span>
       <span class="td-what"><small>${state === "today" ? "Today" : WEEKDAY(date)}</small><b>${state === "done" ? `<i class="rt-no" aria-hidden="true">✓</i>` : ""}${esc(t.part)}${{ done: `<span class="unseen">, done</span>`, missed: `<span class="unseen">, missed</span>` }[state] || ""}</b>
         ${t.name ? `<span class="td-name">${esc(t.name)}</span>` : ""}${because(t) ? `<small>${esc(because(t))}</small>` : ""}</span></button>`);
-  return `<div class="td-plan"><h3>Your week${tag}</h3><div class="td-week">${days.map(day).join("")}</div>
+  return `<div class="td-plan"><h3 class="td-head">Your week${tag}<button class="td-recap${newRecap() ? " new" : ""}" data-recap>Recap</button></h3><div class="td-week">${days.map(day).join("")}</div>
     ${rows.length ? `<h3>What works for you</h3><div class="td-works">${rows.map((r) => `<button class="td-work ${r.tone}" data-part="${r.key}"><b>${r.tone === "up" ? "▲ " : ""}${esc(r.part)}</b>${bar(r.share)}<small>${esc(r.words)}</small></button>`).join("")}</div>` : ""}</div>`;
 }
 
