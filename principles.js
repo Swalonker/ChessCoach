@@ -17,7 +17,7 @@
 //
 // The build tool and the tests load this file in Node: nothing of the browser in here.
 
-import { BOOKS } from "./authors.js?v=20261231p";
+import { BOOKS } from "./authors.js?v=20261231s";
 
 // id      never reused; the browser sends ids to the coach function
 // at      where in the book
