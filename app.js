@@ -18,10 +18,7 @@ import { viewIsNew, newTag, opened as openedView, updateDays } from "./whatsnew.
 import * as asApp from "./install.js?v=20261231j";
 import { firstStep, setSounds, sounds } from "./firststep.js?v=20261231j";
 import { buzz, feels, seat, setVibration, vibrates } from "./vibrate.js?v=20261231j";
-<<<<<<< HEAD
 import { moveSound, soundOf } from "./movesound.js?v=20261231j";
-=======
->>>>>>> e62ac4f1af61d78e7d2ae2e4207f9481dc016c30
 import * as core from "./core.js?v=20261231j";
 import { openArchive } from "./store.js?v=20261231j";
 import { PIECES, boardRow, british, dayText, miniArrow, stillBoard } from "./pieces.js?v=20261231j";
