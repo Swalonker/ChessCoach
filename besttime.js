@@ -10,8 +10,8 @@
 // whether they are worth playing ("say like it's better to avoid these people").
 // Hours and days are those of this device, a game counts at the hour it began. Games by mail are left out.
 
-import { listGames, isFinished } from "./core.js?v=20261231w";
-import { SITE_NAME, accountsIn, chesscomMonths, lichessUrl, siteOf, speedOf, tag } from "./sites.js?v=20261231w";
+import { listGames, isFinished } from "./core.js?v=20261231x";
+import { SITE_NAME, accountsIn, chesscomMonths, lichessUrl, siteOf, speedOf, tag } from "./sites.js?v=20261231x";
 
 export const PARTS = [["morning", "Morning", "mornings"], ["afternoon", "Afternoon", "afternoons"], ["evening", "Evening", "evenings"], ["night", "Night", "nights"]]
   .map(([key, name, many]) => ({ key, name, many }));
@@ -201,7 +201,7 @@ export const rowsHere = (games) => games.map((g) => rowOf(g.pgn, g.colour !== "B
 const KEEP = "chess-coach.when-games", WEEK = 7 * 86400000;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || null; } catch (err) { return null; } };
 const accountsOf = (games) => { const seen = new Set(); return accountsIn(games).filter((a) => a.games >= 5 && !seen.has(a.site) && seen.add(a.site)); };
-// The "2": what was kept before 2026.12.31w lacks the games of Lichess, so it is fetched again.
+// The "2": what was kept before 2026.12.31x lacks the games of Lichess, so it is fetched again.
 const whoOf = (accounts) => "2 " + accounts.map((a) => `${a.site}:${a.name.toLowerCase()}`).sort().join(" ");
 
 export function keptRows(games) {
