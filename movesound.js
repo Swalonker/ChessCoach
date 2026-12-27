@@ -3,7 +3,7 @@
 // and then after that you make like plop plop, just like normal chess moves").
 // Made on the spot, so there is no file to load and nothing borrowed. Settings: Sound.
 
-import { sounds } from "./firststep.js?v=20261231j";
+import { sounds } from "./firststep.js?v=20261231k";
 
 /** Lays one sound out in an AudioContext (or an OfflineAudioContext) from `t` on: "move", "take" or "first". */
 export function lay(ctx, what, t = ctx.currentTime + 0.01) {
