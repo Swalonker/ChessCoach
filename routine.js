@@ -15,9 +15,10 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261231l";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261231l";
-import { Position } from "./position.js?v=20261231l";
+import { logAttempt } from "./traininglog.js?v=20261231n";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261231n";
+import { Position } from "./position.js?v=20261231n";
+import * as adapt from "./adapt.js?v=20261231n";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -65,6 +66,8 @@ export const ownMistakes = (some) => { mine = some; };
 export const stepsNow = () => { const s = todays(); return ORDER.filter((i) => (s ? has(s, i) : i !== OWN || mine)); };
 /** How many steps of today's unfinished routine are done; 0 when there is none to go on with. */
 export const halfWay = () => { const s = todays(); return s && !complete(s) ? Object.keys(s.did).length : 0; };
+/** The lines of today per stage, once the day has begun: [opening, middlegame, endgame], else null. */
+export const roundsToday = () => { const s = todays(); return s && s.rounds ? s.rounds : null; };
 /** What today's steps left: { step: { fen, side, last, arrow, name, word } }. */
 export const didToday = () => { const s = todays(); return s ? s.did : {}; };
 export function startOver() { const { run, ...rest } = read(); write(rest); }
@@ -273,6 +276,11 @@ export function linePicture({ course, line }, name) {
  *   weak()                          ids of the courses that teach your weakest parts
  *   rating()                        your rating as far as known
  *   road()                          optional: what your Road to 2000 teaches now, { courses, chapters, lines } (road.js), or null
+ *   shares()                        optional: the lines of today per stage and which stage gets a short look (adapt.js shares())
+ *   again(raw)                      a puzzle that returns (what puzzles() gave as `raw`), as the boards want it
+ *
+ * What you miss comes back (adapt.js): a puzzle, a tactics line or one of your own mistakes the next day, then after a few
+ * days, then after a week; how many of a day's puzzles are such ones goes by your pace.
  */
 export function createRoutine(deps) {
   const s = {
@@ -282,14 +290,22 @@ export function createRoutine(deps) {
   s.start = s.level;
   s.peak = s.level;
   Object.assign(s, todays());
-  if (!s.own) s.own = Object.keys(s.did).length ? [] : deps.own().slice(0, deps.ownDay && deps.ownDay() ? OWN_DAY : OWN_PUZZLES);      // a day begun without it stays as it was
+  if (!s.own) {      // a day begun without it stays as it was
+    // The ones you missed and that are back today come first; one that waits for its day stays out.
+    const back = adapt.due("own").map((x) => x.id).filter((id) => deps.ownPuzzle(id));
+    s.own = Object.keys(s.did).length ? [] : [...new Set([...back, ...deps.own().filter((id) => !adapt.waits(id))])].slice(0, deps.ownDay && deps.ownDay() ? OWN_DAY : OWN_PUZZLES);
+  }
+  // How much of today each stage gets: kept with the day, so that it does not change half way.
+  if (!s.rounds) Object.assign(s, { rounds: [1, 1, 1], light: [], lines: {}, ...((deps.shares && deps.shares()) || {}) });
+  adapt.pace(deps.rating());
   const passed = new Set();       // steps that could not load: not asked for again
 
   const keepRun = () => write({ ...read(), run: { day: dayOf(), s } });
 
   // After every stage: grade, move the level, and the coach's line.
-  function score(kind, r, rating) {
+  function score(kind, r, rating, stage) {
     const g = grade(r);
+    if (stage <= 2) adapt.graded(stage, g);
     s.results.push({ kind, grade: g, rating, slips: r.slips, revealed: Boolean(r.revealed) });
     logAttempt("routine", kind, g !== "fail");
     s.form += POINTS[g];
@@ -336,7 +352,10 @@ export function createRoutine(deps) {
     const recent = read().seen || {}, now = Date.now();
     const target = levelRating(s.level);
     const all = courses.flatMap((course) => course.lines.map((line) => ({ course, line })));
-    const fresh = all.filter((x) => !(recent[x.line.id] > now - 14 * 864e5));
+    // A line you missed and that is back today comes before anything new.
+    const back = adapt.due("line").map((d) => all.find((x) => x.line.id === d.id)).find((x) => x && !(s.had || []).includes(x.line.id));
+    if (back) return back;
+    const fresh = all.filter((x) => !(recent[x.line.id] > now - 14 * 864e5) && !adapt.waits(x.line.id));
     // What your road teaches up to your stage counts as nearer (by about 200 points), and so do
     // the courses for your weakest parts.
     const train = (deps.road && deps.road()) || null;
@@ -385,22 +404,28 @@ export function createRoutine(deps) {
     if (stage === QUIZ) return quiz();
     if (stage === OWN) { if (s.did[stage]) Object.assign(s, { ownAt: 0, ownRight: 0 }); return nextOwn(); }
     const opening = stage === 0, found = opening ? await todaysOpening(deps.road && deps.road()) : await tacticsLine(STAGES[stage]);
-    if (!found) { passed.add(stage); return next(); }
+    // A stage that is behind gets more than one line; one you open again gets one.
+    const round = s.did[stage] ? 0 : (s.lines[stage] || 0) + 1, more = round > 0 && round < (s.rounds[stage] || 1);
+    if (!found) { if (round > 1 && s.lineLast) { finished(stage, s.lineLast); return next(); } passed.add(stage); return next(); }
     const { course, line } = found, chapter = course.chapters[line.chapter].title;
     remember(line.id);
+    s.had = [...(s.had || []), line.id].slice(-12);
     // In the game at the end you play this line yourself; the coach answers with its moves.
     if (opening) {
       s.course = course.id;
       s.opening = line.fen ? null : { moves: line.moves.map((m) => m.uci), me: line.me };
     }
-    return deps.runLine(course, line, { ...hooksFor(stage, opening ? "" : chapter, opening), teach: opening,
+    // An opening you are doing well in gets a short look: once from memory, without the lesson around it.
+    return deps.runLine(course, line, { ...hooksFor(stage, opening ? "" : chapter, opening), teach: opening && !s.light[0],
       done: (r) => {
-        const words = score(STAGES[stage].toLowerCase(), r, opening ? 0 : line.rating);
+        const words = score(STAGES[stage].toLowerCase(), r, opening ? 0 : line.rating, stage);
         if (opening) { const { next: used, ...rest } = read(); write(rest); }
-        finished(stage, linePicture(found, opening ? "" : chapter));
+        else adapt.tried(line.id, "line", grade(r));
+        s.lineLast = linePicture(found, opening ? "" : chapter);
+        if (more) { s.lines[stage] = round; keepRun(); } else finished(stage, s.lineLast);
         return words;
       },
-      next: () => next() });
+      next: () => (more ? next(stage) : next()) });
   }
 
   // Your own mistakes: the ones of the habit that costs you most, on the board where they happened.
@@ -422,6 +447,7 @@ export function createRoutine(deps) {
         if (clean) s.ownRight = (s.ownRight || 0) + 1;
         s.ownLast = { fen: puzzle.fen, side: puzzle.me, last: [], arrow: puzzle.solution[0] };
         deps.ownTried(id, clean);
+        adapt.tried(id, "own", grade(r));
         return score("own", r);
       },
       next: nextOwn });
@@ -440,18 +466,27 @@ export function createRoutine(deps) {
     }
     if (s.closing) s.closingTries = (s.closingTries || 0) + 1;
     let puzzle = null;
-    try { puzzle = await deps.puzzles(s.level, s.closing ? -1 : s.puzzles); } catch (err) { puzzle = null; }
+    // A puzzle you missed and that is back today comes in between the new ones, never first and never as the easy one at the end.
+    const back = !s.closing && s.puzzles > 0 && deps.again && (s.returned || 0) < adapt.returning(deps.rating()) ? adapt.due("puzzle").find((x) => x.p && !(s.had || []).includes(x.id)) : null;
+    if (back) { try { puzzle = deps.again(back.p); } catch (err) { puzzle = null; } }
+    const again = Boolean(puzzle);
+    if (again) s.returned = (s.returned || 0) + 1;
+    else { try { puzzle = await deps.puzzles(s.level, s.closing ? -1 : s.puzzles); } catch (err) { puzzle = null; } }
     if (!puzzle) return puzzlesDone();
     remember(puzzle.id);
+    s.had = [...(s.had || []), puzzle.id].slice(-12);
     const n = s.puzzles;
     s.puzzles += 1;
     const theme = (puzzle.themes || []).join(" ");
     return deps.runPuzzle(puzzle, { ...hooksFor(PUZZLES, theme), label: `Puzzle ${n + 1}`, first: n === 0, n,
       done: (r) => {
-        const line = score("puzzle", r, puzzle.rating);
+        // A puzzle that came back says nothing about the level of the new ones.
+        const level = s.level, line = score("puzzle", r, puzzle.rating);
+        if (again) s.level = level;
+        if (again || (puzzle.raw && !(s.closing && grade(r) === "easy"))) adapt.tried(puzzle.id, "puzzle", grade(r), puzzle.raw || back.p);
         if (!r.slips && !r.revealed) s.solved = (s.solved || 0) + 1;
         s.last = { fen: puzzle.fen, side: puzzle.me, last: [], arrow: puzzle.solution[0] };
-        if (!s.closing && grade(r) !== "easy") s.challenged += 1;
+        if (!s.closing && !again && grade(r) !== "easy") s.challenged += 1;
         return line;
       },
       next: nextPuzzle });
