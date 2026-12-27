@@ -875,7 +875,7 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .home-mid { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; margin-top: 14px; }
 .home-mid > .card { margin: 0; }
 .drop-preview { margin: 6px 0 10px; }
-.history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px 64px; gap: 8px; align-items: center; }
+.history-head, .history-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px 60px 52px 92px; gap: 8px; align-items: center; }
 .history-head { font-size: 0.78rem; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--card-edge); }
 .history-row { position: relative; border-bottom: 1px solid var(--card-edge); padding: 10px; cursor: pointer; }
 .history-row:hover { background: rgba(127, 127, 127, 0.1); }
@@ -886,13 +886,12 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
 .history-row .who::after { content: ""; position: absolute; inset: 0; }        /* the whole row opens the game */
 .history-row .who:focus-visible { outline: none; }
 .history-row .who:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
-.history-row .review-btn { position: relative; z-index: 1; }
 .history-row .who > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .history-row .who small { margin-left: 7px; color: var(--muted); font-size: 0.78rem; }        /* the site it was played on */
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #777; }
 .dot.w { background: #f3ead7; } .dot.b { background: #222; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
-.history .date { font-size: 0.82rem; color: var(--muted); }
+.history .date { font-size: 0.82rem; color: var(--muted); text-align: right; }
 .history-row .go { color: var(--accent); }
 @media (max-width: 1000px) {
   .home-mid { grid-template-columns: 1fr; }
@@ -901,9 +900,8 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
   .tiles { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .tiles .tile { scroll-snap-align: start; }
   /* The puzzles stand under the accuracy, so the names get the room. */
-  .history-head, .history-row { grid-template-columns: 26px minmax(0, 1fr) 62px 58px; gap: 0 10px; }
-  .history-row > :is(.mark, .who, .review-btn) { grid-row: 1 / 3; }
-  .history-row > .review-btn { grid-column: 4; }
+  .history-head, .history-row { grid-template-columns: 26px minmax(0, 1fr) 62px; gap: 0 10px; }
+  .history-row > :is(.mark, .who) { grid-row: 1 / 3; }
   .history-row > .num { grid-column: 3; align-self: end; line-height: 1.4; }
   .history-row > .puz { align-self: start; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
   .history-row > .puz::after { content: " " attr(data-word); }
@@ -914,9 +912,8 @@ details.more-games summary { cursor: pointer; color: var(--muted); font-size: 0.
   .history-row .who small { margin-left: 5px; font-size: 0.7rem; }
 }
 @media (max-width: 340px) {
-  .history-head, .history-row { grid-template-columns: 26px minmax(0, 1fr) 58px 54px; column-gap: 6px; padding-left: 4px; padding-right: 4px; }
+  .history-head, .history-row { grid-template-columns: 26px minmax(0, 1fr) 58px; column-gap: 6px; padding-left: 4px; padding-right: 4px; }
   .history-row .who small { display: none; }
-  .history-row .review-btn { padding-left: 6px; padding-right: 6px; }
   .history-row > .puz { font-size: 0.74rem; }
 }
 .drop-preview { max-width: 300px; margin-left: auto; margin-right: auto; }
@@ -4975,8 +4972,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 @media (max-width: 420px) { .account-button .acct-name { max-width: 9ch; } }
 /* A tablet upright: the names keep their room, the number of moves goes. */
 @media (min-width: 621px) and (max-width: 859px) {
-  .history-head, .history-row { grid-template-columns: 30px minmax(0, 1fr) 66px 56px 66px 64px; }
-  .history-head > :nth-child(5), .history-row > :nth-child(5) { display: none; }
+  .history-head, .history-row { grid-template-columns: 30px minmax(0, 1fr) 66px 56px 66px; }
+  .history-head > :nth-child(5), .history-row > .hide-small { display: none; }
 }
 .set .linkedin, .set .linkedin svg { color: var(--accent); }
 
