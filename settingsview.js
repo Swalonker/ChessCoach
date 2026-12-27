@@ -5,7 +5,7 @@
 // this page shows the same row as a switch or a list and passes every change on to it. So a new option needs its row
 // there, and its id in SECTIONS below; without the id it stands under General.
 
-import { drawPicker } from "./coaches.js?v=20261231j";
+import { drawPicker } from "./coaches.js?v=20261231i";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
