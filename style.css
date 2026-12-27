@@ -4816,7 +4816,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .me-tabs { padding: 0 12px; }
   .me-tabs button { flex: none; padding: 15px 18px; font-size: 1rem; }
   .me-tabs button[aria-selected="true"]::after { left: 12px; right: 12px; border-radius: 3px 3px 0 0; }
-  #me-overview > :is(#me-charts, #me-facts, .progress-card, .install-card, .me-import) { grid-column: 1 / -1; }
+  #me-insights > #me-facts { grid-column: 1 / -1; }
+  #me-overview > :is(#me-charts, .progress-card, .install-card, .me-import) { grid-column: 1 / -1; }
   #me-overview > .history { grid-column: span 8; }
   #me-overview > .me-aside { grid-column: span 4; }
   .me-aside { gap: 16px; }
