@@ -25,7 +25,7 @@ const SDK = "vendor/supabase.js?v=2.120.0";
 const SESSION_KEY = "e4c5.auth", META_KEY = "e4c5.sync", OWNER_KEY = "e4c5.owner";
 const PREFIX = "chess-coach.";
 // Entries that belong to this device or are only a cache: never sent to the account.
-const DEVICE_ONLY = new Set(["run", "news", "daily", "daily-shown", "demo-game", "best-move", "dropped", "youvs", "quest-seen", "quest-run", "ai-access", "ai-explained", "fair-play", "new-since", "streamer-faces", "when-games"]
+const DEVICE_ONLY = new Set(["run", "news", "daily", "daily-shown", "demo-game", "best-move", "dropped", "youvs", "quest-seen", "quest-run", "ai-access", "ai-explained", "fair-play", "new-since", "streamer-faces", "when-games", "backfill"]
   .map((k) => PREFIX + k));
 const MAX_VALUE = 900000;          // characters of JSON; anything larger stays on the device
 const FLUSH_MS = 2500;             // a save is sent this long after the last change
@@ -147,6 +147,7 @@ async function adopt(uid) {
   const previous = owner();
   if (previous && previous !== uid) {
     hooks.games().length = 0;
+    looksQueue.clear(); looksSent = null;
     refill(hooks.stats(), { attempts: 0, correct: 0, player: "" });
     if (raw && raw.clear) await raw.clear().catch(() => {});
     try {
@@ -196,9 +197,76 @@ export function wrapStore(local) {
     load: () => local.load(),
     async saveGame(game) { await local.saveGame(game); touch("game:" + game.id); },
     async saveStats(stats) { await local.saveStats(stats); touch("stats"); },
-    looks: local.looks,
-    saveLooks: local.saveLooks,
+    // What the engine saw in a game: on this device first, else from the account, so another device need not look again.
+    looks: local.looks && (async (id) => {
+      const here = await local.looks(id);
+      if (here || !acct.user) return here;
+      const there = await looksFromAccount(id);
+      if (there) local.saveLooks(id, there).catch(() => {});
+      return there || here;
+    }),
+    saveLooks: local.saveLooks && (async (id, text) => { await local.saveLooks(id, text); looksToAccount(id, text); }),
   };
+}
+
+// ------------------------------------------------------------ what the engine saw (table game_looks)
+// About 3 KB of text a game. It has a table of its own, so the list of everything else an account holds stays short.
+// Without that table (supabase/migrations/20261228000000_game_looks.sql not run yet) nothing is sent and nothing breaks.
+const LOOKS_WAIT = 2500, LOOKS_ROWS = 20, LOOKS_MAX = 60000;
+let looksOff = false, looksTimer = null, looksSent = null;
+const looksQueue = new Map();
+const noTable = (error) => Boolean(error) && (error.code === "PGRST205" || error.code === "42P01" || /game_looks/.test(error.message || ""));
+async function looksFromAccount(id) {
+  if (looksOff || !acct.user) return undefined;
+  const uid = acct.user.id;
+  try {
+    const ask = client().then((c) => c.from("game_looks").select("looks").eq("user_id", uid).eq("game_id", id).maybeSingle());
+    const answer = await Promise.race([ask, new Promise((resolve) => setTimeout(() => resolve(null), LOOKS_WAIT))]);       // a review does not wait longer for it
+    if (!answer) return undefined;
+    if (noTable(answer.error)) looksOff = true;
+    return answer.data ? answer.data.looks : undefined;
+  } catch (err) { return undefined; }
+}
+function looksToAccount(id, text) {
+  if (looksOff || !acct.user || !text || text.length > LOOKS_MAX) return;
+  looksQueue.set(id, text);
+  if (!looksTimer) looksTimer = setTimeout(sendLooks, FLUSH_MS);
+}
+async function sendLooks() {
+  looksTimer = null;
+  if (looksOff || !acct.user) return looksQueue.clear();
+  const uid = acct.user.id, rows = [...looksQueue].slice(0, LOOKS_ROWS);
+  for (const [id] of rows) looksQueue.delete(id);
+  try {
+    const { error } = await (await client()).from("game_looks")
+      .upsert(rows.map(([game_id, looks]) => ({ user_id: uid, game_id, looks })), { onConflict: "user_id,game_id" });
+    if (noTable(error)) looksOff = true;
+    else if (!error && looksSent) for (const [id] of rows) looksSent.add(id);
+  } catch (err) { /* the next visit sends what is missing (catchUpLooks) */ }
+  if (looksQueue.size && !looksOff && !looksTimer) looksTimer = setTimeout(sendLooks, 400);
+}
+/** Once a visit: what this device has seen and the account has not is sent, a little at a time. */
+export async function catchUpLooks() {
+  if (looksOff || !acct.user || !raw || !raw.looksIds || looksSent) return;
+  const uid = acct.user.id, there = new Set();
+  try {
+    const c = await client();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await c.from("game_looks").select("game_id").eq("user_id", uid).order("game_id").range(from, from + 999);
+      if (error) { if (noTable(error)) looksOff = true; return; }
+      for (const row of data) there.add(row.game_id);
+      if (data.length < 1000) break;
+    }
+    looksSent = there;
+    const mine = new Set(hooks.games().map((g) => g.id));
+    for (const id of await raw.looksIds()) {
+      if (looksOff || !acct.user || acct.user.id !== uid) return;
+      if (there.has(id) || looksQueue.has(id) || !mine.has(id)) continue;
+      const text = await raw.looks(id);
+      if (text) looksToAccount(id, text);
+      while (looksQueue.size >= LOOKS_ROWS) await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  } catch (err) { /* another visit */ }
 }
 
 // ------------------------------------------------------------ the Supabase client
