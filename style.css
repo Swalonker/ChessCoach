@@ -4351,6 +4351,10 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 /* The Opening drill page (opendrill.js): the Who is winning? page's frame, with the coach's reason above the board on a phone. */
 .drl-say { display: none; }
 .drl .board-wrap.bad #board { animation: wrong 600ms ease-out; }
+.win-top .drl-from { margin-top: -2px; }
+.drl-from .side-pick { padding-top: 5px; padding-bottom: 5px; font-size: 0.86rem; }
+.drl-line { color: var(--muted); }
+.drl-line::before { content: "· "; }
 @media (max-width: 959px) {
   .drl .side .scroll { display: none; }
   .drl-say { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: center; height: 84px; margin-bottom: 7px; overflow: hidden; }
@@ -4359,6 +4363,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .drl-say p { margin: 0; font-size: 0.84rem; line-height: 1.17; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 }
 @media (max-width: 959px) and (orientation: portrait) { .drl .board-wrap { width: min(100%, max(260px, 100dvh - 376px)); margin-left: auto; margin-right: auto; } }
+@media (max-width: 959px) and (orientation: portrait) { .drl.mine .board-wrap { width: min(100%, max(260px, 100dvh - 416px)); } }
 
 
 /* The daily routine: the quiz (dailyquiz.js), the switch on its start page, the button on the home page. */
