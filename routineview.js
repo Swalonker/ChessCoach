@@ -9,8 +9,8 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the steps
 
-import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, stepsNow } from "./routine.js?v=20261231m";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261231m";
+import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, stepsNow } from "./routine.js?v=20261231p";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261231p";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 // What a step looks like before it is done.

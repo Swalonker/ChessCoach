@@ -7,7 +7,7 @@
 // localStorage chess-coach.course-streak: {days: [...], best}, the key of the old course streak, so the days everyone
 // already had still count and the account sync carries on with it.
 
-import { days as logged } from "./traininglog.js?v=20261231m";
+import { days as logged } from "./traininglog.js?v=20261231p";
 
 const KEY = "chess-coach.course-streak";
 const dayOf = (t) => {
