@@ -96,6 +96,7 @@ export function pages() {
       about: "Tournament boards move by move, and the chess streamers who are on air now.",
       facts: "Tournament boards and streamers", board: { ...cover("rep-qgd"), side: "w" } },
     { path: "/improve", name: "What to improve", title: "What to improve · e4c5", hidden: true },
+    { path: "/recap", name: "Your week", title: "Your week · e4c5", hidden: true },
     { path: "/profile", name: "Profile", title: "Profile · e4c5", hidden: true },
     { path: "/stats", name: "Profile", title: "Profile · e4c5", hidden: true },
     { path: "/strategy", name: "Your openings", title: "Your openings · e4c5", hidden: true },

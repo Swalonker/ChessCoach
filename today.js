@@ -5,14 +5,15 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231q";
-import { PIECES, stillBoard } from "./pieces.js?v=20261231q";
-import { board as picture, LOOK } from "./routineview.js?v=20261231q";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261231q";
-import { siteName } from "./sites.js?v=20261231q";
-import { HABIT } from "./week.js?v=20261231q";
+import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231s";
+import { PIECES, stillBoard } from "./pieces.js?v=20261231s";
+import { board as picture, LOOK } from "./routineview.js?v=20261231s";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261231s";
+import { siteName } from "./sites.js?v=20261231s";
+import { HABIT } from "./week.js?v=20261231s";
+import { unseen as newRecap } from "./recap.js?v=20261231s";
 
-export { HABIT, week, works } from "./week.js?v=20261231q";
+export { HABIT, week, works } from "./week.js?v=20261231s";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, played: a game of today was looked over, more: times you went on after the training }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
@@ -112,7 +113,7 @@ function weekHtml({ days }, rows, tag) {
       <span class="td-pic">${dayPic(t)}</span>
       <span class="td-what"><small>${state === "today" ? "Today" : WEEKDAY(date)}</small><b>${state === "done" ? `<i class="rt-no" aria-hidden="true">✓</i>` : ""}${esc(t.part)}${{ done: `<span class="unseen">, done</span>`, missed: `<span class="unseen">, missed</span>` }[state] || ""}</b>
         ${t.name ? `<span class="td-name">${esc(t.name)}</span>` : ""}${because(t) ? `<small>${esc(because(t))}</small>` : ""}</span></button>`);
-  return `<div class="td-plan"><h3>Your week${tag}</h3><div class="td-week">${days.map(day).join("")}</div>
+  return `<div class="td-plan"><h3 class="td-head">Your week${tag}<button class="td-recap${newRecap() ? " new" : ""}" data-recap>Recap</button></h3><div class="td-week">${days.map(day).join("")}</div>
     ${rows.length ? `<h3>What works for you</h3><div class="td-works">${rows.map((r) => `<button class="td-work ${r.tone}" data-part="${r.key}"><b>${r.tone === "up" ? "▲ " : ""}${esc(r.part)}</b>${bar(r.share)}<small>${esc(r.words)}</small></button>`).join("")}</div>` : ""}</div>`;
 }
 
