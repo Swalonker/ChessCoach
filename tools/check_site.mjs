@@ -85,6 +85,18 @@ visit("who is winning", PHONE, async (page) => {
   }
   must(/of 10 right/.test(await page.locator(".win-end h2").innerText()), "no result after ten positions");
 });
+visit("opening drill", PHONE, async (page) => {
+  await open(page, "/drill");
+  await page.locator("#drl-page #board [data-sq]").first().waitFor();
+  must(/Italian/.test(await page.locator("#drl-name").innerText()), "the drill does not start with the Italian");
+  await page.waitForTimeout(700);
+  await tap(page, "d2", "d4");               // not the line's move: it goes back
+  await page.waitForTimeout(400);
+  must(await page.locator('#board [data-sq="d2"] .piece').count() === 1, "a wrong move stayed on the board");
+  await tap(page, "e2", "e4");
+  await page.waitForFunction(() => document.querySelector('#board [data-sq="e5"] .piece'));
+  must((await page.locator("#drl-say p").innerText()).length > 20, "no reason after the right move");
+});
 visit("a puzzle", PHONE, async (page) => {
   let pack = [];
   page.on("response", async (res) => { if (/\/puzzles\/fork-\d\d\.json/.test(res.url())) pack = await res.json(); });
