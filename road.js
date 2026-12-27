@@ -13,7 +13,8 @@
 // routine), kept here so that the home page can say how far today is without the road's page.
 
 import { onLichess, yourRating } from "./sites.js?v=20261231m";
-import { known, practised, streak } from "./courses.js?v=20261231m";
+import { known } from "./courses.js?v=20261231m";
+import { trained } from "./streak.js?v=20261231m";
 import { endgameProgress } from "./endgames.js?v=20261231m";
 
 /** Where the six stages end, in the numbers of Chess.com. */
@@ -111,14 +112,14 @@ export const trainedToday = () => json(DAY_KEY).trained === dayOf();
 export const training = () => json(DAY_KEY).train || null;
 
 /**
- * Today on the road: { steps: [{ id, got, need, done }], routine, done, of, streak }, with the routine as the
+ * Today on the road: { steps: [{ id, got, need, done }], routine, done, of }, with the routine as the
  * last step. `steps` is empty until the road's page has picked them. A day with a step done counts for the
- * streak, the same one as that of the courses (courses.js).
+ * streak (streak.js).
  */
 export function today(routineDone) {
   const plan = dayPlan();
   const steps = (plan ? plan.steps : []).map((s) => { const got = Math.max(0, measure(s.meter) - s.base); return { id: s.id, got: Math.min(got, s.need), need: s.need, done: got >= s.need }; });
   const done = steps.filter((s) => s.done).length + (routineDone ? 1 : 0);
-  if (done && !streak().today) practised("");
-  return { steps, routine: Boolean(routineDone), done, of: (plan ? steps.length : 2) + 1, streak: streak() };
+  if (done) trained();
+  return { steps, routine: Boolean(routineDone), done, of: (plan ? steps.length : 2) + 1 };
 }

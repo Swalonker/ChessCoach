@@ -317,7 +317,7 @@ function drawOpenings(courses, yours) {
     </div>
     <div class="open-lists" id="op-lists">
       ${kind.id === "all" ? mine(FEW) + kinds.filter((k) => k.side).map(group).join("")
-        : kind.id === "yours" ? `${own.streak}${mine()}${own.style ? `<h3 class="section">For your style</h3>${own.style}` : ""}` : group(kind) + results(kind)}
+        : kind.id === "yours" ? `${mine()}${own.style ? `<h3 class="section">For your style</h3>${own.style}` : ""}` : group(kind) + results(kind)}
     </div>
   </div>`;
     mountPick();

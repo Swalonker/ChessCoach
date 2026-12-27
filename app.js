@@ -28,6 +28,7 @@ import { weakSpots, weekPlan } from "./weakspots.js?v=20261231m";
 import { example } from "./recommend.js?v=20261231m";
 import { USERNAME, accountsIn, chesscomById, chesscomMonths, elsewhere, gameLink, lichessById, lichessGames, lichessPath, lichessPlayer, lichessUrl, mixed, onChesscom, onLichess, otherSite, siteBox, siteName, siteOf, tag, yourNames, yourRating } from "./sites.js?v=20261231m";
 import { changeCard, ratingTiles } from "./skilltiles.js?v=20261231m";
+import { streakHtml, trained } from "./streak.js?v=20261231m";
 import { signs as roadSigns, standing as roadStanding, trainedToday, training as roadTraining } from "./road.js?v=20261231m";
 import { playerProfile } from "./profile.js?v=20261231m";
 import { Chess } from "./chess.js?v=20261231m";
@@ -2942,6 +2943,7 @@ function playerCard(profile) {
       </div>
       ${you.bio ? `<p class="player-bio">${esc(you.bio)}</p>` : ""}
       ${favs ? `<div class="player-favs" id="me-favs" data-n="${favs}"></div>` : ""}
+      ${streakHtml()}
       ${profile ? `<div class="player-facts">
         <div><b>${games.length}</b><span>Games</span></div><div><b>${score}%</b><span>Score</span></div>
         <div><b>${exact}%</b><span>Accuracy</span></div><div><b>${slips}</b><span>Mistakes a game</span></div>
@@ -5991,6 +5993,7 @@ async function coachGameEnd(g, score, how) {
   if (g.clock) clockStop(g);
   g.busy = true;
   aiCoach.finish(g);
+  if (g.moves.length > (g.preset || 0) + 8) trained();          // a real game against the coach counts for your streak
   // Kept in "Your games" on the Coach menu, to review and to cut puzzles from.
   const kept = g.from && g.moves.length <= g.preset ? null : own.saveCoachGame({ me: g.me, elo: g.elo, score, moves: g.moves, who: g.quest ? g.quest.who.name : g.spar ? g.spar.title || "Sparring" : g.from ? "From your game" : "" });
   if (g.quest) return questGameEnd(g, score, how, kept && kept.id);

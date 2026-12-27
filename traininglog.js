@@ -27,6 +27,28 @@ export function logAttempt(kind, ref, ok, extra = {}) {
   } catch (err) { /* the log is a convenience only */ }
 }
 
+const pad = (n) => String(n).padStart(2, "0");
+let seen = { mark: "", days: [] };
+/** The local dates ("2026-12-27") with an entry, in the month of `now` and the two before it. */
+export function days(now = Date.now()) {
+  try {
+    const d = new Date(now), lists = [];
+    // A month of the log is cut by the clock of Greenwich: an evening on the last of the month can fall in the next one.
+    for (let back = -1; back <= 2; back++) lists.push(localStorage.getItem(PREFIX + monthOf(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1))) || "");
+    const mark = lists.map((l) => l.length).join();
+    if (mark !== seen.mark) {
+      const out = new Set();
+      for (const text of lists) {
+        if (!text) continue;
+        const list = JSON.parse(text);
+        if (Array.isArray(list)) for (const e of list) { const at = new Date(e.t); out.add(`${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`); }
+      }
+      seen = { mark, days: [...out] };
+    }
+    return seen.days;
+  } catch (err) { return []; }
+}
+
 /** Every logged attempt on this device, oldest first. */
 export function attempts() {
   const out = [];

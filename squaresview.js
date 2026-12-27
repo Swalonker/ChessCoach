@@ -8,6 +8,8 @@
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, mounted() } (mounted: gives the board its size).
 
+import { trained } from "./streak.js?v=20261231m";
+
 const V = "20261231m";
 const KEY = "chess-coach.squares";       // { set, side, voice, best: { "all-w": 14 }, hard: { "e4w": 0 to 1 } }
 const SECONDS = 30;
@@ -190,6 +192,7 @@ function finish() {
   round = null;
   if (done.right > before) my.best[key] = done.right;
   save();
+  if (done.right) trained();
   page({ ...done, record: before > 0 && done.right > before });
   const looks = {};
   for (const [s, how] of Object.entries(done.marks)) looks[s] = `sqr-${how}`;

@@ -1,4 +1,4 @@
-// The page of the daily routine (e4c5.org/routine): the step you are at, the coach with your days in a row, and
+// The page of the daily routine (e4c5.org/routine): the step you are at, the coach, and
 // the steps of the day as boards. A step that is done shows the board it left; any step can be opened.
 //
 // Laid out like the Puzzles page, which Sebastian likes (2026-12-25: "the layout of puzzles I really like").
@@ -11,10 +11,8 @@
 
 import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, stepsNow } from "./routine.js?v=20261231m";
 import { miniArrow, stillBoard } from "./pieces.js?v=20261231m";
-import { streak } from "./courses.js?v=20261231m";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
-const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
 // What a step looks like before it is done.
 export const LOOK = [
   { fen: "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", side: "w", last: ["f1", "b5"] },
@@ -39,7 +37,7 @@ export function board({ fen, side, last, arrow, hits = [], ring, ask }) {
  * learns() turns it and says how it stands, go(step) starts a step, again() starts another round }.
  */
 export function drawRoutine(deps) {
-  const { view, opening } = deps, did = didToday(), s = streak();
+  const { view, opening } = deps, did = didToday();
   const steps = stepsNow(), at = steps.find((i) => !did[i]) ?? -1, over = at < 0 || at === GAME, begun = halfWay() > 0;
   const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : i === OWN && deps.mine ? deps.mine : LOOK[i]);
   const small = (i) => (did[i] ? did[i].word || did[i].name : i === 0 && opening ? opening.course.title : "");
@@ -63,8 +61,6 @@ export function drawRoutine(deps) {
     <section class="card rt-coach">
       <span class="rt-face"><img src="${deps.face}" alt="Coach" width="328" height="322"></span>
       <div class="routine-say"><p class="walk-say">${esc(begun ? "There you are. Shall we go on?" : over ? "Good work today." : greeting())}</p></div>
-      <div class="rt-week${s.today ? " lit" : ""}">${s.count ? `<span class="road-flame">${FLAME}<b>${s.count}</b>${s.count === 1 ? "day" : "days"} in a row</span>` : ""}
-        <ol class="streak-week">${s.week.map((w) => `<li class="${w.done ? "done" : ""}${w.today ? " today" : ""}${w.future ? " future" : ""}"><i></i><span>${w.letter}</span></li>`).join("")}</ol></div>
       <button class="switch-row" id="routine-squares" role="switch" aria-checked="${deps.squares}"><span>I'm still learning the squares</span><i></i></button>
     </section>
   </div>`;

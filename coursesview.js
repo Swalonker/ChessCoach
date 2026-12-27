@@ -16,7 +16,7 @@ import { routineStrip } from "./routine.js?v=20261231m";
 import { follow } from "./bookfollow.js?v=20261231m";
 import { bar, wireBar, kindAt } from "./learnpath.js?v=20261231m";
 import * as bookEdits from "./bookedits.js?v=20261231m";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261231m";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261231m";
 
 const V = "20261231m";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
@@ -191,7 +191,7 @@ function forYourStyle(all) {
 }
 
 /**
- * Your repertoire, for the Openings page: { streak (html), rows ([html]: per opening the lines you learned and how
+ * Your repertoire, for the Openings page: { rows ([html]: per opening the lines you learned and how
  * often you played it, the most used first), style (html: the courses that fit how you play) }. A row and a course of
  * your style are buttons with data-open="<course id>".
  */
@@ -217,17 +217,7 @@ export async function yourRepertoire(deps) {
       <span class="course-go" aria-hidden="true">›</span>
     </button>`;
   });
-  return { streak: rows.length ? streakCard() : "", rows, style: forYourStyle(all) };
-}
-
-// ---- The daily streak: a flame, the days in a row, and the last seven days.
-const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
-function streakCard(s = streak()) {
-  return `<div class="card course-streak${s.today ? " lit" : ""}">
-    <div class="streak-count">${FLAME}<span><b>${s.count}</b> ${s.count === 1 ? "day" : "days"}</span></div>
-    <ol class="streak-week">${s.week.map((d) => `<li class="${d.done ? "done" : ""}${d.today ? " today" : ""}${d.future ? " future" : ""}"><i></i><span>${d.letter}</span></li>`).join("")}</ol>
-    ${s.best > s.count ? `<span class="streak-best">Best ${s.best}</span>` : ""}
-  </div>`;
+  return { rows, style: forYourStyle(all) };
 }
 
 function card(course) {
@@ -3313,8 +3303,7 @@ function finish(o) {
     after = clean ? `Next review in ${inWords(r.wait)}.` : `Back in ${inWords(r.wait)}.`;
   }
   run.results.push({ line, clean, slips: learning ? 0 : o.slips });
-  const day = practised(run.course.id);
-  if (day.grew) after += ` <span class="streak-chip">${FLAME}${day.count} ${day.count === 1 ? "day" : "days"}</span>`;
+  practised(run.course.id);
   const last = run.pos + 1 >= run.lines.length;
   document.getElementById("prompt").remove();
   app.setNote("");
@@ -3431,7 +3420,7 @@ function summary() {
       ${boardRow(r.results.map(({ line, slips }) => ({ fen: fenAt(line, line.moves.length), side: line.me, last: squares(line.moves[line.moves.length - 1].uci),
         word: `${esc(line.name)}${slips ? `<b>${plural(slips, "slip")}</b>` : ""}` })))}
       <button class="btn spaced" id="to-course">${r.home ? esc(r.home.label) : "Back to the course"}</button>
-    </div>${streakCard()}`;
+    </div>`;
   document.getElementById("to-course").onclick = () => (r.home ? r.home.go() : showCourse(app, r.course.id));
 }
 
@@ -3613,7 +3602,7 @@ function quizSummary(r) {
       ${boardRow(z.missed.map((q) => missedPicture(q, r.course)), true)}
       <button class="btn spaced" id="quiz-more">${more ? "More questions" : "Again"}</button>
       <button class="btn quiet" id="to-course">${home ? esc(home.label) : z.kind === "replies" ? "Back to the replies" : "Back to the course"}</button>
-    </div>${streakCard()}`;
+    </div>`;
   document.getElementById("quiz-more").onclick = () => startQuiz(r.course, z.all, z.kind);
   document.getElementById("to-course").onclick = () => (z.kind === "replies" ? showTree(r.course) : showCourse(app, r.course.id));
 }

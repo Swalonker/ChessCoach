@@ -16,7 +16,8 @@
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
 import { logAttempt } from "./traininglog.js?v=20261231m";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261231m";
+import { START as FIRST, loadIndex, loadCourse, known } from "./courses.js?v=20261231m";
+import { trained } from "./streak.js?v=20261231m";
 import { Position } from "./position.js?v=20261231m";
 
 const KEY = "chess-coach.routine";
@@ -477,7 +478,7 @@ export function createRoutine(deps) {
   function dayDone() {
     const had = read();
     write({ ...had, days: [...new Set([...(had.days || []), dayOf()])].slice(-28), day: dayOf(), level: clamp(Math.round((s.level + s.peak) / 2), 1, LEVELS), last: { mood: mood(), elo: gameElo(), at: Date.now() } });
-    practised("");
+    trained();
   }
 
   function game() {

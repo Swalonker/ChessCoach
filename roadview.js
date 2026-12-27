@@ -15,7 +15,7 @@
 // Markup (style.css, block "the Road to 2000"):
 //   .road-side    the title, the rating and the staircase: his painting with the way up its stairs, the six stages beside it
 //   .road-main    today's steps, and the stage that is open: its forks (openings to pick from) and its stops in order
-//   .road-today   today: the streak, the week, and the three steps as tiles
+//   .road-today   today: the three steps as tiles
 //   .road-tile    one stop: what kind it is, a board, its name
 //   .road-skills  the four skills of the open stage, each as wide as its part of it
 //   .road-foes    what your opponents play at the open stage (foes.js), a board per variation: their move in
@@ -48,7 +48,6 @@ const KIND = { tactic: "Tactic", endings: "Endgame", book: "Book", course: "Book
 // Two steps of one day are of two kinds: a book and a course are one kind, and so are the two sorts of fork.
 const FAMILY = { tactic: "tactic", endings: "endings", book: "book", course: "book", puzzles: "puzzles", openings: "opening", lines: "opening", plan: "plan", foe: "opening" };
 const PORTION = 5;          // puzzles of a theme that make a day's step
-const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
 const STAGE_KEY = "chess-coach.road.stage";     // the stage that is open, for this visit
 // The way up the stairs of the painting (art/road-stairs.webp, the road's own copy of the picture that
 // came with the home page's card), from the open book to the king, in percent
@@ -421,12 +420,11 @@ function dayTile(m, step, no, next) {
       ${bar(stop.part, stop.done)}<b>${esc(name)}</b>${sub ? `<small${gain ? ' class="gain"' : ""}>${esc(sub)}</small>` : ""}
     </button>`;
 }
-// The streak (the same one as on the Courses page), this week's days, and the day's steps; the first that is open is marked.
+// The day's steps; the first that is open is marked.
 function todayHtml(m, d) {
-  const s = d.streak, open = d.steps.findIndex((step) => !step.done), no = d.steps.length + 1;
-  return `<section class="road-today card${s.today ? " lit" : ""}">
-      <header class="road-today-head"><h3>Today${app.newTag("road-daily")}</h3><span class="road-flame" title="Days in a row">${FLAME}<b>${s.count}</b></span>
-        <ol class="streak-week">${s.week.map((w) => `<li class="${w.done ? "done" : ""}${w.today ? " today" : ""}${w.future ? " future" : ""}"><i></i><span>${w.letter}</span></li>`).join("")}</ol></header>
+  const open = d.steps.findIndex((step) => !step.done), no = d.steps.length + 1;
+  return `<section class="road-today card">
+      <header class="road-today-head"><h3>Today${app.newTag("road-daily")}</h3></header>
       <div class="road-tiles road-day">${d.steps.map((step, k) => dayTile(m, step, k + 1, k === open)).join("")}
         <button class="road-tile routine${d.routine ? " done" : ""}${open < 0 && !d.routine ? " next" : ""}" data-road-routine>
           <span class="road-tag"><i class="road-no">${d.routine ? "✓" : no}</i><span class="road-kind">Play</span></span>

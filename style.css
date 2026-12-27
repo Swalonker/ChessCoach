@@ -1591,23 +1591,20 @@ button.scenario .count.done { color: #74b37d; }
 .q-story p { margin: 0; font-size: 0.86rem; line-height: 1.4; }
 .q-story .q-style { margin-top: 6px; color: var(--muted); font-style: italic; }
 @media (min-width: 700px) { .q-story { grid-template-columns: 128px minmax(0, 1fr); } .q-story img { width: 128px; } }
-/* courses: the daily streak */
-.course-streak { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
-.streak-count { display: flex; align-items: center; gap: 8px; font-size: 1rem; color: var(--muted); }
-.streak-count b { font-family: var(--display); font-size: 1.7rem; color: var(--text); margin-right: 2px; }
-.flame { width: 26px; height: 26px; fill: var(--card-edge); flex: none; }
-.course-streak.lit .flame, .streak-chip .flame { fill: #e8913a; }
+/* Your streak, a row of the card on top of your profile (streak.js). */
+.player-streak { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--card-edge); }
+.streak-count { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+.streak-count b { font-family: var(--display); font-size: 1.35rem; color: var(--text); margin-right: 2px; font-variant-numeric: tabular-nums; }
+.flame { width: 22px; height: 22px; fill: var(--card-edge); flex: none; }
+.player-streak.lit .flame { fill: #e8913a; }
 .streak-week { display: flex; gap: 6px; list-style: none; margin: 0 0 0 auto; padding: 0; }
 .streak-week li { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.7rem; color: var(--muted); }
 .streak-week i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--card-edge); }
 .streak-week li.done i { background: #e8913a; border-color: #e8913a; }
 .streak-week li.today span { color: var(--text); font-weight: 700; }
 .streak-week li.today:not(.done) i { border-color: #e8913a; }
-.streak-best { flex-basis: 100%; font-size: 0.8rem; color: var(--muted); margin-top: -6px; }
-.streak-chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 8px 1px 5px; border-radius: 999px;
-  font-size: 0.85rem; font-weight: 700; color: #e8913a; background: rgba(232, 145, 58, 0.14); vertical-align: 1px; }
-.streak-chip .flame { width: 15px; height: 15px; }
 .streak-week li.future i { border-style: dashed; opacity: 0.6; }
+.streak-best { font-size: 0.8rem; color: var(--muted); }
 /* courses: your repertoire */
 .my-rep { padding-top: 6px; padding-bottom: 6px; }
 button.rep-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; margin: 0; background: none; border: 0;
@@ -1615,8 +1612,6 @@ button.rep-row { display: flex; align-items: center; gap: 12px; width: 100%; pad
 button.rep-row:last-child { border-bottom: 0; }
 .rep-cover { flex: 0 0 52px; }
 .rep-cover .mini-board { box-shadow: 0 0 0 2px #4a3524; }
-/* The wide layout stacks card contents; the streak stays one row. */
-#app[data-view] #view > div.card.course-streak { flex-direction: row !important; }
 .rep-what { flex: 1; min-width: 0; display: grid; grid-template-columns: 64px 1fr; align-items: center; column-gap: 10px; row-gap: 4px; }
 .rep-what b { grid-column: 1 / -1; font-size: 1rem; }
 .rep-bar { height: 6px; border-radius: 3px; background: var(--card-edge); overflow: hidden; }
@@ -3229,16 +3224,12 @@ button.rung { font: inherit; border-left: 0; border-right: 0; border-bottom: 0; 
 .road-rung.on { background: rgba(207, 168, 90, 0.14); }
 @media (hover: hover) { .road-rung:hover { background: rgba(207, 168, 90, 0.2); } .road-me:hover { border-color: var(--accent); } .road-spot:not(.now):hover { border-color: #f0c86e; } }
 
-/* Today: the day's steps, the days in a row and the week. */
+/* Today: the day's steps. */
 .road-today.card { display: grid; gap: 10px; padding: 10px 12px 12px; border-color: var(--accent); }
 .road-today-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .road-today-head h3 { margin: 0; font-family: var(--display); font-size: 1.12rem; }
-.road-flame { display: inline-flex; align-items: center; gap: 3px; font-size: 0.95rem; color: var(--muted); }
-.road-flame .flame { width: 18px; height: 18px; }
-.road-today.lit .road-flame { color: var(--text); }
-.road-today.lit .road-flame .flame, .rec-road.lit .flame { fill: #e8913a; }
+.rec-road.lit .flame { fill: #e8913a; }
 .road-tiles.road-day { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 360px) { .road-today .streak-week { gap: 3px; } .road-today-head { gap: 6px; } }
 .road-coach { display: block; aspect-ratio: 1; }
 .road-coach img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .road-tile small.gain { color: var(--bad); font-weight: 600; }
@@ -4465,7 +4456,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .st-weeks .st-lab { font-size: 0.68rem; }
 }
 
-/* The page of the daily routine (routineview.js): what comes next, the coach with your days in a row, the six steps. */
+/* The page of the daily routine (routineview.js): what comes next, the coach, the six steps. */
 .routine-board .category:empty { display: none; }
 .rt-page { display: grid; gap: 16px; }
 .rt-page > .card { margin: 0; }
@@ -4480,21 +4471,17 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .rt-now .pz-level { padding-bottom: 10px; }
 .rt-steps .done .rt-no { background: var(--good); color: var(--accent-ink); }
 .rt-steps .next .rt-no { background: var(--accent); color: var(--accent-ink); }
-.rt-coach { display: grid; grid-template: "face say" 1fr "face week" auto "squares squares" auto / 116px minmax(0, 1fr); gap: 12px 18px; }
+.rt-coach { display: grid; grid-template: "face say" 1fr "squares squares" auto / 116px minmax(0, 1fr); gap: 12px 18px; }
 .rt-face { grid-area: face; align-self: start; aspect-ratio: 1; }
 .rt-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .rt-coach .routine-say { grid-area: say; margin: 0; }
 .rt-coach .walk-say { margin: 0; width: fit-content; }
 .rt-coach .walk-say::before { top: 14px; left: -12px; width: 13px; height: 17px; clip-path: polygon(100% 0, 0 40%, 100% 100%); }
-.rt-week { grid-area: week; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
-.rt-week .streak-week { margin: 0; }
 @media (max-width: 600px) {
   .rt-steps .path-tile b { font-size: 0.8rem; white-space: nowrap; }
   .rt-no { min-width: 16px; height: 16px; margin-right: 4px; border-radius: 4px; font-size: 0.66rem; }
 }
 @media (max-width: 374px) { .rt-steps .path-tile b { font-size: 0.7rem; } .rt-no { min-width: 13px; height: 13px; margin-right: 3px; font-size: 0.56rem; } }
-.rt-week.lit .road-flame { color: var(--text); }
-.rt-week.lit .flame { fill: #e8913a; }
 .rt-coach .switch-row { grid-area: squares; margin: 0; }
 @media (hover: hover) {
   .rt-steps .path-tile:hover b { color: var(--accent); }
@@ -4504,7 +4491,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .rt-page { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rt-steps { grid-column: 1 / -1; order: 1; }
   .rt-steps .path-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-  .rt-coach { grid-template: "face say" 1fr "face week" auto "face squares" auto / 180px minmax(0, 1fr); }
+  .rt-coach { grid-template: "face say" 1fr "face squares" auto / 180px minmax(0, 1fr); }
 }
 
 /* The welcome of a first visit (first.js) and the question for an account (wall.js) */
