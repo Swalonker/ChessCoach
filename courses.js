@@ -10,9 +10,10 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-import { logAttempt } from "./traininglog.js?v=20261231m";
-import { british } from "./pieces.js?v=20261231m";
-const V = "20261231m";
+import { logAttempt } from "./traininglog.js?v=20261231u";
+import { british } from "./pieces.js?v=20261231u";
+import { pace } from "./adapt.js?v=20261231u";
+const V = "20261231u";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -77,10 +78,12 @@ export function learned(id, now = Date.now(), course = "") {
 export function reviewed(id, clean, now = Date.now(), course = "") {
   const all = read();
   const b = clean ? Math.min(TOP, ((all[id] && all[id].b) || 0) + 1) : 1;
-  all[id] = { b, d: now + WAIT[b] };
+  // From the third box on the wait follows your own pace (adapt.js): shorter for who learns by repeating, longer for who keeps it.
+  const wait = b > 2 ? Math.round(WAIT[b] * pace()) : WAIT[b];
+  all[id] = { b, d: now + wait };
   write(all);
   logAttempt("course", course ? course + "/" + id : id, clean);
-  return { box: b, wait: WAIT[b] };
+  return { box: b, wait };
 }
 
 /** How far you are with a course. */

@@ -7,14 +7,14 @@
 // others, a part that does not move shares them with the one that may be behind it, and a theme you missed comes back on
 // the next day. app.js trains the theme of the day (startRoutine).
 
-import { SKILL_NAMES } from "./skilltiles.js?v=20261231m";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261231u";
 
 const KEY = "chess-coach.week";           // { start: "2026-12-26", days: [theme or null] }: the days up to today
 export const HABIT = "habit";
 const DAYS = 7;
 const PART = new Map(SKILL_NAMES);
-// Which part of the list a day is about, the weakest being 0. The habit has a day of its own.
-const ORDER = [0, 1, HABIT, 0, 2, 1, 3];
+// The habit has a day of its own, the third.
+const HABIT_DAY = 2, MOST = 3;
 // Without games to go by: every part once, and tactics and endgames again. The puzzles of each, and a position.
 const ANYONE = [["openings", "opening"], ["tactics", "fork"], ["endgames", "endgame"], ["loose", "hangingPiece"], ["plans", "plan-king"], ["tactics", "pin"], ["endgames", "pawnEndgame"]];
 
@@ -33,11 +33,13 @@ function write(v) {
 const themeOf = (p, piece, rank) => ({ key: p.key, part: PART.get(p.key), name: piece.name === "Other openings" ? "" : piece.name, side: piece.side, set: piece.set, ids: piece.ids, courses: piece.courses, pic: piece.pic,
   rating: p.rating, lowest: rank === 0, up: (p.trend || {}).state === "better" });
 
-/** The themes of seven days, the one that matters most first. `weak` = weakParts() of today.js, `habit` = { title, ids, pic, share } or null. */
-export function themes(weak, habit) {
+/** The themes of seven days, the one that matters most first. `weak` = weakParts() of today.js, `habit` = { title, ids, pic, share } or null, `behind(key)` = points a part is behind in the training (optional). */
+export function themes(weak, habit, behind) {
   if (!weak.length) return ANYONE.map(([key, set]) => ({ key, part: PART.get(key), set, ids: [], courses: [] }));
   // What training is lifting waits behind the rest.
   const lifted = (p) => ((p.trend || {}).state === "better" ? 1 : 0), list = [...weak].sort((a, b) => lifted(a) - lifted(b));
+  const order = spread(list, habit ? DAYS - 1 : DAYS, behind);
+  if (habit) order.splice(HABIT_DAY, 0, HABIT);
   const had = {}, lowest = weak.reduce((a, b) => (b.exact < a.exact ? b : a));
   const day = (p) => {
     const n = had[p.key] = (had[p.key] || 0) + 1, t = p.trend || {};
@@ -46,15 +48,37 @@ export function themes(weak, habit) {
     const at = other || p, pieces = at.works && at.works.length ? at.works : [at.work];
     return { ...themeOf(at, pieces[(n - 1) % pieces.length], at === lowest ? 0 : 1), ...(other ? { instead: PART.get(p.key) } : {}) };
   };
-  return ORDER.map((n) => (n === HABIT ? (habit ? { key: HABIT, part: "Your habit", name: habit.title, ids: habit.ids || [], pic: habit.pic, share: habit.share, courses: [] } : day(list[2 % list.length])) : day(list[n % list.length])));
+  return order.map((p) => (p === HABIT ? { key: HABIT, part: "Your habit", name: habit.title, ids: habit.ids || [], pic: habit.pic, share: habit.share, courses: [] } : day(p)));
+}
+
+// How many of `n` days each part gets: by how far it is behind your best part, and by the slips you make in it in the training
+// itself (`behind(key)`: points on top, adapt.js). A part that is well ahead gets none, no part more than three; a part your
+// training is lifting counts half. Then the days are set so that the same part does not come twice in a row.
+function spread(list, n, behind = () => 0) {
+  const best = Math.max(...list.map((p) => p.exact));
+  const weight = list.map((p) => Math.max(10, best - p.exact + 60 + behind(p.key)) * ((p.trend || {}).state === "better" ? 0.5 : 1));
+  const days = list.map(() => 0), most = Math.max(MOST, Math.ceil(n / list.length));
+  for (let left = n; left > 0; left--) {
+    // The next day goes to the part that has the fewest for its weight.
+    const i = weight.reduce((at, w, k) => (days[k] < most && (at < 0 || (days[k] + 1) / w < (days[at] + 1) / weight[at]) ? k : at), -1);
+    days[i] += 1;
+  }
+  const out = [];
+  for (let last = -1; out.length < n;) {
+    const i = days.reduce((at, d, k) => (d > 0 && k !== last && (at < 0 || d > days[at]) ? k : at), -1), pick = i < 0 ? last : i;
+    days[pick] -= 1;
+    out.push(list[pick]);
+    last = pick;
+  }
+  return out;
 }
 
 /**
  * Your week: { days: [{ date (a Date), state: "done" | "missed" | "today" | "next", theme (null: not planned then) }], today: its theme }.
  * `trained(day)`: was there training on that day ("2026-12-26")? `begun`: today's training is under way or done, so its theme stays.
  */
-export function week({ weak, habit, trained, begun, now = new Date() }) {
-  const today = dayOf(now), queue = themes(weak, habit);
+export function week({ weak, habit, trained, begun, behind, now = new Date() }) {
+  const today = dayOf(now), queue = themes(weak, habit, behind);
   let kept = read(), at = kept ? between(kept.start, today) : -1;
   if (!(at >= 0 && at < DAYS)) { kept = { start: today, days: [] }; at = 0; }
   const same = (a, b) => a.key === b.key && a.name === b.name;
