@@ -985,7 +985,7 @@ async function homeRecommend() {
   let skills = state.games.length ? knownSkills() : null;
   // His king picture (Sebastian, 2026-12-24: "more simple and modern"): the wide one on a computer, beside the
   // button; the tall one on a phone, above it.
-  box.innerHTML = `${state.games.length ? `<div class="td-first"><h3 class="td-based">Based on your games</h3><div id="rec-skills">${ratingTiles(skills)}</div></div>` : ""}<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
+  box.innerHTML = `${state.games.length ? `<div class="td-first"><div id="rec-skills">${ratingTiles(skills)}</div></div>` : ""}<div class="rec-top"><picture><source media="(max-width: 959.98px) and (min-height: 500.02px), (max-width: 959.98px) and (orientation: portrait)" srcset="art/home-banner-phone.webp?v=${ART_V}" width="1200" height="2133"><img class="rec-banner" src="art/home-banner.webp?v=${ART_V}" alt="" width="2400" height="1350" onerror="this.remove()"></picture>
     <div id="today"></div></div>
     ${state.games.length ? "" : `<h3 class="td-based">Pick a skill</h3>${`<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}`}`;
   const draw = mountToday(document.getElementById("today"), today, () => skills);
