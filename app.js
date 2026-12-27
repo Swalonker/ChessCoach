@@ -3446,6 +3446,56 @@ async function analyseGames(games, player, nodes, signal, onProgress, onRecord) 
   return { unsaved, records };
 }
 
+// ------------------------------------------------------------ every older game, in the background (backfill.js)
+// An import shows your newest games at once; the rest is analysed while the site is open, and nothing on the page says so.
+// On a computer a few engines of their own do it; where cores are scarce the coach's engine does, between your moves.
+const quietEngines = [];
+let boardTouched = 0, lastTouched = Date.now(), backfill = null;
+document.addEventListener("pointerdown", (e) => { lastTouched = Date.now(); if (e.target.closest && e.target.closest(".board-wrap")) boardTouched = lastTouched; }, { passive: true, capture: true });
+document.addEventListener("keydown", () => { lastTouched = Date.now(); }, { passive: true, capture: true });
+// How many engines: half the cores while you use the site, all but one when it has been left alone for a minute
+// or stands in a tab behind another. A phone gets one, and so does a laptop on its battery (backfill.js).
+function quietPool() {
+  const cores = navigator.hardwareConcurrency || 2, phone = window.matchMedia("(pointer: coarse)").matches;
+  if (cores < 4) return Object.assign([state.engine], { shared: true });
+  const alone = document.hidden || Date.now() - lastTouched > 60000;
+  const want = phone ? 1 : alone ? Math.min(6, cores - 1) : Math.min(3, Math.floor(cores / 2));
+  while (quietEngines.length < want) quietEngines.push(new core.Engine(20000));
+  return quietEngines.slice(0, want);
+}
+async function analyseQuietly(game, player, engine, signal) {
+  const id = core.gameId(game), games = state.games, known = () => state.games.some((g) => g.id === id);
+  if (known()) return false;
+  let looks = null;
+  const record = await core.analyseGame(game, player, engine, SPEEDS.fast, { signal, onLooks: (all) => { looks = all; } });
+  if (!record || known() || state.games !== games || signal.aborted) return false;       // someone else logged in meanwhile
+  record.back = 1;                         // an old game: it is not news at your next visit (advice.sinceLastTime)
+  for (const m of record.mistakes) m.idea = [core.IDEA_RULES, core.clearIdea(m)];       // so pages need not work it out for thousands of games
+  state.games.push(record);
+  await persist(() => state.store.saveGame(record));
+  await keepLooks(record.id, looks);
+  return true;
+}
+function startBackfill() {
+  if (backfill) backfill.stop();
+  backfill = null;
+  import("./backfill.js?v=20261231z").then((m) => {
+    if (backfill) return;
+    backfill = m.startBackfill({
+      core, download,
+      allowed: canFetch,
+      accounts: yourAccounts,
+      known: () => new Set(state.games.map((g) => g.id)),
+      busy: () => Boolean(state.importing),
+      active: () => Date.now() - boardTouched < 20000,
+      engines: quietPool,
+      analyse: analyseQuietly,
+      batch() {},
+    });
+    window.e4c5Backfill = backfill;        // for a look from the console: e4c5Backfill.state()
+  }, () => {});
+}
+
 async function runImport(games, player, nodes) {
   const first = !state.games.length, controller = new AbortController();
   state.importing = controller;
@@ -10652,6 +10702,7 @@ function openSettings(section) {
     showSettings({ view, setNav, toast, account, openAbout, aboutMe, drawAccount, section, open: openSettings,
       games: () => state.games, accounts: yourAccounts, siteName, version: VERSION, tour: routes.on && openTour,
       importGames: () => { window.scrollTo(0, 0); go(() => showProfile("overview")); },
+      background: canFetch() ? { on: () => readJson("chess-coach.background", true) !== false, set: (on) => writeJson("chess-coach.background", Boolean(on)) } : null,
       install: { way: () => routes.on && asApp.way(), go: () => asApp.install(track) } });
   }, "/settings");
 }
@@ -11159,6 +11210,7 @@ function openScout() {
         state.seenBefore = null;
         state.open.clear();
         if (state.importing) state.importing.abort();       // those games belong to someone else
+        if (backfill) startBackfill();
       } else if (what.stats) startDay();
       fillOptions();
       if (!window.chessCoachStarted || state.puzzle || state.importing || (routes.on && routes.here.deep) || !document.querySelector('#app[data-view="home"]')) return;
@@ -11198,4 +11250,6 @@ function openScout() {
   if (early.tap) { const tap = early.tap; early.tap = null; tap.click(); }
   setTimeout(() => (window.requestIdleCallback || setTimeout)(() => coursesView().catch(() => {})), 2000);
   setTimeout(renewKinds, 4000);
+  synced.then(startBackfill);
+  synced.then(() => setTimeout(() => account.catchUpLooks(), 15000));
 })();

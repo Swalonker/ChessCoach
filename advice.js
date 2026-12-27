@@ -979,8 +979,9 @@ export function sinceLastTime(games, seen) {
   if (!games.length) return null;
   let fresh, older, firstLook = false;
   if (seen) {
-    fresh = games.filter((g) => !seen.has(g.id));
-    older = games.filter((g) => seen.has(g.id));
+    const had = (g) => seen.has(g.id) || Boolean(g.back);      // back: an old game, analysed in the background (backfill.js)
+    fresh = games.filter((g) => !had(g));
+    older = games.filter(had);
   } else {
     firstLook = true;
     const sorted = games.slice().sort(byDate);

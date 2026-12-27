@@ -75,6 +75,7 @@ async function localStore() {
     // What Stockfish saw in a game (core.packLooks), so that its review opens at once. It stays on this device.
     looks: (id) => request(tx("meta", "readonly").get(`looks.${id}`)),
     saveLooks: (id, text) => request(tx("meta", "readwrite").put(text, `looks.${id}`)),
+    looksIds: async () => (await request(tx("meta", "readonly").getAllKeys(IDBKeyRange.bound("looks.", "looks.\uffff")))).map((key) => String(key).slice(6)),
     // Empties this browser's archive, for when a different account logs in here.
     clear: () => Promise.all([request(tx("games", "readwrite").clear()), request(tx("meta", "readwrite").clear())]),
   };

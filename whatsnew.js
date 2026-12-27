@@ -209,6 +209,7 @@ export const NEW = [
 const ALSO = [
   ["2026-12-27", "routine", "The bar of today's training shows the step you are on as one light bar"],
   ["2026-12-27", "coach", "On a computer your coach is a bigger picture"],
+  ["2026-12-27", "profile", "All your older games are analysed in the background while the site is open, the newest first (Settings: Games)"],
   ["2026-12-27", "home", "On a phone: tidier rating tiles, and an iPhone no longer zooms in when you tap a text field"],
   ["2026-12-27", "routine", "Today's training fits itself to you: more of the part you slip in, and what you miss comes back the next day"],
   ["2026-12-27", "profile", "The champion you play like is a bigger picture"],

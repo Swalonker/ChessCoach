@@ -982,7 +982,9 @@ const DAY_MS = 24 * 3600 * 1000;
  */
 const WINS = 2;
 const clear = new WeakMap();
+export const IDEA_RULES = 1;          // raise it when ideaPlies changes: what a game keeps (m.idea) is then worked out anew
 export function clearIdea(m) {
+  if (Array.isArray(m.idea) && m.idea[0] === IDEA_RULES) return m.idea[1];       // kept with a game analysed in the background
   if (!clear.has(m)) {
     let plies = 0;
     try { plies = ideaPlies(m); } catch (err) { /* a position that cannot be read is no puzzle */ }
