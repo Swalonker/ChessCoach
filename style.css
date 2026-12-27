@@ -5124,3 +5124,14 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .end-faces .q-face { box-shadow: none; margin-left: 4px; }
 .say-chip .q-face:has(> .coach-card), .tt .tw .q-face:has(> .coach-card) { border: 0; box-shadow: none; }
 @media (min-width: 960px) { .st-pair > .st-clock { align-self: start; } .st-pair > .st-clock > h3 + .st-cols { flex: none; } }
+/* On a computer the coach's card is bigger: it is a whole card now, not a round face (Sebastian, 2026-12-27). */
+@media (min-width: 960px) {
+  .course-board .course-coach, .tp-side .course-coach, .q-chapter .walk-coach { --coach-face: 132px; }
+  .tr-side .course-coach { --coach-face: 120px; }
+  .hb-ask .course-coach, .pick-now { --coach-face: 112px; }
+  .quiz-why, .dq .quiz-why { --coach-face: 84px; }
+  #app[data-board] { --coach-face: 104px; }
+  [data-board] .course-board .course-coach, [data-board] .tr-side > .tr-coach:not([hidden]) { --coach-face: 88px; }
+  .me-like { grid-template-columns: 156px minmax(0, 1fr); }
+}
+@media (min-width: 960px) and (min-height: 700px) { [data-board] .course-board .course-coach, [data-board] .tr-side > .tr-coach:not([hidden]) { --coach-face: 124px; } }

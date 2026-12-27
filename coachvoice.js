@@ -5,7 +5,7 @@
 // A line has a recording when tools/coach_audio.py made one: voice/coach/<coach>/<key>.mp3, with the
 // keys that exist in voice/coach/<coach>.json. Words without a recording are simply not said.
 
-const V = "20261231u";
+const V = "20261231x";
 const KEY = "chess-coach.coach-voice";      // false once you switched the voice off; goes along with your account
 const lists = new Map();                    // coach id -> promise of the Set of keys that are recorded
 let sound = null, said = "", turn = 0;
