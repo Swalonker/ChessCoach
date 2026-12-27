@@ -195,6 +195,7 @@ export const NEW = [
   { id: "settings-page", date: "2026-12-26", view: "home", title: "Settings have a page of their own, with a search box" },
   { id: "one-plan", date: "2026-12-26", view: "profile", title: "Your plan follows your weakest parts, plans and openings included" },
   { id: "your-week", date: "2026-12-26", view: "home", title: "Home: Onward and Play, and a week of training that changes with what helps you" },
+  { id: "recap", date: "2026-12-27", view: "home", title: "Your week, looked back on: what you trained and what your games show" },
   { id: "one-button", date: "2026-12-26", view: "home", title: "Home: one button for today's training, then your game, with your plan and the reason for each step" },
   { id: "gems", date: "2026-12-26", view: "profile", title: "Your brilliant and tricky moves have a sign, in Recent games and in the game review" },
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
@@ -206,6 +207,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-27", "coach", "On a computer your coach is a bigger picture"],
   ["2026-12-27", "profile", "All your older games are analysed in the background while the site is open, the newest first (Settings: Games)"],
   ["2026-12-27", "home", "On a phone: tidier rating tiles, and an iPhone no longer zooms in when you tap a text field"],
   ["2026-12-27", "routine", "Today's training fits itself to you: more of the part you slip in, and what you miss comes back the next day"],

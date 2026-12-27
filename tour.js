@@ -2,9 +2,9 @@
 // opens the page behind it, rings its tab, and says in small pictures what is under it. The last step asks where to start.
 //   startTour(app)  app: go(view) opens a page, start: { games, lines, road } do what the last step offers,
 //                   hasGames, track, done() (closed on the way)
-import { boardRow } from "./pieces.js?v=20261231x";
+import { boardRow } from "./pieces.js?v=20261231y";
 
-const V = "20261231x";
+const V = "20261231y";
 const BLUE = "#5b9ae0", ORANGE = "#e9963e", GREEN = "#74b37d";
 const board = (name, what, fen, marks = [], more = {}) => ({ fen: `${fen} w - - 0 1`, side: "w", marks, word: `<b>${name}</b>${what}`, ...more });
 const picture = (name, what, src) => ({ src, name, what });
