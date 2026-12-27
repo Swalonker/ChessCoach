@@ -942,6 +942,12 @@ function openImprove(part = null) {
   state.tactics = null;
   later(skillsCode, ({ showImprove }) => showImprove(improveDeps(part), part), part ? `/improve/${part}` : "/improve");
 }
+// Your week, looked back on (e4c5.org/recap, recapview.js): what you trained, the games you played, and what they show.
+function openRecap() {
+  state.puzzle = null;
+  state.replay = null;
+  later(() => import("./recapview.js?v=20261231x"), ({ showRecap }) => showRecap({ ...improveDeps(), skills: knownSkills, train: () => go(() => startRoutine("home")) }), "/recap");
+}
 // What that page and the card of what changed in your games (on the home page too) open.
 function improveDeps(part = null) {
   const back = (key, name) => ({ name, go: () => (routes.on ? history.back() : openImprove(key)) });
@@ -1086,6 +1092,7 @@ function mountToday(card, today, skills = knownSkills, button = true) {
   Promise.resolve(known).then(() => todaysOpening(roadFor(week.today))).then((found) => { opening = found; draw(); }).catch(() => {});
   card.onclick = (e) => {
     const step = e.target.closest("[data-today]"), pressed = e.target.closest("#today-go, #today-play"), day = e.target.closest("[data-day]"), part = e.target.closest("[data-part]"), way = e.target.closest("[data-road]"), at = today.turn(state.games.length);
+    if (e.target.closest("[data-recap]")) { track("today-recap"); window.scrollTo(0, 0); return go(openRecap); }
     if (!step && !pressed && !day && !part && !way) return;
     const top = () => window.scrollTo(0, 0), train = (n) => { track("today-train"); top(); go(() => startRoutine("home", n)); };
     // A game on your own site opens beside this page (the button is a link); here the button then waits for that game.
@@ -2470,7 +2477,7 @@ function setNav(current, opts) {
   if (!opts || !opts.deep) nameTab(opts && opts.name);
   if (ENGINE_VIEWS.includes(current)) warmEngine();
   for (const button of document.querySelectorAll("#nav button[data-view]")) {
-    button.classList.toggle("current", button.dataset.view === (["improve", "settings"].includes(current) ? "profile" : current));      // What to improve is reached from there
+    button.classList.toggle("current", button.dataset.view === (["improve", "settings"].includes(current) ? "profile" : current === "recap" ? "home" : current));      // What to improve is reached from there
   }
   for (const [id, , views] of MENUS) {
     const tab = document.getElementById(id);
@@ -2507,7 +2514,7 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", improve: "improve", road: "road", puzzles: "puzzles", winning: "winning", drill: "drill", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", improve: "improve", recap: "recap", road: "road", puzzles: "puzzles", winning: "winning", drill: "drill", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", profile: "profile", news: "media", account: "account", settings: "settings" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
@@ -2618,6 +2625,7 @@ function openRoute(r) {
   else if (r.view === "settings") go(() => openSettings(r.sub));
   else if (r.view === "profile" && r.tab) { go(() => showProfile(r.tab)); }
   else if (r.view === "improve") go(() => openImprove(r.sub));
+  else if (r.view === "recap") go(openRecap);
   else if (r.view === "endgames" && r.sub) go(() => openEndgames(r.sub));
   else if (r.sub && r.view === "openings") go(() => openOpenings(r.sub));
   else if (r.view === "puzzles" && r.sub) go(() => openRun(r.sub));
@@ -2628,7 +2636,7 @@ function openRoute(r) {
 }
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
-const PAGE_NAMES = { improve: "What to improve", road: "Road to 2000", puzzles: "Puzzles", drill: "Opening drill", winning: "Who is winning?", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
+const PAGE_NAMES = { improve: "What to improve", recap: "Your week", road: "Road to 2000", puzzles: "Puzzles", drill: "Opening drill", winning: "Who is winning?", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
   board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", profile: "Profile", settings: "Settings", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
