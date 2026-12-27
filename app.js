@@ -1064,7 +1064,7 @@ async function mountFacts(box) {
 function mountToday(card, today, skills = knownSkills, button = true) {
   const spots = state.games.length ? weakSpots(state.games) : null, newest = state.games.slice().sort(byNewest), site = playSite();
   const now = roadStanding(state.games), road = { rating: now && now.rating, signs: roadSigns(now ? now.site : site) };
-  let opening = null, week = null;
+  let opening = null, week = null, more = null;
   const plan = () => {
     const at = today.turn(state.games.length), mine = ownPicture(today), weak = today.weakParts(state.games.length ? skills() : null), habits = spots ? knownHabits() : null;
     let game = null;
@@ -1074,7 +1074,8 @@ function mountToday(card, today, skills = knownSkills, button = true) {
     }
     const plan = dayTheme(today, state.games.length ? skills() : null), work = plan.today.pic || (weak[0] && weak[0].work.pic);
     week = plan;
-    return today.todayHtml({ turn: at, week, works: today.works(state.games.length ? skills() : null), site, game, button, road, tag: newTag(button ? "one-button" : "one-plan"),
+    more = today.nextPart(weak, week.today.key);
+    return today.todayHtml({ turn: at, week, more, works: today.works(state.games.length ? skills() : null), site, game, button, road, tag: newTag(button ? "one-button" : "one-plan"),
       why: today.reasons({ spots, habit: habits && habits.list[0], opening, weak: withDay(today, week.today, weak), games: newest }),
       pics: { ...(opening ? { 0: linePicture(opening) } : {}), ...(work && work.uci ? { 3: { fen: work.fen, side: work.side, last: [], hits: [work.uci] } } : {}), ...(mine ? { [OWN_STEP]: mine } : {}) } });
   };
@@ -1107,7 +1108,12 @@ function mountToday(card, today, skills = knownSkills, button = true) {
     if (pressed.id === "today-play") return played();
     if (at === "train" || at === "play") {
       firstStep();
-      if (at === "play") startOver();                 // the day is done: another round
+      if (at === "play" && more) {                    // the day is done: on to the next part of your game that asks for work
+        const key = more.key;
+        track("today-more"); today.wentOn(); top();
+        return go(() => openImprove(key));
+      }
+      if (at === "play") startOver();                 // nothing is known of your game yet: another round
       return train();
     }
     if (at === "load") return loadPlayed(pressed);

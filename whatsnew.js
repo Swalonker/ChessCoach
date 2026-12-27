@@ -205,6 +205,7 @@ export const NEW = [
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
   ["2026-12-27", "routine", "Today's training fits itself to you: more of the part you slip in, and what you miss comes back the next day"],
+  ["2026-12-27", "profile", "The champion you play like is a bigger picture"],
   ["2026-12-27", "profile", "A tap on a game in your list opens its review at once"],
   ["2026-12-27", "books", "New voices read Chess Fundamentals (the whole book) and part one of My System"],
   ["2026-12-27", "home", "The pieces make a sound when they move, with a small bell on the first move of a game (Settings: Sound)"],
