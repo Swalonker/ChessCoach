@@ -1640,7 +1640,8 @@ button.rep-row:last-child { border-bottom: 0; }
 .routine-strip ol { flex: 1; display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .routine-strip li { flex: 1; height: 6px; border-radius: 3px; background: var(--card-edge); }
 .routine-strip li.done { background: var(--accent); }
-.routine-strip li.now { background: linear-gradient(90deg, var(--accent) 50%, transparent 0) var(--card-edge); }
+/* The step you are on is the light, thicker one: a half-full bar read as "half done" (Sebastian, 2026-12-27). */
+.routine-strip li.now { height: 10px; border-radius: 5px; background: #f4ecdc; }
 
 /* ---- middlegame tactics path (tacticspath.js) ---- */
 .tp-now { padding: 10px; margin: 0; }
