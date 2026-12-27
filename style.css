@@ -243,6 +243,10 @@ select:not(#q-era) { appearance: none; -webkit-appearance: none; padding-right: 
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23cfa85a' stroke-width='2'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-size: 12px 8px; background-position: right calc((var(--arrow, 32px) - 12px) / 2) center; }
 textarea { width: 100%; margin: 10px 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82rem; resize: vertical; }
+/* An iPhone zooms the whole page in when you tap a field with letters under 16px, and stays zoomed. So on a touch screen no field is smaller. */
+@media (pointer: coarse) {
+  select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) { font-size: max(16px, 1em) !important; }
+}
 .field { display: block; margin: 14px 0; font-size: 0.92rem; color: var(--muted); }
 .field select { display: block; width: 100%; margin-top: 6px; }
 .field input[type="number"] { width: 5.5em; margin: 0 6px; text-align: center; }
@@ -4226,6 +4230,15 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 }
 @media (hover: hover) { .imp-game:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); } }
 @media (min-width: 700px) { .skill b { font-size: 0.86rem; } .skill strong { font-size: 1.4rem; } button.skill { padding: 8px 12px 9px; } }
+/* Phone: five tiles of about 60px. Every name gets the room of two lines and stands in its middle, so "Loose pieces" and
+   "Endgames" look alike, and the longest word keeps air on both sides. */
+@media (max-width: 699.98px) {
+  .skill-row { gap: 4px; }
+  button.skill { padding: 8px 2px 7px; }
+  .skill strong { font-size: 1.22rem; }
+  .skill b { justify-content: center; min-height: 2.3em; margin: 3px 0 5px; font-size: 0.69rem; line-height: 1.15; letter-spacing: -0.01em; }
+  .skill-bar { width: calc(100% - 8px); }
+}
 
 .imp-top { padding-bottom: 0; }
 .imp { display: grid; gap: 12px; margin-top: 12px; align-items: start; }
