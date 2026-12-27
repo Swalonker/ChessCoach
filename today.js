@@ -5,16 +5,16 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231m";
-import { PIECES, stillBoard } from "./pieces.js?v=20261231m";
-import { board as picture, LOOK } from "./routineview.js?v=20261231m";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261231m";
-import { siteName } from "./sites.js?v=20261231m";
-import { HABIT } from "./week.js?v=20261231m";
+import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231p";
+import { PIECES, stillBoard } from "./pieces.js?v=20261231p";
+import { board as picture, LOOK } from "./routineview.js?v=20261231p";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261231p";
+import { siteName } from "./sites.js?v=20261231p";
+import { HABIT } from "./week.js?v=20261231p";
 
-export { HABIT, week, works } from "./week.js?v=20261231m";
+export { HABIT, week, works } from "./week.js?v=20261231p";
 
-const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, seen: the game you looked over }
+const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, played: a game of today was looked over, more: times you went on after the training }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
 const dayOf = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -35,11 +35,21 @@ export function turn(games) {
 /** Whether you went to play and that game is not here yet. */
 export const waiting = (games) => { const { had } = read(); return typeof had === "number" && games <= had; };
 /** You went off to play; `games`: how many are here now. */
-export const wentToPlay = (games) => write({ had: games, at: Date.now() });
+export const wentToPlay = (games) => write({ ...read(), had: games, at: Date.now() });
 /** How long ago that was, in ms. */
 export const awayFor = () => Date.now() - (read().at || 0);
 /** The new game was looked over (or there is nothing to look at): the next one can come. */
-export const lookedOver = () => write({});
+export const lookedOver = () => write({ more: read().more, played: true });
+/**
+ * The training of today is done and you want more: the part of your game to go to now. Each time it is the next of your weak
+ * parts, the weakest first, and the one you trained today comes last. `weak`: weakParts(), `theme`: the key of today's theme.
+ */
+export function nextPart(weak, theme) {
+  const parts = [...weak.filter((p) => p.key !== theme), ...weak.filter((p) => p.key === theme)];
+  return parts.length ? parts[(read().more || 0) % parts.length] : null;
+}
+/** You went on to that part. */
+export const wentOn = () => write({ ...read(), more: (read().more || 0) + 1 });
 export const PLAY_STEP = GAME;
 export const playUrl = (site) => PLAY[site] || PLAY.chesscom;
 
@@ -121,9 +131,9 @@ export function roadHtml({ rating, signs }) {
 const WORDS = { load: "Load my game", review: "Review my game" };
 /**
  * The buttons and the week. `state`: { turn, week (week.js), works (its rows), why (reasons), pics ({ step: the board of a step as
- * routineview.js draws it }), site, game (the one to review), road (what roadHtml takes), tag (html), button: false for the Stats: the week and the steps of today }.
+ * routineview.js draws it }), site, game (the one to review), road (what roadHtml takes), more (the part nextPart gave, for when the training is done), tag (html), button: false for the Stats: the week and the steps of today }.
  */
-export function todayHtml({ turn: at, week, works, why, pics, site, game, road, tag = "", button = true }) {
+export function todayHtml({ turn: at, week, works, why, pics, site, game, road, more = null, tag = "", button = true }) {
   const steps = stepsNow(), did = didToday(), next = steps.find((i) => i !== GAME && !did[i]) ?? GAME, now = week.today;
   if (!button) {
     const pic = (i) => (did[i] && did[i].fen ? did[i] : pics[i] || LOOK[i]), name = (i) => (i === GAME ? siteName(site) : STAGES[i]);
@@ -137,14 +147,17 @@ export function todayHtml({ turn: at, week, works, why, pics, site, game, road, 
     };
     return `${weekHtml(week, works, tag)}<div class="td-plan"><h3>Today</h3><div class="td-steps" style="--n:${steps.length}">${steps.map(step).join("")}</div></div>`;
   }
-  const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "Your last game" : "Now play a game";
-  const first = at === "play" ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).length} of ${steps.length - 1} done` : "Today's training"}</small>` : at === "play" ? "<small>One more round</small>" : `<small>${siteName(site)}</small>`;
+  // The training is done. Until you have played, the game comes first; after it the first button is the main one again and
+  // leads to the next part of your game that asks for work, as often as you press it.
+  const on = at === "play" && read().played && more, work = more && more.work && more.work.pic;
+  const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "Your last game" : on ? partName(more) : "Now play a game";
+  const first = at === "play" && !on ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).length} of ${steps.length - 1} done` : "Today's training"}</small>` : at === "play" ? `<small>${more ? (on ? "More training" : esc(partName(more))) : "One more round"}</small>` : `<small>${siteName(site)}</small>`;
   return `<div class="td-now">
-      <span class="td-board" aria-hidden="true">${at === "review" && game.pic ? stillBoard(game.pic.fen, game.pic.side, game.pic.last) : at === "play" || at === "load" ? picture(LOOK[GAME]) : dayPic(now)}</span>
+      <span class="td-board" aria-hidden="true">${at === "review" && game.pic ? stillBoard(game.pic.fen, game.pic.side, game.pic.last) : on && work ? picture(work.uci ? { fen: work.fen, side: work.side, last: [], hits: [work.uci] } : work) : at === "play" || at === "load" ? picture(LOOK[GAME]) : dayPic(now)}</span>
       <div class="td-say">
         <h2>${esc(title)}</h2>${at === "train" && now.name ? `<p class="td-name">${esc(now.name)}</p>` : ""}</div>
       <div class="td-go"><button class="btn td-btn ${first}" id="today-go"><b>${WORDS[at] || "Onward"}</b>${small}</button>
-        <a class="btn td-btn ${at === "play" ? "" : "quiet"}" id="today-play" href="${playUrl(site)}" target="_blank" rel="noopener"><b>Play</b><small>on ${siteName(site)}</small></a></div>
+        <a class="btn td-btn ${at === "play" && !on ? "" : "quiet"}" id="today-play" href="${playUrl(site)}" target="_blank" rel="noopener"><b>Play</b><small>on ${siteName(site)}</small></a></div>
       <ol class="td-dots" aria-hidden="true">${steps.filter((i) => i !== GAME).map((i) => `<li class="${did[i] || doneToday() ? "done" : i === next ? "now" : ""}"></li>`).join("")}</ol>
     </div>
     ${roadHtml(road)}${weekHtml(week, [], tag)}`;
