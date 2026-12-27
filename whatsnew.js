@@ -204,6 +204,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-27", "home", "The pieces make a sound when they move, with a small bell on the first move of a game (Settings: Sound)"],
   ["2026-12-27", "profile", "Stats is your play from the outside, Insights looks inside your games: the cards are sorted again"],
   ["2026-12-27", "coach", "Your coach is always his whole square picture, never a round cut"],
   ["2026-12-26", "profile", "Brilliant and tricky signs: every one of your games is checked, and a few more good sacrifices count"],
