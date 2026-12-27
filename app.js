@@ -44,7 +44,7 @@ import { drawAccount, showAccount, mountAccountButton } from "./accountview.js?v
 import * as wall from "./wall.js?v=20261231p";
 import { aboutMe, coverUrl, filled as aboutFilled, isNew as newAccount, mountAbout, openAbout } from "./aboutyou.js?v=20261231p";
 import { ask, loadCoach, saveCoach, buildProfile, rememberProfile, guessRating, MOTIF } from "./coachgame.js?v=20261231p";
-import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES } from "./spar.js?v=20261231p";
+import { sparData, sparMove, kidsOf, theirTurn, pathTo, nodeAt, written as sparWritten, label as sparLabel, nameOf as sparName, scoreOf, SPAR_PLIES, middlegames } from "./spar.js?v=20261231p";
 import * as quest from "./quest.js?v=20261231p";
 import * as aiCoach from "./coachaccess.js?v=20261231p";
 import * as own from "./mypuzzles.js?v=20261231p";
@@ -1306,7 +1306,7 @@ function showHome() {
 // then the drop-in run, your weak spots and your best move. The Lichess side lives in
 // puzzlesview.js; without it (no connection) the page shows your own puzzles.
 const puzzlesView = () => import("./puzzlesview.js?v=20261231p");
-const lichessDeps = () => ({ stillBoard, start: puzzleStart(), live: liveTactics, tried: yoursTried });
+const lichessDeps = () => ({ stillBoard, start: (puzzlePeak(), puzzleStart()), live: liveTactics, tried: yoursTried });
 
 function showPuzzles() {
   // Back from a run: the page stands where you left it.
@@ -5185,7 +5185,7 @@ function lastGameCard(g) {
     </div></div>`;
 }
 function keepOpenGame(g) {
-  if (g.quest || g.routine || (g.from && !g.kept && !g.resumed && openGame())) return;
+  if (g.quest || g.routine || (g.from && g.from.goal) || (g.from && !g.kept && !g.resumed && openGame())) return;
   g.kept = !g.over && g.moves.some((_, i) => i >= g.preset && (i % 2 === 0) === (g.me === "w"));
   if (g.kept) writeJson(OPEN_GAME_KEY, { me: g.me, elo: g.elo, moves: g.moves, from: g.from ? { me: g.from.me, elo: g.from.elo, moves: g.from.moves } : undefined, title: g.spar ? g.spar.title || "Sparring" : g.title, found: g.found, missed: g.missed, remembered: g.remembered, spotted: g.spotted, crucials: g.crucials });
   else if (g.over) try { localStorage.removeItem(OPEN_GAME_KEY); } catch (err) { /* nothing was kept */ }
@@ -5254,7 +5254,93 @@ function sparCard() {
         `<button class="chip${i === crumbs.length - 1 ? " on" : ""}" data-spar-crumb="${i}">${esc(sparLabel(n))}</button>`).join("")}</div>` : ""}
       <div class="tree-opts" style="--n:${Math.max(4, kids.length)}">${kids.map(option).join("")}</div>
       <button class="btn spaced" id="spar-play">${sparAt.moves.length ? "Play from here" : "Play"}</button>
+      ${midRow(me)}
     ${foot}`;
+}
+// Middlegames out of the same games (spar.js): a board per game, a dozen moves in. A tap starts there,
+// and you play until you are winning; then the next board comes (Sebastian, 2026-12-27: "you don't have
+// to play the whole game. You just have to play until you're winning. And then you go to the next").
+const MID_SHOWN = 6, MID_WIN = 300, MID_LOST = -300, MID_EVEN = 150, MID_NODES = 60000, MID_WAIT_MS = 3000;
+const midList = (me) => middlegames(state.games, me, gameMoves, sparAt.moves);
+function midRow(me) {
+  const list = midList(me).slice(0, MID_SHOWN);
+  if (!list.length) return "";
+  return `<div class="mid"><p class="eyebrow">Middlegames${newTag("mid-win")}</p>
+      <div class="mid-row">${list.map((p, i) => `<button class="mid-opt" data-mid="${i}" aria-label="Middlegame against ${esc(p.opponent)}">
+        <span class="tree-board">${stillBoard(p.fen, me, squaresOf(p.last))}</span><small>${esc(p.opponent)}</small></button>`).join("")}</div>
+      <button class="btn spaced" id="mid-play">Play until you are winning</button></div>`;
+}
+// The bot is as strong as your highest puzzle rating (Sebastian, 2026-12-27: "match the elo of the bot with
+// your highest puzzle elo. Because it does have to be very difficult"). The highest is remembered from now on.
+const PUZZLE_PEAK = "chess-coach.puzzle-peak";
+function puzzlePeak() {
+  const peak = Math.max(readJson(PUZZLE_PEAK, 0) || 0, puzzleLevel() || 0, readJson(LICHESS_LEVEL, {}).r || 0);
+  if (peak) writeJson(PUZZLE_PEAK, peak);
+  return peak || null;
+}
+const midLevel = () => Math.max(LEVEL_MIN, Math.min(COACH_TOP, Math.round((puzzlePeak() || myRating() || 1200) / 50) * 50));
+/** The score of a position as you see it, in centipawns. */
+const midMine = (ev, me) => (me === "w" ? 1 : -1) * ev.cp;
+/**
+ * Starts board `i` of the run. A board that is not level any more (one side is already much better)
+ * is left out, as long as there is another. `still()` says whether the screen that asked is still there.
+ */
+async function midStart(run, i, still = () => true) {
+  while (i < run.list.length) {
+    const p = run.list[i];
+    if (p.start == null) {
+      try { p.start = midMine(await state.engine.evaluate(p.fen, MID_NODES, MID_WAIT_MS), run.me); } catch (err) { p.start = 0; }
+      if (!still()) return;
+    }
+    if (Math.abs(p.start) <= MID_EVEN || run.list.length === 1) break;
+    run.list.splice(i, 1);
+  }
+  if (i >= run.list.length) { window.scrollTo(0, 0); return showCoachSetup(); }
+  const p = run.list[i];
+  run.i = i;
+  window.scrollTo(0, 0);
+  track("mid-start");
+  showCoachGame(null, null, null, null, { me: run.me, moves: p.moves, elo: midLevel(),
+    goal: run, back: showCoachSetup, backLabel: "Coach menu" });
+}
+const midBar = (mine) => `<i style="width:${Math.max(3, Math.min(100, Math.round(50 + mine / (MID_WIN / 50))))}%"></i>`;
+/** It is your move in a middlegame: are you winning by now? True when that ended the board. */
+async function midCheck(g) {
+  let ev;
+  try { ev = await state.engine.evaluate(g.chess.fen(), MID_NODES, MID_WAIT_MS); } catch (err) { return false; }
+  if (!coachGameLive(g) || g.over) return true;
+  const mine = midMine(ev, g.me), bar = document.getElementById("mid-bar");
+  if (bar) bar.innerHTML = midBar(mine);
+  if (mine >= MID_WIN) { midOver(g, true, "You are winning."); return true; }
+  if (mine <= MID_LOST) { midOver(g, false, "You are losing."); return true; }
+  return false;
+}
+function midOver(g, won, how) {
+  if (g.over) return;
+  g.over = true;
+  g.busy = true;
+  aiCoach.finish(g);
+  closeWalk(g);
+  const run = g.from.goal;
+  if (won) run.won += 1;
+  track(won ? "mid-win" : "mid-lost");
+  Board.show({ fen: g.chess.fen(), legal: [], interactive: false, last: g.last });
+  const wrap = document.getElementById("coach-wrap");
+  if (wrap) { wrap.classList.remove("moment", "attack"); wrap.classList.toggle("mid-won", won); }
+  const bar = document.getElementById("mid-bar");
+  if (bar && won) bar.innerHTML = midBar(MID_WIN * 2);
+  if (wrap) wrap.classList.toggle("mid-lost", !won);
+  const last = run.i + 1 >= run.list.length;
+  const next = () => { if (state.coachGame !== g) return; state.coachGame = null; midStart(run, run.i + 1, () => !state.coachGame); };
+  // Losing puts the same board back at its start (Sebastian, 2026-12-27: "When you lose, the puzzle resets").
+  const again = () => { if (state.coachGame !== g) return; state.coachGame = null; midStart(run, run.i, () => !state.coachGame); };
+  setNote(won ? how : `${how} Back to the start.`);
+  document.getElementById("result").innerHTML = `<div class="verdict ${won ? "success" : "warning"}"><strong>${esc(how)}</strong></div>`;
+  const dock = document.getElementById("dock");
+  dock.innerHTML = `<div><button class="btn" id="mid-next">${!won ? "Try again" : last ? "Done" : "Next ▶"}</button></div>`;
+  document.getElementById("mid-next").onclick = !won ? again : last ? () => { state.coachGame = null; window.scrollTo(0, 0); showCoachSetup(); } : next;
+  // Winning was the whole task, so the next board comes by itself; a lost one starts again by itself.
+  if (!won || !last) setTimeout(() => { if (state.coachGame === g && document.getElementById("mid-next")) (won ? next : again)(); }, 1800);
 }
 function wireSpar() {
   const card = document.getElementById("spar-card");
@@ -5291,6 +5377,10 @@ function wireSpar() {
   };
   const go_ = document.getElementById("spar-play");
   if (go_) go_.onclick = () => play(sparAt.moves);
+  const mid = (i) => midStart({ me, list: midList(me), i: 0, won: 0, id: Date.now() }, i, () => card.isConnected);
+  for (const b of card.querySelectorAll("[data-mid]")) b.onclick = () => mid(Number(b.dataset.mid));
+  const midGo = document.getElementById("mid-play");
+  if (midGo) midGo.onclick = () => mid(0);
 }
 // The bot's opening move: what your opponents played in this position, as often as they did.
 function sparReply(g) {
@@ -5335,11 +5425,12 @@ async function showCoachGame(colour = null, rival = null, routine = null, spar =
   g.resumed = Boolean(left);
   if (left) for (const key of ["found", "missed", "remembered", "spotted", "crucials", "title"]) g[key] = left[key] || g[key];
   state.coachGame = g;
-  setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true, tries: rival || routine ? null : left ? [] : ["game", Date.now()] });          // the tabs stay, so you can leave the game any time
+  setNav(rival ? "quest" : (spar && spar.nav) || "coach", { deep: true, tries: rival || routine ? null : left ? [] : ["game", from && from.goal ? from.goal.id : Date.now()] });          // the tabs stay, so you can leave the game any time
   document.getElementById("app").dataset.view = "puzzle";
   view.innerHTML = `<div class="puzzle${routine ? " routine-board" : ""}${g.clock && g.noHelp ? " clocked" : ""}"><div class="stage">
     ${routine ? routineStrip(routine) : ""}
-    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from ? `From your game · bot ${elo}` : `${esc(g.title || "Coach")} · level ${elo}`}${routine ? "You are" : " · you are"} ${me === "w" ? "White" : "Black"}</p>
+    <p class="category">${rival ? `Story · ${esc(rival.who.name)} · ${elo}` : routine ? "" : spar ? `${esc(spar.title || "Sparring")} · level ${elo}` : from && from.goal ? `Middlegame ${from.goal.i + 1} of ${from.goal.list.length} · bot ${elo}` : from ? `From your game · bot ${elo}` : `${esc(g.title || "Coach")} · level ${elo}`}${routine ? "You are" : " · you are"} ${me === "w" ? "White" : "Black"}</p>
+    ${from && from.goal ? `<div class="mid-bar" id="mid-bar" role="img" aria-label="How close you are to winning">${midBar(from.goal.list[from.goal.i].start || 0)}</div>` : ""}
     ${g.clock ? `<div class="g-clock them" id="clock-them"><span>${esc(rival.who.name)}</span><b></b></div>` : ""}
     <div class="board-wrap" id="coach-wrap">
       <div id="board"></div>
@@ -5518,7 +5609,10 @@ function coachGameDock(g) {
   dock.innerHTML = `<div class="pair">
       <button class="btn quiet" id="coach-resign">Resign</button>
       <button class="btn quiet" id="coach-hint" hidden>Give a hint</button></div>`;
-  askTwice(document.getElementById("coach-resign"), "Really resign?", () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); });
+  const goal = g.from && g.from.goal, resign = document.getElementById("coach-resign");
+  // A middlegame is not resigned: "Skip" brings the next board.
+  if (goal) { resign.textContent = "Skip"; resign.onclick = () => { if (state.coachGame !== g) return; g.over = true; aiCoach.finish(g); state.coachGame = null; midStart(goal, goal.i + 1, () => !state.coachGame); }; }
+  else askTwice(resign, "Really resign?", () => { if (!g.over) coachGameEnd(g, 0, "You resigned."); });
   document.getElementById("coach-hint").onclick = () => {
     if (g.over || g.busy || !g.insight) return;
     if (g.moment) setNote(g.moment.hint);
@@ -5579,6 +5673,8 @@ async function coachGameTurn(g) {
     setNote(`${g.who} played ${reply.san}${reply.seen ? `, as in ${reply.seen}` : ""}.${g.noHelp ? "" : " Looking at the position…"}`);
     g.lastSan = reply.san;
   }
+  // A middlegame is played until you are winning: looked at after each of their moves.
+  if (g.from && g.from.goal && g.moves.length > g.preset && await midCheck(g)) return;
   // A mini-boss: an alert says that something is there, and that is all. No
   // drawings, no hint, and whatever you play stands.
   if (g.alertOnly) {
@@ -5698,7 +5794,7 @@ function coachGamePlay(g, uci) {
 // Your move. While you think Stockfish looks at the game so far, so that the review is there when it is over.
 async function yourMove(g) {
   g.busy = false;
-  if (g.looking || g.moves.length < 4 || (navigator.connection && navigator.connection.saveData)) return;
+  if (g.looking || g.moves.length < 4 || (g.from && g.from.goal) || (navigator.connection && navigator.connection.saveData)) return;
   g.looking = true;
   try {
     await core.lookAtGame(g.plies.slice(), g.me, (jobs, work) => Promise.allSettled([work(state.engine)]), SPEEDS.fast,
@@ -5988,6 +6084,7 @@ function wireMoments(box, open) {
 
 async function coachGameEnd(g, score, how) {
   if (g.over) return;
+  if (g.from && g.from.goal) return midOver(g, score === 1, how);
   g.over = true;
   keepOpenGame(g);
   if (g.clock) clockStop(g);
