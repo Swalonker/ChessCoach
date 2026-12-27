@@ -119,3 +119,41 @@ export function sparMove(book, fen, legal, rnd = Math.random) {
   for (const [uci, k] of options) { pick -= k; if (pick < 0) return { uci, times: k, total }; }
   return { uci: options[0][0], times: options[0][1], total };
 }
+
+// ---------------------------------------------------------------- middlegames
+// The same games a dozen moves further on: the opening is over, the pieces are
+// out, and it is your move. These are the boards you play "until you are winning".
+export const MID_MOVES = 12;
+const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+
+/** Both sides still have their pieces, and about as much of them. */
+function evenMiddlegame(fen) {
+  let white = 0, black = 0, pieces = 0;
+  for (const ch of fen.split(" ")[0]) {
+    const v = WORTH[ch.toLowerCase()];
+    if (!v) continue;
+    if (ch === ch.toLowerCase()) black += v; else white += v;
+    if (v > 1) pieces += 1;
+  }
+  return pieces > 8 && Math.abs(white - black) <= 1;
+}
+
+/**
+ * Middlegame positions out of your games as `me` that began with `start` (uci moves), the newest game
+ * first: [{ key, opponent, game, moves (uci, up to the position), fen, last (uci) }], at most `max`.
+ */
+export function middlegames(games, me, plies, start = [], max = 12) {
+  const at = MID_MOVES * 2 + (me === "w" ? 0 : 1), out = [], seen = new Set();
+  for (let k = games.length - 1; k >= 0 && out.length < max; k--) {
+    const g = games[k];
+    if ((g.colour === "White" ? "w" : "b") !== me) continue;
+    let moves;
+    try { moves = plies(g); } catch (err) { continue; }
+    if (moves.length < at + 6 || spot(moves[0].before) !== spot(START) || start.some((uci, i) => moves[i].uci !== uci)) continue;
+    const fen = moves[at].before, where = spot(fen);
+    if (seen.has(where) || !evenMiddlegame(fen)) continue;
+    seen.add(where);
+    out.push({ key: g.key, opponent: g.opponent || "", game: g, moves: moves.slice(0, at).map((m) => m.uci), fen, last: moves[at - 1].uci });
+  }
+  return out;
+}
