@@ -5,14 +5,14 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231q";
-import { PIECES, stillBoard } from "./pieces.js?v=20261231q";
-import { board as picture, LOOK } from "./routineview.js?v=20261231q";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261231q";
-import { siteName } from "./sites.js?v=20261231q";
-import { HABIT } from "./week.js?v=20261231q";
+import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261231r";
+import { PIECES, stillBoard } from "./pieces.js?v=20261231r";
+import { board as picture, LOOK } from "./routineview.js?v=20261231r";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261231r";
+import { siteName } from "./sites.js?v=20261231r";
+import { HABIT } from "./week.js?v=20261231r";
 
-export { HABIT, week, works } from "./week.js?v=20261231q";
+export { HABIT, week, works } from "./week.js?v=20261231r";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, played: a game of today was looked over, more: times you went on after the training }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
@@ -86,7 +86,7 @@ export function reasons({ spots, habit, opening, weak, games }) {
   }
   if (opening) {
     const { met } = opening;
-    out[0] = { ...(out[0] || {}), ...(met && met.games >= 3 ? { text: `You score ${met.score}% in ${met.games} games`, share: met.score } : {}), name: opening.course.title };
+    out[0] = { ...(out[0] || {}), ...(met && met.games >= 3 ? { text: `You score ${met.score}% in ${met.games} games`, share: met.score } : {}), name: (met && met.name) || opening.course.title };
   }
   // Two of three puzzles go to your two weakest parts, and a question of the quiz more to the weakest.
   const [low, next] = weak;

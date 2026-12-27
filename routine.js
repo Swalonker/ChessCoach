@@ -15,10 +15,10 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261231q";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261231q";
-import { Position } from "./position.js?v=20261231q";
-import * as adapt from "./adapt.js?v=20261231q";
+import { logAttempt } from "./traininglog.js?v=20261231r";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261231r";
+import { Position } from "./position.js?v=20261231r";
+import * as adapt from "./adapt.js?v=20261231r";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -45,6 +45,7 @@ export const doneToday = () => read().day === dayOf();
 // The numbers are kept with a day, so a new step gets the next one; ORDER says where it comes.
 export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game", "Your games"];
 const PUZZLES = 3, QUIZ = 4;
+const PILE = 3;            // reviews waiting before they go ahead of the opening your games ask for
 export const GAME = 5, OWN = 6;
 const ORDER = [0, OWN, 1, 2, 3, 4, GAME], OWN_PUZZLES = 3, OWN_DAY = 5;
 
@@ -183,6 +184,7 @@ async function pickOpening(road) {
   // Openings only: a book is read in its own order, and endings have their own stage.
   const now = Date.now(), recent = read().seen || {}, lately = (id) => recent[id] > now - 3 * 864e5;
   let openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
+  const every = openings;
   // On a day about an opening it is that one, as long as it has a line you did not just see.
   const about = openings.filter((c) => ((road && road.about) || []).includes(c.id) && c.lines.some((l) => !lately(l.id)));
   if (about.length) openings = about.slice(0, 1);
@@ -207,8 +209,12 @@ async function pickOpening(road) {
     if (l) fresh.push({ c, id: l.id });
   }
   // The answer to what your opponents play most is the first new line.
-  const met = ((train && train.lines) || []).map(({ course, id, games, score }) => ({ c: openings.find((c) => c.id === course), id, met: { games, score } })).find((x) => x.c && !known(x.id) && !lately(x.id));
+  const answer = ((train && train.lines) || []).map(({ course, id, games, score }) => ({ c: openings.find((c) => c.id === course), id, met: { games, score } })).find((x) => x.c && !known(x.id) && !lately(x.id));
+  // The opening your games ask for now (nextopening.js) goes before that, and before the reviews unless they pile up.
+  const want = train && train.next, wanted = want ? { c: every.find((c) => c.id === want.course), id: want.lines.find((id) => !known(id) && !lately(id)), met: { games: want.games, score: want.score, name: want.name } } : null;
+  const asked = wanted && wanted.c && wanted.id ? wanted : null, met = asked || answer;
   if (met) fresh.splice(0, fresh.length, met);
+  if (asked && due.length <= PILE) return { course: asked.c.id, line: asked.id, met: asked.met };
   const ahead = !met && onRoad.find((c) => !started.includes(c));
   if (ahead) {
     const l = ahead.lines.find((x) => !lately(x.id));

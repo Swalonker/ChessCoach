@@ -200,6 +200,7 @@ export const NEW = [
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
   { id: "coach-voice", date: "2026-12-26", view: "coach", title: "Your coach has a voice: each champion speaks with his own accent" },
   { id: "mid-win", date: "2026-12-27", view: "coach", title: "Middlegames from your own games: play until you are winning" },
+  { id: "next-opening", date: "2026-12-27", view: "openings", title: "Openings: which opening to learn next, from what people play against you, and it comes in today's training" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

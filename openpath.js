@@ -21,14 +21,15 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261231q";
-import { Chess } from "./chess.js?v=20261231q";
-import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261231q";
-import { PIECES, miniArrow } from "./pieces.js?v=20261231q";
-import * as path from "./learnpath.js?v=20261231q";
-import { OPENINGS } from "./openingsdata.js?v=20261231q";
+import * as core from "./core.js?v=20261231r";
+import { Chess } from "./chess.js?v=20261231r";
+import { loadIndex, loadBook, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261231r";
+import { PIECES, miniArrow } from "./pieces.js?v=20261231r";
+import * as path from "./learnpath.js?v=20261231r";
+import { OPENINGS } from "./openingsdata.js?v=20261231r";
+import { MORE, nextOpening } from "./nextopening.js?v=20261231r";
 
-const V = "20261231q";
+const V = "20261231r";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -270,11 +271,82 @@ export async function showOpenings(deps, id, at) {
   let courses = [], yours = null;
   try { courses = await loadIndex(); } catch (err) { courses = []; }
   if (courses.length && (app.games().length || courses.some((c) => status(c).learned))) { try { yours = await app.repertoire(); } catch (err) { yours = null; } }
+  const next = await learnNext().catch(() => null);
   if (me !== seq || !here()) return;
-  drawOpenings(courses, yours);
+  drawOpenings(courses, yours, next);
 }
 
-function drawOpenings(courses, yours) {
+// ------------------------------------------------------------ what to learn next (nextopening.js)
+const FIRSTS = new Map();
+// The first moves of a game as squares, whichever way it is kept.
+function firstUcis(g) {
+  if (g.ucis) return g.ucis.slice(0, 4);
+  if (!FIRSTS.has(g.id)) {
+    let out = [];
+    try { out = played(firstSans(g).slice(0, 4).join(" ")).map((m) => m.uci); } catch (err) { out = []; }
+    FIRSTS.set(g.id, out);
+  }
+  return FIRSTS.get(g.id);
+}
+/**
+ * The opening your games ask for, and whether it is time for it (nextOpening's answer), or null. Games against the bots
+ * here do not count: it is about what people play against you. `deps`: openingDeps() of app.js, for a caller that is not this page.
+ */
+export async function learnNext(deps) {
+  if (deps) app = deps;
+  const games = app.games().filter((g) => !g.bot);
+  if (games.length < 3) return null;
+  const [index, lines] = await Promise.all([loadIndex(), loadBook()]);
+  const openings = [...OPENINGS, ...MORE].map((o) => {
+    const course = index.find((c) => c.id === o.course), all = lines[o.course];
+    if (!course || !all || all.length !== course.lines.length) return null;
+    const own = all.map((moves, i) => ({ id: course.lines[i].id, moves })).filter((l) => l.moves.startsWith(o.key)).map((l) => ({ id: l.id, ucis: l.moves.split(" ") }));
+    const fresh = own.filter((l) => !known(l.id)).map((l) => l.id);
+    return { ...o, ways: waysOf(o).map((w) => w.map((m) => m.uci)), lines: own, learned: own.length - fresh.length, fresh };
+  }).filter(Boolean);
+  const newest = games.slice().sort((a, b) => (b.when || 0) - (a.when || 0)).map((g) => ({ me: g.me, result: g.result, ucis: firstUcis(g) }));
+  return nextOpening({ openings, games: newest });
+}
+// One opening to learn as a row: what they play (orange) and your answer (blue), how often it comes, your score, the lines you know.
+function nextRow(f) {
+  const before = [];
+  const board = core.quickBoard();
+  for (const uci of f.moves) before.push(step(board, uci));
+  const last = before[before.length - 1], said = moveNo(before.length - 1, last.san), colour = sideName(f.o.side);
+  const bar = (kind, share) => `<span class="rep-bar ${kind}"><i style="width:${Math.max(0, Math.min(100, Math.round(share)))}%"></i></span>`;
+  return `<button class="rep-row next-open" data-next="${esc(f.o.id)}">
+      <span class="rep-cover">${pic(board.fen(), f.o.side, squares(f.moves[f.moves.length - 1]), [[f.moves[f.moves.length - 1], THEIR], ...(f.reply ? [[f.reply, BOOK]] : [])])}</span>
+      <span class="rep-what"><b>${esc(f.o.name)}</b>
+        ${bar("played", 100 * f.share)}<span class="rep-num"><span>${esc(said)}</span> · <span>${f.games} of ${f.of} games as ${colour}</span></span>
+        ${bar(f.score < 45 ? "low" : "score", f.score)}<span class="rep-num">${f.score}% score</span>
+        ${bar("learned", (100 * f.learned) / f.total)}<span class="rep-num">${f.learned}/${f.total} lines</span></span>
+      <span class="course-go" aria-hidden="true">›</span></button>`;
+}
+// The opening you are in the middle of, which comes first.
+const firstRow = ({ o, learned, total }) => `<button class="rep-row next-open" data-next="${esc(o.id)}">
+      <span class="rep-cover">${cover(o)}</span>
+      <span class="rep-what"><b>${esc(o.name)}</b>
+        <span class="rep-bar learned"><i style="width:${Math.round((100 * learned) / total)}%"></i></span><span class="rep-num">${learned}/${total} lines</span></span>
+      <span class="course-go" aria-hidden="true">›</span></button>`;
+function nextHtml(next) {
+  if (!next) return "";
+  const rows = [next.pick, ...next.then].map(nextRow), tag = app.newTag("next-opening");
+  const card = (list) => `<div class="card my-rep next-rep">${list.join("")}</div>`;
+  return next.now ? `<h3 class="section">Learn next${tag}</h3>${card(rows)}`
+    : `<h3 class="section">Finish first${tag}</h3>${card([firstRow(next.first)])}<h3 class="section">Then</h3>${card(rows)}`;
+}
+// A tap on a row: its page, or the lines of a part that has no page.
+function openNext(next, id) {
+  const o = byId(id);
+  top();
+  if (o) return showOpening(o);
+  const f = [next.pick, ...next.then].find((x) => x.o.id === id), part = f ? f.o : next.first && next.first.o;
+  if (!part) return;
+  const all = part.lines.map((l) => l.id), fresh = f ? f.fresh : all.filter((lid) => !known(lid));
+  app.learn(part.course, (fresh.length ? fresh : all).slice(0, 3), { label: "Back to Openings", nav: "openings", go: () => { top(); showOpenings(app); } });
+}
+
+function drawOpenings(courses, yours, next) {
   // The openings you started come first, the one you touched last in front.
   const when = new Map(path.started(AREA).map((p) => [p.id, p.t]));
   const course = (cid) => courses.find((c) => c.id === cid);
@@ -316,7 +388,7 @@ function drawOpenings(courses, yours) {
       <div class="open-go" id="op-go"></div>
     </div>
     <div class="open-lists" id="op-lists">
-      ${kind.id === "all" ? mine(FEW) + kinds.filter((k) => k.side).map(group).join("")
+      ${kind.id === "all" || kind.id === "yours" ? nextHtml(next) : ""}${kind.id === "all" ? mine(FEW) + kinds.filter((k) => k.side).map(group).join("")
         : kind.id === "yours" ? `${own.streak}${mine()}${own.style ? `<h3 class="section">For your style</h3>${own.style}` : ""}` : group(kind) + results(kind)}
     </div>
   </div>`;
@@ -325,6 +397,7 @@ function drawOpenings(courses, yours) {
     path.wirePick(lists, (pid) => { if (pid.startsWith("course:")) return open(pid.slice(7)); top(); showOpening(byId(pid)); });
     for (const b of lists.querySelectorAll("[data-open]")) b.onclick = () => open(b.dataset.open);
     for (const b of lists.querySelectorAll("[data-game]")) b.onclick = () => { top(); app.review(b.dataset.game, 1); };
+    for (const b of lists.querySelectorAll("[data-next]")) b.onclick = () => openNext(next, b.dataset.next);
     const more = document.getElementById("op-mine");
     if (more) more.onclick = () => { top(); to("yours"); };
     path.wireBar(app.view, to);
