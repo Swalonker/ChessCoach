@@ -16,14 +16,14 @@
 // face, buzz, legalMoves, fenAfter, sanOf, pack(theme, level), ready(puzzle),
 // words(fen, uci, me) }.
 
-import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261231m";
-import { boardRow, stillBoard } from "./pieces.js?v=20261231m";
-import { logAttempt } from "./traininglog.js?v=20261231m";
-import { marks } from "./tacticread.js?v=20261231m";
-import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261231m";
-import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261231m";
+import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261231n";
+import { boardRow, stillBoard } from "./pieces.js?v=20261231n";
+import { logAttempt } from "./traininglog.js?v=20261231n";
+import { marks } from "./tacticread.js?v=20261231n";
+import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261231n";
+import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261231n";
 
-const V = "20261231m";
+const V = "20261231n";
 const KEY = "chess-coach.daily-quiz";    // { missed: [{ q (the question), t }], seen: { id: when } }
 export const SIZE = 8;
 const KEEP = 20, SEEN = 200, BACK = 2;   // missed questions kept, questions remembered, missed ones asked again per day
