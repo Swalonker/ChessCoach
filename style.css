@@ -2678,6 +2678,18 @@ details.spar-fold > summary { font-family: var(--display); font-size: 1.2rem; li
 .spar-share i { display: block; height: 100%; background: #e8913a; border-radius: 3px; }
 .spar-card .tree-why b { color: var(--text); }
 .spar-card .wdl { margin-top: 6px; }
+/* Middlegames out of the same games: a row of boards, and the bar that fills as you get closer to winning. */
+.mid { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-edge); }
+.mid-row { display: grid; grid-auto-flow: column; grid-auto-columns: 31%; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.mid-row::-webkit-scrollbar { display: none; }
+.mid-opt { display: block; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; text-align: left; }
+.mid-opt small { display: block; margin-top: 5px; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mid-bar { height: 6px; border-radius: 3px; background: var(--card-edge); overflow: hidden; margin: 0 0 8px; }
+.mid-bar i { display: block; height: 100%; background: var(--good, #74b37d); border-radius: 3px; transition: width 0.4s ease; }
+.board-wrap.mid-won { box-shadow: 0 0 0 3px var(--good, #74b37d); }
+.board-wrap.mid-lost { box-shadow: 0 0 0 3px var(--bad); }
+@media (min-width: 960px) { .mid-row { grid-auto-columns: minmax(0, 1fr); overflow: visible; } }
+@media (hover: hover) { .mid-opt:hover .mini-board { box-shadow: 0 0 0 2px var(--accent); } }
 
 /* The Coach page. A phone has one card under the other; a computer has it like the Puzzles page:
    a new game beside your last one, a board per move of your opponents, then your games as boards. */
