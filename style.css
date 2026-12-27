@@ -1260,6 +1260,10 @@ button.plan-chip.done { opacity: 0.7; }
   background: var(--card-edge); border: 2px solid #6b5326; }
 .q-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .q-face.big { width: 72px; height: 72px; }
+/* The coach: his whole square card, no circle and no ring. */
+.q-face:has(> .coach-card) { border: 0; border-radius: 6px; background: none; }
+.q-face > .coach-card, .win-say img.coach-card { object-fit: contain; border-radius: 6px; }
+.say-chip:has(.coach-card) { border-radius: 9px; }
 .q-face.q-num { font-family: var(--display); font-weight: 700; color: var(--accent); border-color: var(--card-edge); }
 .q-row.q-boss .q-face { border-color: var(--accent); }
 .q-note { text-align: center; font-size: 0.88rem; }
@@ -3449,6 +3453,14 @@ h3 > .st-dot { margin-right: 8px; vertical-align: 1px; }
 @media (min-width: 701px) { .st-sites { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
 .st-axis-note { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
 .st-note { font-size: 0.9rem; }
+.st-versus { display: grid; gap: 10px; }
+.st-versus-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.st-versus-row span { font-size: 0.86rem; }
+.st-versus-row small { display: block; font-size: 0.72rem; color: var(--muted); }
+.st-versus-row i { height: 14px; border-radius: 7px; background: var(--raised); overflow: hidden; }
+.st-versus-row i b { display: block; height: 100%; border-radius: 7px; background: var(--bad, #c9675a); }
+.st-versus-row.more i b { background: var(--good, #6fae7a); }
+.st-versus-row strong { font-family: var(--display); font-size: 1.3rem; min-width: 2.2em; text-align: right; }
 .st-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .st-compare div { display: flex; flex-direction: column; padding: 10px; border: 1px solid var(--card-edge); border-radius: var(--radius); }
 .st-compare span { font-size: 0.78rem; color: var(--muted); }
@@ -4817,6 +4829,8 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
   .me-tabs button { flex: none; padding: 15px 18px; font-size: 1rem; }
   .me-tabs button[aria-selected="true"]::after { left: 12px; right: 12px; border-radius: 3px 3px 0 0; }
   #me-insights > #me-facts { grid-column: 1 / -1; }
+  #me-more .st-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  #me-more .st-pair > :only-child { grid-column: 1 / -1; }
   #me-overview > :is(#me-charts, .progress-card, .install-card, .me-import) { grid-column: 1 / -1; }
   #me-overview > .history { grid-column: span 8; }
   #me-overview > .me-aside { grid-column: span 4; }
@@ -5069,3 +5083,10 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .rv-count.gem { background: var(--c); color: #fff; font-weight: 700; }
 .rv-mv.gem { background: color-mix(in srgb, var(--c) 20%, transparent); }
 @media (max-width: 600px) { .history-row > :is(.who, .gems) { grid-row: 1 / 3; } }
+
+/* A teacher or champion is never cut round: the whole square picture, everywhere. */
+.course-author img { border-radius: 8px; border: 0; object-fit: contain; }
+.road-face { border-radius: 3px; box-shadow: none; }
+.end-faces .q-face { box-shadow: none; margin-left: 4px; }
+.say-chip .q-face:has(> .coach-card), .tt .tw .q-face:has(> .coach-card) { border: 0; box-shadow: none; }
+@media (min-width: 960px) { .st-pair > .st-clock { align-self: start; } .st-pair > .st-clock > h3 + .st-cols { flex: none; } }

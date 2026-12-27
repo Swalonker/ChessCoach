@@ -6,10 +6,10 @@
 // (stats_sites, stats_rating_trends: supabase/migrations/20261224000000_sites.sql).
 // Only the mistakes card is counted here, from the games on this device (slipsCard); the time of day and the strength of opponents are in besttime.js.
 
-import { BADGES } from "./core.js?v=20261231h";
-import { loadIndex } from "./courses.js?v=20261231h";
-import { keptRows, ratingLines, rowsHere } from "./besttime.js?v=20261231h";
-import { british, dayText } from "./pieces.js?v=20261231h";
+import { BADGES } from "./core.js?v=20261231i";
+import { loadIndex } from "./courses.js?v=20261231i";
+import { keptRows, ratingLines, rowsHere } from "./besttime.js?v=20261231i";
+import { british, dayText } from "./pieces.js?v=20261231i";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => (n === null || n === undefined ? "–" : Math.round(Number(n)) + "%");
@@ -170,12 +170,13 @@ function show(deps) {
   deps.plan(document.getElementById("st-plan"));
   rating.onclick = (e) => chooseSpeed(rating, speeds, card, e);
   const row = (...cards) => (cards.some(Boolean) ? `<div class="st-pair">${cards.join("")}</div>` : "");
-  more.innerHTML = [
-    data.openings ? openingsCard(data.openings, deps) : "",
-    row(slipsCard(data.phases, deps), data.training ? trainingCard(data.training) : "", data.clock ? clockCard(data.clock) : ""),
-  ].join("");
+  // Stats is the outside of the game (when, against whom, how many mistakes, training, the clock); Insights is where
+  // "you look inside the game" (Sebastian, 2026-12-27), so the openings go there. Without that place they stay here.
+  const openings = data.openings ? openingsCard(data.openings, deps) : "";
+  more.innerHTML = [deps.inside ? "" : openings, slipsCard(data.phases, deps), row(data.training ? trainingCard(data.training) : "", data.clock ? clockCard(data.clock) : "")].join("");
+  if (deps.inside) deps.inside.innerHTML = openings;
   countSmall(deps);
-  for (const b of [...rating.querySelectorAll("[data-go]"), ...more.querySelectorAll("[data-go]")]) b.onclick = () => deps.open(b.dataset.go);
+  for (const b of [rating, more, deps.inside].flatMap((x) => (x ? [...x.querySelectorAll("[data-go]")] : []))) b.onclick = () => deps.open(b.dataset.go);
 }
 
 // ------------------------------------------------------------ without an account
@@ -402,8 +403,8 @@ function clockCard(c) {
   const stages = c.stages || [];
   if (!stages.length) return "";
   const low = c.low_clock || {};
-  return `<div class="card st-card"><h3>Seconds a move</h3>
-    ${columns(stages.map((x) => ({ label: String(x.stage).replace(/^Moves? /, ""), value: x.seconds, text: num(x.seconds) + "s", title: `${x.moves} moves` })))}
+  return `<div class="card st-card st-clock"><h3>Seconds a move</h3>
+    ${columns(stages.map((x) => ({ label: String(x.stage).replace(/^Moves? /, ""), value: x.seconds, text: num(x.seconds) + "s", title: `${x.moves} moves` })), 0, "st-small")}
     ${low.all ? `<p class="st-note"><b>${low.under_30s}</b> of your ${low.all} mistakes came with under 30 seconds left.</p>` : ""}
   </div>`;
 }
@@ -417,18 +418,16 @@ function trainingCard(t) {
     return `<div class="card st-card"><h3>Training</h3><p class="muted">Nothing logged yet.</p></div>`;
   }
   const weekLabel = (w) => { const d = new Date(w + "T12:00:00Z"); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
-  const c = t.compare;
-  const compare = c ? `<div class="st-compare">
-      <div><span>Weeks with more training</span><b>${num(c.more.mistakes, 2)}</b><small>mistakes a game · ${c.more.attempts} tries a week</small></div>
-      <div><span>Weeks with less</span><b>${num(c.less.mistakes, 2)}</b><small>mistakes a game · ${c.less.attempts} tries a week</small></div>
-    </div>` : "";
+  // More training against less, as two bars of mistakes a game: "I want to see a better picture of what it is
+  // doing" (Sebastian, 2026-12-27). The chart of mistakes per week said the same and was hard to read.
+  const c = t.compare, most = c ? Math.max(0.1, Number(c.more.mistakes) || 0, Number(c.less.mistakes) || 0) : 1;
+  const side = (x, word, cls) => `<div class="st-versus-row ${cls}"><span>${word}<small>${x.attempts} tries a week</small></span>
+      <i><b style="width:${Math.max(3, (100 * (Number(x.mistakes) || 0)) / most)}%"></b></i><strong>${num(x.mistakes, 1)}</strong></div>`;
+  const compare = c ? `<h4>Mistakes a game</h4><div class="st-versus">${side(c.more, "Weeks you trained more", "more")}${side(c.less, "Weeks you trained less", "less")}</div>` : "";
   return `<div class="card st-card"><h3>Training</h3>
     ${rows(kinds.map((k) => ({ label: names[k.kind] || k.kind, value: k.n, text: `${k.n} · ${pct(k.solved)}`, title: `${pct(k.solved)} right` })))}
     ${weeks.length > 1 ? `<h4>Tries a week</h4>
-      ${columns(weeks.map((w) => ({ label: weekLabel(w.week), value: w.attempts, text: String(w.attempts), title: `${w.solved ?? "–"}% right` })), 0, "st-small st-weeks")}
-      <h4>Mistakes a game, same weeks</h4>
-      ${columns(weeks.map((w) => ({ label: weekLabel(w.week), value: w.mistakes || 0, text: w.games ? num(w.mistakes) : "", cls: "st-mis",
-        title: `${w.games} games${w.rating_change ? `, rating ${w.rating_change > 0 ? "+" : ""}${w.rating_change}` : ""}` })), 0, "st-small st-weeks")}` : ""}
+      ${columns(weeks.map((w) => ({ label: weekLabel(w.week), value: w.attempts, text: String(w.attempts), title: `${w.solved ?? "–"}% right` })), 0, "st-small st-weeks")}` : ""}
     ${compare}
   </div>`;
 }
