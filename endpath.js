@@ -13,22 +13,22 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261231i";
-import { ENDLINES } from "./endlines.js?v=20261231i";
-import { END_CLASSICS } from "./endclassics.js?v=20261231i";
-import { Chess } from "./chess.js?v=20261231i";
-import { newTag } from "./whatsnew.js?v=20261231i";
-import { faceImg } from "./coaches.js?v=20261231i";
-import { loadIndex, courseTile } from "./courses.js?v=20261231i";
-import * as LP from "./learnpath.js?v=20261231i";
-import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261231i";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261231j";
+import { ENDLINES } from "./endlines.js?v=20261231j";
+import { END_CLASSICS } from "./endclassics.js?v=20261231j";
+import { Chess } from "./chess.js?v=20261231j";
+import { newTag } from "./whatsnew.js?v=20261231j";
+import { faceImg } from "./coaches.js?v=20261231j";
+import { loadIndex, courseTile } from "./courses.js?v=20261231j";
+import * as LP from "./learnpath.js?v=20261231j";
+import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261231j";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
 const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
   "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
-const V = "20261231i";
+const V = "20261231j";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
 const stepAfter = (id) => STEPS[STEPS.findIndex((s) => s[0] === id) + 1];
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];
@@ -414,7 +414,7 @@ function classicStep(sc, body, open) {
       <div class="end-see-board">${momentPicture(sc, "classic")}</div>
       <div class="end-see-side">
         <div class="end-game">
-          ${c.faces ? `<span class="q-cast end-faces">${c.faces.map((f) => `<span class="q-face"><img src="art/champ-${f}-s.webp?v=${app.V}" alt=""></span>`).join("")}</span>` : ""}
+          ${c.faces ? `<span class="q-cast end-faces">${c.faces.map((f) => `<span class="q-face"><img class="coach-card" src="art/champ-${f}.webp?v=${app.V}" alt="" width="328" height="322"></span>`).join("")}</span>` : ""}
           <div><p class="eyebrow">${esc(c.where)}</p><h2>${esc(c.name)}${newTag("endgame-classics")}</h2><p class="muted">${esc(c.who)}</p></div>
         </div>
         <button class="btn" id="end-classic">${done ? "Play it again" : "Play it"}</button>

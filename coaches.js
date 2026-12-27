@@ -4,9 +4,9 @@
 // A new coach is one line in COACHES and one square picture, 400 pixels or more. Never a living
 // player: that is a rule of this site.
 
-import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261231i";
+import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261231j";
 
-const V = "20261231i";
+const V = "20261231j";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
 // name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
@@ -38,7 +38,9 @@ export const faceUrl = (c = coach()) => `${c.face}?v=${V}`;
 /** His whole card, with the frame and his name: for a square place with room for it. Round places take faceUrl. */
 export const cardUrl = (c = coach()) => `${c.face.replace("art/champions/", "art/champ-")}?v=${V}`;
 /** The coach's picture, for inside a .q-face. Ask for it when you draw: the choice can change. */
-export const faceImg = () => `<img src="${faceUrl()}" alt="${coach().name}">`;
+// The one way the coach is drawn: his whole square card, never a round cut of it (Sebastian, 2026-12-27: "Show the
+// little square thing always"). The class tells the frame around it to be square too.
+export const faceImg = () => `<img class="coach-card" src="${cardUrl()}" alt="${coach().name}" width="328" height="322">`;
 
 /**
  * The choice itself, drawn into `host`: the chosen coach with a word from them, and everybody's
