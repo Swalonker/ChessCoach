@@ -11,7 +11,7 @@
 //   replay(pgn)          the tags, and every move of the game with the positions around it
 //   gameMoves(game)      the moves of a game of the archive, read once per visit
 
-import { Chess } from "./chess.js?v=20261231x";
+import { Chess } from "./chess.js?v=20261231y";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const FILES = "abcdefgh", TYPE = " pnbrqk", LETTERS = " PNBRQK  pnbrqk";      // LETTERS[piece], as in a FEN
@@ -380,15 +380,18 @@ export function replay(pgn, { notes = false } = {}) {
     clock: seconds(written[after]), ...(notes && { note: written[after] || "" }) })) };
 }
 
-const known = new Map();
+const known = new Map(), KEPT = 800;
 
 /** The moves of a game of the archive, for every page the same list, so change nothing in it. An unreadable game has none. */
 export function gameMoves(game) {
   const pgn = game.pgn || "";
   let moves = known.get(pgn);
-  if (!moves) {
+  if (moves) { known.delete(pgn); known.set(pgn, moves); }       // used last, dropped last
+  else {
     try { moves = replay(pgn).moves; } catch (err) { moves = []; }
     known.set(pgn, moves);
+    // Someone with thousands of games: the moves of the ones looked at longest ago make room (about 25 KB a game).
+    if (known.size > KEPT) known.delete(known.keys().next().value);
   }
   return moves;
 }

@@ -10,9 +10,9 @@
 //   { fen, last: [from, to] | null, arrows: [{from, to, color, label?, dashed?}],
 //     rings: [{square, color}], tint: [squares], caption }
 
-import { Position, replay, gameMoves } from "./position.js?v=20261231x";
-import { isAttack, openingOf } from "./strategy.js?v=20261231x";
-import { VALUE, exchange, forkBy, linesBy, risk } from "./facts.js?v=20261231x";
+import { Position, replay, gameMoves } from "./position.js?v=20261231y";
+import { isAttack, openingOf } from "./strategy.js?v=20261231y";
+import { VALUE, exchange, forkBy, linesBy, risk } from "./facts.js?v=20261231y";
 
 export const INK = {
   best: "#2e9e5b",     // the right move, and your moves in a good line
@@ -979,8 +979,9 @@ export function sinceLastTime(games, seen) {
   if (!games.length) return null;
   let fresh, older, firstLook = false;
   if (seen) {
-    fresh = games.filter((g) => !seen.has(g.id));
-    older = games.filter((g) => seen.has(g.id));
+    const had = (g) => seen.has(g.id) || Boolean(g.back);      // back: an old game, analysed in the background (backfill.js)
+    fresh = games.filter((g) => !had(g));
+    older = games.filter(had);
   } else {
     firstLook = true;
     const sorted = games.slice().sort(byDate);

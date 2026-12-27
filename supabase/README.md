@@ -16,6 +16,7 @@ account's saves land in `public.user_data` as JSON, and everything else here is 
 | `migrations/20261226000000_phases.sql` | The app writes Opening, Middlegame and Endgame with a capital, the database counts them in small letters: a trigger stores them that way, and the rows that are there are put right |
 | `migrations/20261227000000_about_people.sql` | `analytics.about_people` and `analytics.about_signups`: what people filled in about themselves, counted per country, language, work and goal, without names; only for the SQL Editor |
 | `migrations/20261227100000_reserved_names.sql` | `reserved_names` with a trigger on `profiles`: usernames that sound official, and their look-alikes (`adm1n`, `Supp0rt`), cannot be taken on the site; `give_name(email, name)` in the SQL Editor gives one to an account of the owner |
+| `migrations/20261228000000_game_looks.sql` | `game_looks`: what the engine saw in each game of an account (about 3 KB a game), private like `user_data`, so a second device opens a review at once and does not analyse the game again |
 
 Every file is safe to run more than once. To apply one by hand: Supabase dashboard,
 SQL Editor, New query, paste the file, Run.

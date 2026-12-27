@@ -1,10 +1,10 @@
 // Chess Coach core: engine, game analysis, the coach, session planning and grading.
 // A browser port of the Python modules in src/ (analysis, coach, session, training).
 
-import { Chess } from "./chess.js?v=20261231x";
-import { Position, replay, headersOf } from "./position.js?v=20261231x";
-import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261231x";
-import { GEM_RULES, confirmGems, gemsIn } from "./gems.js?v=20261231x";
+import { Chess } from "./chess.js?v=20261231y";
+import { Position, replay, headersOf } from "./position.js?v=20261231y";
+import { VALUE, atRisk, due, exchange, forkBy, gainOf, linesBy, passed, playedOut, swing, takers, targets } from "./facts.js?v=20261231y";
+import { GEM_RULES, confirmGems, gemsIn } from "./gems.js?v=20261231y";
 
 export const MISTAKE_DROP = 10;   // percentage points of winning chances lost
 export const BLUNDER_DROP = 20;
@@ -982,7 +982,9 @@ const DAY_MS = 24 * 3600 * 1000;
  */
 const WINS = 2;
 const clear = new WeakMap();
+export const IDEA_RULES = 1;          // raise it when ideaPlies changes: what a game keeps (m.idea) is then worked out anew
 export function clearIdea(m) {
+  if (Array.isArray(m.idea) && m.idea[0] === IDEA_RULES) return m.idea[1];       // kept with a game analysed in the background
   if (!clear.has(m)) {
     let plies = 0;
     try { plies = ideaPlies(m); } catch (err) { /* a position that cannot be read is no puzzle */ }

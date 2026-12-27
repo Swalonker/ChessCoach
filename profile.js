@@ -4,11 +4,12 @@
 // opponents' moves in the same games. It is a heuristic, not an engine verdict,
 // and it firms up as more games are imported.
 
-import { gameMoves } from "./position.js?v=20261231x";
-import { drillIds } from "./strategy.js?v=20261231x";
+import { gameMoves } from "./position.js?v=20261231y";
+import { drillIds } from "./strategy.js?v=20261231y";
 
 const FROM_MOVE = 8;          // moves before this are mostly opening routine
 const cache = new Map();
+const STYLE_GAMES = 500;
 
 function tally() { return { moves: 0, checks: 0, takes: 0, forward: 0 }; }
 
@@ -113,7 +114,9 @@ export function closestGm(values, key) {
  * {games, firm, type, meters, evidence, skills, blind}
  */
 export function playerProfile(games) {
-  const read = games.map(features).filter((f) => f.ok);
+  // How you play is read from your newest games: enough to be sure, and thousands of old ones would only take time.
+  const newest = games.length > STYLE_GAMES ? games.slice().sort((a, b) => String(b.when || b.date || "").localeCompare(String(a.when || a.date || ""))).slice(0, STYLE_GAMES) : games;
+  const read = newest.map(features).filter((f) => f.ok);
   const n = read.length;
   if (!n) return null;
 
