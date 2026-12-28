@@ -4,21 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232d";
-import * as core from "./core.js?v=20261232d";
-import * as aiCoach from "./coachaccess.js?v=20261232d";
-import { BOOKS } from "./authors.js?v=20261232d";
-import { faceImg, say as speak } from "./coaches.js?v=20261232d";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232d";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232d";
-import { logAttempt } from "./traininglog.js?v=20261232d";
-import { routineStrip } from "./routine.js?v=20261232d";
-import { follow } from "./bookfollow.js?v=20261232d";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232d";
-import * as bookEdits from "./bookedits.js?v=20261232d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232d";
+import { OPENINGS } from "./openingsdata.js?v=20261232e";
+import * as core from "./core.js?v=20261232e";
+import * as aiCoach from "./coachaccess.js?v=20261232e";
+import { BOOKS } from "./authors.js?v=20261232e";
+import { faceImg, say as speak } from "./coaches.js?v=20261232e";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232e";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232e";
+import { logAttempt } from "./traininglog.js?v=20261232e";
+import { routineStrip } from "./routine.js?v=20261232e";
+import { follow } from "./bookfollow.js?v=20261232e";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232e";
+import * as bookEdits from "./bookedits.js?v=20261232e";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232e";
 
-const V = "20261232d";
+const V = "20261232e";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -631,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232d");
+const editorCode = () => import("./bookeditor.js?v=20261232e");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -686,8 +686,11 @@ function showBook(book, questions, to = null, at = null) {
       ${line.after && line.after.length ? `<div class="book-text book-after" data-text="after">${bookText(line.after, sideItems)}</div>` : ""}
     </div>`).join("");
   const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
-  app.view.innerHTML = `<div class="book-bar wide">
-      ${who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
+  // An author with pictures of himself speaking stands larger in the bar, and they take turns while the voice reads.
+  const poses = who && course.audio && who.poses, poseFiles = poses ? [...new Set([poses.rest, ...poses.talk, poses.count, poses.board, poses.you, poses.idle].filter(Boolean))] : [];
+  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}">
+      ${poses ? `<span class="course-author book-poses" role="img" aria-label="${esc(who.name)}">${poseFiles.map((f) => `<img src="${poses.dir}/${f}.webp?v=${V}" data-pose="${f}" alt=""${f === poses.rest ? ` class="on"` : ""}>`).join("")}</span>`
+      : who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
       <span class="book-bar-title"><b>${byName ? `<span class="book-by">${esc(byName)}</span>` : ""}${esc(course.title.slice(byName.length))}</b><small>${esc(where)}</small></span>
       ${course.audio ? `<button class="btn secondary book-read" id="book-read" aria-pressed="false">Listen</button>` : ""}
       <button class="btn secondary book-open" id="book-contents" aria-expanded="false">Contents</button>
@@ -1271,9 +1274,46 @@ function showBook(book, questions, to = null, at = null) {
     if (span.dataset.sq) { light(span.dataset.sq, span.dataset.pc, !told); reader.lit = { p, w }; }
     else if (reader.lit && (reader.lit.p !== p || w - reader.lit.w > 5)) { light(null); reader.lit = null; }     // a square stays lit for a few words
   };
+  // The author in the bar: he speaks while a sentence runs and closes his mouth in a pause, points at the
+  // board when the voice moves a piece on it, shows two fingers at "two", and points at you after a
+  // principle or a question. One still picture takes the place of another, nothing moves in between.
+  const poseBox = poses && app.view.querySelector(".book-poses");
+  const pose = { now: poses && poses.rest, at: 0, board: 0, count: 0, seen: null, talk: 0, calm: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches };
+  const setPose = (name, now, quick = false) => {
+    if (!poseBox || !name || name === pose.now || (!quick && now - pose.at < 450)) return;
+    for (const img of poseBox.children) img.classList.toggle("on", img.dataset.pose === name);
+    pose.now = name; pose.at = now;
+  };
+  const posing = () => {
+    if (!poseBox) return;
+    const now = performance.now(), a = reader.audio, d = reader.data;
+    if (!reader.on || !a || !d || reader.p < 0 || !d.paras[reader.p]) return setPose(poses.rest, now, true);
+    const t = a.currentTime, times = d.paras[reader.p].w;
+    let w = 0;
+    while (w + 1 < times.length && times[w + 1] <= t) w++;
+    const next = w + 1 < times.length ? times[w + 1] : reader.p + 1 < d.paras.length ? d.paras[reader.p + 1].s : Infinity;
+    const word = ((paraRaw[reader.dom[reader.p]] || [])[reader.w] || "");
+    const span = stage.querySelector(".w.reading");
+    if (!pose.calm) {
+      const o = panel.owner, seen = o ? `${o.id || o.k}:${o.at}` : null;
+      if (seen !== pose.seen) { if (pose.seen !== null) pose.board = now + 1500; pose.seen = seen; }
+      if (span && (span.dataset.sq || span.matches(".book-mv") || span.querySelector(".book-mv"))) pose.board = Math.max(pose.board, now + 900);
+      if (/^(two|both|twice|second)\b/i.test(word.replace(/^\W+/, ""))) pose.count = now + 1300;
+      if (pose.board > now && poses.board) return setPose(poses.board, now, true);
+    }
+    if (t - times[w] > 0.7 && next - t > 0.2) {      // a pause: his mouth is closed
+      const meant = /\?['”")]*$/.test(word) || (span && span.closest(".book-rule"));
+      return setPose(!pose.calm && meant && poses.you ? poses.you : !pose.calm && t - times[w] > 2.6 && poses.idle ? poses.idle : poses.rest, now);
+    }
+    if (pose.calm) return setPose(poses.talk[0], now);
+    if (pose.count > now && poses.count) return setPose(poses.count, now);
+    if (!poses.talk.includes(pose.now)) pose.talk = (pose.talk + 1) % poses.talk.length;
+    setPose(poses.talk[pose.talk], now);
+  };
   const tick = () => {
     if (!stage.isConnected) { reader.on = false; if (reader.audio) reader.audio.pause(); return; }       // the reader left the book
     said();
+    posing();
     if (reader.on) reader.raf = requestAnimationFrame(tick);
   };
   const setRead = (on) => {
@@ -1287,6 +1327,7 @@ function showBook(book, questions, to = null, at = null) {
     cancelAnimationFrame(reader.raf);
     if (on) reader.raf = requestAnimationFrame(tick);
     else if (reader.audio) reader.audio.pause();
+    if (!on) posing();
   };
   // The button says "Listen" until you start. While the voice reads it shows a pause sign, and once
   // you have paused it a play sign. It keeps the width of "Listen", so the bar does not move.

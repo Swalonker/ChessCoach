@@ -207,6 +207,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-28", "books", "Chess Fundamentals: Capablanca stands larger above the book and speaks, points and counts while the voice reads"],
   ["2026-12-28", "drill", "Opening drill: a line you slipped in comes again until you play it in one go"],
   ["2026-12-28", "drill", "Opening drill: choose one opening and go through its variations; the other side is a switch, and the move that starts a variation turns red"],
   ["2026-12-27", "drill", "Opening drill: every variation of your own repertoire, six a round"],
