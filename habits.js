@@ -10,9 +10,9 @@
 // Nothing here is guessed from words: what a move wins is counted by facts.js, the clock
 // is read from the game, and a habit only counts when it shows in enough of your games.
 
-import { Position, gameMoves, headersOf } from "./position.js?v=20261232c";
-import { VALUE, passed, gainOf, forkBy, linesBy, swing } from "./facts.js?v=20261232c";
-import { onChesscom, onLichess, siteOf } from "./sites.js?v=20261232c";
+import { Position, gameMoves, headersOf } from "./position.js?v=20261232d";
+import { VALUE, passed, gainOf, forkBy, linesBy, swing } from "./facts.js?v=20261232d";
+import { onChesscom, onLichess, siteOf } from "./sites.js?v=20261232d";
 
 const FILES = "abcdefgh";
 const other = (colour) => (colour === "w" ? "b" : "w");

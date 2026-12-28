@@ -31,15 +31,19 @@
 // the square that the piece is on to be red"): the move with which a line leaves the first line of its opening
 // gets a red square and a red circle, until the next move.
 //
+// In one go (Sebastian, 2026-12-28: "make it that you do have to get it in one go, and then it goes to the next
+// one"): a line you slipped in, or took a hint in, starts again from its first move by itself, with every move
+// yours to play, until you get through it clean. Its dot stays red: that counts the first go.
+//
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, openOpening(id), games() } (games: your
 // games' first moves as { me, result, moves: [uci] }).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232c";
-import * as core from "./core.js?v=20261232c";
-import { loadCourse, known, used } from "./courses.js?v=20261232c";
-import { boardRow } from "./pieces.js?v=20261232c";
-import { logAttempt } from "./traininglog.js?v=20261232c";
-import { faceImg } from "./coaches.js?v=20261232c";
+import { OPENINGS } from "./openingsdata.js?v=20261232d";
+import * as core from "./core.js?v=20261232d";
+import { loadCourse, known, used } from "./courses.js?v=20261232d";
+import { boardRow } from "./pieces.js?v=20261232d";
+import { logAttempt } from "./traininglog.js?v=20261232d";
+import { faceImg } from "./coaches.js?v=20261232d";
 
 const KEY = "chess-coach.opendrill";     // { side, from: { w, b }: "all" | "mine" | an opening's id, seen: { [opening id]: ms }, lines: { [line id]: ms } }
 const ROUND = 6;                         // openings in a round
@@ -173,6 +177,7 @@ function say(text) {
 function open() {
   const me = (turn += 1), item = my.list[my.at], { line } = item;
   my.ply = 0; my.tries = 0; my.hint = 0;
+  item.now = 0;
   el("drl-name").innerHTML = nameOf(item);
   el("drl-dots").innerHTML = dots();
   el("drl-dots").setAttribute("aria-label", `Opening ${group(my.at) + 1} of ${groups()}`);
@@ -196,7 +201,7 @@ async function go(me, pause) {
   }
   // A move you already played right in this round, in the variation before: it is played for you.
   const m = line.moves[my.ply], path = pathOf(item, my.ply);
-  if (my.had.has(path) && my.ply + 1 < item.end) {
+  if (!item.again && my.had.has(path) && my.ply + 1 < item.end) {
     await wait(300);
     if (me !== turn || !el("drl-page")) return;
     my.ply += 1;
@@ -220,6 +225,7 @@ function ask() {
 function slipped(item) {
   if (item.at < 0 || item.at > my.ply) item.at = my.ply;
   item.slips += 1;
+  item.now = (item.now || 0) + 1;
 }
 function played(uci) {
   const item = my.list[my.at], m = item.line.moves[my.ply];
@@ -252,12 +258,21 @@ function hint() {
 // The opening is through: the next one by itself.
 async function done(me) {
   const item = my.list[my.at], kept = read();
+  if (!item.again) {
+    logAttempt("opening-drill", `${item.o.course}/${item.line.id}`, !item.slips, { n: item.slips });
+    app.track("opening-drill", { opening: item.o.id, slips: item.slips });
+  }
+  if (item.now) {
+    // Not in one go: the same line again, from its first move.
+    item.again = true;
+    await wait(1300);
+    if (me !== turn || !el("drl-page")) return;
+    return open();
+  }
   kept.seen[item.o.id] = Date.now();
   if (my.from !== "all") kept.lines[item.line.id] = Date.now();
   write(kept);
   const last = my.at + 1 >= my.list.length || group(my.at + 1) !== group(my.at);
-  logAttempt("opening-drill", `${item.o.course}/${item.line.id}`, !item.slips, { n: item.slips });
-  app.track("opening-drill", { opening: item.o.id, slips: item.slips });
   if (last) el("drl-dots").children[group(my.at)].className = slipsOf(group(my.at)) ? "bad" : "good";
   await wait(1300);
   if (me !== turn || !el("drl-page")) return;
