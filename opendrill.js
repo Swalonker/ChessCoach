@@ -11,35 +11,41 @@
 //
 // "Your repertoire" (Sebastian, 2026-12-27: "Make the drill also with variations from your repertoire"): the
 // openings you have learned lines of or play in your games, and of those every variation, also the ones about
-// their mistakes: four variations a round, the ones drilled longest ago first. Variations share their first
+// their mistakes: six variations a round, the ones drilled longest ago first. Variations share their first
 // moves; what you played right once in a round is played for you in the next variation, so you take over
 // where it leaves the one before.
 //
 // What you drill is yours to choose (Sebastian, 2026-12-28: "Give the drill categories, so you can practice
 // for white, you can practice for black, you can practice, for instance, a Sicilian, and then you go through
 // the variations"): the button under White / Black opens a board for every opening of that colour, beside
-// "All openings" and "Your repertoire". One opening = every variation of it, four a round.
+// "All openings" and "Your repertoire". One opening = every variation of it, six a round.
 //
-// A variation is played twice (Sebastian, 2026-12-28: "make it that you have to play it from the other side as
-// well ... so that you get a clear view and you know what to do when people do what"): first your moves, then
-// the board turns and you play theirs, while yours are played for you. One dot stands for both.
+// The other side (Sebastian, 2026-12-28: "make it that you have to play it from the other side as well ... so
+// that you get a clear view and you know what to do when people do what"; later that day, after trying it:
+// "I want that to be an option ... I also just want to go through the variations and not play as the other
+// side"): a switch beside the opening's button. On, the board turns and you play their moves while yours are
+// played for you.
+//
+// Where a variation starts (the same day: "do highlight explicitly when the first move of a new variation is
+// being played. Not only in the text, but also on the board. I want there to be a circle around the piece and
+// the square that the piece is on to be red"): the move with which a line leaves the first line of its opening
+// gets a red square and a red circle, until the next move.
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, openOpening(id), games() } (games: your
 // games' first moves as { me, result, moves: [uci] }).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232b";
-import * as core from "./core.js?v=20261232b";
-import { loadCourse, known, used } from "./courses.js?v=20261232b";
-import { boardRow } from "./pieces.js?v=20261232b";
-import { logAttempt } from "./traininglog.js?v=20261232b";
-import { faceImg } from "./coaches.js?v=20261232b";
+import { OPENINGS } from "./openingsdata.js?v=20261232c";
+import * as core from "./core.js?v=20261232c";
+import { loadCourse, known, used } from "./courses.js?v=20261232c";
+import { boardRow } from "./pieces.js?v=20261232c";
+import { logAttempt } from "./traininglog.js?v=20261232c";
+import { faceImg } from "./coaches.js?v=20261232c";
 
 const KEY = "chess-coach.opendrill";     // { side, from: { w, b }: "all" | "mine" | an opening's id, seen: { [opening id]: ms }, lines: { [line id]: ms } }
 const ROUND = 6;                         // openings in a round
-const BOTH = 4;                          // variations in a round, each from both sides
 const DEEP = 8;                          // your moves in one opening, at most
 const NUDGE = 2;                         // wrong moves before the piece gets its ring
-const SPOT = "#e0b93a", MINE = "#2e9e5b";
+const SPOT = "#e0b93a", MINE = "#2e9e5b", TURN = "#d64545";
 
 let app = null;
 let my = null;            // the round: { side, list: [{ o, line, end, slips, at: ply of the first slip }], at, ply, tries, hint, over }
@@ -56,7 +62,7 @@ function read() {
   const map = (v) => (v && typeof v === "object" ? v : {});
   // `from` was one word for both colours at first.
   const from = typeof kept.from === "string" ? { w: kept.from, b: kept.from } : map(kept.from);
-  return { side: kept.side === "b" ? "b" : "w", from, seen: map(kept.seen), lines: map(kept.lines) };
+  return { side: kept.side === "b" ? "b" : "w", from, other: kept.other === true, seen: map(kept.seen), lines: map(kept.lines) };
 }
 function write(kept) {
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (err) { /* this visit only */ }
@@ -74,6 +80,16 @@ function lineOf(o, course) {
   const lines = linesOf(o, course), mine = lines.filter((line) => known(line.id));
   if (mine.length) return mine[Math.floor(Math.random() * mine.length)];
   return (o.main && lines.find((line) => line.moves.map((m) => m.san).join(" ").startsWith(o.main))) || lines[0] || null;
+}
+// The move with which a line leaves the first line of its opening that came this far: -1 for that first line.
+function turnOf(fam, line) {
+  let same = fam;
+  for (let i = 0; i < line.moves.length; i += 1) {
+    const first = same.find((l) => l.moves.length > i);
+    if (first && first.moves[i].uci !== line.moves[i].uci) return i;
+    same = same.filter((l) => l.moves.length > i && l.moves[i].uci === line.moves[i].uci);
+  }
+  return -1;
 }
 // Where the drill of a line stops: after your DEEPth move, or with your last one.
 function endOf(line) {
@@ -100,21 +116,23 @@ async function pick(side) {
     return { o, fen: fenAt(line, k), last: squares(line.moves[k - 1].uci) }; });
   const one = can.find((o) => o.id === kept.from[side]);
   const from = one ? one.id : kept.from[side] === "all" || !yours.length ? "all" : "mine";
-  const rest = { mine: yours.length > 0, from, can: can2 };
+  const rest = { mine: yours.length > 0, from, can: can2, other: kept.other };
   if (from !== "all") {
     // Every variation of those openings; the one drilled longest ago first, and never one opening alone
     // while another waits (the first variation of each, then the second of each ...).
-    const every = (one ? [one] : yours).flatMap((o, n) => linesOf(o, courses.get(o.course), true).map((line, i) => ({ o, line, i, n, t: drilled[line.id] || 0 })));
+    const every = (one ? [one] : yours).flatMap((o, n) => { const all = linesOf(o, courses.get(o.course), true), main = o.main && all.find((l) => l.moves.map((m) => m.san).join(" ").startsWith(o.main));
+      const fam = main ? [main, ...all.filter((l) => l !== main)] : all;
+      return fam.map((line, i) => ({ o, line, i, n, t: drilled[line.id] || 0, turn: turnOf(fam, line) })); });
     every.sort((a, b) => a.t - b.t || a.i - b.i || a.n - b.n);
-    const list = every.slice(0, BOTH).sort((a, b) => a.n - b.n || a.i - b.i)
-      .map(({ o, line }) => ({ o, line, end: endOf(line), slips: 0, at: -1 }));
-    return { list: list.flatMap((it) => [it, { ...it, other: true }]), ...rest, per: 2 };
+    const list = every.slice(0, ROUND).sort((a, b) => a.n - b.n || a.i - b.i)
+      .map(({ o, line, turn }) => ({ o, line, end: endOf(line), slips: 0, at: -1, other: kept.other, turn }));
+    return { list, ...rest, per: 1 };
   }
   // Yours first, then the rest; in each group the one drilled longest ago first (the sort keeps the list's order).
   const order = can.map((o) => ({ o, mine: learning(o) ? 0 : 1, t: seen[o.id] || 0 })).sort((a, b) => a.mine - b.mine || a.t - b.t);
   const list = order.slice(0, ROUND).map(({ o }) => {
     const line = lineOf(o, courses.get(o.course));
-    return { o, line, end: endOf(line), slips: 0, at: -1 };
+    return { o, line, end: endOf(line), slips: 0, at: -1, other: kept.other, turn: -1 };
   });
   return { list, ...rest, per: 1 };
 }
@@ -130,7 +148,7 @@ function page() {
   const item = my.list[my.at];
   app.view.innerHTML = `<div class="puzzle win drl mine" id="drl-page"><div class="stage">
       <div class="win-top"><div class="pz-tabs">${["w", "b"].map((c) => `<button class="side-pick${c === my.side ? " on" : ""}" data-drl-side="${c}" aria-pressed="${c === my.side}">${sideName(c)}</button>`).join("")}</div>
-        <div class="pz-tabs drl-from"><button class="side-pick" data-drl="choose" aria-haspopup="true">${esc(fromName())} <span aria-hidden="true">▾</span></button></div>
+        <div class="pz-tabs drl-from"><button class="side-pick" data-drl="choose" aria-haspopup="true">${esc(fromName())} <span aria-hidden="true">▾</span></button><button class="side-pick drl-other${my.other ? " on" : ""}" data-drl="other" aria-pressed="${my.other}">Other side</button></div>
         <p class="win-line"><span id="drl-name">${nameOf(item)}</span>
           <span class="win-dots" id="drl-dots" role="img" aria-label="Opening ${group(my.at) + 1} of ${groups()}">${dots()}</span></p>
         <div class="drl-say" id="drl-say"></div></div>
@@ -141,7 +159,7 @@ function page() {
 }
 const fromName = () => (my.from === "all" ? "All openings" : my.from === "mine" ? "Your repertoire" : (my.can.find(({ o }) => o.id === my.from) || { o: { name: "" } }).o.name);
 // An opening's name, and the variation's name after it when you go through variations.
-const nameOf = (item) => `<b>${esc(item.o.name)}</b>${my.from !== "all" && item.line.name ? ` <span class="drl-line">${esc(item.line.name)}</span>` : ""}${item.other ? ` <span class="drl-line">as ${sideName(meOf(item))}</span>` : ""}`;
+const nameOf = (item) => `<b>${esc(item.o.name)}</b>${my.from !== "all" && item.line.name ? ` <span class="drl-line">${esc(item.line.name)}</span>` : ""}`;
 const dots = () => Array.from({ length: groups() }, (x, g) => `<i class="${g < group(my.at) ? (slipsOf(g) ? "bad" : "good") : g === group(my.at) ? "now" : ""}"></i>`).join("");
 
 // The coach's reason for the move just played: beside the board on a computer, above it on a phone.
@@ -171,8 +189,8 @@ async function go(me, pause) {
     await wait(pause);
     if (me !== turn || !el("drl-page")) return;
     my.ply += 1;
-    app.Board.show({ fen: fenAt(line, my.ply), legal: [], interactive: false, last: squares(line.moves[my.ply - 1].uci) });
-    await wait(260);
+    app.Board.show({ fen: fenAt(line, my.ply), legal: [], interactive: false, last: squares(line.moves[my.ply - 1].uci), lane: turnMarks(item, my.ply).lane, arrows: turnMarks(item, my.ply).ring });
+    await wait(turned(item, my.ply) ? 700 : 260);
     if (me !== turn || !el("drl-page")) return;
     if (my.ply >= item.end) return done(me);
   }
@@ -182,18 +200,21 @@ async function go(me, pause) {
     await wait(300);
     if (me !== turn || !el("drl-page")) return;
     my.ply += 1;
-    app.Board.show({ fen: fenAt(line, my.ply), legal: [], interactive: false, last: squares(m.uci) });
-    return go(me, 300);
+    app.Board.show({ fen: fenAt(line, my.ply), legal: [], interactive: false, last: squares(m.uci), lane: turnMarks(item, my.ply).lane, arrows: turnMarks(item, my.ply).ring });
+    return go(me, turned(item, my.ply) ? 700 : 300);
   }
   ask();
 }
+// The move that starts this variation, just played: its square red, a red circle on the piece.
+const turned = (item, k) => (item.turn >= 0 && k === item.turn + 1 ? item.line.moves[item.turn].uci.slice(2, 4) : null);
+const turnMarks = (item, k) => { const sq = turned(item, k); return { lane: sq ? [sq] : null, ring: sq ? [{ square: sq, color: TURN }] : [] }; };
 const pathOf = (item, k) => meOf(item) + item.line.moves.slice(0, k + 1).map((x) => x.uci).join(" ");
 function ask() {
-  const { line } = my.list[my.at], fen = fenAt(line, my.ply), m = line.moves[my.ply];
-  const arrows = my.hint > 1 ? [{ uci: m.uci, color: MINE }] : my.hint ? [{ square: m.uci.slice(0, 2), color: SPOT }] : [];
+  const item = my.list[my.at], { line } = item, fen = fenAt(line, my.ply), m = line.moves[my.ply], t = turnMarks(item, my.ply);
+  const arrows = [...t.ring, ...(my.hint > 1 ? [{ uci: m.uci, color: MINE }] : my.hint ? [{ square: m.uci.slice(0, 2), color: SPOT }] : [])];
   el("drl-hint").textContent = my.hint === 1 ? "Show me" : "Hint";
   el("drl-hint").disabled = my.hint > 1;
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: my.ply ? squares(line.moves[my.ply - 1].uci) : null, arrows });
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: my.ply ? squares(line.moves[my.ply - 1].uci) : null, lane: t.lane, arrows });
 }
 
 function slipped(item) {
@@ -217,7 +238,8 @@ function played(uci) {
   el("drl-hint").textContent = "Hint";
   el("drl-hint").disabled = false;
   say(m.note || "");
-  go(me, 550);
+  if (turned(item, my.ply)) app.Board.show({ fen: fenAt(item.line, my.ply), legal: [], interactive: false, last: squares(m.uci), lane: turnMarks(item, my.ply).lane, arrows: turnMarks(item, my.ply).ring });
+  go(me, turned(item, my.ply) ? 900 : 550);
 }
 function hint() {
   const item = my.list[my.at];
@@ -285,12 +307,12 @@ function chooser() {
 
 // ------------------------------------------------------------ the page
 async function start(side, choose = false) {
-  const me = (turn += 1), { list, mine, from, can, per } = await pick(side);
+  const me = (turn += 1), { list, mine, from, can, per, other } = await pick(side);
   if (me !== turn) return;
   app.setNav("drill");
   document.getElementById("app").dataset.view = "puzzle";       // the layout of a board page
   if (!list.length) { app.view.innerHTML = `<div class="card"><p>The openings could not load. Check your connection and try again.</p></div>`; return; }
-  my = { side, list, mine, from, can, per, at: 0, ply: 0, tries: 0, hint: 0, over: false, had: new Set() };
+  my = { side, list, mine, from, can, per, other, at: 0, ply: 0, tries: 0, hint: 0, over: false, had: new Set() };
   if (choose) return chooser();
   page();
   open();
@@ -304,6 +326,7 @@ function pressed(event) {
   if (drlFrom) { const kept = read(); kept.from[my.side] = drlFrom; write(kept); return start(my.side); }
   if (drlSide) { write({ ...read(), side: drlSide }); return start(drlSide, !!my.choosing); }
   if (drl === "choose") return chooser();
+  if (drl === "other") { const kept = read(); kept.other = !kept.other; write(kept); return start(my.side); }
   if (drlOpen) return app.openOpening(drlOpen);
   if (drl === "hint") return hint();
   if (drl === "again") return start(my.side);
