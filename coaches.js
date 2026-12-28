@@ -19,7 +19,7 @@ export const COACHES = [
   { id: "euwe", name: "Max Euwe", short: "Euwe", reign: "1935–1937", face: "art/champions/max-euwe.webp", plain: "art/poses/euwe/talk.webp", says: "I taught maths in Amsterdam. Logic wins chess games too." },
   { id: "botvinnik", name: "Mikhail Botvinnik", short: "Botvinnik", reign: "1948–1957, 1958–1960, 1961–1963", face: "art/champions/mikhail-botvinnik.webp", plain: "art/poses/botvinnik/talk.webp", says: "Prepare well and learn from every loss. I won my title back twice." },
   { id: "smyslov", name: "Vasily Smyslov", short: "Smyslov", reign: "1957–1958", face: "art/champions/vasily-smyslov.webp", plain: "art/poses/smyslov/talk.webp", says: "Harmony: give every piece its place." },
-  { id: "tal", name: "Mikhail Tal", short: "Tal", reign: "1960–1961", face: "art/champions/mikhail-tal.webp", says: "They called me the Magician from Riga. Shall we sacrifice something?" },
+  { id: "tal", name: "Mikhail Tal", short: "Tal", reign: "1960–1961", face: "art/champions/mikhail-tal.webp", plain: "art/poses/tal/talk.webp", says: "They called me the Magician from Riga. Shall we sacrifice something?" },
   { id: "petrosian", name: "Tigran Petrosian", short: "Petrosian", reign: "1963–1969", face: "art/champions/tigran-petrosian.webp", says: "See what they want first, and stop it before it starts." },
   { id: "spassky", name: "Boris Spassky", short: "Spassky", reign: "1969–1972", face: "art/champions/boris-spassky.webp", says: "Attack, defend, play the endgame: learn to do it all." },
   { id: "fischer", name: "Bobby Fischer", short: "Fischer", reign: "1972–1975", face: "art/champions/bobby-fischer.webp", says: "Play every game to win. A draw is not enough." },
