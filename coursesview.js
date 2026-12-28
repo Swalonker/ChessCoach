@@ -4,21 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232e";
-import * as core from "./core.js?v=20261232e";
-import * as aiCoach from "./coachaccess.js?v=20261232e";
-import { BOOKS } from "./authors.js?v=20261232e";
-import { faceImg, say as speak } from "./coaches.js?v=20261232e";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232e";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232e";
-import { logAttempt } from "./traininglog.js?v=20261232e";
-import { routineStrip } from "./routine.js?v=20261232e";
-import { follow } from "./bookfollow.js?v=20261232e";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232e";
-import * as bookEdits from "./bookedits.js?v=20261232e";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232e";
+import { OPENINGS } from "./openingsdata.js?v=20261232f";
+import * as core from "./core.js?v=20261232f";
+import * as aiCoach from "./coachaccess.js?v=20261232f";
+import { BOOKS } from "./authors.js?v=20261232f";
+import { faceImg, say as speak } from "./coaches.js?v=20261232f";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232f";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232f";
+import { logAttempt } from "./traininglog.js?v=20261232f";
+import { routineStrip } from "./routine.js?v=20261232f";
+import { follow } from "./bookfollow.js?v=20261232f";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232f";
+import * as bookEdits from "./bookedits.js?v=20261232f";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232f";
 
-const V = "20261232e";
+const V = "20261232f";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -631,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232e");
+const editorCode = () => import("./bookeditor.js?v=20261232f");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -687,7 +687,7 @@ function showBook(book, questions, to = null, at = null) {
     </div>`).join("");
   const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
   // An author with pictures of himself speaking stands larger in the bar, and they take turns while the voice reads.
-  const poses = who && course.audio && who.poses, poseFiles = poses ? [...new Set([poses.rest, ...poses.talk, poses.count, poses.board, poses.you, poses.idle].filter(Boolean))] : [];
+  const poses = who && course.audio && who.poses, poseFiles = poses ? [...new Set([poses.rest, ...poses.talk, poses.count, poses.rule, poses.board, poses.you, poses.idle].filter(Boolean))] : [];
   app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}">
       ${poses ? `<span class="course-author book-poses" role="img" aria-label="${esc(who.name)}">${poseFiles.map((f) => `<img src="${poses.dir}/${f}.webp?v=${V}" data-pose="${f}" alt=""${f === poses.rest ? ` class="on"` : ""}>`).join("")}</span>`
       : who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
@@ -1307,6 +1307,7 @@ function showBook(book, questions, to = null, at = null) {
     }
     if (pose.calm) return setPose(poses.talk[0], now);
     if (pose.count > now && poses.count) return setPose(poses.count, now);
+    if (poses.rule && span && span.closest(".book-rule")) return setPose(poses.rule, now);
     if (!poses.talk.includes(pose.now)) pose.talk = (pose.talk + 1) % poses.talk.length;
     setPose(poses.talk[pose.talk], now);
   };

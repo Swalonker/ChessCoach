@@ -1,23 +1,24 @@
 // Who your coach is: the portrait beside the coach's words everywhere on the site, and the name in
 // a game against them. You pick one on the Coach page. The words themselves stay the same.
 //
-// A new coach is one line in COACHES and one square picture, 400 pixels or more. Never a living
+// A new coach is one line in COACHES and one square picture, 400 pixels or more. `plain`: a picture without
+// the card's frame, speaking, which stands beside his words. Never a living
 // player: that is a rule of this site.
 
-import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261232e";
+import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261232f";
 
-const V = "20261232e";
+const V = "20261232f";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
 // name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
 export const COACHES = [
   { id: "steinitz", name: "Wilhelm Steinitz", short: "Steinitz", reign: "1886–1894", face: "art/champions/wilhelm-steinitz.webp", says: "I was the first world champion. Collect small advantages, then attack." },
   { id: "lasker", name: "Emanuel Lasker", short: "Lasker", reign: "1894–1921", face: "art/champions/emanuel-lasker.webp", says: "I was champion for 27 years, longer than anyone since." },
-  { id: "capablanca", name: "José Capablanca", short: "Capablanca", reign: "1921–1927", face: "art/champions/jose-capablanca.webp", says: "Clear, simple moves. Then the endgame wins itself." },
+  { id: "capablanca", name: "José Capablanca", short: "Capablanca", reign: "1921–1927", face: "art/champions/jose-capablanca.webp", plain: "art/poses/capablanca/open.webp", says: "Clear, simple moves. Then the endgame wins itself." },
   { id: "alekhine", name: "Alexander Alekhine", short: "Alekhine", reign: "1927–1935, 1937–1946", face: "art/champions/alexander-alekhine.webp", says: "Attack, and calculate one move deeper than the other side." },
-  { id: "euwe", name: "Max Euwe", short: "Euwe", reign: "1935–1937", face: "art/champions/max-euwe.webp", says: "I taught maths in Amsterdam. Logic wins chess games too." },
-  { id: "botvinnik", name: "Mikhail Botvinnik", short: "Botvinnik", reign: "1948–1957, 1958–1960, 1961–1963", face: "art/champions/mikhail-botvinnik.webp", says: "Prepare well and learn from every loss. I won my title back twice." },
-  { id: "smyslov", name: "Vasily Smyslov", short: "Smyslov", reign: "1957–1958", face: "art/champions/vasily-smyslov.webp", says: "Harmony: give every piece its place." },
+  { id: "euwe", name: "Max Euwe", short: "Euwe", reign: "1935–1937", face: "art/champions/max-euwe.webp", plain: "art/poses/euwe/talk.webp", says: "I taught maths in Amsterdam. Logic wins chess games too." },
+  { id: "botvinnik", name: "Mikhail Botvinnik", short: "Botvinnik", reign: "1948–1957, 1958–1960, 1961–1963", face: "art/champions/mikhail-botvinnik.webp", plain: "art/poses/botvinnik/talk.webp", says: "Prepare well and learn from every loss. I won my title back twice." },
+  { id: "smyslov", name: "Vasily Smyslov", short: "Smyslov", reign: "1957–1958", face: "art/champions/vasily-smyslov.webp", plain: "art/poses/smyslov/talk.webp", says: "Harmony: give every piece its place." },
   { id: "tal", name: "Mikhail Tal", short: "Tal", reign: "1960–1961", face: "art/champions/mikhail-tal.webp", says: "They called me the Magician from Riga. Shall we sacrifice something?" },
   { id: "petrosian", name: "Tigran Petrosian", short: "Petrosian", reign: "1963–1969", face: "art/champions/tigran-petrosian.webp", says: "See what they want first, and stop it before it starts." },
   { id: "spassky", name: "Boris Spassky", short: "Spassky", reign: "1969–1972", face: "art/champions/boris-spassky.webp", says: "Attack, defend, play the endgame: learn to do it all." },
@@ -38,9 +39,11 @@ export const faceUrl = (c = coach()) => `${c.face}?v=${V}`;
 /** His whole card, with the frame and his name: for a square place with room for it. Round places take faceUrl. */
 export const cardUrl = (c = coach()) => `${c.face.replace("art/champions/", "art/champ-")}?v=${V}`;
 /** The coach's picture, for inside a .q-face. Ask for it when you draw: the choice can change. */
-// The one way the coach is drawn: his whole square card, never a round cut of it (Sebastian, 2026-12-27: "Show the
-// little square thing always"). The class tells the frame around it to be square too.
-export const faceImg = () => `<img class="coach-card" src="${cardUrl()}" alt="${coach().name}" width="328" height="322">`;
+// The one way the coach is drawn beside his words: the whole square picture, never a round cut of it (Sebastian,
+// 2026-12-27: "Show the little square thing always"). Where he has a plain picture of himself speaking (`plain`,
+// art/poses/<name>/), that one; the card with the frame and his name is for the list you choose from
+// (Sebastian, 2026-12-28). The class tells the frame around it to be square too.
+export const faceImg = () => { const c = coach(); return c.plain ? `<img class="coach-card" src="${c.plain}?v=${V}" alt="${c.name}" width="320" height="320">` : `<img class="coach-card" src="${cardUrl(c)}" alt="${c.name}" width="328" height="322">`; };
 
 /**
  * The choice itself, drawn into `host`: the chosen coach with a word from them, and everybody's
