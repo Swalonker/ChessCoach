@@ -716,7 +716,7 @@ const puzzleLayers = () => {
 };
 function puzzleAidsWrap() {
   if (document.getElementById("app").dataset.view !== "puzzle") return null;
-  if (state.coachGame || document.getElementById("rv-head")) return null;   // they have their own aids
+  if (state.coachGame || document.getElementById("rv-head") || document.getElementById("aid-switch")) return null;   // they have their own aids; a finished coach game keeps its switch
   if (document.querySelector(".course-board")) return null;                  // courses are learned from memory
   const board = document.getElementById("board");
   return board ? board.closest(".board-wrap") : null;
