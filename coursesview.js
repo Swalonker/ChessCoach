@@ -4,21 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232f";
-import * as core from "./core.js?v=20261232f";
-import * as aiCoach from "./coachaccess.js?v=20261232f";
-import { BOOKS } from "./authors.js?v=20261232f";
-import { faceImg, say as speak } from "./coaches.js?v=20261232f";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232f";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232f";
-import { logAttempt } from "./traininglog.js?v=20261232f";
-import { routineStrip } from "./routine.js?v=20261232f";
-import { follow } from "./bookfollow.js?v=20261232f";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232f";
-import * as bookEdits from "./bookedits.js?v=20261232f";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232f";
+import { OPENINGS } from "./openingsdata.js?v=20261232g";
+import * as core from "./core.js?v=20261232g";
+import * as aiCoach from "./coachaccess.js?v=20261232g";
+import { BOOKS } from "./authors.js?v=20261232g";
+import { faceImg, say as speak } from "./coaches.js?v=20261232g";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232g";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232g";
+import { logAttempt } from "./traininglog.js?v=20261232g";
+import { routineStrip } from "./routine.js?v=20261232g";
+import { follow } from "./bookfollow.js?v=20261232g";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232g";
+import * as bookEdits from "./bookedits.js?v=20261232g";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232g";
 
-const V = "20261232f";
+const V = "20261232g";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -631,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232f");
+const editorCode = () => import("./bookeditor.js?v=20261232g");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -783,6 +783,7 @@ function showBook(book, questions, to = null, at = null) {
   const paraRaw = [];                                  // its words, by paragraph number (a paragraph cut over two pages has one number)
   blocks.forEach((el, i) => {
     el.dataset.block = i;
+    el._after = !!(el.parentElement && el.parentElement.dataset.text === "after");
     if (el.tagName !== "P" || el.children.length || el.hasAttribute("data-keep")) return;
     const line = el.dataset.of && course.lines.find((l) => l.id === el.dataset.of);
     const item = byId.get(el.dataset.id);
@@ -790,7 +791,6 @@ function showBook(book, questions, to = null, at = null) {
     const raw = el.textContent.split(" ");
     paraRaw.push(raw);
     paraCues.push(item && item.cues);
-    el._after = el.parentElement && el.parentElement.dataset.text === "after";
     // A move the text names plays on the big board, a square it names lights up there. Each word
     // has its number, so the voice that reads the section can light the word it is saying.
     const vis = sentenceVis(raw);
@@ -907,6 +907,9 @@ function showBook(book, questions, to = null, at = null) {
     while (queue.length) {
       const el = queue.shift();
       if (el.matches(".book-play") && body.children.length) body = newPage();      // every puzzle has a page, so the board shows the one you see
+      // A new example starts on a new page when the page still tells the one before it: the board shows
+      // one game at a time, and it must be the game the page talks about (Sebastian, 2026-12-28).
+      if (el.matches(".book-ex-top") && [...body.children].some((x) => x.dataset.of && x.dataset.of !== el.dataset.of)) body = newPage();
       body.append(el);
       if (fits()) continue;
       if (el.matches(".book-foot") && !el.querySelector("button") && body.children.length > 1) { el.remove(); continue; }      // "End of chapter 2" gets no page of its own
@@ -920,6 +923,7 @@ function showBook(book, questions, to = null, at = null) {
           const more = document.createElement("p");
           more.className = `${el.className} book-cont`.trim();
           more._words = words.slice(lo);
+          more._after = el._after;
           more.innerHTML = more._words.join(" ");
           more.dataset.rest = "1"; more.dataset.block = el.dataset.block; more.dataset.para = el.dataset.para;
           if (el.dataset.id) more.dataset.id = el.dataset.id;
@@ -981,7 +985,11 @@ function showBook(book, questions, to = null, at = null) {
     if (owner.kind === "game") {
       const ahead = [...page.querySelectorAll(`.book-mv[data-ex="${owner.id}"]`)].map((x) => Number(x.dataset.ply)).find((n) => n > owner.at);
       // Silent reading: stand just before the first move the page names; pace() plays it when you get there.
-      if (ahead && !bookReading) { if (ahead - 1 > owner.at) owner.go(ahead - 1); else owner.draw(); }
+      // A page that only looks back on the game ("Count what has happened") and names no move: the game
+      // is over there, so its last position is what the words are about, also when you turned fast.
+      const back = !ahead && owner.at < owner.ucis.length && !page.querySelector(`.book-game[data-game="${owner.id}"]`) && [...page.querySelectorAll(`[data-of="${owner.id}"]`)].every((x) => x._after);
+      if (back && !bookReading) owner.go(owner.ucis.length);
+      else if (ahead && !bookReading) { if (ahead - 1 > owner.at) owner.go(ahead - 1); else owner.draw(); }
       else owner.draw();
     }
     pace(page, owner);
