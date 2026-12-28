@@ -11,12 +11,12 @@
 // The page behind it is skillsview.js, and what works for you best (courses, puzzles, books or
 // endings) is methods() below: how well a part went in the games after each kind of study.
 
-import { gameMoves } from "./position.js?v=20261232a";
-import { categoryOf } from "./weakspots.js?v=20261232a";
-import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261232a";
-import { attempts } from "./traininglog.js?v=20261232a";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261232a";
-import { COST } from "./skillsusual.js?v=20261232a";
+import { gameMoves } from "./position.js?v=20261232b";
+import { categoryOf } from "./weakspots.js?v=20261232b";
+import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261232b";
+import { attempts } from "./traininglog.js?v=20261232b";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261232b";
+import { COST } from "./skillsusual.js?v=20261232b";
 
 /** The parts, in the order of a game. */
 export const PARTS = SKILL_NAMES.map(([key, name]) => ({ key, name }));

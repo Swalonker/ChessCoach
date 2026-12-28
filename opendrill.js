@@ -11,22 +11,32 @@
 //
 // "Your repertoire" (Sebastian, 2026-12-27: "Make the drill also with variations from your repertoire"): the
 // openings you have learned lines of or play in your games, and of those every variation, also the ones about
-// their mistakes: six variations a round, the ones drilled longest ago first. Variations share their first
+// their mistakes: four variations a round, the ones drilled longest ago first. Variations share their first
 // moves; what you played right once in a round is played for you in the next variation, so you take over
 // where it leaves the one before.
+//
+// What you drill is yours to choose (Sebastian, 2026-12-28: "Give the drill categories, so you can practice
+// for white, you can practice for black, you can practice, for instance, a Sicilian, and then you go through
+// the variations"): the button under White / Black opens a board for every opening of that colour, beside
+// "All openings" and "Your repertoire". One opening = every variation of it, four a round.
+//
+// A variation is played twice (Sebastian, 2026-12-28: "make it that you have to play it from the other side as
+// well ... so that you get a clear view and you know what to do when people do what"): first your moves, then
+// the board turns and you play theirs, while yours are played for you. One dot stands for both.
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, openOpening(id), games() } (games: your
 // games' first moves as { me, result, moves: [uci] }).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232a";
-import * as core from "./core.js?v=20261232a";
-import { loadCourse, known, used } from "./courses.js?v=20261232a";
-import { boardRow } from "./pieces.js?v=20261232a";
-import { logAttempt } from "./traininglog.js?v=20261232a";
-import { faceImg } from "./coaches.js?v=20261232a";
+import { OPENINGS } from "./openingsdata.js?v=20261232b";
+import * as core from "./core.js?v=20261232b";
+import { loadCourse, known, used } from "./courses.js?v=20261232b";
+import { boardRow } from "./pieces.js?v=20261232b";
+import { logAttempt } from "./traininglog.js?v=20261232b";
+import { faceImg } from "./coaches.js?v=20261232b";
 
-const KEY = "chess-coach.opendrill";     // { side, from: "all" | "mine", seen: { [opening id]: ms }, lines: { [line id]: ms } }
+const KEY = "chess-coach.opendrill";     // { side, from: { w, b }: "all" | "mine" | an opening's id, seen: { [opening id]: ms }, lines: { [line id]: ms } }
 const ROUND = 6;                         // openings in a round
+const BOTH = 4;                          // variations in a round, each from both sides
 const DEEP = 8;                          // your moves in one opening, at most
 const NUDGE = 2;                         // wrong moves before the piece gets its ring
 const SPOT = "#e0b93a", MINE = "#2e9e5b";
@@ -44,7 +54,9 @@ function read() {
   let kept = {};
   try { kept = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { /* a first visit */ }
   const map = (v) => (v && typeof v === "object" ? v : {});
-  return { side: kept.side === "b" ? "b" : "w", from: kept.from === "all" ? "all" : "mine", seen: map(kept.seen), lines: map(kept.lines) };
+  // `from` was one word for both colours at first.
+  const from = typeof kept.from === "string" ? { w: kept.from, b: kept.from } : map(kept.from);
+  return { side: kept.side === "b" ? "b" : "w", from, seen: map(kept.seen), lines: map(kept.lines) };
 }
 function write(kept) {
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (err) { /* this visit only */ }
@@ -71,9 +83,10 @@ function endOf(line) {
 }
 const fenAt = (line, k) => core.fenAfter(line.start, line.moves.slice(0, k).map((m) => m.uci));
 
-// A round of `side`: { list, mine: you have a repertoire in this colour, from: what the list is made of }.
+// A round of `side`: { list, mine: you have a repertoire in this colour, from: what the list is made of,
+// can: the openings to choose from, each with the position that names it }.
 async function pick(side) {
-  const { seen, lines: drilled, from } = read(), all = OPENINGS.filter((o) => o.side === side);
+  const kept = read(), { seen, lines: drilled } = kept, all = OPENINGS.filter((o) => o.side === side);
   const courses = new Map();
   await Promise.all([...new Set(all.map((o) => o.course))].map((id) => loadCourse(id).then((c) => courses.set(id, c), () => {})));
   const can = all.filter((o) => courses.has(o.course) && linesOf(o, courses.get(o.course)).length);
@@ -83,14 +96,19 @@ async function pick(side) {
   try { games = app.games ? app.games() : []; } catch (err) { games = []; }
   const played = (o) => games.length > 0 && used(linesOf(o, courses.get(o.course)).map(ucis), side, games).games > 0;
   const yours = can.filter((o) => learning(o) || played(o));
-  if (yours.length && from === "mine") {
+  const can2 = can.map((o) => { const line = linesOf(o, courses.get(o.course))[0], k = Math.min(o.enter || 1, line.moves.length);
+    return { o, fen: fenAt(line, k), last: squares(line.moves[k - 1].uci) }; });
+  const one = can.find((o) => o.id === kept.from[side]);
+  const from = one ? one.id : kept.from[side] === "all" || !yours.length ? "all" : "mine";
+  const rest = { mine: yours.length > 0, from, can: can2 };
+  if (from !== "all") {
     // Every variation of those openings; the one drilled longest ago first, and never one opening alone
     // while another waits (the first variation of each, then the second of each ...).
-    const every = yours.flatMap((o, n) => linesOf(o, courses.get(o.course), true).map((line, i) => ({ o, line, i, n, t: drilled[line.id] || 0 })));
+    const every = (one ? [one] : yours).flatMap((o, n) => linesOf(o, courses.get(o.course), true).map((line, i) => ({ o, line, i, n, t: drilled[line.id] || 0 })));
     every.sort((a, b) => a.t - b.t || a.i - b.i || a.n - b.n);
-    const list = every.slice(0, ROUND).sort((a, b) => a.n - b.n || a.i - b.i)
+    const list = every.slice(0, BOTH).sort((a, b) => a.n - b.n || a.i - b.i)
       .map(({ o, line }) => ({ o, line, end: endOf(line), slips: 0, at: -1 }));
-    return { list, mine: true, from: "mine" };
+    return { list: list.flatMap((it) => [it, { ...it, other: true }]), ...rest, per: 2 };
   }
   // Yours first, then the rest; in each group the one drilled longest ago first (the sort keeps the list's order).
   const order = can.map((o) => ({ o, mine: learning(o) ? 0 : 1, t: seen[o.id] || 0 })).sort((a, b) => a.mine - b.mine || a.t - b.t);
@@ -98,28 +116,33 @@ async function pick(side) {
     const line = lineOf(o, courses.get(o.course));
     return { o, line, end: endOf(line), slips: 0, at: -1 };
   });
-  return { list, mine: yours.length > 0, from: "all" };
+  return { list, ...rest, per: 1 };
 }
 
 // ------------------------------------------------------------ the board
-const mineAt = (item, k) => (k % 2 === 0) === (item.line.me === "w");
+const meOf = (item) => (item.other ? (item.line.me === "w" ? "b" : "w") : item.line.me);
+const mineAt = (item, k) => (k % 2 === 0) === (meOf(item) === "w");
+// The dots: one for an opening, also when it is played from both sides.
+const group = (i) => Math.floor(i / my.per), groups = () => Math.ceil(my.list.length / my.per);
+const slipsOf = (g) => my.list.slice(g * my.per, g * my.per + my.per).reduce((n, it) => n + it.slips, 0);
 
 function page() {
   const item = my.list[my.at];
-  app.view.innerHTML = `<div class="puzzle win drl${my.mine ? " mine" : ""}" id="drl-page"><div class="stage">
+  app.view.innerHTML = `<div class="puzzle win drl mine" id="drl-page"><div class="stage">
       <div class="win-top"><div class="pz-tabs">${["w", "b"].map((c) => `<button class="side-pick${c === my.side ? " on" : ""}" data-drl-side="${c}" aria-pressed="${c === my.side}">${sideName(c)}</button>`).join("")}</div>
-        ${my.mine ? `<div class="pz-tabs drl-from">${[["mine", "Your repertoire"], ["all", "All openings"]].map(([id, name]) => `<button class="side-pick${id === my.from ? " on" : ""}" data-drl-from="${id}" aria-pressed="${id === my.from}">${name}</button>`).join("")}</div>` : ""}
+        <div class="pz-tabs drl-from"><button class="side-pick" data-drl="choose" aria-haspopup="true">${esc(fromName())} <span aria-hidden="true">▾</span></button></div>
         <p class="win-line"><span id="drl-name">${nameOf(item)}</span>
-          <span class="win-dots" id="drl-dots" role="img" aria-label="Opening ${my.at + 1} of ${my.list.length}">${dots()}</span></p>
+          <span class="win-dots" id="drl-dots" role="img" aria-label="Opening ${group(my.at) + 1} of ${groups()}">${dots()}</span></p>
         <div class="drl-say" id="drl-say"></div></div>
       <div class="board-wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
     </div><div class="side"><div class="scroll" id="drl-side"><div class="card win-card"><h2>Opening drill${app.newTag("opening-drill")}</h2></div><div id="drl-why"></div></div>
       <div class="dock"><div class="pair"><button class="btn quiet" data-drl="hint" id="drl-hint">Hint</button><button class="btn quiet" data-drl="skip">Skip</button></div></div></div></div>`;
   el("drl-page").onclick = pressed;
 }
-// An opening's name, and in your repertoire the variation's name after it.
-const nameOf = (item) => `<b>${esc(item.o.name)}</b>${my.from === "mine" && item.line.name ? ` <span class="drl-line">${esc(item.line.name)}</span>` : ""}`;
-const dots = () => my.list.map((it, i) => `<i class="${i < my.at ? (it.slips ? "bad" : "good") : i === my.at ? "now" : ""}"></i>`).join("");
+const fromName = () => (my.from === "all" ? "All openings" : my.from === "mine" ? "Your repertoire" : (my.can.find(({ o }) => o.id === my.from) || { o: { name: "" } }).o.name);
+// An opening's name, and the variation's name after it when you go through variations.
+const nameOf = (item) => `<b>${esc(item.o.name)}</b>${my.from !== "all" && item.line.name ? ` <span class="drl-line">${esc(item.line.name)}</span>` : ""}${item.other ? ` <span class="drl-line">as ${sideName(meOf(item))}</span>` : ""}`;
+const dots = () => Array.from({ length: groups() }, (x, g) => `<i class="${g < group(my.at) ? (slipsOf(g) ? "bad" : "good") : g === group(my.at) ? "now" : ""}"></i>`).join("");
 
 // The coach's reason for the move just played: beside the board on a computer, above it on a phone.
 function say(text) {
@@ -134,9 +157,9 @@ function open() {
   my.ply = 0; my.tries = 0; my.hint = 0;
   el("drl-name").innerHTML = nameOf(item);
   el("drl-dots").innerHTML = dots();
-  el("drl-dots").setAttribute("aria-label", `Opening ${my.at + 1} of ${my.list.length}`);
+  el("drl-dots").setAttribute("aria-label", `Opening ${group(my.at) + 1} of ${groups()}`);
   say("");
-  app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
+  app.Board.mount({ fen: line.start, legal: [], flipped: meOf(item) === "b", last: null, interactive: false, onMove: played });
   go(me, 500);
 }
 
@@ -154,7 +177,7 @@ async function go(me, pause) {
     if (my.ply >= item.end) return done(me);
   }
   // A move you already played right in this round, in the variation before: it is played for you.
-  const m = line.moves[my.ply], path = line.moves.slice(0, my.ply + 1).map((x) => x.uci).join(" ");
+  const m = line.moves[my.ply], path = pathOf(item, my.ply);
   if (my.had.has(path) && my.ply + 1 < item.end) {
     await wait(300);
     if (me !== turn || !el("drl-page")) return;
@@ -164,6 +187,7 @@ async function go(me, pause) {
   }
   ask();
 }
+const pathOf = (item, k) => meOf(item) + item.line.moves.slice(0, k + 1).map((x) => x.uci).join(" ");
 function ask() {
   const { line } = my.list[my.at], fen = fenAt(line, my.ply), m = line.moves[my.ply];
   const arrows = my.hint > 1 ? [{ uci: m.uci, color: MINE }] : my.hint ? [{ square: m.uci.slice(0, 2), color: SPOT }] : [];
@@ -188,7 +212,7 @@ function played(uci) {
     return ask();
   }
   const me = (turn += 1);
-  if (!my.tries && !my.hint) my.had.add(item.line.moves.slice(0, my.ply + 1).map((x) => x.uci).join(" "));
+  if (!my.tries && !my.hint) my.had.add(pathOf(item, my.ply));
   my.ply += 1; my.tries = 0; my.hint = 0;
   el("drl-hint").textContent = "Hint";
   el("drl-hint").disabled = false;
@@ -207,11 +231,12 @@ function hint() {
 async function done(me) {
   const item = my.list[my.at], kept = read();
   kept.seen[item.o.id] = Date.now();
-  if (my.from === "mine") kept.lines[item.line.id] = Date.now();
+  if (my.from !== "all") kept.lines[item.line.id] = Date.now();
   write(kept);
+  const last = my.at + 1 >= my.list.length || group(my.at + 1) !== group(my.at);
   logAttempt("opening-drill", `${item.o.course}/${item.line.id}`, !item.slips, { n: item.slips });
   app.track("opening-drill", { opening: item.o.id, slips: item.slips });
-  el("drl-dots").children[my.at].className = item.slips ? "bad" : "good";
+  if (last) el("drl-dots").children[group(my.at)].className = slipsOf(group(my.at)) ? "bad" : "good";
   await wait(1300);
   if (me !== turn || !el("drl-page")) return;
   next();
@@ -226,16 +251,32 @@ function next() {
 function result() {
   turn += 1;
   my.over = true;
-  const { list } = my, clean = list.filter((it) => !it.slips).length;
+  const { list } = my, all = Array.from({ length: groups() }, (x, g) => slipsOf(g)), clean = all.filter((n) => !n).length;
   const missed = list.filter((it) => it.slips);
-  app.view.innerHTML = `<div class="card win-end" id="drl-page"><h2>${clean} of ${list.length} without a slip</h2>
-    <div class="win-dots big">${list.map((it) => `<i class="${it.slips ? "bad" : "good"}"></i>`).join("")}</div>
+  app.view.innerHTML = `<div class="card win-end" id="drl-page"><h2>${clean} of ${all.length} without a slip</h2>
+    <div class="win-dots big">${all.map((n) => `<i class="${n ? "bad" : "good"}"></i>`).join("")}</div>
     ${boardRow(missed.map((it) => {
       const m = it.line.moves[it.at];
-      return { fen: fenAt(it.line, it.at), side: it.line.me, last: it.at ? squares(it.line.moves[it.at - 1].uci) : null,
+      return { fen: fenAt(it.line, it.at), side: meOf(it), last: it.at ? squares(it.line.moves[it.at - 1].uci) : null,
         marks: [{ uci: m.uci, color: MINE }], word: nameOf(it), act: `data-drl-open="${it.o.id}"` };
     }))}
-    <div class="win-go pair"><button class="btn" data-drl="again">Next ${ROUND}</button><button class="btn quiet" data-drl-side="${my.side === "w" ? "b" : "w"}">As ${sideName(my.side === "w" ? "b" : "w")}</button></div></div>`;
+    <div class="win-go pair"><button class="btn" data-drl="again">Next ${all.length}</button><button class="btn quiet" data-drl-side="${my.side === "w" ? "b" : "w"}">As ${sideName(my.side === "w" ? "b" : "w")}</button></div></div>`;
+  delete document.getElementById("app").dataset.view;
+  document.getElementById("app").dataset.layout = "narrow";
+  el("drl-page").onclick = pressed;
+  window.scrollTo(0, 0);
+}
+
+// ------------------------------------------------------------ what to drill
+// A board for every opening of this colour, under the two that hold several.
+function chooser() {
+  turn += 1;
+  my.over = true; my.choosing = true;
+  const on = (id) => (id === my.from ? " on" : "");
+  app.view.innerHTML = `<div class="card win-end drl-choose" id="drl-page">
+    <div class="pz-tabs">${["w", "b"].map((c) => `<button class="side-pick${c === my.side ? " on" : ""}" data-drl-side="${c}" aria-pressed="${c === my.side}">${sideName(c)}</button>`).join("")}</div>
+    <div class="pz-tabs drl-from">${[["all", "All openings"]].concat(my.mine ? [["mine", "Your repertoire"]] : []).map(([id, name]) => `<button class="side-pick${on(id)}" data-drl-from="${id}">${name}</button>`).join("")}</div>
+    ${boardRow(my.can.map(({ o, fen, last }) => ({ fen, side: o.side, last, word: `<b${o.id === my.from ? ' class="drl-on"' : ""}>${esc(o.name)}</b>`, act: `data-drl-from="${o.id}"` })))}</div>`;
   delete document.getElementById("app").dataset.view;
   document.getElementById("app").dataset.layout = "narrow";
   el("drl-page").onclick = pressed;
@@ -243,13 +284,14 @@ function result() {
 }
 
 // ------------------------------------------------------------ the page
-async function start(side) {
-  const me = (turn += 1), { list, mine, from } = await pick(side);
+async function start(side, choose = false) {
+  const me = (turn += 1), { list, mine, from, can, per } = await pick(side);
   if (me !== turn) return;
   app.setNav("drill");
   document.getElementById("app").dataset.view = "puzzle";       // the layout of a board page
   if (!list.length) { app.view.innerHTML = `<div class="card"><p>The openings could not load. Check your connection and try again.</p></div>`; return; }
-  my = { side, list, mine, from, at: 0, ply: 0, tries: 0, hint: 0, over: false, had: new Set() };
+  my = { side, list, mine, from, can, per, at: 0, ply: 0, tries: 0, hint: 0, over: false, had: new Set() };
+  if (choose) return chooser();
   page();
   open();
   window.scrollTo(0, 0);
@@ -259,8 +301,9 @@ function pressed(event) {
   const b = event.target.closest("[data-drl], [data-drl-side], [data-drl-from], [data-drl-open]");
   if (!b) return;
   const { drl, drlSide, drlFrom, drlOpen } = b.dataset;
-  if (drlFrom) { write({ ...read(), from: drlFrom }); return start(my.side); }
-  if (drlSide) { write({ ...read(), side: drlSide }); return start(drlSide); }
+  if (drlFrom) { const kept = read(); kept.from[my.side] = drlFrom; write(kept); return start(my.side); }
+  if (drlSide) { write({ ...read(), side: drlSide }); return start(drlSide, !!my.choosing); }
+  if (drl === "choose") return chooser();
   if (drlOpen) return app.openOpening(drlOpen);
   if (drl === "hint") return hint();
   if (drl === "again") return start(my.side);
@@ -268,7 +311,7 @@ function pressed(event) {
     // Left before its end: it counts as a slip here. An opening comes back first next time; a variation of
     // your repertoire takes its turn again after the others, or a round you skip through would never change.
     const item = my.list[my.at];
-    if (my.from === "mine") { const kept = read(); kept.lines[item.line.id] = Date.now(); write(kept); }
+    if (my.from !== "all") { const kept = read(); kept.lines[item.line.id] = Date.now(); write(kept); }
     if (my.ply < item.end) { if (item.at < 0) item.at = Math.min(my.ply + (mineAt(item, my.ply) ? 0 : 1), item.end - 1); item.slips += 1; }
     turn += 1;
     next();

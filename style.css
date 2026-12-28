@@ -4354,6 +4354,9 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .win-top .drl-from { margin-top: -2px; }
 .drl-from .side-pick { padding-top: 5px; padding-bottom: 5px; font-size: 0.86rem; }
 .drl-line { color: var(--muted); }
+.drl-from .side-pick[data-drl="choose"] { flex: 1 1 100%; }
+.drl-choose .pz-tabs { margin-bottom: 8px; }
+.drl-choose .drl-on { color: var(--accent); }
 .drl-line::before { content: "· "; }
 @media (max-width: 959px) {
   .drl .side .scroll { display: none; }
