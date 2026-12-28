@@ -4,21 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232e";
-import * as core from "./core.js?v=20261232e";
-import * as aiCoach from "./coachaccess.js?v=20261232e";
-import { BOOKS } from "./authors.js?v=20261232e";
-import { faceImg, say as speak } from "./coaches.js?v=20261232e";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232e";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232e";
-import { logAttempt } from "./traininglog.js?v=20261232e";
-import { routineStrip } from "./routine.js?v=20261232e";
-import { follow } from "./bookfollow.js?v=20261232e";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232e";
-import * as bookEdits from "./bookedits.js?v=20261232e";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232e";
+import { OPENINGS } from "./openingsdata.js?v=20261232g";
+import * as core from "./core.js?v=20261232g";
+import * as aiCoach from "./coachaccess.js?v=20261232g";
+import { BOOKS } from "./authors.js?v=20261232g";
+import { faceImg, say as speak } from "./coaches.js?v=20261232g";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232g";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232g";
+import { logAttempt } from "./traininglog.js?v=20261232g";
+import { routineStrip } from "./routine.js?v=20261232g";
+import { follow } from "./bookfollow.js?v=20261232g";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232g";
+import * as bookEdits from "./bookedits.js?v=20261232g";
+import { loadIndex, loadCourse, shelved, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232g";
 
-const V = "20261232e";
+const V = "20261232g";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -271,6 +271,7 @@ function wire(courses, root = app.view) {
 // ------------------------------------------------------------ one course
 export async function showCourse(deps, id) {
   app = deps;
+  if (id.startsWith("book-") && !(await shelved(id))) throw new Error(`${id}: not on the Books page`);   // whoever opened it shows the Books page
   stop();
   app.setNav(id.startsWith("book-") ? "books" : "courses", { sub: id });   // a book: showBook below
   const [course, questions] = await Promise.all([loadCourse(id), quizReady(id), id.startsWith("book-") && typeface(), id.startsWith("book-") && bookEdits.load(id)]);
@@ -548,10 +549,8 @@ function bookAt(course) {
 const BOOK_KINDS = [
   { id: "all", name: "All", icon: "KQ" },
   { id: "basics", name: "Basics", icon: "P", books: ["book-capablanca"] },
-  { id: "openings", name: "Openings", icon: "N", books: ["book-lasker"] },
-  { id: "tactics", name: "Tactics", icon: "Q", books: ["book-lasker-manual"] },
-  { id: "strategy", name: "Strategy", icon: "B", books: ["book-plan", "book-nimzowitsch"] },
-  { id: "endgames", name: "Endgames", icon: "R", books: ["book-endgame", "book-capablanca"] },
+  { id: "strategy", name: "Strategy", icon: "B", books: ["book-nimzowitsch"] },
+  { id: "endgames", name: "Endgames", icon: "R", books: ["book-capablanca"] },
 ];
 /** The Books page: every book, on its own (Learn menu). */
 export async function showBooks(deps) {
@@ -570,10 +569,11 @@ export async function showBooks(deps) {
   if (run) return;
   const books = all.filter((c) => c.group === "book");
   const listOf = (kind) => (kind.books ? kind.books.map((id) => books.find((b) => b.id === id)).filter(Boolean) : books);
-  const kinds = BOOK_KINDS.map((k) => ({ ...k, n: String(listOf(k).length) }));
+  const kinds = BOOK_KINDS.map((k) => ({ ...k, n: String(listOf(k).length) })).filter((k) => k.n !== "0");
+  const sorted = books.length > 3;      // a few books need no bar to choose from
   const draw = (at) => {
-    const kind = kinds.find((k) => k.id === at) || kinds[0];
-    app.view.innerHTML = `${bar(kinds, kind.id, true)}<h2 class="section">${kind.books ? kind.name : "Books"}${newTag("books-bar")}</h2>${listOf(kind).map(card).join("")}`;
+    const kind = (sorted && kinds.find((k) => k.id === at)) || kinds[0];
+    app.view.innerHTML = `${sorted ? bar(kinds, kind.id, true) : ""}<h2 class="section">${kind.books ? kind.name : "Books"}${newTag("books-bar")}</h2>${listOf(kind).map(card).join("")}`;
     wire(all);
     wireBar(app.view, (id) => draw(kindAt("books", id)));
   };
@@ -631,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232e");
+const editorCode = () => import("./bookeditor.js?v=20261232g");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);

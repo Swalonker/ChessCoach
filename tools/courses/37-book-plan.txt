@@ -7,7 +7,7 @@ teacher: e4c5
 unit: Section
 level: Club
 audio: bm_lewis
-order: 4
+shelf: off
 cover: 1r3k2/p1rqn1p1/Ppn1p2p/1B1pPp2/1P1P1P2/2R2N2/2R3PP/2Q3K1 b - - 13 26
 blurb: For the moment when the opening is over, nothing is hanging and you have no idea what to play. Learn to read the pawns: eight pictures, each with a plan for both sides, played out in whole games by the old champions, with puzzles on the board after every chapter.
 // Written for e4c5.org in 2026: the text, the order of the chapters and the choice of examples are our own.

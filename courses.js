@@ -10,10 +10,10 @@
 // line by line. A new line starts in box 1; a clean review moves it up a box and
 // waits longer, a slip sends it back to box 1.
 
-import { logAttempt } from "./traininglog.js?v=20261232e";
-import { british } from "./pieces.js?v=20261232e";
-import { pace } from "./adapt.js?v=20261232e";
-const V = "20261232e";
+import { logAttempt } from "./traininglog.js?v=20261232g";
+import { british } from "./pieces.js?v=20261232g";
+import { pace } from "./adapt.js?v=20261232g";
+const V = "20261232g";
 const KEY = "chess-coach.courses";
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const WAIT = [0, 4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY];   // by box
@@ -33,6 +33,14 @@ export function loadIndex() {
   }
   return indexed;
 }
+/** Of the book chapters a lesson links to ({ "book-x:3": title }), the ones whose book is on the Books page. */
+export async function onShelf(books) {
+  const index = await loadIndex().catch(() => null);
+  if (!index) return books;
+  return Object.fromEntries(Object.entries(books).filter(([ref]) => index.some((c) => c.id === ref.split(":")[0])));
+}
+/** Is this book on the Books page? A book that was taken off it keeps its files, and does not open. */
+export const shelved = async (id) => (await loadIndex()).some((c) => c.id === id);
 
 const loaded = new Map();
 export function loadCourse(id) {

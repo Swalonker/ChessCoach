@@ -5,9 +5,9 @@
 // move stays on the board with the answer to it, so that you see why.
 // tacticspath.js decides what comes before and after a chapter.
 
-import { Position } from "./position.js?v=20261232e";
-import { legalMoves } from "./core.js?v=20261232e";
-import { boardSay } from "./boardsay.js?v=20261232e";
+import { Position } from "./position.js?v=20261232g";
+import { legalMoves } from "./core.js?v=20261232g";
+import { boardSay } from "./boardsay.js?v=20261232g";
 
 const OWN = "#4a8fd6", OTHER = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -25,10 +25,11 @@ export function marks(draw, me) {
     return { uci: v, color: kind.slice(-1) === me ? OWN : OTHER, dashed, label, opacity: dashed ? 0.7 : 0.85 };
   });
 }
-// The coach's words, with the books and games they name as links.
-const say = (text) => esc(text).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (all, ref, name) => (/^https:/.test(ref)
+// The coach's words, with the books and games they name as links. A book that is not on the
+// Books page (`books` lists the chapters that are) is only named.
+const say = (text, books) => esc(text).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (all, ref, name) => (/^https:/.test(ref)
   ? `<a href="${ref}" target="_blank" rel="noopener">${name}</a>`
-  : `<a href="/books/${ref.split(":")[0]}" data-book="${ref}">${name}</a>`));
+  : books && !(ref in books) ? name : `<a href="/books/${ref.split(":")[0]}" data-book="${ref}">${name}</a>`));
 
 function after(fen, moves) {
   if (!moves || !moves.length) return [fen];
@@ -71,10 +72,10 @@ export function readChapter(host, chapter, o) {
   const watch = new MutationObserver(() => { side.hidden = !wrap.querySelector(".board-say.away:not([hidden])"); });
   watch.observe(wrap, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   function speak(label, text, clear = []) {
-    const el = boardSay(wrap, { label, html: say(text), face: o.face, avoid: clear, flipped, below: !wide() });
+    const el = boardSay(wrap, { label, html: say(text, o.books), face: o.face, avoid: clear, flipped, below: !wide() });
     el.setAttribute("aria-live", "polite");
     side.querySelector(".course-move").textContent = label;
-    side.querySelector(".walk-say").innerHTML = say(text);
+    side.querySelector(".walk-say").innerHTML = say(text, o.books);
     side.hidden = !el.classList.contains("away");
   }
   host.addEventListener("click", (e) => {

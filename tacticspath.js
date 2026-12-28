@@ -14,18 +14,18 @@
 // shared with the openings and endgames paths. The themes and the famous games
 // are in tacticsdata.js; the lines you practise are the tactics courses.
 
-import { Position } from "./position.js?v=20261232e";
-import { legalMoves } from "./core.js?v=20261232e";
-import * as path from "./learnpath.js?v=20261232e";
-import { loadIndex, loadCourse, courseTile, status, known, START } from "./courses.js?v=20261232e";
-import { dayText, miniArrow } from "./pieces.js?v=20261232e";
-import { moveTheme } from "./advice.js?v=20261232e";
-import { newTag } from "./whatsnew.js?v=20261232e";
-import { faceImg } from "./coaches.js?v=20261232e";
-import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261232e";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261232e";
+import { Position } from "./position.js?v=20261232g";
+import { legalMoves } from "./core.js?v=20261232g";
+import * as path from "./learnpath.js?v=20261232g";
+import { loadIndex, loadCourse, onShelf, courseTile, status, known, START } from "./courses.js?v=20261232g";
+import { dayText, miniArrow } from "./pieces.js?v=20261232g";
+import { moveTheme } from "./advice.js?v=20261232g";
+import { newTag } from "./whatsnew.js?v=20261232g";
+import { faceImg } from "./coaches.js?v=20261232g";
+import { THEMES, GROUPS, CLASSICS } from "./tacticsdata.js?v=20261232g";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261232g";
 
-const V = "20261232e";
+const V = "20261232g";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "tactics";       // the name of this path in learnpath.js
 const IDEA = "#4a8fd6", THREAT = "#d1524b", SPOT = "#e0b93a", THEIRS = "#e8913a";
@@ -105,7 +105,7 @@ async function loadChapters(theme) {
   const got = await fetch(new URL(`./courses/tactics/${theme.id}.json?v=${V}`, import.meta.url));
   if (!got.ok) throw new Error(`${theme.id}: ${got.status}`);
   const course = await got.json();
-  Object.assign(theme, { chapters: course.chapters, names: course.names || {}, books: course.books || {} });
+  Object.assign(theme, { chapters: course.chapters, names: course.names || {}, books: await onShelf(course.books || {}) });
 }
 function places() { try { return JSON.parse(localStorage.getItem(PLACE)) || {}; } catch (err) { return {}; } }
 const placeIn = (theme) => ({ at: {}, done: [], open: null, test: {}, ...places()[theme.id] });
