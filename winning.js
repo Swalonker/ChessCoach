@@ -3,17 +3,26 @@
 // The page is winningview.js; the Daily routine takes a few of them with winningQuestions().
 //
 // A question: { id, fen, me: "w" | "b" (you), last: "e2e4" (the move just played), answer: a place in CHOICES,
-//   set: "count" | "look" | "trap", text: why, in a sentence or two, why: "material" | "king" | "room" | "pawn" |
+//   set: "count" | "look" | "trap" | "fine" | "theory" (the last two: tools/build_winning_hard.py), text: why, in a sentence or two, why: "material" | "king" | "room" | "pawn" |
 //   "bishops" | "even", arrows: ["d6d8"], rings: ["g8"], lane: ["e4"] (what the better pieces reach),
 //   cp: the verdict in hundredths of a pawn, + is good for you,
 //   signs: [pieces, kings, room, pawns] in pawns, + is good for you, line: how it goes on }.
 // The arrows, rings and squares belong to the answer: they give it away.
 
-const V = "20261232j";
-const KEY = "chess-coach.winning";       // { set, seen: { id: [right the last time: 1 or 0, when (ms)] } }
+const V = "20261232m";
+const KEY = "chess-coach.winning";       // { level (your own choice), seen: { id: [right the last time: 1 or 0, when (ms)] } }
 
 export const CHOICES = ["You're winning", "Even", "You're losing"];
-export const SETS = [{ id: "count", name: "Count" }, { id: "look", name: "Same pieces" }, { id: "trap", name: "Traps" }];
+// How hard (Sebastian, 2026-12-28: "make sure that you can select the difficulty and have the standard difficulty
+// based on your highest puzzle elo ... more than just counting how many pawns somebody has ... some technical
+// insight as well"). Easy: whoever has more, wins. Medium: the same pieces, or more that does not win. Hard: a reason
+// of technique decides (a knight nobody can drive away, weak pawns, a rook on the seventh ...). Expert: those, and
+// the endings a strong player knows by heart.
+export const LEVELS = [{ id: "easy", name: "Easy", sets: ["count"] }, { id: "medium", name: "Medium", sets: ["look", "trap"] },
+  { id: "hard", name: "Hard", sets: ["fine"] }, { id: "expert", name: "Expert", sets: ["fine", "theory"] }];
+/** The level for a puzzle rating (your highest), until you choose one yourself. */
+export const levelFor = (rating) => (!rating || rating < 1000 ? "easy" : rating < 1400 ? "medium" : rating < 1800 ? "hard" : "expert");
+const setsOf = (level) => (LEVELS.find((l) => l.id === level) || LEVELS[0]).sets;
 
 export function read() {
   try { return { seen: {}, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (err) { return { seen: {} }; }
@@ -44,7 +53,7 @@ export async function load() {
   const res = await fetch(new URL(`./winning/positions.json?v=${V}`, import.meta.url));
   if (!res.ok) throw new Error(`positions: ${res.status}`);
   const sets = await res.json();
-  for (const { id } of SETS) sets[id] = sets[id].map((p) => ({ arrows: [], rings: [], lane: [], ...p, answer: 1 - p.answer, set: id }));
+  for (const id of Object.keys(sets)) sets[id] = sets[id].map((p) => ({ arrows: [], rings: [], lane: [], ...p, answer: 1 - p.answer, set: id }));
   return (all = sets);
 }
 
@@ -64,16 +73,18 @@ function some(list, n, skip = new Set()) {
   return shuffled([...missed, ...fresh, ...old].slice(0, n));
 }
 
-/** A round on the page. The very first position is the same for everybody: the page comes with it on the board. */
-export async function round(set, n) {
-  const list = (await load())[set], first = Object.keys(read().seen).length ? null : list[0];
-  return first ? [first, ...some(list, n - 1, new Set([first.id]))] : some(list, n);
+/** A round of a level on the page, its sets in equal parts. The very first position is the same for everybody: the page comes with it on the board. */
+export async function round(level, n) {
+  const all = await load(), lists = setsOf(level).map((id) => all[id]), first = Object.keys(read().seen).length ? null : lists[0][0];
+  const skip = new Set(first ? [first.id] : []), left = n - skip.size;
+  const rest = shuffled(lists.flatMap((list, i) => some(list, Math.floor(left / lists.length) + (i < left % lists.length ? 1 : 0), skip)));
+  return first ? [first, ...rest] : rest;
 }
 
-/** `count` questions for a player of `rating` (or null), without the ids in `skip`: the lower the rating, the more there is to count. */
+/** `count` questions for a player of `rating` (or null), without the ids in `skip`: from the sets of the level that goes with it. */
 export async function winningQuestions({ rating = null, count = 3, skip = [] } = {}) {
   const sets = await load(), not = new Set(skip), out = [];
-  const mix = !rating || rating < 1000 ? ["count", "count", "look"] : rating < 1400 ? ["count", "look", "trap"] : ["look", "trap", "trap"];
+  const mix = shuffled(setsOf(levelFor(rating)));
   for (let i = 0; i < count; i++) {
     const [p] = some(sets[mix[i % mix.length]], 1, not);
     if (!p) continue;
