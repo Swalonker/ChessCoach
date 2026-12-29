@@ -5,17 +5,17 @@
 // the card's frame, speaking, which stands beside his words. Never a living
 // player: that is a rule of this site.
 
-import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261232g";
+import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261232h";
 
-const V = "20261232g";
+const V = "20261232h";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
 // name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
 export const COACHES = [
-  { id: "steinitz", name: "Wilhelm Steinitz", short: "Steinitz", reign: "1886–1894", face: "art/champions/wilhelm-steinitz.webp", says: "I was the first world champion. Collect small advantages, then attack." },
-  { id: "lasker", name: "Emanuel Lasker", short: "Lasker", reign: "1894–1921", face: "art/champions/emanuel-lasker.webp", says: "I was champion for 27 years, longer than anyone since." },
+  { id: "steinitz", name: "Wilhelm Steinitz", short: "Steinitz", reign: "1886–1894", face: "art/champions/wilhelm-steinitz.webp", plain: "art/poses/steinitz/talk.webp", says: "I was the first world champion. Collect small advantages, then attack." },
+  { id: "lasker", name: "Emanuel Lasker", short: "Lasker", reign: "1894–1921", face: "art/champions/emanuel-lasker.webp", plain: "art/poses/lasker/talk.webp", says: "I was champion for 27 years, longer than anyone since." },
   { id: "capablanca", name: "José Capablanca", short: "Capablanca", reign: "1921–1927", face: "art/champions/jose-capablanca.webp", plain: "art/poses/capablanca/open.webp", says: "Clear, simple moves. Then the endgame wins itself." },
-  { id: "alekhine", name: "Alexander Alekhine", short: "Alekhine", reign: "1927–1935, 1937–1946", face: "art/champions/alexander-alekhine.webp", says: "Attack, and calculate one move deeper than the other side." },
+  { id: "alekhine", name: "Alexander Alekhine", short: "Alekhine", reign: "1927–1935, 1937–1946", face: "art/champions/alexander-alekhine.webp", plain: "art/poses/alekhine/talk.webp", says: "Attack, and calculate one move deeper than the other side." },
   { id: "euwe", name: "Max Euwe", short: "Euwe", reign: "1935–1937", face: "art/champions/max-euwe.webp", plain: "art/poses/euwe/talk.webp", says: "I taught maths in Amsterdam. Logic wins chess games too." },
   { id: "botvinnik", name: "Mikhail Botvinnik", short: "Botvinnik", reign: "1948–1957, 1958–1960, 1961–1963", face: "art/champions/mikhail-botvinnik.webp", plain: "art/poses/botvinnik/talk.webp", says: "Prepare well and learn from every loss. I won my title back twice." },
   { id: "smyslov", name: "Vasily Smyslov", short: "Smyslov", reign: "1957–1958", face: "art/champions/vasily-smyslov.webp", plain: "art/poses/smyslov/talk.webp", says: "Harmony: give every piece its place." },
