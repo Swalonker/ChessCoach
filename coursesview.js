@@ -8,7 +8,7 @@ import { OPENINGS } from "./openingsdata.js?v=20261232i";
 import * as core from "./core.js?v=20261232i";
 import * as aiCoach from "./coachaccess.js?v=20261232i";
 import { BOOKS } from "./authors.js?v=20261232i";
-import { faceImg, say as speak } from "./coaches.js?v=20261232i";
+import { faceImg } from "./coaches.js?v=20261232i";
 import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232i";
 import { boardSay as onBoard } from "./boardsay.js?v=20261232i";
 import { logAttempt } from "./traininglog.js?v=20261232i";
@@ -2359,8 +2359,6 @@ function coach(move, text, tag = "") {
   if (steps) steps.hidden = true;
   hush();
   boardSay(move, text, tag);
-  // Said out loud too (coachvoice.js), where your coach teaches: a book has its own reader.
-  speak(run && run.course && BOOKS[run.course.teacher] ? "" : text);
   // The page never scrolls by itself here (Sebastian, 2026-12-15: on a phone it
   // kept jumping away from the board whenever the coach spoke).
 }
