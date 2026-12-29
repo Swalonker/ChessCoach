@@ -10,6 +10,7 @@
 //                    structures, the plan of every chapter as a picture, and
 //                    the other side's mistakes
 //   Courses          every line and variation, chapter by chapter, as on the course's page
+//   Drill            the Opening drill (opendrill.js) on this opening's variations
 //   Master games     three classic games in the opening: watch one, or guess the moves
 //   Your games       where each of your games left the book, and the book's move there;
 //                    under them your lines: the ones that turned up in your games
@@ -21,14 +22,15 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261232i";
-import { Chess } from "./chess.js?v=20261232i";
-import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261232i";
-import { PIECES, miniArrow } from "./pieces.js?v=20261232i";
-import * as path from "./learnpath.js?v=20261232i";
-import { OPENINGS } from "./openingsdata.js?v=20261232i";
+import * as core from "./core.js?v=20261232j";
+import { Chess } from "./chess.js?v=20261232j";
+import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261232j";
+import { PIECES, miniArrow, british } from "./pieces.js?v=20261232j";
+import * as path from "./learnpath.js?v=20261232j";
+import { OPENINGS } from "./openingsdata.js?v=20261232j";
+import { loadBook, namedAt, bookMoves, treeHtml } from "./movetree.js?v=20261232j";
 
-const V = "20261232i";
+const V = "20261232j";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -36,7 +38,7 @@ const BOOK = "#4a8fd6", THEIR = "#e8913a", SLIP = "#d1524b", SPOT = "#e0b93a", S
 const PIECE_NAMES = { N: "Knights", B: "Bishops", R: "Rooks", Q: "Queen", K: "King" };
 const PIECE_SIGNS = { N: "♞", B: "♝", R: "♜", Q: "♛", K: "♚" };
 
-const STEPS = [["ideas", "Ideas"], ["lines", "Courses"], ["masters", "Master games"], ["games", "Your games"], ["play", "Play"]];
+const STEPS = [["ideas", "Ideas"], ["lines", "Courses"], ["drill", "Drill"], ["masters", "Master games"], ["games", "Your games"], ["play", "Play"]];
 // What the first moves are called, where no opening of the page has started yet.
 const FIRST_NAMES = { "e4": "King's Pawn", "d4": "Queen's Pawn", "c4": "English Opening", "Nf3": "Réti Opening", "e4 e5": "Open Game", "e4 e5 Nf3": "King's Knight Opening",
   "e4 e5 Nf3 Nc6": "King's Knight Opening", "e4 c5": "Sicilian Defence", "e4 e6": "French Defence", "e4 c6": "Caro-Kann", "e4 d5": "Scandinavian",
@@ -46,6 +48,11 @@ let app = null;        // what app.js hands in (openingDeps there)
 let masters = null;    // Promise of courses/masters.json
 const built = new Map();   // opening id -> Promise of its book (see book())
 let pick = null;       // the pick board: { moves: [{uci, san, fen}], flipped }
+let named = null;      // the book of named positions (movetree.js) once it is in: the fork of the pick board's tree
+let treeWide = "";     // the position whose "+N more" is open
+const FOLD_KEY = "chess-coach.open-tree-folded";
+let treeFolded = false;
+try { treeFolded = localStorage.getItem(FOLD_KEY) === "1"; } catch (err) { /* open then */ }
 let cur = null;        // the open opening: { o, bk, at, data (its masters.json entry), games }
 let seq = 0;           // which screen is showing, so a slow load does not draw over the next one
 
@@ -238,19 +245,43 @@ const firstOf = (g) => (g.ucis ? { e2e4: "e4", d2d4: "d4", c2c4: "c4" }[g.ucis[0
 const gamesIn = (kind, games) => games.filter((g) => g.me === kind.side && (kind.id === "d4" ? ["d4", "c4"] : [kind.id.replace("vs-", "")]).includes(firstOf(g)));
 const FEW = 3;           // rows of your repertoire above all the openings
 const pickFen = () => (pick.moves.length ? pick.moves[pick.moves.length - 1].fen : START);
-// How an opening stands to the moves on the pick board: "in" (they are its moves),
+// The positions an opening's moves make, in whatever order they are played (Sebastian, 2026-12-29: "I play knight
+// to f3, and then the opponent plays e5, and then I play e4. Then we go into the Ruy Lopez ... the order doesn't
+// have to be per se exactly"): `on` = on the way there, `ends` = there, with how many moves it took.
+const REACH = new Map();
+function reachOf(o) {
+  if (REACH.has(o.id)) return REACH.get(o.id);
+  const on = new Set(), ends = new Map();
+  for (const w of waysOf(o)) {
+    const sides = [w.filter((m, i) => i % 2 === 0), w.filter((m, i) => i % 2 === 1)], seen = new Set();
+    ends.set(spot(w[w.length - 1].fen), w.length);
+    const walk = (fen, used) => {
+      const n = used[0].length + used[1].length, key = used.map((u) => u.join(",")).join("|");
+      if (n === w.length || seen.has(key)) return;
+      seen.add(key);
+      on.add(spot(fen));
+      sides[n % 2].forEach((m, i) => {
+        if (used[n % 2].includes(i)) return;
+        const board = core.quickBoard(fen);
+        let ok = null;
+        try { ok = step(board, m.uci); } catch (err) { ok = null; }
+        if (ok) walk(board.fen(), n % 2 ? [used[0], [...used[1], i].sort()] : [[...used[0], i].sort(), used[1]]);
+      });
+    };
+    walk(START, [[], []]);
+  }
+  REACH.set(o.id, { on, ends });
+  return REACH.get(o.id);
+}
+// How an opening stands to the moves on the pick board: "in" (they went through its position),
 // "to" (they still lead there), "" (they left it).
 function standing(o) {
-  const mine = pick.moves.map((m) => m.uci);
-  let best = "";
-  for (const w of waysOf(o)) {
-    const n = Math.min(w.length, mine.length);
-    if (!w.slice(0, n).every((m, i) => m.uci === mine[i])) continue;
-    if (mine.length >= w.length) return "in";
-    best = "to";
-  }
-  return best;
+  const { on, ends } = reachOf(o);
+  if (pick.moves.some((m) => ends.has(spot(m.fen)))) return "in";
+  return on.has(spot(pickFen())) ? "to" : "";
 }
+// How many moves make the opening the pick board is in (the longest of its ways the moves went through).
+const depthOf = (o) => Math.max(0, ...pick.moves.map((m) => reachOf(o).ends.get(spot(m.fen)) || 0));
 function mountPick() {
   app.Board.mount({ fen: pickFen(), legal: [], flipped: pick.flipped, last: null, interactive: false, onMove: pickMoved });
 }
@@ -307,12 +338,13 @@ function drawOpenings(courses, yours) {
     const kind = kinds.find((k) => k.id === id) || kinds[0];
     app.view.innerHTML = `${path.bar(bar, kind.id, true)}<div class="path-pick with-board open-pick">
     <div class="path-pick-board">
-      <div class="open-pick-head"><h2>Openings${app.newTag("openings-bar")}</h2><p class="open-pick-name" id="op-name"></p></div>
+      <div class="open-pick-head"><h2>Openings${app.newTag("openings-bar")}</h2><p class="open-pick-name" id="op-name"></p>
+        <button class="chip open-flip" id="op-flip" aria-label="Flip the board">⇅</button></div>
+      <div class="an-tree open-tree${treeFolded ? " folded" : ""}" id="op-tree"></div>
       <div class="board-wrap">
         <div id="board"></div>
         <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
       </div>
-      <div class="open-trunk" id="op-trunk"></div>
       <div class="open-go" id="op-go"></div>
     </div>
     <div class="open-lists" id="op-lists">
@@ -328,16 +360,27 @@ function drawOpenings(courses, yours) {
     const more = document.getElementById("op-mine");
     if (more) more.onclick = () => { top(); to("yours"); };
     path.wireBar(app.view, to);
-    document.getElementById("op-trunk").onclick = (e) => {
-      const b = e.target.closest("[data-at]");
-      if (b) { pick.moves = pick.moves.slice(0, Number(b.dataset.at)); drawPick(); }
-      else if (e.target.closest("[data-flip]")) { pick.flipped = !pick.flipped; mountPick(); drawPick(); }
+    document.getElementById("op-flip").onclick = () => { pick.flipped = !pick.flipped; mountPick(); drawPick(); };
+    document.getElementById("op-tree").onclick = (e) => {
+      const node = e.target.closest("[data-at]"), opt = e.target.closest("[data-uci]");
+      if (node) { pick.moves = pick.moves.slice(0, Number(node.dataset.at)); return drawPick(); }
+      if (opt) return pickMoved(opt.dataset.uci);
+      if (e.target.closest("[data-more]")) { treeWide = pickFen(); return drawPick(); }
+      if (e.target.closest("[data-less]")) { treeWide = ""; return drawPick(); }
+      if (e.target.closest("[data-fold]")) {
+        treeFolded = !treeFolded;
+        try { localStorage.setItem(FOLD_KEY, treeFolded ? "1" : ""); } catch (err) { /* this visit only */ }
+        drawPick();
+      }
     };
     document.getElementById("op-go").onclick = (e) => {
-      const b = e.target.closest("[data-open]");
+      const b = e.target.closest("[data-open]"), d = e.target.closest("[data-drill]");
       if (b) { top(); showOpening(byId(b.dataset.open)); }
+      else if (d) { top(); const o = byId(d.dataset.drill); app.drill(o ? o.id : "", o ? o.side : ""); }
     };
     drawPick();
+    // The fork of the tree: every book move from here, once the book is in.
+    if (!named) loadBook().then((d) => { named = d; drawPick(); }, () => {});
   };
   // A kind puts its first move on the board, from the side you play it.
   const to = (id) => {
@@ -357,29 +400,42 @@ function pickMoved(uci) {
 }
 
 function drawPick() {
-  if (!document.getElementById("op-trunk")) return;
+  const box = document.getElementById("op-tree");
+  if (!box) return;
   const fen = pickFen(), n = pick.moves.length, last = n ? pick.moves[n - 1] : null;
   const stand = OPENINGS.map((o) => [o, standing(o)]);
-  // Blue arrows: the moves from here that lead to an opening of the page.
-  const next = new Set();
-  for (const [o, s] of stand) {
-    if (s !== "to") continue;
-    for (const w of waysOf(o)) if (w.length > n && w.slice(0, n).every((m, i) => m.uci === pick.moves[i].uci)) next.add(w[n].uci);
+  // Blue arrows: the moves from here that lead to an opening of the page, in whatever order its moves come.
+  const next = new Map(), toward = stand.filter(([, s]) => s === "to").map(([o]) => o), legal = core.legalMoves(fen);
+  if (toward.length) for (const uci of legal) {
+    const board = core.quickBoard(fen);
+    step(board, uci);
+    const at = spot(board.fen()), o = toward.find((x) => reachOf(x).on.has(at) || reachOf(x).ends.has(at));
+    if (o) next.set(uci, o);
   }
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: last ? squares(last.uci) : null,
-    arrows: [...next].slice(0, 6).map((uci) => ({ uci, color: BOOK, opacity: 0.8 })) });
+  app.Board.show({ fen, legal, interactive: true, last: last ? squares(last.uci) : null,
+    arrows: [...next.keys()].slice(0, 6).map((uci) => ({ uci, color: BOOK, opacity: 0.8 })) });
   // Its name: the opening of the page the moves are deepest in, else what the first moves are called.
-  const inside = stand.filter(([, s]) => s === "in").map(([o]) => o);
-  const depth = (o) => Math.max(...waysOf(o).filter((w) => w.length <= n && w.every((m, i) => m.uci === pick.moves[i].uci)).map((w) => w.length));
-  const deepest = inside.slice().sort((a, b) => depth(b) - depth(a))[0], said = pick.moves.map((m) => m.san);
-  let name = deepest && depth(deepest) > 2 ? deepest.name : "";
+  const inside = stand.filter(([, s]) => s === "in").map(([o]) => o).sort((a, b) => depthOf(b) - depthOf(a));
+  const deepest = inside[0], said = pick.moves.map((m) => m.san);
+  let name = deepest && depthOf(deepest) > 2 ? deepest.name : "";
+  // Else the position's own name, however it was reached (1.Nf3 e5 2.e4 is the King's Knight Opening, not the Réti).
+  const current = named ? namedAt(named, [START, ...pick.moves.map((m) => m.fen)]) : null;
+  if (!name && current && current.at === n) name = british(current.name.split(":")[0]);
   for (let k = n; k > 0 && !name; k--) name = FIRST_NAMES[said.slice(0, k).join(" ")] || "";
   document.getElementById("op-name").textContent = name || (deepest ? deepest.name : "");
-  document.getElementById("op-trunk").innerHTML = `${n ? `<button class="chip" data-at="0">Start</button>` : ""}${pick.moves.map((m, i) =>
-    `<button class="chip${i === n - 1 ? " on" : ""}" data-at="${i + 1}">${esc(moveNo(i, m.san))}</button>`).join("")}
-    <button class="chip open-flip" data-flip="1" aria-label="Flip the board">⇅</button>`;
-  document.getElementById("op-go").innerHTML = inside.sort((a, b) => depth(b) - depth(a)).map((o, i) =>
-    `<button class="btn${i ? " secondary" : ""}" data-open="${o.id}">Learn ${esc(the(o))} <span class="open-as">as ${sideName(o.side)}</span> &#8250;</button>`).join("");
+  // The tree: the moves so far, then the book's moves from here (the ones toward an opening of the page marked).
+  let opts = [];
+  if (named) {
+    opts = bookMoves(named, fen, current, 9).map((m) => ({ ...m, guide: next.has(m.uci) }));
+  }
+  for (const [uci, o] of next) if (!opts.some((m) => m.uci === uci)) opts.push({ uci, san: core.sanOf(fen, uci), name: named ? "" : o.name, guide: true });
+  box.classList.toggle("folded", treeFolded);
+  box.innerHTML = treeHtml({ fen, moves: pick.moves, at: n, opts, most: window.innerWidth < 700 || window.innerHeight <= 500 ? 3 : 5, wide: treeWide === fen, folded: treeFolded }).html;
+  box.scrollLeft = box.scrollWidth;
+  const drill = inside[0];
+  document.getElementById("op-go").innerHTML = inside.map((o, i) =>
+    `<button class="btn${i ? " secondary" : ""}" data-open="${o.id}">Learn ${esc(the(o))} <span class="open-as">as ${sideName(o.side)}</span> &#8250;</button>`).join("")
+    + `<button class="btn secondary open-drill" data-drill="${drill ? drill.id : ""}">Drill ${drill ? esc(the(drill)) : "your openings"}${app.newTag("openings-drill")} &#8250;</button>`;
   for (const b of document.querySelectorAll("#op-lists [data-path-pick]")) {
     // A whole repertoire stands where its nearest opening stands.
     const cid = b.dataset.pathPick.startsWith("course:") && b.dataset.pathPick.slice(7).replace("e4-starter", "rep-e4");
@@ -417,6 +473,7 @@ function stepList() {
     ideas: move(at(o.side === "w" ? 9 : 10)),
     masters: g ? pic(core.fenAfter(START, movesOf(g).slice(0, 36)), o.side) : pic(fens[at(16)], o.side),
     play: cover(o),
+    drill: move(at(o.side === "w" ? 5 : 6)),
     games: off ? leftPic(off.left, o.side) : pic(fens[at(8)], o.side),
     lines: move(at(o.side === "w" ? 13 : 14)),
   };
@@ -440,7 +497,7 @@ function drawStep() {
   const body = document.getElementById("path-body");
   if (!body) return;
   path.stepAt(AREA, cur.o.id, cur.at);
-  ({ ideas: stepIdeas, masters: stepMasters, play: stepPlay, games: stepGames, lines: stepLines })[cur.at](body);
+  ({ ideas: stepIdeas, masters: stepMasters, play: stepPlay, games: stepGames, lines: stepLines, drill: stepDrill })[cur.at](body);
 }
 
 // A course lesson on these lines, then back to a step of the opening.
@@ -916,6 +973,19 @@ function stepPlay(body) {
         <span class="muted">${bot.length} game${bot.length === 1 ? "" : "s"} · ${w} won${d ? ` · ${d} drawn` : ""} · ${l} lost</span></div>` : ""}
     </div>`;
   document.getElementById("op-play").onclick = () => startGame(o, bk);
+}
+
+// ------------------------------------------------------------ Drill
+// The Opening drill on this opening: its variations one after another, and only the line's move plays.
+function stepDrill(body) {
+  const { o, bk } = cur;
+  const lines = bk.lines.slice(0, 4);
+  body.innerHTML = `<div class="card open-card open-play-card">
+      <div class="line-tiles open-drill-lines">${lines.map((l) => `<span class="line-tile"><span class="tree-board">${ownPic(bk, l)}</span><b class="line-name">${esc(l.name || "")}</b></span>`).join("")}</div>
+      <button class="btn" id="op-drill">Drill ${esc(the(o))}</button>
+      <p class="muted open-drill-n">${bk.lines.length} variation${bk.lines.length === 1 ? "" : "s"}</p>
+    </div>`;
+  document.getElementById("op-drill").onclick = () => { top(); app.drill(o.id, o.side); };
 }
 
 // ------------------------------------------------------------ Your games
