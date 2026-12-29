@@ -466,6 +466,16 @@ details[open] > :not(summary) { animation: fade 150ms ease backwards; }
 
 /* The board: a right move leaves a soft glow that fades once, a wrong one a
    red edge that fades once. No shaking, no confetti. */
+/* The meter beside the board of an opening lesson: White's share is White's winning chances. */
+.board-wrap.metered { width: calc(100% - 32px); left: 10px; }
+.meter-bar { position: absolute; right: 100%; top: 0; bottom: 0; width: 15px; margin-right: 5px; border-radius: 3px; background: #3d3228; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); overflow: hidden; opacity: 0; transition: opacity 0.3s ease; }
+.meter-bar.known { opacity: 1; }
+.meter-bar > i { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #efe8dc; transition: height 0.4s ease; }
+.meter-bar > b { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 8.5px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; text-align: center; color: #33291f; font-variant-numeric: tabular-nums; }
+.meter-bar.black > b { bottom: auto; top: 3px; color: #efe8dc; }
+.meter-bar.flipped > i { bottom: auto; top: 0; }
+.meter-bar.flipped > b { bottom: auto; top: 3px; }
+.meter-bar.flipped.black > b { top: auto; bottom: 3px; }
 .board-wrap.good #board { animation: glow 600ms ease-out; }
 .board-wrap.bad #board { animation: wrong 600ms ease-out; }
 

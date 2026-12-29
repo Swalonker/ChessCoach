@@ -332,6 +332,7 @@ const Board = (() => {
   let coachMarks = [];                  // drawn by the AI coach for what it just said; go with the position
   let marks = [];                       // drawn by the player: {from, to, color}; from === to is a circle
   let sketch = null;                    // a right-button drag in progress
+  let watcher = null;                   // watch(): told each position shown
 
   const dragEl = document.createElement("div");
   dragEl.id = "drag";
@@ -652,6 +653,7 @@ const Board = (() => {
     boardEl.addEventListener("contextmenu", (e) => e.preventDefault());
     draw();
     renderArrows();
+    if (watcher) watcher(config.fen);
   }
 
   // Show a position on the mounted board: a new one to move in, or a frozen one
@@ -674,7 +676,10 @@ const Board = (() => {
     moveSound(soundOf(before, position));
     slide(before);
     renderArrows();
+    if (watcher) watcher(config.fen);
   }
+  // Told every position a board shows from now on (the meter beside a lesson's board); watch(null) ends it.
+  function watch(fn) { watcher = fn; if (fn && config) fn(config.fen); }
 
   // Other arrows for the position `fen`, which stays as it is, with the piece in your hand.
   function point(list, fen) {
@@ -699,7 +704,7 @@ const Board = (() => {
     renderArrows();
   }
 
-  return { mount, show, point, react, mark, pass };
+  return { mount, show, point, react, mark, pass, watch };
 })();
 
 // ------------------------------------------------- visual aids in puzzles
