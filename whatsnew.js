@@ -201,6 +201,7 @@ export const NEW = [
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
   { id: "mid-win", date: "2026-12-27", view: "coach", title: "Middlegames from your own games: play until you are winning" },
   { id: "opening-drill", date: "2026-12-27", view: "drill", title: "Opening drill: pick White or Black and play one opening after another; only the right move plays" },  { id: "openings-drill", date: "2026-12-29", view: "openings", title: "Openings: the move tree stands above the board, an opening is found in any move order, and the Opening drill moved here from Train" },
+  { id: "lesson-meter", date: "2026-12-29", view: "openings", title: "Opening lessons: a meter of who is better, and \"5 more moves\" after a move of your own" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

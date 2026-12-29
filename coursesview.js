@@ -4,21 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232m";
-import * as core from "./core.js?v=20261232m";
-import * as aiCoach from "./coachaccess.js?v=20261232m";
-import { BOOKS } from "./authors.js?v=20261232m";
-import { faceImg } from "./coaches.js?v=20261232m";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232m";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232m";
-import { logAttempt } from "./traininglog.js?v=20261232m";
-import { routineStrip } from "./routine.js?v=20261232m";
-import { follow } from "./bookfollow.js?v=20261232m";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232m";
-import * as bookEdits from "./bookedits.js?v=20261232m";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232m";
+import { OPENINGS } from "./openingsdata.js?v=20261232n";
+import * as core from "./core.js?v=20261232n";
+import * as aiCoach from "./coachaccess.js?v=20261232n";
+import { BOOKS } from "./authors.js?v=20261232n";
+import { faceImg } from "./coaches.js?v=20261232n";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232n";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232n";
+import { logAttempt } from "./traininglog.js?v=20261232n";
+import { routineStrip } from "./routine.js?v=20261232n";
+import { follow } from "./bookfollow.js?v=20261232n";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232n";
+import * as bookEdits from "./bookedits.js?v=20261232n";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232n";
 
-const V = "20261232m";
+const V = "20261232n";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -631,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232m");
+const editorCode = () => import("./bookeditor.js?v=20261232n");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2276,9 +2276,53 @@ function showLine() {
     </div><div class="dock"><div id="dock"></div></div></div></div>`;
   holdHeight(app.view.querySelector(".course-board"));
   app.Board.mount({ fen: line.start, legal: [], flipped: line.me === "b", last: null, interactive: false, onMove: played });
+  meterFor(o);
   run.ask = { spot: () => spot(o) };
   aiCoach.mountCourse(run.ask, { track: app.track, mark: (list, fen) => app.Board.mark(list, fen), say: coachSays, onReady: () => lineTip(o) });
   if (o.phase === "step") step(o); else if (showsFirst()) showFirst(o); else play(o);
+}
+
+// ---- The meter beside the board of an opening lesson (Sebastian, 2026-12-29: "a point meter, so that you can see
+// what is winning ... how is it going"): White's share of the bar is White's winning chances as Stockfish sees the
+// position on the board, with the number at the end of the side that is better. It follows every position the
+// board shows, the moves of a "what if" too. A line with its own first position (an ending, a tactic) and a book have none.
+const METER_NODES = 60000, METER_MS = 1500, meterSeen = new Map();
+let meterWait = 0, meterFen = "";
+function meterFor(o) {
+  const { line } = o, wrap = document.querySelector(".course-board .board-wrap");
+  if (!wrap || line.fen || run.tactics || run.course.group === "book" || run.course.group === "tactics") return;
+  wrap.classList.add("metered");
+  wrap.insertAdjacentHTML("beforeend", `<div class="meter-bar${line.me === "b" ? " flipped" : ""}" id="meter" aria-hidden="true"><i></i><b></b></div>`);
+  app.Board.watch((fen) => {
+    clearTimeout(meterWait);
+    if (!still(o) || !document.getElementById("meter")) return app.Board.watch(null);       // another page's board
+    meterFen = fen;
+    const have = meterSeen.get(fen);
+    if (have) return meterDraw(have);
+    // A position that only passes by (a line playing itself) is not looked at.
+    meterWait = setTimeout(async () => {
+      const ev = await meterLook(fen);
+      if (ev && still(o) && meterFen === fen) meterDraw(ev);
+    }, 350);
+  });
+}
+// What the meter shows for a position: looked at once, so the coach's words and the bar never differ.
+async function meterLook(fen) {
+  if (meterSeen.has(fen)) return meterSeen.get(fen);
+  let ev;
+  try { ev = await core.evaluatePosition(app.engine(), fen, METER_NODES, METER_MS); } catch (err) { return null; }
+  if (!meterSeen.has(fen)) meterSeen.set(fen, ev);
+  return meterSeen.get(fen);
+}
+function meterDraw(ev) {
+  const el = document.getElementById("meter");
+  if (!el) return;
+  const white = ev.mate !== null && ev.mate !== undefined ? (ev.cp > 0 ? 100 : 0) : core.winPct(ev.cp);
+  el.firstElementChild.style.height = `${white}%`;
+  const n = ev.mate ? `M${Math.abs(ev.mate)}` : ev.mate === 0 ? "#" : (Math.abs(ev.cp) / 100).toFixed(1);
+  el.lastElementChild.textContent = n;
+  el.classList.toggle("black", ev.cp < 0);
+  el.classList.add("known");
 }
 
 // ---- A line you already know (a Review, a line you practise, "Again") goes in
@@ -3254,9 +3298,10 @@ function freeMoves(fen, line, at) {
 // How the engine sees a position, in words: "White is better (+1.4)".
 function verdict(ev) {
   if (ev.mate) return `${ev.mate > 0 ? "White" : "Black"} mates`;
-  const cp = ev.cp, side = cp > 0 ? "White" : "Black", n = `${cp > 0 ? "+" : "−"}${(Math.abs(cp) / 100).toFixed(1)}`;
-  if (Math.abs(cp) < 50) return `about equal (${n})`;
-  return `${side} is ${Math.abs(cp) < 150 ? "a bit better" : Math.abs(cp) < 300 ? "better" : "winning"} (${n})`;
+  // Beside a meter the number stands on the meter.
+  const cp = ev.cp, side = cp > 0 ? "White" : "Black", n = document.getElementById("meter") ? "" : ` (${cp > 0 ? "+" : "−"}${(Math.abs(cp) / 100).toFixed(1)})`;
+  if (Math.abs(cp) < 50) return `about equal${n}`;
+  return `${side} is ${Math.abs(cp) < 150 ? "a bit better" : Math.abs(cp) < 300 ? "better" : "winning"}${n}`;
 }
 
 async function whatIf(o, fen, uci, back) {
@@ -3295,6 +3340,7 @@ async function whatIf(o, fen, uci, back) {
   } else {
     try {
       const ev = await app.engine().evaluate(now, 150000, 5000);
+      if (!meterSeen.has(now)) meterSeen.set(now, ev);
       next = ev.pv.slice(0, 4);
       const loss = (side === "w" ? -1 : 1) * ev.cp;
       mark = ev.mate ? ((ev.mate > 0) === (side === "w") ? "" : "??") : loss >= 300 ? "??" : loss >= 150 ? "?" : loss >= 60 ? "?!" : "";
@@ -3305,17 +3351,59 @@ async function whatIf(o, fen, uci, back) {
   }
   if (!live()) return;
   coach(label + mark, words);
-  for (const u of next) {
-    await wait(650);
+  const playOn = async (list) => {
+    let n = 0;
+    for (const u of list) {
+      await wait(650);
+      if (!live()) return -1;
+      const after = core.fenAfter(now, [u]);
+      if (after === now) break;
+      now = after;
+      n += 1;
+      app.Board.show({ fen: now, legal: [], interactive: false, last: squares(u), arrows: [] });
+    }
+    return n;
+  };
+  if ((await playOn(next)) < 0) return;
+  // The board stays where the moves ended, and a button plays five more, as often as you like (Sebastian,
+  // 2026-12-29: "I see the next couple of moves, but I still have the question, what happens? What about the next
+  // moves after that?"): the course's own line as far as it goes, then the engine's best moves for both sides.
+  const rest = inCourse ? inCourse.moves.slice(at + 1 + next.length).map((x) => x.uci) : [];
+  const offer = () => dock(core.legalMoves(now).length ? `<div class="pair"><button class="btn quiet" id="if-back">Back</button><button class="btn" id="if-more">${MORE_MOVES} more moves</button></div>`
+    : `<div><button class="btn quiet" id="if-back">Back</button></div>`, { "if-back": done, "if-more": more });
+  async function more() {
     if (!live()) return;
-    const after = core.fenAfter(now, [u]);
-    if (after === now) break;
-    now = after;
-    app.Board.show({ fen: now, legal: [], interactive: false, last: squares(u), arrows: [] });
+    app.track("course-if-more");
+    dock(`<div><button class="btn quiet" id="if-back">Back</button></div>`, { "if-back": done });
+    let left = MORE_MOVES, engine = false;
+    while (left > 0 && core.legalMoves(now).length) {
+      let list = rest.splice(0, left);
+      if (!list.length) {
+        let ev;
+        try { ev = await app.engine().evaluate(now, 150000, 5000); } catch (err) { break; }
+        if (!live()) return;
+        if (!meterSeen.has(now)) meterSeen.set(now, ev);
+        list = ev.pv.slice(0, left);
+        engine = true;
+      }
+      const n = await playOn(list);
+      if (n < 0) return;
+      if (!n) break;
+      left -= n;
+    }
+    if (engine) {
+      const ev = await meterLook(now);
+      if (!live()) return;
+      if (ev) {
+        const over = !core.legalMoves(now).length, v = verdict(ev);
+        coach(label + mark, over ? (core.inCheck(now) ? "Checkmate." : "Stalemate.") : `${v[0].toUpperCase()}${v.slice(1)}.`);
+      }
+    }
+    offer();
   }
-  await wait(2600);
-  done();
+  offer();
 }
+const MORE_MOVES = 5;
 
 // Show the move with an arrow; you play it to go on.
 function reveal(o, lead = "") {
