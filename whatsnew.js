@@ -203,6 +203,7 @@ export const NEW = [
   { id: "opening-drill", date: "2026-12-27", view: "drill", title: "Opening drill: pick White or Black and play one opening after another; only the right move plays" },  { id: "openings-drill", date: "2026-12-29", view: "openings", title: "Openings: the move tree stands above the board, an opening is found in any move order, and the Opening drill moved here from Train" },
   { id: "lesson-meter", date: "2026-12-29", view: "openings", title: "Opening lessons: a meter of who is better, and \"5 more moves\" after a move of your own" },
   { id: "opening-levels", date: "2026-12-29", view: "openings", title: "A level for every opening, Beginner to Master; master games open at Club player" },
+  { id: "course-rep-vs-caro", date: "2026-12-29", view: "openings", title: "New opening for White: Against the Caro-Kann, with the mistakes Caro-Kann players make most" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

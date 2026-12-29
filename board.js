@@ -7,17 +7,17 @@
 // from the Lichess list, the course moves and plans). app.js hands in what the
 // page needs (see showBoard).
 
-import * as core from "./core.js?v=20261232q";
-import { Chess } from "./chess.js?v=20261232q";
-import { Position } from "./position.js?v=20261232q";
-import { british } from "./pieces.js?v=20261232q";
-import { ideas } from "./advice.js?v=20261232q";
-import { faceImg } from "./coaches.js?v=20261232q";
-import { pick as bookPick, bookOf } from "./principles.js?v=20261232q";
-import { START, fenFrom, read } from "./pasted.js?v=20261232q";
-import { keyOf, loadBook, weightOf, namedAt, bookMoves as movesOfBook, numbered, treeHtml } from "./movetree.js?v=20261232q";
+import * as core from "./core.js?v=20261232r";
+import { Chess } from "./chess.js?v=20261232r";
+import { Position } from "./position.js?v=20261232r";
+import { british } from "./pieces.js?v=20261232r";
+import { ideas } from "./advice.js?v=20261232r";
+import { faceImg } from "./coaches.js?v=20261232r";
+import { pick as bookPick, bookOf } from "./principles.js?v=20261232r";
+import { START, fenFrom, read } from "./pasted.js?v=20261232r";
+import { keyOf, loadBook, weightOf, namedAt, bookMoves as movesOfBook, numbered, treeHtml } from "./movetree.js?v=20261232r";
 
-const V = "20261232q";
+const V = "20261232r";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
 const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then a longer one
 const LINES = 3;                             // engine moves shown
@@ -36,6 +36,7 @@ const OPENINGS = [
   { id: "vienna", label: "Vienna Game", side: "w", line: "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O", names: ["Vienna Game"] },
   { id: "kings-gambit", label: "King's Gambit", side: "w", line: "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 d4 d6 Nd3 Nxe4", names: ["King's Gambit"] },
   { id: "open-sicilian", label: "Open Sicilian", side: "w", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O", names: ["Sicilian Defense"] },
+  { id: "vs-caro", label: "Caro-Kann, Advance", side: "w", line: "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7 O-O Nbc6 Bb5 a6 Bxc6+ Nxc6", names: ["Caro-Kann Defense: Advance"] },
   { id: "london", label: "London System", side: "w", line: "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3", names: ["*London System"] },
   { id: "queens-gambit", label: "Queen's Gambit", side: "w", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", names: ["Queen's Gambit"] },
   { id: "catalan", label: "Catalan Opening", side: "w", line: "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6 Qxc4 b5", names: ["Catalan Opening"] },

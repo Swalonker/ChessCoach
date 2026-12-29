@@ -1,0 +1,164 @@
+course: rep-vs-caro
+
+@ 1. e4 c6 2. d4 d5 3. e5
+? What does your pawn on e5 take away from Black?
++ The f6 square, the best one for Black's knight
+- The d5 pawn | Nothing attacks d5. Look at what the pawn itself controls.
+- The open e-file | The e-file is closed now. Look at the squares the pawn controls.
+! Black's king's knight can't go to f6, so Black's kingside comes out slowly. That is the time you play with.
+draw: s:f6
+
+@ -
+? Which one is the Advance Variation against the Caro-Kann?
++ # 1. e4 c6 2. d4 d5 3. e5
+- # 1. e4 c6 2. d4 d5 3. exd5 cxd5 | The Exchange: the pawns have been traded.
+- # 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 | The Classical: Black has taken on e4.
+- # 1. e4 e6 2. d4 d5 3. e5 | The French: Black's pawn stands on e6, not c6.
+! A white pawn on e5 and a black pawn on c6.
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2
+? Nf3 and Be2 look modest. What are they for?
++ You castle fast, then open the centre with c4
+- They attack the f5 bishop | Nothing attacks it yet. Think about your king.
+- They guard the d4 pawn | The bishop on e2 doesn't touch d4. Think about your king.
+! Black spent a move on the bishop. You castle quickly and open the centre while Black's king is still on e8.
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3
+? Why does your bishop go to e3?
++ It guards d4 and looks at c5
+- It attacks the bishop on f5 | It looks the other way, at the queenside.
+- It gets ready to castle long | You castle short in this opening.
+! If Black takes on d4, your knight takes back. If Black waits, you can take on c5 and the bishop holds the pawn.
+after: w:e3c5
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4
+? What does your knight attack from d4?
++ The bishop on f5
+- The pawn on e6 | The f7 pawn guards it. Look at Black's pieces.
+- The pawn on d5 | A knight on d4 doesn't reach d5.
+! The bishop has to move again or be traded. Either way Black loses more time.
+after: w:d4f5
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7 8. O-O Nbc6 9. Bb5
+? Why do you pin the knight on c6?
++ The knight attacks e5, and a pinned knight can't take
+- To win the knight at once | It is guarded by the other knight and the b-pawn.
+- To stop Black from castling | Black can still unpin with ...a6 and castle later.
+! The c6 knight was the only piece that attacked your e5 pawn.
+draw: b:c6e5
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Bg6 8. O-O Nc6 9. c4
+? What is c4 for?
++ It opens the centre while Black's king is still on e8
+- It wins the d5 pawn | d5 is guarded twice. Think about Black's king.
+- It closes the c-file | It does the opposite: lines open.
+! You are castled, Black is two moves away from it. Open lines help the side that is ahead in development.
+after: w:c4d5
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Qb6 7. Nc3
+? Your b2 pawn is hanging. Why is Nc3 right anyway?
++ Taking it costs Black time, and you are ahead in development
+- The pawn is guarded | Nothing guards b2.
+- The queen is trapped at once | She isn't trapped. You offer a trade with Qb1.
+! Black's queen would be the only black piece in play on that side while your pieces come out with threats.
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Qb6 7. Nc3 Qxb2
+? The queen has taken on b2. What do you play?
++ Qb1
+- Rb1 | The queen takes the knight on c3 with check.
+- Na4 | The queen checks on b4 and you have lost a pawn for nothing.
+! You offer the trade. After ...Qxb1+ Rxb1 your rook hits b7, and ...Qxc3+ Bd2 costs Black the queen.
+after: w:b1b7
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Nc6 7. dxc5
+? Black developed the knight instead of taking on d4. Why do you take on c5?
++ Your e3 bishop guards the pawn, so Black can't just take it back
+- It attacks the knight on c6 | The pawn on c5 attacks b6 and d6.
+- It opens the e-file | The e-file stays closed.
+! Black's f8 bishop takes on c5 and your bishop takes back: a piece for a pawn.
+draw: w:e3c5
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Nc6 7. dxc5 Bxc5 8. Bxc5 Qa5+
+? Black wants the bishop back with this check. What do you play?
++ b4
+- Nc3 | The queen takes the bishop on c5 and the pieces are level.
+- c3 | The queen takes the bishop on c5 and the pieces are level.
+! The pawn blocks the check and guards the bishop. If the knight takes on b4, your bishop takes back.
+after: w:b4c5
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 Nd7 6. O-O Ne7 7. Nbd2
+? Where is the knight on d2 going?
++ To b3, to watch c5 and a5
+- To c4 | The d5 pawn guards c4.
+- To e4 | The d5 pawn guards e4.
+! From b3 the knight makes ...c5 harder and leaves the c-pawn free to push.
+after: w:d2b3
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 Ne7 6. O-O c5 7. dxc5
+? Why do you take on c5 here?
++ The knight on e7 blocks Black's bishop, so the pawn is hard to win back
+- It wins a piece | It wins a pawn for the moment.
+- It gives check | No piece gives check.
+! Black must move the knight again before the f8 bishop can take on c5.
+draw: s:e7
+
+@ 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 Bg4 5. Be2 Bxf3 6. Bxf3
+? Black gave the bishop for your knight. What do you have now?
++ The two bishops, and Black's best bishop is gone
+- Doubled pawns | Your bishop took back, the pawns are whole.
+- An open g-file for your rook | The g-pawn never moved.
+! In the Caro-Kann the light bishop is the piece Black is proud of. It has left the board.
+
+@ 1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5
+? Black pushed the c-pawn a second time. Why take it?
++ Black must spend moves to win it back while you develop
+- You keep it by force | Not by force. Black often gets it back, but it costs time.
+- It attacks the pawn on d5 | The pawn on c5 attacks b6 and d6.
+! Black has used two moves to get the pawn to c5, and now needs more to take yours.
+
+@ 1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 Nc6 5. Bb5
+? What does the pin do?
++ The knight can't take your pawn on e5
+- It wins the knight | The b7 pawn guards it.
+- It stops ...e6 | Black can still play ...e6.
+! The knight was attacking e5. Pinned to the king, it can't take.
+draw: b:c6e5
+
+@ 1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 Nc6 5. Bb5 Qa5+
+? A check. How do you block it?
++ Nc3
+- c3 | The queen takes your bishop on b5.
+- Bd2 | The queen takes your bishop on b5.
+! The knight blocks the check and guards the bishop on b5.
+after: w:c3b5
+
+@ 1. e4 c6 2. d4 d5 3. e5 e6
+? Black has shut in the bishop on c8. What have you got?
++ A French Defence where Black needs two moves for ...c5
+- A lost pawn on e5 | Nothing attacks e5.
+- A closed game with no plan | You have one: c3, Bd3 and castle, with more space.
+! In the French the pawn goes to c5 in one move. Here it has already stopped on c6.
+
+@ 1. e4 c6 2. d4 d5 3. e5 e6 4. Nf3 c5 5. c3 Nc6 6. Bd3 Qb6 7. O-O
+? Three black pieces attack d4 and you just castle. Why does that work?
++ If Black takes twice, Bb5+ opens your queen's file onto the black queen
+- The rook on f1 guards d4 | It doesn't reach d4.
+- You take on c5 first | You castled. Look at what happens on d4.
+! After ...cxd4 cxd4 ...Nxd4 Nxd4 ...Qxd4 your bishop gives check from b5 and your queen takes the queen.
+after: w:d3b5
+
+@ 1. e4 c6 2. d4 d5 3. e5 f6 4. Bd3 fxe5
+? Black took on e5 and opened the diagonal to the king. What do you play?
++ Qh5+
+- dxe5 | You win the pawn back and miss a rook.
+- Nf3 | A good move on another day. Here you miss a rook.
+! After ...g6 the bishop takes on g6 with check, and when the pawn takes back your queen takes the rook on h8.
+after: w:d3g6
+
+@ 1. e4 c6 2. d4 d5 3. e5 e6 4. Nf3 Bb4+ 5. c3 Ba5 6. Bd3 Ne7 7. O-O O-O
+? Black has castled and no black knight can reach f6. What do you play?
++ Bxh7+
+- Re1 | A useful move, but the king was there for the taking.
+- Bg5 | A useful move, but the king was there for the taking.
+! After ...Kxh7 your knight checks on g5 and the queen follows to g4 or h5. Without a knight on f6 nobody guards h7.
+after: w:f3g5

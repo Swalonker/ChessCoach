@@ -1,7 +1,7 @@
 // Two small helpers for what is recommended from your games: the course for an opening you play, and one mistake
 // as a picture.
 
-import { Position } from "./position.js?v=20261232q";
+import { Position } from "./position.js?v=20261232r";
 
 // The opening course for an opening family of your games (strategy.js names), per colour.
 const OPENINGS = [
@@ -13,7 +13,7 @@ const OPENINGS = [
   [/Scotch/, "rep-scotch", "rep-e5"],
   [/Vienna/, "rep-vienna", "rep-e5"],
   [/French/, "rep-e4", "rep-french"],
-  [/Caro-Kann/, "rep-e4", "rep-caro"],
+  [/Caro-Kann/, "rep-vs-caro", "rep-caro"],
   [/Scandinavian/, "rep-e4", "rep-scandi"],
   [/King's Indian/, "rep-d4", "rep-kid"],
   [/London|Queen's pawn/, "rep-london", "rep-qgd"],
