@@ -1,4 +1,4 @@
-// The Opening drill page (e4c5.org/drill, Train menu; Sebastian, 2026-12-27: "you drill a bunch of opening
+// The Opening drill page (e4c5.org/drill, reached from the Openings page since 2026-12-29; Sebastian, 2026-12-27: "you drill a bunch of opening
 // positions ... you can pick for white and then for black ... if you don't play the right move, the move
 // doesn't play").
 //
@@ -38,12 +38,12 @@
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, openOpening(id), games() } (games: your
 // games' first moves as { me, result, moves: [uci] }).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232g";
-import * as core from "./core.js?v=20261232g";
-import { loadCourse, known, used } from "./courses.js?v=20261232g";
-import { boardRow } from "./pieces.js?v=20261232g";
-import { logAttempt } from "./traininglog.js?v=20261232g";
-import { faceImg } from "./coaches.js?v=20261232g";
+import { OPENINGS } from "./openingsdata.js?v=20261232j";
+import * as core from "./core.js?v=20261232j";
+import { loadCourse, known, used } from "./courses.js?v=20261232j";
+import { boardRow } from "./pieces.js?v=20261232j";
+import { logAttempt } from "./traininglog.js?v=20261232j";
+import { faceImg } from "./coaches.js?v=20261232j";
 
 const KEY = "chess-coach.opendrill";     // { side, from: { w, b }: "all" | "mine" | an opening's id, seen: { [opening id]: ms }, lines: { [line id]: ms } }
 const ROUND = 6;                         // openings in a round
@@ -356,7 +356,9 @@ function pressed(event) {
   }
 }
 
-export function showDrill(deps) {
+/** `only` (an opening's id, with its `side`): the drill opens on the variations of that opening. */
+export function showDrill(deps, only, side) {
   app = deps;
+  if (only && (side === "w" || side === "b")) { const kept = read(); kept.side = side; kept.from[side] = only; write(kept); }
   return start(read().side);
 }
