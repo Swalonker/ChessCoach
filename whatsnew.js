@@ -207,6 +207,7 @@ export const NEW = [
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-29", "routine", "Daily quiz: \"What is the idea here?\" on crowded positions (a tactic or a plan), then the moves play out; the \"tap the free piece\" question is gone"],
   ["2026-12-29", "winning", "Who is winning? Four levels, yours from your highest puzzle rating. Hard and Expert: a reason of technique decides, and the endings a strong player knows"],
   ["2026-12-29", "board", "Analysis board: the Open Sicilian is in the list of openings"],
   ["2026-12-28", "coach", "Coach game: one Visual aids button after the game ends, not two"],
