@@ -199,7 +199,6 @@ export const NEW = [
   { id: "one-button", date: "2026-12-26", view: "home", title: "Home: one button for today's training, then your game, with your plan and the reason for each step" },
   { id: "gems", date: "2026-12-26", view: "profile", title: "Your brilliant and tricky moves have a sign, in Recent games and in the game review" },
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
-  { id: "coach-voice", date: "2026-12-26", view: "coach", title: "Your coach has a voice: each champion speaks with his own accent" },
   { id: "mid-win", date: "2026-12-27", view: "coach", title: "Middlegames from your own games: play until you are winning" },
   { id: "opening-drill", date: "2026-12-27", view: "drill", title: "Opening drill: pick White or Black and play one opening after another; only the right move plays" },  { id: "openings-drill", date: "2026-12-29", view: "openings", title: "Openings: the move tree stands above the board, an opening is found in any move order, and the Opening drill moved here from Train" },
 ];
