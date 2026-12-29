@@ -259,4 +259,4 @@ def main():
     with open(os.path.join(os.path.dirname(__file__), "..", "winning", "positions.json"), "w") as f:
         f.write("{\n" + ",\n".join(f'"{k}": [\n' + ",\n".join(json.dumps(p, separators=(",", ":")) for p in sets[k]) + "\n]" for k in ("count", "look", "trap")) + "\n}\n")
 
-main()
+if __name__ == "__main__": main()
