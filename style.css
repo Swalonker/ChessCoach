@@ -5245,3 +5245,6 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 .lvl-lock-row b { font-size: 0.82rem; color: var(--accent); }
 .open-games.shut { opacity: 0.45; }
 @media (min-width: 900px) { .open-path .path-name { display: block; } .open-path .path-name .lvl { display: flex; padding: 2px 0 0; } }
+/* On a tile the level is the last line, as small as the lines above it, and its name may go under the pips. */
+.path-tag .lvl { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: 3px; white-space: normal; font-size: inherit; }
+.path-tile .lvl b { font-size: inherit; line-height: 1.2; }

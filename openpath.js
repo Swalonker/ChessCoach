@@ -22,15 +22,15 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261232p";
-import { Chess } from "./chess.js?v=20261232p";
-import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261232p";
-import { PIECES, miniArrow, british } from "./pieces.js?v=20261232p";
-import * as path from "./learnpath.js?v=20261232p";
-import { OPENINGS } from "./openingsdata.js?v=20261232p";
-import { loadBook, namedAt, bookMoves, treeHtml } from "./movetree.js?v=20261232p";
+import * as core from "./core.js?v=20261232q";
+import { Chess } from "./chess.js?v=20261232q";
+import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261232q";
+import { PIECES, miniArrow, british } from "./pieces.js?v=20261232q";
+import * as path from "./learnpath.js?v=20261232q";
+import { OPENINGS } from "./openingsdata.js?v=20261232q";
+import { loadBook, namedAt, bookMoves, treeHtml } from "./movetree.js?v=20261232q";
 
-const V = "20261232p";
+const V = "20261232q";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -315,7 +315,7 @@ function drawOpenings(courses, yours, levels = new Map()) {
   const course = (cid) => courses.find((c) => c.id === cid);
   const learned = (c) => (c && status(c).learned ? courseTile(c, "").tag : "");
   const games = app.games();
-  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x), tag: [levels.has(x.id) ? `<span class="lvl">${pips(levels.get(x.id).n)}<b>${levels.get(x.id).name}</b></span>` : "", x.key ? "" : learned(course(x.course)), path.resultWords(gamesOf(x, games))].filter(Boolean).join("<br>") });
+  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x), tag: [x.key ? "" : learned(course(x.course)), path.resultWords(gamesOf(x, games)), levels.has(x.id) ? `<span class="lvl">${pips(levels.get(x.id).n)}<b>${levels.get(x.id).name}</b></span>` : ""].filter(Boolean).join("<br>") });
   // A course with several openings in it, next to them.
   const whole = (c) => courseTile(c, app.stillBoard(c.cover, c.side), "Full repertoire");
   const tilesOf = (kind) => [...OPENINGS.filter((x) => inKind(kind, x)).sort((a, b) => (when.get(b.id) || 0) - (when.get(a.id) || 0)).map(tile),
