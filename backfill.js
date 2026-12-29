@@ -4,7 +4,7 @@
 // month on Chess.com and page by page on Lichess, the newest first. It waits while you import something yourself, and
 // while a phone runs low. Where it got to is kept on this device (KEY), so the next visit goes on from there.
 
-import { chesscomMonths, lichessUrl } from "./sites.js?v=20261232l";
+import { chesscomMonths, lichessUrl } from "./sites.js?v=20261232i";
 
 const KEY = "chess-coach.backfill";         // { "lichess:name": { until, whole, end }, "chesscom:name": { done: [], seen: {} } }
 export const SWITCH = "chess-coach.background";      // false: switched off in the settings
