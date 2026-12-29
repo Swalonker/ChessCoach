@@ -5,7 +5,7 @@
 // the card's frame, speaking, which stands beside his words. Never a living
 // player: that is a rule of this site.
 
-const V = "20261232m";
+const V = "20261232j";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
 // name: under the portrait. short: in a game ("Tal played Nf3"). reign: the years as champion.
