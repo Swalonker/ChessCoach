@@ -9,9 +9,9 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the steps
 
-import { GAME, OWN, STAGES, didToday, greeting, halfWay, linePicture, roundsToday, stepsNow } from "./routine.js?v=20261232r";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261232r";
-import { streak } from "./courses.js?v=20261232r";
+import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, roundsToday, stepsNow } from "./routine.js?v=20261232s";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261232s";
+import { streak } from "./courses.js?v=20261232s";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
@@ -24,6 +24,7 @@ export const LOOK = [
   { fen: "8/8/8/8/8/8/8/8 w - - 0 1", side: "w", last: ["c6"], ask: true },
   { fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", side: "w" },
   { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", side: "w", arrow: "h5f7" },
+  { fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", side: "w" },
 ];
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -35,26 +36,26 @@ export function board({ fen, side, last, arrow, hits = [], ring, ask }) {
 }
 
 /**
- * Draws the page. `deps`: { view, newTag, rounds (the lines of today per stage, adapt.js), opening (todaysOpening), mine (a position of your own mistakes), face (the coach's picture), squares (the switch is on),
+ * Draws the page. `deps`: { view, newTag, book (todaysBook), skip() leaves today's section of the book out, rounds (the lines of today per stage, adapt.js), opening (todaysOpening), mine (a position of your own mistakes), face (the coach's picture), squares (the switch is on),
  * learns() turns it and says how it stands, go(step) starts a step, again() starts another round }.
  */
 export function drawRoutine(deps) {
-  const { view, opening } = deps, did = didToday(), s = streak();
-  const steps = stepsNow(), at = steps.find((i) => !did[i]) ?? -1, over = at < 0 || at === GAME, begun = halfWay() > 0;
-  const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : i === OWN && deps.mine ? deps.mine : LOOK[i]);
+  const { view, opening, book } = deps, did = didToday(), s = streak();
+  const steps = stepsNow(), at = steps.find((i) => !did[i] && !(i === BOOK && bookSkipped())) ?? -1, over = at < 0 || at === GAME, begun = halfWay() > 0;
+  const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : i === OWN && deps.mine ? deps.mine : i === BOOK && book ? bookPicture(book) : LOOK[i]);
   // A stage that is behind gets more than one line today: the day says how many once it has begun, before that your games and your training.
   const rounds = roundsToday() || deps.rounds || [], lines = (i) => (rounds[i] > 1 ? `${rounds[i]} lines` : "");
-  const small = (i) => (did[i] ? did[i].word || did[i].name : i === 0 && opening ? [opening.course.title, lines(i)].filter(Boolean).join(", ") : lines(i));
-  const now = at < 0 ? GAME : at, first = now === 0 && opening;
+  const small = (i) => (did[i] ? did[i].word || did[i].name : i === BOOK ? (book ? book.name : "") : i === 0 && opening ? [opening.course.title, lines(i)].filter(Boolean).join(", ") : lines(i));
+  const now = at < 0 ? GAME : at, first = now === 0 && opening, reads = now === BOOK && book;
 
   view.innerHTML = `<div class="rt-page">
     <section class="card rt-now pz-half">
       <button class="pz-next" id="routine-board" tabindex="-1" aria-hidden="true">${board(picture(now))}</button>
       <div class="pz-what"><p class="eyebrow">Daily routine${deps.newTag("routine-tiles")}</p>
-        <h2>${first ? esc(opening.course.title) : over ? "Done for today" : STAGES[now]}</h2>
-        ${first ? `<p class="pz-level">${esc(opening.line.name)}</p>` : ""}</div>
-      <button class="btn" id="routine-go">${at < 0 ? "Another round" : over ? "Play a game" : begun ? "Continue" : "Start"}</button>
-      ${begun || at === GAME ? `<div class="pz-more"><button class="plan-chip" id="routine-new">${begun ? "Start over" : "Another round"}</button></div>` : ""}
+        <h2>${first ? esc(opening.course.title) : reads ? esc(book.title) : over ? "Done for today" : STAGES[now]}</h2>
+        ${first ? `<p class="pz-level">${esc(opening.line.name)}</p>` : reads ? `<p class="pz-level">${esc(book.name)}</p>` : ""}</div>
+      <button class="btn" id="routine-go">${at < 0 ? "Another round" : over ? "Play a game" : reads ? "Read" : begun ? "Continue" : "Start"}</button>
+      ${begun || at === GAME || reads ? `<div class="pz-more">${reads ? `<button class="plan-chip" id="routine-skip">Skip</button>` : ""}${begun || at === GAME ? `<button class="plan-chip" id="routine-new">${begun ? "Start over" : "Another round"}</button>` : ""}</div>` : ""}
     </section>
     <section class="card rt-steps">
       <h2>Today</h2>
@@ -74,6 +75,7 @@ export function drawRoutine(deps) {
   const start = at < 0 ? deps.again : () => deps.go(now), one = (id) => document.getElementById(id);
   one("routine-go").onclick = one("routine-board").onclick = start;
   if (one("routine-new")) one("routine-new").onclick = deps.again;
+  if (one("routine-skip")) one("routine-skip").onclick = deps.skip;
   one("routine-squares").onclick = () => one("routine-squares").setAttribute("aria-checked", String(deps.learns()));
   view.querySelector(".rt-steps").onclick = (event) => { const tile = event.target.closest("[data-step]"); if (tile) deps.go(Number(tile.dataset.step)); };
 }

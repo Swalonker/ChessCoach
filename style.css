@@ -5248,3 +5248,7 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 /* On a tile the level is the last line, as small as the lines above it, and its name may go under the pips. */
 .path-tag .lvl { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: 3px; white-space: normal; font-size: inherit; }
 .path-tile .lvl b { font-size: inherit; line-height: 1.2; }
+
+/* ---- the book of the daily routine: Skip (then Done) in the reader's bar (app.js readRoutineBook) ---- */
+.book-bar .routine-book-go { width: auto; flex: none; padding: 9px 14px; font-size: 0.9rem; margin: 0; }
+@media (max-width: 520px) { .book-bar .routine-book-go { padding-left: 10px; padding-right: 10px; } }

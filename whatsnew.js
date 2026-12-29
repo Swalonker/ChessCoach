@@ -204,6 +204,7 @@ export const NEW = [
   { id: "lesson-meter", date: "2026-12-29", view: "openings", title: "Opening lessons: a meter of who is better, and \"5 more moves\" after a move of your own" },
   { id: "opening-levels", date: "2026-12-29", view: "openings", title: "A level for every opening, Beginner to Master; master games open at Club player" },
   { id: "course-rep-vs-caro", date: "2026-12-29", view: "openings", title: "New opening for White: Against the Caro-Kann, with the mistakes Caro-Kann players make most" },
+  { id: "routine-book", date: "2026-12-29", view: "routine", title: "Daily routine: it ends with the next section of your book, which you can skip" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
