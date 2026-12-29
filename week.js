@@ -7,7 +7,7 @@
 // others, a part that does not move shares them with the one that may be behind it, and a theme you missed comes back on
 // the next day. app.js trains the theme of the day (startRoutine).
 
-import { SKILL_NAMES } from "./skilltiles.js?v=20261232h";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261232g";
 
 const KEY = "chess-coach.week";           // { start: "2026-12-26", days: [theme or null] }: the days up to today
 export const HABIT = "habit";
