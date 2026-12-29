@@ -14,6 +14,7 @@ export const OPENINGS = [
   { id: "vienna", name: "Vienna Game", side: "w", course: "rep-vienna", key: "", line: ["e4 e5 Nc3"], enter: 3 },
   { id: "kings-gambit", name: "King's Gambit", side: "w", course: "rep-kings-gambit", key: "", line: ["e4 e5 f4"], enter: 3 },
   { id: "open-sicilian", name: "Open Sicilian", side: "w", course: "rep-open-sicilian", key: "", line: ["e4 c5 Nf3"], enter: 3 },
+  { id: "vs-caro", name: "Against the Caro-Kann", side: "w", course: "rep-vs-caro", key: "", line: ["e4 c6 d4 d5 e5", "e4 c6"], enter: 2 },
   { id: "alapin", name: "Alapin Sicilian", side: "w", course: "rep-e4", key: "e2e4 c7c5", line: ["e4 c5 c3"], enter: 3 },
   { id: "london", name: "London System", side: "w", course: "rep-london", key: "", line: ["d4 d5 Bf4", "d4 Nf6 Bf4"], enter: 3 },
   { id: "queens-gambit", name: "Queen's Gambit", side: "w", course: "rep-d4", key: "d2d4 d7d5", line: ["d4 d5 c4"], enter: 3 },
