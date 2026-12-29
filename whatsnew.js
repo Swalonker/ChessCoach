@@ -200,13 +200,14 @@ export const NEW = [
   { id: "gems", date: "2026-12-26", view: "profile", title: "Your brilliant and tricky moves have a sign, in Recent games and in the game review" },
   { id: "profile-look", date: "2026-12-26", view: "profile", title: "Profile: your own cover, a character or your photo, a bio and your favourites" },
   { id: "mid-win", date: "2026-12-27", view: "coach", title: "Middlegames from your own games: play until you are winning" },
-  { id: "opening-drill", date: "2026-12-27", view: "drill", title: "Opening drill: pick White or Black and play one opening after another; only the right move plays" },
+  { id: "opening-drill", date: "2026-12-27", view: "drill", title: "Opening drill: pick White or Black and play one opening after another; only the right move plays" },  { id: "openings-drill", date: "2026-12-29", view: "openings", title: "Openings: the move tree stands above the board, an opening is found in any move order, and the Opening drill moved here from Train" },
   { id: "lesson-meter", date: "2026-12-29", view: "openings", title: "Opening lessons: a meter of who is better, and \"5 more moves\" after a move of your own" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-29", "board", "Analysis board: the Open Sicilian is in the list of openings"],
   ["2026-12-28", "coach", "Coach game: one Visual aids button after the game ends, not two"],
   ["2026-12-28", "books", "Books: Capablanca and Lasker have their new plain pictures on the shelf, and Lasker speaks in his two books while the voice reads"],
   ["2026-12-28", "coach", "Your coach: Steinitz, Lasker and Alekhine stand beside their words in a new plain picture too"],

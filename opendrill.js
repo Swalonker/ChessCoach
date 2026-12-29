@@ -1,4 +1,4 @@
-// The Opening drill page (e4c5.org/drill, Train menu; Sebastian, 2026-12-27: "you drill a bunch of opening
+// The Opening drill page (e4c5.org/drill, reached from the Openings page since 2026-12-29; Sebastian, 2026-12-27: "you drill a bunch of opening
 // positions ... you can pick for white and then for black ... if you don't play the right move, the move
 // doesn't play").
 //
@@ -356,7 +356,9 @@ function pressed(event) {
   }
 }
 
-export function showDrill(deps) {
+/** `only` (an opening's id, with its `side`): the drill opens on the variations of that opening. */
+export function showDrill(deps, only, side) {
   app = deps;
+  if (only && (side === "w" || side === "b")) { const kept = read(); kept.side = side; kept.from[side] = only; write(kept); }
   return start(read().side);
 }
