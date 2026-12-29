@@ -7,11 +7,11 @@
 // The book is courses/openings.json, built by tools/build_board.mjs: the named positions of the
 // Lichess list and the moves of the courses. A position counts however it was reached.
 
-import * as core from "./core.js?v=20261232j";
-import { Position } from "./position.js?v=20261232j";
-import { british } from "./pieces.js?v=20261232j";
+import * as core from "./core.js?v=20261232n";
+import { Position } from "./position.js?v=20261232n";
+import { british } from "./pieces.js?v=20261232n";
 
-const V = "20261232j";
+const V = "20261232n";
 export const ROW = 26, GAP = 4;            // a fork row and the space between two, in px (as in style.css)
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
