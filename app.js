@@ -2417,12 +2417,13 @@ function rememberSeenGames() {
 
 // ------------------------------------------------------------ strategy
 // Tabs that open a menu: Learn (openings to books), Train (hands-on practice), Quest (the road, the story) and Profile.
-// "Openings" is openpath.js; the page of a course ("courses") lights the tab too.
-const LEARN = ["openings", "courses", "middlegame", "endgames", "books"];
+// "Openings" is openpath.js; the page of a course ("courses") lights the tab too, and so does the Opening drill, which is
+// reached from the Openings page (Sebastian, 2026-12-29: "the opening drill section, put that in there as well. And remove it from the train").
+const LEARN = ["openings", "courses", "drill", "middlegame", "endgames", "books"];
 const QUEST = ["road", "quest"];      // the two you follow like a journey (Sebastian, 2026-12-25: "a new thing called Quest")
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
-const TRAIN = ["puzzles", "drill", "winning", "squares", "routine", "practice", "board", "coach"];
+const TRAIN = ["puzzles", "winning", "squares", "routine", "practice", "board", "coach"];
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["quest-tab", "quest-menu", QUEST]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
@@ -10873,14 +10874,14 @@ function openWinning() {
 }
 
 // The Opening drill page lives in opendrill.js: a colour, then one opening after another from the first move.
-function openDrill() {
+function openDrill(only, side) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
   loading();
   later(() => import("./opendrill.js?v=20261232j"), ({ showDrill }) => showDrill({ view, setNav, track, newTag, buzz, Board,
     openOpening: (id) => { window.scrollTo(0, 0); openOpenings(id); },
-    games: () => state.games.filter((g) => g.pgn).map((g) => ({ me: g.colour === "Black" ? "b" : "w", result: g.result, moves: gameMoves(g).slice(0, 30).map((p) => p.uci) })) }), "/drill");
+    games: () => state.games.filter((g) => g.pgn).map((g) => ({ me: g.colour === "Black" ? "b" : "w", result: g.result, moves: gameMoves(g).slice(0, 30).map((p) => p.uci) })) }, typeof only === "string" ? only : "", side), "/drill");
 }
 
 // The Squares page lives in squaresview.js: a name, and you tap the square.
@@ -10911,6 +10912,8 @@ function openingDeps() {
     review: (id, at) => { const game = state.games.find((g) => (g.key || g.id) === id); if (game) reviewLoadedGame(game, { at, back: () => go(() => openOpenings()), backLabel: "Back to Openings" }); },
     repertoire: () => coursesView().then((m) => m.yourRepertoire(courseDeps())),
     openCourse: (id) => go(() => showCourse(courseDeps(), id)),
+    // The Opening drill (opendrill.js), on one opening's variations when `id` names it.
+    drill: (id, side) => go(() => openDrill(id, side)),
     load: () => go(showImport) };
 }
 function openOpenings(id, step) {
