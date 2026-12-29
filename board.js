@@ -15,6 +15,7 @@ import { ideas } from "./advice.js?v=20261232o";
 import { faceImg } from "./coaches.js?v=20261232o";
 import { pick as bookPick, bookOf } from "./principles.js?v=20261232o";
 import { START, fenFrom, read } from "./pasted.js?v=20261232o";
+import { keyOf, loadBook, weightOf, namedAt, bookMoves as movesOfBook, numbered, treeHtml } from "./movetree.js?v=20261232o";
 
 const V = "20261232o";
 const KEY = "chess-coach.board";             // { moves: [uci...], at, flipped, opening, start, title, game }
@@ -22,7 +23,6 @@ const QUICK = 60000, DEEP = 600000;          // engine nodes: a first look, then
 const LINES = 3;                             // engine moves shown
 const BOOK = 4;                              // book moves the picked opening looks through
 const FORK = 5, LOW = 3;                     // rows of the move tree's fork (LOW: in a low window); more sit behind "+N more"
-const ROW = 26, GAP = 4;                     // a fork row and the space between two, in px (as in style.css)
 const WIDE = 9;                              // book moves in the fork once "+N more" is open
 const GUIDE = "#84a9c8";                     // arrows of the opening picked in the list
 
@@ -35,6 +35,7 @@ const OPENINGS = [
   { id: "evans", label: "Evans Gambit", side: "w", line: "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O", names: ["Italian Game: Evans Gambit"] },
   { id: "vienna", label: "Vienna Game", side: "w", line: "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O", names: ["Vienna Game"] },
   { id: "kings-gambit", label: "King's Gambit", side: "w", line: "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 d4 d6 Nd3 Nxe4", names: ["King's Gambit"] },
+  { id: "open-sicilian", label: "Open Sicilian", side: "w", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O", names: ["Sicilian Defense"] },
   { id: "london", label: "London System", side: "w", line: "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3", names: ["*London System"] },
   { id: "queens-gambit", label: "Queen's Gambit", side: "w", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", names: ["Queen's Gambit"] },
   { id: "catalan", label: "Catalan Opening", side: "w", line: "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6 Qxc4 b5", names: ["Catalan Opening"] },
@@ -87,24 +88,9 @@ const fenAt = (k) => (k > 0 ? b.moves[k - 1].fen : b.start);
 const fenNow = () => fenAt(b.at);
 const here = () => Boolean(document.getElementById("an-board"));
 
-// The same hash as tools/build_board.mjs: keep the two equal.
-function hash(text) {
-  let x = 0x811c9dc5, y = 0x01000193 ^ 0x5bd1e995;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    x = Math.imul(x ^ c, 0x01000193) >>> 0;
-    y = Math.imul(y ^ c, 0x5bd1e995) >>> 0;
-    y ^= y >>> 13;
-  }
-  return x.toString(36) + "." + (y >>> 8).toString(36);
-}
-export const keyOf = (fen) => hash(fen.split(" ").slice(0, 3).join(" "));
-
+export { keyOf };
 function loadData() {
-  if (!data) data = fetch(new URL(`./courses/openings.json?v=${V}`, import.meta.url))
-    .then((res) => { if (!res.ok) throw new Error(`openings: ${res.status}`); return res.json(); })
-    .then((d) => { loaded = d; return d; })
-    .catch((err) => { data = null; throw err; });
+  if (!data) data = loadBook().then((d) => { loaded = d; return d; }, (err) => { data = null; throw err; });
   return data;
 }
 
@@ -477,38 +463,18 @@ function tree(open, over) {
   if (!el) return;
   const fen = fenNow(), d = loaded;
   if (open === undefined) { open = d ? opening(d) : null; over = new Chess(fen).isGameOver(); }
-  const trunk = [`<button class="an-node root${b.at ? "" : " current"}" data-at="0" aria-label="Start"></button>`];
-  b.moves.slice(0, b.at).forEach((m, i) => {
-    const white = m.fen.split(" ")[1] === "b";
-    const n = Number(m.fen.split(" ")[5]) - (white ? 0 : 1);
-    trunk.push(`<button class="an-node${i + 1 === b.at ? " current" : ""}" data-at="${i + 1}">${esc(white ? `${n}.${m.san}` : i ? m.san : `${n}...${m.san}`)}</button>`);
-  });
   let opts = d && !over ? bookMoves(d, fen, open, WIDE) : [];
   const ahead = b.moves[b.at];
   if (ahead && !opts.some((m) => m.uci === ahead.uci)) opts.push({ uci: ahead.uci, san: ahead.san, name: "" });
   if (!opts.length && !over && result && result.fen === fen) {
     opts = result.lines.map((l) => ({ uci: l.pv[0], san: core.sanOf(fen, l.pv[0]), name: evalText(l), engine: true }));
   }
-  if (treeFolded) opts = [];
-  const guided = guide(d, fen) || [], most = low ? LOW : FORK;
-  const wide = treeOpen === fen && opts.length > most;
-  const extra = treeOpen === fen || opts.length <= most ? 0 : opts.length - (most - 1);
-  if (extra) {
-    // The picked opening's move and the move you played before stay in sight.
-    const keep = (m) => guided.includes(m.uci) || (ahead && ahead.uci === m.uci);
-    opts = [...opts.filter(keep), ...opts.filter((m) => !keep(m))].slice(0, most - 1);
-  }
-  const rows = opts.length + (extra ? 1 : 0);
-  const height = rows * ROW + Math.max(0, rows - 1) * GAP;
-  const y = (i) => i * (ROW + GAP) + ROW / 2;
-  const twigs = Array.from({ length: rows }, (_, i) => `<path d="M0 ${height / 2}C11 ${height / 2} 11 ${y(i)} 22 ${y(i)}"/>`).join("");
-  const fork = rows ? `<svg class="an-twigs" width="22" height="${height}" viewBox="0 0 22 ${height}" preserveAspectRatio="none" aria-hidden="true">${twigs}</svg>
-    <div class="an-fork">${opts.map((m) => `<button class="an-opt${guided.includes(m.uci) ? " guide" : ""}${m.engine ? " engine" : ""}${ahead && ahead.uci === m.uci ? " ahead" : ""}" data-uci="${m.uci}"><b>${esc(numbered(fen, m.san))}</b>${m.name ? `<span>${esc(british(m.name))}</span>` : ""}</button>`).join("")}${extra ? `<button class="an-opt more" data-more="1"><span>+${extra} more</span></button>` : ""}</div>` : "";
-  const less = wide ? `<button class="an-opt more an-less" data-less="1"><span>Show less</span></button>` : "";
+  const guided = guide(d, fen) || [];
+  opts = opts.map((m) => ({ ...m, guide: guided.includes(m.uci), ahead: Boolean(ahead && ahead.uci === m.uci) }));
+  const { rows, html } = treeHtml({ fen, moves: b.moves, at: b.at, opts, most: low ? LOW : FORK, wide: treeOpen === fen, folded: treeFolded });
   el.classList.toggle("folded", treeFolded);
   document.getElementById("an-board").classList.toggle("folded", treeFolded);
-  el.innerHTML = `<button class="an-fold" data-fold="1" aria-expanded="${!treeFolded}" aria-label="${treeFolded ? "Show the next moves" : "Hide the next moves"}">${treeFolded ? "▸" : "▾"}</button>
-    <div class="an-trunk">${trunk.join("")}</div>${fork}${less}`;
+  el.innerHTML = html;
   const mark = fen + (rows ? "+" : "");      // again once the engine's moves come in
   if (treeAt !== mark) { treeAt = mark; el.scrollLeft = el.scrollWidth; }
 }
@@ -516,32 +482,9 @@ function tree(open, over) {
 // ------------------------------------------------------------ opening and coach
 // The latest named position up to b.at: { eco, name, at } or null.
 function opening(d) {
-  for (let k = b.at; k >= 0; k--) {
-    const p = d.p[keyOf(fenAt(k))];
-    if (Array.isArray(p)) return { eco: p[1], name: p[2], at: k };
-  }
-  return null;
+  return namedAt(d, Array.from({ length: b.at + 1 }, (_, k) => fenAt(k)));
 }
-const weightOf = (p) => (Array.isArray(p) ? p[0] : p || 0);
-
-// Book moves from here, most played first: [{uci, san, name}].
-function bookMoves(d, fen, current, max = BOOK) {
-  const out = [], notes = d.m[keyOf(fen)] || [];
-  for (const uci of core.legalMoves(fen)) {
-    const m = new Position(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-    const p = d.p[keyOf(m.after)];
-    const inCourse = notes.some((x) => x[0] === uci);
-    const w = weightOf(p) + (inCourse ? 1 : 0);
-    if (!w) continue;
-    let name = Array.isArray(p) ? p[2] : "";
-    // Only the part that is new: "English Attack", not "Sicilian Defense: Najdorf Variation, English Attack".
-    if (name && current && name === current.name) name = "";
-    else if (name && current && name.startsWith(current.name + ", ")) name = name.slice(current.name.length + 2);
-    else if (name && current && name.split(":")[0] === current.name.split(":")[0]) name = name.split(":").slice(1).join(":").trim();
-    out.push({ uci, san: m.san, name, full: Array.isArray(p) ? p[2] : "", w });
-  }
-  return out.sort((x, y) => y.w - x.w).slice(0, max);
-}
+const bookMoves = (d, fen, current, max = BOOK) => movesOfBook(d, fen, current, max);
 
 // The note the course has on the move just played, and on the course move from here.
 function courseSays(d, fen) {
@@ -636,7 +579,6 @@ function danger(fen) {
 }
 
 // "3...Bf5": a move with its number, played from `fen`.
-const numbered = (fen, san) => `${fen.split(" ")[5]}${fen.split(" ")[1] === "w" ? "." : "..."}${san}`;
 const sideName = (fen) => (fen.split(" ")[1] === "w" ? "White" : "Black");
 
 function words() {

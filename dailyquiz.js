@@ -5,7 +5,7 @@
 //   squares   which square is this, tap a square, play the move you read (only for who still learns them)
 //   opening   why a move of your openings is played (courses/quiz/<course>.json)
 //   idea      a puzzle of your level: which tactic wins here
-//   loose     a puzzle of your level: tap the piece that is free
+//   plan      a crowded position a step above your level: what is the idea here (a tactic or a plan), then the moves
 //   ending    what an ending is worth, or where the piece belongs (courses/quiz/endings.json, tools/build_daily.mjs)
 //   winning   who stands better (winning.js)
 //
@@ -22,6 +22,8 @@ import { logAttempt } from "./traininglog.js?v=20261232o";
 import { marks } from "./tacticread.js?v=20261232o";
 import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261232o";
 import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261232o";
+import { Position } from "./position.js?v=20261232o";
+import { planOf } from "./planskinds.js?v=20261232o";
 
 const V = "20261232o";
 const KEY = "chess-coach.daily-quiz";    // { missed: [{ q (the question), t }], seen: { id: when } }
@@ -29,9 +31,9 @@ export const SIZE = 8;
 const KEEP = 20, SEEN = 200, BACK = 2;   // missed questions kept, questions remembered, missed ones asked again per day
 const RIGHT = "#3fa765", WRONG = "#d1524b", HERE = "#e0b93a";
 const EMPTY = "8/8/8/8/8/8/8/8 w - - 0 1";
-const NAME = { squares: "Squares", opening: "Opening", idea: "Tactic", loose: "Loose piece", ending: "Endgame", winning: "Who is winning" };
+const NAME = { squares: "Squares", opening: "Opening", idea: "Tactic", plan: "Idea", loose: "Loose piece", ending: "Endgame", winning: "Who is winning" };
 // Which questions train each part of the game (skills.js).
-const PART = { openings: "opening", loose: "loose", tactics: "idea", plans: "winning", endgames: "ending" };
+const PART = { openings: "opening", loose: "idea", tactics: "idea", plans: "plan", endgames: "ending" };
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -153,27 +155,100 @@ async function ideaQuestion(app, level, seen) {
     options: [{ t: IDEAS[key] }, ...wrong.map((k) => ({ t: IDEAS[k] }))], right: 0, short: 2, yes: words, no: `${IDEAS[key]}. ${words}`, then: puzzleThen(app, p) };
 }
 
-// The piece that is free. Only where it is the one piece (a pawn does not count) that can be taken without being taken back.
-async function looseQuestion(app, level, seen) {
-  for (const raw of shuffled((await app.pack("hangingPiece", level)).filter((x) => !seen[`lichess-${x.id}`])).slice(0, 40)) {
-    const p = app.ready(raw);
-    const target = p.solution[0].slice(2, 4), free = freePieces(app, p.fen);
-    if (free.length !== 1 || free[0] !== target) continue;
-    const words = `${app.words(p.fen, p.solution[0], p.me)} Nothing can take back.`;
-    return { id: `lichess-${p.id}`, kind: "loose", say: `${sideName(p.me)} to move. One piece is free. Tap it.`, fen: p.fen, side: p.me, last: ends(p.last), tap: [target], yes: words, no: words, then: puzzleThen(app, p) };
+// What is the idea here? (Sebastian, 2026-12-29: "a situation where it's very difficult to see, but you get like an
+// option list of, what is the idea here? ... can you win a piece? Can you start a pawn storm? ... a tactic idea or a
+// plans idea", "and then of course show the moves after that as well".)
+// A crowded position, a step above your level. Half of them are won by a tactic (the mixed packs), half by a plan
+// (the plan-* packs, sorted by planskinds.js). The wrong answers are ones the solution rules out by itself: no pawn
+// of yours moves in it, no rook comes to the seventh, the tactic is not among the puzzle's themes.
+const DO = { fork: "Fork two pieces", pin: "Pin a piece", skewer: "Skewer two pieces", discoveredAttack: "Uncover an attack", mate: "Checkmate the king",
+  trappedPiece: "Trap a piece", promotion: "Queen a pawn", deflection: "Lure a defender away",
+  storm: "Storm the king with pawns", break: "Break open with a pawn", drive: "Chase a piece with a pawn", tension: "Take with the pawn", passed: "Push the passed pawn",
+  file: "Take the open file", seventh: "A rook to the seventh row", outpost: "A piece to a strong square", centre: "A piece to the centre", wake: "Wake up a sleeping piece",
+  trade: "Trade pieces", weak: "Win a weak pawn", king: "Bring the king to safety" };
+const PLAN_WHY = { storm: "The pawn runs at their king and tears open the cover in front of him.", break: "The pawn hits their pawns, and the position opens for your pieces.",
+  drive: "The pawn attacks a piece. It has to move, and you win time.", tension: "Two pawns could take each other. Now is the moment to take.",
+  passed: "No pawn of theirs can stop this pawn, so every step is a threat.", file: "No pawn of yours stands on this file, so the piece looks straight into their position.",
+  seventh: "On the row where their pawns start, the rook attacks them from the side.", outpost: "No pawn of theirs can chase the piece from this square any more.",
+  centre: "From the centre the piece reaches both sides of the board.", wake: "A piece that did nothing at home gets a job.",
+  trade: "A piece comes off for one worth the same, and what is left is better for you.", weak: "No pawn can guard that pawn, and it falls.",
+  king: "The king leaves the danger before anything can hit him." };
+// The sets whose name says plainly what the first move does. (Centre, wake and king are too loose a description of
+// their puzzles to be the right answer; they are asked about only as answers that are wrong.)
+const PLAN_SETS = ["break", "drive", "tension", "passed", "file", "seventh", "outpost", "trade", "weak"];
+const CROWD = 20;         // pieces and pawns on the board: fewer, and there is little to overlook
+const far = (sq, c) => (c === "w" ? Number(sq[1]) : 9 - Number(sq[1]));
+
+// Your moves of a solution, as position.js tells them, and whether the last one mates.
+function ownMoves(p) {
+  const board = new Position(p.fen), mine = [];
+  p.solution.forEach((uci, i) => { const m = board.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); if (i % 2 === 0) mine.push(m); });
+  return { mine, mate: board.isCheckmate() };
+}
+// Is the pawn move a step of a storm: up the board, on or beside the file of their castled king, away from your own?
+function storms(fen, m) {
+  if (m.piece !== "p") return false;
+  const board = new Position(fen), me = board.turn(), them = me === "w" ? "b" : "w";
+  const king = (c) => board.pieces(c).find((x) => x.type === "k").square, theirs = king(them), own = king(me), file = (sq) => sq.charCodeAt(0);
+  return far(theirs, them) <= 2 && ![100, 101].includes(file(theirs)) && Math.abs(file(m.to) - file(theirs)) <= 1 && far(m.to, me) >= 4 && Math.abs(file(own) - file(m.to)) > 2;
+}
+// The ideas that are certainly not in this solution.
+function ruledOut(p, { mine, mate }, themes) {
+  const me = p.me, any = (test) => mine.some(test), out = [];
+  const pawn = any((m) => m.piece === "p"), no = (key, there) => { if (!there) out.push(key); };
+  no("mate", mate);
+  no("promotion", any((m) => m.promotion));
+  for (const key of ["storm", "break", "drive", "tension", "passed"]) no(key, pawn);
+  no("file", any((m) => "rq".includes(m.piece)));
+  no("seventh", any((m) => m.piece === "r" && far(m.to, me) === 7));
+  no("outpost", any((m) => "nb".includes(m.piece) && far(m.to, me) >= 4));
+  no("centre", any((m) => ["d4", "e4", "d5", "e5"].includes(m.to)));
+  no("wake", any((m) => m.piece !== "p" && m.piece !== "k" && far(m.from, me) === 1));
+  no("trade", any((m) => m.captured && m.captured !== "p"));
+  no("weak", any((m) => m.captured === "p"));
+  no("king", any((m) => m.piece === "k"));
+  // The tactics only where the puzzle says what it is about.
+  if (themes) for (const key of ["fork", "pin", "skewer", "discoveredAttack", "trappedPiece", "deflection"]) no(key, themes.includes(key) || themes.some((t) => BLUR.test(t)));
+  return out;
+}
+const crowded = (p) => p.fen.split(" ")[0].replace(/[^a-z]/gi, "").length >= CROWD;
+
+async function planQuestion(app, level, seen) {
+  const hard = Math.min(level + 1, 12), fresh = (list) => list.filter((p) => !seen[`lichess-${p.id}`]);
+  const ways = shuffled(["tactic", "plan"]);
+  for (const way of ways) {
+    let key = "", raw = null;
+    if (way === "tactic") {
+      const list = fresh(await app.pack("mixed", hard)).filter((p) => crowded(p) && ideasIn(p).length === 1 && !p.themes.some((t) => BLUR.test(t) || /ndgame$/.test(t)));
+      key = list.length ? pick([...new Set(list.map((p) => ideasIn(p)[0]))]) : "";
+      raw = key ? pick(list.filter((p) => ideasIn(p)[0] === key)) : null;
+    } else {
+      for (const set of shuffled(PLAN_SETS)) {
+        const list = fresh(await app.pack(`plan-${set}`, hard).catch(() => [])).filter(crowded);
+        if (list.length) { raw = pick(list); key = set; break; }
+      }
+    }
+    if (!raw) continue;
+    const p = app.ready(raw), own = ownMoves(p), first = own.mine[0];
+    let squares = [];
+    if (way === "plan") {
+      // The sorting is asked again, so that the answer and the lit squares are the ones of this very move.
+      const kind = planOf({ fen: p.fen, best: first.san });
+      if (kind.id !== key) continue;
+      squares = kind.squares;
+      if (["break", "drive"].includes(key) && storms(p.fen, first)) key = "storm";
+    }
+    const out = ruledOut(p, own, way === "tactic" ? p.themes : null).filter((k) => k !== key);
+    // A tactic and a plan among the wrong answers where both can be had, so that the kind of idea is part of the question.
+    const pool = shuffled(out.filter((k) => k !== "promotion")), tactic = way === "tactic" && pool.find((k) => IDEAS[k]), quiet = way === "tactic" && pool.find((k) => !IDEAS[k]);
+    const wrong = [...new Set([tactic, quiet, ...pool].filter(Boolean))].slice(0, 3);
+    if (wrong.length < 3) continue;
+    const why = way === "tactic" ? WHY[key] : PLAN_WHY[key], words = `${why}\n${sans(app, p)}`, then = puzzleThen(app, p);
+    if (squares.length) then.film[0].lane = squares;
+    return { id: `lichess-${p.id}`, kind: "plan", say: `${sideName(p.me)} to move. What is the idea here?`, fen: p.fen, side: p.me, last: ends(p.last),
+      options: [{ t: DO[key] }, ...wrong.map((k) => ({ t: DO[k] }))], right: 0, short: 2, yes: words, no: `${DO[key]}. ${words}`, then };
   }
   return null;
-}
-export function freePieces(app, fen) {
-  const board = {};
-  fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const c of row) { if (/\d/.test(c)) f += Number(c); else { board["abcdefgh"[f] + (8 - r)] = c; f += 1; } } });
-  const out = new Set();
-  for (const uci of app.legalMoves(fen)) {
-    const to = uci.slice(2, 4);
-    if (!board[to] || /[pP]/.test(board[to]) || out.has(to)) continue;
-    if (!app.legalMoves(app.fenAfter(fen, [uci])).some((back) => back.slice(2, 4) === to)) out.add(to);
-  }
-  return [...out];
 }
 
 let endings = null;
@@ -222,20 +297,20 @@ async function yourOpenings(today) {
   return mine.length ? [...new Set(mine)] : ["e4-starter"];
 }
 
+export const ideaForTest = planQuestion;
 export async function makeQuiz(app, { rating, level, weakest, course, squares }) {
   const kept = read(), courses = await yourOpenings(course), plan = [];
-  const strong = rating >= 1800;
-  if (squares) plan.push(...(squaresKnown() ? [pick(["name", "tap", "read"])] : ["name", "tap", "read"]));
+    if (squares) plan.push(...(squaresKnown() ? [pick(["name", "tap", "read"])] : ["name", "tap", "read"]));
   const names = plan.length;
-  plan.push("opening", "idea", strong ? "ending" : "loose", "ending", "winning");
-  const most = PART[weakest] || "idea", more = [most, "opening", "idea"];
+  plan.push("opening", "idea", "plan", "ending", "winning");
+  const most = PART[weakest] || "idea", more = [most, "plan", "opening"];
   while (plan.length < SIZE) plan.push(more[(plan.length - names - 5) % more.length]);
 
   // What you missed on another day takes the place of a question of its kind.
   const again = kept.missed.filter((m) => day(m.t) !== day(Date.now()) && (squares || m.q.kind !== "squares")).slice(0, BACK).map((m) => m.q);
   const side = () => (squaresKnown() && Math.random() < 0.5 ? "b" : "w"), used = new Set(again.map((q) => q.id));
   const make = { name: () => nameQuestion(side()), tap: () => tapQuestion(side()), read: () => readQuestion(app, courses), opening: () => openingQuestion(app, courses), idea: () => ideaQuestion(app, level, kept.seen),
-    loose: () => looseQuestion(app, Math.min(level, 6), kept.seen), ending: () => endingQuestion(rating || 1000, kept.seen), winning: () => winningQuestion(rating || 1000, kept.seen) };
+    plan: () => planQuestion(app, level, kept.seen), ending: () => endingQuestion(rating || 1000, kept.seen), winning: () => winningQuestion(rating || 1000, kept.seen) };
   const kindOf = (step) => (NAME[step] ? step : "squares");
   const list = [];
   for (const step of plan) {

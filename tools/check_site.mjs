@@ -20,7 +20,7 @@ import { serve } from "./serve.mjs";
 const folder = resolve(process.argv[2] || fileURLToPath(new URL("../_site", import.meta.url))), words = process.argv[3] || "";
 const PHONE = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }, COMPUTER = { viewport: { width: 1440, height: 900 } };
 const NEEDS_NET = /^\/media$/;            // shows what is live elsewhere
-const DIFFERS = ".quiz-opts, .routine-say .walk-say, .streak-week, #arrows";        // by chance, by the hour, by the day, or drawn after a measurement
+const DIFFERS = ".quiz-opts, .routine-say .walk-say, .streak-week, #arrows, #op-tree, #op-name";        // by chance, by the hour, by the day, drawn after a measurement, or filled when the book of openings is in
 const site = await serve(folder), browser = await openBrowser({ alone: true }), at = `http://localhost:${site.address().port}`;
 const same = [];                          // addresses where the app drew something else than the page that came
 
