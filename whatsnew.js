@@ -202,6 +202,7 @@ export const NEW = [
   { id: "coach-voice", date: "2026-12-26", view: "coach", title: "Your coach has a voice: each champion speaks with his own accent" },
   { id: "mid-win", date: "2026-12-27", view: "coach", title: "Middlegames from your own games: play until you are winning" },
   { id: "opening-drill", date: "2026-12-27", view: "drill", title: "Opening drill: pick White or Black and play one opening after another; only the right move plays" },
+  { id: "opening-levels", date: "2026-12-29", view: "openings", title: "A level for every opening, Beginner to Master; master games open at Club player" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

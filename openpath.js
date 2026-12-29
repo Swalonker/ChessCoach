@@ -21,14 +21,14 @@
 // too. The master games and the squares counted in them are in
 // courses/masters.json (tools/build_masters.mjs). The page's shell is learnpath.js.
 
-import * as core from "./core.js?v=20261232g";
-import { Chess } from "./chess.js?v=20261232g";
-import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261232g";
-import { PIECES, miniArrow } from "./pieces.js?v=20261232g";
-import * as path from "./learnpath.js?v=20261232g";
-import { OPENINGS } from "./openingsdata.js?v=20261232g";
+import * as core from "./core.js?v=20261232k";
+import { Chess } from "./chess.js?v=20261232k";
+import { loadIndex, loadCourse, courseTile, status, known, shortWait, START } from "./courses.js?v=20261232k";
+import { PIECES, miniArrow } from "./pieces.js?v=20261232k";
+import * as path from "./learnpath.js?v=20261232k";
+import { OPENINGS } from "./openingsdata.js?v=20261232k";
 
-const V = "20261232g";
+const V = "20261232k";
 const AREA = "openings";
 const PLIES = 40;        // how far into a game the book is followed, and how long the bot keeps to it
 // The book's move (and your ideas), the other side's move, your move off the book, a square that matters.
@@ -270,17 +270,21 @@ export async function showOpenings(deps, id, at) {
   let courses = [], yours = null;
   try { courses = await loadIndex(); } catch (err) { courses = []; }
   if (courses.length && (app.games().length || courses.some((c) => status(c).learned))) { try { yours = await app.repertoire(); } catch (err) { yours = null; } }
+  // How well you know the openings you started.
+  const levels = new Map();
+  await Promise.all(OPENINGS.filter((o) => { const c = courses.find((x) => x.id === o.course); return c && status(c).learned; })
+    .map((o) => book(o).then((bk) => { const lv = levelOf(bk); if (lv.n || lv.rungs[0].have) levels.set(o.id, lv); }).catch(() => {})));
   if (me !== seq || !here()) return;
-  drawOpenings(courses, yours);
+  drawOpenings(courses, yours, levels);
 }
 
-function drawOpenings(courses, yours) {
+function drawOpenings(courses, yours, levels = new Map()) {
   // The openings you started come first, the one you touched last in front.
   const when = new Map(path.started(AREA).map((p) => [p.id, p.t]));
   const course = (cid) => courses.find((c) => c.id === cid);
   const learned = (c) => (c && status(c).learned ? courseTile(c, "").tag : "");
   const games = app.games();
-  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x), tag: [x.key ? "" : learned(course(x.course)), path.resultWords(gamesOf(x, games))].filter(Boolean).join("<br>") });
+  const tile = (x) => ({ id: x.id, name: x.name, sub: written(waysOf(x)[0]), pic: cover(x), tag: [levels.has(x.id) ? `<span class="lvl">${pips(levels.get(x.id).n)}<b>${levels.get(x.id).name}</b></span>` : "", x.key ? "" : learned(course(x.course)), path.resultWords(gamesOf(x, games))].filter(Boolean).join("<br>") });
   // A course with several openings in it, next to them.
   const whole = (c) => courseTile(c, app.stillBoard(c.cover, c.side), "Full repertoire");
   const tilesOf = (kind) => [...OPENINGS.filter((x) => inKind(kind, x)).sort((a, b) => (when.get(b.id) || 0) - (when.get(a.id) || 0)).map(tile),
@@ -389,6 +393,47 @@ function drawPick() {
   }
 }
 
+// ------------------------------------------------------------ how well you know it
+// Sebastian, 2026-12-29: "certain tiers of how well you know a certain opening" ... "beginner, intermediate,
+// club player, tournament player, master"; "when you reach club player, I want you to be able to unlock
+// master games". A level is earned with the opening's lessons (courses.js keeps a box per line: a lesson
+// got right a week after the last time is in box 5, a month after in box 7). The "Punish their mistakes"
+// lessons count from Tournament player on.
+const LEVELS = ["Beginner", "Intermediate", "Club player", "Tournament player", "Master"];
+const CLUB = 2;       // the master games open here
+// { n: 0 to 4, name, rungs: [{ name, words, have, need, got }] (the four steps above Beginner) }
+function levelOf(bk) {
+  const chapter = (l) => (bk.course.chapters[l.chapter] || {}).title || "";
+  const main = bk.lines.filter((l) => !/^Punish/.test(chapter(l)));
+  const base = main.length ? main : bk.lines;
+  const box = (l) => (known(l.id) || {}).b || 0;
+  const count = (list, b) => list.filter((l) => box(l) >= b).length;
+  const third = Math.ceil(base.length / 3);
+  const rungs = [
+    { words: `${third} lesson${third === 1 ? "" : "s"} learned`, have: Math.min(third, count(base, 1)), need: third },
+    { words: base.length === bk.lines.length ? "Every lesson learned" : `All ${base.length} main lessons learned`, have: count(base, 1), need: base.length },
+    { words: "Every lesson right a week later", have: count(bk.lines, 5), need: bk.lines.length },
+    { words: "Every lesson right a month later", have: count(bk.lines, 7), need: bk.lines.length },
+  ];
+  let n = 0;
+  while (n < rungs.length && rungs[n].have >= rungs[n].need) n += 1;
+  rungs.forEach((r, i) => { r.name = LEVELS[i + 1]; r.got = i < n; });
+  return { n, name: LEVELS[n], rungs };
+}
+const pips = (n) => `<span class="lvl-pips" aria-hidden="true">${LEVELS.map((x, i) => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}</span>`;
+const levelChip = (lv) => `<button class="lvl" id="op-level" aria-expanded="false">${pips(lv.n)}<b>${lv.name}</b></button>`;
+// The five levels as a ladder, the top one first; what the next one takes is a bar.
+function ladder(lv) {
+  const rows = [{ name: LEVELS[0], words: "", got: true }, ...lv.rungs].map((r, i) => {
+    const next = i === lv.n + 1;
+    return `<li class="${r.got ? "got" : ""}${i === lv.n ? " here" : ""}${next ? " next" : ""}">
+      ${pips(i)}<span class="lvl-row"><b>${r.name}</b>${r.words ? `<small>${r.words}${i === CLUB ? " · opens the master games" : ""}</small>` : ""}
+      ${next ? `<span class="lvl-bar"><i style="width:${Math.round((100 * r.have) / r.need)}%"></i></span>` : ""}</span>
+      <span class="lvl-mark">${r.got ? "✓" : next ? `${r.have}/${r.need}` : ""}</span></li>`;
+  });
+  return `<ol class="card lvl-ladder" id="op-ladder">${rows.reverse().join("")}</ol>`;
+}
+
 // ------------------------------------------------------------ one opening
 const here = () => document.querySelector('#nav [data-view="openings"].current');
 async function showOpening(o, at) {
@@ -429,6 +474,14 @@ function drawOpening() {
   app.view.querySelector(".path").classList.add("open-path", "seeing", "menu");
   document.getElementById("app").dataset.layout = "theme";      // on a phone this head takes the place of the tabs
   path.wireShell(app.view, openStep, () => { top(); showOpenings(app); });
+  const lv = levelOf(cur.bk), chip = document.createElement("span");
+  chip.innerHTML = levelChip(lv);
+  app.view.querySelector(".path-name").append(chip.firstChild);
+  document.getElementById("op-level").onclick = (e) => {
+    const old = document.getElementById("op-ladder"), body = document.getElementById("path-body");
+    if (old) old.remove(); else body.insertAdjacentHTML("afterbegin", ladder(levelOf(cur.bk)));
+    e.currentTarget.setAttribute("aria-expanded", String(!old));
+  };
   drawStep();
 }
 function openStep(id) {
@@ -715,15 +768,23 @@ const movesOf = (g) => g.list || (g.list = String(g.moves).split(" ").filter(Boo
 function stepMasters(body) {
   const { o, data } = cur, seen = seenGames();
   if (!data.games.length) { body.innerHTML = `<div class="card"><p class="muted">No games here yet.</p></div>`; return; }
-  body.innerHTML = `<div class="open-games">${data.games.map((g, i) => {
+  const lv = levelOf(cur.bk), club = lv.rungs[CLUB - 1], shut = lv.n < CLUB;
+  body.innerHTML = `${shut ? `<div class="card lvl-lock"><h3>Master games open at Club player</h3>
+      <div class="lvl-lock-row">${pips(CLUB)}<span class="lvl-bar"><i style="width:${Math.round((100 * club.have) / club.need)}%"></i></span><b>${club.have}/${club.need}</b></div>
+      <button class="btn" id="op-to-lines">Courses &#8250;</button></div>` : ""}<div class="open-games${shut ? " shut" : ""}">${data.games.map((g, i) => {
     const s = seen[`${o.id}:${i}`], list = movesOf(g), n = Math.min(list.length, 36);
     return `<button class="tree-opt open-game" data-game="${i}">
       <span class="tree-board">${pic(core.fenAfter(START, list.slice(0, n)), o.side, squares(list[n - 1]))}</span>
       <span class="tree-text"><b class="tree-move">${esc(g.w)} – ${esc(g.b)}</b>
         <span class="tree-why">${esc(g.at)}</span>
         <span class="tree-why">${resultOf(g)} · ${Math.ceil(list.length / 2)} moves</span>
-        ${s !== undefined ? `<span class="count done">✓${s ? ` ${s}% found` : ""}</span>` : `<span class="count">Watch ›</span>`}</span>
+        ${s !== undefined ? `<span class="count done">✓${s ? ` ${s}% found` : ""}</span>` : `<span class="count">${shut ? "🔒" : "Watch ›"}</span>`}</span>
     </button>`; }).join("")}</div>`;
+  if (shut) {
+    for (const b of body.querySelectorAll("[data-game]")) b.disabled = true;
+    document.getElementById("op-to-lines").onclick = () => openStep("lines");
+    return;
+  }
   for (const b of body.querySelectorAll("[data-game]")) b.onclick = () => { top(); showMaster(Number(b.dataset.game)); };
 }
 

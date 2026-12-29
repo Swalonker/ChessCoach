@@ -5206,3 +5206,29 @@ button.rc-thing { cursor: pointer; }
   .me-like { grid-template-columns: 156px minmax(0, 1fr); }
 }
 @media (min-width: 960px) and (min-height: 700px) { [data-board] .course-board .course-coach, [data-board] .tr-side > .tr-coach:not([hidden]) { --coach-face: 124px; } }
+
+/* How well you know an opening: five pips and the level's name (openpath.js levelOf). */
+.lvl { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); font-size: 0.8rem; white-space: nowrap; }
+button.lvl { cursor: pointer; padding: 4px 0; }
+.lvl-pips { display: inline-flex; gap: 3px; flex: none; }
+.lvl-pips i { width: 9px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 30%, transparent); }
+.lvl-pips i.on { background: var(--accent); }
+.open-path .path-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.open-path .path-name .eyebrow { flex: 1 0 100%; }
+.lvl-ladder { list-style: none; margin: 0 0 12px; padding: 6px 14px; }
+.lvl-ladder li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; opacity: 0.55; }
+.lvl-ladder li + li { border-top: 1px solid var(--line, rgba(128, 128, 128, 0.25)); }
+.lvl-ladder li:is(.got, .next) { opacity: 1; }
+.lvl-ladder li.here b { color: var(--accent); }
+.lvl-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lvl-row small { color: var(--muted); font-size: 0.8rem; line-height: 1.25; }
+.lvl-mark { font-size: 0.82rem; font-weight: 600; color: var(--accent); }
+.lvl-bar { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 25%, transparent); overflow: hidden; flex: 1 1 auto; }
+.lvl-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.lvl-lock { margin: 0 0 12px; }
+.lvl-lock h3 { margin: 0 0 10px; font-size: 1rem; }
+.lvl-lock-row { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.lvl-lock-row .lvl-bar { margin: 0; }
+.lvl-lock-row b { font-size: 0.82rem; color: var(--accent); }
+.open-games.shut { opacity: 0.45; }
+@media (min-width: 900px) { .open-path .path-name { display: block; } .open-path .path-name .lvl { display: flex; padding: 2px 0 0; } }
