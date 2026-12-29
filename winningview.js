@@ -5,10 +5,12 @@
 // why, and four signs under it say who has more: pieces, a safer king, more room, better pawns. "Show me" plays how
 // it goes on, and a won position can be played out against the engine.
 //
-// app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, rating, playOut(fen, name, idea, back) }.
+// How hard: four levels above the board. Yours is the one of your highest puzzle rating until you choose another.
+//
+// app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, rating, peak (highest puzzle rating), playOut(fen, name, idea, back) }.
 
 export { load } from "./winning.js?v=20261232m";
-import { CHOICES, SETS, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261232m";
+import { CHOICES, LEVELS, levelFor, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261232m";
 import { PIECES, boardRow } from "./pieces.js?v=20261232m";
 import { Position } from "./position.js?v=20261232m";
 import { logAttempt } from "./traininglog.js?v=20261232m";
@@ -21,7 +23,7 @@ const SIGNS = ["Pieces", "Kings", "Room", "Pawns"];
 const TONE = ["good", "same", "bad"];
 
 let app = null;
-let my = null;            // the round: { set, list, at, picks: [your answers], over: its result has been shown }
+let my = null;            // the round: { level, list, at, picks: [your answers], over: its result has been shown }
 let turn = 0;             // grows with every screen, so that a line that still plays stops
 const el = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -46,7 +48,7 @@ function ask() {
   turn += 1;
   const p = my.list[my.at];
   app.view.innerHTML = `<div class="puzzle win" id="win-page"><div class="stage">
-      <div class="win-top"><div class="pz-tabs">${SETS.map((s) => `<button class="side-pick${s.id === my.set ? " on" : ""}" data-win-set="${s.id}" aria-pressed="${s.id === my.set}">${s.name}</button>`).join("")}</div>
+      <div class="win-top"><div class="pz-tabs">${LEVELS.map((s) => `<button class="side-pick${s.id === my.level ? " on" : ""}" data-win-set="${s.id}" aria-pressed="${s.id === my.level}">${s.name}</button>`).join("")}</div>
         <p class="win-line"><span><b>You're ${side(p.me)}</b> · ${p.fen.split(" ")[1] === p.me ? "your" : "their"} move</span>
           <span class="win-dots" role="img" aria-label="Position ${my.at + 1} of ${my.list.length}">${my.list.map((q, i) => `<i class="${i < my.picks.length ? (my.picks[i] === q.answer ? "good" : "bad") : i === my.at ? "now" : ""}"></i>`).join("")}</span></p>
         <div class="win-say" id="win-say" hidden></div>
@@ -158,10 +160,10 @@ function boardPage() {
   app.setNav("winning");
   document.getElementById("app").dataset.view = "puzzle";       // the layout of a board page
 }
-async function start(set) {
-  const me = (turn += 1), list = await pick(set, ROUND);        // app.js has loaded the positions
+async function start(level) {
+  const me = (turn += 1), list = await pick(level, ROUND);      // app.js has loaded the positions
   if (me !== turn) return;
-  my = { set, list, at: 0, picks: [], over: false };
+  my = { level, list, at: 0, picks: [], over: false };
   boardPage();
   ask();
   window.scrollTo(0, 0);
@@ -171,12 +173,12 @@ function pressed(event) {
   const b = event.target.closest("[data-win], [data-win-set], [data-win-pick], [data-win-back]");
   if (!b) return;
   const { win, winSet, winPick, winBack } = b.dataset;
-  if (winSet) { write({ ...read(), set: winSet }); return start(winSet); }
+  if (winSet) { write({ ...read(), level: winSet }); return start(winSet); }
   if (winPick) return answer(Number(winPick));
   if (winBack) return back(Number(winBack));
   const p = my.list[my.at];
   if (win === "line") return playLine(p);
-  if (win === "again") return start(my.set);
+  if (win === "again") return start(my.level);
   if (win === "play") return play(p);
   if (my.over || my.at >= my.list.length - 1) return result();
   my.at += 1;
@@ -197,6 +199,6 @@ export function showWinning(deps) {
   app = deps;
   turn += 1;
   app.track("view-winning");
-  const kept = read().set;
-  start(SETS.some((s) => s.id === kept) ? kept : app.rating >= 1400 ? "look" : "count");
+  const kept = read().level;
+  start(LEVELS.some((l) => l.id === kept) ? kept : levelFor(app.peak || app.rating));
 }
