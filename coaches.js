@@ -5,8 +5,6 @@
 // the card's frame, speaking, which stands beside his words. Never a living
 // player: that is a rule of this site.
 
-import { hello, setVoice, speak, voiceOn } from "./coachvoice.js?v=20261232i";
-
 const V = "20261232i";
 const KEY = "chess-coach.coach-who";       // goes along with your account
 
@@ -33,8 +31,6 @@ export function coach() {
   try { id = JSON.parse(localStorage.getItem(KEY) || '""'); } catch (err) { /* not readable: the first one */ }
   return COACHES.find((c) => c.id === id) || COACHES.find((c) => c.id === FIRST);
 }
-/** Your coach says these words out loud, where they were recorded for him (coachvoice.js). No words: he stops. */
-export const say = (text) => speak(text, coach());
 export const faceUrl = (c = coach()) => `${c.face}?v=${V}`;
 /** His whole card, with the frame and his name: for a square place with room for it. Round places take faceUrl. */
 export const cardUrl = (c = coach()) => `${c.face.replace("art/champions/", "art/champ-")}?v=${V}`;
@@ -51,16 +47,7 @@ export const faceImg = () => { const c = coach(); return c.plain ? `<img class="
  */
 export function drawPicker(host, changed = () => {}) {
   host.innerHTML = `<div class="pick-coach"><div class="pick-now"><span class="q-face course-face"></span><p class="walk-say" aria-live="polite"></p></div>
-    <div class="pick-grid" role="group" aria-label="Your coach">${COACHES.map((c) => `<button type="button" data-coach="${c.id}"><img src="${cardUrl(c)}" alt="" width="328" height="322" loading="lazy"><span>${c.name}</span></button>`).join("")}</div>
-    <div class="pick-voice"><button type="button" class="pick-sound" aria-pressed="true">Voice</button><span>Voices inspired by the champions, not their real voices.</span></div></div>`;
-  const sound = host.querySelector(".pick-sound");
-  sound.setAttribute("aria-pressed", String(voiceOn()));
-  sound.onclick = () => {
-    const on = !voiceOn();
-    setVoice(on);
-    sound.setAttribute("aria-pressed", String(on));
-    if (on) hello(coach());
-  };
+    <div class="pick-grid" role="group" aria-label="Your coach">${COACHES.map((c) => `<button type="button" data-coach="${c.id}"><img src="${cardUrl(c)}" alt="" width="328" height="322" loading="lazy"><span>${c.name}</span></button>`).join("")}</div></div>`;
   const show = () => {
     const c = coach();
     host.querySelector(".pick-now .q-face").innerHTML = faceImg();
@@ -70,7 +57,6 @@ export function drawPicker(host, changed = () => {}) {
   for (const b of host.querySelectorAll("[data-coach]")) b.onclick = () => {
     try { localStorage.setItem(KEY, JSON.stringify(b.dataset.coach)); } catch (err) { /* private window: nothing is kept */ }
     show();
-    hello(coach());
     changed(coach());
   };
   show();
