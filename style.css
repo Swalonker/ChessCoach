@@ -3506,7 +3506,6 @@ h3 > .st-dot { margin-right: 8px; vertical-align: 1px; }
 .book-switch { flex: none; height: auto; min-height: 0; line-height: 1.3; width: auto; font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line, #4a3f30); background: transparent; color: var(--muted, #b9ad98); cursor: pointer; }
 .book-switch[aria-pressed="true"] { background: rgba(201, 162, 74, 0.18); color: var(--text, #f1e6cf); border-color: var(--accent, #c9a24a); }
 .book-board .sq .book-danger { position: absolute; inset: 8%; border-radius: 50%; box-shadow: 0 0 0 2px rgba(209, 82, 75, 0.85); pointer-events: none; }
-.book-board .sq.book-check { box-shadow: inset 0 0 14px 3px rgba(209, 82, 75, 0.85); }
 .book-q { font-family: var(--display); font-size: 1.12rem; line-height: 1.45; margin: 4px 0 12px !important; }
 .book-body:has(> .book-puzzle) { overflow-y: auto; }
 .book-body .book-play .pair[hidden] { display: none; }
@@ -3758,9 +3757,10 @@ button.upd-row { cursor: pointer; }
   details.paste summary { padding: 10px 0; margin: -10px 0; }
   .level-pick input[type=range] { display: block; height: 40px; margin: -6px 0; }
 }
-/* What the sentence being read names: a square in red, a piece with a circle round it. */
-.book-mark .book-red { fill: rgba(214, 48, 49, 0.38); stroke: rgba(180, 30, 30, 0.85); stroke-width: 0.05; }
-.book-mark .book-ring { fill: none; stroke: rgba(200, 30, 30, 0.9); stroke-width: 0.07; }
+/* What the sentence being read is about stays, the other pieces of a book's board fade (coursesview.js bookFocus). */
+.book-board .piece { transition: opacity 320ms ease; }
+.book-board .sq.off > .piece { opacity: 0.2; }
+@media (prefers-reduced-motion: no-preference) { .book-last { display: none; } }
 
 /* The coach's words on the board, over the emptiest rows (coursesview.js boardSay). */
 .board-say { position: absolute; z-index: 5; display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px 9px 8px;
@@ -5274,3 +5274,67 @@ button.lvl { cursor: pointer; padding: 4px 0; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-8 0V7a3 3 0 0 1 6 0v2z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-8 0V7a3 3 0 0 1 6 0v2z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .book-gate h3 .count { font-family: Karla, sans-serif; font-size: 0.85rem; }
+
+/* A square the text names, with nothing on it (coursesview.js bookVis). */
+.book-spot { position: absolute; z-index: 3; inset: 35%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(24, 21, 17, 0.55); pointer-events: none; animation: book-spot 240ms ease-out; }
+.book-spot.still { animation: none; }
+@keyframes book-spot { from { opacity: 0; } }
+
+/* ---- a book that is heard (coursesview.js, mode "hear"): the board, the voice, the moves in a row and the coach; its
+   pages are laid out behind them, out of sight, because the voice finds its place on them. */
+.book-hear, .book-seek, .book-go { display: none; }
+.book-bar .book-mode { width: auto; flex: none; padding: 9px 14px; font-size: 0.9rem; margin: 0; }
+.book-bar .book-read { padding-left: 12px; padding-right: 12px; }
+.book-desk.hearing .book-stage { position: fixed; top: 0; left: 0; width: min(100vw, 600px); visibility: hidden; pointer-events: none; z-index: -1; }
+.book-desk.hearing .book-hear { display: block; min-width: 0; }
+.book-desk.hearing .book-seek { display: block; }
+.book-desk.hearing .book-panel { display: block; }
+.book-desk.hearing .book-panel > :is(.book-note, .book-show, .book-aids, [data-memory]), .book-desk.hearing .book-ctl .book-move { display: none; }
+.book-desk.hearing .book-panel:not([data-kind="side"]) .book-tag { display: none; }
+.book-desk.hearing .book-panel[data-kind="side"] .book-board { outline: none; }
+.book-desk.hearing.playing .book-home { visibility: hidden; }
+.book-desk.hearing .book-where { min-height: 32px; flex-direction: row; align-items: center; margin: 0 0 6px; }
+.book-desk.hearing .book-what { display: block; white-space: nowrap; font-size: 0.9rem; }
+.book-desk.hearing:not(.two) .book-panel .book-board { max-width: min(100%, max(260px, 100svh - 330px)); }
+.book-desk.hearing.two { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+.book-desk.hearing.two .book-panel .book-board { max-width: min(100%, max(320px, 100vh - 330px)); }
+.book-desk.hearing .book-ctl { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 10px; margin: 4px auto 0; max-width: 420px; }
+.book-desk.hearing .book-ctl .btn { min-height: 48px; padding: 0; }
+.book-desk.hearing .book-ctl [data-step="1"] { background: rgba(255, 255, 255, 0.06); color: var(--text); order: 3; }
+.book-desk.hearing .book-go { display: grid; place-items: center; }
+.book-read-icon { pointer-events: none; }
+.book-go .book-read-icon { width: 1.25em; height: 1.25em; fill: currentColor; }
+.book-seek { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 4px 0 0; background: none; cursor: pointer; }
+.book-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--at, 0%), var(--card-edge) var(--at, 0%)); }
+.book-seek::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--at, 0%), var(--card-edge) var(--at, 0%)); }
+.book-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--accent); }
+.book-seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent); }
+.hear-top h2 { margin: 0; font-size: 1.2rem; line-height: 1.25; }
+.book-desk:not(.two) .hear-top { display: none; }
+.hear-seq { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; min-height: 44px; }
+.hear-seq::-webkit-scrollbar { display: none; }
+.hear-seq i { flex: none; font-style: normal; font-size: 0.82rem; color: var(--muted); margin-left: 8px; }
+.hear-seq button { flex: none; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.hear-seq button.on { background: var(--accent); color: var(--accent-ink); }
+.hear-sides { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.hear-sides:empty { display: none; }
+.hear-sides span { flex: none; color: var(--muted); font-size: 0.82rem; }
+.hear-sides .book-switch { min-height: 36px; }
+.hear-note { margin: 8px 0; font-size: 0.95rem; line-height: 1.45; }
+.hear-note:empty { display: none; }
+.book-hear .ai-coach { margin: 10px 0 0; }
+.book-desk.two .book-hear { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: 16px; }
+.book-desk.two .hear-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.hear-top .book-poses { position: relative; flex: none; width: 120px; height: 120px; }
+.hear-top .book-poses img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.hear-top .book-poses img.on { visibility: visible; }
+.book-desk.two .hear-seq { flex-wrap: wrap; align-content: flex-start; overflow: hidden auto; max-height: max(130px, 100vh - 560px); position: relative; }
+.book-desk.two .hear-seq button { min-height: 32px; padding: 2px 6px; }
+.book-desk.two .hear-sides { flex-wrap: wrap; margin-top: 8px; }
+/* A phone on its side: the board, and everything else beside it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .book-desk.hearing:not(.two) { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); }
+  .book-desk.hearing:not(.two) .book-panel .book-board { max-width: max(180px, 100svh - 206px); }
+  .book-bar.talks.hearing .course-author { display: none; }
+  .book-desk.hearing .book-ctl { margin-top: 0; }
+}
