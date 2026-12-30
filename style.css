@@ -5338,3 +5338,29 @@ button.lvl { cursor: pointer; padding: 4px 0; }
   .book-bar.talks.hearing .course-author { display: none; }
   .book-desk.hearing .book-ctl { margin-top: 0; }
 }
+/* ---- Woodpecker (woodpecker.js): the page of the set, and its puzzles in the Who is winning? page's frame ---- */
+#wdp-page > .card + .card { margin-top: 14px; }
+#wdp-page h3 { margin: 0 0 12px; }
+#wdp-page .board-word small, #wdp-page figcaption small { display: block; color: var(--muted); }
+#wdp-page .card > :is(.board-row, .btn) + .btn { margin-top: 14px; }
+.wdp-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.wdp-sizes .side-pick { padding: 10px 4px; font-size: 0.82rem; line-height: 1.25; }
+.wdp-sizes b { display: block; font-size: 1.3rem; }
+.wdp-stages { display: flex; gap: 4px; margin: 0 0 16px; font-size: 0.8rem; color: var(--muted); }
+.wdp-stages span { min-width: 78px; white-space: nowrap; } .wdp-stages b { color: var(--text); }
+.wdp-stages i { display: block; height: 8px; margin-bottom: 5px; border-radius: 4px; background: var(--accent); }
+.wdp-stages span:nth-child(1) i { opacity: 0.45; } .wdp-stages span:nth-child(3) i { opacity: 0.7; }
+.wdp-rounds { list-style: none; margin: 18px 0 0; padding: 0; }
+.wdp-rounds li { display: grid; grid-template-columns: 16px minmax(30px, 1fr) 38px 62px 84px; gap: 10px; align-items: center; padding: 7px 0; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.wdp-rounds li > span:nth-child(n+3) { text-align: right; white-space: nowrap; }
+.wdp-rounds .lvl-bar { margin: 0; height: 8px; }
+.wdp-rounds li.later { color: var(--muted); } .wdp-rounds li.now > b { color: var(--accent); }
+.wdp .good { color: #7fc089; }
+.wdp .progress { margin-bottom: 8px; }
+@media (max-width: 959px) and (orientation: portrait) { .wdp.win .board-wrap { width: min(100%, max(260px, 100dvh - 300px)); } }
+.wdp-stairs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; margin: 18px 0 16px; text-align: center; }
+.wdp-stairs span { display: block; } .wdp-stairs b { font-size: 0.86rem; white-space: nowrap; }
+.wdp-stairs span:first-child b::after { content: " days"; }
+.wdp-stairs i { display: block; margin: 3px 0 5px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.wdp-stairs small { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+@media (min-width: 960px) { #wdp-side { padding-top: 6px; } }

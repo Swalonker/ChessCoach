@@ -85,6 +85,18 @@ visit("who is winning", PHONE, async (page) => {
   }
   must(/of 10 right/.test(await page.locator(".win-end h2").innerText()), "no result after ten positions");
 });
+visit("woodpecker", PHONE, async (page) => {
+  await open(page, "/woodpecker");
+  await page.locator('[data-wdp-size="100"]').click();
+  await page.waitForTimeout(450);            // two fast taps count as one (app.js)
+  await page.locator('[data-wdp="build"]').click();
+  await page.locator('[data-wdp="pass"]').click({ timeout: 30000 });
+  must((await page.locator("#win-say p").innerText()).length > 15, "no answer after a missed puzzle");
+  await page.locator('[data-wdp="next"]').click();
+  await page.waitForFunction(() => /2 of 100/.test(document.getElementById("wdp-page").innerText));
+  await page.locator('[data-wdp="back"]').click();
+  await page.waitForFunction(() => /1 of 100/.test(document.getElementById("wdp-page").innerText));
+});
 visit("opening drill", PHONE, async (page) => {
   await open(page, "/drill");
   await page.locator("#drl-page #board [data-sq]").first().waitFor();
