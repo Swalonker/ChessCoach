@@ -4,21 +4,21 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232r";
-import * as core from "./core.js?v=20261232r";
-import * as aiCoach from "./coachaccess.js?v=20261232r";
-import { BOOKS } from "./authors.js?v=20261232r";
-import { faceImg } from "./coaches.js?v=20261232r";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232r";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232r";
-import { logAttempt } from "./traininglog.js?v=20261232r";
-import { routineStrip } from "./routine.js?v=20261232r";
-import { follow } from "./bookfollow.js?v=20261232r";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232r";
-import * as bookEdits from "./bookedits.js?v=20261232r";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232r";
+import { OPENINGS } from "./openingsdata.js?v=20261232t";
+import * as core from "./core.js?v=20261232t";
+import * as aiCoach from "./coachaccess.js?v=20261232t";
+import { BOOKS } from "./authors.js?v=20261232t";
+import { faceImg } from "./coaches.js?v=20261232t";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232t";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232t";
+import { logAttempt } from "./traininglog.js?v=20261232t";
+import { routineStrip } from "./routine.js?v=20261232t";
+import { follow } from "./bookfollow.js?v=20261232t";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232t";
+import * as bookEdits from "./bookedits.js?v=20261232t";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232t";
 
-const V = "20261232r";
+const V = "20261232t";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -631,7 +631,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232r");
+const editorCode = () => import("./bookeditor.js?v=20261232t");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -688,7 +688,7 @@ function showBook(book, questions, to = null, at = null) {
   const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
   // An author with pictures of himself speaking stands larger in the bar, and they take turns while the voice reads.
   const poses = who && course.audio && who.poses, poseFiles = poses ? [...new Set([poses.rest, ...poses.talk, poses.count, poses.rule, poses.board, poses.you, poses.idle].filter(Boolean))] : [];
-  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}">
+  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}${poses && poses.side === "right" ? " right" : ""}">
       ${poses ? `<span class="course-author book-poses" role="img" aria-label="${esc(who.name)}">${poseFiles.map((f) => `<img src="${poses.dir}/${f}.webp?v=${V}" data-pose="${f}" alt=""${f === poses.rest ? ` class="on"` : ""}>`).join("")}</span>`
       : who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
       <span class="book-bar-title"><b>${byName ? `<span class="book-by">${esc(byName)}</span>` : ""}${esc(course.title.slice(byName.length))}</b><small>${esc(where)}</small></span>

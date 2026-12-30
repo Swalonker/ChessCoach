@@ -5204,6 +5204,13 @@ button.rc-thing { cursor: pointer; }
   .book-bar.talks .book-bar-title small { font-size: 0.78rem; margin-top: 2px; }
 }
 @media (max-width: 359px) { .book-bar.talks .course-author { width: 88px; height: 88px; } }
+/* An author whose pictures look to the left stands at the right end, so he looks and points at the page. */
+.book-bar.talks.right .course-author { order: 9; }
+@media (max-width: 859px) {
+  .book-bar.talks.right { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .book-bar.talks.right .course-author { order: 0; grid-column: 4; grid-row: 1 / 3; }
+  .book-bar.talks.right .book-bar-title { grid-column: 1 / 4; grid-row: 1; }
+}
 .road-face { border-radius: 3px; box-shadow: none; }
 .end-faces .q-face { box-shadow: none; margin-left: 4px; }
 .say-chip .q-face:has(> .coach-card), .tt .tw .q-face:has(> .coach-card) { border: 0; box-shadow: none; }
