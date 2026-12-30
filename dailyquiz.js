@@ -8,6 +8,7 @@
 //   plan      a crowded position a step above your level: what is the idea here (a tactic or a plan), then the moves
 //   ending    what an ending is worth, or where the piece belongs (courses/quiz/endings.json, tools/build_daily.mjs)
 //   winning   who stands better (winning.js)
+//   book      a question or a move from a section of a book you have read (bookquiz.js)
 //
 // The part of your game with the lowest rating gets the questions that are left over. What you miss
 // comes back on another day until you have it.
@@ -16,22 +17,23 @@
 // face, buzz, legalMoves, fenAfter, sanOf, pack(theme, level), ready(puzzle),
 // words(fen, uci, me) }.
 
-import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261232s";
-import { boardRow, stillBoard } from "./pieces.js?v=20261232s";
-import { logAttempt } from "./traininglog.js?v=20261232s";
-import { marks } from "./tacticread.js?v=20261232s";
-import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261232s";
-import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261232s";
-import { Position } from "./position.js?v=20261232s";
-import { planOf } from "./planskinds.js?v=20261232s";
+import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261232t";
+import { boardRow, stillBoard } from "./pieces.js?v=20261232t";
+import { logAttempt } from "./traininglog.js?v=20261232t";
+import { marks } from "./tacticread.js?v=20261232t";
+import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261232t";
+import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261232t";
+import { Position } from "./position.js?v=20261232t";
+import { planOf } from "./planskinds.js?v=20261232t";
+import { readQuestion as bookAbout } from "./bookquiz.js?v=20261232t";
 
-const V = "20261232s";
+const V = "20261232t";
 const KEY = "chess-coach.daily-quiz";    // { missed: [{ q (the question), t }], seen: { id: when } }
 export const SIZE = 8;
 const KEEP = 20, SEEN = 200, BACK = 2;   // missed questions kept, questions remembered, missed ones asked again per day
 const RIGHT = "#3fa765", WRONG = "#d1524b", HERE = "#e0b93a";
 const EMPTY = "8/8/8/8/8/8/8/8 w - - 0 1";
-const NAME = { squares: "Squares", opening: "Opening", idea: "Tactic", plan: "Idea", loose: "Loose piece", ending: "Endgame", winning: "Who is winning" };
+const NAME = { squares: "Squares", opening: "Opening", idea: "Tactic", plan: "Idea", loose: "Loose piece", ending: "Endgame", winning: "Who is winning", book: "Book" };
 // Which questions train each part of the game (skills.js).
 const PART = { openings: "opening", loose: "idea", tactics: "idea", plans: "plan", endgames: "ending" };
 
@@ -297,12 +299,34 @@ async function yourOpenings(today) {
   return mine.length ? [...new Set(mine)] : ["e4-starter"];
 }
 
+// The sections you read to their end, by book.
+function sectionsRead() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const m = (localStorage.key(i) || "").match(/^chess-coach\.book\.(.+)\.read$/);
+      const list = m ? JSON.parse(localStorage.getItem(m[0]) || "[]") : null;
+      if (Array.isArray(list) && list.length) out[m[1]] = list;
+    }
+  } catch (err) { /* none */ }
+  return out;
+}
+async function bookQuestion(seen) {
+  const read = sectionsRead();
+  for (const id of shuffled(Object.keys(read))) {
+    const q = bookAbout(await loadCourse(id), read[id], seen);
+    if (q) return q;
+  }
+  return null;
+}
+
 export const ideaForTest = planQuestion;
 export async function makeQuiz(app, { rating, level, weakest, course, squares }) {
   const kept = read(), courses = await yourOpenings(course), plan = [];
     if (squares) plan.push(...(squaresKnown() ? [pick(["name", "tap", "read"])] : ["name", "tap", "read"]));
   const names = plan.length;
   plan.push("opening", "idea", "plan", "ending", "winning");
+  if (Object.keys(sectionsRead()).length) plan.push("book");
   const most = PART[weakest] || "idea", more = [most, "plan", "opening"];
   while (plan.length < SIZE) plan.push(more[(plan.length - names - 5) % more.length]);
 
@@ -310,7 +334,7 @@ export async function makeQuiz(app, { rating, level, weakest, course, squares })
   const again = kept.missed.filter((m) => day(m.t) !== day(Date.now()) && (squares || m.q.kind !== "squares")).slice(0, BACK).map((m) => m.q);
   const side = () => (squaresKnown() && Math.random() < 0.5 ? "b" : "w"), used = new Set(again.map((q) => q.id));
   const make = { name: () => nameQuestion(side()), tap: () => tapQuestion(side()), read: () => readQuestion(app, courses), opening: () => openingQuestion(app, courses), idea: () => ideaQuestion(app, level, kept.seen),
-    plan: () => planQuestion(app, level, kept.seen), ending: () => endingQuestion(rating || 1000, kept.seen), winning: () => winningQuestion(rating || 1000, kept.seen) };
+    plan: () => planQuestion(app, level, kept.seen), ending: () => endingQuestion(rating || 1000, kept.seen), book: () => bookQuestion(kept.seen), winning: () => winningQuestion(rating || 1000, kept.seen) };
   const kindOf = (step) => (NAME[step] ? step : "squares");
   const list = [];
   for (const step of plan) {
@@ -357,11 +381,22 @@ export async function runQuiz(app, options, next, still = () => true) {
   const list = await makeQuiz(app, options);
   if (!still()) return true;
   if (list.length < 3) return false;
+  page(app, list, next, "daily-quiz");
+  return true;
+}
+/**
+ * The same page for questions that are there already: the quiz at the end of a book's chapter
+ * (bookquiz.js). What you miss comes once more at the end, and counts as missed.
+ */
+export function runList(app, list, next) {
+  page(app, list.slice(), next, "book-quiz", true);
+}
+function page(app, list, next, name, again = false) {
   if (now) clearTimeout(now.timer);
-  now = { app, list, at: 0, right: 0, missed: [], timer: 0, over: next };
-  app.setNav(null);
+  now = { app, list, total: list.length, again, at: 0, right: 0, missed: [], timer: 0, over: next };
+  if (app.nav) app.nav(); else app.setNav(null);       // a book's quiz stays below its book
   document.getElementById("app").dataset.view = "puzzle";
-  app.track("daily-quiz");
+  app.track(name);
   app.view.innerHTML = `<div class="puzzle course-board quiz-board routine-board dq"><div class="stage">
     ${app.strip}
     <p class="category" id="dq-label"></p>
@@ -369,7 +404,6 @@ export async function runQuiz(app, options, next, still = () => true) {
     <p class="board-note" id="note"></p>
     </div><div class="side"><div class="scroll"><div id="quiz-box"></div></div><div class="dock"><div id="dock"></div></div></div></div>`;
   ask(now);
-  return true;
 }
 const here = (r) => now === r && document.querySelector(".dq #quiz-box");
 
@@ -378,7 +412,7 @@ function ask(r) {
   const since = Date.now();
   window.scrollTo(0, 0);
   document.getElementById("dock").innerHTML = "";
-  document.getElementById("dq-label").textContent = `${r.at + 1} of ${r.list.length} · ${q.title || NAME[q.kind]}`;
+  document.getElementById("dq-label").textContent = `${q.back ? "Once more" : `${r.at + 1} of ${r.total}`} · ${q.title || NAME[q.kind]}`;
   page.classList.toggle("dq-tap", !q.options);
   page.classList.toggle("dq-blind", Boolean(q.blind));
   page.dataset.kind = q.kind;
@@ -386,7 +420,7 @@ function ask(r) {
   let open = true;
   if (q.fen) {
     const legal = q.play ? app.legalMoves(q.fen) : [];
-    app.Board.mount({ fen: q.fen, legal, flipped: q.side === "b", last: q.last, interactive: Boolean(q.play), onMove: (uci) => settle(uci === q.play, uci) });
+    app.Board.mount({ fen: q.fen, legal, flipped: q.side === "b", last: q.last, interactive: Boolean(q.play), onMove: (uci) => settle(uci === q.play || (q.also || []).includes(uci), uci) });
     app.Board.show({ fen: q.fen, legal, interactive: Boolean(q.play), last: q.last, arrows: q.arrows || [], lane: q.lane });
     if (q.tap) document.getElementById("board").addEventListener("pointerdown", (event) => {
       const sq = event.isPrimary && !event.button && event.target.closest("[data-sq]");
@@ -412,8 +446,9 @@ function ask(r) {
   // Answered: `given` is the square or the move, `option` the answer that was picked.
   function settle(right, given, option) {
     open = false;
-    if (right) r.right += 1; else r.missed.push(q);
-    record(q, right);
+    if (q.back) { /* asked a second time: it was counted the first time */ } else if (right) r.right += 1; else r.missed.push(q);
+    if (!q.back) record(q, right);
+    if (!right && r.again && !q.back) r.list.push({ ...q, back: true });
     if (q.square) markSquare(q.square, q.side, !right ? "missed" : Date.now() - since > (q.play ? 9000 : 5000) ? "slow" : "quick");
     if (q.kind === "winning") remember(q.position, right);
     page.classList.remove("dq-blind");
@@ -463,13 +498,13 @@ function picture(q) {
   return { fen: at.fen || (right && right.f) || q.fen || EMPTY, side: q.side, last: at.last || [], marks: (at.arrows || []).filter((m) => m.uci || m.square), word: esc(word) };
 }
 function finish(r) {
-  const { app } = r, page = document.querySelector(".dq"), end = r.over({ right: r.right, total: r.list.length, missed: r.missed });
+  const { app } = r, page = document.querySelector(".dq"), end = r.over({ right: r.right, total: r.total, missed: r.missed });
   page.classList.add("dq-over");
   document.getElementById("dq-label").textContent = "";
   page.querySelector(".board-wrap").hidden = true;
   document.getElementById("quiz-box").innerHTML = `<div class="card dq-result">
     <div class="course-coach routine-say"><div class="course-who">${app.face}</div><p class="walk-say">${esc(end.say)}</p></div>
-    <h2>${r.right} of ${r.list.length} right</h2>
+    <h2>${r.right} of ${r.total} right</h2>
     ${boardRow(r.missed.map(picture))}</div>`;
   document.getElementById("dock").innerHTML = `<div class="pair">${end.buttons.map((b, i) => `<button class="btn${b.quiet ? " quiet" : ""}" data-end="${i}">${esc(b.name)}</button>`).join("")}</div>`;
   for (const b of document.querySelectorAll("#dock [data-end]")) b.onclick = () => { if (now !== r) return; now = null; window.scrollTo(0, 0); end.buttons[Number(b.dataset.end)].go(); };

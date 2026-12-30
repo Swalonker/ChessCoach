@@ -4,21 +4,22 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232s";
-import * as core from "./core.js?v=20261232s";
-import * as aiCoach from "./coachaccess.js?v=20261232s";
-import { BOOKS } from "./authors.js?v=20261232s";
-import { faceImg } from "./coaches.js?v=20261232s";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232s";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232s";
-import { logAttempt } from "./traininglog.js?v=20261232s";
-import { routineStrip } from "./routine.js?v=20261232s";
-import { follow } from "./bookfollow.js?v=20261232s";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232s";
-import * as bookEdits from "./bookedits.js?v=20261232s";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232s";
+import { OPENINGS } from "./openingsdata.js?v=20261232t";
+import * as core from "./core.js?v=20261232t";
+import * as aiCoach from "./coachaccess.js?v=20261232t";
+import { BOOKS } from "./authors.js?v=20261232t";
+import { faceImg } from "./coaches.js?v=20261232t";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232t";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232t";
+import { logAttempt } from "./traininglog.js?v=20261232t";
+import { routineStrip } from "./routine.js?v=20261232t";
+import { follow } from "./bookfollow.js?v=20261232t";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232t";
+import * as bookEdits from "./bookedits.js?v=20261232t";
+import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261232t";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232t";
 
-const V = "20261232s";
+const V = "20261232t";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -631,12 +632,15 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232s");
+const editorCode = () => import("./bookeditor.js?v=20261232t");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
   const course = bookEdits.applied(book);              // with what was changed on the page itself
   const posKey = `${bookKey(course)}.at`, readKey = `${bookKey(course)}.read`;
+  // A chapter opens when the quiz of the one before it is done: until then the way there ends at that quiz.
+  const wall = bookEditing ? null : gateTo(course, course.chapters.length - 1);
+  if (wall && (to !== null ? to : bookAt(course)) > wall.to) { to = wall.to; at = "end"; }
   if (to !== null) { try { localStorage.setItem(bookKey(course), String(to)); } catch (e) { /* private mode */ } }
   // A section that was read to its end is remembered: the Road to 2000 counts a chapter by them.
   const sectionRead = (n) => {
@@ -661,10 +665,13 @@ function showBook(book, questions, to = null, at = null) {
   const told = part && (chapter.title === part.title || chapter.title.startsWith(`${part.title.split(":")[0]}:`));      // the heading says the chapter's title already
   const above = part ? [part.no && `${part.of}, chapter ${part.no}`, told ? !part.no && part.of : part.title].filter(Boolean).join(" · ") : `${unit} ${c + 1}`;
   const where = part ? `${partName} · ${c - part.from + 1}/${part.to - part.from + 1}` : `${unit} ${c + 1} of ${course.chapters.length}`;
-  const row = (i, no) => `<button class="book-chapter${i === c ? " on" : ""}" data-chapter="${i}"${i === c ? ` aria-current="true"` : ""}><b>${no}</b> ${esc(course.chapters[i].title)}</button>`;
+  const chs = chaptersOf(course), ch = chs.find((x) => c >= x.from && c <= x.to);
+  const quizHere = !bookEditing && c === ch.to && hasQuiz(course, ch), quizWas = quizHere && quizDone(course, ch.k);
+  const shut = (i) => (wall && i > wall.to ? " locked" : "");
+  const row = (i, no) => `<button class="book-chapter${i === c ? " on" : ""}${shut(i)}" data-chapter="${i}"${i === c ? ` aria-current="true"` : ""}><b>${no}</b> ${esc(course.chapters[i].title)}</button>`;
   const contents = parts.length ? parts.map((x, k) => `${k === 0 || parts[k - 1].of !== x.of ? `<p class="eyebrow book-part">${esc(x.of)}</p>` : ""}
         <div class="book-unit${x === part ? " on" : ""}">
-          <button class="book-chapter" data-chapter="${x.from}">${x.no ? `<b>${esc(x.no)}</b> ` : ""}${esc(x.title)}</button>
+          <button class="book-chapter${shut(x.from)}" data-chapter="${x.from}">${x.no ? `<b>${esc(x.no)}</b> ` : ""}${esc(x.title)}</button>
           <button class="book-unfold" data-unfold="${k}" aria-expanded="false" aria-label="Sections of ${esc(x.title)}"></button>
         </div>
         <div class="book-sections" data-sections="${k}" hidden></div>`).join("") : course.chapters.map((_, i) => row(i, i + 1)).join("");
@@ -734,6 +741,11 @@ function showBook(book, questions, to = null, at = null) {
       <div class="pair"><button class="btn secondary" data-hint>Hint</button><button class="btn secondary" data-show>Show me</button></div>
       <button class="btn" data-on hidden>Next puzzle</button>
     </div>`).join("")}
+    ${quizHere ? `<div class="book-foot book-gate">
+      <p class="eyebrow">${esc(ch.name)}</p>
+      <h3>Quiz${quizWas ? ` <span class="count done">${quizWas.r} of ${quizWas.n}</span>` : ""}</h3>
+      <button class="btn${quizWas ? " secondary" : ""}" id="book-gate-go">${quizWas ? "Again" : "Start the quiz"}</button>
+    </div>` : ""}
     ${questions.length ? `<div class="book-foot book-quiz-end"><button class="btn secondary spaced quiz-start" id="course-quiz"><span>Questions on the book</span><span class="quiz-count">${quizRight(questions)}/${questions.length}</span></button></div>` : ""}
     </div>`;
   wire([course]);
@@ -1368,6 +1380,7 @@ function showBook(book, questions, to = null, at = null) {
       reader.audio.onended = () => {
         setRead(false);
         sectionRead(c);
+        if (quizHere && !quizDone(course, ch.k)) { if (stage.isConnected) show(pages.length - 1); return; }      // the quiz comes first
         if (!lastSection && stage.isConnected) { bookReading = true; showBook(course, questions, c + 1, 0); }
       };
       reader.from(from || pages[cur].querySelector("[data-para] .w"));
@@ -1398,12 +1411,14 @@ function showBook(book, questions, to = null, at = null) {
   const flip = (dir, swiped = false) => {
     if (dir > 0 && swiped && app.mayTurn && !app.mayTurn()) return;       // the buttons ask by themselves (wall.js)
     const n = cur + dir;
-    if (n >= pages.length) { sectionRead(c); if (!lastSection) showBook(course, questions, c + 1, 0); return; }
+    if (n >= pages.length) { sectionRead(c); if (quizHere && !quizDone(course, ch.k)) toQuiz(); else if (!lastSection) showBook(course, questions, c + 1, 0); return; }
     if (n < 0) { if (c > 0) showBook(course, questions, c - 1, "end"); return; }
     show(n, dir);
     if (reader.on) reader.from(pages[cur].querySelector("[data-para] .w"));          // the voice follows a page you turn
   };
   const pageOf = (i) => { let n = 0; pages.forEach((page, k) => { if (first(page) <= i) n = k; }); return n; };
+  const toQuiz = () => { if (reader.on) setRead(false); bookQuiz(course, questions, ch, chs[ch.k + 1]); };
+  stage.addEventListener("click", (ev) => { if (ev.target.closest("#book-gate-go")) toQuiz(); });
   desk.classList.toggle("bare", !examples.size && !sides.length && !puzzleOwners.length);      // a section with no position: the page alone
   const open0 = () => { lay(); show(at === "end" ? pages.length - 1 : pageOf(Number(at) || 0)); };
   open0();
@@ -2041,6 +2056,29 @@ function bookTests(course, from, to, c) {
     if (plays.length > 8) plays = Array.from({ length: 8 }, (_, k) => plays[Math.floor(((k + 0.5) * plays.length) / 8)]);
   }
   return { asks: asks.filter((x) => x.i === c), plays: c === to ? plays : [] };
+}
+
+/**
+ * The quiz at the end of a chapter (bookquiz.js), on the page of the daily quiz. When it is done the
+ * next chapter is open.
+ */
+async function bookQuiz(course, questions, ch, next) {
+  const list = chapterQuiz(course, ch);
+  if (list.length < LEAST) return;
+  const { runList } = await import("./dailyquiz.js?v=20261232t");
+  const who = BOOKS[course.teacher], here = app.view.querySelector("#book-stage");
+  if (!here) return;                                   // the book was left meanwhile
+  window.scrollTo(0, 0);
+  runList({ view: app.view, Board: app.Board, nav: () => app.setNav("books", { sub: course.id, name: course.title, deep: true, tries: ["quiz", `book/${course.id}/${ch.k}`] }), track: app.track, buzz: app.buzz || (() => {}), legalMoves: core.legalMoves,
+    strip: `<div class="routine-strip"><b>${esc(ch.name)} · Quiz</b></div>`, face: `<span class="q-face course-face">${who ? `<img class="coach-card" src="${who.face}?v=${V}" alt="${esc(who.name)}">` : faceImg()}</span>` },
+  list, ({ right, total }) => {
+    const first = !quizDone(course, ch.k);
+    quizPassed(course, ch.k, right, total);
+    window.dispatchEvent(new CustomEvent("e4c5-section-read", { detail: { book: course.id, section: ch.to, quiz: true } }));      // the daily routine waits for it (app.js)
+    const back = { name: "Back to the book", quiet: true, go: () => showBook(course, questions, ch.to, "end") };
+    const say = [right === total ? "Every one right." : "", next && first ? `${next.name} is open.` : ""].filter(Boolean).join(" ") || (next ? "Done." : "That was the last chapter.");
+    return { say, buttons: next ? [back, { name: "Next chapter", go: () => showBook(course, questions, next.from, 0) }] : [back] };
+  });
 }
 
 /** A multiple choice question in the reading. The answer plays itself on the big board. */

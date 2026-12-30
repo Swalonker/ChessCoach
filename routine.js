@@ -15,10 +15,11 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261232s";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261232s";
-import { Position } from "./position.js?v=20261232s";
-import * as adapt from "./adapt.js?v=20261232s";
+import { logAttempt } from "./traininglog.js?v=20261232t";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261232t";
+import { Position } from "./position.js?v=20261232t";
+import * as adapt from "./adapt.js?v=20261232t";
+import { gateTo } from "./bookquiz.js?v=20261232t";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -283,6 +284,9 @@ async function pickBook() {
     const open = [...Array(n).keys()].filter((i) => !done.has(i));
     if (!open.length) continue;
     const section = open.find((i) => i >= at) ?? open[0];
+    // A chapter that is read, with its quiz still to do: the quiz is today's part of the book.
+    const gate = gateTo(course, section);
+    if (gate) return { course: course.id, section: gate.to, quiz: true, title: course.title, name: `${gate.name} · Quiz`, cover: entry.cover || FIRST, left: open.length };
     return { course: course.id, section, title: course.title, name: course.chapters[section].title, cover: entry.cover || FIRST, left: open.length };
   }
   return null;
@@ -290,7 +294,7 @@ async function pickBook() {
 /** Today's section of a book, picked once a day: { course, section, title, name (of the section), cover, left }, or null when every book is read (or without a connection). */
 export async function todaysBook() {
   const kept = bookKept();
-  if (kept && !sectionsRead(kept.course).includes(kept.section)) return kept;
+  if (kept && !kept.quiz && !sectionsRead(kept.course).includes(kept.section)) return kept;
   const s = todays();
   if (kept && s && s.did[BOOK]) return kept;           // read today: the step shows what was read
   const choice = await pickBook();
