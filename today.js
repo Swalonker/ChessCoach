@@ -5,15 +5,15 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261232t";
-import { PIECES, stillBoard } from "./pieces.js?v=20261232t";
-import { board as picture, LOOK } from "./routineview.js?v=20261232t";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261232t";
-import { siteName } from "./sites.js?v=20261232t";
-import { HABIT } from "./week.js?v=20261232t";
-import { unseen as newRecap } from "./recap.js?v=20261232t";
+import { STAGES, GAME, OWN, BOOK, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261232u";
+import { PIECES, stillBoard } from "./pieces.js?v=20261232u";
+import { board as picture, LOOK } from "./routineview.js?v=20261232u";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261232u";
+import { siteName } from "./sites.js?v=20261232u";
+import { HABIT } from "./week.js?v=20261232u";
+import { unseen as newRecap } from "./recap.js?v=20261232u";
 
-export { HABIT, week, works } from "./week.js?v=20261232t";
+export { HABIT, week, works } from "./week.js?v=20261232u";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, played: a game of today was looked over, more: times you went on after the training }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
@@ -135,7 +135,7 @@ const WORDS = { load: "Load my game", review: "Review my game" };
  * routineview.js draws it }), site, game (the one to review), road (what roadHtml takes), more (the part nextPart gave, for when the training is done), tag (html), button: false for the Stats: the week and the steps of today }.
  */
 export function todayHtml({ turn: at, week, works, why, pics, site, game, road, more = null, tag = "", button = true }) {
-  const steps = stepsNow(), did = didToday(), next = steps.find((i) => i !== GAME && !did[i]) ?? GAME, now = week.today;
+  const steps = stepsNow(), did = didToday(), next = steps.find((i) => i !== GAME && i !== BOOK && !did[i]) ?? GAME, now = week.today;
   if (!button) {
     const pic = (i) => (did[i] && did[i].fen ? did[i] : pics[i] || LOOK[i]), name = (i) => (i === GAME ? siteName(site) : STAGES[i]);
     const step = (i) => {
@@ -152,14 +152,14 @@ export function todayHtml({ turn: at, week, works, why, pics, site, game, road, 
   // leads to the next part of your game that asks for work, as often as you press it.
   const on = at === "play" && read().played && more, work = more && more.work && more.work.pic;
   const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "Your last game" : on ? partName(more) : "Now play a game";
-  const first = at === "play" && !on ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).length} of ${steps.length - 1} done` : "Today's training"}</small>` : at === "play" ? `<small>${more ? (on ? "More training" : esc(partName(more))) : "One more round"}</small>` : `<small>${siteName(site)}</small>`;
+  const first = at === "play" && !on ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).filter((i) => Number(i) !== BOOK).length} of ${steps.filter((i) => i !== GAME && i !== BOOK).length} done` : "Today's training"}</small>` : at === "play" ? `<small>${more ? (on ? "More training" : esc(partName(more))) : "One more round"}</small>` : `<small>${siteName(site)}</small>`;
   return `<div class="td-now">
       <span class="td-board" aria-hidden="true">${at === "review" && game.pic ? stillBoard(game.pic.fen, game.pic.side, game.pic.last) : on && work ? picture(work.uci ? { fen: work.fen, side: work.side, last: [], hits: [work.uci] } : work) : at === "play" || at === "load" ? picture(LOOK[GAME]) : dayPic(now)}</span>
       <div class="td-say">
         <h2>${esc(title)}</h2>${at === "train" && now.name ? `<p class="td-name">${esc(now.name)}</p>` : ""}</div>
       <div class="td-go"><button class="btn td-btn ${first}" id="today-go"><b>${WORDS[at] || "Onward"}</b>${small}</button>
         <a class="btn td-btn ${at === "play" && !on ? "" : "quiet"}" id="today-play" href="${playUrl(site)}" target="_blank" rel="noopener"><b>Play</b><small>on ${siteName(site)}</small></a></div>
-      <ol class="td-dots" aria-hidden="true">${steps.filter((i) => i !== GAME).map((i) => `<li class="${did[i] || doneToday() ? "done" : i === next ? "now" : ""}"></li>`).join("")}</ol>
+      <ol class="td-dots" aria-hidden="true">${steps.filter((i) => i !== GAME && i !== BOOK).map((i) => `<li class="${did[i] || doneToday() ? "done" : i === next ? "now" : ""}"></li>`).join("")}</ol>
     </div>
     ${roadHtml(road)}${weekHtml(week, [], tag)}`;
 }

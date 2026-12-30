@@ -15,10 +15,11 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261232t";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261232t";
-import { Position } from "./position.js?v=20261232t";
-import * as adapt from "./adapt.js?v=20261232t";
+import { logAttempt } from "./traininglog.js?v=20261232u";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261232u";
+import { Position } from "./position.js?v=20261232u";
+import * as adapt from "./adapt.js?v=20261232u";
+import { gateTo } from "./bookquiz.js?v=20261232u";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
@@ -43,10 +44,12 @@ export const trainedOn = (day) => { const { days, day: last } = read(); return l
 /** Whether today's routine is done. */
 export const doneToday = () => read().day === dayOf();
 // The numbers are kept with a day, so a new step gets the next one; ORDER says where it comes.
-export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game", "Your games"];
+export const STAGES = ["Opening", "Middlegame", "Endgame", "Puzzles", "Quiz", "Game", "Your games", "Book"];
 const PUZZLES = 3, QUIZ = 4;
-export const GAME = 5, OWN = 6;
-const ORDER = [0, OWN, 1, 2, 3, 4, GAME], OWN_PUZZLES = 3, OWN_DAY = 5;
+export const GAME = 5, OWN = 6, BOOK = 7;
+// The book closes the training: one section of the book you are in, as long as a book has sections you did not read.
+// It can be skipped, and the day is done without it. The game stays what it was: for who has time.
+const ORDER = [0, OWN, 1, 2, 3, 4, BOOK, GAME], OWN_PUZZLES = 3, OWN_DAY = 5;
 
 // Today's routine, kept at every step: { day, s (its state) }. s.did = { step: the picture it left }.
 function todays() {
@@ -57,13 +60,15 @@ function todays() {
   return run.s;
 }
 // Your own mistakes are a step only for who has some: s.own, null until the day has begun.
-const has = (s, i) => i !== OWN || Boolean(s.own && s.own.length);
-const complete = (s) => STAGES.every((name, i) => i === GAME || s.did[i] || !has(s, i));
+const has = (s, i) => (i === BOOK ? Boolean(s.did[BOOK] || bookKept()) : i !== OWN || Boolean(s.own && s.own.length));
+const complete = (s) => STAGES.every((name, i) => i === GAME || i === BOOK || s.did[i] || !has(s, i));
 let mine = false;
 /** app.js says whether there are own mistakes to practise, before a day has begun. */
 export const ownMistakes = (some) => { mine = some; };
 /** The steps of today, in order. */
-export const stepsNow = () => { const s = todays(); return ORDER.filter((i) => (s ? has(s, i) : i !== OWN || mine)); };
+export const stepsNow = () => { const s = todays(); return ORDER.filter((i) => (s ? has(s, i) : i === BOOK ? Boolean(bookKept()) : i !== OWN || mine)); };
+/** Whether today's section of the book was skipped: it stays among the steps, but nothing leads to it any more. */
+export const bookSkipped = () => { const s = todays(); return Boolean(s && s.bookSkip); };
 /** How many steps of today's unfinished routine are done; 0 when there is none to go on with. */
 export const halfWay = () => { const s = todays(); return s && !complete(s) ? Object.keys(s.did).length : 0; };
 /** The lines of today per stage, once the day has begun: [opening, middlegame, endgame], else null. */
@@ -259,6 +264,48 @@ export function linePicture({ course, line }, name) {
   return { ...shown, side: line.me, name: name || course.title };
 }
 
+// ------------------------------------------------------------ today's section of a book
+// The book you are in is read on until it is finished: the one the routine opened last, else one you began
+// yourself, else the first on the shelf. Of that book it is the section you are at when you did not read it
+// to its end, else the first one after it that you did not, else the first of the book.
+const stored = (key) => { try { return localStorage.getItem(key); } catch (err) { return null; } };
+const sectionsRead = (id) => { try { const list = JSON.parse(stored(`chess-coach.book.${id}.read`) || "[]"); return Array.isArray(list) ? list : []; } catch (err) { return []; } };
+const bookKept = () => { const { book } = read(); return book && book.day === dayOf() ? book : null; };
+async function pickBook() {
+  let index = [];
+  try { index = await loadIndex(); } catch (err) { return null; }
+  const books = index.filter((c) => c.group === "book"), last = (read().book || {}).course;
+  const began = (c) => sectionsRead(c.id).length > 0 || Number(stored(`chess-coach.book.${c.id}`)) > 0;
+  const rank = (c) => (c.id === last ? 0 : began(c) ? 1 : 2);
+  for (const entry of books.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c)) {
+    let course = null;
+    try { course = await loadCourse(entry.id); } catch (err) { continue; }
+    const done = new Set(sectionsRead(course.id)), n = course.chapters.length, at = clamp(Number(stored(`chess-coach.book.${course.id}`)) || 0, 0, n - 1);
+    const open = [...Array(n).keys()].filter((i) => !done.has(i));
+    if (!open.length) continue;
+    const section = open.find((i) => i >= at) ?? open[0];
+    // A chapter that is read, with its quiz still to do: the quiz is today's part of the book.
+    const gate = gateTo(course, section);
+    if (gate) return { course: course.id, section: gate.to, quiz: true, title: course.title, name: `${gate.name} · Quiz`, cover: entry.cover || FIRST, left: open.length };
+    return { course: course.id, section, title: course.title, name: course.chapters[section].title, cover: entry.cover || FIRST, left: open.length };
+  }
+  return null;
+}
+/** Today's section of a book, picked once a day: { course, section, title, name (of the section), cover, left }, or null when every book is read (or without a connection). */
+export async function todaysBook() {
+  const kept = bookKept();
+  if (kept && !kept.quiz && !sectionsRead(kept.course).includes(kept.section)) return kept;
+  const s = todays();
+  if (kept && s && s.did[BOOK]) return kept;           // read today: the step shows what was read
+  const choice = await pickBook();
+  if (choice) write({ ...read(), book: { day: dayOf(), ...choice } });
+  else if (kept) { const { book, ...rest } = read(); write({ ...rest, book: { course: book.course } }); }
+  return choice ? bookKept() : null;
+}
+/** Today's section of the book is left out, from the routine's page: kept with the day. */
+export function skipBook() { const s = todays(); if (s) { s.bookSkip = true; write({ ...read(), run: { day: dayOf(), s } }); } }
+export const bookPicture = (book) => ({ fen: book.cover, side: "w", last: [], name: book.title, word: book.name });
+
 // ------------------------------------------------------------ one session
 /**
  * A routine in progress. `deps` from app.js:
@@ -266,6 +313,7 @@ export function linePicture({ course, line }, name) {
  *   runPuzzle(puzzle, hooks)        one puzzle in the tactics runner
  *   runGame(elo, hooks)             a game against the coach
  *   runQuiz(options, over)          the mixed quiz; false when it cannot be made
+ *   runBook(book, hooks)            optional: a section of a book in the reader (todaysBook); hooks.done() once it is read, hooks.skip(), hooks.next()
  *   over()                          nothing left to do: back to the routine's page
  *   puzzles(level, n)               the n-th puzzle, of a pack level ({ id, fen, moves, rating, themes, before })
  *   own()                           ids of your own mistakes to practise, the one that matters most first
@@ -390,7 +438,7 @@ export function createRoutine(deps) {
     keepRun();
     if (stage !== GAME && complete(s)) dayDone();
   }
-  const open = () => ORDER.find((i) => i !== GAME && has(s, i) && !s.did[i] && !passed.has(i)) ?? -1;
+  const open = () => ORDER.find((i) => i !== GAME && has(s, i) && !s.did[i] && !passed.has(i) && !(i === BOOK && (s.bookSkip || !deps.runBook))) ?? -1;
 
   // The step to do: the first that is open, or the one that was asked for.
   async function next(asked) {
@@ -402,6 +450,7 @@ export function createRoutine(deps) {
       return nextPuzzle();
     }
     if (stage === QUIZ) return quiz();
+    if (stage === BOOK) return book();
     if (stage === OWN) { if (s.did[stage]) Object.assign(s, { ownAt: 0, ownRight: 0 }); return nextOwn(); }
     const opening = stage === 0, found = opening ? await todaysOpening(deps.road && deps.road()) : await tacticsLine(STAGES[stage]);
     // A stage that is behind gets more than one line; one you open again gets one.
@@ -507,6 +556,16 @@ export function createRoutine(deps) {
       return { say: more && kind === "good" ? "Good set." : pick(AFTER_QUIZ[kind]), more };
     });
     if (!asked) { passed.add(QUIZ); next(); }
+  }
+
+  // The book: one section, read or listened to. Skipped, it is not asked for again today.
+  async function book() {
+    const found = deps.runBook ? await todaysBook() : null;
+    if (!found) { passed.add(BOOK); return next(); }
+    return deps.runBook(found, { ...strip(BOOK),
+      done: () => { if (!s.did[BOOK]) logAttempt("routine", "book", true); delete s.bookSkip; finished(BOOK, bookPicture(found)); },
+      skip: () => { s.bookSkip = true; keepRun(); return next(); },
+      next: () => next() });
   }
 
   function dayDone() {
