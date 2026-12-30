@@ -4536,7 +4536,9 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .routine-board .category:empty { display: none; }
 .rt-page { display: grid; gap: 16px; }
 .rt-page > .card { margin: 0; }
-.rt-steps h2 { margin: 0 0 14px; }
+.rt-steps h2 { margin: 0 0 14px; display: flex; align-items: baseline; justify-content: space-between; }
+.rt-time { color: var(--muted); font-family: var(--body); font-size: 0.86rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.rt-steps .path-tile .rt-min { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rt-steps .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
 .rt-steps .path-tile { padding: 0; border: 0; background: none; text-align: center; }
 .rt-steps .path-tile-pic { margin: 2px 2px 6px; }

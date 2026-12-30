@@ -5,15 +5,15 @@
 // another round. Where it stands is kept for the day. app.js gives every state its action (mountToday). In the Stats the week
 // stands with the steps of today and what in your games each one comes from.
 
-import { STAGES, GAME, OWN, BOOK, didToday, doneToday, halfWay, stepsNow } from "./routine.js?v=20261232u";
-import { PIECES, stillBoard } from "./pieces.js?v=20261232u";
-import { board as picture, LOOK } from "./routineview.js?v=20261232u";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261232u";
-import { siteName } from "./sites.js?v=20261232u";
-import { HABIT } from "./week.js?v=20261232u";
-import { unseen as newRecap } from "./recap.js?v=20261232u";
+import { STAGES, GAME, OWN, BOOK, didToday, doneToday, halfWay, minutesToday, stepsNow } from "./routine.js?v=20261232v";
+import { PIECES, stillBoard } from "./pieces.js?v=20261232v";
+import { board as picture, LOOK } from "./routineview.js?v=20261232v";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261232v";
+import { siteName } from "./sites.js?v=20261232v";
+import { HABIT } from "./week.js?v=20261232v";
+import { unseen as newRecap } from "./recap.js?v=20261232v";
 
-export { HABIT, week, works } from "./week.js?v=20261232u";
+export { HABIT, week, works } from "./week.js?v=20261232v";
 
 const KEY = "chess-coach.today";      // { day, had: games here when you went to play, at, played: a game of today was looked over, more: times you went on after the training }
 const PLAY = { chesscom: "https://www.chess.com/play/online", lichess: "https://lichess.org/" };
@@ -152,7 +152,7 @@ export function todayHtml({ turn: at, week, works, why, pics, site, game, road, 
   // leads to the next part of your game that asks for work, as often as you press it.
   const on = at === "play" && read().played && more, work = more && more.work && more.work.pic;
   const title = at === "train" ? now.part : at === "review" ? `Your game against ${game.opponent || "your opponent"}` : at === "load" ? "Your last game" : on ? partName(more) : "Now play a game";
-  const first = at === "play" && !on ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).filter((i) => Number(i) !== BOOK).length} of ${steps.filter((i) => i !== GAME && i !== BOOK).length} done` : "Today's training"}</small>` : at === "play" ? `<small>${more ? (on ? "More training" : esc(partName(more))) : "One more round"}</small>` : `<small>${siteName(site)}</small>`;
+  const first = at === "play" && !on ? "quiet" : "", small = at === "train" ? `<small>${halfWay() ? `${Object.keys(did).filter((i) => Number(i) !== BOOK).length} of ${steps.filter((i) => i !== GAME && i !== BOOK).length} done` : `${minutesToday().total} min`}</small>` : at === "play" ? `<small>${more ? (on ? "More training" : esc(partName(more))) : "One more round"}</small>` : `<small>${siteName(site)}</small>`;
   return `<div class="td-now">
       <span class="td-board" aria-hidden="true">${at === "review" && game.pic ? stillBoard(game.pic.fen, game.pic.side, game.pic.last) : on && work ? picture(work.uci ? { fen: work.fen, side: work.side, last: [], hits: [work.uci] } : work) : at === "play" || at === "load" ? picture(LOOK[GAME]) : dayPic(now)}</span>
       <div class="td-say">

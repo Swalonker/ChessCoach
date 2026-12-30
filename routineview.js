@@ -9,9 +9,9 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the steps
 
-import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, roundsToday, stepsNow } from "./routine.js?v=20261232u";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261232u";
-import { streak } from "./courses.js?v=20261232u";
+import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, minutesToday, stepsNow } from "./routine.js?v=20261232v";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261232v";
+import { streak } from "./courses.js?v=20261232v";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
@@ -43,25 +43,25 @@ export function drawRoutine(deps) {
   const { view, opening, book } = deps, did = didToday(), s = streak();
   const steps = stepsNow(), at = steps.find((i) => !did[i] && !(i === BOOK && bookSkipped())) ?? -1, over = at < 0 || at === GAME, begun = halfWay() > 0;
   const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : i === OWN && deps.mine ? deps.mine : i === BOOK && book ? bookPicture(book) : LOOK[i]);
-  // A stage that is behind gets more than one line today: the day says how many once it has begun, before that your games and your training.
-  const rounds = roundsToday() || deps.rounds || [], lines = (i) => (rounds[i] > 1 ? `${rounds[i]} lines` : "");
-  const small = (i) => (did[i] ? did[i].word || did[i].name : i === BOOK ? (book ? book.name : "") : i === 0 && opening ? [opening.course.title, lines(i)].filter(Boolean).join(", ") : lines(i));
+  // Every step has its minutes: a stage that is behind in your games gets more of them (routine.js minutesFor).
+  const { mins, total } = minutesToday(deps.shares), time = (i) => (mins[i] ? `${mins[i]} min` : "");
+  const small = (i) => (did[i] ? did[i].word || did[i].name : i === BOOK ? (book ? book.name : "") : i === 0 && opening ? opening.course.title : "");
   const now = at < 0 ? GAME : at, first = now === 0 && opening, reads = now === BOOK && book;
 
   view.innerHTML = `<div class="rt-page">
     <section class="card rt-now pz-half">
       <button class="pz-next" id="routine-board" tabindex="-1" aria-hidden="true">${board(picture(now))}</button>
-      <div class="pz-what"><p class="eyebrow">Daily routine${deps.newTag("routine-tiles")}</p>
+      <div class="pz-what"><p class="eyebrow">Daily routine${deps.newTag("study-session")}</p>
         <h2>${first ? esc(opening.course.title) : reads ? esc(book.title) : over ? "Done for today" : STAGES[now]}</h2>
         ${first ? `<p class="pz-level">${esc(opening.line.name)}</p>` : reads ? `<p class="pz-level">${esc(book.name)}</p>` : ""}</div>
       <button class="btn" id="routine-go">${at < 0 ? "Another round" : over ? "Play a game" : reads ? "Read" : begun ? "Continue" : "Start"}</button>
       ${begun || at === GAME || reads ? `<div class="pz-more">${reads ? `<button class="plan-chip" id="routine-skip">Skip</button>` : ""}${begun || at === GAME ? `<button class="plan-chip" id="routine-new">${begun ? "Start over" : "Another round"}</button>` : ""}</div>` : ""}
     </section>
     <section class="card rt-steps">
-      <h2>Today</h2>
+      <h2>Today<small class="rt-time">${total} min</small></h2>
       <div class="path-tiles">${steps.map((i, k) => `<button class="path-tile${did[i] ? " done" : ""}${i === at ? " next" : ""}" data-step="${i}">
         <span class="path-tile-pic">${board(picture(i))}</span>
-        <b><i class="rt-no" aria-hidden="true">${did[i] ? "✓" : k + 1}</i>${STAGES[i]}${did[i] ? `<span class="unseen">, done</span>` : ""}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}</button>`).join("")}</div>
+        <b><i class="rt-no" aria-hidden="true">${did[i] ? "✓" : k + 1}</i>${STAGES[i]}${did[i] ? `<span class="unseen">, done</span>` : ""}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}${!did[i] && time(i) ? `<small class="rt-min">${time(i)}</small>` : ""}</button>`).join("")}</div>
     </section>
     <section class="card rt-coach">
       <span class="rt-face"><img src="${deps.face}" alt="Coach" width="328" height="322"></span>
