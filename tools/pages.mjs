@@ -49,9 +49,9 @@ export function pages() {
   const books = of("book"), face = (book) => (book.teacher === "morphy" ? null : BOOKS[book.teacher].face);   // of Morphy there are only initials
 
   const main = [
-    { path: "/", name: "Get better at chess", title: "e4c5 chess coach: get better at chess with your own games", picture: "home", kicker: "Chess training",
-      about: "How do you get better at chess? Analyze your Chess.com or Lichess games, see what costs you points and train exactly that. Turn your results into progress.",
-      facts: "Turn your results into progress", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
+    { path: "/", name: "Your online chess school", title: "e4c5 chess school: learn chess from openings to endgames", picture: "home", kicker: "Chess school",
+      about: "Learn to play better chess, step by step: openings, tactics, endgames and the classic chess books, all on a board, with a coach who explains why every move is played.",
+      facts: "Openings, tactics, endgames and books", board: { fen: "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", side: "w", arrows: ["e2e4"], theirs: ["c7c5"] } },
     { path: "/road", name: "Road to 2000", title: "The road to 2000: what to learn at your chess rating · e4c5", picture: "road", kicker: "Quest",
       about: `One path from your first games to a rating of 2000: ${STAGES.reduce((n, stage) => n + stage.stops.length, 0)} stops through openings, tactics, endgames and chess books, in the order to learn them. It starts where your Lichess or Chess.com rating puts you.`,
       facts: "What to learn at your rating", art: "art/recommend-banner-phone.webp" },
