@@ -1320,7 +1320,7 @@ function showBook(book, questions, to = null, at = null) {
     if (!span) return;
     span.classList.add("reading");
     const n = pages.indexOf(span.closest(".book-page"));
-    if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1);
+    if (n >= 0 && n !== cur) show(n, n > cur ? 1 : -1, !began);
     if (tellCue(span)) return;
     if (leaveCue()) began = true;
     showVis(span.dataset.v);
@@ -1655,7 +1655,8 @@ function showBook(book, questions, to = null, at = null) {
     if (to === "hear" && !reader.on) { reader.begun = after ? false : reader.begun; startRead(); }
   };
 
-  const show = (n, dir = 0) => {
+  // `inside`: the voice runs over to this page in the middle of a paragraph, so the board stays with what it tells.
+  const show = (n, dir = 0, inside = false) => {
     cur = Math.min(Math.max(n, 0), pages.length - 1);
     pages.forEach((page, i) => {
       const on = i === cur;
@@ -1664,7 +1665,7 @@ function showBook(book, questions, to = null, at = null) {
       if (on && dir) { void page.offsetWidth; page.classList.add(dir > 0 ? "turn-on" : "turn-back"); }
     });
     timePage();
-    pick();
+    if (!inside || !panel.owner) pick();
     mark();
     const page = pages[cur];
     page.querySelector('[data-flip="-1"]').disabled = cur === 0 && c === 0;
