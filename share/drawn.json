@@ -7,7 +7,7 @@
  "book-lasker-manual": "641c767d05",
  "book-nimzowitsch": "54f36f26a3",
  "book-plan": "33fa2e5a82",
- "books": "6760987308",
+ "books": "504b0a5dc3",
  "coach": "4dd82a3d99",
  "drill": "5b6c009269",
  "e4-starter": "b5177288c6",
@@ -261,5 +261,6 @@
  "tactics-lure": "b865fd63ad",
  "tactics-mates": "5a5ab350f6",
  "tactics-surprise": "80967856fd",
- "winning": "b75d8a07fa"
+ "winning": "b75d8a07fa",
+ "book-engine": "1515e4fb1c"
 }
