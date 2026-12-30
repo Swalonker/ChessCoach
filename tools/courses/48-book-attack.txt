@@ -447,8 +447,8 @@ fen: r2q4/pp3pkp/3prNp1/1b6/4P3/1BB2R2/PPP2PPP/5RK1 b - - 0 21
 source: Nezhmetdinov against Chernikov, Rostov 1962
 | Black goes for the rooks with 21...Be2, and that lets the storm in. 22.Nxh7+ is check from the bishop on c3. The king goes back, 22...Kg8, and the rook comes to the open file, 23.Rh3.
 | The machine sees something faster there, a second knight check on f6. But look how natural White's way is. 23...Re5 24.f4 Bxf1 25.Kxf1 Rc8 26.Bd4 b5 27.Ng5. White is not in a hurry, because Black has nowhere to go.
-21... Be2? {He hunts a rook and opens the door.} 22. Nxh7+ {The bishop on c3 gives the check.} 22... Kg8 23. Rh3 Re5 24. f4 Bxf1 25. Kxf1 Rc8 26. Bd4 b5 27. Ng5 Rc7 28. Bxf7+ {The last pawn.} 28... Rxf7 29. Rh8+ {A rook to win a queen.} 29... Kxh8 30. Nxf7+ Kh7 31. Nxd8 Rxe4 32. Nc6 Rxf4+ 33. Bf2
-| And here is the end of it. 27...Rc7 28.Bxf7+ Rxf7 29.Rh8+. The rook gives itself up, 29...Kxh8, and the knight takes back everything, 30.Nxf7+ Kh7 31.Nxd8. After 31...Rxe4 32.Nc6 Rxf4+ 33.Bf2 White is simply a piece ahead, and Black gave up.
+21... Be2? {He hunts a rook and opens the door.} 22. Nxh7+ {The bishop on c3 gives the check.} 22... Kg8 23. Rh3 Re5 24. f4 Bxf1 25. Kxf1 Rc8 26. Bd4 b5 27. Ng5 Rc7 28. Bxf7+ {The last pawn.} 28... Rxf7 29. Rh8+ {A rook to win a queen.} 29... Kxh8 30. Nxf7+ Kh7 31. Nxd8 Rxe4 32. Nc6 Rxf4+ 33. Ke2
+| And here is the end of it. 27...Rc7 28.Bxf7+ Rxf7 29.Rh8+. The rook gives itself up, 29...Kxh8, and the knight takes back everything, 30.Nxf7+ Kh7 31.Nxd8. After 31...Rxe4 32.Nc6 Rxf4+ 33.Ke2 White is simply a piece ahead, and Black gave up.
 |_ You do not always need a mate to give up your queen. Sometimes a colour is enough.
 
 # The wedge
