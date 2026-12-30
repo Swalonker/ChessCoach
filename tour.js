@@ -22,7 +22,7 @@ const STEPS = [
     board("Endgames", "Few pieces left: how to win", ROAD, [{ uci: "e7e8", color: BLUE }]),
     picture("Books", "The classics, on a board you can play on", "champ-jose-capablanca-s") ] },
   { view: "puzzles", at: "#train-tab", title: "Train", tiles: [
-    board("Puzzles and Woodpecker", "Find the best move, or repeat one set until it sticks", "6k1/5ppp/8/8/8/8/5PPP/3R2K1", [{ uci: "d1d8", color: BLUE }]),
+    board("Puzzles, Woodpecker", "Find the best move", "6k1/5ppp/8/8/8/8/5PPP/3R2K1", [{ uci: "d1d8", color: BLUE }]),
     board("Who is winning?", "White, Black or equal", "r4rk1/ppp2ppp/2n5/4p3/4P3/2NQ4/PPP2PPP/R4RK1"),
     board("Learn the squares", "Find e4 without thinking", "8/8/8/8/8/8/8/8", [{ square: "e4", color: ORANGE }]),
     board("Daily routine", "A short session for today", "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R", [], { last: ["f1", "c4"] }),
