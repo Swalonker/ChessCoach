@@ -1,7 +1,7 @@
 // Two small helpers for what is recommended from your games: the course for an opening you play, and one mistake
 // as a picture.
 
-import { Position } from "./position.js?v=20261232r";
+import { Position } from "./position.js?v=20261232t";
 
 // The opening course for an opening family of your games (strategy.js names), per colour.
 const OPENINGS = [
