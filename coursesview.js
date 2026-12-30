@@ -696,7 +696,7 @@ function showBook(book, questions, to = null, at = null) {
   const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
   // An author with pictures of himself speaking stands larger in the bar, and they take turns while the voice reads.
   const poses = who && course.audio && who.poses, poseFiles = poses ? [...new Set([poses.rest, ...poses.talk, poses.count, poses.rule, poses.board, poses.you, poses.idle].filter(Boolean))] : [];
-  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}">
+  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}${poses && poses.side === "right" ? " right" : ""}">
       ${poses ? `<span class="course-author book-poses" role="img" aria-label="${esc(who.name)}">${poseFiles.map((f) => `<img src="${poses.dir}/${f}.webp?v=${V}" data-pose="${f}" alt=""${f === poses.rest ? ` class="on"` : ""}>`).join("")}</span>`
       : who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
       <span class="book-bar-title"><b>${byName ? `<span class="book-by">${esc(byName)}</span>` : ""}${esc(course.title.slice(byName.length))}</b><small>${esc(where)}</small></span>
