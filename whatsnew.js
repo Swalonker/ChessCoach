@@ -206,6 +206,7 @@ export const NEW = [
   { id: "course-rep-vs-caro", date: "2026-12-29", view: "openings", title: "New opening for White: Against the Caro-Kann, with the mistakes Caro-Kann players make most" },
   { id: "routine-book", date: "2026-12-29", view: "routine", title: "Daily routine: it ends with the next section of your book, which you can skip" },
   { id: "book-quiz", date: "2026-12-30", view: "books", title: "Books: a quiz of six questions ends every chapter and opens the next one; the daily routine brings it too" },
+  { id: "course-book-attack", date: "2026-12-30", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
