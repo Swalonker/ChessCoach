@@ -3,11 +3,11 @@
 // profiles be more customizable ... like a bio and things like this").
 // Everything is chosen by looking: a tap on a picture, and the card at the top shows it at once.
 // What is chosen is the setting chess-coach.profile-look (aboutyou.js), which goes along with the account.
-import { AVATARS, BIO, COVERS, PIECE_NAMES, avatarUrl, coverUrl, faceOf, read, readLook, saveBio, saveLook, shrink } from "./aboutyou.js?v=20261232y";
-import { COACHES } from "./coaches.js?v=20261232y";
-import { OPENINGS } from "./openingsdata.js?v=20261232y";
-import { PIECES, british, stillBoard } from "./pieces.js?v=20261232y";
-import { Chess } from "./chess.js?v=20261232y";
+import { AVATARS, BIO, COVERS, PIECE_NAMES, avatarUrl, coverUrl, faceOf, read, readLook, saveBio, saveLook, shrink } from "./aboutyou.js?v=20261233b";
+import { COACHES } from "./coaches.js?v=20261233b";
+import { OPENINGS } from "./openingsdata.js?v=20261233b";
+import { PIECES, british, stillBoard } from "./pieces.js?v=20261233b";
+import { Chess } from "./chess.js?v=20261233b";
 
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -28,7 +28,7 @@ export function favourites(look) {
   const opening = OPENINGS.find((o) => o.id === look.opening), hero = HEROES.find((c) => c.id === look.champion);
   const tiles = [
     opening && `<figure class="player-fav"><span class="fav-pic fav-board">${openingBoard(opening.id)}</span><figcaption><small>Opening</small>${esc(british(opening.name))}</figcaption></figure>`,
-    hero && `<figure class="player-fav"><span class="fav-pic"><img src="${hero.face}?v=20261232y" alt="" width="200" height="200"></span><figcaption><small>Champion</small>${esc(hero.short)}</figcaption></figure>`,
+    hero && `<figure class="player-fav"><span class="fav-pic"><img src="${hero.face}?v=20261233b" alt="" width="200" height="200"></span><figcaption><small>Champion</small>${esc(hero.short)}</figcaption></figure>`,
     look.piece && `<figure class="player-fav"><span class="fav-pic fav-piece">${PIECES[look.piece.toUpperCase()]}</span><figcaption><small>Piece</small>${PIECE_NAMES[look.piece]}</figcaption></figure>`,
   ].filter(Boolean);
   return tiles.length ? `<div class="player-favs">${tiles.join("")}</div>` : "";
@@ -65,7 +65,7 @@ export function openLook({ then = null, details = null } = {}) {
       <section data-part="bio" hidden><textarea name="bio" rows="5" maxlength="${BIO}" aria-label="Bio" placeholder="A few words about you">${esc(was.bio || "")}</textarea>
         <p class="look-count" aria-hidden="true"></p></section>
       <section data-part="opening" hidden><div class="look-grid boards">${OPENINGS.map((o) => `<button type="button" data-set="opening" data-value="${o.id}" ${pressed(look.opening === o.id)}>${openingBoard(o.id)}<span>${esc(british(o.name))}</span></button>`).join("")}</div></section>
-      <section data-part="champion" hidden><div class="look-grid faces named">${HEROES.map((c) => `<button type="button" data-set="champion" data-value="${c.id}" ${pressed(look.champion === c.id)}><img src="${c.face}?v=20261232y" alt="" width="200" height="200" loading="lazy"><span>${esc(c.short)}</span></button>`).join("")}</div></section>
+      <section data-part="champion" hidden><div class="look-grid faces named">${HEROES.map((c) => `<button type="button" data-set="champion" data-value="${c.id}" ${pressed(look.champion === c.id)}><img src="${c.face}?v=20261233b" alt="" width="200" height="200" loading="lazy"><span>${esc(c.short)}</span></button>`).join("")}</div></section>
       <section data-part="piece" hidden><div class="look-grid pieces">${Object.entries(PIECE_NAMES).map(([p, name]) => `<button type="button" data-set="piece" data-value="${p}" ${pressed(look.piece === p)}>${PIECES[p.toUpperCase()]}<span>${name}</span></button>`).join("")}</div></section>
       <p class="form-error" role="alert" hidden></p>
       <div class="look-foot"><button class="btn quiet" type="button" data-out>Cancel</button><button class="btn" type="submit">Save</button>

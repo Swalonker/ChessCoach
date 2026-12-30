@@ -9,9 +9,9 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the steps
 
-import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, roundsToday, stepsNow } from "./routine.js?v=20261232y";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261232y";
-import { streak } from "./courses.js?v=20261232y";
+import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, roundsToday, stepsNow } from "./routine.js?v=20261233b";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261233b";
+import { streak } from "./courses.js?v=20261233b";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
