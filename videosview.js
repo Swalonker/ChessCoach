@@ -4,8 +4,8 @@
 // app.js passes `deps`: { view, setNav, track, newTag, pic(theme): its small board, setName(theme),
 //   drill(video, next): plays its puzzles, open(id): a video's page or (null) all of them, theme(id): the lesson on Middlegame }
 
-import * as path from "./learnpath.js?v=20261233f";
-import { SERIES, VIDEOS } from "./videosdata.js?v=20261233f";
+import * as path from "./learnpath.js?v=20261233e";
+import { SERIES, VIDEOS } from "./videosdata.js?v=20261233e";
 
 export const DRILL = 5;
 const AREA = "videos";
