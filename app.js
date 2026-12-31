@@ -2428,7 +2428,7 @@ const LEARN = ["openings", "courses", "drill", "middlegame", "endgames", "books"
 const QUEST = ["road", "quest"];      // the two you follow like a journey (Sebastian, 2026-12-25: "a new thing called Quest")
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
-const TRAIN = ["puzzles", "winning", "squares", "routine", "practice", "board", "coach"];
+const TRAIN = ["puzzles", "woodpecker", "winning", "squares", "routine", "practice", "board", "coach"];
 const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["quest-tab", "quest-menu", QUEST]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
@@ -2521,7 +2521,7 @@ function setNav(current, opts) {
 // opened by its address (a course, a book). setNav(null) or setNav(view, { deep: true }) is
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
-const PATHS = { home: "", improve: "improve", recap: "recap", road: "road", puzzles: "puzzles", winning: "winning", drill: "drill", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
+const PATHS = { home: "", improve: "improve", recap: "recap", road: "road", puzzles: "puzzles", woodpecker: "woodpecker", winning: "winning", drill: "drill", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", endgames: "endgames", board: "analysis", coach: "coach",
   quest: "story", scout: "scout", strategy: "strategy", profile: "profile", news: "media", account: "account", settings: "settings" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
@@ -2643,7 +2643,7 @@ function openRoute(r) {
 }
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
-const PAGE_NAMES = { improve: "What to improve", recap: "Your week", road: "Road to 2000", puzzles: "Puzzles", drill: "Opening drill", winning: "Who is winning?", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
+const PAGE_NAMES = { improve: "What to improve", recap: "Your week", road: "Road to 2000", puzzles: "Puzzles", woodpecker: "Woodpecker", drill: "Opening drill", winning: "Who is winning?", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books",
   board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", profile: "Profile", settings: "Settings", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
@@ -10674,6 +10674,7 @@ function showAiOption(on = true) {
 document.querySelector('#nav [data-view="puzzles"]').onclick = () => go(showPuzzles);
 document.querySelector('#nav [data-view="winning"]').onclick = () => go(openWinning);
 document.querySelector('#nav [data-view="squares"]').onclick = () => go(openSquares);
+document.querySelector('#nav [data-view="woodpecker"]').onclick = () => go(openWoodpecker);
 document.querySelector('#nav [data-view="drill"]').onclick = () => go(openDrill);
 document.querySelector('#nav [data-view="road"]').onclick = (e) => go(() => openRoad(Boolean(e)));
 document.querySelector('#nav [data-view="openings"]').onclick = () => go(() => openOpenings());
@@ -10877,6 +10878,16 @@ function openWinning() {
   state.openings = null;
   later(() => import("./winningview.js?v=20261233b").then(async (m) => { await m.load(); return m; }), ({ showWinning }) => showWinning({ view, setNav, track, newTag, buzz, Board, rating: myRating() || 0, peak: puzzlePeak() || 0,
     playOut: (sc) => { window.scrollTo(0, 0); showEndgame({ ...sc, nav: "winning", backLabel: "Back" }); } }), "/winning");
+}
+
+// The Woodpecker page lives in woodpecker.js: one set of Lichess puzzles on what your games ask for, solved seven times.
+function openWoodpecker() {
+  state.puzzle = null;
+  state.replay = null;
+  state.openings = null;
+  later(() => import("./woodpecker.js?v=20261233b").then(async (m) => { await m.load(); return m; }), ({ showWoodpecker }) => showWoodpecker({ view, setNav, track, newTag, Board, askTwice, toast,
+    spots: () => (state.games.length ? weakSpots(state.games) : null), level: puzzleLevel() || 1000,
+    explain: (fen, uci, me) => { return core.sanOf(fen, uci).endsWith("#") ? "Checkmate." : ideas(fen, uci, me).words || `${describe(fen, uci, me).replace(/^./, (c) => c.toUpperCase())}.`; } }), "/woodpecker");
 }
 
 // The Opening drill page lives in opendrill.js: a colour, then one opening after another from the first move.

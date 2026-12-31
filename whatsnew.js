@@ -4,7 +4,7 @@
 // To mark something new in a release, add one entry to the end of NEW below:
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
-//   view  the page it lives on (a data-view of a #nav button: road, puzzles, drill, winning, squares, routine, openings, courses,
+//   view  the page it lives on (a data-view of a #nav button: road, puzzles, woodpecker, drill, winning, squares, routine, openings, courses,
 //         middlegame, endgames, books, quest, board, coach, scout, profile, news; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
@@ -206,6 +206,7 @@ export const NEW = [
   { id: "course-rep-vs-caro", date: "2026-12-29", view: "openings", title: "New opening for White: Against the Caro-Kann, with the mistakes Caro-Kann players make most" },
   { id: "routine-book", date: "2026-12-29", view: "routine", title: "Daily routine: it ends with the next section of your book, which you can skip" },
   { id: "book-quiz", date: "2026-12-30", view: "books", title: "Books: a quiz of six questions ends every chapter and opens the next one; the daily routine brings it too" },
+  { id: "woodpecker", date: "2026-12-30", view: "woodpecker", title: "Woodpecker: one set of puzzles on what your games ask for, solved seven times, faster each round" },
   { id: "course-book-attack", date: "2026-12-30", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
 ];
 
