@@ -216,12 +216,14 @@ export const NEW = [
   { id: "course-book-engine", date: "2026-12-31", view: "books", title: "New book: Think Like an Engine" },
   { id: "course-book-attack", date: "2026-12-31", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
   { id: "warmup", date: "2026-12-30", view: "warmup", title: "Quick warm up, under Scout: your biggest mistakes and the idea against each, right before a game" },
+  { id: "coach-hint-top", date: "2026-12-31", view: "coach", title: "Coach games: a hint on every move, with a circle around the pieces of the three best moves" },
   { id: "study-session", date: "2026-12-31", view: "home", title: "Home: slide to a study session of about 45 minutes, with your book, a whole opening lesson and your own mistakes" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI
 // coach (a last true) show to the accounts that have it.
 const ALSO = [
+  ["2026-12-31", "winning", "Train menu: \"Who is winning?\" and \"Learn the squares\" now sit together under Quiz"],
   ["2026-12-30", "books", "My System: Nimzowitsch stands at the right of the title bar, so he looks and points at the page"],
   ["2026-12-29", "routine", "Daily quiz: \"What is the idea here?\" on crowded positions (a tactic or a plan), then the moves play out; the \"tap the free piece\" question is gone"],
   ["2026-12-29", "winning", "Who is winning? Four levels, yours from your highest puzzle rating. Hard and Expert: a reason of technique decides, and the endings a strong player knows"],
