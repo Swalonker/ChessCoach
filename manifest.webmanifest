@@ -2,7 +2,7 @@
   "id": "/",
   "name": "e4c5",
   "short_name": "e4c5",
-  "description": "Analyze your chess games, see what costs you points and turn your results into progress.",
+  "description": "A chess school: learn openings, tactics, endgames and the classic chess books on a board, with a coach who explains why.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
