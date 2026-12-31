@@ -9,9 +9,9 @@
 //   .rt-coach   the coach's greeting, the week, the switch for the names of the squares
 //   .rt-steps   the steps
 
-import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, roundsToday, stepsNow } from "./routine.js?v=20261233v";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261233v";
-import { streak } from "./courses.js?v=20261233v";
+import { BOOK, GAME, OWN, STAGES, bookPicture, bookSkipped, didToday, greeting, halfWay, linePicture, minutesToday, roundsToday, stepsNow } from "./routine.js?v=20261233w";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261233w";
+import { streak } from "./courses.js?v=20261233w";
 
 const MINE = "#2e9e5b", HITS = "#c94f4f", SPOT = "#e0b93a";
 const FLAME = `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5.1-2.8 6.9C7.6 10.7 6 12.5 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.4-1.1-4.3-2.4-5.6.1 1.5-.4 2.7-1.4 3.4.2-3.9-1-8.5-2.2-11z"/></svg>`;
@@ -78,4 +78,22 @@ export function drawRoutine(deps) {
   if (one("routine-skip")) one("routine-skip").onclick = deps.skip;
   one("routine-squares").onclick = () => one("routine-squares").setAttribute("aria-checked", String(deps.learns()));
   view.querySelector(".rt-steps").onclick = (event) => { const tile = event.target.closest("[data-step]"); if (tile) deps.go(Number(tile.dataset.step)); };
+}
+
+/**
+ * The study session as a side of the home page: its steps with their minutes, and one button. A row starts its own step.
+ * `deps`: { opening, book, mine (as above), shares (adapt.js), why ({ step: what of your games it is about }) }.
+ */
+export function studySide({ opening, book, mine, shares, why = {} }) {
+  const did = didToday(true), steps = stepsNow(true).filter((i) => i !== GAME), { mins, total } = minutesToday(shares);
+  const at = steps.find((i) => !did[i] && !(i === BOOK && bookSkipped(true))) ?? -1, begun = halfWay(true) > 0;
+  const picture = (i) => (did[i] && did[i].fen ? did[i] : i === 0 && opening ? linePicture(opening) : i === OWN && mine ? mine : i === BOOK && book ? bookPicture(book) : LOOK[i]);
+  const small = (i) => (did[i] ? did[i].word || did[i].name : i === BOOK ? book && book.name : i === 0 ? opening && opening.course.title : why[i]) || "";
+  return `<div class="card hs-study">
+    <div class="hs-head"><h2>${at < 0 ? "Done for today" : "Study session"}</h2><span>${total} min</span></div>
+    <ol>${steps.map((i) => `<li><button class="hs-step${did[i] ? " done" : ""}${i === at ? " next" : ""}" data-study="${i}">
+      <span class="hs-pic" aria-hidden="true">${board(picture(i))}</span>
+      <span class="hs-what"><b>${STAGES[i]}</b>${small(i) ? `<small>${esc(small(i))}</small>` : ""}</span>
+      <span class="hs-min">${did[i] ? `✓<span class="unseen"> done</span>` : `${Math.round(mins[i])} min`}</span></button></li>`).join("")}</ol>
+    <button class="btn" data-study="go">${at < 0 ? "Another session" : begun ? "Go on" : "Start studying"}</button></div>`;
 }

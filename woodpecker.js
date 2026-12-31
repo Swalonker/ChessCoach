@@ -17,11 +17,11 @@
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261233v";
-import * as quest from "./quest.js?v=20261233v";
-import { boardRow } from "./pieces.js?v=20261233v";
-import { faceImg } from "./coaches.js?v=20261233v";
-import { logAttempt } from "./traininglog.js?v=20261233v";
+import * as core from "./core.js?v=20261233w";
+import * as quest from "./quest.js?v=20261233w";
+import { boardRow } from "./pieces.js?v=20261233w";
+import { faceImg } from "./coaches.js?v=20261233w";
+import { logAttempt } from "./traininglog.js?v=20261233w";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -477,6 +477,15 @@ export function homeSide() {
     row += Math.ceil(x.days / wide);
     return `<div class="hw-row" style="--n:${wide}" role="img" aria-label="Round ${i + 1}: ${plural(x.days, "day")}${x.done ? `, ${x.done} done` : ""}">${cells}</div>`;
   }).join("");
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233v" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}</div>
-    <div class="hw-low"><div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
+  // A few numbers (Sebastian, 2026-12-31: "what rating your puzzles are, how many you got right, how many you got wrong"):
+  // of the round you are in, or of the last one when this one has not begun.
+  let facts = "";
+  if (d) {
+    const rating = Math.round(d.list.reduce((n, line) => n + Number(line.split("|")[3]), 0) / d.size / 10) * 10;
+    const r = [...d.rounds].reverse().find((x) => x.marks.length), ok = r ? right(r) : 0;
+    facts = `<dl class="hw-facts"><div><dt>${rating}</dt><dd>rating</dd></div>${r ? `<div><dt>${ok}</dt><dd>right</dd></div><div><dt>${r.marks.length - ok}</dt><dd>wrong</dd></div>` : ""}</dl>`;
+  }
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233w" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
+      <p class="hw-what">${d ? `${d.size} puzzles` : "One set of puzzles"}, seven rounds, each twice as fast.</p></div>
+    <div class="hw-low">${facts}<div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }
