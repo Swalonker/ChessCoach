@@ -92,10 +92,15 @@ visit("woodpecker", PHONE, async (page) => {
   await page.locator('[data-wdp="build"]').click();
   await page.locator('[data-wdp="pass"]').click({ timeout: 30000 });
   must((await page.locator("#win-say p").innerText()).length > 15, "no answer after a missed puzzle");
+  await page.waitForTimeout(450);            // Next stands where "I don't see it" was
   await page.locator('[data-wdp="next"]').click();
   await page.waitForFunction(() => /2 of 15 today/.test(document.getElementById("wdp-page").innerText));
+  must(/Rated \d+/.test(await page.locator("#wdp-page .win-line").innerText()), "no rating on a puzzle");
+  await page.waitForTimeout(450);
+  await page.locator('[data-wdp="hint"]').click();
+  must(await page.locator("#arrows circle").count() === 1, "a hint does not ring the piece to move");
   await page.locator('[data-wdp="back"]').click();
-  await page.waitForFunction(() => /1 of 15 today/.test(document.getElementById("wdp-page").innerText));
+  await page.waitForFunction(() => /2 of 15 today/.test(document.getElementById("wdp-page").innerText));
 });
 visit("home slides to the study session and the woodpecker", PHONE, async (page) => {
   await page.goto(at + "/about.html");       // a page without the app, to put a game in

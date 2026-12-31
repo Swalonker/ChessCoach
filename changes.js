@@ -10,12 +10,12 @@
 //
 // How well a part of the game goes (and when to try another approach) is trends() in skills.js.
 
-import { gameMoves } from "./position.js?v=20261233v";
-import { siteOf, speedOf, tag } from "./sites.js?v=20261233v";
-import { openingOf } from "./strategy.js?v=20261233v";
-import { openingCourse } from "./recommend.js?v=20261233v";
-import { attempts } from "./traininglog.js?v=20261233v";
-import { METHODS, newestGames, studied, timeOf } from "./skills.js?v=20261233v";
+import { gameMoves } from "./position.js?v=20261233w";
+import { siteOf, speedOf, tag } from "./sites.js?v=20261233w";
+import { openingOf } from "./strategy.js?v=20261233w";
+import { openingCourse } from "./recommend.js?v=20261233w";
+import { attempts } from "./traininglog.js?v=20261233w";
+import { METHODS, newestGames, studied, timeOf } from "./skills.js?v=20261233w";
 
 const OPENING = 8, FEW = 6;        // moves of the opening, and pieces (no pawns, no kings) from which it is an ending
 const piecesIn = (fen) => (fen.slice(0, fen.indexOf(" ")).match(/[nbrq]/gi) || []).length;

@@ -8,18 +8,20 @@
 //
 // Sebastian, 2026-12-31: "divide the puzzles per day. Because now I'm on day 1 and it says 5 out of 500". So every day has
 // its portion (dayPlan), and that is what you see. Round 1 has no limit. Every later round has a goal in days. There is no clock on a puzzle, only the time it took;
-// a wrong move counts as missed and there are no hints. After a round you rest until tomorrow.
+// a wrong move counts as missed. After a round you rest until tomorrow.
 // Sebastian, 2026-12-31: "I do want to be able to solve the puzzles myself even if I get them wrong." So after a miss the
 // position comes back until you find the move or ask for the answer; only the first go counts, in the score and the time.
+// Later that day: "Add a hint button to the woodpecker puzzles", "And also show what rating they are." The hint is a ring
+// around the piece to move; a puzzle solved with one is not solved from memory, so it counts as missed too.
 //
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261233v";
-import * as quest from "./quest.js?v=20261233v";
-import { boardRow } from "./pieces.js?v=20261233v";
-import { faceImg } from "./coaches.js?v=20261233v";
-import { logAttempt } from "./traininglog.js?v=20261233v";
+import * as core from "./core.js?v=20261233w";
+import * as quest from "./quest.js?v=20261233w";
+import { boardRow } from "./pieces.js?v=20261233w";
+import { faceImg } from "./coaches.js?v=20261233w";
+import { logAttempt } from "./traininglog.js?v=20261233w";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -28,7 +30,7 @@ const A_DAY = 25;                             // minutes a day in the first roun
 const ROUNDS = 7;
 const LONGEST = 10 * 60 * 1000;               // more than this on one puzzle: you were away
 const TOP = 9;                                // boards shown before "All themes"
-const MINE = "#2e9e5b", WRONG = "#c94f4f";
+const MINE = "#2e9e5b", WRONG = "#c94f4f", SPOT = "#e0b93a";
 
 let app = null;
 let size = 250;           // chosen on the first page
@@ -282,19 +284,20 @@ const startOf = (p) => { const fen = core.fenAfter(p.fen, [p.moves[0]]); return 
 const fenNow = () => core.fenAfter(my.fen, my.line.slice(0, my.ply));
 const lastNow = () => squares(my.ply ? my.line[my.ply - 1] : my.p.moves[0]);
 
+const helpButtons = (answer) => `<div class="pair"><button class="btn quiet" data-wdp="hint">Hint</button><button class="btn quiet" data-wdp="pass">${answer}</button></div>`;
 async function solve() {
   const d = drill();
   if (!d || d.over) return page();
   const r = d.rounds[d.at], i = r ? r.marks.length : 0, p = puzzleAt(d, i), s = startOf(p), me = (turn += 1), { share, mine } = dayPlan(d);
-  my = { d, i, p, fen: s.fen, me: s.me, line: p.moves.slice(1), ply: 0, scored: false, told: false, slip: null, ms: 0, since: 0 };
+  my = { d, i, p, fen: s.fen, me: s.me, line: p.moves.slice(1), ply: 0, scored: false, told: false, slip: null, hint: -1, ms: 0, since: 0 };
   app.setNav("woodpecker", { deep: true, tries: ["puzzle", p.id] });
   document.getElementById("app").dataset.view = "puzzle";          // the layout of a board page
   app.view.innerHTML = `<div class="puzzle win wdp" id="wdp-page"><div class="stage">
       <div class="win-top"><div class="run-strip"><button class="run-back" data-wdp="back">&#8249; Woodpecker</button><span></span><span class="run-level">Round ${d.at + 1}</span></div>
         <div class="progress"><div class="track"><i style="width:${Math.min(100, (100 * mine) / share)}%"></i></div><span class="label">${mine < share ? `${mine + 1} of ${share} today` : `${mine + 1} today`}</span></div>
-        <p class="win-line"><b id="wdp-line">${s.me === "w" ? "White" : "Black"} to move</b></p><div class="win-say" id="win-say" hidden></div></div>
+        <p class="win-line"><b id="wdp-line">${s.me === "w" ? "White" : "Black"} to move</b><span class="wdp-rating">Rated ${p.rating}</span></p><div class="win-say" id="win-say" hidden></div></div>
       <div class="board-wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
-    </div><div class="side"><div class="scroll" id="wdp-side"></div><div class="dock"><div id="wdp-dock"><button class="btn quiet" data-wdp="pass">I don't see it</button></div></div></div></div>`;
+    </div><div class="side"><div class="scroll" id="wdp-side"></div><div class="dock"><div id="wdp-dock">${helpButtons("I don't see it")}</div></div></div></div>`;
   el("wdp-page").onclick = pressed;
   window.scrollTo(0, 0);
   // Their last move first, so that you see what changed.
@@ -305,7 +308,17 @@ async function solve() {
 // `wrong`: the move you just tried, in red until you touch the board.
 function ask(wrong) {
   const fen = fenNow();
-  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: lastNow(), brief: wrong ? [{ uci: wrong, color: WRONG }] : [] });
+  app.Board.show({ fen, legal: core.legalMoves(fen), interactive: true, last: lastNow(), brief: wrong ? [{ uci: wrong, color: WRONG }] : [],
+    arrows: my.hint === my.ply ? [{ square: my.line[my.ply].slice(0, 2), color: SPOT }] : [] });
+  el("wdp-dock").querySelector('[data-wdp="hint"]').disabled = my.hint === my.ply;
+}
+function hint() {
+  if (!my || my.told || my.ply % 2 || (!my.scored && !my.since)) return;     // not while their move is being played
+  if (!my.scored) { score(false); el("wdp-line").textContent = "With a hint"; }
+  if (!my.slip) my.slip = { ply: my.ply, uci: null };
+  my.hint = my.ply;
+  el("wdp-dock").innerHTML = helpButtons("Show the answer");
+  ask();
 }
 // The time runs while the page is in view.
 function stopClock() { if (my && my.since) { my.ms += Date.now() - my.since; my.since = 0; } }
@@ -329,7 +342,7 @@ async function played(uci) {
     my.told = true;
     app.Board.react("good");
     el("wdp-line").innerHTML = `<span class="good">Right</span> · ${esc(nameOf(my.p.theme))}`;
-    el("wdp-dock").querySelector(".btn").disabled = true;
+    for (const b of el("wdp-dock").querySelectorAll(".btn")) b.disabled = true;
     await wait(1100);
     if (me === turn && el("wdp-side")) forward();
     return;
@@ -358,17 +371,19 @@ function score(ok) {
 function slip(uci) {
   turn += 1;
   if (!my.scored) score(false);
-  if (!my.slip) my.slip = { ply: my.ply, uci };
+  if (!my.slip || !my.slip.uci) my.slip = { ply: my.ply, uci };
+  my.missed = true;
   my.wrong = { ply: my.ply, uci };
   app.Board.react("bad");
   el("wdp-line").innerHTML = `<span class="bad">Missed</span> · try again`;
-  el("wdp-dock").innerHTML = `<button class="btn quiet" data-wdp="pass">Show the answer</button>`;
+  el("wdp-dock").innerHTML = helpButtons("Show the answer");
   ask(uci);
 }
 // "I don't see it", or "Show the answer" after a wrong move.
 function pass() {
-  if (!my || my.told) return;
+  if (!my || my.told || my.ply % 2) return;
   turn += 1;
+  my.missed = true;
   if (!my.scored) score(false);
   if (!my.wrong || my.wrong.ply !== my.ply) my.wrong = null;
   my.slip = { ply: my.ply, uci: my.wrong && my.wrong.uci };
@@ -380,7 +395,7 @@ function tell(head) {
   my.told = true;
   const answer = my.line[my.ply], words = app.explain(fenNow(), answer, my.me);
   const text = `${head} <b>${esc(core.sanOf(fenNow(), answer))}</b> · ${esc(nameOf(my.p.theme))}. ${esc(words)}`;
-  el("wdp-line").innerHTML = `<span class="bad">Missed</span> · ${esc(nameOf(my.p.theme))}`;
+  el("wdp-line").innerHTML = `${my.missed ? `<span class="bad">Missed</span>` : "With a hint"} · ${esc(nameOf(my.p.theme))}`;
   el("win-say").innerHTML = `${faceImg()}<p>${text}</p>`;
   el("win-say").hidden = false;
   el("wdp-side").innerHTML = `<div class="course-coach routine-say"><div class="course-who"><span class="q-face ai-face">${faceImg()}</span></div><p class="walk-say">${text}</p></div>`;
@@ -410,7 +425,7 @@ function pressed(event) {
   const b = event.target.closest("[data-wdp], [data-wdp-size]");
   if (!b) return;
   if (b.dataset.wdpSize) { size = Number(b.dataset.wdpSize); return page(); }
-  ({ all: () => { all = true; page(); }, build: () => start(b), go: solve, pass, line: showLine, next: forward,
+  ({ all: () => { all = true; page(); }, build: () => start(b), go: solve, hint, pass, line: showLine, next: forward,
     back: () => { page(); window.scrollTo(0, 0); }, fresh: () => {} })[b.dataset.wdp]();
 }
 
@@ -470,7 +485,7 @@ export function homeSide() {
     const r = [...d.rounds].reverse().find((x) => x.marks.length), ok = r ? right(r) : 0;
     facts = `<dl class="hw-facts"><div><dt>${rating}</dt><dd>rating</dd></div>${r ? `<div><dt>${ok}</dt><dd>right</dd></div><div><dt>${r.marks.length - ok}</dt><dd>wrong</dd></div>` : ""}</dl>`;
   }
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233v" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233w" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
       <p class="hw-what">${d ? `${d.size} puzzles` : "One set of puzzles"}, seven rounds, each twice as fast.</p></div>
     <div class="hw-low">${facts}<div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }
