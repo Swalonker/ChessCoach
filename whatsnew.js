@@ -5,7 +5,7 @@
 //   id    a short name, never reused (it is what "seen" is stored under)
 //   date  the day it went live, YYYY-MM-DD; the label goes away by itself DAYS later
 //   view  the page it lives on (a data-view of a #nav button: road, puzzles, woodpecker, drill, winning, squares, routine, openings, courses,
-//         middlegame, endgames, books, quest, board, coach, scout, profile, news; or
+//         middlegame, endgames, books, quest, board, coach, scout, warmup, profile, news; or
 //         home). That menu item and the tab it sits in show "New" until the user opens the page.
 //   title one short line for What's new, where it is listed under its day. Several entries
 //         for one change: give only one of them a title.
@@ -214,6 +214,7 @@ export const NEW = [
   { id: "course-book-every-move", date: "2026-12-31", view: "books", title: "New book: Every Move Has a Reason, eleven whole games read aloud" },
   { id: "course-book-engine", date: "2026-12-31", view: "books", title: "New book: Think Like an Engine" },
   { id: "course-book-attack", date: "2026-12-31", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
+  { id: "warmup", date: "2026-12-30", view: "warmup", title: "Quick warm up, under Scout: your biggest mistakes and the idea against each, right before a game" },
   { id: "study-session", date: "2026-12-31", view: "home", title: "Home: slide to a study session of about 45 minutes, with your book, a whole opening lesson and your own mistakes" },
 ];
 

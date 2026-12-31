@@ -2503,7 +2503,9 @@ const QUEST = ["road", "quest"];      // the two you follow like a journey (Seba
 // The home page belongs to no tab and no menu: the logo opens it.
 // "Your openings" (strategy) left the Train menu (Sebastian, 2026-12-23); the page stays for "See all lessons".
 const TRAIN = ["puzzles", "woodpecker", "winning", "squares", "routine", "practice", "board", "coach"];
-const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["quest-tab", "quest-menu", QUEST]];
+// Where you prepare for a game: the player you are about to face, and a quick warm up on your own mistakes (Sebastian, 2026-12-30).
+const SCOUT = ["scout", "warmup"];
+const MENUS = [["learn-tab", "learn-menu", LEARN], ["train-tab", "train-menu", TRAIN], ["quest-tab", "quest-menu", QUEST], ["scout-tab", "scout-menu", SCOUT]];
 // Pages that will soon ask the engine for a move start it on the way in.
 const ENGINE_VIEWS = ["puzzles", "coach", "routine", "scout"];
 function warmEngine() { state.engine.start().catch(() => {}); }
@@ -2596,7 +2598,7 @@ function setNav(current, opts) {
 // a screen that cannot (a puzzle, a lesson, a game): it keeps the address of the
 // page it came from, and Back returns to that page.
 const PATHS = { home: "", improve: "improve", recap: "recap", road: "road", puzzles: "puzzles", woodpecker: "woodpecker", winning: "winning", drill: "drill", squares: "squares", routine: "routine", openings: "openings", courses: "courses", middlegame: "middlegame", books: "books", videos: "videos", endgames: "endgames", board: "analysis", coach: "coach",
-  quest: "story", scout: "scout", strategy: "strategy", profile: "profile", news: "media", account: "account", settings: "settings" };
+  quest: "story", scout: "scout", warmup: "warmup", strategy: "strategy", profile: "profile", news: "media", account: "account", settings: "settings" };
 const routes = { on: Boolean(window.e4c5Routes) && typeof history.pushState === "function", here: null, waiting: 0, queue: [] };
 function routeOf(pathname) {
   let parts = [];
@@ -2719,7 +2721,7 @@ function openRoute(r) {
 // Where the button at the end of a run, a game or a review leads: the page it was started
 // from (its address is still there), under the name the menus use. The home page has no name in them.
 const PAGE_NAMES = { improve: "What to improve", recap: "Your week", road: "Road to 2000", puzzles: "Puzzles", woodpecker: "Woodpecker", drill: "Opening drill", winning: "Who is winning?", squares: "Learn the squares", routine: "Daily routine", openings: "Openings", courses: "Opening courses", middlegame: "Middlegame", endgames: "Endgames", books: "Books", videos: "Videos",
-  board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", strategy: "Your openings", profile: "Profile", settings: "Settings", news: "Media" };
+  board: "Analysis board", coach: "Coach", quest: "Story", scout: "Scout", warmup: "Quick warm up", strategy: "Your openings", profile: "Profile", settings: "Settings", news: "Media" };
 function cameFrom() {
   const from = routes.on ? routes.here : null, name = from && PAGE_NAMES[from.view];
   if (!name) return { label: "Back", go: showHome };
@@ -10773,6 +10775,7 @@ document.querySelector('#nav [data-view="profile"]').onclick = () => go(showProf
 document.querySelector('#nav [data-view="news"]').onclick = () => go(showNews);
 document.querySelector('#nav [data-view="bots"]').onclick = () => go(openBots);
 document.querySelector('#nav [data-view="scout"]').onclick = () => go(openScout);
+document.querySelector('#nav [data-view="warmup"]').onclick = () => go(openWarmup);
 document.querySelector('#nav [data-view="coach"]').onclick = () => go(showCoachSetup);
 document.querySelector('#nav [data-view="quest"]').onclick = () => go(() => showQuest());
 
@@ -11336,6 +11339,18 @@ function openScout() {
     view, setNav, download, canFetch, toast, miniBoard, INK, track,
     withEngines,
   }), "/scout");
+}
+
+// The Quick warm up lives in warmup.js: your own biggest mistakes and the ideas against them, right before a game.
+function openWarmup() {
+  state.puzzle = null;
+  state.replay = null;
+  later(() => import("./warmup.js?v=20261233s"), ({ showWarmup }) => showWarmup({
+    view, setNav, track, miniBoard, INK, noGames, wireNoGames,
+    games: () => (tooFewGames() ? [] : state.games), spots: weakSpots,
+    habit: () => (knownHabits() || { list: [] }).list[0] || null,
+    drill: (ids) => startDrill(ids, "Quick warm up"),
+  }), "/warmup");
 }
 
 (async function boot() {
