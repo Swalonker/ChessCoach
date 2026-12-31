@@ -4,10 +4,10 @@
 // showAccount({view, setNav, toast, gameCount}) draws the page into `view` and
 // keeps it up to date while it is showing.
 
-import * as account from "./account.js?v=20261233r";
-import { LEVELS, strength } from "./passwords.js?v=20261233r";
-import { drawConnected, serviceButtons, whyNot } from "./connected.js?v=20261233r";
-import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261233r";
+import * as account from "./account.js?v=20261233u";
+import { LEVELS, strength } from "./passwords.js?v=20261233u";
+import { drawConnected, serviceButtons, whyNot } from "./connected.js?v=20261233u";
+import { aboutCard, smallFace, wireCard } from "./aboutyou.js?v=20261233u";
 
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) =>

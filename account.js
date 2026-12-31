@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261233r";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261233u";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
