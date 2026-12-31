@@ -15,11 +15,11 @@
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261233r";
-import * as quest from "./quest.js?v=20261233r";
-import { boardRow } from "./pieces.js?v=20261233r";
-import { faceImg } from "./coaches.js?v=20261233r";
-import { logAttempt } from "./traininglog.js?v=20261233r";
+import * as core from "./core.js?v=20261233s";
+import * as quest from "./quest.js?v=20261233s";
+import { boardRow } from "./pieces.js?v=20261233s";
+import { faceImg } from "./coaches.js?v=20261233s";
+import { logAttempt } from "./traininglog.js?v=20261233s";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -462,6 +462,6 @@ export function homeSide() {
     row += Math.ceil(x.days / wide);
     return `<div class="hw-row" style="--n:${wide}" role="img" aria-label="Round ${i + 1}: ${plural(x.days, "day")}${x.done ? `, ${x.done} done` : ""}">${cells}</div>`;
   }).join("");
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233r" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}</div>
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233s" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}</div>
     <div class="hw-low"><div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }
