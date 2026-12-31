@@ -11,16 +11,16 @@
 // A lesson is a screen below Puzzles like the Weak spots page; it has no address of its own. The page shell
 // (numbered steps, what is done) is learnpath.js, the board beside the coach is that of the tactics path.
 
-import * as path from "./learnpath.js?v=20261233d";
-import { Position } from "./position.js?v=20261233d";
-import { legalMoves } from "./core.js?v=20261233d";
-import { dayText, miniArrow, stillBoard } from "./pieces.js?v=20261233d";
-import { habitsSoon, examplesOf, framesOf, pictureOf, sceneOf, strikes } from "./habits.js?v=20261233d";
-import { USUAL } from "./habitsusual.js?v=20261233d";
-import { newTag } from "./whatsnew.js?v=20261233d";
-import { faceImg } from "./coaches.js?v=20261233d";
+import * as path from "./learnpath.js?v=20261233c";
+import { Position } from "./position.js?v=20261233c";
+import { legalMoves } from "./core.js?v=20261233c";
+import { dayText, miniArrow, stillBoard } from "./pieces.js?v=20261233c";
+import { habitsSoon, examplesOf, framesOf, pictureOf, sceneOf, strikes } from "./habits.js?v=20261233c";
+import { USUAL } from "./habitsusual.js?v=20261233c";
+import { newTag } from "./whatsnew.js?v=20261233c";
+import { faceImg } from "./coaches.js?v=20261233c";
 
-const V = "20261233d";
+const V = "20261233c";
 const AREA = "habits";        // the name of these lessons in learnpath.js
 const THEIRS = "#e8913a", THREAT = "#d1524b", MINE = "#2e9e5b", SLIP = "#c94f4f", REPLY = "#d9a441", SPOT = "#e0b93a";
 const GOOD = "#74b37d";       // a good move that is not the best one (the Good badge of core.js)
