@@ -4,23 +4,23 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261233e";
-import * as core from "./core.js?v=20261233e";
-import * as account from "./account.js?v=20261233e";
-import * as aiCoach from "./coachaccess.js?v=20261233e";
-import { BOOKS } from "./authors.js?v=20261233e";
-import { faceImg } from "./coaches.js?v=20261233e";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261233e";
-import { boardSay as onBoard } from "./boardsay.js?v=20261233e";
-import { logAttempt } from "./traininglog.js?v=20261233e";
-import { routineStrip } from "./routine.js?v=20261233e";
-import { asides, follow } from "./bookfollow.js?v=20261233e";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261233e";
-import * as bookEdits from "./bookedits.js?v=20261233e";
-import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261233e";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261233e";
+import { OPENINGS } from "./openingsdata.js?v=20261233f";
+import * as core from "./core.js?v=20261233f";
+import * as account from "./account.js?v=20261233f";
+import * as aiCoach from "./coachaccess.js?v=20261233f";
+import { BOOKS } from "./authors.js?v=20261233f";
+import { faceImg } from "./coaches.js?v=20261233f";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261233f";
+import { boardSay as onBoard } from "./boardsay.js?v=20261233f";
+import { logAttempt } from "./traininglog.js?v=20261233f";
+import { routineStrip } from "./routine.js?v=20261233f";
+import { asides, follow } from "./bookfollow.js?v=20261233f";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261233f";
+import * as bookEdits from "./bookedits.js?v=20261233f";
+import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261233f";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261233f";
 
-const V = "20261233e";
+const V = "20261233f";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -554,6 +554,7 @@ const BOOK_KINDS = [
   { id: "tactics", name: "Tactics", icon: "Q", books: ["book-lasker-manual"] },
   { id: "strategy", name: "Strategy", icon: "B", books: ["book-every-move", "book-plan", "book-nimzowitsch"] },
   { id: "endgames", name: "Endgames", icon: "R", books: ["book-endgame", "book-capablanca"] },
+  { id: "games", name: "Games", icon: "K", books: ["book-fischer"] },
 ];
 /** The Books page: every book, on its own (Learn menu). */
 export async function showBooks(deps) {
@@ -637,7 +638,7 @@ const WAY = "chess-coach.book-way";              // "listen" | "read"
 const listens = () => { let way = null; try { way = localStorage.getItem(WAY); } catch (e) { /* private mode */ } return way ? way === "listen" : account.known(); };
 const keepWay = (mode) => { try { localStorage.setItem(WAY, mode === "hear" ? "listen" : "read"); } catch (e) { /* private mode */ } };
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261233e");
+const editorCode = () => import("./bookeditor.js?v=20261233f");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2418,7 +2419,7 @@ function bookTests(course, from, to, c) {
 async function bookQuiz(course, questions, ch, next) {
   const list = chapterQuiz(course, ch);
   if (list.length < LEAST) return;
-  const { runList } = await import("./dailyquiz.js?v=20261233e");
+  const { runList } = await import("./dailyquiz.js?v=20261233f");
   const who = BOOKS[course.teacher], here = app.view.querySelector("#book-stage");
   if (!here) return;                                   // the book was left meanwhile
   window.scrollTo(0, 0);
