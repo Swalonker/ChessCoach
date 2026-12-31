@@ -17,6 +17,7 @@ import { SCENARIOS } from "../endgames.js";
 import { OPENINGS } from "../openingsdata.js";
 import { STAGES } from "../roaddata.js";
 import { THEMES } from "../tacticsdata.js";
+import { SERIES, VIDEOS } from "../videosdata.js";
 import { Chess } from "../chess.js";
 
 const read = (file) => JSON.parse(readFileSync(new URL("../" + file, import.meta.url), "utf8"));
@@ -68,12 +69,18 @@ export function pages() {
       about: `${books.length} chess books to play through in reading order, from ${books[0].title} to ${books.at(-1).title}. Every position in them is on the board.`,
       facts: `${books.length} chess books on a board`, board: cover((books.find((c) => c.id === "book-nimzowitsch") || books[0]).id),
       faces: [...new Set(books.map(face).filter(Boolean))].slice(0, 6) },
+    { path: "/videos", name: "Videos", title: "Chess video lessons with drills · e4c5", picture: "videos", kicker: "Learn",
+      about: `${VIDEOS.length} video lessons by chess teachers on tactics and on how to think in a game. After each one you solve puzzles on what it showed.`,
+      facts: "Watch a lesson, solve its puzzles", board: example(tile("fork")) },
     { path: "/story", name: "Story", title: "Chess history, one champion at a time · e4c5", picture: "story", kicker: "Chess history",
       about: "Travel through chess history and learn from the world champions, from Steinitz to Fischer: their openings, their endgames and their best ideas.",
       facts: "One champion at a time", art: "art/scene-1-1.webp" },
     { path: "/puzzles", name: "Puzzles", title: "Chess puzzles by theme · e4c5", picture: "puzzles", kicker: "Train",
       about: `${count(Math.floor(packs.puzzles / 1000) * 1000)} chess puzzles from Lichess by theme and at your level, beside the ones from your own games.`,
       facts: `${count(Math.floor(packs.puzzles / 1000) * 1000)} by theme, at your level`, board: example(tile("sacrifice")) },
+    { path: "/woodpecker", name: "Woodpecker", title: "Woodpecker method: one set of chess puzzles, seven rounds · e4c5", picture: "woodpecker", kicker: "Train",
+      about: "100, 250 or 500 chess puzzles on the tactics your own games ask for. Solve the same set seven times, each round in half the days.",
+      facts: "One set, seven rounds, faster each time", board: example(tile("fork")) },
     { path: "/drill", name: "Opening drill", title: "Opening drill: play your openings from memory · e4c5", picture: "drill", kicker: "Train",
       about: "Pick White or Black and play one opening after another from the first move. Only the right move plays, and the coach says why.",
       facts: "White or Black, six openings a round", board: { fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", side: "w", last: ["b8", "c6"] } },
@@ -177,11 +184,16 @@ export function pages() {
       board: { fen: chess.fen(), side: o.side, last: [last.from, last.to], arrows: mine ? arrow : [], theirs: mine ? [] : arrow } };
   };
 
+  // A video lesson: the board of its puzzles.
+  const video = (v) => ({ path: `/videos/${v.id}`, name: v.title, title: `${v.title}: chess video lesson · e4c5`, picture: `video-${v.id}`, kicker: "Video lesson", facts: v.by,
+    about: `${v.title}, a video lesson by ${v.by} (${v.on}). Then solve puzzles on it at your level. Part ${SERIES.find((s) => s.videos.includes(v)).videos.indexOf(v) + 1} of “${SERIES.find((s) => s.videos.includes(v)).name}”.`,
+    board: example(tile(v.pic || v.set)) });
+
   const all = [...main, ...OPENINGS.map(opening), ...THEMES.map(tactic),
     { path: "/middlegame/plans", name: "Middlegame plans", title: "Chess middlegame plans by pawn structure · e4c5", picture: "plans", kicker: "Learn", facts: "Read the pawns, find the plan",
       about: "What to do when the opening is over: read the pawn structure, find your plan, and see it as arrows and heat maps counted from games of strong players.", board: plan(plans.list[0]).board },
     ...plans.list.map(plan),
-    ...SCENARIOS.map(ending),
+    ...SCENARIOS.map(ending), ...VIDEOS.map(video),
     ...courses.map(course), ...themes.flatMap((g) => g.tiles.map((t) => theme(g, t))),
     { path: "/puzzles/mixed", name: "Mixed puzzles", title: "Mixed chess puzzles · e4c5", picture: "puzzles", kicker: "Train", board: example(tile("sacrifice")), facts: main.find((p) => p.path === "/puzzles").facts,
       about: "Chess puzzles from every theme, one after the other. They start at your level and get harder as you solve them." }];

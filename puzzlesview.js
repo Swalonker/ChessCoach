@@ -195,6 +195,8 @@ function picture(tile, group, deps) {
   if (group.id === "openings") return deps.stillBoard(tile.fen, side, [tile.move.slice(0, 2), tile.move.slice(2, 4)]);
   return board(deps, tile.fen, side, [...(tile.hits || []).map((u) => [u, HITS]), [tile.move, KEY_MOVE]]);
 }
+/** The board that stands for a theme, by its key. */
+export const themePic = (key, deps) => { const group = groups.find((g) => g.tiles.some((t) => t.key === key)); return picture(group.tiles.find((t) => t.key === key), group, deps); };
 const board = (deps, fen, side, arrows) => `${deps.stillBoard(fen, side)}<svg class="mini-arrows" viewBox="0 0 8 8">${arrows.map(([u, c]) => arrow(u, c, side === "b")).join("")}</svg>`;
 /** A position of yours with the move you played in red. */
 export const slipBoard = (deps, fen, side, uci) => board(deps, fen, side, [[uci, HITS]]);

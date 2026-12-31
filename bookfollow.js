@@ -49,9 +49,11 @@ const stops = (t) => /[,.!?:;]['”’")]*$/.test(t) && !/^\d+\.+$/.test(t);
  * paras: the example's paragraphs in reading order, each { raw: its words, mv: per word the ply a
  * move in notation names (0 for none), after: true for the text after the moves }. moves: the
  * game's moves ({ san, uci }). fens: the position before each move, and after the last one.
+ * para.skip: per word, true where a move belongs to a side line (asides), not to the game. side: the moves
+ * are a side line, which a text tells with "if" and "would" and "not".
  * Returns { plies: per paragraph, per word, the ply the board should show; anchors: what was found }.
  */
-export function follow(paras, moves, fens, { ramp = 16 } = {}) {
+export function follow(paras, moves, fens, { ramp = 16, side = false } = {}) {
   const n = moves.length;
   const start = fens[0].split(" "), first = Number(start[5]) || 1, black = start[1] === "b" ? 1 : 0;
   const boards = [];
@@ -78,6 +80,7 @@ export function follow(paras, moves, fens, { ramp = 16 } = {}) {
   // A sentence that only supposes ("If White takes on d5...", "Black would lose a pawn") is not the game.
   const iffy = paras.map((para) => {
     const t = para.raw.map(plain), out = new Array(t.length).fill(false);
+    if (side) return out;
     for (let a = 0; a < t.length;) {
       let b = a;
       while (b < t.length - 1 && !full(para.raw[b])) b++;
@@ -96,7 +99,7 @@ export function follow(paras, moves, fens, { ramp = 16 } = {}) {
       if (k && ends(raw[k - 1])) from = k;
       const maybe = iffy[p][k];
       const back = (j) => (k - j >= from ? t[k - j] : "");
-      const before = (span, set) => { for (let j = 1; j <= span; j++) if (set.has(back(j))) return true; return false; };
+      const before = (span, set) => { if (side && set === NOT) return false; for (let j = 1; j <= span; j++) if (set.has(back(j))) return true; return false; };
       // The next few words, up to a comma: "takes the knight", "wins the pawn back".
       const next = [];
       if (!stops(raw[k])) for (let j = k + 1; j < Math.min(k + 6, raw.length); j++) { next.push(t[j]); if (stops(raw[j])) break; }
@@ -118,7 +121,8 @@ export function follow(paras, moves, fens, { ramp = 16 } = {}) {
       const w = t[k];
       const sq = raw[k].match(SQUARE), ft = !sq && raw[k].match(FROM_TO), san = !sq && !ft && !para.mv[k] && raw[k].match(SAN), file = !sq && fileOf(raw[k]);
       const num = (x) => (/^\d+$/.test(x) ? Number(x) : NUMBER[x] || 0);
-      if (para.mv[k]) got(para.mv[k], "named");
+      if (para.skip && para.skip[k]) { /* a side line plays on the board here */ }
+      else if (para.mv[k]) got(para.mv[k], "named");
       else if ((w === "position" && /^(first|starting|start|original|initial)$/.test(back(1))) || (w === "start" && back(1) === "the" && /^(from|at)$/.test(back(2)))) {
         if (cur !== 0) got(0, "start");                // "in the first position", "from the start"
       }
@@ -282,4 +286,114 @@ export function follow(paras, moves, fens, { ramp = 16 } = {}) {
     plies.push(row);
   }
   return { plies, anchors };
+}
+
+// ---- the moves that were not played
+// "Not 6.Kc6, because then Kd8", "if now 3...Kb4, there follows 4.Kd3": the board plays those too, from
+// the position they start in, while the voice names them, and goes back to the game when that sentence is over.
+
+const MOVE = /^[("“‘'\[]*(?:(\d+)(\.\.\.|\.))?(?:\.\.\.)?([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=?[QRBN])?|[a-h][1-8](?:=?[QRBN])?|O-O(?:-O)?|0-0(?:-0)?)[+#]?[!?]*[.,;:!?)”"’'\]]*$/;
+const absPly = (fen) => { const f = fen.split(" "); return ((Number(f[5]) || 1) - 1) * 2 + (f[1] === "b" ? 1 : 0); };
+const bareSan = (san) => san.replace(/[+#!?=]/g, "");
+
+/**
+ * raw: a paragraph's words. mv: per word, the ply of the game a numbered move names (0 for none).
+ * plies: per word, the ply the board is at in the game (follow). game: { moves, fens }, or null for a text
+ * outside a game. hints: the side lines printed right after the paragraph, each { fens, moves }.
+ * play(fen, san) -> { uci, san, fen } or null when that move is not legal there.
+ * Returns per word null (the game) or { line, at }: line = { fens, moves }, a side line shared by the
+ * words that tell it, and the ply of it the board shows; `told` marks the word that names a move.
+ */
+const FIRST = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+export function asides({ raw, mv = [], plies = [], game = null, hints = [], play }) {
+  const n = raw.length, out = new Array(n).fill(null), hit = [];
+  const zero = game ? absPly(game.fens[0]) : 0;
+  const isGame = (ply, san) => !!game && !!game.moves[ply] && bareSan(game.moves[ply].san) === bareSan(san);
+  let line = null, last = -1;                          // the side line the text is in, and the word of its last move
+  let start = 0;                                       // where the sentence began
+  let base = null, from = 0;                           // "back to the position after h4": the text stays there
+  const extend = (from, keep, san) => {                // `from` up to its ply `keep`, and then `san`
+    const m = play(from.fens[keep], san);
+    return m && { fens: [...from.fens.slice(0, keep + 1), m.fen], moves: [...from.moves.slice(0, keep), { san: m.san, uci: m.uci }], flip: !!from.flip };
+  };
+  // The same with the other side to move: "that threatens Qxh7", "White cannot stop Ke4".
+  const flipped = (from, keep, san) => {
+    const f = (from.fens[keep] || "").split(" ");
+    if (f.length < 4) return null;
+    f[1] = f[1] === "w" ? "b" : "w"; f[3] = "-";
+    return extend({ fens: [...from.fens.slice(0, keep), f.join(" ")], moves: from.moves.slice(0, keep), flip: true }, keep, san);
+  };
+  const moveAt = (k) => { const m = raw[k] && raw[k].match(MOVE); return m && !m[1] ? m[3].replace(/0/g, "O") : null; };
+  const atGame = (ply, san) => {
+    if (!game || ply < 0 || ply > game.moves.length || isGame(ply, san)) return null;
+    return extend({ fens: [game.fens[ply]], moves: [] }, 0, san);
+  };
+  for (let k = 0; k < n; k++) {
+    if (k && full(raw[k - 1])) start = k;
+    const m = raw[k].match(MOVE);
+    if (!m) continue;
+    const san = m[3].replace(/0/g, "O"), abs = m[1] ? (Number(m[1]) - 1) * 2 + (m[2] === "..." ? 1 : 0) : null, pawn = /^[a-h][1-8]$/.test(san);
+    const near = line && last >= start, next = line && last >= k - 1;      // the line goes on in this sentence; the word before was its move
+    let to = null;
+    if (abs !== null) {
+      // Numbered: the line goes on, or turns off at an earlier move of it; or it is a printed line; or it leaves the game there.
+      const p = line ? abs - absPly(line.fens[0]) : -1;
+      // A number that is the game's next move too belongs to the line only while the line runs on into it.
+      const after = moveAt(k + 1), mine = mv[k] && !(after && !isGame(mv[k], after));
+      const closed = line && raw.slice(last, k).some((x) => /[);]$/.test(x));
+      if (line && p >= 1 && p <= line.moves.length && (mine ? near && !closed : near || (mv[k] && last >= 0))) to = extend(line, p, san);
+      if (to && after && !play(to.fens[to.fens.length - 1], after) && mv[k]) to = null;
+      if (!to && mv[k]) { line = null; continue; }
+      if (!to) for (const h of hints) { const i = abs - absPly(h.fens[0]); if (i >= 0 && h.moves[i] && bareSan(h.moves[i].san) === bareSan(san)) { to = { fens: h.fens.slice(0, i + 2), moves: h.moves.slice(0, i + 1) }; break; } }
+      if (!to && line && p >= 1 && p <= line.moves.length) to = extend(line, p, san);
+      if (!to) to = atGame(abs - zero, san);
+      // "1.e4 e5 2.Nf3": from the first position, in a text about another one.
+      if (abs === 0 && (!to || (after && !play(to.fens[to.fens.length - 1], after)))) { const o = extend({ fens: [FIRST], moves: [] }, 0, san); if (o && (!after || play(o.fens[1], after))) to = o; }
+    } else {
+      // "either Be7, or Bc5": in the place of the one before.
+      if (near && line.moves.length && /^n?or$/.test(plain(raw[k - 1]))) to = extend(line, line.moves.length - 1, san);
+      if (!to && (next || (near && !pawn))) to = extend(line, line.moves.length, san) || (pawn || mv[k] ? null : flipped(line, line.moves.length, san));
+      if (!to && mv[k]) { line = null; continue; }
+      if (!to && pawn && !/^(not|then|if|play|plays|played|playing|and|by|after|with|is|was|move|instead)$/.test(plain(raw[k - 1]))) continue;      // "e4": a square
+      if (!to) { const h = hints.find((x) => x.moves[0] && bareSan(x.moves[0].san) === bareSan(san)); if (h) to = { fens: h.fens.slice(0, 2), moves: h.moves.slice(0, 1) }; }
+      if (!to && pawn) continue;
+      if (!to && game) {
+        const now = plies[k] || 0;
+        // The game's own move, soon: follow() plays it.
+        if ([-1, 0, 1, 2, 3].some((d) => isGame(now + d, san))) { line = null; continue; }
+        if (near) continue;                            // the line does not go on so: it stays as it is
+        // The side the text spoke of last moves: "White should not push at once. First Nd5".
+        let who = "";
+        for (let j = k - 1, dots = 0; j >= 0 && !who && dots < 3; j--) { if (full(raw[j])) dots++; const w = /[’']s\W*$/.test(raw[j]) ? "" : plain(raw[j]); if (w === "white") who = "w"; else if (w === "black") who = "b"; }
+        const there = base && [extend(base, base.moves.length, san), flipped(base, base.moves.length, san)].filter(Boolean);
+        const tries = base ? there : [0, -1, 1].map((d) => atGame(now + d, san)).filter(Boolean);
+        to = tries.find((x) => !who || x.fens[x.moves.length - 1].split(" ")[1] === who) || null;
+        if (!to && !base && who && game.fens[now] && game.fens[now].split(" ")[1] !== who) to = flipped({ fens: [game.fens[now]], moves: [] }, 0, san);
+        if (!to) to = tries[0] || null;
+        // A threat: the move of the side that is not to move.
+        if (!to && game.fens[now]) to = flipped({ fens: [game.fens[now]], moves: [] }, 0, san);
+      }
+    }
+    if (!to) continue;
+    line = to; last = k;
+    hit.push({ k, line: to });
+    if (plain(raw[k - 1]) === "after" && plain(raw[k - 2]) === "position") { base = to; from = k; }
+    else if (abs !== null) base = null;
+  }
+  // The words between two moves of one line keep it on the board; its last move stays until the sentence ends.
+  const same = (a, b) => a.fens[0] === b.fens[0] && a.moves.every((x, i) => b.moves[i] && b.moves[i].uci === x.uci);
+  for (const h of hit) h.at = h.line.moves.length;
+  for (let i = hit.length - 2; i >= 0; i--) if (same(hit[i].line, hit[i + 1].line)) hit[i].line = hit[i + 1].line;      // one line, told move by move
+  hit.forEach((h, i) => {
+    let end = h.k;
+    while (end < n - 1 && !full(raw[end])) end++;
+    const next = hit[i + 1];
+    if (next && h.line === next.line) { let g = 0; for (let j = h.k; j < next.k; j++) if (full(raw[j])) g++; if (g <= 1) end = next.k - 1; }
+    for (let j = h.k; j <= end && (!next || j < next.k); j++) out[j] = { line: h.line, at: h.at, told: j === h.k };
+    // The position it starts in comes a few words before its first move.
+    const prev = hit[i - 1];
+    if (!prev || prev.line !== h.line) for (let j = h.k - 1; j >= Math.max(0, h.k - 3) && !(j > 0 && full(raw[j])) && !(prev && j <= prev.k + 1) && !mv[j]; j--) out[j] = { line: h.line, at: h.at - 1, told: false };
+  });
+  if (base) { const at = base.moves.length; for (let j = from; j < n && !mv[j]; j++) if (!out[j]) out[j] = { line: base, at, told: false }; }
+  return out;
 }
