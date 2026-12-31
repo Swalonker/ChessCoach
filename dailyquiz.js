@@ -17,17 +17,17 @@
 // face, buzz, legalMoves, fenAfter, sanOf, pack(theme, level), ready(puzzle),
 // words(fen, uci, me) }.
 
-import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261233u";
-import { boardRow, stillBoard } from "./pieces.js?v=20261233u";
-import { logAttempt } from "./traininglog.js?v=20261233u";
-import { marks } from "./tacticread.js?v=20261233u";
-import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261233u";
-import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261233u";
-import { Position } from "./position.js?v=20261233u";
-import { planOf } from "./planskinds.js?v=20261233u";
-import { readQuestion as bookAbout } from "./bookquiz.js?v=20261233u";
+import { loadCourse, loadIndex, loadQuiz, known, quizPick, answered, START } from "./courses.js?v=20261233v";
+import { boardRow, stillBoard } from "./pieces.js?v=20261233v";
+import { logAttempt } from "./traininglog.js?v=20261233v";
+import { marks } from "./tacticread.js?v=20261233v";
+import { ALL, askSquare, markSquare, squaresKnown } from "./squaresview.js?v=20261233v";
+import { CHOICES, marksOf, remember, winningQuestions } from "./winning.js?v=20261233v";
+import { Position } from "./position.js?v=20261233v";
+import { planOf } from "./planskinds.js?v=20261233v";
+import { readQuestion as bookAbout } from "./bookquiz.js?v=20261233v";
 
-const V = "20261233u";
+const V = "20261233v";
 const KEY = "chess-coach.daily-quiz";    // { missed: [{ q (the question), t }], seen: { id: when } }
 export const SIZE = 8;
 const KEEP = 20, SEEN = 200, BACK = 2;   // missed questions kept, questions remembered, missed ones asked again per day

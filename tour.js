@@ -2,9 +2,9 @@
 // opens the page behind it, rings its tab, and says in small pictures what is under it. The last step asks where to start.
 //   startTour(app)  app: go(view) opens a page, start: { games, lines, road } do what the last step offers,
 //                   hasGames, track, done() (closed on the way)
-import { boardRow } from "./pieces.js?v=20261233u";
+import { boardRow } from "./pieces.js?v=20261233v";
 
-const V = "20261233u";
+const V = "20261233v";
 const BLUE = "#5b9ae0", ORANGE = "#e9963e", GREEN = "#74b37d";
 const board = (name, what, fen, marks = [], more = {}) => ({ fen: `${fen} w - - 0 1`, side: "w", marks, word: `<b>${name}</b>${what}`, ...more });
 const picture = (name, what, src) => ({ src, name, what });
@@ -32,8 +32,9 @@ const STEPS = [
   { view: "road", at: "#quest-tab", title: "Quest", tiles: [
     board("Road to 2000", "What to learn next, step by step, up to a rating of 2000", ROAD, [{ uci: "e7e8", color: BLUE }]),
     picture("Story", "Travel through chess history and learn from every champion", "champ-wilhelm-steinitz") ] },
-  { view: "scout", at: '#nav > [data-view="scout"]', title: "Scout", tiles: [
-    board("Know your opponent", "Type a username and see which openings that player plays and where they go wrong.", "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR", [{ uci: "c1f4", color: ORANGE }], { side: "b" }) ] },
+  { view: "scout", at: "#scout-tab", title: "Scout", tiles: [
+    board("Know your opponent", "Type a username and see which openings that player plays and where they go wrong.", "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR", [{ uci: "c1f4", color: ORANGE }], { side: "b" }),
+    board("Quick warm up", "Right before a game: your own biggest mistakes, and the idea against each.", "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR", [{ uci: "g8f6", color: "#c94f4f" }, { uci: "g7g6", color: GREEN }], { side: "b" }) ] },
   { view: "profile", at: '#nav > [data-view="profile"]', title: "Profile", tiles: [
     picture("How you play", "Your rating in every part of the game, your habits, and the champion you play like. It fills up with your games.", "champ-mikhail-tal") ] },
   { view: "news", at: '#nav > [data-view="news"]', title: "Media", tiles: [
