@@ -8,8 +8,8 @@
 // Both are read from what the engine saw in the game (`looks`, one evaluation per position, see lookAtGame in core.js),
 // so they need no search of their own. core.js has the moves looked at a second time before it believes them.
 
-import { Position } from "./position.js?v=20261233h";
-import { VALUE, exchange, passed } from "./facts.js?v=20261233h";
+import { Position } from "./position.js?v=20261233m";
+import { VALUE, exchange, passed } from "./facts.js?v=20261233m";
 
 const GIVEN = 2;              // points: a knight for a pawn, a rook for a bishop
 const SOUND = 5, FAIR = 5;    // winning chances a brilliant and a tricky move may give up (the Excellent and Good badges)
