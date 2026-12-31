@@ -554,6 +554,7 @@ const BOOK_KINDS = [
   { id: "tactics", name: "Tactics", icon: "Q", books: ["book-lasker-manual"] },
   { id: "strategy", name: "Strategy", icon: "B", books: ["book-plan", "book-nimzowitsch"] },
   { id: "endgames", name: "Endgames", icon: "R", books: ["book-endgame", "book-capablanca"] },
+  { id: "games", name: "Games", icon: "K", books: ["book-fischer"] },
 ];
 /** The Books page: every book, on its own (Learn menu). */
 export async function showBooks(deps) {
