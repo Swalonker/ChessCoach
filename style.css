@@ -5190,6 +5190,22 @@ button.rc-thing { cursor: pointer; }
 .rv-count.gem { background: var(--c); color: #fff; font-weight: 700; }
 .rv-mv.gem { background: color-mix(in srgb, var(--c) 20%, transparent); }
 @media (max-width: 600px) { .history-row > :is(.who, .gems) { grid-row: 1 / 3; } }
+/* On a phone nothing shows a sign's name when you point at it, so the name stands beside it. */
+.gems .gem b { font: inherit; }
+.gem-word { display: none; }
+@media (max-width: 600px) {
+  .history-row > .gems { flex-direction: column; align-items: flex-end; gap: 4px; }
+  .history-row > .who:has(+ .gems > :nth-child(1)), .history-row > .who:has(+ .gems > :nth-child(2)) { padding-right: 98px; }
+  .gems .gem { display: flex; align-items: center; gap: 5px; width: auto; height: 22px; padding: 0 9px 0 8px; border-radius: 11px; font-size: 0.72rem; }
+  .gems .gem .gem-word { display: inline; font-weight: 600; }
+  .gems .gem small { position: static; min-width: 0; padding: 0 4px; margin-right: -4px; }
+}
+/* The same moves in the review, by name, at the board */
+#rv-key { display: flex; flex-wrap: wrap; gap: 6px; }
+#rv-key:empty { display: none; }
+.rv-key { display: flex; align-items: center; gap: 7px; min-height: 34px; margin: 0; padding: 3px 12px 3px 4px; border: 1px solid var(--c); border-radius: 17px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--text); font: 600 0.86rem var(--body); cursor: pointer; }
+.rv-key b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; font-size: 0.8rem; }
+.rv-key small { color: var(--c); font-size: 0.8rem; font-weight: 700; }
 
 /* A teacher or champion is never cut round: the whole square picture, everywhere. */
 .course-author img { border-radius: 8px; border: 0; object-fit: contain; }
