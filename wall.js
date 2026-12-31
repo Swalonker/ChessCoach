@@ -9,14 +9,14 @@
 //   ask(then)    loading your games, and turning the page of a book with a swipe
 // This is a question, not a lock: the site's files are public and the database has rules of its own.
 // Someone who has an account but no connection just goes on (known in account.js).
-import * as account from "./account.js?v=20261233e";
-import { drawAccount } from "./accountview.js?v=20261233e";
-import { whyNot } from "./connected.js?v=20261233e";
-import { aboutFirst } from "./aboutyou.js?v=20261233e";
-import { early } from "./first.js?v=20261233e";
+import * as account from "./account.js?v=20261233j";
+import { drawAccount } from "./accountview.js?v=20261233j";
+import { whyNot } from "./connected.js?v=20261233j";
+import { aboutFirst } from "./aboutyou.js?v=20261233j";
+import { early } from "./first.js?v=20261233j";
 
 const START = `[data-win-pick], [data-sqr="go"], #scout-go, #spar-load, #main-file, #import, #end-next, #path-body [data-b="1"], #show-move, #hint,
-  #book-read, #book-contents, [data-flip="1"], #app[data-view="books"] [data-step="1"], .an-opt, .an-line, #an-paste`;
+  #book-read, #book-go, #book-contents, [data-flip="1"], #app[data-view="books"] [data-step="1"], .an-opt, .an-line, #an-paste`;
 const PLAY = ".board-wrap";                // a board you move the pieces on; on an overview it only picks an ending or an opening
 
 // How much of each there is without an account, and what the question says when it is used up. A tactic or
@@ -99,6 +99,7 @@ export function screen(deep, tries = null) {
 function startOf(el) {
   if (el.matches("#main-file, #import, #spar-load")) return app.gameCount() ? null : [];
   const area = location.pathname.split("/")[1];
+  if (area === "books" && el.matches(".hearing [data-step]")) return [];      // through the moves on the board, no page is turned
   if (area === "books") return el.matches("[data-flip], [data-step]") ? ["page", each()] : el.matches(PLAY) ? [] : null;
   if (area === "winning") return ["question", each()];
   if (area === "squares") return ["round", each()];

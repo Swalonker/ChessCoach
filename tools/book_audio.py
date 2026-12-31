@@ -87,7 +87,9 @@ def spoken(words):
         elif run and re.match(r"^[a-h][1-8]$", core): s = san(core)
         if s:
             p = re.sub(r"[!?]+", "", post)
-            the = "the " if i and words[i - 1].lower().strip("(\"“") in THE and not s.startswith(("the ", "castles")) else ""
+            if s.startswith("castles") and i and words[i - 1].lower().strip("(\"“") in THE: s = s.replace("castles", "castling", 1)
+            if i and words[i - 1].lower().strip("(\"“") in ("with", "by"): s = s.replace(" takes on ", " taking on ", 1)
+            the = "the " if i and words[i - 1].lower().strip("(\"“") in THE and not s.startswith(("the ", "castl")) else ""
             out.append(f"{pre}{the}{s}{p if p else ','}" if i + 1 < len(words) and not p and run_next(words, i) else f"{pre}{the}{s}{p}")
             run = not p
             continue
