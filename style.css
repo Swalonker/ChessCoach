@@ -4536,9 +4536,7 @@ button.skill { position: relative; display: flex; flex-direction: column; align-
 .routine-board .category:empty { display: none; }
 .rt-page { display: grid; gap: 16px; }
 .rt-page > .card { margin: 0; }
-.rt-steps h2 { margin: 0 0 14px; display: flex; align-items: baseline; justify-content: space-between; }
-.rt-time { color: var(--muted); font-family: var(--body); font-size: 0.86rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.rt-steps .path-tile .rt-min { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rt-steps h2 { margin: 0 0 14px; }
 .rt-steps .path-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
 .rt-steps .path-tile { padding: 0; border: 0; background: none; text-align: center; }
 .rt-steps .path-tile-pic { margin: 2px 2px 6px; }
@@ -5371,12 +5369,26 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 #home-slide { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; align-items: flex-start; }
 #home-slide::-webkit-scrollbar { display: none; }
 .hs-pane { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.hs-pane:first-child { flex-basis: calc(100% - 12px); }
+.hs-pane:not(:last-child) { flex-basis: calc(100% - 12px); }
 .hs-pane:last-child { scroll-snap-align: end; }
 #home-dots { display: flex; justify-content: center; gap: 2px; margin: -4px 0 4px; }
 #home-dots button { width: 20px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
 #home-dots button::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: var(--muted); opacity: 0.45; }
 #home-dots button.on::before { background: var(--accent); opacity: 1; }
+/* The study session (routineview.js studySide): a row per step, its board, its minutes. */
+.hs-study { max-width: 430px; margin: 0 auto; padding: 18px 16px; }
+.hs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.hs-head h2 { margin: 0; }
+.hs-head span, .hs-min { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hs-study ol { margin: 0 0 14px; padding: 0; list-style: none; }
+.hs-step { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 6px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hs-step.next { box-shadow: inset 0 0 0 2px var(--accent); }
+.hs-step.done .hs-pic { opacity: 0.55; }
+.hs-pic { position: relative; display: block; }
+.hs-pic .mini-board { box-sizing: border-box; width: 100%; padding: 0; border: 0; border-radius: 4px; box-shadow: none; }
+.hs-what b, .hs-what small { display: block; }
+.hs-what small { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.hs-study .btn { width: 100%; margin: 0; }
 .hw-side { position: relative; aspect-ratio: 9 / 16; max-width: 430px; max-height: 760px; margin: 0 auto; border: 1px solid var(--card-edge); border-radius: 12px; overflow: hidden;
   background: #22382b; color: #f3ecdf; }
 .hw-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

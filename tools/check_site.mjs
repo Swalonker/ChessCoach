@@ -97,7 +97,7 @@ visit("woodpecker", PHONE, async (page) => {
   await page.locator('[data-wdp="back"]').click();
   await page.waitForFunction(() => /1 of 100/.test(document.getElementById("wdp-page").innerText));
 });
-visit("home slides to the woodpecker", PHONE, async (page) => {
+visit("home slides to the study session and the woodpecker", PHONE, async (page) => {
   await page.goto(at + "/about.html");       // a page without the app, to put a game in
   await page.evaluate(async () => {            // the slide is for a home page with games
     const db = indexedDB.open("chess-coach", 1);
@@ -110,7 +110,10 @@ visit("home slides to the woodpecker", PHONE, async (page) => {
   });
   await open(page, "/");
   await page.waitForFunction(() => document.querySelectorAll(".hw-row").length === 7);
+  await page.waitForFunction(() => document.querySelectorAll(".hs-step").length >= 6);
   await page.locator("#home-dots button").nth(1).click();
+  await page.waitForFunction(() => document.querySelector("#home-dots button:nth-child(2).on"));
+  await page.locator("#home-dots button").nth(2).click();
   await page.waitForFunction(() => document.querySelector("#home-dots button:last-child.on") && document.querySelectorAll(".hw-row").length === 7);
   must(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "the home page stands out at the side");
   await page.waitForTimeout(450);

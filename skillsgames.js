@@ -3,13 +3,13 @@
 // won, how many of the games you were losing you saved, and how often you had time to think. Each stands beside
 // what players of your rating manage at the same speed (skillsgamesusual.js, counted on Lichess).
 
-import { gameMoves } from "./position.js?v=20261233p";
-import { categoryOf } from "./weakspots.js?v=20261233p";
-import { clockRun, gameFacts, lowClock, stateOf } from "./habits.js?v=20261233p";
-import { USUAL } from "./habitsusual.js?v=20261233p";
-import { planOf } from "./planskinds.js?v=20261233p";
-import { onLichess, siteOf, speedOf, tag } from "./sites.js?v=20261233p";
-import { GAMES_USUAL } from "./skillsgamesusual.js?v=20261233p";
+import { gameMoves } from "./position.js?v=20261233s";
+import { categoryOf } from "./weakspots.js?v=20261233s";
+import { clockRun, gameFacts, lowClock, stateOf } from "./habits.js?v=20261233s";
+import { USUAL } from "./habitsusual.js?v=20261233s";
+import { planOf } from "./planskinds.js?v=20261233s";
+import { onLichess, siteOf, speedOf, tag } from "./sites.js?v=20261233s";
+import { GAMES_USUAL } from "./skillsgamesusual.js?v=20261233s";
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const PIECE = 3;             // points of material: a knight or bishop
