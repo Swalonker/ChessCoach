@@ -5458,3 +5458,11 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 .wu-foot { display: flex; gap: 10px; margin-top: 16px; }
 .wu-foot .btn { flex: 1; margin: 0; }
 .wu-foot:empty { display: none; }
+
+/* Train menu: "Quiz" opens the two short tests under it. */
+.nav .train-menu .menu-fold { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nav .train-menu .menu-fold .caret { margin-left: auto; transition: transform 0.15s; }
+.nav .train-menu .menu-fold[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.nav .train-menu .menu-fold .new-tag { margin-left: 0; }
+.menu-sub { display: grid; gap: 2px; margin-left: 12px; padding-left: 6px; border-left: 2px solid var(--card-edge); }
+.menu-sub[hidden] { display: none; }
