@@ -12,9 +12,9 @@
 // The page shows the deepest moves of theirs that still come often enough (LEAST). Each goes to the course that has
 // the position; a variation no course has yet goes with the one it belongs to, or is played out against the bot.
 
-import { Position } from "./position.js?v=20261233i";
-import { known } from "./courses.js?v=20261233i";
-import { onChesscom, siteOf, tag } from "./sites.js?v=20261233i";
+import { Position } from "./position.js?v=20261233h";
+import { known } from "./courses.js?v=20261233h";
+import { onChesscom, siteOf, tag } from "./sites.js?v=20261233h";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const PLIES = 12;            // how far into a game is looked
