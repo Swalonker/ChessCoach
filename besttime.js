@@ -10,8 +10,8 @@
 // whether they are worth playing ("say like it's better to avoid these people").
 // Hours and days are those of this device, a game counts at the hour it began. Games by mail are left out.
 
-import { listGames, isFinished } from "./core.js?v=20261233c";
-import { SITE_NAME, accountsIn, chesscomMonths, lichessUrl, siteOf, speedOf, tag } from "./sites.js?v=20261233c";
+import { listGames, isFinished } from "./core.js?v=20261233e";
+import { SITE_NAME, accountsIn, chesscomMonths, lichessUrl, siteOf, speedOf, tag } from "./sites.js?v=20261233e";
 
 export const PARTS = [["morning", "Morning", "mornings"], ["afternoon", "Afternoon", "afternoons"], ["evening", "Evening", "evenings"], ["night", "Night", "nights"]]
   .map(([key, name, many]) => ({ key, name, many }));
