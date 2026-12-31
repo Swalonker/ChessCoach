@@ -641,6 +641,7 @@ export function reviewMove(r) {
 
 function courseQuick(c) {
   const p = c.spot(), out = [];
+  if (p.book) out.push({ label: "What is happening?", run: () => question(c, "What is happening in this position, and what should I look at?") });
   if (p.shown) out.push({ label: `Why ${p.shown.label}?`, run: () => question(c, `Why is ${p.shown.label} played here?`) });
   out.push({ label: "Other moves?", run: () => question(c, "What other moves are there here, and how do they compare?") });
   out.push({ label: "The plan?", run: () => question(c, "What is the plan in this line?") });
