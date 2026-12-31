@@ -14,7 +14,7 @@ import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261234c
 import { boardSay as onBoard } from "./boardsay.js?v=20261234c";
 import { logAttempt } from "./traininglog.js?v=20261234c";
 import { routineStrip } from "./routine.js?v=20261234c";
-import { asides, follow } from "./bookfollow.js?v=20261234c";
+import { asides, follow, sameSan } from "./bookfollow.js?v=20261234c";
 import { bar, wireBar, kindAt } from "./learnpath.js?v=20261234c";
 import * as bookEdits from "./bookedits.js?v=20261234c";
 import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261234c";
@@ -612,8 +612,8 @@ function bookMoves(text, line) {
     if (at) { last = -2; return `${esc(pre)}<span class="book-mv" data-ex="${line.id}" data-ply="${at[1]}">${esc(core)}</span>${esc(post)}`; }
     if (num) {
       const ply = (Number(num[1]) - first) * 2 + (num[2] === "..." ? 1 : 0) - black;
-      if (line.moves[ply] && bare(line.moves[ply].san) === bare(num[3])) { last = ply; return mark(pre, core, post, ply); }
-    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && bare(line.moves[last + 1].san) === bare(core)) {
+      if (line.moves[ply] && sameSan(line.moves[ply].san, num[3])) { last = ply; return mark(pre, core, post, ply); }
+    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && sameSan(line.moves[last + 1].san, core)) {
       last += 1;
       return mark(pre, core, post, last);
     }
@@ -889,6 +889,12 @@ function showBook(book, questions, to = null, at = null) {
       while (from > 0 && !/[.!?]['”")]*$/.test(raw[from - 1])) from--;
       row = raw.map((_, k) => (k >= from ? { line: h, at: at[k], told: true } : null));
       break;
+    }
+    // A line the voice tells that is printed as a side line too keeps that side line's focus: the pieces it is
+    // about stay as they are and the others fade, as when you open it yourself.
+    for (const x of row) if (x && x.line && x.line.mark === undefined) {
+      const h = hints.find((h) => h.fens[0] === x.line.fens[0] && x.line.moves.every((m, i) => h.moves[i] && h.moves[i].uci === m.uci));
+      x.line.mark = (h && sides[h.k].item.mark) || "";
     }
     if (row.some(Boolean)) besides[n] = row;
     return row.map((x) => !!(x && x.told));
@@ -1332,7 +1338,7 @@ function showBook(book, questions, to = null, at = null) {
       let o = panel.owner;
       if (!o || o.line !== by.line) {
         const game = o && (o.kind === "game" ? o : o.game);
-        o = bookBranch({ fen: by.line.fens[0], fens: by.line.fens, moves: by.line.moves, me: (game && game.me) || by.line.me || panel.board.dataset.side || "w", cap: "", flip: by.line.flip }, `by${here}`, game, panel);
+        o = bookBranch({ fen: by.line.fens[0], fens: by.line.fens, moves: by.line.moves, me: (game && game.me) || by.line.me || panel.board.dataset.side || "w", cap: "", flip: by.line.flip, mark: by.line.mark || "" }, `by${here}`, game, panel);
         o.line = by.line; o.at = by.at;
         clearTimeout(followTimer); followTimer = 0;
         panel.use(o);
