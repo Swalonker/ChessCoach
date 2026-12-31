@@ -549,11 +549,12 @@ function bookAt(course) {
 // The bar over the Books page: what a book is about. A book can be about two things.
 const BOOK_KINDS = [
   { id: "all", name: "All", icon: "KQ" },
-  { id: "basics", name: "Basics", icon: "P", books: ["book-capablanca"] },
+  { id: "basics", name: "Basics", icon: "P", books: ["book-every-move", "book-capablanca"] },
   { id: "openings", name: "Openings", icon: "N", books: ["book-lasker"] },
   { id: "tactics", name: "Tactics", icon: "Q", books: ["book-engine", "book-lasker-manual"] },
-  { id: "strategy", name: "Strategy", icon: "B", books: ["book-plan", "book-engine", "book-nimzowitsch"] },
+  { id: "strategy", name: "Strategy", icon: "B", books: ["book-every-move", "book-plan", "book-engine", "book-nimzowitsch"] },
   { id: "endgames", name: "Endgames", icon: "R", books: ["book-endgame", "book-capablanca"] },
+  { id: "games", name: "Games", icon: "K", books: ["book-fischer"] },
 ];
 /** The Books page: every book, on its own (Learn menu). */
 export async function showBooks(deps) {

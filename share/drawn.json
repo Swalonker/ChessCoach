@@ -1,13 +1,16 @@
 {
  "about": "12fce82262",
  "analysis": "9361a74bd3",
- "book-capablanca": "3c3a55a1aa",
+ "book-capablanca": "274e8fb2a4",
  "book-endgame": "851087f051",
- "book-lasker": "1d5894e261",
- "book-lasker-manual": "641c767d05",
- "book-nimzowitsch": "54f36f26a3",
+ "book-engine": "1515e4fb1c",
+ "book-every-move": "6e984c5958",
+ "book-fischer": "33be7d666f",
+ "book-lasker": "5a0c0b0962",
+ "book-lasker-manual": "cd587b2892",
+ "book-nimzowitsch": "da7b879776",
  "book-plan": "33fa2e5a82",
- "books": "504b0a5dc3",
+ "books": "8d8982db49",
  "coach": "4dd82a3d99",
  "drill": "5b6c009269",
  "e4-starter": "b5177288c6",
@@ -279,6 +282,5 @@
  "video-when-to-look": "111ea5210a",
  "videos": "a624455cbc",
  "winning": "b75d8a07fa",
- "book-engine": "1515e4fb1c",
  "woodpecker": "3e61e17c1c"
 }
