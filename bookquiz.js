@@ -8,7 +8,7 @@
 // The next chapter opens when the quiz of the one before it is done. What was open before the quizzes
 // came stays open.
 
-import * as core from "./core.js?v=20261233h";
+import * as core from "./core.js?v=20261233m";
 
 export const SIZE = 6, LEAST = 3;        // questions in a quiz; a chapter with fewer to ask has no quiz
 const key = (id) => `chess-coach.book.${id}.quiz`;      // { open: chapter, done: { chapter: { r, n, t } } }
