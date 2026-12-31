@@ -2,9 +2,9 @@
 // opens the page behind it, rings its tab, and says in small pictures what is under it. The last step asks where to start.
 //   startTour(app)  app: go(view) opens a page, start: { games, lines, road } do what the last step offers,
 //                   hasGames, track, done() (closed on the way)
-import { boardRow } from "./pieces.js?v=20261232u";
+import { boardRow } from "./pieces.js?v=20261232w";
 
-const V = "20261232u";
+const V = "20261232w";
 const BLUE = "#5b9ae0", ORANGE = "#e9963e", GREEN = "#74b37d";
 const board = (name, what, fen, marks = [], more = {}) => ({ fen: `${fen} w - - 0 1`, side: "w", marks, word: `<b>${name}</b>${what}`, ...more });
 const picture = (name, what, src) => ({ src, name, what });
@@ -22,7 +22,7 @@ const STEPS = [
     board("Endgames", "Few pieces left: how to win", ROAD, [{ uci: "e7e8", color: BLUE }]),
     picture("Books", "The classics, on a board you can play on", "champ-jose-capablanca-s") ] },
   { view: "puzzles", at: "#train-tab", title: "Train", tiles: [
-    board("Puzzles", "Find the best move", "6k1/5ppp/8/8/8/8/5PPP/3R2K1", [{ uci: "d1d8", color: BLUE }]),
+    board("Puzzles, Woodpecker", "Find the best move", "6k1/5ppp/8/8/8/8/5PPP/3R2K1", [{ uci: "d1d8", color: BLUE }]),
     board("Who is winning?", "White, Black or equal", "r4rk1/ppp2ppp/2n5/4p3/4P3/2NQ4/PPP2PPP/R4RK1"),
     board("Learn the squares", "Find e4 without thinking", "8/8/8/8/8/8/8/8", [{ square: "e4", color: ORANGE }]),
     board("Daily routine", "A short session for today", "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R", [], { last: ["f1", "c4"] }),
