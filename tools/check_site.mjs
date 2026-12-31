@@ -163,6 +163,10 @@ visit("a game against the coach", PHONE, async (page) => {
   await says("Your move");
   await tap(page, "e2", "e4");
   await says("Capablanca played");
+  await says("Your move");
+  await page.locator("#coach-hint").click();
+  await page.waitForFunction(() => document.querySelectorAll("#aids .aid-pieces circle").length >= 2, null, { timeout: 30000 });
+  must(/best moves? (are|is)|Only one move/.test(await page.locator("#note").innerText()), "the hint does not say what the circles are");
 });
 visit("the analysis board", COMPUTER, async (page) => {
   await open(page, "/analysis");

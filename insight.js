@@ -171,6 +171,14 @@ export function drawAids(wrap, insight, flipped, layers, extra = {}) {
     ring(h, extra.piece, flipped, "#ffffff", "aid-pulse");
   }
   if (extra.answer) arrow(g("aid-answer"), extra.answer, flipped, "answer", 0.2, 0.95);
+  // "Give a hint" in a calm position: a circle around each piece that has one of the best moves.
+  if (extra.pieces) {
+    const h = g("aid-pieces");
+    for (const name of extra.pieces) {
+      ring(h, name, flipped, "#ffffff").setAttribute("stroke-width", 0.13);
+      ring(h, name, flipped, COLORS.answer).setAttribute("stroke-width", 0.08);
+    }
+  }
 }
 
 const PIECE = { pawn: "pawn", knight: "knight", bishop: "bishop", rook: "rook", queen: "queen", king: "king" };

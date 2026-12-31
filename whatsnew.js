@@ -216,6 +216,7 @@ export const NEW = [
   { id: "course-book-engine", date: "2026-12-31", view: "books", title: "New book: Think Like an Engine" },
   { id: "course-book-attack", date: "2026-12-31", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
   { id: "warmup", date: "2026-12-30", view: "warmup", title: "Quick warm up, under Scout: your biggest mistakes and the idea against each, right before a game" },
+  { id: "coach-hint-top", date: "2026-12-31", view: "coach", title: "Coach games: a hint on every move, with a circle around the pieces of the three best moves" },
   { id: "study-session", date: "2026-12-31", view: "home", title: "Home: slide to a study session of about 45 minutes, with your book, a whole opening lesson and your own mistakes" },
 ];
 
