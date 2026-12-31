@@ -12,7 +12,7 @@
 //   ls:<key>    one localStorage entry of the app (settings, progress, bots)
 // Each row carries `t`, the time of its last change in milliseconds.
 
-import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261233c";
+import { SUPABASE_URL, SUPABASE_KEY, PASSWORD_EMAILS } from "./config.js?v=20261233f";
 
 const INSIDE_CLAUDE = Boolean(window.claude && typeof window.claude.use === "function");
 /** Accounts exist only on the website, and only once a Supabase project is filled in. */
@@ -727,6 +727,11 @@ function mergeEntry(mine, theirs, firstTime) {
   let a, b;
   try { a = JSON.parse(mine.v); b = JSON.parse(theirs.v); } catch (err) { return firstTime ? theirs : mine; }
   const plain = (x) => x && typeof x === "object" && !Array.isArray(x);
+  // Woodpecker rounds: the device that is further on in the newer set counts (an older set never comes back).
+  if (plain(a) && plain(b) && Array.isArray(a.rounds) && Array.isArray(b.rounds)) {
+    const far = (x) => parseInt(x.set, 36) * 1e5 + x.rounds.reduce((n, r) => n + r.marks.length, 0);
+    return far(b) > far(a) ? theirs : mine;
+  }
   if (plain(a) && plain(b)) return { v: JSON.stringify(Object.assign({}, b, a)) };
   if (Array.isArray(a) && Array.isArray(b)) {
     const id = (x) => (x && typeof x === "object" && "id" in x ? "id:" + x.id : JSON.stringify(x));

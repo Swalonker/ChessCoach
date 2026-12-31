@@ -14,14 +14,14 @@
 // signed-in accounts only, and only those the function lets in. coachaccess.js
 // knows who that is and loads this module for them; nobody else downloads it.
 
-import { AI_COACH_PUBLIC } from "./config.js?v=20261233c";
-import * as account from "./account.js?v=20261233c";
-import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261233c";
-import { Engine } from "./core.js?v=20261233c";
-import { Chess } from "./chess.js?v=20261233c";
-import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261233c";
-import { ask as engineAsk } from "./coachgame.js?v=20261233c";
-import { faceImg } from "./coaches.js?v=20261233c";
+import { AI_COACH_PUBLIC } from "./config.js?v=20261233f";
+import * as account from "./account.js?v=20261233f";
+import { access, call, forget, storyAccess, tipLevel } from "./coachaccess.js?v=20261233f";
+import { Engine } from "./core.js?v=20261233f";
+import { Chess } from "./chess.js?v=20261233f";
+import { pick as bookPick, broken as bookBroken } from "./principles.js?v=20261233f";
+import { ask as engineAsk } from "./coachgame.js?v=20261233f";
+import { faceImg } from "./coaches.js?v=20261233f";
 
 const MAIN_NODES = 150000, SIDE_NODES = 60000;         // Stockfish budget per question
 const MAX_QUESTION = 300;
@@ -307,7 +307,7 @@ const waitingFor = (g) => (g.ai.review ? g.ai.waiting.has(g.index) : g.ai.busy =
 // the page is still the start of the game (the level, the opponent).
 // Moves played for you before the game starts (g.preset, if a game sets one) don't count.
 const begun = (g) => g.ai.review || g.ai.course || g.moves.some((_, i) => i >= (g.preset || 0) && (i % 2 === 0) === (g.me === "w"));
-const V = "20261233c";
+const V = "20261233f";
 const face = () => `<span class="q-face ai-face">${faceImg()}</span>`;
 
 function render(g) {
@@ -641,6 +641,7 @@ export function reviewMove(r) {
 
 function courseQuick(c) {
   const p = c.spot(), out = [];
+  if (p.book) out.push({ label: "What is happening?", run: () => question(c, "What is happening in this position, and what should I look at?") });
   if (p.shown) out.push({ label: `Why ${p.shown.label}?`, run: () => question(c, `Why is ${p.shown.label} played here?`) });
   out.push({ label: "Other moves?", run: () => question(c, "What other moves are there here, and how do they compare?") });
   out.push({ label: "The plan?", run: () => question(c, "What is the plan in this line?") });
