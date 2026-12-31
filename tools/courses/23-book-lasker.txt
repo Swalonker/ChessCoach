@@ -702,6 +702,7 @@ as: b
 | 6...d5. The right reply. To remove the Knight would be vastly inferior. If, for instance, 6...Ne4; 7.Bd5 would disorganise Black's game; and if 6...Ng4; 7.Bxf7+, Kxf7; 8.Ng5+, might follow.
 | 9...Qd5. Not Qd7, as 10.Nxe6, fxe6; 11.Qh5+ would allow White to gain the king's bishop.
 | 11...Qg6. Black must not take the f-pawn, as White would answer with 12.Nd5, Qd8; 13.Rxe6+, fxe6; 14.Nxe6. Now Black threatens to castle on the queen's side with a magnificent game, as White through his attacking manoeuvres has vastly impaired the solidity of his position.
+|? @21 ; Qxf6 Nd5 Qd8 Rxe6+ fxe6 Nxe6 ; If Black takes the f-pawn with the queen: 12.Nd5 Qd8 13.Rxe6+ fxe6 14.Nxe6. ; lit f6 e6
 | 15...Qxf5. At last White has recouped himself in material, but at what an expense! He is three Pawns behind, his King is in a totally unsafe position, his enemy is brilliantly developed, and the d-pawn and c-pawn, far advanced and well protected, are ready for decisive action whenever the slightest opportunity is offered. All this for a minor piece.
 !? 11 1 | White has pushed e5 against your knight. How do you defend? | d5, attacking the bishop: the right reply | Ne4, saving the knight ~ Then Bd5 disorganises your game. | Ng4, saving the knight ~ Then Bxf7+ Kxf7 Ng5+ and your king is exposed.
 !! 11 1 | The right reply: counter-attack.

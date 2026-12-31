@@ -14,7 +14,7 @@ import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261234b
 import { boardSay as onBoard } from "./boardsay.js?v=20261234b";
 import { logAttempt } from "./traininglog.js?v=20261234b";
 import { routineStrip } from "./routine.js?v=20261234b";
-import { asides, follow } from "./bookfollow.js?v=20261234b";
+import { asides, follow, sameSan } from "./bookfollow.js?v=20261234b";
 import { bar, wireBar, kindAt } from "./learnpath.js?v=20261234b";
 import * as bookEdits from "./bookedits.js?v=20261234b";
 import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261234b";
@@ -612,8 +612,8 @@ function bookMoves(text, line) {
     if (at) { last = -2; return `${esc(pre)}<span class="book-mv" data-ex="${line.id}" data-ply="${at[1]}">${esc(core)}</span>${esc(post)}`; }
     if (num) {
       const ply = (Number(num[1]) - first) * 2 + (num[2] === "..." ? 1 : 0) - black;
-      if (line.moves[ply] && bare(line.moves[ply].san) === bare(num[3])) { last = ply; return mark(pre, core, post, ply); }
-    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && bare(line.moves[last + 1].san) === bare(core)) {
+      if (line.moves[ply] && sameSan(line.moves[ply].san, num[3])) { last = ply; return mark(pre, core, post, ply); }
+    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && sameSan(line.moves[last + 1].san, core)) {
       last += 1;
       return mark(pre, core, post, last);
     }

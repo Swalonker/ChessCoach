@@ -295,6 +295,8 @@ export function follow(paras, moves, fens, { ramp = 16, side = false } = {}) {
 const MOVE = /^[("“‘'\[]*(?:(\d+)(\.\.\.|\.))?(?:\.\.\.)?([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=?[QRBN])?|[a-h][1-8](?:=?[QRBN])?|O-O(?:-O)?|0-0(?:-0)?)[+#]?[!?]*[.,;:!?)”"’'\]]*$/;
 const absPly = (fen) => { const f = fen.split(" "); return ((Number(f[5]) || 1) - 1) * 2 + (f[1] === "b" ? 1 : 0); };
 const bareSan = (san) => san.replace(/[+#!?=]/g, "");
+/** The game's move `own` is the move the text writes as `told`: the same, or told without saying which of two pieces ("Rg1+" for Rdg1+). */
+export const sameSan = (own, told) => bareSan(own) === bareSan(told) || bareSan(own).replace(/^([QRBN])[a-h1-8](x?[a-h][1-8])$/, "$1$2") === bareSan(told);
 
 /**
  * raw: a paragraph's words. mv: per word, the ply of the game a numbered move names (0 for none).
@@ -308,7 +310,26 @@ const FIRST = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 export function asides({ raw, mv = [], plies = [], game = null, hints = [], play }) {
   const n = raw.length, out = new Array(n).fill(null), hit = [];
   const zero = game ? absPly(game.fens[0]) : 0;
-  const isGame = (ply, san) => !!game && !!game.moves[ply] && bareSan(game.moves[ply].san) === bareSan(san);
+  const isGame = (ply, san) => !!game && !!game.moves[ply] && sameSan(game.moves[ply].san, san);
+  // "Rxh2+" where two rooks can take: the book did not say which. The one after which the next moves of the text can be played.
+  const strict = play;
+  let ahead = [];
+  play = (fen, san) => {
+    const m = strict(fen, san), cut = !m && san.match(/^([QRBN])(x?[a-h][1-8].*)$/);
+    if (!cut) return m;
+    const far = (x) => { let f = x.fen, n = 0; for (const next of ahead) { const y = strict(f, next); if (!y) break; f = y.fen; n++; } return n; };
+    return [..."abcdefgh12345678"].map((d) => strict(fen, cut[1] + d + cut[2])).filter(Boolean).map((x) => [far(x), x]).sort((x, y) => y[0] - x[0]).map(([, x]) => x)[0] || null;
+  };
+  const sanAt = (k) => { const m = raw[k] && raw[k].match(MOVE); return m ? m[3].replace(/0/g, "O") : null; };
+  // "Black threatens 1...Nxf3+", "let White have the move: 1.Kc2": counted from the position on the board, whoever is to move there.
+  const counted = (fen, abs, san) => {
+    const f = (fen || "").split(" ");
+    if (f.length < 6) return null;
+    const side = abs % 2 ? "b" : "w", flip = f[1] !== side;
+    f[1] = side; if (flip) f[3] = "-"; f[5] = String((abs >> 1) + 1);
+    const o = extend({ fens: [f.join(" ")], moves: [], flip }, 0, san);
+    return o && ahead.length && !strict(o.fens[1], ahead[0]) && !play(o.fens[1], ahead[0]) ? null : o;
+  };
   let line = null, last = -1;                          // the side line the text is in, and the word of its last move
   let start = 0;                                       // where the sentence began
   let base = null, from = 0;                           // "back to the position after h4": the text stays there
@@ -333,6 +354,7 @@ export function asides({ raw, mv = [], plies = [], game = null, hints = [], play
     const m = raw[k].match(MOVE);
     if (!m) continue;
     const san = m[3].replace(/0/g, "O"), abs = m[1] ? (Number(m[1]) - 1) * 2 + (m[2] === "..." ? 1 : 0) : null, pawn = /^[a-h][1-8]$/.test(san);
+    ahead = []; for (let j = k + 1; j <= k + 3 && sanAt(j); j++) ahead.push(sanAt(j));
     const near = line && last >= start, next = line && last >= k - 1;      // the line goes on in this sentence; the word before was its move
     let to = null;
     if (abs !== null) {
@@ -347,6 +369,9 @@ export function asides({ raw, mv = [], plies = [], game = null, hints = [], play
       if (!to) for (const h of hints) { const i = abs - absPly(h.fens[0]); if (i >= 0 && h.moves[i] && bareSan(h.moves[i].san) === bareSan(san)) { to = { fens: h.fens.slice(0, i + 2), moves: h.moves.slice(0, i + 1) }; break; } }
       if (!to && line && p >= 1 && p <= line.moves.length) to = extend(line, p, san);
       if (!to) to = atGame(abs - zero, san);
+      if (!to && game && abs <= 1 && !mv[k]) to = counted(game.fens[plies[k] || 0], abs, san) || counted(game.fens[0], abs, san);
+      // "White intends now to continue with 24.Qxg7+", with Black to move at move 23: the threat, as if it were his turn.
+      if (!to && game && !mv[k] && game.fens[abs - zero - 1]) to = counted(game.fens[abs - zero - 1], abs, san);
       // "1.e4 e5 2.Nf3": from the first position, in a text about another one.
       if (abs === 0 && (!to || (after && !play(to.fens[to.fens.length - 1], after)))) { const o = extend({ fens: [FIRST], moves: [] }, 0, san); if (o && (!after || play(o.fens[1], after))) to = o; }
     } else {
