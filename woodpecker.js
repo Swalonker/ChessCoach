@@ -15,11 +15,11 @@
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261233h";
-import * as quest from "./quest.js?v=20261233h";
-import { boardRow } from "./pieces.js?v=20261233h";
-import { faceImg } from "./coaches.js?v=20261233h";
-import { logAttempt } from "./traininglog.js?v=20261233h";
+import * as core from "./core.js?v=20261233i";
+import * as quest from "./quest.js?v=20261233i";
+import { boardRow } from "./pieces.js?v=20261233i";
+import { faceImg } from "./coaches.js?v=20261233i";
+import { logAttempt } from "./traininglog.js?v=20261233i";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -166,6 +166,7 @@ export function dayPlan(d) {
   const share = day <= goal ? Math.ceil(open / (goal - day + 1)) : Math.min(open, Math.ceil(n / goal));       // late: the usual portion
   return { day, days: goal, share, mine };
 }
+const dayName = ({ day, days, share, mine }) => (mine >= share ? `Day ${day} done` : day > days ? `Day ${day}` : `Day ${day} of ${days}`);
 function json(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (err) { return null; } }
 /** Your drill: { size, list, rounds, at: the round you are in (from 0), over }, or null. */
 function drill() {
@@ -235,7 +236,7 @@ function overview(d) {
   const { rounds, at, over, size: n } = d, r = rounds[at], done = r ? r.marks.length : 0, before = rounds[at - 1];
   const rest = !over && !r && before && before.to === today(), goal = goalOf(rounds, at);
   const { day, days, share, mine } = over ? {} : dayPlan(d), full = !over && mine >= share;
-  const head = over ? "Seven rounds done" : rest ? "Rest today" : full ? `Day ${day} done` : day > days ? `Day ${day}` : `Day ${day} of ${days}`;
+  const head = over ? "Seven rounds done" : rest ? "Rest today" : dayName({ day, days, share, mine });
   const last = rounds.filter((x) => x.to).at(-1), now = r && done ? r : last;
   const row = (x, i) => {
     const got = x && x.marks.length ? Math.round((100 * right(x)) / x.marks.length) : 0, g = goalOf(rounds, i);
@@ -432,15 +433,14 @@ export function showWoodpecker(deps, straight = false) {
 // woodpecker section, I want you to have a chessboard that counts the days", "maybe a chessboard is too big ... it's not as
 // many days", "make sure it's still very minimal". So: his picture, the day, a board with a square for every day (a row per
 // round, each half as long as the one before; a pawn on a day that is done, today in gold) and one button.
-/** The days of the seven rounds: what they took, the goal, or (while round 1 runs) what half an hour a day gives. */
-export function dayRows(d, now = today()) {
-  const first = d && d.rounds[0], planned = Math.round(((SIZES.find(([n]) => n === (d ? d.size : 250)) || SIZES[1])[1] * 60) / A_DAY);
-  const rows = [];
-  let goal = first && first.to ? lasted(first) : Math.max(planned, first ? lasted(first, now) : 0);
+/** The days of the seven rounds: what they took, the goal, or (the round you are in) the days of dayPlan. */
+export function dayRows(d) {
+  const first = d && d.rounds[0], plan = d && !d.over ? dayPlan(d) : null, rows = [];
+  let goal = first && first.to ? lasted(first) : plan ? plan.days : firstDays(250);
   for (let i = 0; i < ROUNDS; i++) {
     if (i) goal = Math.max(1, Math.ceil(goal / 2));
-    const r = d && d.rounds[i], spent = r ? lasted(r, now) : 0, days = r && r.to ? spent : Math.max(goal, spent);
-    rows.push({ days, done: r ? (r.to ? spent : spent - 1) : 0, today: r && !r.to ? spent - 1 : -1 });
+    const r = d && d.rounds[i], spent = r ? lasted(r) : 0, days = r && r.to ? spent : Math.max(goal, spent), full = r && !r.to && plan.mine >= plan.share;
+    rows.push({ days, done: r ? (r.to || full ? spent : spent - 1) : 0, today: r && !r.to && !full ? spent - 1 : -1 });
   }
   return rows;
 }
@@ -449,10 +449,11 @@ export function homeSide() {
   let head = "Woodpecker", eye = "", word = "Start";
   if (d && d.over) { head = "Seven rounds done"; word = "Open"; }
   else if (d) {
-    const r = d.rounds[d.at], before = d.rounds[d.at - 1], goal = goalOf(d.rounds, d.at), rest = !r && before && before.to === today();
-    eye = `Round ${d.at + 1} of ${ROUNDS}`;
-    head = rest ? "Rest today" : r ? `Day ${lasted(r)}${goal ? ` of ${goal}` : ""}` : d.at ? plural(goal, "day") : "Your set is ready";
-    word = rest ? "Open" : r && r.marks.length ? "Go on" : `Start round ${d.at + 1}`;
+    const r = d.rounds[d.at], before = d.rounds[d.at - 1], rest = !r && before && before.to === today();
+    const plan = dayPlan(d), full = plan.mine >= plan.share;
+    eye = `Round ${d.at + 1} of ${ROUNDS}${rest ? "" : full ? ` · ${plan.mine} today` : ` · ${plan.mine} of ${plan.share} today`}`;
+    head = rest ? "Rest today" : dayName(plan);
+    word = rest ? "Open" : full ? "Keep going" : r && r.marks.length ? "Go on" : `Start round ${d.at + 1}`;
   }
   let row = 0;
   const board = rows.map((x, i) => {
@@ -460,6 +461,6 @@ export function homeSide() {
     row += Math.ceil(x.days / wide);
     return `<div class="hw-row" style="--n:${wide}" role="img" aria-label="Round ${i + 1}: ${plural(x.days, "day")}${x.done ? `, ${x.done} done` : ""}">${cells}</div>`;
   }).join("");
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233h" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2></div>
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233i" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2></div>
     <div class="hw-low"><div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }
