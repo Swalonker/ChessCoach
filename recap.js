@@ -6,8 +6,8 @@
 // games changed since you began to train something is told by changes.js and skills.js, under their own strict
 // rules; the page (recapview.js) sets the two side by side and never says that one made the other.
 
-import { attempts } from "./traininglog.js?v=20261233s";
-import { trainedOn } from "./routine.js?v=20261233s";
+import { attempts } from "./traininglog.js?v=20261233v";
+import { trainedOn } from "./routine.js?v=20261233v";
 
 const WEEK = "chess-coach.week";          // week.js: { start: "2026-12-26", days }
 const SEEN = "chess-coach.recap-seen";    // the start of the last finished week whose recap was opened
