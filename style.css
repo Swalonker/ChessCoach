@@ -5355,7 +5355,8 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 .wdp-rounds li > span:nth-child(n+3) { text-align: right; white-space: nowrap; }
 .wdp-rounds .lvl-bar { margin: 0; height: 8px; }
 .wdp-rounds li.later { color: var(--muted); } .wdp-rounds li.now > b { color: var(--accent); }
-.wdp .good { color: #7fc089; }
+.wdp-all { margin: -4px 0 14px; font-size: 0.86rem; color: var(--muted); }
+.wdp .good { color: #7fc089; } .wdp .win-line .bad { color: #e0705f; }
 .wdp .progress { margin-bottom: 8px; }
 @media (max-width: 959px) and (orientation: portrait) { .wdp.win .board-wrap { width: min(100%, max(260px, 100dvh - 300px)); } }
 .wdp-stairs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; margin: 18px 0 16px; text-align: center; }
