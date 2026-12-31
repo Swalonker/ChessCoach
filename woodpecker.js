@@ -12,11 +12,11 @@
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261233f";
-import * as quest from "./quest.js?v=20261233f";
-import { boardRow } from "./pieces.js?v=20261233f";
-import { faceImg } from "./coaches.js?v=20261233f";
-import { logAttempt } from "./traininglog.js?v=20261233f";
+import * as core from "./core.js?v=20261233o";
+import * as quest from "./quest.js?v=20261233o";
+import { boardRow } from "./pieces.js?v=20261233o";
+import { faceImg } from "./coaches.js?v=20261233o";
+import { logAttempt } from "./traininglog.js?v=20261233o";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -380,9 +380,49 @@ function pressed(event) {
 export async function load() {
   if (!themes.size) themes = new Map((await quest.puzzleThemes()).flatMap((g) => g.tiles).map((t) => [t.key, t]));
 }
-export function showWoodpecker(deps) {
+export function showWoodpecker(deps, straight = false) {
   app = deps;
   all = false;
   app.track("view-woodpecker");
   page();
+  // From the home page's Woodpecker side the button goes on with the round at once.
+  const d = straight ? drill() : null;
+  if (d && !d.over && !(!d.rounds[d.at] && d.at && d.rounds[d.at - 1].to === today())) solve();
+}
+
+// ------------------------------------------------------------ the home page's second side
+// Sebastian, 2026-12-31: "make the home screen slidable. So then you can slide to the woodpecker section, and then on the
+// woodpecker section, I want you to have a chessboard that counts the days", "maybe a chessboard is too big ... it's not as
+// many days", "make sure it's still very minimal". So: his picture, the day, a board with a square for every day (a row per
+// round, each half as long as the one before; a pawn on a day that is done, today in gold) and one button.
+/** The days of the seven rounds: what they took, the goal, or (while round 1 runs) what half an hour a day gives. */
+export function dayRows(d, now = today()) {
+  const first = d && d.rounds[0], planned = Math.round(((SIZES.find(([n]) => n === (d ? d.size : 250)) || SIZES[1])[1] * 60) / A_DAY);
+  const rows = [];
+  let goal = first && first.to ? lasted(first) : Math.max(planned, first ? lasted(first, now) : 0);
+  for (let i = 0; i < ROUNDS; i++) {
+    if (i) goal = Math.max(1, Math.ceil(goal / 2));
+    const r = d && d.rounds[i], spent = r ? lasted(r, now) : 0, days = r && r.to ? spent : Math.max(goal, spent);
+    rows.push({ days, done: r ? (r.to ? spent : spent - 1) : 0, today: r && !r.to ? spent - 1 : -1 });
+  }
+  return rows;
+}
+export function homeSide() {
+  const d = drill(), rows = dayRows(d), wide = rows[0].days > 16 ? 12 : 8;
+  let head = "Woodpecker", eye = "", word = "Start";
+  if (d && d.over) { head = "Seven rounds done"; word = "Open"; }
+  else if (d) {
+    const r = d.rounds[d.at], before = d.rounds[d.at - 1], goal = goalOf(d.rounds, d.at), rest = !r && before && before.to === today();
+    eye = `Round ${d.at + 1} of ${ROUNDS}`;
+    head = rest ? "Rest today" : r ? `Day ${lasted(r)}${goal ? ` of ${goal}` : ""}` : d.at ? plural(goal, "day") : "Your set is ready";
+    word = rest ? "Open" : r && r.marks.length ? "Go on" : `Start round ${d.at + 1}`;
+  }
+  let row = 0;
+  const board = rows.map((x, i) => {
+    const cells = Array.from({ length: x.days }, (_, k) => `<i class="${(row + Math.floor(k / wide) + k) % 2 ? "d" : "l"}${k < x.done ? " done" : ""}${k === x.today ? " now" : ""}"></i>`).join("");
+    row += Math.ceil(x.days / wide);
+    return `<div class="hw-row" style="--n:${wide}" role="img" aria-label="Round ${i + 1}: ${plural(x.days, "day")}${x.done ? `, ${x.done} done` : ""}">${cells}</div>`;
+  }).join("");
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233o" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2></div>
+    <div class="hw-low"><div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }

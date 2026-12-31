@@ -38,12 +38,12 @@
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, openOpening(id), games() } (games: your
 // games' first moves as { me, result, moves: [uci] }).
 
-import { OPENINGS } from "./openingsdata.js?v=20261233f";
-import * as core from "./core.js?v=20261233f";
-import { loadCourse, known, used } from "./courses.js?v=20261233f";
-import { boardRow } from "./pieces.js?v=20261233f";
-import { logAttempt } from "./traininglog.js?v=20261233f";
-import { faceImg } from "./coaches.js?v=20261233f";
+import { OPENINGS } from "./openingsdata.js?v=20261233o";
+import * as core from "./core.js?v=20261233o";
+import { loadCourse, known, used } from "./courses.js?v=20261233o";
+import { boardRow } from "./pieces.js?v=20261233o";
+import { logAttempt } from "./traininglog.js?v=20261233o";
+import { faceImg } from "./coaches.js?v=20261233o";
 
 const KEY = "chess-coach.opendrill";     // { side, from: { w, b }: "all" | "mine" | an opening's id, seen: { [opening id]: ms }, lines: { [line id]: ms } }
 const ROUND = 6;                         // openings in a round
