@@ -1005,6 +1005,7 @@ async function homeRecommend() {
     ${state.games.length ? "" : `<h3 class="td-based">Pick a skill</h3>${`<div class="rec-ladder">${["Tactics", "Endgames", "Strategy", "Openings"].map((name, i) => `<button class="rung" data-rung="${i}"><b>${name}</b></button>`).join("")}</div>`}`}`;
   const draw = mountToday(document.getElementById("today"), today, () => skills);
   box.hidden = false;
+  if (state.games.length) homeSlide(box);
   const parts = document.getElementById("rec-skills");
   if (parts) {
     parts.onclick = (e) => {
@@ -1072,6 +1073,39 @@ async function mountFacts(box) {
 
 // Today's button and plan (today.js) in `card`: on the home page, and in the Stats without the button. `skills()` = your ratings
 // as they are known now. Gives a function that draws it again.
+// The home page has a second side, to the right: the Woodpecker (Sebastian, 2026-12-31: "make the home screen slidable. So
+// then you can slide to the woodpecker section"). The browser's own sideways scrolling does the sliding; two dots show
+// where you are. woodpecker.js draws the side.
+let homeSideAt = 0;         // the side that shows, kept when the page is drawn again and when you come back
+function homeSlide(box) {
+  if (box.parentElement.classList.contains("hs-pane")) return;
+  const slide = document.createElement("div"), dots = document.createElement("div");
+  slide.id = "home-slide";
+  slide.innerHTML = `<div class="hs-pane"></div><div class="hs-pane" id="hs-wdp"></div>`;
+  dots.id = "home-dots";
+  dots.innerHTML = `<button class="on" aria-label="Today" aria-pressed="true"></button><button aria-label="Woodpecker" aria-pressed="false"></button>`;
+  box.before(dots, slide);
+  slide.firstChild.append(box);
+  const side = slide.lastChild, calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const at = () => (slide.scrollLeft > slide.clientWidth / 2 ? 1 : 0);
+  let shown = 0;
+  const mark = () => {
+    const now = at();
+    if (now === shown) return;
+    shown = homeSideAt = now;
+    [...dots.children].forEach((b, i) => { b.classList.toggle("on", i === now); b.setAttribute("aria-pressed", String(i === now)); });
+    if (now) { track("home-woodpecker"); if (slide.getBoundingClientRect().top < 0) slide.scrollIntoView(); }
+  };
+  slide.addEventListener("scroll", mark, { passive: true });
+  if (homeSideAt) { slide.scrollLeft = slide.scrollWidth; mark(); }
+  dots.onclick = (e) => {
+    const i = [...dots.children].indexOf(e.target.closest("button"));
+    if (i >= 0) slide.scrollTo({ left: i * slide.scrollWidth, behavior: calm ? "auto" : "smooth" });
+  };
+  side.onclick = (e) => { if (e.target.closest("[data-hw]")) { window.scrollTo(0, 0); go(() => openWoodpecker(true)); } };
+  import("./woodpecker.js?v=20261233h").then((m) => { if (side.isConnected) side.innerHTML = m.homeSide(); }).catch(() => { dots.remove(); side.remove(); });
+}
+
 function mountToday(card, today, skills = knownSkills, button = true) {
   const spots = state.games.length ? weakSpots(state.games) : null, newest = state.games.slice().sort(byNewest), site = playSite();
   const now = roadStanding(state.games), road = { rating: now && now.rating, signs: roadSigns(now ? now.site : site) };
@@ -10893,13 +10927,13 @@ function openWinning() {
 }
 
 // The Woodpecker page lives in woodpecker.js: one set of Lichess puzzles on what your games ask for, solved seven times.
-function openWoodpecker() {
+function openWoodpecker(straight = false) {
   state.puzzle = null;
   state.replay = null;
   state.openings = null;
   later(() => import("./woodpecker.js?v=20261233h").then(async (m) => { await m.load(); return m; }), ({ showWoodpecker }) => showWoodpecker({ view, setNav, track, newTag, Board, askTwice, toast,
     spots: () => (state.games.length ? weakSpots(state.games) : null), level: puzzleLevel() || 1000,
-    explain: (fen, uci, me) => { return core.sanOf(fen, uci).endsWith("#") ? "Checkmate." : ideas(fen, uci, me).words || `${describe(fen, uci, me).replace(/^./, (c) => c.toUpperCase())}.`; } }), "/woodpecker");
+    explain: (fen, uci, me) => { return core.sanOf(fen, uci).endsWith("#") ? "Checkmate." : ideas(fen, uci, me).words || `${describe(fen, uci, me).replace(/^./, (c) => c.toUpperCase())}.`; } }, straight === true), "/woodpecker");
 }
 
 // The Opening drill page lives in opendrill.js: a colour, then one opening after another from the first move.
