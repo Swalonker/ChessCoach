@@ -14,8 +14,8 @@
 //   .path-steps > .path-step[data-path-step]   the numbered steps
 //   .path-body#path-body          the open step
 
-import { logAttempt } from "./traininglog.js?v=20261232x";
-import { PIECES } from "./pieces.js?v=20261232x";
+import { logAttempt } from "./traininglog.js?v=20261233d";
+import { PIECES } from "./pieces.js?v=20261233d";
 
 const KEY = "chess-coach.paths";   // { "<area>:<id>": { done: [step ids], at: step id, t: when } }
 
