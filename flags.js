@@ -1,6 +1,6 @@
 // Little flags: beside your country on the Profile page and beside the opponents in a list of games.
 // The pictures in flags/ come from country-flag-icons (MIT, see flags/LICENSE); Windows has no flag emoji.
-const V = "20261233c";
+const V = "20261233e";
 const KEY = "e4c5.flags";                  // whose flag is which, on this device only: {"l:name": "NL", "c:name": ""}
 const KEPT = 3000;
 
