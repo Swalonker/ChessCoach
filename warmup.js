@@ -5,9 +5,9 @@
 //
 //   showWarmup(deps)  deps: { view, setNav, track, miniBoard, INK, games(), spots(games), habit(), drill(ids), noGames(line), wireNoGames() }
 
-import { Position } from "./position.js?v=20261233p";
-import { stillBoard, miniArrow } from "./pieces.js?v=20261233p";
-import { newTag } from "./whatsnew.js?v=20261233p";
+import { Position } from "./position.js?v=20261233q";
+import { stillBoard, miniArrow } from "./pieces.js?v=20261233q";
+import { newTag } from "./whatsnew.js?v=20261233q";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const squares = (uci) => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : null);

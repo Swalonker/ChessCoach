@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>Every Move Has a Reason, an interactive chess book · e4c5</title>
+  <meta name="description" content="Eleven great games, and a plain reason for every single move, White's and Black's. Listen while the board plays, and take one question from each chapter to your own games.">
+  <link rel="canonical" href="https://e4c5.org/books/book-every-move">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/books/book-every-move">
+  <meta property="og:title" content="Every Move Has a Reason">
+  <meta property="og:description" content="Eleven great games, and a plain reason for every single move, White's and Black's. Listen while the board plays, and take one question from each chapter to your own games.">
+  <meta property="og:image" content="https://e4c5.org/share/book-every-move.jpg?v=a7558034">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Every Move Has a Reason. Every position on the board.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png?v=2">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>Every Move Has a Reason</h1>
+    <p>Eleven great games, and a plain reason for every single move, White's and Black's. Listen while the board plays, and take one question from each chapter to your own games.</p>
+    <ol><li>Every move wants something</li><li>Morphy goes to the opera</li><li>The door is open</li><li>A move also lets go of something</li><li>Tarrasch lets him castle</li><li>The natural move</li><li>One piece too many</li><li>The price of a pawn</li><li>Tal does not even look at the pawn</li><li>The bill</li><li>A bishop guards only one colour</li><li>Petrosian plays quietly</li><li>Chasing the queen</li><li>The king is pulled out</li><li>One hole is enough</li><li>Two champions</li><li>The one trade he does not want</li><li>The knight comes back</li><li>Open a line at the king</li><li>The champion from Hastings</li><li>The pawns run</li><li>The race</li><li>Count the attackers</li><li>A wall of stone</li><li>The rook takes the stairs</li><li>A rook for one pawn</li><li>Everybody joins</li><li>Good pieces and bad pieces</li><li>A chain of pawns</li><li>Black closes the wrong door</li><li>The knight takes the long way</li><li>Through the open file</li><li>A pawn that nobody can stop</li><li>Capablanca against an attacker</li><li>Small steps</li><li>The bishop may be taken</li><li>One step to go</li><li>Moves that belong together</li><li>A bishop goes back</li><li>The plan on the left</li><li>The other side</li><li>Back to the left</li><li>All the questions at once</li><li>Two mirrors</li><li>White loses two moves</li><li>Two bishops look at the king</li><li>Four gifts</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/road">Road to 2000</a></li><li><a href="/openings">Openings</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/videos">Videos</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/woodpecker">Woodpecker</a></li><li><a href="/drill">Opening drill</a></li><li><a href="/winning">Who is winning?</a></li><li><a href="/squares">Learn the squares</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/warmup">Quick warm up</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>
