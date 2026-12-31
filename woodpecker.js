@@ -446,12 +446,13 @@ export function dayRows(d) {
 }
 export function homeSide() {
   const d = drill(), rows = dayRows(d), wide = rows[0].days > 16 ? 12 : 8;
-  let head = "Woodpecker", eye = "", word = "Start";
+  let head = "Woodpecker", eye = "", count = "", word = "Start";
   if (d && d.over) { head = "Seven rounds done"; word = "Open"; }
   else if (d) {
     const r = d.rounds[d.at], before = d.rounds[d.at - 1], rest = !r && before && before.to === today();
     const plan = dayPlan(d), full = plan.mine >= plan.share;
-    eye = `Round ${d.at + 1} of ${ROUNDS}${rest ? "" : full ? ` · ${plan.mine} today` : ` · ${plan.mine} of ${plan.share} today`}`;
+    eye = `Round ${d.at + 1} of ${ROUNDS}`;
+    count = rest ? "" : full ? `${plan.mine} today` : `${plan.mine} of ${plan.share} today`;
     head = rest ? "Rest today" : dayName(plan);
     word = rest ? "Open" : full ? "Keep going" : r && r.marks.length ? "Go on" : `Start round ${d.at + 1}`;
   }
@@ -461,6 +462,6 @@ export function homeSide() {
     row += Math.ceil(x.days / wide);
     return `<div class="hw-row" style="--n:${wide}" role="img" aria-label="Round ${i + 1}: ${plural(x.days, "day")}${x.done ? `, ${x.done} done` : ""}">${cells}</div>`;
   }).join("");
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233i" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2></div>
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261233i" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}</div>
     <div class="hw-low"><div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }
