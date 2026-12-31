@@ -213,6 +213,7 @@ export const NEW = [
   { id: "course-book-fischer", date: "2026-12-31", view: "books", title: "New book: Fischer in Sixty Games, told aloud while the board plays" },
   { id: "course-book-every-move", date: "2026-12-31", view: "books", title: "New book: Every Move Has a Reason, eleven whole games read aloud" },
   { id: "course-book-engine", date: "2026-12-31", view: "books", title: "New book: Think Like an Engine" },
+  { id: "course-book-attack", date: "2026-12-31", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

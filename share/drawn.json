@@ -1,6 +1,7 @@
 {
  "about": "12fce82262",
  "analysis": "9361a74bd3",
+ "book-attack": "46657750dd",
  "book-capablanca": "274e8fb2a4",
  "book-endgame": "851087f051",
  "book-engine": "1515e4fb1c",
@@ -10,7 +11,7 @@
  "book-lasker-manual": "cd587b2892",
  "book-nimzowitsch": "da7b879776",
  "book-plan": "33fa2e5a82",
- "books": "8d8982db49",
+ "books": "5ed2f006c3",
  "coach": "4dd82a3d99",
  "drill": "5b6c009269",
  "e4-starter": "b5177288c6",
