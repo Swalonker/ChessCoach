@@ -3,20 +3,20 @@
 // what changed in your games is the same card as on What to improve (changes.js, skills.js), with its own rules: it
 // says "since you started", never that the training did it, and it says nothing where the games do not carry it.
 
-import { recap, seen, starts, unseen } from "./recap.js?v=20261234b";
-import { works } from "./week.js?v=20261234b";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261234b";
-import { board as picture, LOOK } from "./routineview.js?v=20261234b";
-import { loadIndex } from "./courses.js?v=20261234b";
-import { puzzleThemes } from "./quest.js?v=20261234b";
-import { THEMES } from "./tacticsdata.js?v=20261234b";
-import { OPENINGS } from "./openingsdata.js?v=20261234b";
-import { SCENARIOS } from "./endgames.js?v=20261234b";
-import { siteName, siteOf, speedOf, tag } from "./sites.js?v=20261234b";
-import { changeCard } from "./skilltiles.js?v=20261234b";
-import { newTag } from "./whatsnew.js?v=20261234b";
-import { studied, timeOf, partOfMistake } from "./skills.js?v=20261234b";
-import { changeBoard, changesNow, wireChange } from "./skillsview.js?v=20261234b";
+import { recap, seen, starts, unseen } from "./recap.js?v=20261234c";
+import { works } from "./week.js?v=20261234c";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261234c";
+import { board as picture, LOOK } from "./routineview.js?v=20261234c";
+import { loadIndex } from "./courses.js?v=20261234c";
+import { puzzleThemes } from "./quest.js?v=20261234c";
+import { THEMES } from "./tacticsdata.js?v=20261234c";
+import { OPENINGS } from "./openingsdata.js?v=20261234c";
+import { SCENARIOS } from "./endgames.js?v=20261234c";
+import { siteName, siteOf, speedOf, tag } from "./sites.js?v=20261234c";
+import { changeCard } from "./skilltiles.js?v=20261234c";
+import { newTag } from "./whatsnew.js?v=20261234c";
+import { studied, timeOf, partOfMistake } from "./skills.js?v=20261234c";
+import { changeBoard, changesNow, wireChange } from "./skillsview.js?v=20261234c";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const RIGHT = "#6f9d4f";
