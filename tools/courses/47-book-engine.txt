@@ -36,7 +36,7 @@ source: Bernstein against Capablanca, Moscow 1914
 | So White takes it, 27.Nxc3. The pieces come off, 27...Nxc3 28.Rxc3 Rxc3 29.Rxc3. White has won a pawn, and he is happy for about one second.
 | Then comes 29...Qb2. The black queen walks right into the white army, and nobody can touch her.
 | White's queen cannot take on b2, because then the black rook comes down to d1, and that is mate.
-|? @16 ; Qxb2 Rd1# ; If White takes the queen, the rook comes to d1 and the king has no square.
+|? @16 ; Qxb2 Rd1# ; If White takes the queen, the rook comes to d1 and the king has no square. ; lit d1 b2
 | And there is no other way out. Black's queen on b2 attacks the white queen on e2 and the white rook on c3 at the same time.
 | Bernstein was a master. If you had given him this position as a puzzle, he would have solved it. But nobody told him it was a puzzle. It was move 27 of a long afternoon.
 |_ In a game nobody tells you that this is the moment. So you ask at every move.
@@ -82,7 +82,7 @@ source: From a game on Lichess
 | The first question you know already. What changed? Which square did the last move leave, and which line did it open?
 |? w 5r1k/1r2Np1p/p2q1npQ/2p5/8/8/5PPP/4R1K1 w - - 1 28 ; ; The knight has gone from d7 to f6. Nobody guards the rook on f8 any more. ; lit d7 f8
 | The second question is: what is loose? A piece that nobody guards is loose. It may be safe today. But most tricks need either a loose piece or a king without air.
-|? 6k1/1n4pp/8/8/8/8/3Q2PP/6K1 w - - 0 1 ; Qd5+ Kh8 Qxb7 ; The black knight on b7 is loose. One check, and it is gone.
+|? 6k1/1n4pp/8/8/8/8/3Q2PP/6K1 w - - 0 1 ; Qd5+ Kh8 Qxb7 ; The black knight on b7 is loose. One check, and it is gone. ; lit b7
 | The third question is: what is loud? Checks, captures and threats are loud. Look at yours, and then look at your opponent's.
 |_ What changed? What is loose? What is loud?
 | Ask them at every move, also when nothing seems to be going on. Most of the time the answer is boring, and that is fine. It cost you ten seconds. And once in every game or two the answer is a puzzle, and nobody had to ring the bell.
@@ -159,10 +159,10 @@ source: Fischer against Benko, United States Championship, New York 1963
 | But the pawn on f7 cannot move any more. If Black takes the rook with 19...Bxf6, then 20.e5 comes, and the bishop on d3 looks at h7. Mate follows in a few moves.
 |? @1 ; Bxf6 e5 Ne4 Bxe4 h6 Qxh6+ Kg8 Qh7# ; Black takes the rook, and the line to h7 opens. ; arrow d3h7
 | And if Black takes the knight with 19...dxc3, the same thing happens. The answer is 20.e5 again, and nobody can close the line.
-|? @1 ; dxc3 e5 h6 Rxh6+ Kg8 Rh8+ Bxh8 Qh7# ; Black takes the knight, and the rook on f6 gives itself up on h6.
+|? @1 ; dxc3 e5 h6 Rxh6+ Kg8 Rh8+ Bxh8 Qh7# ; Black takes the knight, and the rook on f6 gives itself up on h6. ; lit f6 h6
 | So Black plays 19...Kg8, and after 20.e5 h6 White makes one last quiet move, 21.Ne2. The black knight on d6 is still hanging, the attack goes on, and Benko gave up.
 | What does Stockfish say? It agrees with every move. For the engine, 19.Rf6 wins easily, and it is the only move that does. After any other move Black pushes his pawn to f5, and White has nothing at all.
-|? @0 ; e5 f5 Qxe8 Nxe8 ; White pushes at once. Black closes the line, the queens come off, and the game is level.
+|? @0 ; e5 f5 Qxe8 Nxe8 ; White pushes at once. Black closes the line, the queens come off, and the game is level. ; lit e8
 !? 0 1 | White's rook goes to f6, where a bishop can take it. What is it doing there? | It stops the pawn on f7 | It attacks the knight on d6 ~ That is true too, but it would not be worth a rook. Look at what Black can no longer play. | It wants to be taken ~ It can be taken, and then White mates. But it works just as well when Black leaves it alone.
 
 # Do not make it a shopping list
@@ -235,7 +235,7 @@ source: Lilienthal against Capablanca, Hastings 1934
 = One queen for an open file. The black king was still standing on it.
 | Stop after 19...Qxe4. The black queen attacks the white queen, and White's pawn on e5 attacks the black knight on f6. What would you play?
 | The first look says: trade queens. After 20.Qxe4 Nxe4 White is a little better, and nobody would complain.
-|? @7 ; Qxe4 Nxe4 Nd4 ; The first idea. The queens come off, and White is a little better.
+|? @7 ; Qxe4 Nxe4 Nd4 ; The first idea. The queens come off, and White is a little better. ; lit e4
 | But the first look taught us something. The black queen stands on e4 now, and her king stands on e8. They are on the same file, and nothing stands between them. So go back to the list with this new fact. Is there a move that uses the e-file?
 | There is. White plays 20.exf6, and lets Black take his queen. After 20...Qxc2 21.fxg7 the pawn attacks the rook on h8, and Black has to save it with 21...Rg8.
 | Then comes 22.Nd4. The knight attacks the queen on c2. And behind the knight the e-file is open now. The queen goes back, 22...Qe4, and a white rook comes, 23.Rae1. She is pinned to her own king. After 23...Nc5 24.Rxe4+ Black has lost far too much.
@@ -254,7 +254,7 @@ source: Réti against Alekhine, Baden-Baden 1925
 = The first look says that the rook is lost. The third look says that Black is winning.
 | The first look at 26...Re3 is short. The pawn on f2 can take the rook. Next move, please.
 | The second look goes one step further. If the pawn takes, it leaves f2, and then nobody guards the pawn on g3. So the black queen can take there, with check.
-|? @1 ; fxe3 Qxg3+ Bg2 Nxe3 ; White takes the rook. The queen comes in on g3, and mate on g2 cannot be stopped for long.
+|? @1 ; fxe3 Qxg3+ Bg2 Nxe3 ; White takes the rook. The queen comes in on g3, and mate on g2 cannot be stopped for long. ; lit g3 g2
 | The third look asks what happens if White does not take. Then the rook wants to take on g3 itself, with check. White has to do something about that.
 | Réti played 27.Nf3, and now Alekhine took everything, one piece after another. After 27...cxb5 28.Qxb5 Nc3 his knights jump from one white pawn to the next.
 | Is the rook move really that good? Here Stockfish is a little less in love with it than the old books are. If White answers with 27.Bf3, he is all right, and the game is level. But it was a wonderful question to ask, and the wrong answer lost at once.
@@ -307,7 +307,7 @@ part: Looking | 4 | One good answer is enough
 > People think that an engine looks at everything. It does not. Most of the time it stops looking the moment it finds one good answer.
 | People think that an engine looks at everything. It does not. Most of the time it stops looking the moment it finds one good answer.
 | Think about it. You are looking at a move, and you find a reply that wins your queen. Do you need to know what his other replies do? No. The move is finished. Cross it out and go on.
-|? r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4 ; Nxe5 Qg5 ; White takes a free pawn. One answer is enough: the black queen attacks the knight on e5 and the pawn on g2.
+|? r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4 ; Nxe5 Qg5 ; White takes a free pawn. One answer is enough: the black queen attacks the knight on e5 and the pawn on g2. ; lit e5 g2
 | It sounds simple, and it saves more work than anything else in chess programming. If the engine finds one reply that breaks a move, it does not look at the other thirty.
 |_ To throw a move away, you need one good answer. To play a move, you have to look at all the good answers.
 | Most of us do the opposite. We like a move, so we look at the reply that suits us. My opponent takes back, I give a check, it is wonderful. The engine asks a ruder question. What is the worst thing he can do to me?
@@ -322,7 +322,7 @@ source: Réti against Alekhine, Baden-Baden 1925
 27. Bf3 {This is the move that holds. The bishop closes the line and offers a trade.} 27... Bxf3 28. exf3 {The f-pawn is still there, the pawn on g3 is guarded, and the game goes on.}
 = One bad answer for each of the greedy moves, and the calm move is what remains.
 | First name: the pawn takes the rook. One good answer is enough to throw it away, and it is the check on g3.
-|? @0 ; fxe3 Qxg3+ Bg2 Nxe3 ; One answer is all you need. Mate on g2 is coming, and White's queen is attacked as well.
+|? @0 ; fxe3 Qxg3+ Bg2 Nxe3 ; One answer is all you need. Mate on g2 is coming, and White's queen is attacked as well. ; lit g2 g3
 | Second name: 27.Nxb7, taking a pawn. Black takes on g3 with check, and once more you do not have to look any further.
 | Third name: 27.Bf3. You look for the answer that breaks it, and you do not find one. Black can trade bishops with 27...Bxf3 28.exf3, and after that everything holds together. So this is your move, and you never had to count how good it is.
 | That is how a strong player finds a quiet move in two minutes. He does not see that it is brilliant. He sees that the other ones do not work.
@@ -352,7 +352,7 @@ source: Fischer against Benko, United States Championship, New York 1963
 > Kotov thought of a position as a tree with branches, and he wanted you to know the whole tree before you move.
 | Kotov thought of a position as a tree with branches, and he wanted you to know the whole tree before you move.
 | It is a lovely picture. But even the engine does not climb the whole tree, and it can climb much faster than we can. It cuts off a branch the moment it sees that the branch is rotten.
-|? 3r2k1/pp3ppp/8/8/8/8/PQ3PPP/6K1 w - - 0 1 ; Qxb7 Rd1# ; A rotten branch. The queen takes a pawn, and you never have to think about it again.
+|? 3r2k1/pp3ppp/8/8/8/8/PQ3PPP/6K1 w - - 0 1 ; Qxb7 Rd1# ; A rotten branch. The queen takes a pawn, and you never have to think about it again. ; lit b7
 | So keep the tree, and bring a saw. For every move on your list, look for the one answer that hurts most. If there is one, the branch is gone. If there is none, you may have found your move.
 | And start with the loud answers. In 160 whole tournament games we looked for big mistakes. Almost half of them were punished by a check or a capture. So the move that hurts you most is very often one that you can see in five seconds, if you look for it.
 
@@ -386,7 +386,7 @@ part: Looking | 5 | Stop where it is quiet
 > Everybody tells you to calculate. Hardly anybody tells you when to stop. The engine has a rule for that, and it is a good one.
 | Everybody tells you to calculate. Hardly anybody tells you when to stop. The engine has a rule for that, and it is a good one.
 | Imagine that you stop in the middle of a trade. You have taken a knight, and you think: good, I am a knight up. But it is his move, and he takes your queen. You stopped one move too early.
-|? 3q2k1/5ppp/2n5/8/3N4/8/3Q1PPP/6K1 w - - 0 1 ; Nxc6 Qxd2 ; You have won a knight, and you have lost your queen. The line was not over yet.
+|? 3q2k1/5ppp/2n5/8/3N4/8/3Q1PPP/6K1 w - - 0 1 ; Nxc6 Qxd2 ; You have won a knight, and you have lost your queen. The line was not over yet. ; lit c6 d2
 | Engines had this problem in the early days. They looked a fixed number of moves ahead, and if the last one was a capture, they thought that they had won something. So the programmers added a rule. At the end of a line, do not stop yet. First play out all the captures.
 |_ Stop when nobody can take anything, and nobody is in check.
 | Then look at the board and count. Not before.
@@ -406,7 +406,7 @@ source: Donald Byrne against Fischer, New York 1956
 | The knight goes back to c3, and Black finally takes the bishop on b6 with his pawn. That pawn attacks the white queen. She has to run, and there is no time to save the rook on d1.
 | After 25...Nxd1 nobody is in check, and nothing important is hanging. Here you may stop. Count now. Black has a rook, two bishops and a pawn for his queen. That is more than a queen.
 | If you had stopped after one move, you would have said that the boy had blundered. Stockfish says that 17...Be6 is not only good, it is the only move that keeps Black on top by a lot.
-|? @0 ; Be6 Bxe6 Qb5+ Kg1 Ne2+ Kf1 Ng3+ Kg1 Qf1+ Rxf1 Ne2# ; And if White takes the bishop instead of the queen, he gets mated in the corner by a knight.
+|? @0 ; Be6 Bxe6 Qb5+ Kg1 Ne2+ Kf1 Ng3+ Kg1 Qf1+ Rxf1 Ne2# ; And if White takes the bishop instead of the queen, he gets mated in the corner by a knight. ; lit e2 e6 f1
 !? 6 1 | Black has taken a bishop and a pawn, and White has a queen. Why is it too early to stop and count here? | Black still has checks, and the bishop on b6 can be taken | Because Black has no queen ~ That is what the count says, and the count comes at the end. Look at what is still hanging. | Because White will give check soon ~ White has no check at all. It is Black who keeps giving them.
 
 # Four moves deeper
@@ -474,7 +474,7 @@ source: From a game on Lichess
 21. Rxf8+ {First the rook, because it is a check. Black has to take back.} 21... Rxf8 22. Qxe4 {And now the knight.} 22... Qxe4 23. Nxe4 {It is quiet, and White is a whole knight ahead.}
 = The same two moves the other way round lose a rook.
 | Try the greedy way first, 21.Qxe4. Now it is Black's turn, and he plays 21...Qxf5. The queens come off, and White has lost a rook for a knight.
-|? @0 ; Qxe4 Qxf5 Qxf5 Rxf5 ; The wrong order. White's rook on f5 was hanging the whole time.
+|? @0 ; Qxe4 Qxf5 Qxf5 Rxf5 ; The wrong order. White's rook on f5 was hanging the whole time. ; lit f5
 | Now change the order. White starts with 21.Rxf8+. It is a check, so Black has no time for anything else. He takes back with 21...Rxf8, and only then comes 22.Qxe4.
 | The rook that was hanging is gone, because it has traded itself off first. White is simply a knight ahead.
 |_ When you have two good moves, play the one that he has to answer. The other one will still be there.
@@ -491,7 +491,7 @@ source: From a game on Lichess
 36. Nf5+ {First the knight gives check, and it closes the f-file.} 36... Kf6 37. Rxf4 {Now the rook takes, and nobody can take back.}
 = White wins a knight. In the other order he loses a rook.
 | If White takes at once with 36.Rxf4, the black rook on f8 takes back, 36...Rxf4, and White has lost a rook for a knight.
-|? @0 ; Rxf4 Rxf4 ; The wrong order. The rook on f8 looks all the way down the file.
+|? @0 ; Rxf4 Rxf4 ; The wrong order. The rook on f8 looks all the way down the file. ; lit f8 f4
 | But look what the knight on h6 can do. After 36.Nf5+ it stands between the rook on f8 and the knight on f4. The king moves, 36...Kf6, and now 37.Rxf4 is free.
 | It is the same idea and the same capture. White only had to close the road first.
 !? 1 1 | The white knight has gone to f5 with check. What has it done to the black rook on f8? | It has closed the file, so the rook cannot guard f4 any more | It attacks the rook ~ A knight on f5 looks at other squares. The rook is not attacked, it is shut out. | Nothing, it is only a check ~ The check wins time. The square does the work.
@@ -500,7 +500,7 @@ source: From a game on Lichess
 > Kotov's list tells you which moves to look at. The engine adds one thing to it. The same moves, in another order, are a new line.
 | Kotov's list tells you which moves to look at. The engine adds one thing to it. The same moves, in another order, are a new line.
 | When a line almost works, do not throw it away. Take the same moves and change the order. Put the check first. Or leave out one move and see if you ever needed it.
-|? 5r2/2p3k1/3p3N/2p4R/R4n1P/P1r5/6PK/8 w - - 2 36 ; Nf5+ Kf6 Rxf4 ; The knight first, and then the rook. The other way round it loses.
+|? 5r2/2p3k1/3p3N/2p4R/R4n1P/P1r5/6PK/8 w - - 2 36 ; Nf5+ Kf6 Rxf4 ; The knight first, and then the rook. The other way round it loses. ; lit f5 f4
 | It costs very little, because you already know the moves. And it works very often, because a line that almost works usually has one thing wrong with it, and that is often the order.
 |_ If it almost works, shuffle the moves before you throw them away.
 | Now try it yourself. In every one of these puzzles, both moves are right, and only one order wins.
@@ -557,7 +557,7 @@ source: From a tournament game
 = One small pawn move, and the threat is gone.
 | Do what the engine does. Pretend that it is White's move. Black passes. Is there anything that hurts?
 | There is a check on g2 with the rook. The king goes to h7. Then the knight on h5 jumps to f6 with check, the king goes into the corner, and the rook gives mate on g8. It was there all the time.
-|? b 8/2p1rp2/p5k1/2r2p1N/5B1K/5P2/R6P/8 w - - 4 49 ; Rg2+ Kh7 Nf6+ Kh8 Rg8# ; Black passes, and White moves. That is what the position is hiding.
+|? b 8/2p1rp2/p5k1/2r2p1N/5B1K/5P2/R6P/8 w - - 4 49 ; Rg2+ Kh7 Nf6+ Kh8 Rg8# ; Black passes, and White moves. That is what the position is hiding. ; lit h8 g8
 | In the real game Black did not ask. He played 49...Rc4, a good-looking move against the bishop on f4, and he allowed the mate.
 | When you know the threat, the right move is easy to find. After 49...f6 the knight cannot use that square, and the king can go to f7.
 |_ Before you choose your move, give your opponent a free one.
@@ -569,7 +569,7 @@ source: From a tournament game
 | We took 160 whole tournament games and looked for the big mistakes, the ones that cost two pawns or more in a game that was still open. There were 272 of them. And two out of three games had at least one.
 | Then we went one move back, to the moment before the mistake, and let the engine pass. Was the punishment already threatened, before the player made his move?
 | In more than four out of ten, the answer was yes. The bad move did not create the problem. The problem was on the board already, and the player did not see it, because he was thinking about his own idea.
-|? w 8/2p1rp2/p5k1/5p1N/2r2B1K/5P2/R6P/8 w - - 5 50 ; Rg2+ Kh7 Nf6+ Kh8 Rg8# ; The game you have just seen. Black moved his rook to c4, but the mate had been there before.
+|? w 8/2p1rp2/p5k1/5p1N/2r2B1K/5P2/R6P/8 w - - 5 50 ; Rg2+ Kh7 Nf6+ Kh8 Rg8# ; The game you have just seen. Black moved his rook to c4, but the mate had been there before. ; lit c4 g8 h8
 |_ Nearly half of the big mistakes do not make a threat. They overlook one.
 | That is good news. You do not have to calculate more to avoid them. You have to ask one question before you begin.
 
@@ -594,7 +594,7 @@ source: From a tournament game
 | This was the first part of the book. You have now seen how the engine looks at a board. None of it needs a fast brain.
 | Look at every move like a new puzzle. Give him a free move. Make a short list. Look for the one answer that hurts. Follow the noise until it is quiet. Change the order. And go back only with something new.
 | If that is too much, take only the free move into your next game. It is the cheapest of them all.
-|? r1bqk2r/pppp1ppp/2n2n2/2b1p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1 ; Qxf7# ; If Black passes here, it is mate at once. So that is what his next move has to be about.
+|? r1bqk2r/pppp1ppp/2n2n2/2b1p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1 ; Qxf7# ; If Black passes here, it is mate at once. So that is what his next move has to be about. ; lit e8 f7
 | In the second part we stop calculating for a while. We ask a different question. When it is quiet, how do you know who is better?
 
 ## Puzzle: a free move for Black
@@ -662,7 +662,7 @@ source: Spassky against Fischer, World Championship, Reykjavik 1972, game 1
 | Everybody remembers 29...Bxh2. After 30.g3 the black bishop cannot get out, and all that Black gets for it is two pawns.
 | But when Stockfish looks at the position after 30.g3, it says that White is only a little better. About a third of a pawn. It believes that Black can still hold the game with his king in the middle.
 | White does win the bishop, 35.Kxg3, and the black king runs to the middle, 37...Ke4. Then the real mistake comes. After 39.b6 Black plays 39...f5, and now the number runs away. The engine wanted the pawn on g7 to go one step, or the pawn on e6. The king on e4 needs those pawns behind him.
-|? @20 ; g6 Kg4 e5 ; This is how the engine holds on. The pawns stay together, and the king stays in the middle.
+|? @20 ; g6 Kg4 e5 ; This is how the engine holds on. The pawns stay together, and the king stays in the middle. ; lit g4 e5
 | In the game the white king walked in. After 40.Kh4 f4 41.exf4 Black's pawns fell apart, and the bishop was stronger than all of them.
 | So who lost the first game? The hungry bishop, everybody said, for fifty years. The engine says: no, a small pawn move ten moves later.
 | This is what numbers are good for. A move can look terrible and cost very little. And a move can look like nothing at all, and cost the game.
@@ -716,7 +716,7 @@ source: Botvinnik against Tal, World Championship, Moscow 1960, game 6
 | Is it correct? The hall was so noisy that the players had to move to another room, because everybody wanted to know. Today we can simply ask.
 | Stockfish says that it was not quite correct. White was better before, and after the sacrifice he is still better, by about a pawn and a half. But look at what it cost. Not a whole knight, only about half a pawn. The open lines pay for nearly all of it. And now Tal needed one mistake.
 | It came at once. White had to play 23.a3 and chase the queen first. After 23.Bd2 all the advantage is gone.
-|? @3 ; a3 Qb3 Bxa7 ; The engine's answer. The queen is pushed away, and only then White thinks about his bishop.
+|? @3 ; a3 Qb3 Bxa7 ; The engine's answer. The queen is pushed away, and only then White thinks about his bishop. ; lit a7 b3
 | Black's queen went in, 23...Qxb2, and after 24.Rab1 f3 White had one last chance. With 25.Bxf3 he is better again. He took the queen instead, 25.Rxb2 fxe2, and Black's pieces poured in. After 26.Rb3 Rd4 27.Be1 Be5+ he was lost.
 !? 3 1 | Black has given a knight. Which black piece got the most out of it? | The bishop on g7, because the pawn on e5 has gone | The rook on c4 ~ It was working before and it is working now. Look for the piece that was asleep. | The queen on b4 ~ She was already in play. Look at the long diagonal.
 
@@ -731,7 +731,7 @@ source: Tal against Larsen, Candidates match, Bled 1965, game 10
 = One knight for two bishops that see everything.
 | This is the bill. With the quiet 16.Ne2 White would have been half a pawn better. After 16.Nd5 he is worse by a pawn and a half. So the move cost two pawns, if Black answers perfectly.
 | The perfect answer is 17...g6. It looks ugly, because it makes holes next to the king. But it takes the square h7 away from the bishop, and Black keeps his extra knight.
-|? @3 ; g6 Rhe1 Bd8 ; The engine's defence. It is not pretty, and it is good.
+|? @3 ; g6 Rhe1 Bd8 ; The engine's defence. It is not pretty, and it is good. ; lit e1 d8
 | Larsen played 17...f5, and the price dropped to zero. Then he played 18...Rf7, and he was lost. The bishop could have stepped back to d8, and Black would have been fine.
 | Now the bishop on d3 breaks in. After 19.h4 Bb7 20.Bxf5 Rxf5 21.Rxe7 the walls are gone, and Tal won the game and the match.
 | So was Tal wrong? He asked two difficult questions, with the clock running, and got two wrong answers. A move can be wrong for an engine and still be the right question for a person.
@@ -775,7 +775,7 @@ part: Judging | 10 | One knight, twelve squares
 > You cannot do this in a real game, but you can do it with an engine. We take one knight, and we put it on twelve different squares.
 | You cannot do this in a real game, but you can do it with an engine. We take one knight, and we put it on twelve different squares.
 | Here is the board. White's knight is missing, and we will add it in a moment. Everything else stays the same for the whole experiment.
-|? 3rr1k1/pp2qppp/1n3b2/2p1p3/4P3/2P1B2P/PP2QPP1/3RR1K1 w - - 0 1 ; ; The empty stage. Each side has a queen, two rooks and a bishop, and Black has a knight on b6. The white knight comes next.
+|? 3rr1k1/pp2qppp/1n3b2/2p1p3/4P3/2P1B2P/PP2QPP1/3RR1K1 w - - 0 1 ; ; The empty stage. Each side has a queen, two rooks and a bishop, and Black has a knight on b6. The white knight comes next. ; lit b6
 | We put the knight on a square, let Black move, and ask Stockfish for its number. Then we take the knight off again and put it somewhere else.
 | We begin in the corner. On a1 the knight can hardly move. White is ahead by two tenths of a pawn, so you could say that it is level.
 |? 3rr1k1/pp2qppp/1n3b2/2p1p3/4P3/2P1B2P/PP2QPP1/N2RR1K1 b - - 0 1 ; ; The knight on a1. The number is plus 0.2. ; lit a1
@@ -797,7 +797,7 @@ source: Our experiment
 1... Qc7 {The knight on f5 attacks the black queen, and she has to move.} 2. Qb5 {White brings the queen, and the pawns on the left are in trouble.} 2... g6 3. Nd6 {The knight jumps deeper into the black camp.}
 = The best square is not the one in the middle. It is the one where nobody can touch the knight.
 | Look at what Black does when the knight is on d5. He takes it, with the knight from b6. The good knight is gone after one move, and with it the advantage.
-|? w 3rr1k1/pp2qppp/1n3b2/2pNp3/4P3/2P1B2P/PP2QPP1/3RR1K1 b - - 0 1 ; Nxd5 Rxd5 Rxd5 exd5 ; The knight in the middle is traded at once, and nothing much is left.
+|? w 3rr1k1/pp2qppp/1n3b2/2pNp3/4P3/2P1B2P/PP2QPP1/3RR1K1 b - - 0 1 ; Nxd5 Rxd5 Rxd5 exd5 ; The knight in the middle is traded at once, and nothing much is left. ; lit d5
 | On f5 the knight attacks the queen on e7, so she has to move, 1...Qc7. White brings his own queen, 2.Qb5, and after 2...g6 3.Nd6 the knight is deep in the black camp.
 | And on f5 nobody can take it. Black's knight is far away, and his bishop on f6 walks on dark squares, while f5 is a light one. He could chase the knight with a pawn, but then he makes holes around his own king.
 | So a good square for a knight needs three things. It is close to something important. The enemy cannot trade it off. And no pawn can chase it away without pain.
@@ -971,7 +971,7 @@ source: Capablanca against Marshall, New York 1918
 | Imagine that you are White here. You have never seen this before. The black pieces come flying at your king, and your opponent knows every move by heart.
 | Now look at Capablanca's choices, and at what Stockfish says about them. After 15...Nxf2 he can take the knight with his queen. He does not. He plays 16.Re2, and the engine says that this is the best move on the board, by a full pawn.
 | Then comes 16...Bg4, and this time he takes, 17.hxg4. The engine agrees again. If he had taken the knight on f2 with his queen instead, he would be the one in trouble.
-|? @11 ; Qxf2 Bg3 Qxg3 Qxg3 ; The wrong capture. The bishop comes to g3, and White has to give up his queen.
+|? @11 ; Qxf2 Bg3 Qxg3 Qxg3 ; The wrong capture. The bishop comes to g3, and White has to give up his queen. ; lit g3
 | From there the king walks. First 18.Kf1, then 20.Ke2, then 23.Kd3 and 24.Kc2. It looks terrible. But every step is the engine's own choice, and at the end Black has run out of pieces.
 |_ A king in the open is not lost. He is lost when the pieces that chase him are still working.
 !? 9 1 | Black's knight has jumped to f2, and your queen can take it. Capablanca played his rook to e2 instead. What is a good reason not to take? | The black bishop comes with check and drives your king around | The knight is not worth taking ~ It is worth three points. There has to be a better reason, and it is your king. | You are already winning, so nothing matters ~ You are better, but one wrong capture can turn it around.
@@ -982,7 +982,7 @@ source: Capablanca against Marshall, New York 1918
 | Kotov collected the reasons why good players make bad mistakes, and one of them is habit. A piece is attacked, so it has to run. The king is in danger, so he must not move. That is not a thought. It is a habit in the hands.
 | Stockfish has no such habit. When a piece is attacked, it does not ask how to save it. It asks whether it needs to be saved at all.
 | So when you feel afraid, do one simple thing. Do not say, he is attacking me. Say his next move out loud in your head. The knight takes on f2. The bishop gives a check. As soon as a threat has a name, you can look for an answer. A feeling has no answer.
-|? w r1b2rk1/2p2ppp/p2b4/1p6/3P3q/1BP2Q1P/PP3nP1/RNB1R1K1 w - - 0 16 ; Qxf2 Bh2+ Kf1 Bg3 ; Give the threat a name. If White takes the knight, the bishop checks on h2 and then attacks the queen.
+|? w r1b2rk1/2p2ppp/p2b4/1p6/3P3q/1BP2Q1P/PP3nP1/RNB1R1K1 w - - 0 16 ; Qxf2 Bh2+ Kf1 Bg3 ; Give the threat a name. If White takes the knight, the bishop checks on h2 and then attacks the queen. ; lit h2 b1 g3
 |_ Do not ask, am I in danger? Ask, what is his next move?
 
 # He will make a mistake too
@@ -1040,7 +1040,7 @@ source: Chigorin against Steinitz, World Championship, Havana 1892, game 23
 | White starts with a check, 29.Ne6+ Kf6, and brings his rook, 30.Re7. Black doubles his rooks, 30...Rge2 31.d5 Rcd2, and they look scary.
 | But White has many ways to win. The simplest is 32.Rxb7, just taking a pawn. Stockfish gives him almost five pawns.
 | Chigorin sees that his bishop can attack the rook on d2. So he plays 32.Bb4. And he forgets the only thing that the bishop was doing on d6. It was guarding the pawn on h2. Black takes it with 32...Rxh2+.
-|? @8 ; Kg1 Rdg2# ; The end. One rook takes on h2, and the other one gives mate on g2.
+|? @8 ; Kg1 Rdg2# ; The end. One rook takes on h2, and the other one gives mate on g2. ; lit h2 g2
 | The match was over with that move. Steinitz stayed champion of the world.
 | Chigorin was one of the best players on earth. He knew everything about chess that there was to know in 1892. He did not make a mistake in his thinking. He made it in the last second, when the thinking was over.
 !? 6 1 | You are Chigorin, a knight ahead. Before you move the bishop from d6, what do you have to ask? | What is the bishop guarding right now? | Where is it safe? ~ It is safe on d6 already. The question is about the square it leaves. | Which rook should it attack? ~ That was the question he asked. It cost him the match.
@@ -1050,7 +1050,7 @@ source: Chigorin against Steinitz, World Championship, Havana 1892, game 23
 | You would think that people make their big mistakes when they are in trouble. That is only half of the truth.
 | We looked at more than ten thousand moves from tournament games. In level positions, a big mistake came about once in forty moves. When a player was winning, it came three times as often.
 | Some of that has a simple reason. Winning positions are often wild, and there is more to go wrong. But there is a human reason too. You relax. In your head the game is over, and you are already telling your friends about it.
-|? 7k/8/5K2/8/8/8/8/6Q1 w - - 0 1 ; Qg6 ; White has a queen more, and he relaxes for one second. Black has no move left, and it is a draw.
+|? 7k/8/5K2/8/8/8/8/6Q1 w - - 0 1 ; Qg6 ; White has a queen more, and he relaxes for one second. Black has no move left, and it is a draw. ; lit g6
 | In every sixth game with a winning position, the better side let it slip away. One in six.
 |_ The most dangerous moment is the one when you think, now I have won.
 | Kotov had a name for this. He called it being dizzy with success, and he said that it happened to world champions too. The engine cannot get dizzy. It checks move sixty in the same way as move six.
@@ -1062,7 +1062,7 @@ source: Chigorin against Steinitz, World Championship, Havana 1892, game 23
 | In our count, almost half of the big mistakes were punished by a check or a capture. So those two silly questions would have caught nearly half of them. And they take five seconds.
 | The engine does something like this too. Every move it thinks about is followed by a look at the loud answers. It never gets tired of it.
 | So here is your last look. Your hand stays on the table. In your head, play the move. Now sit in the other chair. Is there a check? Is there a capture? And what did my piece leave behind?
-|? 6k1/5ppp/8/8/1b6/2N5/2R2PPP/6K1 w - - 0 1 ; Re2 Bxc3 ; The rook goes to a nice open file. And what did it leave behind? The knight on c3.
+|? 6k1/5ppp/8/8/1b6/2N5/2R2PPP/6K1 w - - 0 1 ; Re2 Bxc3 ; The rook goes to a nice open file. And what did it leave behind? The knight on c3. ; lit c3 e2
 |_ Choose the move. Do not touch it. Check, capture, and what did I leave?
 
 ## Puzzle: Steinitz sees it
@@ -1112,7 +1112,7 @@ source: Geller against Euwe, Candidates tournament, Zurich 1953
 | White attacks the pawn on g7 with 22.Bh6. After 22...Rh8 23.Qxh8 Rc2 White has an extra rook. But look where his queen is. She sits in the corner on h8, and she cannot get back. On the other side, a black queen, a rook and a bishop are looking at his king.
 | This is the one move in ten. If White plays a normal move now, he is lost. Trading the rook with 24.Rc1 looks so sensible, and after 24...Rxg2+ 25.Kf1 Qb3 26.Ke1 Qf3 nobody can stop the mate.
 | Only one move holds. White has to push his pawn, 24.d5. It gives the pawn away, but it stands between the black bishop on b7 and the white king, and it asks the black queen a question.
-|? @4 ; d5 Bxd5 Rd1 Rxg2+ Kf1 ; The only defence. White gives a pawn to win a move, and Stockfish calls the position level.
+|? @4 ; d5 Bxd5 Rd1 Rxg2+ Kf1 ; The only defence. White gives a pawn to win a move, and Stockfish calls the position level. ; lit d5 g2
 | Nobody can blame Geller. The move is very hard to find. But the signs were all there. The board was wild, the queen was offside, and the first idea did not feel right.
 !? 4 1 | Black has given a rook, and his other rook is on c2. What tells you that this is the moment to stop and think? | Your queen is far away, and three black pieces look at your king | You are a rook ahead ~ That is what makes people play fast. It is the opposite of a reason to relax. | Your pawn on d4 is attacked ~ It is not the pawn that you have to worry about here.
 
@@ -1122,7 +1122,7 @@ source: Geller against Euwe, Candidates tournament, Zurich 1953
 | One. The pieces are touching. Something can take something, and there is more than one way to do it.
 | Two. A move cannot be taken back. A sacrifice, a pawn that opens your king, a trade into an ending. After it, the game is a different game.
 | Three. Your first idea does not work. You had a move, you found the answer that kills it, and now you do not know.
-|? r3qr1k/pp3pbp/2pn4/7Q/3pP3/2NB3P/PPP3P1/R4RK1 w - - 0 19 ; ; Fischer against Benko had three of the four. The knight on c3 is attacked, the obvious moves do not work, and there is no way back.
+|? r3qr1k/pp3pbp/2pn4/7Q/3pP3/2NB3P/PPP3P1/R4RK1 w - - 0 19 ; ; Fischer against Benko had three of the four. The knight on c3 is attacked, the obvious moves do not work, and there is no way back. ; lit c3
 | Four. It suddenly feels easy. He has given you something, and you do not know why.
 | If you see none of these, play a good, simple move and keep your time. The engine would do the same.
 |_ Touching pieces, no way back, a broken idea, a gift. Then you stop and think.
@@ -1161,7 +1161,7 @@ source: Fischer against Petrosian, Candidates final, Buenos Aires 1971, game 7
 22. Nxd7+ {Fischer's choice.} 22... Rxd7 23. Rc1 {The file is his, and the rest is simple.}
 = Not the engine's first choice. And it does not matter at all.
 | Stockfish would not have played it. It wants 22.a4, and it wants to keep everything: the knight, the pressure, and all the small problems that Black has.
-|? @0 ; a4 Bc6 ; The engine's way. White keeps the knight and improves slowly. Black still has everything to worry about, and so does White.
+|? @0 ; a4 Bc6 ; The engine's way. White keeps the knight and improves slowly. Black still has everything to worry about, and so does White. ; lit a4 c6
 | By the numbers the engine is right. Its move is worth about half a pawn more than Fischer's. So was it a mistake?
 | No. After 22.a4 you have to play perfect chess for another thirty moves, with many pieces on the board. But after 22.Nxd7+ Rxd7 23.Rc1 the next moves play themselves. The rook has the file, the bishop on d3 has no enemy any more, and the king can walk to the middle.
 | Fischer gave up a bit of his advantage, and he bought something with it. A position in which he could not go wrong, and in which Petrosian had nothing to do but suffer.
@@ -1172,7 +1172,7 @@ source: Fischer against Petrosian, Candidates final, Buenos Aires 1971, game 7
 > The engine is a wonderful teacher, if you ask it the right questions. Most people ask only one, and it is the wrong one.
 | The engine is a wonderful teacher, if you ask it the right questions. Most people ask only one, and it is the wrong one.
 | They ask, what is the best move? They get an answer, they nod, and they have learned nothing. The better question is, why does my move not work? Play your own move on the board, and look at what the engine does to it. It will show you the one good answer. That is chapter four.
-|? r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6 ; Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8 ; Why can White not take the pawn on d5? Play it, and let the other side answer. White has lost a knight for a pawn.
+|? r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6 ; Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8 ; Why can White not take the pawn on d5? Play it, and let the other side answer. White has lost a knight for a pawn. ; lit d5 d8
 | Do not worry about small numbers. In four positions out of ten there are at least three good moves, and the difference between them is less than a third of a pawn. You will never feel that difference. If your move is one of those three, be happy and go on.
 | And do not trust a move that you cannot explain. If the engine shows you a line that only works because of a quiet move on turn seven, leave it to the engine. You will not find that move with two minutes on the clock.
 |_ Ask why your move fails, not only which move is best.
@@ -1181,7 +1181,7 @@ source: Fischer against Petrosian, Candidates final, Buenos Aires 1971, game 7
 > When you are winning, the engine wins as fast as it can. You should win as simply as you can.
 | When you are winning, the engine wins as fast as it can. You should win as simply as you can.
 | You are a rook ahead, and the engine shows you a mate in eleven, with two sacrifices. It is beautiful. Next to it is a trade of queens, and after that nothing can happen to you any more. Take the trade.
-|? 6k1/5ppp/4p3/3q4/3Q4/8/3R1PPP/6K1 w - - 0 1 ; Qxd5 exd5 Rxd5 ; White is a rook ahead. He trades the queens, and now nothing can happen to him.
+|? 6k1/5ppp/4p3/3q4/3Q4/8/3R1PPP/6K1 w - - 0 1 ; Qxd5 exd5 Rxd5 ; White is a rook ahead. He trades the queens, and now nothing can happen to him. ; lit d5
 | Kotov would have nodded. If you have a safe and good move, he said, you do not need to calculate the wild one to the end. A game is not a beauty contest.
 | So trade when you are ahead. Close the door that he could come through. Take away his last check. And if you have the choice between a win that you see and a bigger win that you hope for, you know what to do.
 
@@ -1250,9 +1250,9 @@ source: Tal against Hecht, Chess Olympiad, Varna 1962
 26... Nf5 27. Rab1 {The rook takes the open file.} 27... f6 {A quiet move, and a big mistake.} 28. Rfd1+ {Now both rooks work.} 28... Ke7 29. Re1+ Kd6
 = After all the fireworks, the mistakes come in the quiet part.
 | Stockfish did not like the beginning. When Tal gave the pawn, 13.c5, and opened the board, it says that Black was better, by about a pawn. The check on a4 should have been answered with the knight.
-|? r3kn1r/pbp1qpp1/1p1p1n1p/4p3/2PPP2B/2PB1P2/P2N2PP/R2QK2R w KQkq - 1 13 ; c5 ; Back to move 13. Tal gives the pawn, and the engine shakes its head.
+|? r3kn1r/pbp1qpp1/1p1p1n1p/4p3/2PPP2B/2PB1P2/P2N2PP/R2QK2R w KQkq - 1 13 ; c5 ; Back to move 13. Tal gives the pawn, and the engine shakes its head. ; lit c5
 | Then the queen sacrifice. The engine nods. It says that 19.exf6 is as good as the quiet move with the queen, and that the game is about level. Tal did not win anything by force. He only made everything hard.
-|? r3k2r/pb3pp1/2p1qnnp/1pp1P3/Q1N4B/2PB1P2/P5PP/R4RK1 w kq - 0 19 ; exf6 bxa4 ; Back to move 19. The queen goes, and the game is level.
+|? r3k2r/pb3pp1/2p1qnnp/1pp1P3/Q1N4B/2PB1P2/P5PP/R4RK1 w kq - 0 19 ; exf6 bxa4 ; Back to move 19. The queen goes, and the game is level. ; lit e6
 | And after eight moves of noise, the position was still almost level. Black's knight came back with 26...Nf5, White's rook took the open file with 27.Rab1, and then came the first big mistake, 27...f6. Nobody was attacking anything, and Black thought that the storm was over. But after 28.Rfd1+ Ke7 29.Re1+ Kd6 both white rooks are chasing his king.
 | And then Tal relaxed as well. A few moves later he had given nearly all of it back. Black made the last mistake, on move 40, and Tal won the ending. So it was not the queen sacrifice that decided this game. It was the quiet part after it.
 | That is the whole book in one game. Nobody rings a bell. Not before the storm, and not after it.

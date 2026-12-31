@@ -39,7 +39,7 @@ source: Morphy against the Duke of Brunswick and Count Isouard, Paris 1858
 | With 3.d4 White attacks the same pawn a second time and opens a road for his other bishop. Black does not want to guard again, so he pins the knight with 3...Bg4. If the knight moves away, the bishop takes the queen.
 | Morphy takes the pawn, 4.dxe5, and now Black has a problem.
 | Why not simply take back? Because then the queens come off. After 4...dxe5 5.Qxd8+ Kxd8 the knight is not pinned any more, and 6.Nxe5 wins a pawn for nothing.
-|? @7 ; dxe5 Qxd8+ Kxd8 Nxe5 ; Without queens there is no pin, and the pawn on e5 falls.
+|? @7 ; dxe5 Qxd8+ Kxd8 Nxe5 ; Without queens there is no pin, and the pawn on e5 falls. ; lit e5 d8
 | So Black first gives up his bishop for the knight, 4...Bxf3. Morphy takes back with the queen, 5.Qxf3, and only then Black gets his pawn back, 5...dxe5. The pawns are even. But count the pieces that are out. White has his queen, and Black has nothing at all. His only piece that ever moved has just left the board.
 | Next comes 6.Bc4, a new piece with a threat. The queen and the bishop both look at the pawn on f7, and taking it with the queen would be mate. Black blocks the queen's view with 6...Nf6. A good move, but he did not choose it. White did.
 | Then a surprise, 7.Qb3. Do not move the same piece twice, they always tell you. Unless it does something big. Here the queen attacks two pawns at once, the one on f7 and the one on b7, and Black cannot guard both in one move. He saves the more important one with 7...Qe7. But now his own queen blocks his own bishop.
@@ -122,11 +122,11 @@ fen: r2qk2r/pppbbppp/2np1n2/1B2p3/3PP3/2N2N2/PPP2PPP/R1BQR1K1 b kq - 6 7
 source: Tarrasch against Marco, Dresden 1892
 7... O-O {The natural move, and the mistake. The pawn on e5 needed help right now.} 8. Bxc6 {Takes the guard away.} Bxc6 {Black takes back, and the bishop attacks e4.} 9. dxe5 {Now the pawn.} dxe5 {Black takes back and is level again, for a moment.} 10. Qxd8 {The queens come off, so that nobody can guard e5 any more.} Raxd8 {One rook leaves the corner. Remember that the other one stays on f8.} 11. Nxe5 {White has won the pawn.} Bxe4 {And Black seems to win it back.} 12. Nxe4 {White takes the bishop.} Nxe4 {Black takes the knight. Everything is even, it seems.} 13. Nd3 {A quiet step back. It closes the d-file, and it opens the e-file.}
 | Black castles, 7...O-O. King safe, rook in play. What could be wrong with that? Only this. The pawn on e5 was in danger, and castling does not help it. The simple cure was to trade pawns first, 7...exd4 8.Nxd4, and only then to castle, 8...O-O.
-|? @0 ; exd4 Nxd4 O-O ; Trade first, then castle. Now there is no pawn on e5 to win.
+|? @0 ; exd4 Nxd4 O-O ; Trade first, then castle. Now there is no pawn on e5 to win. ; lit e5 d4
 | Tarrasch starts to collect. First he removes the guard, 8.Bxc6, and Black takes back, 8...Bxc6. Then he takes the pawn, 9.dxe5, and Black takes back again, 9...dxe5. And then he trades the queens, 10.Qxd8, because the queen could still have helped the pawn. Black takes with the rook from the corner, 10...Raxd8.
 | Now the pawn on e5 is alone, and 11.Nxe5 wins it. But Black has seen that too, and he has an answer. He takes the pawn on e4 with his bishop, 11...Bxe4. White takes the bishop, 12.Nxe4, and Black takes the knight, 12...Nxe4. Both sides have lost the same. Did Black get away with it?
 | What about the rook? It could take the knight on e4 now. Be careful. After 13.Rxe4 the rook has left the back row, and nobody guards it. Black would play 13...Rd1+, the rook has to come back, 14.Re1, and 14...Rxe1 is mate.
-|? @11 ; Rxe4 Rd1+ Re1 Rxe1# ; The rook on e1 had a job: it guarded the back row.
+|? @11 ; Rxe4 Rd1+ Re1 Rxe1# ; The rook on e1 had a job: it guarded the back row. ; lit e1
 | So White has to find something quieter, and he does. 13.Nd3. The knight steps back, and it does two things at once. It stands in the way of the black rook on the d-file, so there is no mate any more. And it leaves the e-file, so that White's rook can see the knight on e4, and the bishop on e7 behind it.
 !? 11 1 | The black knight on e4 is attacked by the rook. Why is the quiet knight move to d3 so strong? | It shuts the d-file, so the back row is safe, and the knight on e4 still hangs | It attacks the black rook on d8 ~ A knight on d3 does not reach d8. It only stands in the rook's way. | It wants to go to f4 ~ It has a job right where it is. Look at the two files.
 
@@ -213,9 +213,9 @@ source: Tal against Tringov, Amsterdam 1964
 | Black blocks the road with a knight, 14...Nd7. It is his first knight move of the game, and it comes on move fourteen. Now White opens the door from the other side.
 | 15.Bxf7+. The bishop gives itself up to pull the king out. The king takes, 15...Kxf7. Then the knight arrives with a check, 16.Ng5+, and the king has to go back, 16...Ke8. And now 17.Qe6+. Here Black gave up.
 | Let us see the end that he did not want to see. If the king steps aside with 17...Kd8, the knight follows, 18.Nf7+. The king runs on, 18...Kc7, and 19.Qd6 is mate.
-|? @14 ; Kd8 Nf7+ Kc7 Qd6# ; The queen and the knight work together, and the black queen watches from c3.
+|? @14 ; Kd8 Nf7+ Kc7 Qd6# ; The queen and the knight work together, and the black queen watches from c3. ; lit c3 f7 d6
 | And if a knight blocks with 17...Ne7, the queen gives the next check, 18.Qf7+. The king steps aside, 18...Kd8, and 19.Ne6 is mate.
-|? @14 ; Ne7 Qf7+ Kd8 Ne6# ; This time the knight has the last word.
+|? @14 ; Ne7 Qf7+ Kd8 Ne6# ; This time the knight has the last word. ; lit e6
 | Go back to the pawn on b2 for a moment. Was it a mistake to take it? Stockfish says no, not by itself. The mistake was what came after. When you have taken a pawn, you owe the board some moves. Bring your pieces out, keep the position closed, and pay the bill before you order again.
 |_ If you have won something, close the position. If you have given something, open it.
 !? 5 1 | Black attacks the bishop on f4. What is stronger than saving it? | The queen goes to d6 and shuts the king in | Take on f7 with check right away ~ It is good, but not nearly as strong. With the queen on d6 the king has nowhere to run. | Take on e5 with the knight ~ Black's bishop takes back, and the attack is over. White has more than that.
@@ -265,7 +265,7 @@ source: Petrosian against Pachman, Bled 1961
 | 5.d3 is a small move that opens a road for the other bishop. And now 5...e6. Black wants to put his knight on e7, where it does not stand in front of his bishop. A good reason. But think of our question. The pawn on e7 used to guard d6 and f6. Now no pawn can guard those dark squares any more, and a lot depends on the bishop on g7. Remember that.
 | White takes the middle with 6.e4, and the knight comes to e7, 6...Nge7. White plays 7.Re1, and the rook gets behind the pawn. Black castles, 7...O-O.
 | Now 8.e5. The pawn crosses the middle and stands in front of Black's bishop like a closed door. Can Black simply take it? Let us try it, 8...Nxe5 9.Nxe5 Bxe5 10.Rxe5, and White has the last word. Black is a piece down.
-|? @15 ; Nxe5 Nxe5 Bxe5 Rxe5 ; White has two attackers as well, and the rook comes last. Black is a piece down.
+|? @15 ; Nxe5 Nxe5 Bxe5 Rxe5 ; White has two attackers as well, and the rook comes last. Black is a piece down. ; lit e5
 | So he leaves it, and attacks it with a pawn, 8...d6. White trades, 9.exd6, and Black takes back with the queen, 9...Qxd6. The e-file is open for the white rook now, and the queen has come out into the middle.
 | And a queen in the middle is something you can run after. White brings out the last knight, 10.Nbd2. From there it can jump to e4 or to c4, and on both squares it would attack the queen.
 
@@ -298,7 +298,7 @@ source: Petrosian against Pachman, Bled 1961
 | Black attacks the bishop on d6 with his rook, 18...Rd8, and then it happens. 19.Qxf6+. The queen takes the bishop, the last guard. The king takes the queen, 19...Kxf6, and White gives check with 20.Be5+. The king cannot go back, because the bishop looks at g7. He has to walk forward, 20...Kg5.
 | And now the move to remember. You are a queen down, the enemy king is in the open, and you want to give check. Petrosian does not. He plays 21.Bg7. No check, no capture. The bishop just closes the last door behind the king.
 | Black gave up. If he does nothing, say 21...b6, then 22.f4+ Kh5 23.Bf3 is mate. Black has a queen, two rooks and all his other pieces, and not one of them can help. Stockfish says he is mated in four moves at most.
-|? @10 ; b6 f4+ Kh5 Bf3# ; If Black does nothing, it goes like this.
+|? @10 ; b6 f4+ Kh5 Bf3# ; If Black does nothing, it goes like this. ; lit h5 f3
 | So the man who never attacks gave his queen away and won in twenty-one moves. But he did not start an attack. He asked who guards the dark squares, move after move, until the answer was nobody.
 !? 9 1 | The black king is on g5. Which move wins? | The bishop goes to g7 and shuts him out of his house | A check with the bishop on f4 ~ It drives the king back towards home, and you have to start again. | A check with the pawn on h4 ~ The king gets a square to run to. First close the door, then knock.
 
@@ -374,14 +374,14 @@ source: Alekhine against Lasker, Zurich 1934
 = Three times a white knight came to f5. Black never got a pawn to guard it.
 | Black takes the knight, 16...Bxf5, and the other knight takes its place, 17.Nxf5. It is the same square again. Here Black should have played 17...g6 at once, to chase the knight away. Stockfish says he would have been fine.
 | Instead he moves his queen to b6, 17...Qb6. It attacks nothing that matters, and it leaves the king alone. White answers with 18.Qd6. The queen steps into the middle and attacks the knight on e5. No black piece can chase her there. And the bishop on b3, which nobody seems to look after? If the queen takes it, 18...Qxb3, White first gives a check, 19.Ne7+ Kh8, and then the pawn takes the queen, 20.axb3.
-|? @4 ; Qxb3 Ne7+ Kh8 axb3 ; First a check, so that nothing hangs, and then the pawn takes the queen.
+|? @4 ; Qxb3 Ne7+ Kh8 axb3 ; First a check, so that nothing hangs, and then the pawn takes the queen. ; lit b3
 | Black's knight goes back, 18...Ned7. White brings the last rook, 19.Rfd1, and Black brings his, 19...Rad8. And now the queen turns towards the king, 20.Qg3. She threatens to take on g7 with mate, because the knight on f5 guards that square.
 | Black plays the pawn move now, 20...g6. It stops the mate, and it attacks the knight. But it comes three moves late. White answers 21.Qg5, and suddenly the pawn cannot take. If it did, the queen would look straight at the king.
 | So the king steps aside, 21...Kh8. Now the knight really is attacked, and it jumps to d6, 22.Nd6, and looks at the pawn on f7. The king comes back to guard it, 22...Kg7.
 | White is not in a hurry. With 23.e4 he brings one more pawn to the party. Black makes room with 23...Ng8, and White lifts his rook, 24.Rd3. From there it can slide across the board to the black king.
 | Black wants the queen to leave, and pushes his pawn, 24...f6. That is the last mistake. The knight comes back, 25.Nf5+, with check. For the third time in this game a white knight stands on that square. The king goes to the corner, 25...Kh8, and Alekhine plays 26.Qxg6.
 | The queen stands next to a pawn, and the pawn may take her, 26...hxg6. But then the rook slides over with check, 27.Rh3+, the knight has to block, 27...Nh6, and 28.Rxh6 is mate. The knight on f5 guards g7, and the bishop on b3 guards g8, all the way from the other side of the board.
-|? @20 ; hxg6 Rh3+ Nh6 Rxh6# ; Every white piece has a job, and the king has no square.
+|? @20 ; hxg6 Rh3+ Nh6 Rxh6# ; Every white piece has a job, and the king has no square. ; lit h6
 | Lasker gave up. Think back to the pawn that left e6 on move twelve. It was a good move, and it gave away one square. Thirteen moves later a knight gave check from there.
 |_ Every pawn move gives a square away. Know which one, before your opponent does.
 !? 9 1 | Black's pawn on g6 attacks your knight. How do you answer? | The queen goes to g5 and pins the pawn, so it cannot take | The knight goes back to safety ~ Then the attack is over. Look at the line between your queen and the black king. | The knight takes on g7 ~ The king simply takes it, and you have nothing for the piece.
@@ -462,11 +462,11 @@ source: Menchik against Thomas, London 1932
 | Black should defend now, with every piece he has. But he is so close on the left. He plays 19...a3. One more move and he breaks in. In a race, that is the mistake. You have to count.
 | White comes first. 20.f6+. The pawn gives check, and look at the squares it covers. The king can never use g7 again. He goes to the corner, 20...Kh8, and the queen comes in, 21.Qh6. She threatens mate on g7, right next to her own pawn.
 | What if the king had taken that pawn, 20...Kxf6? Then come two checks, 21.Qg5+ Kg7 22.h6+ Kg8, and after 23.Qf6 there is mate on g7 soon.
-|? @8 ; Kxf6 Qg5+ Kg7 h6+ Kg8 Qf6 ; Nobody can stop the queen from giving mate on g7.
+|? @8 ; Kxf6 Qg5+ Kg7 h6+ Kg8 Qf6 ; Nobody can stop the queen from giving mate on g7. ; lit g7 f6
 | Now Black has his check, 21...axb2+, and White just steps to b1, 22.Kb1. This is a nice trick to know. The black pawn on b2 stands right in front of the white king and protects him. Black guards g7 with his rook, 22...Rg8.
 | White takes, 23.hxg6, and Black takes back, 23...fxg6. It looks as if it all holds. But the king hides behind one last pawn, the pawn on h7. And the h-file behind it is open. A white rook can be there in one move.
 | 24.Qxh7+. Black gave up. If the king takes the queen, 24...Kxh7, the rook gives check, 25.Rh1+. The bishop can block once, 25...Bh3, and 26.Rxh3 is mate.
-|? @16 ; Kxh7 Rh1+ Bh3 Rxh3# ; The rook uses the h-file, the pawn covers g7, and Black's own rook stands on g8.
+|? @16 ; Kxh7 Rh1+ Bh3 Rxh3# ; The rook uses the h-file, the pawn covers g7, and Black's own rook stands on g8. ; lit g7 g8
 | Think of the little pawn that went to h4, to h5, and was traded on g6. It never took anything big. But it opened the road, and the last check came down that road.
 |_ With kings on different sides, count the moves. A check that comes one move later comes too late.
 !? 11 1 | Black gives check with a pawn on b2. What is the calmest answer? | Step to b1, and hide behind the enemy pawn | Take the pawn with the king ~ Now the lines on the left are open, and Black's queen and rook wake up. | Run to the middle with the king ~ That works here too, but you do not need to run when you can hide.
@@ -568,7 +568,7 @@ source: Maróczy against Tartakower, Teplitz-Schönau 1922
 | White offers to trade queens, 33.Qf2, and Black says no, 33...Qg5. She stands on the same file as the king, with only her own bishop between them. You feel what is coming.
 | White takes a pawn, 34.dxe5, and the bishop jumps away, 34...Bf3+. It is the queen behind it that gives check. The king steps to f1, 35.Kf1, and the knight comes back with one more check, 35...Ng3+. White gave up.
 | If the queen takes the knight, 36.Qxg3, Black's queen takes her, 36...Qxg3. After 37.Re2 Qh3+ the king is mated a few moves later. The bishop on f3 guards the squares he needs. That is the bishop that was shut in behind the wall for half the game.
-|? @25 ; Qxg3 Qxg3 Re2 Qh3+ ; Alone against a queen and a bishop, the white king does not get far.
+|? @25 ; Qxg3 Qxg3 Re2 Qh3+ ; Alone against a queen and a bishop, the white king does not get far. ; lit f3 h3
 | So how many are coming? That is the question before every attack. Black gave two rooks in this game, and he still had more pieces near the king than White did.
 |_ Count pieces near the king, not pieces on the board.
 !? 10 1 | The bishop on f1 is White's last guard of the light squares. What do you do? | Take it with the rook, even though it costs you material | Leave it alone and take a pawn ~ Then White gets the bishop on e1 into play and takes your pawn on g3. | Trade queens ~ You are behind in material. Without queens the attack is over.
@@ -735,7 +735,7 @@ source: Capablanca against Spielmann, New York 1927
 | Black finds a third way. 17...Qd5. The queen looks along the row at the bishop on g5, and nobody guards it. At the same time she guards b5. What would you do? Most people would move the bishop, and be happy.
 | Capablanca plays 18.axb5. He takes the pawn and leaves the bishop. Black takes it, 18...Qxg5. A whole piece. And now the second bishop goes to work, 19.Bxe4. It takes a pawn and attacks the rook in the corner.
 | The rook wants to stay in front of the pawns. It cannot. If it goes one step up, 19...Ra7, the b-pawn attacks it, 20.b6. And after 20...Qxa5 21.bxa7 the pawn is nearly a queen.
-|? @6 ; Ra7 b6 Qxa5 bxa7 ; The pawn takes the rook, and it is one step from becoming a queen.
+|? @6 ; Ra7 b6 Qxa5 bxa7 ; The pawn takes the rook, and it is one step from becoming a queen. ; lit a7 a5
 | So the rook goes to b8, 19...Rb8, and White takes another pawn, 20.bxa6. Now look at that pawn. It is on a6, and it needs two more steps. The road is empty. Black has a piece more, but he has to stop a pawn, and nobody is standing in front of it.
 | He attacks the queen with his rook, 20...Rb5. She goes to c7, 21.Qc7, right into the middle of his pieces. She attacks the bishop on c8, and she does not let the pawn out of her sight.
 |_ A pawn on the edge of the board has only one enemy: the piece that stands in front of it.
@@ -752,7 +752,7 @@ source: Capablanca against Spielmann, New York 1927
 | The knight comes back, 21...Nb6. It guards the bishop, and it covers the last square, a8. White pushes, 22.a7. One step to go.
 | Black goes for the king, 22...Bh3. The bishop and the queen both look at g2. It looks frightening. But the bishop on e4 guards that square all the way from the middle. White calmly offers to trade rooks, 23.Reb1. Black takes, 23...Rxb1+, and now be careful.
 | Which piece takes back? If the bishop does, 24.Bxb1, it leaves the long diagonal, and 24...Qxg2 is mate. One careless move, and all the good work is gone.
-|? @5 ; Bxb1 Qxg2# ; The bishop had a job. It guarded g2.
+|? @5 ; Bxb1 Qxg2# ; The bishop had a job. It guarded g2. ; lit g2 b1
 | So the rook takes, 24.Rxb1. Now it attacks the knight on b6 too. Black pushes, 24...f5, to chase the bishop away. It steps back to f3, 25.Bf3, and still guards g2. Black pushes again, 25...f4, and White just takes, 26.exf4, with an attack on the queen.
 | Black gave up. His queen is attacked, his knight is attacked, and when that knight moves, the pawn becomes a queen. He won a bishop on move eighteen, and he never had a free move after that.
 | Capablanca did not calculate everything to the end, and you do not have to either. He saw a pawn with an open road, and he saw that Black's pieces stood in the wrong place to stop it.
@@ -935,7 +935,7 @@ source: Rotlewi against Rubinstein, Lodz 1907
 | White pushes on, 18.e4. He wants to roll over the middle. Black brings out his last piece, 18...Rac8. Every black piece is in the game now. And White pushes once more, 19.e5. He attacks the knight. But he has just opened the long diagonal, and the bishop on b7 can see all the way to g2.
 | Black first gives check, 19...Bb6+. The king goes to the corner, 20.Kh1. And then the knight jumps forward, 20...Ng4. How many are coming? Two bishops on open lines, two rooks on open files, a knight next to the king, and a queen who can join in one move.
 | Why does White not take the knight with his queen? Because she guards the bishop on d3. After 21.Qxg4 Rxd3 the rook has taken it.
-|? @10 ; Qxg4 Rxd3 ; The rook takes the bishop, and White's position falls apart.
+|? @10 ; Qxg4 Rxd3 ; The rook takes the bishop, and White's position falls apart. ; lit d3
 | White tries to close the long diagonal, 21.Be4. It is a good idea. It is only too late.
 !? 7 1 | White's pawn attacks your knight on f6. What do you do first? | Give check with the bishop on b6, then jump forward with the knight | Move the knight back to d7 ~ Safe, but then White has time. You have six pieces ready. | Trade the knight for the pawn on e4 ~ There is no pawn on e4 any more. Look at the lines it opened.
 
@@ -953,9 +953,9 @@ source: Rotlewi against Rubinstein, Lodz 1907
 | White takes the queen, 23.gxh4. And now Black offers the other rook, 23...Rd2. It attacks the white queen. And she has a job, because she is the last guard of e4. You know this one. When a piece has a job, make it an offer.
 | She takes the rook, 24.Qxd2, and the bishop takes on e4 with check, 24...Bxe4+. The queen has to come back and step in between, 25.Qg2. She is pinned to her king there, so she guards nothing on the h-file any more. And the king cannot move.
 | And now the quiet one, 25...Rh3. The rook threatens to take on h2 with mate. White has a queen and two rooks. He can throw a bishop in the way, 26.Bd4 Bxd4 27.h5, but 27...Rxh2 is mate all the same.
-|? @9 ; Bd4 Bxd4 h5 Rxh2# ; White can throw a piece in the way. The rook still gets there.
+|? @9 ; Bd4 Bxd4 h5 Rxh2# ; White can throw a piece in the way. The rook still gets there. ; lit h2
 | Could White have saved himself with the h-pawn on move twenty-two? People have looked at that for a hundred years. No. After 22.h3 Rxc3 23.Bxc3 Bxe4 Black does the same as in the game. The queens come off, 24.Qxg4 Qxg4 25.hxg4, and with 25...Rd3 the last rook aims at the h-file.
-|? @1 ; h3 Rxc3 Bxc3 Bxe4 Qxg4 Qxg4 hxg4 Rd3 ; The rook goes to h3 next, and the pawn on g2 is pinned.
+|? @1 ; h3 Rxc3 Bxc3 Bxe4 Qxg4 Qxg4 hxg4 Rd3 ; The rook goes to h3 next, and the pawn on g2 is pinned. ; lit h3 g2
 | It looks like magic, and people called it that. But you heard where it came from. White's bishop needed three moves instead of one. His queen needed two. His pawns opened the lines for the other side. By the time the fireworks started, every black piece was ready.
 | So this is what I would like you to take with you. You do not have to find four sacrifices in your next game. Just ask, every time a piece moves, what it wants, and what it left behind. Then make a move that has a reason. And then another one.
 |_ Every move has a reason. If you cannot find one for yours, look for another move.

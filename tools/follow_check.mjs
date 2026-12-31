@@ -5,7 +5,7 @@
 // than N moves of their game unplayed.
 import { readFileSync } from "node:fs";
 import { Chess } from "../chess.js";
-import { follow } from "../bookfollow.js";
+import { follow, sameSan } from "../bookfollow.js";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const args = process.argv.slice(2);
@@ -25,8 +25,8 @@ function named(text, line) {
     const num = core.match(/^(\d+)(\.\.\.|\.)(.+)$/);
     if (num) {
       const ply = (Number(num[1]) - first) * 2 + (num[2] === "..." ? 1 : 0) - black;
-      if (line.moves[ply] && bare(line.moves[ply].san) === bare(num[3])) { last = ply; return ply + 1; }
-    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && bare(line.moves[last + 1].san) === bare(core)) {
+      if (line.moves[ply] && sameSan(line.moves[ply].san, num[3])) { last = ply; return ply + 1; }
+    } else if (last >= -1 && line.moves[last + 1] && /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(core) && sameSan(line.moves[last + 1].san, core)) {
       last += 1;
       return last + 1;
     }
