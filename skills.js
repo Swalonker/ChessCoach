@@ -11,12 +11,12 @@
 // The page behind it is skillsview.js, and what works for you best (courses, puzzles, books or
 // endings) is methods() below: how well a part went in the games after each kind of study.
 
-import { gameMoves } from "./position.js?v=20261233o";
-import { categoryOf } from "./weakspots.js?v=20261233o";
-import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261233o";
-import { attempts } from "./traininglog.js?v=20261233o";
-import { SKILL_NAMES } from "./skilltiles.js?v=20261233o";
-import { COST } from "./skillsusual.js?v=20261233o";
+import { gameMoves } from "./position.js?v=20261233p";
+import { categoryOf } from "./weakspots.js?v=20261233p";
+import { onChesscom, onLichess, siteOf, speedOf, tag, yourRating } from "./sites.js?v=20261233p";
+import { attempts } from "./traininglog.js?v=20261233p";
+import { SKILL_NAMES } from "./skilltiles.js?v=20261233p";
+import { COST } from "./skillsusual.js?v=20261233p";
 
 /** The parts, in the order of a game. */
 export const PARTS = SKILL_NAMES.map(([key, name]) => ({ key, name }));
@@ -118,7 +118,7 @@ export const METHODS = {
   play: { name: "Endings played out", one: "Play it out" },
   path: { name: "Lessons", one: "Lesson" },
 };
-const BOOK_PART = { "book-endgame": "endgames", "book-nimzowitsch": "plans", "book-plan": "plans", "book-lasker": "openings" };
+const BOOK_PART = { "book-endgame": "endgames", "book-nimzowitsch": "plans", "book-plan": "plans", "book-engine": "tactics", "book-attack": "plans", "book-lasker": "openings" };
 const THEME_PART = [[/^(hangingPiece|trappedPiece)$/, "loose"], [/endgame$|^(promotion|underPromotion|zugzwang|advancedPawn)$/i, "endgames"], [/^(quietMove|defensiveMove|kingsideAttack|middlegame)$|^plan-/, "plans"], [/^behind$/, "saving"], [/^opening$|_/, "openings"]];
 
 /** What an entry of the training log was: { part, method }, or null. `mine(id)` is the part of one of your own puzzles. */

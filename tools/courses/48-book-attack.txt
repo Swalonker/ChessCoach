@@ -1,0 +1,1046 @@
+id: book-attack
+title: Attack on the One-Eyed King
+side: w
+group: book
+kind: Interactive book
+teacher: attack
+unit: Section
+level: Club
+audio: bm_lewis
+order: 4.5
+cover: rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11
+blurb: How to attack a king, made to listen to while the board plays. Every king has a square that he alone watches. Learn to find it, bring one piece more than he has, and know when the sacrifice works and when it does not, with fifteen famous games checked by Stockfish.
+// Written for e4c5.org in 2026: the text, the order and the choice of examples are our own.
+// The idea of "the blind spot" (a square beside the king that only the king guards) is this book's own picture. Vladimir
+// Vukovic's The Art of Attack in Chess (1965) is named where one of his ideas is discussed; none of its text is used.
+// The games are facts from the public record; the moves were compared with the Caissabase collection
+// (huggingface.co/datasets/mapama247/chess_games_caissabase, Apache-2.0). Puzzles: Lichess puzzle database (CC0).
+// Every number about sacrifices and castling was counted in that collection; Stockfish 17.1 judged the positions.
+
+part: See the spot | 1 | The one-eyed king
+
+# A proverb, turned around
+| In the land of the blind, the one-eyed man is king. You know that line. On the chessboard it works the other way around. Here it is the king who has only one eye, and you are the one who can see.
+| Look at this king. He has castled. Three pawns stand in front of him, and a rook stands at his side. He looks safe.
+|? w 5rk1/5ppp/8/8/8/8/8/8 w - - 0 1 ; ; A castled king with nobody else at home.
+| Now ask one question about every pawn near him. Who else is guarding it? The pawn on f7 has two guards, the king and the rook.
+|? w 5rk1/5ppp/8/8/8/8/8/8 w - - 0 1 ; ; The pawn on f7 has two guards. ; ring f7 f8
+| The pawn on h7 has only one, and that is the king himself. He watches it with one eye. We will call a square like that his blind spot.
+|? w 5rk1/5ppp/8/8/8/8/8/8 w - - 0 1 ; ; The pawn on h7 has one guard: the king. ; ring h7
+| Why does it matter so much? Because a king is a poor guard. He may never take a piece that is protected. So if you hit that square with two pieces, his guard is worth nothing.
+|_ The blind spot is a square beside the king that nobody but the king guards. Hit it with two pieces, and he cannot take back.
+
+## Two against one
+fen: 5rk1/5ppp/8/6N1/8/3Q4/5PPP/6K1 w - - 0 1
+| Here is the whole idea in one move. White's queen looks at h7 from far away. White's knight looks at it too. Two hunters, and only the king to guard it. So the queen goes in, 1.Qxh7#, and it is mate. The king would love to take her, but the knight is standing behind her.
+1. Qxh7# {Mate. The knight protects the queen, so the king cannot take her.}
+= Two attackers on a square that only the king guards.
+
+## Now give him a second eye
+fen: 5rk1/5ppp/5n2/6N1/8/3Q4/5PPP/6K1 w - - 0 1
+| Change one thing. Put a black knight on f6. It guards h7 as well, and now two eyes are watching. If the queen goes in with 1.Qxh7+, the knight simply takes her, 1...Nxh7. The attack is gone, and so is the queen.
+1. Qxh7+ {The same move as before.} 1... Nxh7 {The second eye. The knight takes the queen.}
+= One defender was the whole difference.
+| So most of this book is about one job. Find the piece that is his second eye, and get rid of it.
+!? 0 1 | Why was this check mate a moment ago, and a disaster now? | A second piece guards h7 now, the knight | The white knight stands on a worse square ~ It stands on the same square as before. | The rook on f8 protects h7 ~ The rook looks along its rank and its file, and h7 is on neither.
+
+# The first blind spot
+| Every game begins with a blind spot. Look at Black's pawns before the first move. Seven of them have a piece behind them that guards them. One has only the king, and that is the pawn on f7.
+|? w rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 ; ; Before the first move, only the king guards f7. ; ring f7
+| That is why so many old attacks go to f7, and why beginners lose there in four moves.
+
+## Two hunters on f7
+| White opens 1.e4 e5 and brings the first hunter, 2.Bc4. The bishop looks straight at f7. Black plays 2...Nc6, and the second hunter arrives with 3.Qh5. Now the queen looks at f7 too. Black wants to chase her and plays 3...Nf6. But he counted the wrong thing. He looked at the queen, and not at the square. 4.Qxf7# is mate, because the bishop protects her.
+1. e4 e5 2. Bc4 {The first hunter looks at f7.} 2... Nc6 3. Qh5 {The second hunter. Now f7 is hit twice.} 3... Nf6?? {It attacks the queen and forgets the square.} 4. Qxf7# {Mate, protected by the bishop.}
+= Black attacked the queen. He had to guard the square.
+| Nobody good will fall for this. The queen came out far too early, and after a calm answer she only gets chased around. But the pattern is worth keeping. When somebody attacks, do not only ask what is attacked. Ask who is guarding.
+|? b @5 ; Qe7 ; The calm answer: the queen gives f7 its second eye.
+!? 5 1 | Black played his knight out and was mated. What did he need? | A second guard for f7, such as the queen on e7 | A faster attack of his own ~ Mate comes first. There is no time for anything else. | A move that chases the queen away ~ That is what he played, and she went to f7 with mate.
+
+# When he castles, the spot moves
+| Castling is a good idea. The rook comes to f8, and f7 has two guards from that moment. But the king has not lost his weakness. He has only moved it.
+|? w r1bq1rk1/ppp1bppp/2n2n2/3p4/3P4/2N2N2/PPP1BPPP/R1BQ1RK1 w - - 0 1 ; ; A normal position. The knight on f6 is the best guard Black has. ; ring f6
+| On this side there are three places to look. The first is the pawn on h7. Here the knight on f6 guards it. As long as that knight stands there, the king sleeps well.
+| The second is the pawn on g7. Take the bishop from e7 and the knight from f6, and only the king is left to guard it.
+|? w r1bq1rk1/ppp2ppp/2n5/3p4/3P4/2N2N2/PPP1BPPP/R1BQ1RK1 w - - 0 1 ; ; Without the bishop and the knight, g7 and h7 have one guard each. ; ring g7 h7
+| The third is not in front of him at all. It is behind him, on his own back rank. His pawns stand so close that he cannot step out, and one rook can be enough.
+|? w 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 ; ; The three pawns shut their own king in. ; arrow d1d8
+| In front of him, beside him, behind him. In the next chapters we visit all three, one at a time, and in every chapter you will see great players find the spot.
+
+# Who says so
+| One last thing before the first game. How do we know that an attack is good?
+|? w 5rk1/5ppp/8/8/8/8/8/8 w - - 0 1 ; ; The one-eyed king.
+| For a long time nobody could be sure. In 1965 a Croatian master, Vladimir Vuković, wrote The Art of Attack in Chess. He looked at attacks the way a doctor looks at a patient. His message was that an attack is no gamble. It has to be prepared, and it works when the right things are in place.
+|? w rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11 ; ; A real position. You will meet it in chapter eight.
+| He had a board, a pencil and a sharp eye. We have something he never had. Every game in this book was given to Stockfish, move by move. It is the strongest chess engine you can get. We also counted things in almost five million games. Sometimes the machine agrees with the old masters. Sometimes it does not, and then we will say so.
+| So you will hear two voices in this book. The first is the player at the board, who has to be brave. The second is the machine, which is never brave and never afraid. You need to hear both.
+|_ First see the blind spot. Then count. Then be brave.
+
+## Puzzle: The king at home
+test: yes
+fen: rnb1k2r/ppqp1ppp/8/2b1P3/2B5/5Q2/PPP2nPP/R1B1K1NR w KQkq - 0 10
+source: lichess.org/training/WXevh
+10. Qxf7+ {The queen goes in. The bishop on c4 stands behind her.} Kd8 11. Bg5+ {A second hunter. The king has nowhere left to run.} Be7 12. Qxe7# {Mate, and the bishop protects her again.}
+!! 0 5 | You are White. Two of your pieces look at f7. Finish it.
+
+## Puzzle: The queen is gone
+test: yes
+fen: r2qk2r/ppp1np1p/3p1p2/2b1N3/2BpP3/P7/1PP2PPP/R1Bb1RK1 w kq - 0 11
+source: lichess.org/training/sRp20
+11. Bxf7+ {The bishop takes, protected by the knight.} Kf8 12. Bh6# {Mate with two bishops and a knight, and White has no queen at all.}
+!! 0 3 | Black has just taken your queen. Look at f7 before you take anything back.
+
+## Puzzle: One more queen lost
+test: yes
+fen: r2qkbnr/ppp2ppp/3p4/4N3/2Bnp3/2N5/PPPP2PP/R1Bb1RK1 w kq - 0 9
+source: lichess.org/training/ZDL8e
+9. Bxf7+ {Only the king guards f7, and the knight on e5 protects the bishop.} Ke7 10. Nd5# {Mate. Three small pieces were enough.}
+!! 0 3 | You are White, and your queen is gone. Who guards f7?
+
+## Puzzle: The pawn that cannot take
+test: yes
+fen: rnbq1rk1/4bppp/p3p3/2pp4/Pp2nPN1/1P2P1Q1/1BPPB1PP/RN3RK1 w - - 4 13
+source: lichess.org/training/Snent
+13. Nh6+ {The g-pawn cannot take the knight, because it stands between your queen and his king.} Kh8 14. Qxg7# {Mate. The bishop on b2 was looking at g7 all along.}
+!! 0 3 | You are White. Your queen looks at g7. Which check opens the door?
+
+part: See the spot | 2 | The king who stayed at home
+
+# The evergreen game
+| Some kings never castle at all. They wait one move, and then one more, and suddenly it is too late. This chapter is about them.
+| The first game was played in Berlin in 1852. Adolf Anderssen, a teacher and the best attacker of his time, has the white pieces against Jean Dufresne. People call it the Evergreen Game, because it never gets old.
+
+## Anderssen gives a pawn
+source: Anderssen against Dufresne, Berlin 1852
+| It begins calmly with 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5. Then White pushes a pawn into the fire with 4.b4. Black takes it, 4...Bxb4, and White hits the bishop with 5.c3 Ba5 and opens the centre with 6.d4 exd4.
+| Now look at what White does. He castles, 7.O-O, and leaves Black another pawn. Black pushes on with 7...d3. White's queen comes to b3 with 8.Qb3, and she and the bishop on c4 look at the same blind spot, the pawn on f7. Black sees it, and 8...Qf6 gives that pawn a second eye.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 {A pawn for time. The bishop will be pushed around.} 4... Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O {White's king is safe. Remember this move.} 7... d3 8. Qb3 {Two hunters on f7.} 8... Qf6 {The queen guards it.} 9. e5 Qg6 10. Re1 Nge7 11. Ba3 {The bishop shuts the road that the black king wants to use.}
+= White has castled. Black has not, and he has an extra pawn or two instead.
+| White gains time with 9.e5, and the queen steps aside, 9...Qg6. Then two more pieces come out, 10.Re1 Nge7 11.Ba3. That bishop on a3 looks down the long line at the knight on e7 and at the square f8 behind it.
+| Now count. White has castled and has almost everything in the game. Black has two extra pawns, and his king still stands on e8. The machine says that the game is about equal here. But it is much easier to play for White.
+!? 13 1 | White let a second pawn go and castled. What did he buy with it? | Time: his king is safe and his rook comes out | A pawn that nobody can take back ~ He gave a pawn away. He did not win one. | A direct threat of mate ~ There is no mate yet. This is still preparation.
+
+## Black goes hunting
+fen: r1b1k2r/ppppnppp/2n3q1/b3P3/2B5/BQPp1N2/P4PPP/RN2R1K1 b kq - 4 11
+source: Anderssen against Dufresne, Berlin 1852
+| Black should think of his king. He plays 11...b5 and gives a pawn back to get his bishop out. White takes it with 12.Qxb5 Rb8 13.Qa4 Bb6, and brings his last sleeping knight, 14.Nbd2 Bb7 15.Ne4.
+| Black had one more good moment to castle, on move fourteen. He looked at the long diagonal instead. After 15...Qf5 16.Bxd3 Qh5 his queen is active, his rook and his bishop point at White's king, and his own king is still sitting on e8.
+11... b5?! {A pawn back, to open a line for the bishop.} 12. Qxb5 Rb8 13. Qa4 Bb6 14. Nbd2 Bb7? {The last good moment to castle has gone.} 15. Ne4 Qf5 16. Bxd3 Qh5 17. Nf6+ {The knight jumps in and opens the e-file for the rook.} 17... gxf6 18. exf6 Rg8 19. Rad1 {Every white piece is in the game now.}
+= Both sides are attacking. Only one of the kings has castled.
+| White plays 17.Nf6+ gxf6 18.exf6. A whole knight, just to open the e-file. It is a famous move, and the machine does not like it. It wants the quiet 17.Ng3, which chases the queen, and it says that White is winning after it. After the knight sacrifice the game is nearly equal again.
+|? @5 ; ; The quiet choice was to bring the knight on e4 back to g3. ; ring e4 h5
+| Black puts his rook on g8, 18...Rg8, and looks at the pawn on g2. Anderssen answers with a move that made him famous, 19.Rad1. It looks like nothing. It puts one more piece on the d-file, right in front of the king.
+!? 6 1 | The best move for Black was to castle here. Why do so many players miss it? | They are busy with their own attack and forget the king | Castling was against the rules here ~ It was allowed. The king had never moved. | Castling would have lost a piece ~ No. It was simply the safe move.
+
+## Four moves for four pieces
+fen: 1r2k1r1/pbppnp1p/1bn2P2/7q/Q7/B1PB1N2/P4PPP/3RR1K1 b - - 2 19
+source: Anderssen against Dufresne, Berlin 1852
+| Black takes the knight, 19...Qxf3. He threatens mate on g2, he has a rook and two bishops aimed at White's king, and he is far ahead. With 19...Qh3 he would have held the game. But he looked at one king only, and it was not his own.
+| White gives his rook with check, 20.Rxe7+, and Black takes it with 20...Nxe7. Now White gives his queen, 21.Qxd7+, and the king has to take her, 21...Kxd7.
+19... Qxf3?? {He takes a knight and threatens mate. It is too late for that.} 20. Rxe7+ Nxe7 21. Qxd7+ {The queen pulls the king out to d7.} 21... Kxd7 22. Bf5+ {A double check. The bishop and the rook behind it both give check.} 22... Ke8 23. Bd7+ Kf8 24. Bxe7# {Mate. One bishop covers his way out, and the other gives the check.}
+| And now the bishops finish it alone. 22.Bf5+ is a double check, from the bishop and from the rook on d1. The king goes back, 22...Ke8, the bishop follows him, 23.Bd7+ Kf8, and the bishop from a3 takes on e7 with mate, 24.Bxe7#.
+| Look at the board. Black's queen, his rook on g8 and both his bishops are still there. They all point at White's king, and they are all one move too late.
+|_ It does not matter how many pieces you have. It matters how many of them are standing near a king.
+
+# Eleven moves in Vienna
+| The next game was a friendly one, played in Vienna in 1910. Richard Réti has the white pieces against Savielly Tartakower, one of the wittiest men in chess. It lasts eleven moves, and it shows the same lesson with almost nothing on the board.
+
+## Tartakower takes a knight
+source: Réti against Tartakower, Vienna 1910
+| It begins 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6. Now White puts his queen in front of his king, 5.Qd3, and Black opens the centre at once, 5...e5 6.dxe5. That is a brave thing to do with a king who still stands on e8.
+| Now 6...Qa5+ 7.Bd2 Qxe5, and the pawns are level again. Look at White's next move. He castles long, 8.O-O-O, and leaves his knight on e4 to be taken. Black takes it, 8...Nxe4, and he is a whole knight ahead.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Qd3 e5 {Black opens the centre with his king still at home.} 6. dxe5 Qa5+ 7. Bd2 Qxe5 8. O-O-O {One move, two jobs. The king is safe, and the rook stands on the d-file behind the queen.} 8... Nxe4 {A knight for free, or so it seems.}
+| Count the eyes on the square d8, right beside the black king. Only the king is guarding it. Behind White's queen stand a rook and a bishop, ready to come. You are White, and the best move on the board looks like madness.
+!? 15 1 | Black attacks with the queen and the knight on e4. Why was castling long so strong? | It put a rook on the open d-file, behind the queen | It protected the knight on e4 ~ The queen already did that. | It moved the king away from a check ~ There was no check to run from.
+
+## The queen goes first
+fen: rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9
+source: Réti against Tartakower, Vienna 1910
+| White gives his queen, 9.Qd8+, on the blind spot itself. The king has to take her, 9...Kxd8. And now the bishop moves out of the way with 10.Bg5+. That is a double check. The bishop gives check, and the rook behind it gives check too.
+| Against a double check, taking a piece does not help, and neither does blocking. The king has to move. If he goes to c7, the bishop follows him with 11.Bd8#, and that is mate.
+9. Qd8+ {The queen dies to pull the king onto the d-file.} 9... Kxd8 10. Bg5+ {Two checks at once, from the bishop and from the rook.} 10... Kc7 11. Bd8# {Mate. The rook protects the bishop, and his own pieces shut the king in.}
+| And if he steps back to e8? Then the rook goes to d8, and that is mate as well.
+|? @3 ; Ke8 Rd8# ; The other way out is no better.
+| Black was a knight ahead, and then a queen. It did not matter. Most of his pieces had never moved.
+|_ An extra piece that still stands at home does not guard anybody.
+
+## Puzzle: Seven moves old
+test: yes
+fen: rnbqkbn1/p1ppp3/1p3p1r/6p1/3P3p/3BP1B1/PPP2PPP/RN1QK1NR w KQq - 2 7
+source: lichess.org/training/U0jbr
+7. Qh5+ {The queen gives herself up. The rook was the only guard of g6.} Rxh5 8. Bg6# {Mate. The queen died to move one rook.}
+!! 0 3 | You are White, and his king has not moved yet. What pulls his rook away from g6?
+
+## Puzzle: A king in the middle
+test: yes
+as: b
+fen: 3rk2r/pp4pp/1bn1b3/5pN1/2P3n1/P4N1P/1P3PP1/R1B1KB1R b KQk - 1 13
+source: lichess.org/training/qC0n1
+13... Bxf2+ {The bishop takes, and the knight on g4 protects it.} 14. Ke2 Bxc4# {Mate. The other bishop shuts the last door.}
+!! 0 3 | You are Black. White never castled. Start with a check.
+
+## Puzzle: Two pawns up the board
+test: yes
+fen: r2qkb1r/1b1n1p2/p1n1pP1p/2p1P2Q/3p4/P1N1B3/1PP1B2P/2K3RR w kq - 0 23
+source: lichess.org/training/4XE5B
+23. Qxf7+ {The queen gives herself up on f7. The king must take.} Kxf7 24. Bh5# {Mate by one quiet bishop.}
+!! 0 3 | You are White, and his king is still on e8. What can you give away to win him?
+
+## Puzzle: Castling is one move away
+test: yes
+fen: r1kq2r1/pp1nb1P1/2p3Q1/3p4/3PnB2/2P4P/PP2B1P1/2KR3R w - - 0 23
+source: lichess.org/training/c4Pju
+23. Qxc6+ {The queen takes the pawn that shut the diagonal.} bxc6 24. Ba6# {Mate. Two bishops cross in front of the king.}
+!! 0 3 | You are White. His king is on c8, and one pawn is the wall. Break it.
+
+part: See the spot | 3 | The gift on h7
+
+# The oldest gift in chess
+| He has castled now, and his blind spot has moved to h7. There is one sacrifice for it that every attacker has to know. An Italian called Gioachino Greco wrote it down four hundred years ago, and it still wins games every day.
+
+## A trap in the French
+| It can happen as early as move seven. 1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.e5 Nfd7. White's pawn on e5 has chased the knight away from f6, and that knight was the best guard the black king could have. Both sides bring out one more piece, 5.Nf3 Bb4 6.Bd3, and Black castles, 6...O-O. It looks like the safest move in the world. It loses.
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 {The guard of h7 has been chased away.} 5. Nf3 Bb4 6. Bd3 O-O?? {Safe, he thinks. But h7 has only one eye now.} 7. Bxh7+ {The gift. The king has to come out and take it.} 7... Kxh7 8. Ng5+ {The knight arrives with check, and it opens the road for the queen.} 8... Kg8 9. Qh5 {Two hunters on h7, and nobody can guard it.} 9... Re8 {He makes a hole on f8 to run through.} 10. Qxf7+ Kh8 11. Qh5+ Kg8 12. Qh7+ Kf8 13. Qh8+ Ke7 14. Qxg7# {Mate, in the middle of his own pieces.}
+| Listen to the rhythm of it. 7.Bxh7+ is the gift, and the king takes, 7...Kxh7. 8.Ng5+ is the knight, with check, and the king goes back, 8...Kg8. 9.Qh5 is the queen, and she threatens mate on h7. Bishop, knight, queen. Each one arrives before Black can catch his breath.
+| Black can make a hole for his king with 9...Re8, but White takes the pawn on f7 with check, 10.Qxf7+ Kh8, and hunts him down with 11.Qh5+ Kg8 12.Qh7+ Kf8 13.Qh8+ Ke7 14.Qxg7#.
+| The best defence is to give the queen for the knight at once, with 9...Qxg5 10.Bxg5. It costs him his queen, but the game goes on.
+|? @17 ; Qxg5 Bxg5 ; The least bad answer: the queen for the knight.
+!? 12 1 | Black castled into this. Which piece did he need on f6? | The knight that White's e-pawn chased away | The bishop that went to b4 ~ A bishop on f6 would help too, but it was the knight's job. | The queen ~ She has better things to do than guard a pawn.
+
+# Three ways out
+| The king does not have to go back to g8. Before you give your bishop you must look at three squares, every time. We start from the moment after the knight check.
+
+## He steps out to g6
+fen: rnbq1r2/pppn1ppk/4p3/3pP1N1/1b1P4/2N5/PPP2PPP/R1BQK2R b KQ - 1 8
+| The bravest answer is 8...Kg6. The king walks out and looks the knight in the eye. Many attacks have died here, because White loses his nerve.
+| Do not hurry. 9.h4 is the move. The pawn protects the knight, and it has not finished running. If Black blocks with 9...f5, the pawn comes anyway, 10.h5+ Kh6. And then the knight jumps, 11.Nxe6+, with a check from the bishop on c1 behind it, and the queen on d8 is lost.
+8... Kg6 9. h4 {Not a check. The pawn is a new attacker.} 9... f5 10. h5+ Kh6 11. Nxe6+ {The knight moves away, and the bishop on c1 gives the check.} 11... Kh7 12. Nxd8 {The queen is gone.}
+= A quiet pawn move did more than three checks.
+
+## He steps out to h6
+fen: rnbq1r2/pppn1ppk/4p3/3pP1N1/1b1P4/2N5/PPP2PPP/R1BQK2R b KQ - 1 8
+| The second way out is 8...Kh6. Now look at White's bishop on c1. Nothing stands between it and the king except the knight on g5.
+| So the knight moves away with a double check, 9.Nxf7+. It hits the king and the queen on d8 at the same time. After 9...Kh7 10.Nxd8 the queen is gone again.
+8... Kh6 9. Nxf7+ {A double check, and the knight also hits the queen.} 9... Kh7 10. Nxd8
+= With White's bishop on c1, this square is a trap.
+
+## He does not take it
+fen: rnbq1rk1/pppn1ppB/4p3/3pP3/1b1P4/2N2N2/PPP2PPP/R1BQK2R b KQ - 0 7
+| And the third way out is to leave the gift on the table, 7...Kh8. White can take his bishop home, a pawn ahead and with a broken king in front of him. Or he can play 8.Ng5, and the machine likes that even better.
+7... Kh8 8. Ng5 {The knight comes anyway. White is a pawn up, and the attack goes on.}
+= If he does not take it, you have won a pawn for nothing.
+|_ Before you give the bishop, look at three squares: g8, g6 and h6. You need an answer for each of them.
+!? 0 2 | Your opponent refuses the bishop on h7. What have you got? | A clean pawn, and the attack is still there | Nothing, the bishop is trapped ~ It can go back to d3 when it wants. | A lost bishop ~ He cannot take it without walking into the attack.
+
+# We counted
+| Now the question that every player asks. When does it work, and when does it not? For four hundred years the answer was a feeling. We counted.
+| We looked through almost five million games and found 3,733 in which somebody gave the bishop on h7 and followed it with the knight check. We took 1,200 of those positions and gave each one to Stockfish. Here is the answer. In a little more than one out of three the sacrifice was good. In just as many it was simply wrong. In the rest nobody could be sure.
+| So a gift on h7 is a coin toss. Unless you count your helpers first. We tried four of them.
+|? w rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1 ; ; The first helper: a pawn on e5. ; ring e5
+| The best helper is a pawn on e5. It keeps the black knight away from f6. With that pawn the gift was good in 51 positions out of 100. Without it, in only 24.
+|? w rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1 ; ; The pawn on e5 looks at f6. ; ring e5 f6
+| The second helper is a bishop that looks at g5. It protects your knight, and it catches a king who steps out to h6. With that bishop, 41 out of 100. Without it, 32.
+|? w rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1 ; ; The bishop on c1 looks at g5 and h6. ; arrow c1h6
+| The other two are a pawn that already stands on h4, and a rook on h1 behind it. On their own they hardly change anything.
+|? w rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P3P/2NB1N2/PPP2PP1/R1BQK2R w KQ - 0 1 ; ; All four helpers together. ; ring e5 c1 h4 h1
+| But look what happens when they come together. With none of the four, the gift was good in 24 positions out of 100. With two of them, 44. And with all four, 73, although we found only a few dozen of those.
+|_ One helper is a hope. Two helpers are a reason. Four helpers are an attack.
+| There was one surprise. Books often say that a rook on the open e-file helps this attack. In our positions it did not help at all.
+
+# Two men and a bishop
+| You will hear the name of Mikhail Tal many times in your life. He was World Champion, and nobody attacked like him. In this game he is sitting on the wrong side of the board.
+
+## Polugaevsky builds
+source: Polugaevsky against Tal, Moscow 1969
+| It is Moscow in 1969, the championship of the Soviet Union. Lev Polugaevsky has the white pieces. He is a careful man who works very hard at home, and he had looked at this whole attack before he came to the board.
+| The opening gives him two pawns side by side in the centre. 1.c4 Nf6 2.Nc3 e6 3.Nf3 d5 4.d4 c5 5.cxd5 Nxd5 6.e4 Nxc3 7.bxc3 cxd4 8.cxd4. The bishops on the dark squares come off, 8...Bb4+ 9.Bd2 Bxd2+ 10.Qxd2. Both sides look after their kings, 10...O-O 11.Bc4 Nc6 12.O-O b6.
+1. c4 Nf6 2. Nc3 e6 3. Nf3 d5 4. d4 c5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 cxd4 8. cxd4 {Two pawns in the centre.} 8... Bb4+ 9. Bd2 Bxd2+ 10. Qxd2 O-O 11. Bc4 Nc6 12. O-O b6 13. Rad1 Bb7 14. Rfe1 Na5 15. Bd3 {The bishop looks at h7, but the pawn on e4 is in its way.} 15... Rc8
+= There is no attack yet. White is only putting his pieces where they will be needed.
+| Look how quietly White prepares, 13.Rad1 Bb7 14.Rfe1 Na5 15.Bd3 Rc8. Every piece has a job now. And look at Black's king. He has no knight on f6. The knight that could have helped him is far away on the edge, on a5.
+
+## The bishop goes in
+fen: 2rq1rk1/pb3ppp/1p2p3/n7/3PP3/3B1N2/P2Q1PPP/3RR1K1 w - - 6 16
+source: Polugaevsky against Tal, Moscow 1969
+| White opens the road with a pawn, 16.d5 exd5, and then comes the point, 17.e5. The pawn steps out of the bishop's way and guards f6 at the same time. Suddenly the bishop on d3 sees h7.
+| Tal attacks with his knight, 17...Nc4, and White's queen moves closer, 18.Qf4. Tal goes for the bishop with 18...Nb2. If that bishop has to move, White has nothing. So White lets it go in the best way, 19.Bxh7+.
+16. d5 {He gives a pawn to open the board.} 16... exd5 17. e5 {Now the bishop sees h7, and the pawn guards f6.} 17... Nc4 18. Qf4 Nb2 {The knight attacks the rook and the bishop.} 19. Bxh7+ {The bishop was attacked anyway.} 19... Kxh7 20. Ng5+ Kg6 {The brave answer, once more.} 21. h4 {And the answer you know.}
+= A pawn on e5, a knight on g5, a pawn on h4 and a queen close by.
+| The king takes, 19...Kxh7, the knight comes, 20.Ng5+, and Tal picks the brave square, 20...Kg6. You know what to do. No check. 21.h4, and the pawn wants to go to h5.
+| The machine agrees with everything so far. The sacrifice is sound, and White stands clearly better.
+!? 2 1 | Why was the pawn push to e5 the key to the whole attack? | It opened the bishop's road to h7 and guarded f6 | It attacked the black queen ~ The queen stood safely on d8. | It won a pawn at once ~ White had just given one. He was not counting pawns.
+
+## The storm calms down
+fen: 2rq1r2/pb3pp1/1p4k1/3pP1N1/5Q1P/8/Pn3PP1/3RR1K1 b - - 0 21
+source: Polugaevsky against Tal, Moscow 1969
+| Now watch what great players do when the mate does not come. 21...Rc4 22.h5+ Kh6 23.Nxf7+ Kh7. White has his piece back in pawns, and he goes on with 24.Qf5+ Kg8 25.e6. Then the queens come off, 25...Qf6 26.Qxf6 gxf6.
+| Here the machine has a remark. It prefers 22.Rd4, because then the knight on b2 is lost and White keeps everything. The check with the pawn lets Black breathe again.
+|? @1 ; Rd4 Rxd4 Qxd4 Bc8 Qxb2 ; The machine's way: trade a rook and pick up the knight on b2.
+21... Rc4 22. h5+ Kh6 23. Nxf7+ Kh7 24. Qf5+ Kg8 25. e6 {The pawn is worth a piece now.} 25... Qf6 26. Qxf6 gxf6 27. Rd2 {The black knight on b2 has no way out.} 27... Rc6 28. Rxb2 Re8 29. Nh6+ Kh7 30. Nf5 Rexe6 31. Rxe6 Rxe6 32. Rc2 Rc6 33. Re2 Bc8 34. Re7+ Kh8 35. Nh4 f5 36. Ng6+ Kg8 37. Rxa7
+= Rook and knight still hunt the king, even with the queens gone.
+| But look at that knight on b2. It went there to win something, and it never comes back. 27.Rd2 Rc6 28.Rxb2, and White has his piece again. The rest is a hunt with small pieces, 28...Re8 29.Nh6+ Kh7 30.Nf5. The rook and the knight finish the job, 30...Rexe6 31.Rxe6 Rxe6 32.Rc2 Rc6 33.Re2 Bc8 34.Re7+ Kh8 35.Nh4 f5 36.Ng6+ Kg8 37.Rxa7, and Tal gave up.
+|_ A sacrifice does not have to end in mate. It has to leave you better than you were.
+
+# The machine gives a bishop
+| One more gift, and this time the one who gives it has no heart at all.
+
+## Kasparov is surprised
+source: Kasparov against Deep Junior, New York 2003, game five
+| New York, 2003. Garry Kasparov plays six games against a chess computer called Deep Junior. The score is level, and he has the white pieces in game five. 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 4.e3 O-O 5.Bd3 d5 6.cxd5 exd5. All of it is normal, and so is 7.Nge2 Re8 8.O-O Bd6 9.a3 c6.
+| White's queen comes to c2, 10.Qc2, and looks at h7. It is a natural move. And now the computer does something that computers were not supposed to do. It takes on h2, 10...Bxh2+.
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. cxd5 exd5 7. Nge2 Re8 8. O-O Bd6 9. a3 c6 10. Qc2 Bxh2+ {A machine gives a bishop for an attack.} 11. Kxh2 Ng4+ 12. Kg3 {The brave square. Back to g1 loses.} 12... Qg5 13. f4 Qh5
+= The same gift on the other side of the board. Black's bishop, knight and queen come one after the other.
+| 11.Kxh2 Ng4+. After 12.Kg1 Qh4 the king is lost. So Kasparov walks out, 12.Kg3 Qg5 13.f4 Qh5.
+|? @22 ; Kg1 Qh4 Rd1 Qxf2+ ; Back to g1 does not help. The queen comes to h4 and breaks in.
+!? 19 1 | Which helpers does Black have here for his gift on h2? | Few: no pawn on e4, only the bishop on c8 looks at the knight's square | All four of them ~ Look for a black pawn on e4 or h5. There is none. | A black rook on the h-file ~ The rook stands on e8 and never gets there.
+
+## A draw by check
+fen: rnb1r1k1/pp3ppp/2p5/3p3q/3P1Pn1/P1NBP1K1/1PQ1N1P1/R1B2R2 w - - 1 14
+source: Kasparov against Deep Junior, New York 2003, game five
+| White brings a piece, 14.Bd2, and the king is chased to the middle, 14...Qh2+ 15.Kf3 Qh4. Now Kasparov thinks for a long time. He sees a clear way to a draw, and he takes it. 16.Bxh7+ Kh8 17.Ng3 Nh2+ 18.Kf2 Ng4+ 19.Kf3 Nh2+. The knight gives check for ever, and the game is a draw.
+14. Bd2 Qh2+ 15. Kf3 Qh4 16. Bxh7+ Kh8 17. Ng3 Nh2+ 18. Kf2 Ng4+ 19. Kf3 Nh2+ {The checks never stop.}
+= The match ended three points each.
+| We asked today's Stockfish about it. It says that the gift was not good. White is better after it, and with 16.g3 instead of the bishop check Kasparov could have played for a win.
+|? @4 ; g3 Qh2 Rae1 ; The machine's choice: keep the extra piece and hold on.
+| But he had to find that on his own, with a clock ticking and his king on f3. That is the thing no engine will tell you. A sacrifice asks a question, and a person has to answer it.
+|_ The machine tells you what is true. It does not tell you what is easy to play.
+
+## Puzzle: The gift
+test: yes
+fen: r4rk1/ppb1np1p/3qpB2/8/3p4/2PB3P/PP2Q1P1/R5K1 w - - 1 18
+source: lichess.org/training/KUvOI
+18. Bxh7+ {The gift. It opens the h-file.} Kxh7 19. Qh5+ {The queen comes with check.} Kg8 20. Qh8# {Mate, right next to the king. The bishop on f6 protects her.}
+!! 0 5 | You are White. The bishop on f6 is a monster. How do you reach the king?
+
+## Puzzle: A rook can do it too
+test: yes
+fen: r4rk1/1b3ppp/p2bpq2/1pp5/3P2Q1/2P1R3/PPB3PP/R1B3K1 w - - 1 19
+source: lichess.org/training/kzGkJ
+19. Bxh7+ {The gift on h7.} Kxh7 20. Rh3+ {The rook goes sideways along the third rank, with check.} Kg8 21. Qh5 {The queen joins the rook, and the h-file is full. Mate is coming.}
+!! 0 5 | You are White, and there is no knight to help. Who comes next after the gift?
+
+## Puzzle: Count what you get
+test: yes
+fen: rnb2rk1/4qppp/p3p3/1p1p2Q1/1b1P4/2NB1N2/PP3PPP/2R2RK1 w - - 4 14
+source: lichess.org/training/A2qgb
+14. Bxh7+ {The gift on h7.} Kxh7 15. Qh5+ {The queen comes with check.} Kg8 16. Ng5 {Now two pieces look at h7, and Black must give his queen to stop mate.}
+!! 0 5 | You are White. Open the king up, and bring one piece more.
+
+## Puzzle: He steps out
+test: yes
+fen: r1b2rk1/pp3ppp/4p3/q2pP3/1n1P4/3BPN2/5KPP/1R1Q3R w - - 5 17
+source: lichess.org/training/EMT2N
+17. Bxh7+ {The gift on h7.} Kxh7 18. Ng5+ {The knight follows with check.} Kg6 19. Qg4 {Not a check, but the best move. The queen stands behind the knight, and the king is out in the open.}
+!! 0 5 | You are White, and his king will step out to g6. Be ready for him.
+
+part: Bring them in | 4 | The street in front of him
+
+# How a street opens
+| A rook is a strong piece with bad eyes. It only sees straight ahead, and at the start of the game a pawn stands right in front of its nose. In this chapter we open the h-file for it, and at the end of that file the king is waiting.
+| You cannot open a file alone. Your opponent has to help you. Look at these three pawns. They stand on f7, g7 and h7, and as long as none of them has moved, there is nothing for your pawn to bite on.
+|? w 5rk1/5ppp/8/8/7P/8/5PP1/4K2R w - - 0 1 ; ; Nothing to bite on yet. ; ring f7 g7 h7
+| Now one of them has moved to g6. That is a hook. Your pawn can run from h4 to h5 and take on g6, and the file is open.
+|? w 5rk1/5p1p/6p1/8/7P/8/5PP1/4K2R w - - 0 1 ; ; The pawn on g6 is the hook. ; ring g6 ; arrow h4h5
+|_ A pawn that has moved in front of the king is a hook. Hang your own pawn on it, and the file opens.
+
+## The oldest use of a rook
+fen: 5rk1/5pp1/6P1/8/8/7R/5PP1/3Q2K1 w - - 0 1
+| And this is what you do with an open file. A Portuguese pharmacist called Pedro Damiano printed this trick in 1512. White has a pawn on g6, and it guards h7. The queen would love to be on the h-file, but the rook is standing there.
+| So the rook goes first, 1.Rh8+, and gives itself away. The king takes it, 1...Kxh8. Now the queen comes with check, 2.Qh5+, the king goes back, 2...Kg8, and she lands on h7, 3.Qh7#. The pawn on g6 protects her.
+1. Rh8+ {The rook gets out of the queen's way, with check.} 1... Kxh8 2. Qh5+ Kg8 3. Qh7# {Mate, protected by the pawn on g6.}
+= The rook died to make room for the queen.
+!? 0 1 | Why does White give the rook away, when he could simply move it? | The check leaves Black no time to run | The rook was attacked ~ Nobody was attacking it. | A rook is worth less than a queen ~ True, but that is no reason to give it away.
+
+# Burn's pipe
+| Paris in 1900. Frank Marshall is twenty-two years old and has the white pieces against Amos Burn, a dry old master from Liverpool who smokes a pipe. They say that Burn never got it to burn in this game. He was mated on move eighteen.
+
+## Marshall takes the guard away
+source: Marshall against Burn, Paris 1900
+| It is a quiet opening, 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Be7 5.e3 O-O 6.Nf3 b6 7.Bd3 Bb7 8.cxd5 exd5. Now look at the knight on f6. It is the best guard of the black king, and Marshall takes it off the board, 9.Bxf6 Bxf6.
+| Then he sends the h-pawn, 10.h4. He has not castled, and that is not laziness. The rook on h1 is already standing on the file where he needs it.
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 b6 7. Bd3 Bb7 8. cxd5 exd5 9. Bxf6 {The second eye of the king is gone.} 9... Bxf6 10. h4 {The rook on h1 stays where it is, on purpose.} 10... g6?! {He guards h7 and makes a hook.} 11. h5 Re8 12. hxg6 hxg6
+= The h-file is open, and White's rook looks straight down it.
+| Burn sees the bishop on d3 looking at h7, and he shuts the road with 10...g6. Now he has a hook. 11.h5 Re8 12.hxg6 hxg6, and the street is open. The machine wants Black to hit back in the centre with 10...c5. When someone attacks you at the side, that is nearly always worth a look.
+|? @19 ; c5 ; A pawn in the centre is the best answer to a pawn at the side.
+!? 19 1 | Black's pawn goes to g6. What does White like about it? | It is a hook: his h-pawn can open the file | It blocks the black rook ~ The rook on f8 is no worse than before. | It leaves h7 without any guard ~ The pawn on g6 does shut the bishop's road to h7.
+
+## The bishop, the queen, the rook
+fen: rn1qr1k1/pbp2p2/1p3bp1/3p4/3P4/2NBPN2/PP3PP1/R2QK2R w KQ - 0 13
+source: Marshall against Burn, Paris 1900
+| White's queen comes to c2, 13.Qc2, and looks at the pawn on g6. Black brings his bishop back, 13...Bg7. He has one pawn left in front of him that matters, the pawn on g6, and behind it the king on g8.
+| Marshall breaks the wall, 14.Bxg6 fxg6 15.Qxg6. He has given a bishop for two pawns. Black develops a knight, 15...Nd7, and White brings his own, 16.Ng5. Now two pieces look at h7.
+13. Qc2 Bg7 14. Bxg6 {The last wall falls.} 14... fxg6 15. Qxg6 {A bishop for two pawns, and the king has no cover left.} 15... Nd7 16. Ng5 Qf6?? {He wants to trade queens. There is no time.} 17. Rh8+ {The rook goes down the street to the very end.} 17... Kxh8 18. Qh7# {Mate, protected by the knight on g5.}
+| Burn offers a trade of queens with 16...Qf6. It looks sensible. But White does not have to move his queen at all. 17.Rh8+ gives the rook, the king must take it, 17...Kxh8, and the queen finishes on h7, 18.Qh7#.
+| The only way to fight on was to give the queen for the knight, 16...Qxg5. Do you remember that? It was the best defence in the French trap as well.
+|? @7 ; Qxg5 Qxg5 ; A bad position, but not a mated one.
+|_ In a lost position, look at the attacker who does the most work, and take it off the board, whatever it costs.
+!? 6 1 | White's knight has come to g5. What does it threaten? | Mate on h7 by the queen | To take the rook on e8 ~ The knight cannot reach e8. | Nothing yet, it is a slow move ~ Look at h7. Two pieces hit it now.
+
+## Puzzle: The end of the street
+test: yes
+fen: 2r2rk1/pp2ppb1/3p2p1/1b4N1/4PP1R/2q4Q/P1P3P1/1K5R w - - 0 22
+source: lichess.org/training/3yXOq
+22. Rh8+ {The rook gives itself up, and the bishop has to take it.} Bxh8 23. Qh7# {Mate. The knight protects her on h7.}
+!! 0 3 | You are White. Your rook already stands on the h-file. How do you use it?
+
+## Puzzle: A pawn on g6
+test: yes
+fen: r4rk1/pbp3p1/1p4P1/n2Pq1B1/1b2n3/2N5/PPP5/R2QK2R w KQ - 0 23
+source: lichess.org/training/gLJLc
+23. Rh8+ {The rook dies to pull him into the corner.} Kxh8 24. Qh5+ {The queen comes with check, and there is nothing to put in between.} Kg8 25. Qh7# {Mate. The pawn on g6 protects her.}
+!! 0 5 | You are White. That pawn on g6 guards h7. Clear the way for your queen.
+
+## Puzzle: Already inside
+test: yes
+fen: r1b2rk1/1p1n1p1R/p3p3/3pP1p1/3n1PP1/3qP1B1/P5K1/R6Q w - - 0 22
+source: lichess.org/training/TOuFb
+22. Rh8+ {A check from the last square of the file. The queen protects the rook from far away.} Kg7 23. Qh6# {Mate. The queen used the same street.}
+!! 0 3 | You are White. Your rook has broken in on h7. What is stronger than taking?
+
+## Puzzle: Knight first
+test: yes
+fen: r4rk1/pp1n1ppp/8/3N4/3N2q1/8/PPP5/1K1R3R w - - 4 21
+source: lichess.org/training/cMemM
+21. Ne7+ {The knight takes g8 and g6 away from him.} Kh8 22. Rxh7+ {The rook gives itself up to open the file.} Kxh7 23. Rh1+ {The second rook arrives.} Qh3 24. Rxh3# {Mate. The knight never had to move again.}
+!! 0 7 | You are White. A knight check comes first, and then the h-file opens.
+
+part: Bring them in | 5 | The dark room
+
+# Two holes beside the king
+| Take the three pawns in front of the king again, and move the middle one to g6. The king seems just as safe. But look at the two squares the pawn has left behind it, f6 and h6. No pawn can ever guard them again.
+|? w 5rk1/5p1p/6p1/8/8/8/5PPP/6K1 w - - 0 1 ; ; Two holes, on f6 and on h6. ; ring f6 h6
+| Both are dark squares. So Black needs one piece more than any other, the bishop on g7. It fills both holes at once. While it lives, this is the best house a king can have.
+|? w 5rk1/5pbp/6p1/8/8/8/5PPP/6K1 w - - 0 1 ; ; The bishop on g7 lights up the room. ; ring g7
+| Take that bishop away, and the lights go out.
+
+## The lights are out
+fen: 5rk1/5p1p/5Bp1/8/8/8/3Q1PPP/6K1 w - - 0 1
+| Here Black's bishop is gone, and White's own bishop has moved in on f6. Now one quiet move is enough, 1.Qh6. White's queen and White's bishop both look at g7, and only the king is guarding it. Black can move what he likes. After 1...Re8 comes 2.Qg7#.
+1. Qh6 {Not a check. Two pieces look at g7 now.} 1... Re8 2. Qg7# {Mate. The bishop on f6 protects her.}
+= Black had a move in between. It did not help him.
+|_ Whoever owns the dark squares around the king owns the king.
+!? 0 1 | White's move was not a check. Why can Black not use his free move? | Nothing he owns can reach g7 or the squares f6 and h6 | His rook is pinned ~ It moves freely. It just cannot help. | It is stalemate ~ He has plenty of moves. None of them helps.
+
+# A queen for two holes
+| Rostov in 1962. Rashid Nezhmetdinov is a man from Kazan who never became a grandmaster, and grandmasters were afraid of him. He plays Oleg Chernikov, who thinks he knows this opening very well.
+
+## Chernikov offers a draw
+source: Nezhmetdinov against Chernikov, Rostov 1962
+| 1.e4 c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 g6. There is the pawn on g6, and there is the bishop, 5.Nc3 Bg7. The house looks fine. 6.Be3 Nf6 7.Bc4 O-O 8.Bb3 Ng4 9.Qxg4 Nxd4.
+| White's queen goes to h4, 10.Qh4, and Black's queen comes out, 10...Qa5. White castles, 11.O-O, and now Black attacks the queen with his best piece, 11...Bf6. If she goes away, the bishop goes back, and if she comes again he does the same. It is a polite way to offer a draw.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 {The piece that fills the holes.} 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 Ng4 9. Qxg4 Nxd4 10. Qh4 Qa5 11. O-O Bf6 {Go away, he says, and we both go home.} 12. Qxf6 {He takes the bishop with his queen.} 12... Ne2+ 13. Nxe2 exf6
+= A queen for a bishop and a knight. There is no mate in sight.
+| Nezhmetdinov thought for a long time. Then he took the bishop, 12.Qxf6. After 12...Ne2+ 13.Nxe2 exf6 count what is left. White has given his queen for a bishop and a knight, and there is no check, no threat and no mate anywhere.
+| What has he got? The bishop from g7 is gone, and the dark squares belong to White. For sixty years people argued about this move. We gave it to the machine, and it says that White stands slightly better, just as he would after a quiet move.
+!? 22 1 | White gave his queen for two small pieces. What does he get in return? | The dark squares, now that the bishop is gone | A forced mate ~ There is none. That is why the move is so brave. | A repetition and a draw ~ That is what he said no to.
+
+## Every piece to the hole
+fen: r1b2rk1/pp1p1p1p/5pp1/q7/4P3/1B2B3/PPP1NPPP/R4RK1 w - - 0 14
+source: Nezhmetdinov against Chernikov, Rostov 1962
+| Now watch the square f6. Every white piece will look at it. First the knight goes back and comes again, 14.Nc3 Re8 15.Nd5 Re6. Then the bishop takes the long diagonal, 16.Bd4 Kg7. Then the rook lifts itself over the pawns, 17.Rad1 d6 18.Rd3 Bd7 19.Rf3.
+| Four pieces against one pawn. Black attacks something, 19...Bb5, and White calmly puts his bishop on c3, 20.Bc3. The queen has to run, 20...Qd8, and the pawn falls, 21.Nxf6.
+14. Nc3 Re8 15. Nd5 {The first look at f6.} 15... Re6 16. Bd4 {The second.} 16... Kg7 17. Rad1 d6 18. Rd3 {A rook that walks sideways.} 18... Bd7 19. Rf3 {The third.} 19... Bb5 20. Bc3 Qd8 21. Nxf6 {The hole is his now.}
+= He gave a queen and took one square for it.
+!? 8 1 | White's rook goes to d3. Where is it on its way to? | To f3, to look at f6 with the others | To d6, to win the pawn there ~ That pawn is guarded, and White wants more than a pawn. | Back to d1 ~ It just came from there.
+
+## The king in the dark
+fen: r2q4/pp3pkp/3prNp1/1b6/4P3/1BB2R2/PPP2PPP/5RK1 b - - 0 21
+source: Nezhmetdinov against Chernikov, Rostov 1962
+| Black goes for the rooks with 21...Be2, and that lets the storm in. 22.Nxh7+ is check from the bishop on c3. The king goes back, 22...Kg8, and the rook comes to the open file, 23.Rh3.
+| The machine sees something faster there, a second knight check on f6. But look how natural White's way is. 23...Re5 24.f4 Bxf1 25.Kxf1 Rc8 26.Bd4 b5 27.Ng5. White is not in a hurry, because Black has nowhere to go.
+21... Be2? {He hunts a rook and opens the door.} 22. Nxh7+ {The bishop on c3 gives the check.} 22... Kg8 23. Rh3 Re5 24. f4 Bxf1 25. Kxf1 Rc8 26. Bd4 b5 27. Ng5 Rc7 28. Bxf7+ {The last pawn.} 28... Rxf7 29. Rh8+ {A rook to win a queen.} 29... Kxh8 30. Nxf7+ Kh7 31. Nxd8 Rxe4 32. Nc6 Rxf4+ 33. Ke2
+| And here is the end of it. 27...Rc7 28.Bxf7+ Rxf7 29.Rh8+. The rook gives itself up, 29...Kxh8, and the knight takes back everything, 30.Nxf7+ Kh7 31.Nxd8. After 31...Rxe4 32.Nc6 Rxf4+ 33.Ke2 White is simply a piece ahead, and Black gave up.
+|_ You do not always need a mate to give up your queen. Sometimes a colour is enough.
+
+# The wedge
+| The easiest way to get the dark squares is to send a pawn. In this game Bobby Fischer shows how. It is Sousse in 1967, and he plays Lhamsuren Myagmarsuren from Mongolia.
+
+## Fischer locks the door
+source: Fischer against Myagmarsuren, Sousse 1967
+| 1.e4 e6 2.d3 d5 3.Nd2 Nf6 4.g3 c5 5.Bg2 Nc6 6.Ngf3 Be7 7.O-O O-O. Nothing has happened. Then comes 8.e5, and the knight must leave f6, 8...Nd7. You have seen this pawn before. It stood on e5 in the French trap too.
+| Now the board is cut in two. Black runs on the left, 9.Re1 b5 10.Nf1 b4, and White on the right, 11.h4 a5 12.Bf4 a4. White stops for a moment on the wrong side, 13.a3 bxa3 14.bxa3, just to slow Black down.
+1. e4 e6 2. d3 d5 3. Nd2 Nf6 4. g3 c5 5. Bg2 Nc6 6. Ngf3 Be7 7. O-O O-O 8. e5 {The wedge. No knight will ever stand on f6 now.} 8... Nd7 9. Re1 b5 10. Nf1 b4 11. h4 a5 12. Bf4 a4 13. a3 {One quiet move on the wrong side of the board, to slow him down.} 13... bxa3 14. bxa3 Na5 15. Ne3 Ba6 16. Bh3 d4 17. Nf1 Nb6 18. Ng5 Nd5 19. Bd2 Bxg5 20. Bxg5
+= Black has traded the bishop that guarded his dark squares.
+| And then his pieces go where his pawn is pointing. 14...Na5 15.Ne3 Ba6 16.Bh3 d4 17.Nf1 Nb6 18.Ng5 Nd5 19.Bd2 Bxg5 20.Bxg5. Black has traded his good bishop, the one that guards the dark squares. He will miss it.
+!? 14 1 | White pushes his pawn to e5. Which black piece does that hurt the most? | The knight on f6, which has to leave the king | The bishop on c8 ~ It was already shut in by the pawn on e6. | The rook on f8 ~ It does not care very much.
+
+## Into the holes
+fen: r2q1rk1/5ppp/b3p3/n1pnP1B1/p2p3P/P2P2PB/2P2P2/R2QRNK1 b - - 0 20
+source: Fischer against Myagmarsuren, Sousse 1967
+| Now White's queen comes, 20...Qd7 21.Qh5 Rfc8 22.Nd2 Nc3. And White's bishop goes to its square, 23.Bf6. You know this picture. The bishop stands on f6, and the queen wants to come next to the king.
+| Black cannot take it, because then White's e-pawn takes back and the queen walks in. 23...Qe8 24.Ne4 g6 25.Qg5 Nxe4 26.Rxe4 c4. The holes are there, and White sends one more pawn, 27.h5 cxd3 28.Rh4.
+20... Qd7 21. Qh5 Rfc8 22. Nd2 Nc3 23. Bf6 {The bishop walks into the room.} 23... Qe8 24. Ne4 g6 25. Qg5 Nxe4 26. Rxe4 c4 27. h5 cxd3 28. Rh4 {The rook comes sideways, along the fourth rank.} 28... Ra7 29. Bg2 {The quietest move of the game. Keep it in mind.} 29... dxc2? {A pawn on its way to a new queen. It is one move too slow.} 30. Qh6 Qf8 31. Qxh7+ {The queen for one pawn, and Black gave up.}
+= Black's queen guards g7, so White changes his target.
+| Then comes a tiny move, 28...Ra7 29.Bg2. The bishop goes back one square. Why? It will soon stand on e4. Black runs with 29...dxc2, and White comes close, 30.Qh6. She wants to go to g7, so Black's queen hurries to guard it, 30...Qf8.
+| And then 31.Qxh7+. Black gave up here, but let us see it to the end. 31...Kxh7 32.hxg6+ is a check from the rook, the king takes the pawn, 32...Kxg6, and the little bishop finishes it, 33.Be4#.
+|? @22 ; Kxh7 hxg6+ Kxg6 Be4# ; The bishop that went back to g2 gives the mate.
+|_ When one hole is guarded, look at the other one.
+
+## Puzzle: The dark room
+test: yes
+fen: r1b2rk1/pp3p2/5B2/3pP2Q/P1p5/R2p2Pq/1P3P1P/5RK1 w - - 3 21
+source: lichess.org/training/ov7QA
+21. Qg5+ {The queen comes with check, and the bishop holds the dark squares.} Kh7 22. Qg7# {Mate on g7, protected by the bishop.}
+!! 0 3 | You are White. Your bishop stands on f6. Bring the queen next to the king.
+
+## Puzzle: In the corner
+test: yes
+fen: r4r1k/pp3p1p/1qn3p1/3pPNQ1/8/1PnBb3/P4PPP/1R2K2R w K - 0 18
+source: lichess.org/training/vi0tl
+18. Qf6+ {The queen steps into the hole on f6.} Kg8 19. Qg7# {Mate. The knight on f5 protects her.}
+!! 0 3 | You are White. The king is in the corner, and the squares around him are dark and empty.
+
+## Puzzle: The bishop holds the door
+test: yes
+fen: r4rk1/p1pp1p1p/2p1nBpQ/4P3/8/4R3/P1q2PPP/1R4K1 w - - 0 21
+source: lichess.org/training/mZRuE
+21. Qxh7+ {The queen opens the file with her life.} Kxh7 22. Rh3+ {The rook comes over with check.} Kg8 23. Rh8# {Mate. The bishop guards h8 and shuts g7.}
+!! 0 5 | You are White. The bishop on f6 stands still. Which piece may go?
+
+## Puzzle: A pawn on f6
+test: yes
+fen: 1r4rk/p4p1p/1qp2PpQ/2bpp3/8/2P5/PP4PP/R1B2R1K w - - 4 21
+source: lichess.org/training/0a3kJ
+21. Rf3 {A quiet move. The rook is going to h3.} Bf8 22. Qxh7+ {The queen opens the file.} Kxh7 23. Rh3+ {The rook arrives with check.} Bh6 24. Rxh6# {Mate. The pawn on f6 guarded g7 the whole time.}
+!! 0 7 | You are White. The queen alone is not enough. Who can help her?
+
+part: Bring them in | 6 | Two bishops, two blows
+
+# Why one is not enough
+| One bishop can open a king. Two bishops can take his house apart. In this chapter both of them die, one after the other, and that is the plan.
+| Look at these two diagonals. One goes to h7, and the other goes to g7. Between them they look at the whole front of the king.
+|? b r4rk1/pbq2ppp/1p1b4/8/8/8/PPP2PPP/R4RK1 b - - 0 1 ; ; Black's bishops look at h2 and g2. ; arrow d6h2 b7g2
+| Emanuel Lasker was the first to do it in a famous game, in Amsterdam in 1889. He was twenty years old, and five years later he was champion of the world. Everybody has copied him since. The first bishop takes the h-pawn and pulls the king out. The queen comes with check. And when the king goes back, the second bishop takes the g-pawn.
+|_ The first bishop opens the file. The second one opens the king.
+
+# Tarrasch does it with Black
+| Twenty-five years after Lasker, in St Petersburg, two men sit down who cannot stand each other. Aron Nimzowitsch has White. Siegbert Tarrasch, the great teacher of his time, has Black. We look at the board from his side.
+
+## Tarrasch lines them up
+as: b
+source: Nimzowitsch against Tarrasch, St Petersburg 1914
+| Both sides build the same wall. 1.d4 d5 2.Nf3 c5 3.c4 e6 4.e3 Nf6 5.Bd3 Nc6 6.O-O Bd6 7.b3 O-O 8.Bb2 b6 9.Nbd2 Bb7. Look at the two black bishops, the bishop on d6 and the bishop on b7. They both point at White's king.
+| White plays a few moves that do not say much, 10.Rc1 Qe7 11.cxd5 exd5 12.Nh4 g6 13.Nhf3 Rad8. The knight went to h4 and came back again. That is two free moves for Black.
+1. d4 d5 2. Nf3 c5 3. c4 e6 4. e3 Nf6 5. Bd3 Nc6 6. O-O Bd6 7. b3 O-O 8. Bb2 b6 9. Nbd2 Bb7 {Both bishops look at White's king.} 10. Rc1 Qe7 11. cxd5 exd5 12. Nh4 g6 13. Nhf3 Rad8 {Every black piece is ready now.} 14. dxc5 bxc5 15. Bb5 Ne4 16. Bxc6 Bxc6 17. Qc2 Nxd2 18. Nxd2 {White's last defender has left the king.}
+= Count the white pieces near the king on g1. There is only the rook.
+| Then something small goes wrong for White. 14.dxc5 bxc5 15.Bb5 Ne4 16.Bxc6 Bxc6 17.Qc2 Nxd2 18.Nxd2. The knight on f3 was White's best defender, and now it stands on d2 and guards nothing.
+!? 34 1 | White's knight left f3 to take on d2. Why is that so dangerous? | On f3 it guarded h2 and kept the queen out of h4 | It blocks the queen on c2 ~ A small thing. Look at the king. | It can be taken on d2 ~ White's queen protects it.
+
+## One pawn, then two bishops
+as: b
+fen: 3r1rk1/p3qp1p/2bb2p1/2pp4/8/1P2P3/PBQN1PPP/2R2RK1 b - - 0 18
+source: Nimzowitsch against Tarrasch, St Petersburg 1914
+| One thing is still in the way. The bishop on c6 looks at a black pawn, the pawn on d5. So Tarrasch gives that pawn, 18...d4. If White takes it, 19.exd4, both diagonals are open.
+| Now the first bishop goes, 19...Bxh2+ 20.Kxh2, and the queen comes with check, 20...Qh4+ 21.Kg1. And now the second one, 21...Bxg2. That is the double blow.
+18... d4 {The pawn steps aside, and the bishop on c6 can see g2.} 19. exd4? Bxh2+ {The first bishop.} 20. Kxh2 Qh4+ 21. Kg1 Bxg2 {The second bishop.} 22. f3 Rfe8 {No check. He brings the last rook.} 23. Ne4 Qh1+ 24. Kf2 Bxf1
+= Two bishops given, and the king has no pawns left on h2 and g2.
+| White does not dare to take the second bishop. After 22.Kxg2 Qg4+ 23.Kh2 a black rook comes to d5 and goes to h5, and it is over.
+|? @7 ; Kxg2 Qg4+ Kh2 Rd5 Qxc5 Rh5+ ; Taking both bishops loses the queen. There is no other way to stop the rook on h5.
+| So White makes room with 22.f3. Black does not give a check. He plays 22...Rfe8 and brings his last piece. After 23.Ne4 Qh1+ 24.Kf2 Bxf1 he has won his material back, and the king is still out in the open.
+!? 0 1 | Tarrasch gives a pawn before he gives his bishops. Why? | The pawn stood in the way of his own bishop on c6 | He wanted to win the knight on d2 ~ That knight never was the target. | He had to, the pawn was lost ~ It was safe. He gave it away on purpose.
+
+## A king on the wrong side
+as: b
+fen: 3rr1k1/p4p1p/6p1/2p5/3PN3/1P3P2/PBQ2K2/2R2b1q w - - 0 25
+source: Nimzowitsch against Tarrasch, St Petersburg 1914
+| Now the king has to walk. 25.d5 f5 26.Qc3 Qg2+ 27.Ke3. White threatens mate himself, on the long diagonal, at g7 and h8. So every black move must be a blow.
+| 27...Rxe4+ 28.fxe4 f4+ 29.Kxf4 Rf8+ 30.Ke5 Qh2+. The king is driven up the board, 31.Ke6 Re8+ 32.Kd7, and on the seventh rank, among Black's own pawns, one bishop finds him, 32...Bb5#.
+25. d5 f5 26. Qc3 Qg2+ 27. Ke3 Rxe4+ {The king must not go back.} 28. fxe4 f4+ 29. Kxf4 Rf8+ 30. Ke5 Qh2+ 31. Ke6 Re8+ 32. Kd7 Bb5# {Mate on the other side of the world.}
+| The machine is happy with the whole attack. It only adds, in its dry way, that Black had a quicker mate at the end. Tarrasch did not get the first beauty prize for this game. The judges said that Lasker had done it before.
+|_ An idea belongs to everybody. Learn it from one game, and use it in the next.
+
+## Puzzle: Side by side
+test: yes
+fen: 3q1rk1/pp3pbp/4p1BB/3b4/3P2Q1/7r/P4PPP/4R1K1 w - - 0 22
+source: lichess.org/training/YlR2C
+22. Bxh7+ {The first bishop goes in.} Kxh7 23. Qxg7# {Mate. The second bishop protects her.}
+!! 0 3 | You are White, and both your bishops look at his king. Use both.
+
+## Puzzle: The long diagonal
+test: yes
+as: b
+fen: r4k1r/pb3ppp/2B2B2/4pq2/Q1Pb4/2N3P1/PP3P1P/R2R2K1 b - - 0 16
+source: lichess.org/training/BTIqI
+16... Qxf2+ {The queen takes, and the bishop on d4 protects her.} 17. Kh1 Qf3+ {Now she gives herself up. She pulls the bishop off the diagonal.} 18. Bxf3 Bxf3# {Mate from the other end of the board.}
+!! 0 5 | You are Black. Your bishop on b7 looks across the whole board. Clear its road.
+
+## Puzzle: A pawn that has to take
+test: yes
+as: b
+fen: 4R3/p4p2/3b1k1p/1B1b2p1/8/5PqP/PP2N1P1/6BK b - - 5 30
+source: lichess.org/training/wymey
+30... Qxh3+ {The queen gives herself up, and the g-pawn has to take.} 31. gxh3 Bxf3# {Mate. The g-pawn has left, and the diagonal is open.}
+!! 0 3 | You are Black. Two bishops, a queen, and a king in the corner of the board.
+
+## Puzzle: One guard on the road
+test: yes
+as: b
+fen: r3r2k/1p4Rp/2p1P3/3B2q1/p1P3b1/P1Q1b1P1/1B5P/R6K b - - 1 28
+source: lichess.org/training/jJmVy
+28... Qxd5+ {The queen takes the only guard of f3.} 29. cxd5 Bf3# {Mate. One bishop gives check, and the rest shut him in.}
+!! 0 3 | You are Black. One white bishop holds everything together. Remove it.
+
+part: Bring them in | 7 | The back door
+
+# Shut in by his own pawns
+| So far we came through the front. Now we go around the house. Look at this king again. His three pawns stand exactly where a beginner's book tells him to keep them, and that is his problem. He cannot step forward.
+|? w 3r2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1 ; ; One guard on the back rank, the rook on d8. ; ring d8 e8
+| His whole back rank depends on one rook. If that rook is pulled away, or if you hit the square e8 one time more than he can guard it, the game is over.
+|_ Count the guards of the back rank as you count the guards of any other square.
+| The cure is cheap. One small pawn move gives the king a window.
+|? w 3r2k1/5pp1/7p/8/8/8/5PPP/3RR1K1 w - - 0 1 ; ; A window on h7. The back rank mate is gone. ; ring h7 h6
+| But do not open that window too early. You have seen what a clever attacker does with a pawn that has moved. It becomes a hook.
+
+# A queen nobody can take
+| New Orleans in 1920. The young Mexican Carlos Torre plays his teacher, Edwin Adams. Some people think that the two of them made this game up together, because it is almost too good. We do not know. The moves are real enough, and the machine has checked every one of them.
+
+## Everything meets on one square
+source: Adams against Torre, New Orleans 1920
+| 1.e4 e5 2.Nf3 d6 3.d4 exd4 4.Qxd4 Nc6 5.Bb5 Bd7 6.Bxc6 Bxc6 7.Nc3 Nf6 8.O-O Be7. An ordinary game. White jumps in with 9.Nd5, and after 9...Bxd5 10.exd5 O-O 11.Bg5 the e-file is open.
+| Both sides put their rooks on it. 11...c6 12.c4 cxd5 13.cxd5 Re8 14.Rfe1 a5 15.Re2 Rc8 16.Rae1. White has two rooks behind each other, and both of them look at the rook on e8.
+1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Qxd4 Nc6 5. Bb5 Bd7 6. Bxc6 Bxc6 7. Nc3 Nf6 8. O-O Be7 9. Nd5 Bxd5 10. exd5 O-O 11. Bg5 c6 12. c4 cxd5 13. cxd5 Re8 14. Rfe1 a5 15. Re2 Rc8?! {The rook looks active, but his back rank gets thin.} 16. Rae1 {Two rooks on one file.} 16... Qd7 17. Bxf6 Bxf6
+= Black's king has three pawns in front of him and no window.
+| 16...Qd7 17.Bxf6 Bxf6. Now count on the square e8. White hits it with two rooks. Black guards it with the rook on c8 and with the queen. Two against two. If one of those two guards ever has to look away, it is mate.
+!? 33 1 | Black's queen on d7 has a job. Which one? | She guards the square e8, together with the rook on c8 | She attacks the pawn on d5 ~ Her real work is behind her, on the back rank. | None, she is free to go ~ If she lets go of e8, it is mate.
+
+## Six offers
+fen: 2r1r1k1/1p1q1ppp/3p1b2/p2P4/3Q4/5N2/PP2RPPP/4R1K1 w - - 0 18
+source: Adams against Torre, New Orleans 1920
+| White's queen simply sits down in front of the black queen, 18.Qg4. Take me. But after 18...Qxg4 19.Rxe8+ Rxe8 20.Rxe8# it is over. So the black queen has to run and still keep an eye on e8, 18...Qb5.
+|? @1 ; Qxg4 Rxe8+ Rxe8 Rxe8# ; If the queen takes, nobody is left to guard e8.
+| White follows her, 19.Qc4. Now the queen can be taken by two pieces, and neither of them may do it. 19...Qd7 20.Qc7. Again two pieces could take her. 20...Qb5 21.a4 Qxa4.
+18. Qg4 {First offer.} 18... Qb5 19. Qc4 {Second offer. The rook on c8 may not take her either.} 19... Qd7 20. Qc7 {Third offer.} 20... Qb5 21. a4 {The fourth, with a pawn as bait.} 21... Qxa4?! 22. Re4 {A rook this time. He blocks her way and keeps the pressure.} 22... Qb5 23. Qxb7 {The last offer. She has no square left that sees e8.}
+= The black queen ran out of squares.
+| Now a rook joins the joke, 22.Re4. Black's queen goes back, 22...Qb5, and White takes the pawn that guarded her, 23.Qxb7. There is no square left from which she can guard e8. Black gave up.
+| The machine needed some time for this one. At first it did not see the rook move to e4, and it gave the game as almost level. A moment later it changed its mind. White is winning.
+|_ A guard with two jobs is not a guard. Ask him to do the second job, and the first one is open.
+!? 0 2 | White's queen on g4 can be taken for free. What happens if Black does it? | White's rooks break in on e8, and it is mate | White wins back the queen with the knight ~ It is much better than that. | Nothing, it is a trick ~ Look at e8. The queen was guarding it.
+
+# The quiet killer
+| Moscow in 1914. José Raúl Capablanca has the black pieces against Ossip Bernstein. We sit on Capablanca's side. There is no attack in this game, not one sacrifice, and still it ends on the back rank.
+
+## A pawn that runs
+as: b
+source: Bernstein against Capablanca, Moscow 1914
+| 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 Be7 5.Bg5 O-O 6.e3 Nbd7 7.Rc1 b6 8.cxd5 exd5 9.Qa4 Bb7 10.Ba6 Bxa6 11.Qxa6. White has traded the bishops and sits on the light squares. Black hits back in the centre, 11...c5 12.Bxf6 Nxf6 13.dxc5 bxc5.
+| Two black pawns stand side by side now, on c5 and d5. One of them runs. 14.O-O Qb6 15.Qe2 c4 16.Rfd1 Rfd8 17.Nd4 Bb4 18.b3 Rac8 19.bxc4 dxc4.
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bg5 O-O 6. e3 Nbd7 7. Rc1 b6 8. cxd5 exd5 9. Qa4 Bb7 10. Ba6 Bxa6 11. Qxa6 c5 12. Bxf6 Nxf6 13. dxc5 bxc5 14. O-O Qb6 15. Qe2 c4 16. Rfd1 Rfd8 17. Nd4 Bb4 18. b3 Rac8 19. bxc4 dxc4 20. Rc2 Bxc3 21. Rxc3 Nd5 22. Rc2 c3 {The pawn is far from home. Is it strong, or is it weak?} 23. Rdc1 Rc5 24. Nb3 Rc6 25. Nd4 Rc7
+= White's pieces all look at one pawn.
+| 20.Rc2 Bxc3 21.Rxc3 Nd5 22.Rc2 c3. The pawn has arrived on c3, and every white piece wants to eat it. 23.Rdc1 Rc5 24.Nb3 Rc6 25.Nd4 Rc7. Capablanca moves his rook up and down as if he had no plan.
+!? 44 1 | The pawn stands on c3, and it is attacked many times. What is it for? | It is bait: White's rooks leave the back rank to win it | It will be a queen in two moves ~ Two white rooks are in its way. | It is just weak ~ It looks weak. That is the trap.
+
+## The bait
+as: b
+fen: 3r2k1/p1r2ppp/1q6/3n4/3N4/2p1P3/P1R1QPPP/2R3K1 w - - 6 26
+source: Bernstein against Capablanca, Moscow 1914
+| Bernstein thinks that he can win the pawn. 26.Nb5 Rc5 27.Nxc3 Nxc3 28.Rxc3 Rxc3 29.Rxc3. He has it. He is a pawn ahead, and now it is Black's move.
+26. Nb5 Rc5 27. Nxc3? {He takes the bait.} 27... Nxc3 28. Rxc3 Rxc3 29. Rxc3 Qb2 {The quiet move. She attacks the queen and the rook, and nobody can take her.}
+| 29...Qb2. One quiet step of the queen, and Bernstein gave up at once. If White takes her, the black rook lands on d1, and it is mate.
+|? @8 ; Qxb2 Rd1# ; Take the queen, and the back door opens.
+| If White's queen steps back to e1 to guard the rook, Black takes that rook anyway. The queen on e1 is needed on the back rank and may not take back.
+|? @8 ; Qe1 Qxc3 Qxc3 Rd1+ Qe1 Rxe1# ; The queen cannot guard two things.
+| And there is a trap inside the trap. The check with 29...Qb1+ looks stronger and throws it all away, because White's queen goes back to f1 and guards everything.
+|_ The quiet move is often stronger than the check. A check tells him what to do.
+!? 7 1 | Why is the quiet move with the queen better than a check on b1? | After the check White's queen returns to f1 and everything holds | The check loses the black queen ~ It does not. It only throws the win away. | There is no check on b1 ~ There is one, and many players would give it.
+
+## Puzzle: The back door
+test: yes
+fen: 6k1/1b1r1ppp/pp2q3/2p5/4p2Q/1P2P2P/P1B2PP1/3R3K w - - 0 29
+source: lichess.org/training/4rivu
+29. Qd8+ {The queen gives herself up on the back rank.} Rxd8 30. Rxd8+ {The rook takes back with check.} Qe8 31. Rxe8# {Mate. Nobody else was home.}
+!! 0 5 | You are White. His three pawns shut him in. Go behind him.
+
+## Puzzle: Two rooks on one file
+test: yes
+fen: 2r2bk1/1b4pp/p2p4/1p1Nn1P1/4P2n/4B3/PPP2R1P/1K3R2 w - - 4 22
+source: lichess.org/training/2AnGQ
+22. Rxf8+ {The first rook takes.} Rxf8 23. Ne7+ {The knight pushes him into the corner, with check.} Kh8 24. Rxf8# {Mate on the back rank.}
+!! 0 5 | You are White. Your rooks stand behind each other. Open the back door.
+
+## Puzzle: Who guards f8
+test: yes
+fen: 2r4k/bpQb2pp/p1p5/2P5/1P1q4/6P1/P5PP/5R1K w - - 2 28
+source: lichess.org/training/I2Jem
+28. Qxc8+ {The queen takes the rook that was guarding f8.} Bxc8 29. Rf8# {Mate on the back rank.}
+!! 0 3 | You are White. One piece keeps your rook out of f8. Get rid of it.
+
+## Puzzle: One square away
+test: yes
+fen: 1Rr4k/B1r3pp/4Qp2/4n3/8/2q4P/6P1/5RK1 w - - 2 28
+source: lichess.org/training/ssl5M
+28. Qe8+ {The queen goes first.} Rxe8 29. Rxe8# {The rook takes back, and it is mate.}
+!! 0 3 | You are White. Look at the square e8, and count who is guarding it.
+
+part: Finish the job | 8 | The king goes for a walk
+
+# Out of the house
+| Sometimes the blow does not mate him. It does something better. It pulls him out of his house, and then he has to walk through a city where every street belongs to you.
+|? w rn3r2/pbppq1p1/1p2pN2/6k1/3P2N1/3B4/PPP2PPP/R3K2R w KQ - 3 14 ; ; A black king on g5, and only white pieces around him.
+| A king who is outside is a different piece. He has no walls and no friends, and every check takes away one more square behind him.
+|_ When the king is out, do not chase him home. Close the door behind him, and let him run towards you.
+
+# The man who mated a stranger
+| London in 1912. Edward Lasker, a young engineer from Germany, has just arrived in England. He sits down at a chess club and plays George Thomas, the champion of the club. Neither of them speaks the other's language.
+
+## A friendly game
+source: Edward Lasker against Thomas, London 1912
+| 1.d4 f5 2.e4 fxe4 3.Nc3 Nf6 4.Bg5 e6 5.Nxe4 Be7. White does something that you know by now. He removes the knight that guards the king's side, 6.Bxf6 Bxf6. Then 7.Nf3 b6 8.Ne5 O-O 9.Bd3 Bb7.
+1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. Bg5 e6 5. Nxe4 Be7 6. Bxf6 Bxf6 7. Nf3 b6 8. Ne5 {One knight in the middle, and one more behind it.} 8... O-O 9. Bd3 Bb7 10. Qh5 {She looks at h7.} 10... Qe7?? {He guards h7 along the seventh rank. It is not enough.}
+= Queen, bishop and two knights against a king with three pawns.
+| Now the queen comes, 10.Qh5. She wants the knight to take on f6, and then she lands on h7 with mate. Thomas guards the pawn from far away with 10...Qe7. It looks clever, because the pawn on g7 can move now and the queen protects h7. The right move was to take the strongest piece off the board, 10...Bxe5. Then the machine says that the game is level.
+|? @19 ; Bxe5 ; The machine's answer: take the knight on e5 first.
+!? 18 2 | Two white pieces look at h7. The black king guards it, and the queen on e7. Is it safe? | No. What matters is what happens after White takes with check | Yes, two against two is always enough ~ Counting is only the first step. Then you must look at the checks. | Yes, because the queen is stronger ~ She guards it, but she cannot help the king when he is out.
+
+## Eight checks in a row
+fen: rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11
+source: Edward Lasker against Thomas, London 1912
+| White gives his queen, 11.Qxh7+, and the king must take her, 11...Kxh7. And now 12.Nxf6+. That is a double check, from the knight and from the bishop on d3. After 12...Kh8 13.Ng6# everything is over in the corner. So the king has to go forward, 12...Kh6.
+|? @3 ; Kh8 Ng6# ; In the corner it is over at once.
+11. Qxh7+ {The queen pulls him out of the house.} 11... Kxh7 12. Nxf6+ {A double check. He can only run.} 12... Kh6 13. Neg4+ {The second knight. The door behind him is shut.} 13... Kg5 14. h4+ Kf4 15. g3+ Kf3 16. Be2+ {He has walked right into White's camp.} 16... Kg2 17. Rh2+ Kg1 18. Kd2# {White's king takes one step, and the rook on a1 gives mate.}
+| Every white move is a check now, and every check comes from a small piece. 13.Neg4+ Kg5 14.h4+ Kf4 15.g3+ Kf3. The black king has walked from g8 to f3. He is standing among White's own pieces, and nobody of his own is with him.
+| 16.Be2+ Kg2 17.Rh2+ Kg1. He has reached the other side of the world, the square where White's king would have lived. And now White's own king steps aside, 18.Kd2#, and the rook on a1 gives mate.
+| The machine has one small complaint. There was a mate one move sooner. Lasker told later that Thomas said something friendly after the game. Somebody had to translate it for him. It meant, this was very nice.
+!? 1 2 | The king takes the queen, and now White has two ways to give check. Why the knight on f6? | It is a double check, so nothing can be taken or put in between | It wins a bishop ~ It does take one, but that is not the point. | It protects the bishop on d3 ~ No, the bishop gives the second check.
+
+# The greatest walk of all
+| Sochi in 1958. Lev Polugaevsky, the careful man you met in chapter three, has White. Rashid Nezhmetdinov, the man who gave his queen for two dark squares, has Black. We sit behind Nezhmetdinov.
+
+## Two armies in a small street
+as: b
+source: Polugaevsky against Nezhmetdinov, Sochi 1958
+| 1.d4 Nf6 2.c4 d6 3.Nc3 e5 4.e4 exd4 5.Qxd4 Nc6 6.Qd2 g6 7.b3 Bg7 8.Bb2 O-O 9.Bd3 Ng4. Black does not wait. 10.Nge2 Qh4 11.Ng3 Nge5 12.O-O f5. White takes a stand with 13.f3 Bh6 14.Qd1, and the black pawns roll, 14...f4 15.Nge2 g5 16.Nd5 g4.
+| Now everything comes together around one king, 17.g3 fxg3 18.hxg3 Qh3 19.f4 Be6 20.Bc2 Rf7. White's king feels the danger and runs, 21.Kf2 Qh2+ 22.Ke3.
+1. d4 Nf6 2. c4 d6 3. Nc3 e5 4. e4 exd4 5. Qxd4 Nc6 6. Qd2 g6 7. b3 Bg7 8. Bb2 O-O 9. Bd3 Ng4 10. Nge2 Qh4 11. Ng3 Nge5 12. O-O f5 {The f-file will be a road.} 13. f3 Bh6 14. Qd1 f4 15. Nge2 g5 16. Nd5 g4 17. g3 fxg3 18. hxg3 Qh3 19. f4 Be6 20. Bc2 Rf7 21. Kf2? {He walks out by himself.} 21... Qh2+ 22. Ke3 Bxd5 23. cxd5 Nb4 24. Rh1?? {Now the black queen cannot get out.}
+= The queen on h2 is lost. That is what White thinks.
+| 22...Bxd5 23.cxd5 Nb4. And now White finds a way to trap the black queen, 24.Rh1. She stands on h2, and she cannot get away. Most of us would start to look for the least bad way to lose her.
+!? 40 1 | White's king steps out to f2 on his own. What does the machine say about it? | It is a mistake: he should trade the strong knight on e5 first | It is the best move, a king must fight ~ In an endgame, yes. Here every black piece is waiting for him. | It loses at once to a mate in one ~ Not that fast. But he will not find a way home.
+
+## The queen stays where she is
+as: b
+fen: r5k1/ppp2r1p/3p3b/3Pn3/1n2PPp1/1P2K1P1/PBB1N2q/R2Q3R b - - 2 24
+source: Polugaevsky against Nezhmetdinov, Sochi 1958
+| Nezhmetdinov does not move his queen. He plays 24...Rxf4. The rook takes a pawn right next to the king and offers itself as well. This is the point where you should stop and look for a while.
+| We asked the machine, and it finds the same move. It is not only the most beautiful move here. It is the only one that wins.
+|? @1 ; gxf4 Bxf4+ Nxf4 Nxc2+ ; If the pawn takes the rook, the bishop comes with check, and Black wins the queen back with interest.
+| So White takes the queen, 25.Rxh2, and now the king is driven into the open, 25...Rf3+ 26.Kd4. He is standing in the middle of the board. And what does Black do, a whole queen down? He plays a quiet move, 26...Bg7.
+24... Rxf4 {He leaves the queen where she is.} 25. Rxh2 Rf3+ 26. Kd4 Bg7 {A queen down, and no check. The bishop looks through the knight at the king.} 27. a4? {He wants a way out for his king. It is the wrong one.} 27... c5+ 28. dxc6 bxc6 29. Bd3 Nexd3+ 30. Kc4 d5+ 31. exd5 cxd5+ 32. Kb5 Rb8+ 33. Ka5 Nc6+ {White gave up. The next move is mate.}
+| The bishop on g7 looks at the king, with only the knight on e5 between them. If that knight moves, it is check. White looks for a way out with 27.a4, and it is too late. 27...c5+ 28.dxc6 bxc6 closes the squares around him.
+| 29.Bd3 Nexd3+ 30.Kc4 d5+ 31.exd5 cxd5+ 32.Kb5 Rb8+ 33.Ka5 Nc6+. Two knights, a rook, a bishop and a few pawns hunt a king from f2 to the edge of the board on a5. White gave up. If he goes to a6, the other knight gives mate.
+|? @19 ; Ka6 Ndb4# ; The last step of the walk.
+|_ Do not ask how much he has. Ask how much of it can reach his king in time.
+!? 4 2 | Black is a queen down and plays a quiet bishop move. Why does it work? | The white king is alone, and his own pieces are too far away | White cannot move any more ~ He can. Nothing he does helps the king. | Black threatens to win back the queen ~ He does not want her back. He wants the king.
+
+## Puzzle: No way home
+test: yes
+as: b
+fen: 7Q/p1p3p1/7p/1PP2k2/6N1/P3nPPK/3q3P/8 b - - 8 35
+source: lichess.org/training/UfKp5
+35... Qg2+ {This check drives him up the board.} 36. Kh4 g5+ {The pawn takes the next square away.} 37. Kh5 Qh3# {Mate at the edge.}
+!! 0 5 | You are Black. The white king stands on h3. Do not let him go back.
+
+## Puzzle: All the way across
+test: yes
+fen: 8/pp6/3R3p/5kp1/8/6PP/q7/4R1K1 w - - 2 30
+source: lichess.org/training/eUBJg
+30. g4+ {The pawn gives the first check.} Kf4 31. Rf6+ {The rook closes the road back.} Kg3 32. Re3+ {The other rook pushes him to the edge.} Kh4 33. Rxh6# {Mate.}
+!! 0 7 | You are White. His king is already on f5. Hunt him with everything.
+
+## Puzzle: A lonely king
+test: yes
+as: b
+fen: 8/5pk1/Q7/1p2Pp2/1P3P2/6K1/P2q2PP/8 b - - 4 43
+source: lichess.org/training/rgYWh
+43... Qe3+ {The check comes from the side.} 44. Kh4 Qxf4+ {She takes a pawn, and again it is check.} 45. g4 Qxg4# {Mate at the edge of the board.}
+!! 0 5 | You are Black, and it is only a queen against a queen. But whose king is outside?
+
+## Puzzle: The king who went too far
+test: yes
+as: b
+fen: 8/5k2/p1R1p1pp/R4n2/6KP/Pr4P1/8/8 b - - 0 36
+source: lichess.org/training/28f2z
+36... Rxg3+ {The rook takes with check.} 37. Kf4 g5+ {The pawn takes a square away.} 38. hxg5 hxg5+ {The second pawn does the same.} 39. Ke5 Re3# {Mate in the middle of the board.}
+!! 0 7 | You are Black. A rook, a knight and a few pawns are left. That is enough for mate.
+
+part: Finish the job | 9 | The pawns run first
+
+# Two kings on two sides
+| Until now White's king and Black's king lived in the same street. What if one goes left and the other goes right? Then everything changes, because now you can throw your own pawns at him and your king does not care.
+|? w r2q1rk1/pp1bppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R w - - 0 1 ; ; White has castled long, Black has castled short. ; ring c1 g8
+| We counted this too, in almost five million games. When both players castled on the same side, 31 games out of 100 were drawn. When they castled on opposite sides, only 22. Somebody gets hurt.
+| It is a race. So there are only two questions. Who is faster? And can I slow him down with a move that also helps me?
+|_ When the kings live on different sides, one move is worth more than one pawn.
+
+# Karpov counts better
+| Moscow in 1974. Anatoly Karpov plays Viktor Korchnoi, and the winner of this match will become World Champion, because Bobby Fischer never comes back to the board. This is the second game, and the opening is called the Dragon.
+
+## The race begins
+source: Karpov against Korchnoi, Moscow 1974, second game
+| 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 g6 6.Be3 Bg7. There is the bishop on g7 that fills the holes. 7.f3 Nc6 8.Qd2 O-O 9.Bc4 Bd7, and White starts to run, 10.h4.
+| 10...Rc8 11.Bb3 Ne5 12.O-O-O Nc4 13.Bxc4 Rxc4. Black looks at the king on c1 along the c-file. White looks at the king on g8 along the h-file. And White moves first, 14.h5.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 {The hook.} 6. Be3 Bg7 7. f3 Nc6 8. Qd2 O-O 9. Bc4 Bd7 10. h4 {The pawn starts to run.} 10... Rc8 11. Bb3 Ne5 12. O-O-O Nc4 13. Bxc4 Rxc4 14. h5 {He gives the pawn, just to open the file.} 14... Nxh5 15. g4 Nf6
+= White is a pawn down and has the h-file for his rook.
+| He gives that pawn away, 14...Nxh5 15.g4 Nf6. One pawn less, and the street is open. That is the price, and it is a good one.
+!? 27 2 | White gives his h-pawn. What did it cost Black to take it? | The h-file is open, right in front of his king | A piece ~ The knight goes home safely. | His bishop on g7 ~ Not yet, but White will soon ask for it.
+
+## One quiet move
+fen: 3q1rk1/pp1bppbp/3p1np1/8/2rNP1P1/2N1BP2/PPPQ4/2KR3R w - - 1 16
+source: Karpov against Korchnoi, Moscow 1974, second game
+| Everybody expects White to attack now. Karpov plays 16.Nde2. A knight goes backwards. Why? Black's only real chance is to give a rook for the knight on c3 and break the white king's house. Karpov protects that knight first. Now Black has no attack at all.
+| And then White goes on. 16...Qa5 17.Bh6 Bxh6 18.Qxh6. The guard of the dark squares has been traded, and the queen sits next to the king. 18...Rfc8 19.Rd3 R4c5.
+16. Nde2 {A step back that ends the race. The knight on c3 is safe now.} 16... Qa5 17. Bh6 {He asks for the guard of the dark squares.} 17... Bxh6 18. Qxh6 Rfc8 19. Rd3 {Once more he guards the knight on c3.} 19... R4c5 20. g5 {Now he strikes.} 20... Rxg5 21. Rd5 {The rook cuts the fifth rank.} 21... Rxd5 22. Nxd5 Re8 23. Nef4 Bc6
+= Two knights and a queen stand around the king.
+| 20.g5 attacks the knight that guards h7. Black takes the pawn with 20...Rxg5, and White throws a rook in between, 21.Rd5 Rxd5 22.Nxd5. The knight on f6 is the last guard of the king, and it is attacked. 22...Re8 23.Nef4 Bc6. It is White's move, and there is a wrong one and a right one.
+!? 0 2 | White's knight went back to e2 in the middle of a race. What did it do there? | It protects the knight on c3 and ends Black's attack | It makes room for the queen ~ She had room enough. | It waits for a mistake ~ Karpov did not wait. He took away Black's only idea.
+
+## Cut the line first
+fen: 4r1k1/pp2pp1p/2bp1npQ/q2N4/4PN2/5P2/PPP5/2K4R w - - 3 24
+source: Karpov against Korchnoi, Moscow 1974, second game
+| The natural plan is 24.Nxf6+, and after 24...exf6 25.Nh5 it looks like mate on g7. But look at Black's queen on a5. The whole fifth rank is open for her. She comes to g5 with check, the queens go off the board, and Black is alive.
+|? @0 ; Nxf6+ exf6 Nh5 Qg5+ ; The queen comes across the board and saves him.
+| So Karpov first shuts her road, 24.e5. The pawn stands on the fifth rank and cuts the board in two. Now the queen on a5 is out of the game. If the pawn takes on e5, White takes on f6 with check, and the knight comes to h5 with mate next.
+|? @1 ; dxe5 Nxf6+ exf6 Nh5 ; Now there is no check on g5, and the mate cannot be stopped.
+24. e5 {One pawn cuts the queen off from the king.} 24... Bxd5 25. exf6 exf6 26. Qxh7+ Kf8 27. Qh8+ {Black gave up. His king has to come out, and he loses a piece.}
+= The machine picks the same move, and only this one wins.
+| 24...Bxd5 25.exf6 exf6 26.Qxh7+ Kf8 27.Qh8+, and Korchnoi gave up. The king has to go to e7, the knight takes on d5 with check, and the white rook comes to e1.
+|_ Before the last blow, look for the one black piece that can still get back, and shut its road.
+
+# The boy who did not castle
+| London in 1862. Wilhelm Steinitz is twenty-six and poor, and nobody knows yet that he will be the first World Champion. He has the black pieces against Serafino Dubois, the best player of Italy. We sit on the side of Steinitz.
+
+## An invitation
+as: b
+source: Dubois against Steinitz, London 1862
+| 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O Nf6 5.d3 d6 6.Bg5. White has castled early. Black has not castled yet, and that is the most important thing on the board. Steinitz runs at the bishop, 6...h6 7.Bh4 g5 8.Bg3 h5.
+| If your own king stood on g8, these pawn moves would be crazy. But he is on e8, and he can still go the other way. 9.h4 Bg4 10.c3 Qd7. White opens the centre, as you should when you are attacked at the side, 11.d4 exd4 12.e5.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 6. Bg5?! {A pin that asks for trouble. Black has not castled.} 6... h6 7. Bh4 g5 8. Bg3 h5 {The pawns run, and there is no king behind them.} 9. h4 Bg4 10. c3 Qd7 11. d4? exd4 12. e5 dxe5 13. Bxe5 Nxe5 14. Nxe5 Qf5 15. Nxg4 hxg4 {The h-file is open.} 16. Bd3 Qd5 17. b4 O-O-O {Now he castles, and the last rook joins.}
+= White's pawn on h4 is the only thing in the way.
+| It is a good idea, but White is one move too slow. 12...dxe5 13.Bxe5 Nxe5 14.Nxe5 Qf5 15.Nxg4 hxg4. The h-file is open. 16.Bd3 Qd5 17.b4 O-O-O. He lets his bishop hang and castles, because castling brings a rook.
+!? 13 2 | Black throws his pawns forward on the king's side. Why may he do that here? | His own king is not there, he can still castle long | White has no pieces near ~ White's bishop and knight are right there. | Pawns never matter ~ They matter a lot. You can never move them back.
+
+## The street belongs to Steinitz
+as: b
+fen: 2kr3r/ppp2p2/5n2/2bq2p1/1P1p2pP/2PB4/P4PP1/RN1Q1RK1 w - - 1 18
+source: Dubois against Steinitz, London 1862
+| White goes after the bishop, 18.c4 Qc6 19.bxc5. Steinitz does not even look. 19...Rxh4 20.f3 Rdh8. Now two black rooks stand on the h-file, and nothing stands in front of them.
+| 21.fxg4 Qe8. The queen wants to come to the open e-file and then to the king. White answers 22.Qe2, and that loses. 22...Qe3+ 23.Qxe3 dxe3. The queens are gone, and White is still in trouble.
+18. c4 Qc6 19. bxc5 Rxh4 20. f3 Rdh8 {Two rooks, one street.} 21. fxg4 Qe8 {From here she can go to e3.} 22. Qe2?? {The natural answer, and the wrong one.} 22... Qe3+ 23. Qxe3 dxe3 {The threat is mate on h1.} 24. g3 Rh1+ 25. Kg2 R8h2+ 26. Kf3 Rxf1+ 27. Bxf1 Rf2+ 28. Kxe3 Rxf1
+= A whole street of rook moves, and Black comes out far ahead.
+| The machine was a surprise here. Steinitz's queen move to e8 was a slip. White could have saved himself with a bishop check on f5, first, before anything else. Dubois did not see it.
+|? @8 ; Bf5+ Kb8 Re1 ; The check that saves White: the bishop goes to f5 first, and then the rook takes the e-file.
+| 23...dxe3 threatens mate on h1, so White makes room, 24.g3. The rooks come in, 24...Rh1+ 25.Kg2 R8h2+ 26.Kf3 Rxf1+ 27.Bxf1 Rf2+ 28.Kxe3 Rxf1. Black has won back everything and more, and he won the endgame without trouble.
+|_ Castle late, and he does not know where to aim. But do not wait too long. You remember Dufresne.
+
+## Puzzle: One pawn arrived
+test: yes
+as: b
+fen: 2k3rr/ppp2N2/2p5/7p/4PPn1/3BP1pb/PPP4P/R3R1K1 b - - 0 19
+source: lichess.org/training/QGdHo
+19... gxh2+ {The pawn takes with check, and the g-file is open.} 20. Kh1 Nf2+ {The knight checks and guards the squares around him.} 21. Kxh2 Rg2# {Mate. The rook came down the open file.}
+!! 0 5 | You are Black. Your pawn stands on g3. Open the file with it.
+
+## Puzzle: An open street
+test: yes
+as: b
+fen: 2k4r/ppp2pp1/2p1b2r/8/P3P1p1/2NPP1P1/1PP2R2/R3Q1K1 b - - 0 16
+source: lichess.org/training/MixRI
+16... Rh1+ {The first rook goes all the way.} 17. Kg2 R8h2# {Mate. The second rook protects the first.}
+!! 0 3 | You are Black. The h-file has no pawns on it, and you have two rooks.
+
+## Puzzle: A pawn on h3
+test: yes
+as: b
+fen: 1k5r/pppq4/2n5/2P3p1/3PN3/4P2p/PP3QP1/R1B2R1K b - - 1 28
+source: lichess.org/training/6jXDy
+28... hxg2+ {The pawn opens the h-file with check.} 29. Kg1 Rh1+ {The rook gives itself up to pull him out.} 30. Kxg2 Qh3# {Mate. The queen comes down the diagonal.}
+!! 0 5 | You are Black. The pawn on h3 is one step from the king. Use it.
+
+part: Finish the job | 10 | The move without a check
+
+# Do not say check
+| Beginners love to say check. It feels like winning. But a check tells the king where to go, and very often he is happy to go there.
+| The strongest moves in this book did not give check. Do you remember the pawn that went to h4 while the black king stood on g6? Do you remember Capablanca's queen on b2, and Fischer's bishop that went back to g2? In each of them the attacker brought one more piece and let the other side sweat.
+|? w 5rk1/5p1p/5Bp1/8/8/8/3Q1PPP/6K1 w - - 0 1 ; Qh6 ; No check, and no answer.
+|_ Before you give a check, ask what a quiet move would do. If there is no good answer to it, play the quiet one.
+
+# The king who attacks
+| And now the strangest quiet moves ever played. Tilburg in 1991. Nigel Short from England has White against Jan Timman, the best player of the Netherlands. All the heavy pieces are still on the board. Keep an eye on White's king.
+
+## Short builds a cage
+source: Short against Timman, Tilburg 1991
+| 1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 g6. There is our pawn on g6 again. 5.Bc4 Nb6 6.Bb3 Bg7 7.Qe2 Nc6 8.O-O O-O 9.h3 a5 10.a4 dxe5 11.dxe5. White has a pawn on e5, the wedge that keeps every knight away from f6.
+| 11...Nd4 12.Nxd4 Qxd4 13.Re1 e6 14.Nd2 Nd5 15.Nf3 Qc5 16.Qe4 Qb4 17.Bc4 Nb6 18.b3 Nxc4 19.bxc4 Re8. Black has traded some pieces, but look at his bishop on c8. It is still at home, and behind it the rook on a8 is asleep.
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 g6 5. Bc4 Nb6 6. Bb3 Bg7 7. Qe2 Nc6 8. O-O O-O 9. h3 a5 10. a4 dxe5 11. dxe5 {The wedge on e5.} 11... Nd4 12. Nxd4 Qxd4 13. Re1 e6 14. Nd2 Nd5 15. Nf3 Qc5 16. Qe4 Qb4 17. Bc4 Nb6 18. b3 Nxc4 19. bxc4 Re8 20. Rd1 {White takes the only open file.} 20... Qc5
+= A wedge on e5, the open d-file, and a black bishop that is not in the game.
+| 20.Rd1 Qc5. White owns the only open file.
+!? 21 2 | White's pawn stands on e5. Which old friend is this? | The wedge that keeps the guards away from f6 | The hook ~ A hook is a pawn of the defender that has moved. | The bait ~ Nobody wants to take it here.
+
+## The dark room again
+fen: r1b1r1k1/1pp2pbp/4p1p1/p1q1P3/P1P1Q3/5N1P/2P2PP1/R1BR2K1 w - - 3 21
+source: Short against Timman, Tilburg 1991
+| You know what comes now. The queen goes over, 21.Qh4 b6, and White asks for the bishop on g7, 22.Be3 Qc6 23.Bh6 Bh8. Timman does not want to trade it. So White comes in on the d-file, 24.Rd8 Bb7 25.Rad1 Bg7 26.R8d7.
+| 26...Rf8 27.Bxg7 Kxg7 28.R1d4 Rae8 29.Qf6+ Kg8. White's queen stands on f6 like a queen in her own bedroom. She cannot be chased away. But she cannot finish either. She needs one more piece next to her, on h6. Which one?
+21. Qh4 b6 22. Be3 Qc6 23. Bh6 {He asks for the guard of the dark squares.} 23... Bh8 24. Rd8 Bb7 25. Rad1 Bg7 26. R8d7 Rf8 27. Bxg7 Kxg7 28. R1d4 Rae8 29. Qf6+ Kg8 {White needs one more piece on h6.}
+= Black can hardly move. His queen has to watch the bishop on b7 and the knight on f3.
+!? 17 1 | White's queen sits on f6. What does she need for mate on g7? | One helper on h6 or on the h-file | A check first ~ She has checks. They do not help. | More time ~ Black cannot do anything. White has all the time there is.
+
+## He goes himself
+fen: 4rrk1/1bpR1p1p/1pq1pQp1/p3P3/P1PR4/5N1P/2P2PP1/6K1 w - - 4 30
+source: Short against Timman, Tilburg 1991
+| The rooks are busy, and the knight has to stay on f3. 30.h4 h5 locks the last pawns. And then Short looks at the one piece nobody ever counts, his own king.
+| 31.Kh2 Rc8 32.Kg3 Rce8. A king in front of his pawns, with both queens on the board. 33.Kf4 Bc8 34.Kg5. He walks right up to the other king, and Timman gave up.
+30. h4 h5 31. Kh2 {One small step. Where is he going?} 31... Rc8 32. Kg3 Rce8 33. Kf4 {Now it is clear.} 33... Bc8 34. Kg5 {He is going to h6. Black gave up.}
+| There is nothing to do. If Black takes the rook, the king goes to h6, and the queen gives mate on g7. He protects her himself.
+|? @9 ; Bxd7 Kh6 Bc8 Qg7# ; The king is the last attacker.
+| The machine adds a small note, as always. Early in the walk Black could still have fought with a quick bishop move to c8. But he did not believe his eyes. Would you?
+|_ When you need one more attacker, count all your pieces. All of them.
+!? 5 2 | Why could White's king walk across the board with the queens still on it? | Black's pieces were tied down, and White owned the open file | Black had no checks because he had no queen ~ He had one. She could not leave her post. | It was a joke that worked by luck ~ It was calculated, and every step was a threat.
+
+## Puzzle: No check at all
+test: yes
+as: b
+fen: r1b3k1/1pp2p1p/8/p3r3/2P1p1p1/PP1BP1Pq/1B2NP2/R2Q1RK1 b - - 2 19
+source: lichess.org/training/fhzFB
+19... Rh5 {A quiet move. The rook stands behind the queen, and mate on h2 is the threat.} 20. f3 Qh2# {Mate. One extra piece was all she needed.}
+!! 0 3 | You are Black. Your queen on h3 needs help. Who brings it, without a check?
+
+## Puzzle: Two bishops looking
+test: yes
+as: b
+fen: r2q1rk1/1pp2ppp/p1nNp3/8/1P3n2/P2P1P2/1B2PPBP/2RQ1RK1 b - - 0 13
+source: lichess.org/training/WH9Te
+13... Qg5 {No check, but g2 is hit twice now.} 14. e3 Qxg2# {Mate. Only the king was guarding it.}
+!! 0 3 | You are Black. Your knight already looks at g2. Bring the second hunter.
+
+## Puzzle: A small step
+test: yes
+as: b
+fen: r1b2rk1/pp4pp/2p5/2PP4/5Ppq/2N5/PP1QB1P1/R4RK1 b - - 0 18
+source: lichess.org/training/RatWR
+18... g3 {The pawn guards h2 and f2. Now the queen can come in.} 19. Rf3 Qh2+ {The queen enters, protected by the pawn.} 20. Kf1 Qh1# {Mate.}
+!! 0 5 | You are Black. Your queen stands on h4. Which quiet move shuts his way out?
+
+## Puzzle: The rook joins in
+test: yes
+fen: 3qbrk1/8/p3pppQ/3p4/3P4/P4R2/1P4PP/7K w - - 2 26
+source: lichess.org/training/8Ufi1
+26. Rh3 {A quiet move. The rook stands behind the queen.} Qc7 27. Qh8+ {Now the check is worth something.} Kf7 28. Qh7# {Mate. The rook made the difference.}
+!! 0 5 | You are White. The queen on h6 is all alone. Do not check yet.
+
+part: Both eyes open | 11 | When the gift is poison
+
+# The same move, and it loses
+| You remember our count. One gift in three on h7 is simply wrong. So this chapter is the most useful one in the book. We sit on the black side, and White is in love with an idea.
+
+## Too early
+as: b
+fen: rnbq1rk1/pp2nppp/3b4/2pp4/3P4/3B1N2/PPP2PPP/RNBQR1K1 w - - 6 8
+| It looks like all the pictures you have seen. The bishop on d3 looks at h7. The knight on f3 can jump to g5. The queen can go to h5. There is no black knight on f6. So White goes for it, 8.Bxh7+ Kxh7 9.Ng5+ Kg8 10.Qh5.
+| And now 10...Bf5. The bishop comes out and guards h7. That is all. The attack is over, and Black has an extra piece.
+8. Bxh7+?? {He has seen this in a book.} 8... Kxh7 9. Ng5+ Kg8 10. Qh5 {Two hunters on h7, as always.} 10... Bf5 {And here is the second eye.} 11. Nc3 Bg6
+= The machine gives Black almost four pawns.
+| What was different? Two things. In the French trap Black's bishop on c8 was locked in behind a pawn on e6. Here its road is open. And there was a white pawn on e5. Here there is none.
+|? w rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1 ; ; The one that works: a pawn on e5, and a black bishop shut in on c8. ; ring e5 c8
+|? b rnbq1rk1/pp2nppp/3b4/2pp4/3P4/3B1N2/PPP2PPP/RNBQR1K1 w - - 6 8 ; ; The one that fails: the bishop on c8 can come to f5. ; arrow c8f5
+|_ Before you give your bishop, look at one line: from h7 back to b1. Can any black piece land on it?
+!? 0 2 | White gives his bishop here. What should have stopped him? | Black's bishop can reach f5 and guard h7 | The rook on e1 stands badly ~ It stands well. It just does not help this attack. | Black's king is too strong ~ No king is strong. His friends are.
+
+# How to say no
+| Now you are the one with the king on g8. What can you do? You have seen five answers in this book, and they work in every game you will ever play.
+| The first is the simplest. Give the spot a second eye. In the four-move mate a queen on e7 was enough.
+|? b r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3 ; Qe7 ; The first answer: guard the spot.
+| The second is to take the best attacker off the board, whatever it costs. Thomas should have taken the knight on e5.
+|? b rn1q1rk1/pbpp2pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R b KQ - 5 10 ; Bxe5 ; The second answer: take the strongest attacker.
+| The third is to hit back in the centre. If the middle opens, his attackers at the side are standing in the wrong place. Burn could have done it.
+|? b rn1qr1k1/pbp2ppp/1p3b2/3p4/3P3P/2NBPN2/PP3PP1/R2QK2R b KQ - 0 10 ; c5 ; The third answer: strike in the middle.
+| The fourth is to give something back. You are ahead, so you can afford it. In the French trap Black gave his queen for the knight, and at least he was not mated.
+| And the fifth is to leave. A king who sees the storm early can simply walk away from it.
+|_ Guard it, trade it, strike back, pay it back, or leave. If none of the five works, the attack was good.
+
+# What you cannot take back
+| Here is a thought that Vuković cared about more than any other. We will say it in our own words. Everything you do in an attack has a price. A piece that goes forward can come back. A pawn that goes forward never can.
+| So begin with the cheap things. Bring the rook to the middle, put the knight on a good square, trade the piece that guards the king. If the attack does not come, you have lost nothing. You simply stand well.
+|? w r2q1rk1/pb3ppp/1pn1p3/8/2BPP3/5N2/P2Q1PPP/3RR1K1 w - - 0 1 ; ; Polugaevsky's cheap moves: two rooks in the middle, behind the pawns. ; ring d1 e1
+| Next come the pawns. A pawn to h4 or f4 is a promise. And last of all comes the sacrifice. That is the one thing that you can never take back.
+|_ First the free moves, then the pawns, then the gift. Never the other way around.
+| How often did the great players get it right? We asked the machine about the big moments in this book. Polugaevsky's bishop was right. So were Marshall's bishop, Edward Lasker's queen, Nezhmetdinov's rook, and both of Tarrasch's bishops. Nezhmetdinov's queen was just as good as a quiet move. Anderssen's knight gave away most of a winning position, and he won anyway. And Deep Junior's gift was wrong, and it was still good enough for a draw against Garry Kasparov.
+| So the old masters were right much more often than not. They could not prove it. They felt it. Now you can do both.
+
+## Puzzle: Take it or leave it
+test: yes
+as: b
+fen: rn1q1rk1/p2n1ppB/bp2p3/3pP3/1b1P4/1N3N2/PP3PPP/R1BQ1RK1 b - - 0 12
+source: lichess.org/training/ekp43
+12... Kxh7 {Yes, take it.} 13. Ng5+ Kg8 {Back to g8. White has too few helpers, and you are a piece ahead.}
+!! 0 3 | You are Black. White has just taken on h7. Is it a gift you may accept?
+
+## Puzzle: A quiet defender
+test: yes
+fen: r2q1rk1/ppp2ppp/2nb4/3p4/3P4/2N1Bb2/PPP1BP2/R2Q1RK1 w - - 0 13
+source: lichess.org/training/JJHZj
+13. Bxf3 {Take the piece that attacks you.} Qh4 14. Re1 {The rook steps aside, so that the king has f1 to run to.}
+!! 0 3 | You are White. A black bishop sits next to your king. Defend.
+
+## Puzzle: One move does both
+test: yes
+as: b
+fen: 6k1/Qpqrbp1p/4pnp1/8/8/2N2BPP/PP2PP2/1R4K1 b - - 1 21
+source: lichess.org/training/Te52C
+21... Bc5 {The bishop hits the queen and shuts her road home.} 22. Qa8+ Rd8 {The rook blocks the check.} 23. Qxd8+ Qxd8 {The queen is won for a rook.}
+!! 0 5 | You are Black, and the white queen came far for a pawn. Defend and attack in one move.
+
+part: Both eyes open | 12 | Your move
+
+# Five questions
+| That is the whole book. Before you put it away, let us make it small enough to take with you to the board. Here are five questions. Ask them whenever you think that you smell a king.
+| One. Which square is guarded by nobody but the king?
+|? w r1bq1rk1/ppp2ppp/2n5/3p4/3P4/2N2N2/PPP1BPPP/R1BQ1RK1 w - - 0 1 ; ; The blind spots, on g7 and h7. ; ring g7 h7
+| Two. Who is his second eye, and how do I get rid of him? Marshall gave a bishop for the knight on f6. Karpov traded the bishop on g7.
+|? w rn1q1rk1/pbp1bppp/1p3n2/3p2B1/3P4/2NBPN2/PP3PPP/R2QK2R w KQ - 0 9 ; Bxf6 ; Marshall takes the guard of h7 off the board.
+| Three. How many of my pieces can get there, and how many of his? Count them on your fingers. If you do not have one more than he has, bring one more.
+|? w 4rrk1/1bpR1p2/1pq1pQp1/p3P2p/P1PR3P/5N2/2P2PP1/6K1 w - - 0 31 ; Kh2 ; Short brings the last one himself.
+| Four. What does he do if he does not take, or if he runs? Look at every square he can go to.
+|? w rnbq1r2/pppn1ppk/4p3/3pP1N1/1b1P4/2N5/PPP2PPP/R1BQK2R b KQ - 1 8 ; ; From h7 he can go to g8, g6 or h6. ; ring g8 g6 h6
+| Five. Is there a quiet move that is better than the check?
+|? b 3r2k1/p4ppp/1q6/8/8/2R1P3/P3QPPP/6K1 b - - 0 29 ; Qb2 ; Capablanca's queen, one small step.
+|_ Find the spot. Remove the guard. Bring one more. Look at his ways out. Then be quiet, or be brave.
+
+# In our land we see
+| We began with a proverb. In the land of the blind, the one-eyed man is king. For a long time chess was a little like that. A few people could see an attack coming, and the rest of us just got mated and did not know why.
+|? w 5rk1/5ppp/8/8/8/8/8/8 w - - 0 1 ; ; The one-eyed king.
+| Now you know where to look. The king on the other side of the board has one eye. You have two, and you have used them for twelve chapters.
+| There are a few positions left. Nobody will tell you what they are about, just as nobody tells you in a game. Find the spot. It is your move.
+
+## Puzzle: Buried alive
+test: yes
+fen: r1b2r1k/1p4bp/2p3p1/p3Np2/P2P1P1q/1QP5/B2n2PP/R4RK1 w - - 0 20
+source: lichess.org/training/VPTDZ
+20. Qg8+ {The queen gives herself up, and the rook has to take the last free square.} Rxg8 21. Nf7# {Mate by a single knight.}
+!! 0 3 | You are White. The king sits in the corner, and his own pieces are all around him.
+
+## Puzzle: Straight down the file
+test: yes
+fen: 6rk/pp3p1p/2n2pr1/2pq1N1Q/5P2/1P2PR2/P3R1PP/6K1 w - - 7 28
+source: lichess.org/training/Owygo
+28. Qxh7+ {The queen opens the file.} Kxh7 29. Rh3+ {The rook comes over with check.} Rh6 30. Rxh6# {Mate.}
+!! 0 5 | You are White, and his king is in the corner. Look at the h-file.
+
+## Puzzle: A quiet corner
+test: yes
+as: b
+fen: 6k1/1P2Qpp1/4p2p/3p4/3PnP2/5N2/1q4PP/4N1K1 b - - 0 29
+source: lichess.org/training/7wVAA
+29... Qf2+ {The first check pushes him into the corner.} 30. Kh1 Qf1+ {The second check makes the knight step in and shut the last square.} 31. Ng1 Nf2# {Mate. The knight does the rest.}
+!! 0 5 | You are Black. Your queen is already behind his pawns. Finish it.
+
+## Puzzle: A rook and a knight
+test: yes
+fen: 2r4k/5Rb1/q2p1Npp/1r2p3/4P3/3P2P1/3Q2KP/8 w - - 0 36
+source: lichess.org/training/K9FuC
+36. Qxh6+ {The queen takes the pawn, and the bishop has to leave the seventh rank to you.} Bxh6 37. Rh7# {Mate. The knight protects the rook.}
+!! 0 3 | You are White. Your rook and your knight already work together. What is in their way?
+
+## Puzzle: Two rooks in one line
+test: yes
+fen: 3rk1r1/5p2/2p1p3/ppp1P3/2q5/6PP/P2R1P2/3R2K1 w - - 0 31
+source: lichess.org/training/E6B7l
+31. Rxd8+ {The first rook takes with check.} Ke7 32. R1d7# {Mate. The second rook follows, one behind the other.}
+!! 0 3 | You are White. His king is still in the middle, and the d-file is yours.

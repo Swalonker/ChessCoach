@@ -13,22 +13,22 @@
 // Sebastian, 2026-12-23, after asking for the same for openings: "Then do the
 // same for the mid game tactics. And the end game tactics."
 
-import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261233o";
-import { ENDLINES } from "./endlines.js?v=20261233o";
-import { END_CLASSICS } from "./endclassics.js?v=20261233o";
-import { Chess } from "./chess.js?v=20261233o";
-import { newTag } from "./whatsnew.js?v=20261233o";
-import { faceImg } from "./coaches.js?v=20261233o";
-import { loadIndex, courseTile } from "./courses.js?v=20261233o";
-import * as LP from "./learnpath.js?v=20261233o";
-import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261233o";
+import { ENDGAME_TYPES, SCENARIOS, endgameProgress } from "./endgames.js?v=20261233p";
+import { ENDLINES } from "./endlines.js?v=20261233p";
+import { END_CLASSICS } from "./endclassics.js?v=20261233p";
+import { Chess } from "./chess.js?v=20261233p";
+import { newTag } from "./whatsnew.js?v=20261233p";
+import { faceImg } from "./coaches.js?v=20261233p";
+import { loadIndex, courseTile } from "./courses.js?v=20261233p";
+import * as LP from "./learnpath.js?v=20261233p";
+import { readChapter, marks as drawn, endOf } from "./tacticread.js?v=20261233p";
 
 const AREA = "endgames";
 const KIND_KEY = "chess-coach.endpath-kind";
 const SHORT = { mates: "Mates", pawns: "Pawns", rooks: "Rooks", bishops: "Bishops", knights: "Knights",
   "bishop-knight": "Bishop v knight", "rook-minor": "Rook v piece", queens: "Queens" };
 const ICON = { mates: "K", pawns: "P", rooks: "R", bishops: "B", knights: "N", "bishop-knight": "BN", "rook-minor": "RB", queens: "Q" };
-const V = "20261233o";
+const V = "20261233p";
 const STEPS = [["idea", "The idea"], ["classic", "Famous game"], ["play", "Play it out"], ["test", "Test"], ["games", "Your games"]];
 const stepAfter = (id) => STEPS[STEPS.findIndex((s) => s[0] === id) + 1];
 const stepName = (id) => STEPS.find((s) => s[0] === id)[1];

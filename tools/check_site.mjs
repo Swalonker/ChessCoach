@@ -97,6 +97,26 @@ visit("woodpecker", PHONE, async (page) => {
   await page.locator('[data-wdp="back"]').click();
   await page.waitForFunction(() => /1 of 100/.test(document.getElementById("wdp-page").innerText));
 });
+visit("home slides to the woodpecker", PHONE, async (page) => {
+  await page.goto(at + "/about.html");       // a page without the app, to put a game in
+  await page.evaluate(async () => {            // the slide is for a home page with games
+    const db = indexedDB.open("chess-coach", 1);
+    db.onupgradeneeded = () => { db.result.createObjectStore("games", { keyPath: "id" }); db.result.createObjectStore("meta"); };
+    await new Promise((done) => { db.onsuccess = done; });
+    const tx = db.result.transaction("games", "readwrite");
+    tx.objectStore("games").put({ id: "g1", key: "g1", date: "2026-12-10", when: Date.parse("2026-12-10"), opponent: "foe", colour: "White", result: "Loss", opening: "Italian Game", time_control: "300+0", kinds: 3, mistakes: [],
+      pgn: '[Site "https://lichess.org/abcdefgh"]\n[Date "2026.12.10"]\n[White "me"]\n[Black "foe"]\n[Result "0-1"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. d3 Qxg5 0-1' });
+    await new Promise((done) => { tx.oncomplete = done; });
+  });
+  await open(page, "/");
+  await page.waitForFunction(() => document.querySelectorAll(".hw-row").length === 7);
+  await page.locator("#home-dots button").nth(1).click();
+  await page.waitForFunction(() => document.querySelector("#home-dots button:last-child.on") && document.querySelectorAll(".hw-row").length === 7);
+  must(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "the home page stands out at the side");
+  await page.waitForTimeout(450);
+  await page.locator("[data-hw]").click();
+  await page.waitForFunction(() => document.getElementById("wdp-page"));
+});
 visit("opening drill", PHONE, async (page) => {
   await open(page, "/drill");
   await page.locator("#drl-page #board [data-sq]").first().waitFor();

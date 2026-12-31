@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--page-->
+  <title>Attack on the One-Eyed King, an interactive chess book · e4c5</title>
+  <meta name="description" content="How to attack a king, made to listen to while the board plays. Every king has a square that he alone watches.">
+  <link rel="canonical" href="https://e4c5.org/books/book-attack">
+  <meta property="og:site_name" content="e4c5">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://e4c5.org/books/book-attack">
+  <meta property="og:title" content="Attack on the One-Eyed King">
+  <meta property="og:description" content="How to attack a king, made to listen to while the board plays. Every king has a square that he alone watches.">
+  <meta property="og:image" content="https://e4c5.org/share/book-attack.jpg?v=5584b945">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Attack on the One-Eyed King. Every position on the board.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--/page-->
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" type="image/png" href="/favicon.png?v=2">
+  <style>html { background: #17130f; color: #efe6d5; } a { color: #cfa85a; }</style>
+  <script>
+    // Goes on as index.html, which shows this address, and keeps the title and picture above.
+    (function () {
+      var page = document.currentScript.parentNode.innerHTML.match(/<!--page-->[^]*<!--\/page-->/)[0];
+      fetch("/", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : Promise.reject(res.status); }).then(function (html) {
+        document.open();
+        document.write(html.replace(/<!--page-->[^]*<!--\/page-->/, function () { return page; }));
+        document.close();
+      }).catch(function () {
+        try { sessionStorage.setItem("e4c5.path", location.pathname + location.search + location.hash); } catch (err) { /* home then */ }
+        location.replace("/");
+      });
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <h1>Attack on the One-Eyed King</h1>
+    <p>How to attack a king, made to listen to while the board plays. Every king has a square that he alone watches.</p>
+    <ol><li>A proverb, turned around</li><li>The first blind spot</li><li>When he castles, the spot moves</li><li>Who says so</li><li>The evergreen game</li><li>Eleven moves in Vienna</li><li>The oldest gift in chess</li><li>Three ways out</li><li>We counted</li><li>Two men and a bishop</li><li>The machine gives a bishop</li><li>How a street opens</li><li>Burn's pipe</li><li>Two holes beside the king</li><li>A queen for two holes</li><li>The wedge</li><li>Why one is not enough</li><li>Tarrasch does it with Black</li><li>Shut in by his own pawns</li><li>A queen nobody can take</li><li>The quiet killer</li><li>Out of the house</li><li>The man who mated a stranger</li><li>The greatest walk of all</li><li>Two kings on two sides</li><li>Karpov counts better</li><li>The boy who did not castle</li><li>Do not say check</li><li>The king who attacks</li><li>The same move, and it loses</li><li>How to say no</li><li>What you cannot take back</li><li>Five questions</li><li>In our land we see</li></ol>
+    <ul><li><a href="/">e4c5</a></li><li><a href="/road">Road to 2000</a></li><li><a href="/openings">Openings</a></li><li><a href="/middlegame">Middlegame</a></li><li><a href="/endgames">Endgames</a></li><li><a href="/books">Books</a></li><li><a href="/videos">Videos</a></li><li><a href="/story">Story</a></li><li><a href="/puzzles">Puzzles</a></li><li><a href="/woodpecker">Woodpecker</a></li><li><a href="/drill">Opening drill</a></li><li><a href="/winning">Who is winning?</a></li><li><a href="/squares">Learn the squares</a></li><li><a href="/routine">Daily routine</a></li><li><a href="/analysis">Analysis board</a></li><li><a href="/coach">Play the coach</a></li><li><a href="/scout">Scout your opponent</a></li><li><a href="/media">Chess live</a></li></ul>
+  </noscript>
+</body>
+</html>
