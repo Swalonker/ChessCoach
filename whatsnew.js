@@ -214,7 +214,6 @@ export const NEW = [
   { id: "course-book-every-move", date: "2026-12-31", view: "books", title: "New book: Every Move Has a Reason, eleven whole games read aloud" },
   { id: "course-book-engine", date: "2026-12-31", view: "books", title: "New book: Think Like an Engine" },
   { id: "course-book-attack", date: "2026-12-31", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
-  { id: "study-session", date: "2026-12-31", view: "routine", title: "Daily routine: a study session of about 45 minutes, starting with your book, then a whole lesson of your opening" },
   { id: "warmup", date: "2026-12-30", view: "warmup", title: "Quick warm up, under Scout: your biggest mistakes and the idea against each, right before a game" },
 ];
 

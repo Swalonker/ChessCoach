@@ -1,8 +1,5 @@
-// The daily routine: a study session of about three quarters of an hour (Sebastian, 2026-12-30: "you'll dedicate
-// this hour to getting better, and you press the button, and then you start studying", then "45 minutes, 40 minutes").
-// It begins with a section of your book, then a lesson of several lines from your opening course, your own mistakes,
-// middlegame and endgame lines, puzzles and a quiz. Every step has its minutes (MINUTES): it goes on with new
-// material until they are used, so that nobody is through in ten minutes and a quick player sees more.
+// The daily routine: one opening line from your courses, a few of your own mistakes, one middlegame and one
+// endgame tactics line, a few drop-in puzzles, then a game against the coach.
 //
 // It adapts as you go, without saying so. A stage played clean and quick makes
 // the next one harder; a stage with real trouble takes two steps back. The
@@ -18,15 +15,15 @@
 // app.js hands in the board pages (see startRoutine there): a course line runs in
 // coursesview.js (routineLine), a puzzle in the tactics runner, the game in Coach.
 
-import { logAttempt } from "./traininglog.js?v=20261233q";
-import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261233q";
-import { Position } from "./position.js?v=20261233q";
-import * as adapt from "./adapt.js?v=20261233q";
-import { gateTo } from "./bookquiz.js?v=20261233q";
+import { logAttempt } from "./traininglog.js?v=20261233s";
+import { START as FIRST, loadIndex, loadCourse, known, practised } from "./courses.js?v=20261233s";
+import { Position } from "./position.js?v=20261233s";
+import * as adapt from "./adapt.js?v=20261233s";
+import { gateTo } from "./bookquiz.js?v=20261233s";
 
 const KEY = "chess-coach.routine";
 export const LEVELS = 12;                              // puzzle packs: 600 + 200 per level
-const MIN_PUZZLES = 3, MAX_PUZZLES = 14;
+const MIN_PUZZLES = 2, MAX_PUZZLES = 6;
 export const levelRating = (n) => 600 + 200 * (clamp(n, 1, LEVELS) - 1);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -52,34 +49,7 @@ const PUZZLES = 3, QUIZ = 4;
 export const GAME = 5, OWN = 6, BOOK = 7;
 // The book closes the training: one section of the book you are in, as long as a book has sections you did not read.
 // It can be skipped, and the day is done without it. The game stays what it was: for who has time.
-// (2026-12-29 the book came last; 2026-12-30: "maybe you'll start with the book, and then you'll do a course".)
-const ORDER = [BOOK, 0, OWN, 1, 2, 3, 4, GAME], OWN_PUZZLES = 3, OWN_DAY = 5, OWN_MOST = 10, MOST_LINES = 8;
-
-// ------------------------------------------------------------ the minutes of a step
-// What a step gets of the session. The game is extra, for who has time.
-export const MINUTES = { [BOOK]: 8, 0: 10, [OWN]: 6, 1: 6, 2: 5, 3: 6, 4: 4 };
-/** Questions of the quiz in a session of this length. */
-export const QUIZ_SIZE = 12;
-const MIN = 60000, IDLE = 8 * MIN;                     // one position never counts for more: you were away
-/**
- * The minutes per step of a day: the opening, the middlegame and the endgame share theirs by how far each is behind
- * (`rounds` and `light` of adapt.js shares()), the rest is fixed. { step: minutes }
- */
-export function minutesFor({ rounds = [1, 1, 1], light = [] } = {}, steps = ORDER) {
-  const weight = [0, 1, 2].map((i) => MINUTES[i] * (1 + 0.4 * ((rounds[i] || 1) - 1)) * (light[i] ? 0.6 : 1));
-  const all = MINUTES[0] + MINUTES[1] + MINUTES[2], sum = weight[0] + weight[1] + weight[2];
-  const out = { ...MINUTES };
-  [0, 1].forEach((i) => { out[i] = Math.max(3, Math.round((all * weight[i]) / sum)); });
-  out[2] = Math.max(3, all - out[0] - out[1]);
-  // Without a book to read or mistakes of your own, their minutes go to the opening lesson and the puzzles.
-  for (const i of [BOOK, OWN]) if (!steps.includes(i)) { out[0] += out[i] / 2; out[PUZZLES] += out[i] / 2; out[i] = 0; }
-  return out;
-}
-/** The minutes of today's steps (the day's own once it has begun), and their sum without a book that is not there. */
-export function minutesToday(shares) {
-  const s = todays(), steps = stepsNow().filter((i) => i !== GAME), mins = (s && s.mins) || minutesFor(shares, steps);
-  return { mins, total: steps.reduce((n, i) => n + (mins[i] || 0), 0) };
-}
+const ORDER = [0, OWN, 1, 2, 3, 4, BOOK, GAME], OWN_PUZZLES = 3, OWN_DAY = 5;
 
 // Today's routine, kept at every step: { day, s (its state) }. s.did = { step: the picture it left }.
 function todays() {
@@ -148,9 +118,9 @@ const SAY = {
   back: ["Nice. That's more like it.", "Back on track."],
 };
 const START = {
-  morning: ["Morning. Coffee, then we study.", "Morning. Let's take our time today."],
-  day: ["Right, let's get to work.", "Good to see you. Sit down, we'll go deep today."],
-  evening: ["Evening. One good session before bed.", "Evening. Let's study properly."],
+  morning: ["Morning. Let's warm up.", "Morning. Coffee, then chess."],
+  day: ["Right, let's get to work.", "Good to see you. Let's play some chess."],
+  evening: ["Evening. One good session before bed.", "Evening. Let's get some moves in."],
 };
 // Before the game, by how the day went.
 const BEFORE_GAME = {
@@ -212,16 +182,9 @@ function remember(id) {
   write(v);
 }
 
-// `stay`: the course of the line you just had. A lesson stays in one opening: its next new line, else one that is due.
-async function pickOpening(road, stay) {
+async function pickOpening(road) {
   let index = [];
   try { index = await loadIndex(); } catch (err) { return null; }
-  const here = stay && index.find((c) => c.id === stay);
-  if (here) {
-    const t = Date.now(), seen = read().seen || {}, free = here.lines.filter((l) => !(seen[l.id] > t - 3 * 864e5));
-    const line = free.find((l) => !known(l.id)) || free.filter((l) => known(l.id).d <= t).sort((a, b) => known(a.id).d - known(b.id).d)[0] || free[0];
-    if (line) return { course: here.id, line: line.id };
-  }
   // Openings only: a book is read in its own order, and endings have their own stage.
   const now = Date.now(), recent = read().seen || {}, lately = (id) => recent[id] > now - 3 * 864e5;
   let openings = index.filter((c) => c.group !== "tactics" && c.group !== "book" && !c.endgames);
@@ -279,9 +242,9 @@ async function pickOpening(road, stay) {
   return { course: choice.c.id, line: choice.id, met: choice.met || null };
 }
 /** Today's opening, picked once so that the page can show it before you start: { course, line, met ({ games, score } of yours against it, when it answers what your opponents play) }, or null without a connection. */
-export async function todaysOpening(road, stay) {
+export async function todaysOpening(road) {
   const kept = read().next, today = dayOf(), about = ((road && road.about) || []).join();
-  const choice = kept && kept.day === today && (kept.about || "") === about ? kept : await pickOpening(road, stay);
+  const choice = kept && kept.day === today && (kept.about || "") === about ? kept : await pickOpening(road);
   if (!choice) return null;
   try {
     const course = await loadCourse(choice.course), line = course.lines.find((l) => l.id === choice.line) || course.lines[0];
@@ -378,24 +341,12 @@ export function createRoutine(deps) {
   if (!s.own) {      // a day begun without it stays as it was
     // The ones you missed and that are back today come first; one that waits for its day stays out.
     const back = adapt.due("own").map((x) => x.id).filter((id) => deps.ownPuzzle(id));
-    s.own = Object.keys(s.did).length ? [] : [...new Set([...back, ...deps.own().filter((id) => !adapt.waits(id))])].slice(0, OWN_MOST);
+    s.own = Object.keys(s.did).length ? [] : [...new Set([...back, ...deps.own().filter((id) => !adapt.waits(id))])].slice(0, deps.ownDay && deps.ownDay() ? OWN_DAY : OWN_PUZZLES);
   }
-  const ownLeast = deps.ownDay && deps.ownDay() ? OWN_DAY : OWN_PUZZLES;
   // How much of today each stage gets: kept with the day, so that it does not change half way.
   if (!s.rounds) Object.assign(s, { rounds: [1, 1, 1], light: [], lines: {}, ...((deps.shares && deps.shares()) || {}) });
-  // The minutes of each step, kept with the day too, and what was used of them.
-  if (!s.mins) s.mins = minutesFor(s, ORDER.filter((i) => has(s, i)));
-  if (!s.spent) s.spent = {};
   adapt.pace(deps.rating());
   const passed = new Set();       // steps that could not load: not asked for again
-
-  // The clock of a step runs while a position of it is on the board.
-  let clock = null;
-  const begin = (stage) => { clock = { stage, at: Date.now() }; };
-  const spend = () => { if (clock) s.spent[clock.stage] = (s.spent[clock.stage] || 0) + Math.min(Date.now() - clock.at, IDLE); clock = null; };
-  const left = (stage) => (s.mins[stage] || 0) * MIN - (s.spent[stage] || 0);
-  // Minutes that the steps before the puzzles did not need (no mistakes of your own, a course at its end) go to the puzzles.
-  const spare = () => Math.min(6 * MIN, [0, OWN, 1, 2].reduce((n, i) => n + (s.did[i] || !has(s, i) ? Math.max(0, left(i)) : 0), 0));
 
   const keepRun = () => write({ ...read(), run: { day: dayOf(), s } });
 
@@ -495,15 +446,15 @@ export function createRoutine(deps) {
     if (stage < 0) { if (!doneToday() && Object.keys(s.did).length >= 3) dayDone(); return deps.over(); }
     if (stage === GAME) return game();
     if (stage === PUZZLES) {
-      if (s.did[stage] || !s.puzzles) { Object.assign(s, { puzzles: 0, solved: 0, challenged: 0, closing: false, closingTries: 0 }); s.spent[stage] = 0; }
+      if (s.did[stage] || !s.puzzles) Object.assign(s, { puzzles: 0, solved: 0, challenged: 0, closing: false, closingTries: 0 });
       return nextPuzzle();
     }
     if (stage === QUIZ) return quiz();
     if (stage === BOOK) return book();
-    if (stage === OWN) { if (s.did[stage]) { Object.assign(s, { ownAt: 0, ownRight: 0 }); s.spent[stage] = 0; } return nextOwn(); }
-    // A stage goes on with line after line until its minutes are used; one you open again gets one line.
-    const opening = stage === 0, round = s.did[stage] ? 0 : (s.lines[stage] || 0) + 1;
-    const found = opening ? await todaysOpening(deps.road && deps.road(), round > 1 ? s.course : null) : await tacticsLine(STAGES[stage]);
+    if (stage === OWN) { if (s.did[stage]) Object.assign(s, { ownAt: 0, ownRight: 0 }); return nextOwn(); }
+    const opening = stage === 0, found = opening ? await todaysOpening(deps.road && deps.road()) : await tacticsLine(STAGES[stage]);
+    // A stage that is behind gets more than one line; one you open again gets one.
+    const round = s.did[stage] ? 0 : (s.lines[stage] || 0) + 1, more = round > 0 && round < (s.rounds[stage] || 1);
     if (!found) { if (round > 1 && s.lineLast) { finished(stage, s.lineLast); return next(); } passed.add(stage); return next(); }
     const { course, line } = found, chapter = course.chapters[line.chapter].title;
     remember(line.id);
@@ -514,16 +465,12 @@ export function createRoutine(deps) {
       s.opening = line.fen ? null : { moves: line.moves.map((m) => m.uci), me: line.me };
     }
     // An opening you are doing well in gets a short look: once from memory, without the lesson around it.
-    let more = false;
-    begin(stage);
     return deps.runLine(course, line, { ...hooksFor(stage, opening ? "" : chapter, opening), teach: opening && !s.light[0],
       done: (r) => {
         const words = score(STAGES[stage].toLowerCase(), r, opening ? 0 : line.rating, stage);
         if (opening) { const { next: used, ...rest } = read(); write(rest); }
         else adapt.tried(line.id, "line", grade(r));
-        spend();
-        more = round > 0 && round < MOST_LINES && left(stage) > MIN;
-        s.lineLast = { ...linePicture(found, opening ? "" : chapter), ...(round > 1 ? { word: `${round} lines` } : {}) };
+        s.lineLast = linePicture(found, opening ? "" : chapter);
         if (more) { s.lines[stage] = round; keepRun(); } else finished(stage, s.lineLast);
         return words;
       },
@@ -533,7 +480,7 @@ export function createRoutine(deps) {
   // Your own mistakes: the ones of the habit that costs you most, on the board where they happened.
   async function nextOwn() {
     keepRun();
-    const n = s.ownAt || 0, id = n >= ownLeast && left(OWN) <= 0 ? null : s.own[n];
+    const n = s.ownAt || 0, id = s.own[n];
     if (!id) {
       if (s.ownLast) finished(OWN, { ...s.ownLast, word: `${s.ownRight || 0} of ${n}` });
       else passed.add(OWN);
@@ -542,11 +489,9 @@ export function createRoutine(deps) {
     const puzzle = deps.ownPuzzle(id);
     if (!puzzle) { s.own.splice(n, 1); return nextOwn(); }
     const hooks = hooksFor(OWN, "");
-    begin(OWN);
     return deps.runPuzzle(puzzle, { ...hooks, label: `Your game${puzzle.against ? ` against ${puzzle.against}` : ""}`, first: n === 0, n, hint: () => deps.ownAsk() || hooks.hint(),
       done: (r) => {
         const clean = !r.slips && !r.revealed;
-        spend();
         s.ownAt = n + 1;
         if (clean) s.ownRight = (s.ownRight || 0) + 1;
         s.ownLast = { fen: puzzle.fen, side: puzzle.me, last: [], arrow: puzzle.solution[0] };
@@ -557,11 +502,11 @@ export function createRoutine(deps) {
       next: nextOwn });
   }
 
-  // Puzzles climb and fall with how you do until their minutes are used (or the most there are),
-  // then one easy puzzle to close.
+  // Puzzles climb until you are clearly challenged (two stages that were not easy
+  // in this part, or the most there are), then one easy puzzle to close.
   async function nextPuzzle() {
     keepRun();
-    const enough = s.puzzles >= MAX_PUZZLES || (s.puzzles >= MIN_PUZZLES && left(PUZZLES) + spare() <= 0);
+    const enough = s.puzzles >= MAX_PUZZLES || (s.puzzles >= MIN_PUZZLES && s.challenged >= 2);
     if (enough && !s.closing) {
       s.closing = true;
       s.level = clamp(Math.min(s.level, s.peak) - 3, 1, LEVELS);
@@ -582,11 +527,9 @@ export function createRoutine(deps) {
     const n = s.puzzles;
     s.puzzles += 1;
     const theme = (puzzle.themes || []).join(" ");
-    begin(PUZZLES);
     return deps.runPuzzle(puzzle, { ...hooksFor(PUZZLES, theme), label: `Puzzle ${n + 1}`, first: n === 0, n,
       done: (r) => {
         // A puzzle that came back says nothing about the level of the new ones.
-        spend();
         const level = s.level, line = score("puzzle", r, puzzle.rating);
         if (again) s.level = level;
         if (again || (puzzle.raw && !(s.closing && grade(r) === "easy"))) adapt.tried(puzzle.id, "puzzle", grade(r), puzzle.raw || back.p);
@@ -607,7 +550,7 @@ export function createRoutine(deps) {
 
   // The quiz: a bit of everything, at your level. `more`: other steps are still open.
   async function quiz() {
-    const asked = await deps.runQuiz({ ...hooksFor(QUIZ, ""), level: s.level, course: s.course, size: QUIZ_SIZE }, ({ right, total }) => {
+    const asked = await deps.runQuiz({ ...hooksFor(QUIZ, ""), level: s.level, course: s.course }, ({ right, total }) => {
       finished(QUIZ, { word: `${right} of ${total}` });
       const kind = right === total ? "all" : right >= total * 0.6 ? "good" : "low", more = open() >= 0;
       return { say: more && kind === "good" ? "Good set." : pick(AFTER_QUIZ[kind]), more };

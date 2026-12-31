@@ -93,9 +93,9 @@ visit("woodpecker", PHONE, async (page) => {
   await page.locator('[data-wdp="pass"]').click({ timeout: 30000 });
   must((await page.locator("#win-say p").innerText()).length > 15, "no answer after a missed puzzle");
   await page.locator('[data-wdp="next"]').click();
-  await page.waitForFunction(() => /2 of 100/.test(document.getElementById("wdp-page").innerText));
+  await page.waitForFunction(() => /2 of 15 today/.test(document.getElementById("wdp-page").innerText));
   await page.locator('[data-wdp="back"]').click();
-  await page.waitForFunction(() => /1 of 100/.test(document.getElementById("wdp-page").innerText));
+  await page.waitForFunction(() => /1 of 15 today/.test(document.getElementById("wdp-page").innerText));
 });
 visit("home slides to the woodpecker", PHONE, async (page) => {
   await page.goto(at + "/about.html");       // a page without the app, to put a game in

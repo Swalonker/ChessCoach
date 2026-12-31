@@ -9,11 +9,11 @@
 //   ask(then)    loading your games, and turning the page of a book with a swipe
 // This is a question, not a lock: the site's files are public and the database has rules of its own.
 // Someone who has an account but no connection just goes on (known in account.js).
-import * as account from "./account.js?v=20261233q";
-import { drawAccount } from "./accountview.js?v=20261233q";
-import { whyNot } from "./connected.js?v=20261233q";
-import { aboutFirst } from "./aboutyou.js?v=20261233q";
-import { early } from "./first.js?v=20261233q";
+import * as account from "./account.js?v=20261233s";
+import { drawAccount } from "./accountview.js?v=20261233s";
+import { whyNot } from "./connected.js?v=20261233s";
+import { aboutFirst } from "./aboutyou.js?v=20261233s";
+import { early } from "./first.js?v=20261233s";
 
 const START = `[data-win-pick], [data-sqr="go"], #scout-go, #spar-load, #main-file, #import, #end-next, #path-body [data-b="1"], #show-move, #hint,
   #book-read, #book-go, #book-contents, [data-flip="1"], #app[data-view="books"] [data-step="1"], .an-opt, .an-line, #an-paste`;
