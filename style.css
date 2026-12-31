@@ -5365,6 +5365,30 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 .wdp-stairs small { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
 @media (min-width: 960px) { #wdp-side { padding-top: 6px; } }
 
+/* The home page's two sides (app.js homeSlide) and the Woodpecker side (woodpecker.js homeSide). */
+#home-slide { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; align-items: flex-start; }
+#home-slide::-webkit-scrollbar { display: none; }
+.hs-pane { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.hs-pane:first-child { flex-basis: calc(100% - 12px); }
+.hs-pane:last-child { scroll-snap-align: end; }
+#home-dots { display: flex; justify-content: center; gap: 2px; margin: -4px 0 4px; }
+#home-dots button { width: 20px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+#home-dots button::before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: var(--muted); opacity: 0.45; }
+#home-dots button.on::before { background: var(--accent); opacity: 1; }
+.hw-side { position: relative; aspect-ratio: 9 / 16; max-width: 430px; max-height: 760px; margin: 0 auto; border: 1px solid var(--card-edge); border-radius: 12px; overflow: hidden;
+  background: #22382b; color: #f3ecdf; }
+.hw-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hw-head { position: absolute; left: 20px; top: 20px; width: 46%; }
+.hw-head .eyebrow { margin: 0 0 2px; }
+.hw-head h2 { margin: 0; font-size: 1.7rem; line-height: 1.15; }
+.hw-low { position: absolute; left: 20px; bottom: 20px; width: 60%; }
+.hw-board { margin-bottom: 16px; }
+.hw-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 4px; }
+.hw-row i { aspect-ratio: 1; background: var(--sq-light) center / 72% no-repeat; }
+.hw-row i.d { background-color: var(--sq-dark); }
+.hw-row i.done { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45 45'%3E%3Cpath d='M22.5 9a4 4 0 0 0-3.2 6.4 6.5 6.5 0 0 0-1.5 10.300c-3 1.060-7.400 5.550-7.400 13.470h23.200c0-7.920-4.400-12.410-7.400-13.470a6.500 6.500 0 0 0-1.500-10.300A4 4 0 0 0 22.500 9z' fill='%231c1814'/%3E%3C/svg%3E"); }
+.hw-row i.now { background-color: #fff6dc; box-shadow: inset 0 0 0 3px var(--accent, #cfa858); }
+.hw-low .btn { width: 100%; margin: 0; }
 /* ---- Videos (videosview.js): tiles with a play sign, and a video beside its drill ---- */
 .vid-play { position: absolute; inset: 0; margin: auto; width: 34%; max-width: 72px; aspect-ratio: 1; z-index: 5; pointer-events: none; }
 .vid-play circle { fill: rgba(23, 19, 15, 0.82); stroke: var(--accent); stroke-width: 2; }
