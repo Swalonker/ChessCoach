@@ -9,14 +9,14 @@
 //
 // app.js passes `deps`: { view, setNav, track, newTag, buzz, Board, rating, peak (highest puzzle rating), playOut(fen, name, idea, back) }.
 
-export { load } from "./winning.js?v=20261233m";
-import { CHOICES, LEVELS, levelFor, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261233m";
-import { PIECES, boardRow } from "./pieces.js?v=20261233m";
-import { Position } from "./position.js?v=20261233m";
-import { logAttempt } from "./traininglog.js?v=20261233m";
-import { faceImg } from "./coaches.js?v=20261233m";
+export { load } from "./winning.js?v=20261233n";
+import { CHOICES, LEVELS, levelFor, marksOf, read, write, remember, round as pick } from "./winning.js?v=20261233n";
+import { PIECES, boardRow } from "./pieces.js?v=20261233n";
+import { Position } from "./position.js?v=20261233n";
+import { logAttempt } from "./traininglog.js?v=20261233n";
+import { faceImg } from "./coaches.js?v=20261233n";
 
-const V = "20261233m";
+const V = "20261233n";
 const ROUND = 10;
 const MINE = "#2e9e5b", THEIRS = "#d9a441";
 const SIGNS = ["Pieces", "Kings", "Room", "Pawns"];
