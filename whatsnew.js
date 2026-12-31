@@ -208,7 +208,8 @@ export const NEW = [
   { id: "book-quiz", date: "2026-12-30", view: "books", title: "Books: a quiz of six questions ends every chapter and opens the next one; the daily routine brings it too" },
   { id: "book-listen", date: "2026-12-30", view: "books", title: "Books: listen while the board plays, step through the moves, ask the coach; the pages are one tap away" },
   { id: "woodpecker", date: "2026-12-30", view: "woodpecker", title: "Woodpecker: one set of puzzles on what your games ask for, solved seven times, faster each round" },
-  { id: "course-book-attack", date: "2026-12-30", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
+  { id: "videos", date: "2026-12-31", view: "videos", title: "Videos: lessons by chess teachers, each with a drill" },
+  { id: "course-book-attack", date: "2026-12-31", view: "books", title: "New book: Attack on the One-Eyed King, twelve chapters to listen to while the board plays" },
 ];
 
 // Everything else that changed, for What's new only: [day, page, line]. The lines about the AI

@@ -2,9 +2,9 @@
 // opens the page behind it, rings its tab, and says in small pictures what is under it. The last step asks where to start.
 //   startTour(app)  app: go(view) opens a page, start: { games, lines, road } do what the last step offers,
 //                   hasGames, track, done() (closed on the way)
-import { boardRow } from "./pieces.js?v=20261233b";
+import { boardRow } from "./pieces.js?v=20261233f";
 
-const V = "20261233b";
+const V = "20261233f";
 const BLUE = "#5b9ae0", ORANGE = "#e9963e", GREEN = "#74b37d";
 const board = (name, what, fen, marks = [], more = {}) => ({ fen: `${fen} w - - 0 1`, side: "w", marks, word: `<b>${name}</b>${what}`, ...more });
 const picture = (name, what, src) => ({ src, name, what });
@@ -20,7 +20,8 @@ const STEPS = [
     board("Openings", "The first moves, and why", ...E4C5),
     board("Middlegame", "Tactics and plans", "r3k2r/pp3ppp/2n5/3N4/8/8/PPP2PPP/R3K2R", [{ uci: "d5c7", color: BLUE }, { square: "e8", color: ORANGE }, { square: "a8", color: ORANGE }]),
     board("Endgames", "Few pieces left: how to win", ROAD, [{ uci: "e7e8", color: BLUE }]),
-    picture("Books", "The classics, on a board you can play on", "champ-jose-capablanca-s") ] },
+    picture("Books", "The classics, on a board you can play on", "champ-jose-capablanca-s"),
+    board("Videos", "Watch a lesson, then solve its puzzles", "8/8/8/4k3/8/2N5/8/6r1", [{ uci: "c3e2", color: BLUE }, { square: "g1", color: ORANGE }]) ] },
   { view: "puzzles", at: "#train-tab", title: "Train", tiles: [
     board("Puzzles, Woodpecker", "Find the best move", "6k1/5ppp/8/8/8/8/5PPP/3R2K1", [{ uci: "d1d8", color: BLUE }]),
     board("Who is winning?", "White, Black or equal", "r4rk1/ppp2ppp/2n5/4p3/4P3/2NQ4/PPP2PPP/R4RK1"),
