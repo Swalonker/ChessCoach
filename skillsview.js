@@ -8,26 +8,26 @@
 // stands first (skills.js methods: "if your endgame still isn't working" after puzzles but it is after
 // courses, "then recommend the endgame courses over the puzzles").
 
-import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261233h";
-import { drillIds, openingOf } from "./strategy.js?v=20261233h";
-import { example, openingCourse } from "./recommend.js?v=20261233h";
-import { OPENINGS } from "./openingsdata.js?v=20261233h";
-import { THEMES } from "./tacticsdata.js?v=20261233h";
-import { SCENARIOS } from "./endgames.js?v=20261233h";
-import { kindOf } from "./endpath.js?v=20261233h";
-import { puzzleThemes } from "./quest.js?v=20261233h";
-import { loadIndex } from "./courses.js?v=20261233h";
-import { shapesOf } from "./planshape.js?v=20261233h";
-import { planOf } from "./planskinds.js?v=20261233h";
-import { miniArrow, stillBoard } from "./pieces.js?v=20261233h";
-import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261233h";
-import { changes } from "./changes.js?v=20261233h";
-import { HABITS } from "./habits.js?v=20261233h";
-import { changeCard, ratingTiles } from "./skilltiles.js?v=20261233h";
-import { newTag } from "./whatsnew.js?v=20261233h";
-import { METHODS, PARTS, approach, behind, methods, newestGames, partOf, partOfMistake, ranked, skills, studied, trends } from "./skills.js?v=20261233h";
+import { CATEGORIES, categoryOf } from "./weakspots.js?v=20261233r";
+import { drillIds, openingOf } from "./strategy.js?v=20261233r";
+import { example, openingCourse } from "./recommend.js?v=20261233r";
+import { OPENINGS } from "./openingsdata.js?v=20261233r";
+import { THEMES } from "./tacticsdata.js?v=20261233r";
+import { SCENARIOS } from "./endgames.js?v=20261233r";
+import { kindOf } from "./endpath.js?v=20261233r";
+import { puzzleThemes } from "./quest.js?v=20261233r";
+import { loadIndex } from "./courses.js?v=20261233r";
+import { shapesOf } from "./planshape.js?v=20261233r";
+import { planOf } from "./planskinds.js?v=20261233r";
+import { miniArrow, stillBoard } from "./pieces.js?v=20261233r";
+import { GAME_PARTS, gameParts, gamePieceOf, gameScore, gameWords, gamesNow, momentIn } from "./skillsgames.js?v=20261233r";
+import { changes } from "./changes.js?v=20261233r";
+import { HABITS } from "./habits.js?v=20261233r";
+import { changeCard, ratingTiles } from "./skilltiles.js?v=20261233r";
+import { newTag } from "./whatsnew.js?v=20261233r";
+import { METHODS, PARTS, approach, behind, methods, newestGames, partOf, partOfMistake, ranked, skills, studied, trends } from "./skills.js?v=20261233r";
 
-const V = "20261233h";
+const V = "20261233r";
 const WRONG = "#c94f4f", RIGHT = "#2e9e5b";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const times = (n) => (n === 1 ? "1 mistake" : `${n} mistakes`);
@@ -56,7 +56,7 @@ const PLANS = {
   rook: { name: "Rooks into the game", about: "A rook behind its own pawns sees nothing. Bring it to a line where something happens.", puzzles: "plan-file", book: ["book-plan", "The empty file"] },
   queen: { name: "A better place for the queen", about: "A square where the queen sees more and cannot be chased.", puzzles: "quietMove", book: ["book-plan", "When the pawns say nothing"] },
   improve: { name: "One piece to a better square", about: "Nothing to win right now? Take your worst piece and find it a better square.", puzzles: "quietMove", book: ["book-nimzowitsch", "Manoeuvring"] },
-  attack: { name: "Attack the king", about: "Bring more pieces to their king than there are defenders.", puzzles: "kingsideAttack", theme: "kingside", courses: ["tactics-king"], book: ["book-plan", "Kings on opposite sides"] },
+  attack: { name: "Attack the king", about: "Bring more pieces to their king than there are defenders.", puzzles: "kingsideAttack", theme: "kingside", courses: ["tactics-king"], book: ["book-attack", "A proverb, turned around"] },
   king: { name: "Keep your king safe", about: "Castle in time, step off an open line, and think twice before you move the pawns in front of your king.", puzzles: "plan-king", theme: "exposed-king", book: ["book-lasker", "The ninth lecture: the defence"] },
   trade: { name: "Trade the right pieces", about: "Swap your bad piece for their good one. A trade that helps them can wait.", puzzles: "plan-trade", book: ["book-nimzowitsch", "Exchanging"] },
   break: { name: "Pawn breaks", about: "A pawn move that hits their pawns, to open the position for your pieces.", puzzles: "plan-break", book: ["book-plan", "The locked chain"] },

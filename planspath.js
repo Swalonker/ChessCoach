@@ -14,15 +14,15 @@
 // The page shell (tiles, numbered steps, what is done) is learnpath.js, and the look of a
 // lesson is the one of a tactics course (tacticspath.js): classes "seeing tp-course".
 
-import { Position, gameMoves } from "./position.js?v=20261233h";
-import * as path from "./learnpath.js?v=20261233h";
-import { miniArrow } from "./pieces.js?v=20261233h";
-import { newTag } from "./whatsnew.js?v=20261233h";
-import { faceImg } from "./coaches.js?v=20261233h";
-import { readChapter, marks, endOf } from "./tacticread.js?v=20261233h";
-import { keysOf, runs, pawnMoves, pawnCover, LAST } from "./planshape.js?v=20261233h";
+import { Position, gameMoves } from "./position.js?v=20261233r";
+import * as path from "./learnpath.js?v=20261233r";
+import { miniArrow } from "./pieces.js?v=20261233r";
+import { newTag } from "./whatsnew.js?v=20261233r";
+import { faceImg } from "./coaches.js?v=20261233r";
+import { readChapter, marks, endOf } from "./tacticread.js?v=20261233r";
+import { keysOf, runs, pawnMoves, pawnCover, LAST } from "./planshape.js?v=20261233r";
 
-const V = "20261233h";
+const V = "20261233r";
 const VIEW = "middlegame";    // the page in the menu and in the address
 const AREA = "plans";         // the name of this path in learnpath.js
 const OWN = "#4a8fd6";
