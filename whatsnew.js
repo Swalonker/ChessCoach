@@ -206,6 +206,7 @@ export const NEW = [
   { id: "course-rep-vs-caro", date: "2026-12-29", view: "openings", title: "New opening for White: Against the Caro-Kann, with the mistakes Caro-Kann players make most" },
   { id: "routine-book", date: "2026-12-29", view: "routine", title: "Daily routine: it ends with the next section of your book, which you can skip" },
   { id: "book-quiz", date: "2026-12-30", view: "books", title: "Books: a quiz of six questions ends every chapter and opens the next one; the daily routine brings it too" },
+  { id: "book-listen", date: "2026-12-30", view: "books", title: "Books: listen while the board plays, step through the moves, ask the coach; the pages are one tap away" },
   { id: "woodpecker", date: "2026-12-30", view: "woodpecker", title: "Woodpecker: one set of puzzles on what your games ask for, solved seven times, faster each round" },
 ];
 
