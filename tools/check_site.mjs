@@ -93,9 +93,9 @@ visit("woodpecker", PHONE, async (page) => {
   await page.locator('[data-wdp="pass"]').click({ timeout: 30000 });
   must((await page.locator("#win-say p").innerText()).length > 15, "no answer after a missed puzzle");
   await page.locator('[data-wdp="next"]').click();
-  await page.waitForFunction(() => /2 of 100/.test(document.getElementById("wdp-page").innerText));
+  await page.waitForFunction(() => /2 of 15 today/.test(document.getElementById("wdp-page").innerText));
   await page.locator('[data-wdp="back"]').click();
-  await page.waitForFunction(() => /1 of 100/.test(document.getElementById("wdp-page").innerText));
+  await page.waitForFunction(() => /1 of 15 today/.test(document.getElementById("wdp-page").innerText));
 });
 visit("home slides to the study session and the woodpecker", PHONE, async (page) => {
   await page.goto(at + "/about.html");       // a page without the app, to put a game in
@@ -111,10 +111,11 @@ visit("home slides to the study session and the woodpecker", PHONE, async (page)
   await open(page, "/");
   await page.waitForFunction(() => document.querySelectorAll(".hw-row").length === 7);
   await page.waitForFunction(() => document.querySelectorAll(".hs-step").length >= 6);
-  await page.locator("#home-dots button").nth(1).click();
-  await page.waitForFunction(() => document.querySelector("#home-dots button:nth-child(2).on"));
-  await page.locator("#home-dots button").nth(2).click();
-  await page.waitForFunction(() => document.querySelector("#home-dots button:last-child.on") && document.querySelectorAll(".hw-row").length === 7);
+  await page.locator(".hs-arrow.on").click();
+  await page.waitForFunction(() => /Woodpecker/.test(document.querySelector(".hs-arrow.on").getAttribute("aria-label")));
+  await page.waitForTimeout(450);
+  await page.locator(".hs-arrow.on").click();
+  await page.waitForFunction(() => document.querySelector(".hs-arrow.on").hidden && !document.querySelector(".hs-arrow.back").hidden);
   must(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "the home page stands out at the side");
   await page.waitForTimeout(450);
   await page.locator("[data-hw]").click();
