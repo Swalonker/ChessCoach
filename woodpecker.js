@@ -12,11 +12,11 @@
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261233l";
-import * as quest from "./quest.js?v=20261233l";
-import { boardRow } from "./pieces.js?v=20261233l";
-import { faceImg } from "./coaches.js?v=20261233l";
-import { logAttempt } from "./traininglog.js?v=20261233l";
+import * as core from "./core.js?v=20261233p";
+import * as quest from "./quest.js?v=20261233p";
+import { boardRow } from "./pieces.js?v=20261233p";
+import { faceImg } from "./coaches.js?v=20261233p";
+import { logAttempt } from "./traininglog.js?v=20261233p";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
