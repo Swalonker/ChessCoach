@@ -4,22 +4,22 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261232w";
-import * as core from "./core.js?v=20261232w";
-import * as aiCoach from "./coachaccess.js?v=20261232w";
-import { BOOKS } from "./authors.js?v=20261232w";
-import { faceImg } from "./coaches.js?v=20261232w";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232w";
-import { boardSay as onBoard } from "./boardsay.js?v=20261232w";
-import { logAttempt } from "./traininglog.js?v=20261232w";
-import { routineStrip } from "./routine.js?v=20261232w";
-import { follow } from "./bookfollow.js?v=20261232w";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232w";
-import * as bookEdits from "./bookedits.js?v=20261232w";
-import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261232w";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232w";
+import { OPENINGS } from "./openingsdata.js?v=20261232x";
+import * as core from "./core.js?v=20261232x";
+import * as aiCoach from "./coachaccess.js?v=20261232x";
+import { BOOKS } from "./authors.js?v=20261232x";
+import { faceImg } from "./coaches.js?v=20261232x";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261232x";
+import { boardSay as onBoard } from "./boardsay.js?v=20261232x";
+import { logAttempt } from "./traininglog.js?v=20261232x";
+import { routineStrip } from "./routine.js?v=20261232x";
+import { follow } from "./bookfollow.js?v=20261232x";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261232x";
+import * as bookEdits from "./bookedits.js?v=20261232x";
+import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261232x";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261232x";
 
-const V = "20261232w";
+const V = "20261232x";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -632,7 +632,7 @@ const typeface = () => Promise.race([wait(800), Promise.all(FACES.map((face) => 
 let bookEvents = null;                                 // the open book's key and resize listeners
 let bookReading = false;                               // the voice goes on reading in the next section
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261232w");
+const editorCode = () => import("./bookeditor.js?v=20261232x");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -2065,7 +2065,7 @@ function bookTests(course, from, to, c) {
 async function bookQuiz(course, questions, ch, next) {
   const list = chapterQuiz(course, ch);
   if (list.length < LEAST) return;
-  const { runList } = await import("./dailyquiz.js?v=20261232w");
+  const { runList } = await import("./dailyquiz.js?v=20261232x");
   const who = BOOKS[course.teacher], here = app.view.querySelector("#book-stage");
   if (!here) return;                                   // the book was left meanwhile
   window.scrollTo(0, 0);
