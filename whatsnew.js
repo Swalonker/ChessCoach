@@ -208,6 +208,7 @@ export const NEW = [
   { id: "book-quiz", date: "2026-12-30", view: "books", title: "Books: a quiz of six questions ends every chapter and opens the next one; the daily routine brings it too" },
   { id: "book-listen", date: "2026-12-30", view: "books", title: "Books: listen while the board plays, step through the moves, ask the coach; the pages are one tap away" },
   { id: "woodpecker", date: "2026-12-30", view: "woodpecker", title: "Woodpecker: one set of puzzles on what your games ask for, solved seven times, faster each round" },
+  { id: "home-woodpecker", date: "2026-12-31", view: "woodpecker", title: "Home: slide to the Woodpecker, with a board that counts the days of your rounds" },
   { id: "videos", date: "2026-12-31", view: "videos", title: "Videos: lessons by chess teachers, each with a drill" },
   { id: "course-book-fischer", date: "2026-12-31", view: "books", title: "New book: Fischer in Sixty Games, told aloud while the board plays" },
   { id: "course-book-every-move", date: "2026-12-31", view: "books", title: "New book: Every Move Has a Reason, eleven whole games read aloud" },

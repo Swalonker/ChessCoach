@@ -12,10 +12,10 @@
 //   start                        your rating for the first puzzle, or null
 //   live(angle, rating)          puzzles straight from Lichess, ready to play
 
-import { Chess } from "./chess.js?v=20261233g";
-import * as quest from "./quest.js?v=20261233g";
-import { tiles } from "./learnpath.js?v=20261233g";
-import { logAttempt } from "./traininglog.js?v=20261233g";
+import { Chess } from "./chess.js?v=20261233n";
+import * as quest from "./quest.js?v=20261233n";
+import { tiles } from "./learnpath.js?v=20261233n";
+import { logAttempt } from "./traininglog.js?v=20261233n";
 
 // { r: your puzzle rating, n: puzzles it is based on, by: -1 easier | 0 | 1 harder,
 //   tab: the group that is open, sets: { fork: [solved first time, played] } }
