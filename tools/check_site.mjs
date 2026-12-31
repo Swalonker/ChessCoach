@@ -110,8 +110,8 @@ visit("home slides to the woodpecker", PHONE, async (page) => {
   });
   await open(page, "/");
   await page.waitForFunction(() => document.querySelectorAll(".hw-row").length === 7);
-  await page.locator("#home-dots button").nth(1).click();
-  await page.waitForFunction(() => document.querySelector("#home-dots button:last-child.on") && document.querySelectorAll(".hw-row").length === 7);
+  await page.locator(".hs-arrow.on").click();
+  await page.waitForFunction(() => document.querySelector(".hs-arrow.on").hidden && !document.querySelector(".hs-arrow.back").hidden);
   must(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "the home page stands out at the side");
   await page.waitForTimeout(450);
   await page.locator("[data-hw]").click();
