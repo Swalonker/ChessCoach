@@ -12,10 +12,10 @@
 //   start                        your rating for the first puzzle, or null
 //   live(angle, rating)          puzzles straight from Lichess, ready to play
 
-import { Chess } from "./chess.js?v=20261233w";
-import * as quest from "./quest.js?v=20261233w";
-import { tiles } from "./learnpath.js?v=20261233w";
-import { logAttempt } from "./traininglog.js?v=20261233w";
+import { Chess } from "./chess.js?v=20261233x";
+import * as quest from "./quest.js?v=20261233x";
+import { tiles } from "./learnpath.js?v=20261233x";
+import { logAttempt } from "./traininglog.js?v=20261233x";
 
 // { r: your puzzle rating, n: puzzles it is based on, by: -1 easier | 0 | 1 harder,
 //   tab: the group that is open, sets: { fork: [solved first time, played] } }
@@ -60,12 +60,20 @@ export function setDifficulty(by) {
   waiting.clear();
 }
 // The first puzzles move your rating a lot, most of all when nothing was known about you; later ones a little.
+// A solved puzzle gives half of what a missed one takes (Sebastian, 2026-12-31: "make it harder to progress in
+// puzzles because I'm at a rating and I'm failing most"): your level settles where you solve about two of three,
+// not one of two. And while you miss nearly all of them (4 of the last 5), a miss takes double, so a level that
+// is too high comes down fast. `last` in the state: the latest results, "1" solved first time, "0" missed.
+const GAIN = 0.5, RECENT = 5, MOSTLY_MISSED = 4;
 function rate(deps, puzzle, clean) {
   const s = read(), mine = level(deps), n = s.n || 0;
   const expected = 1 / (1 + 10 ** (((puzzle.rating || mine) - mine) / 400));
   const step = Math.max(24, (deps.start ? 60 : 100) - 4 * n);
-  const r = Math.max(LOWEST, Math.min(HIGHEST, Math.round(mine + step * ((clean ? 1 : 0) - expected))));
-  write({ ...s, r, n: n + 1 });
+  const last = (String(s.last || "") + (clean ? "1" : "0")).slice(-RECENT);
+  const sinking = !clean && last.split("0").length - 1 >= MOSTLY_MISSED;
+  const move = clean ? step * GAIN * (1 - expected) : -step * (sinking ? 2 : 1) * expected;
+  const r = Math.max(LOWEST, Math.min(HIGHEST, Math.round(mine + move)));
+  write({ ...s, r, n: n + 1, last });
   return r - mine;
 }
 function count(key, clean) {
@@ -129,15 +137,23 @@ export async function upNext(id, deps) {
  * Puzzles of one set, or of all of them mixed, that keep coming: a run for showTactic.
  * `yours`: puzzles from your own games on the same thing, ready to play. They come in between at random and never
  * first (Sebastian, 2026-12-25: "do some ones from Lichess and then do some ones that you had", "but do it random").
- * `feed` is what makes it go on: strip(run) is the line above the board, done(run,
- * puzzle, clean) scores a first try and gets the next puzzle, more(run) adds it.
+ * `feed` is what makes it go on: strip(run) is the line above the board, missed(run, puzzle) scores a first
+ * wrong try at once, done(run, puzzle, clean) scores a puzzle solved first time and gets the next one, more(run) adds it.
  */
 export async function run(id, deps, yours = []) {
   const set = find(id), first = set && await upNext(set.key, deps);
   if (!first) return null;
   const mine = yours.slice();
   const following = () => (mine.length && Math.random() < YOURS ? Promise.resolve(mine.shift()) : upNext(set.key, deps));
-  let coming = null, step = 0;
+  let coming = null, step = 0, scored = null;
+  const score = (puzzle, clean) => {
+    scored = puzzle.id;
+    step = rate(deps, puzzle, clean);
+    count(set.key, clean);
+    quest.markSeen([puzzle.id]);
+    logAttempt("puzzle", `lichess/${set.key}/${puzzle.id}`, clean);
+    waiting.delete(set.key);
+  };
   const feed = {
     slug: set.key === MIXED ? MIXED : slug(set.name),
     title: set.key === MIXED ? "Mixed puzzles" : set.name,
@@ -150,6 +166,11 @@ export async function run(id, deps, yours = []) {
         <span class="run-level" aria-label="Your level"><b>${level(deps)}</b>${open || !step ? "" : ` <em class="${step > 0 ? "up" : "down"}">${step > 0 ? "+" : "&minus;"}${Math.abs(step)}</em>`}</span>
       </div>`;
     },
+    // The first wrong try (or "Show me the move") counts at once: leaving the puzzle does not save your level.
+    missed: (now, puzzle) => {
+      if (puzzle.own || scored === puzzle.id) return;
+      score(puzzle, false);
+    },
     done: (now, puzzle, clean) => {
       if (puzzle.own) {                             // it has no rating, so your level stays
         step = 0;
@@ -157,11 +178,7 @@ export async function run(id, deps, yours = []) {
         coming = following();
         return;
       }
-      step = rate(deps, puzzle, clean);
-      count(set.key, clean);
-      quest.markSeen([puzzle.id]);
-      logAttempt("puzzle", `lichess/${set.key}/${puzzle.id}`, clean);
-      waiting.delete(set.key);
+      if (scored !== puzzle.id) score(puzzle, clean);
       coming = following();
     },
     more: async (now) => {
