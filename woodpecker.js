@@ -13,15 +13,17 @@
 // position comes back until you find the move or ask for the answer; only the first go counts, in the score and the time.
 // Later that day: "Add a hint button to the woodpecker puzzles", "And also show what rating they are." The hint is a ring
 // around the piece to move; a puzzle solved with one is not solved from memory, so it counts as missed too.
+// Sebastian, 2027-01-01: "make it that with the woodpecker you can do the whole puzzle again after finishing it with hints and
+// redo's". So "Again" on a puzzle you missed starts it from its first move; that go is practice and changes no count.
 //
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261234c";
-import * as quest from "./quest.js?v=20261234c";
-import { boardRow } from "./pieces.js?v=20261234c";
-import { faceImg } from "./coaches.js?v=20261234c";
-import { logAttempt } from "./traininglog.js?v=20261234c";
+import * as core from "./core.js?v=20261234d";
+import * as quest from "./quest.js?v=20261234d";
+import { boardRow } from "./pieces.js?v=20261234d";
+import { faceImg } from "./coaches.js?v=20261234d";
+import { logAttempt } from "./traininglog.js?v=20261234d";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -285,15 +287,20 @@ const fenNow = () => core.fenAfter(my.fen, my.line.slice(0, my.ply));
 const lastNow = () => squares(my.ply ? my.line[my.ply - 1] : my.p.moves[0]);
 
 const helpButtons = (answer) => `<div class="pair"><button class="btn quiet" data-wdp="hint">Hint</button><button class="btn quiet" data-wdp="pass">${answer}</button></div>`;
-async function solve() {
+function solve() {
   const d = drill();
   if (!d || d.over) return page();
-  const r = d.rounds[d.at], i = r ? r.marks.length : 0, p = puzzleAt(d, i), s = startOf(p), me = (turn += 1), { share, mine } = dayPlan(d);
-  my = { d, i, p, fen: s.fen, me: s.me, line: p.moves.slice(1), ply: 0, scored: false, told: false, slip: null, hint: -1, ms: 0, since: 0 };
+  const r = d.rounds[d.at];
+  return put(d, r ? r.marks.length : 0, dayPlan(d));
+}
+const again = () => put(my.d, my.i, my.plan, true);
+async function put(d, i, plan, again = false) {
+  const p = puzzleAt(d, i), s = startOf(p), me = (turn += 1), { share, mine } = plan;
+  my = { d, i, p, plan, again, fen: s.fen, me: s.me, line: p.moves.slice(1), ply: 0, scored: false, told: false, slip: null, hint: -1, ms: 0, since: 0 };
   app.setNav("woodpecker", { deep: true, tries: ["puzzle", p.id] });
   document.getElementById("app").dataset.view = "puzzle";          // the layout of a board page
   app.view.innerHTML = `<div class="puzzle win wdp" id="wdp-page"><div class="stage">
-      <div class="win-top"><div class="run-strip"><button class="run-back" data-wdp="back">&#8249; Woodpecker</button><span></span><span class="run-level">Round ${d.at + 1}</span></div>
+      <div class="win-top"><div class="run-strip"><button class="run-back" data-wdp="back">&#8249; Woodpecker</button><span></span><span class="run-level">${again ? "Again · not counted" : `Round ${d.at + 1}`}</span></div>
         <div class="progress"><div class="track"><i style="width:${Math.min(100, (100 * mine) / share)}%"></i></div><span class="label">${mine < share ? `${mine + 1} of ${share} today` : `${mine + 1} today`}</span></div>
         <p class="win-line"><b id="wdp-line">${s.me === "w" ? "White" : "Black"} to move</b><span class="wdp-rating">Rated ${p.rating}</span></p><div class="win-say" id="win-say" hidden></div></div>
       <div class="board-wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg></div>
@@ -357,6 +364,7 @@ async function played(uci) {
 function score(ok) {
   stopClock();
   my.scored = true;
+  if (my.again) return;
   const { d, p } = my, ms = Math.min(LONGEST, my.ms), day = today();
   const r = d.rounds[d.at] || (d.rounds[d.at] = { from: day, to: null, ms: 0, marks: "", day, n: 0 });
   r.marks += ok ? "1" : "0";
@@ -375,7 +383,7 @@ function slip(uci) {
   my.missed = true;
   my.wrong = { ply: my.ply, uci };
   app.Board.react("bad");
-  el("wdp-line").innerHTML = `<span class="bad">Missed</span> · try again`;
+  el("wdp-line").innerHTML = `<span class="bad">${my.again ? "Not this one" : "Missed"}</span> · try again`;
   el("wdp-dock").innerHTML = helpButtons("Show the answer");
   ask(uci);
 }
@@ -387,7 +395,7 @@ function pass() {
   if (!my.scored) score(false);
   if (!my.wrong || my.wrong.ply !== my.ply) my.wrong = null;
   my.slip = { ply: my.ply, uci: my.wrong && my.wrong.uci };
-  tell(`<b class="bad">Missed.</b>`);
+  tell(my.again ? "The answer:" : `<b class="bad">Missed.</b>`);
   answerBoard();
 }
 // The coach's words on the move at my.ply, with the buttons under it.
@@ -395,12 +403,12 @@ function tell(head) {
   my.told = true;
   const answer = my.line[my.ply], words = app.explain(fenNow(), answer, my.me);
   const text = `${head} <b>${esc(core.sanOf(fenNow(), answer))}</b> · ${esc(nameOf(my.p.theme))}. ${esc(words)}`;
-  el("wdp-line").innerHTML = `${my.missed ? `<span class="bad">Missed</span>` : "With a hint"} · ${esc(nameOf(my.p.theme))}`;
+  el("wdp-line").innerHTML = `${!my.missed ? "With a hint" : my.again ? "Again" : `<span class="bad">Missed</span>`} · ${esc(nameOf(my.p.theme))}`;
   el("win-say").innerHTML = `${faceImg()}<p>${text}</p>`;
   el("win-say").hidden = false;
   el("wdp-side").innerHTML = `<div class="course-coach routine-say"><div class="course-who"><span class="q-face ai-face">${faceImg()}</span></div><p class="walk-say">${text}</p></div>`;
   el("wdp-page").classList.add("told");
-  el("wdp-dock").innerHTML = `<div class="pair"><button class="btn quiet" data-wdp="line">Show me</button><button class="btn" data-wdp="next">Next</button></div>`;
+  el("wdp-dock").innerHTML = `<div class="pair wdp-three"><button class="btn quiet" data-wdp="line">Show me</button><button class="btn quiet" data-wdp="again">Again</button><button class="btn" data-wdp="next">Next</button></div>`;
 }
 const answerBoard = () => app.Board.show({ fen: fenNow(), legal: [], interactive: false, last: lastNow(),
   arrows: [...(my.slip.uci ? [{ uci: my.slip.uci, color: WRONG }] : []), { uci: my.line[my.ply], color: MINE }] });
@@ -425,7 +433,7 @@ function pressed(event) {
   const b = event.target.closest("[data-wdp], [data-wdp-size]");
   if (!b) return;
   if (b.dataset.wdpSize) { size = Number(b.dataset.wdpSize); return page(); }
-  ({ all: () => { all = true; page(); }, build: () => start(b), go: solve, hint, pass, line: showLine, next: forward,
+  ({ all: () => { all = true; page(); }, build: () => start(b), go: solve, hint, pass, line: showLine, again, next: forward,
     back: () => { page(); window.scrollTo(0, 0); }, fresh: () => {} })[b.dataset.wdp]();
 }
 
@@ -485,7 +493,7 @@ export function homeSide() {
     const r = [...d.rounds].reverse().find((x) => x.marks.length), ok = r ? right(r) : 0;
     facts = `<dl class="hw-facts"><div><dt>${rating}</dt><dd>rating</dd></div>${r ? `<div><dt>${ok}</dt><dd>right</dd></div><div><dt>${r.marks.length - ok}</dt><dd>wrong</dd></div>` : ""}</dl>`;
   }
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261234c" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261234d" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
       <p class="hw-what">${d ? `${d.size} puzzles` : "One set of puzzles"}, seven rounds, each twice as fast.</p></div>
     <div class="hw-low">${facts}<div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }

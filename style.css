@@ -5358,6 +5358,7 @@ button.lvl { cursor: pointer; padding: 4px 0; }
 .wdp-all { margin: -4px 0 14px; font-size: 0.86rem; color: var(--muted); }
 .wdp .good { color: #7fc089; } .wdp .win-line .bad { color: #e0705f; }
 .wdp-rating { color: var(--muted); font-size: 0.86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wdp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wdp-three .btn { padding-inline: 6px; }
 .wdp .progress { margin-bottom: 8px; }
 @media (max-width: 959px) and (orientation: portrait) { .wdp.win .board-wrap { width: min(100%, max(260px, 100dvh - 300px)); } }
 .wdp-stairs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; margin: 18px 0 16px; text-align: center; }
