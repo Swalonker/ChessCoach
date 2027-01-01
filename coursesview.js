@@ -4,23 +4,23 @@
 //
 // app.js hands in what these pages need (courseDeps there).
 
-import { OPENINGS } from "./openingsdata.js?v=20261234d";
-import * as core from "./core.js?v=20261234d";
-import * as account from "./account.js?v=20261234d";
-import * as aiCoach from "./coachaccess.js?v=20261234d";
-import { BOOKS } from "./authors.js?v=20261234d";
-import { faceImg } from "./coaches.js?v=20261234d";
-import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261234d";
-import { boardSay as onBoard } from "./boardsay.js?v=20261234d";
-import { logAttempt } from "./traininglog.js?v=20261234d";
-import { routineStrip } from "./routine.js?v=20261234d";
-import { asides, follow, sameSan } from "./bookfollow.js?v=20261234d";
-import { bar, wireBar, kindAt } from "./learnpath.js?v=20261234d";
-import * as bookEdits from "./bookedits.js?v=20261234d";
-import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261234d";
-import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261234d";
+import { OPENINGS } from "./openingsdata.js?v=20261234e";
+import * as core from "./core.js?v=20261234e";
+import * as account from "./account.js?v=20261234e";
+import * as aiCoach from "./coachaccess.js?v=20261234e";
+import { BOOKS } from "./authors.js?v=20261234e";
+import { faceImg } from "./coaches.js?v=20261234e";
+import { PIECES, boardRow, miniArrow, stillBoard } from "./pieces.js?v=20261234e";
+import { boardSay as onBoard } from "./boardsay.js?v=20261234e";
+import { logAttempt } from "./traininglog.js?v=20261234e";
+import { routineStrip } from "./routine.js?v=20261234e";
+import { asides, follow, sameSan } from "./bookfollow.js?v=20261234e";
+import { bar, wireBar, kindAt } from "./learnpath.js?v=20261234e";
+import * as bookEdits from "./bookedits.js?v=20261234e";
+import { LEAST, chaptersOf, chapterQuiz, hasQuiz, quizDone, quizPassed, gateTo } from "./bookquiz.js?v=20261234e";
+import { loadIndex, loadCourse, status, known, learned, reviewed, inWords, shortWait, streak, practised, loadBook, used, loadQuiz, loadUnseen, answered, quizRight, quizPick, replyTree, nextFork, treeMove, treeName, START } from "./courses.js?v=20261234e";
 
-const V = "20261234d";
+const V = "20261234e";
 const NEW_PER_SESSION = 3;        // new lines in one Learn session
 const REVIEW_PER_SESSION = 10;    // due lines in one Review session
 const TRIES = 2;                  // wrong moves before the move is shown
@@ -638,7 +638,7 @@ const WAY = "chess-coach.book-way";              // "listen" | "read"
 const listens = () => { let way = null; try { way = localStorage.getItem(WAY); } catch (e) { /* private mode */ } return way ? way === "listen" : account.known(); };
 const keepWay = (mode) => { try { localStorage.setItem(WAY, mode === "hear" ? "listen" : "read"); } catch (e) { /* private mode */ } };
 let bookEditing = false;                               // the book is open to be changed (bookeditor.js)
-const editorCode = () => import("./bookeditor.js?v=20261234d");
+const editorCode = () => import("./bookeditor.js?v=20261234e");
 
 function showBook(book, questions, to = null, at = null) {
   bookEdits.draftsOn(bookEditing);
@@ -702,7 +702,7 @@ function showBook(book, questions, to = null, at = null) {
   const byName = (course.title.match(/^\S+'s /) || [""])[0];      // "Nimzowitsch's ": left out on a phone (style.css)
   // An author with pictures of himself speaking stands larger in the bar, and they take turns while the voice reads.
   const poses = who && course.audio && who.poses, poseFiles = poses ? [...new Set([poses.rest, ...poses.talk, poses.count, poses.rule, poses.board, poses.you, poses.idle].filter(Boolean))] : [];
-  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}${poses && poses.side === "right" ? " right" : ""}">
+  app.view.innerHTML = `<div class="book-bar wide${poses ? " talks" : ""}${who ? " right" : ""}">
       ${poses ? `<span class="course-author book-poses" role="img" aria-label="${esc(who.name)}">${poseFiles.map((f) => `<img src="${poses.dir}/${f}.webp?v=${V}" data-pose="${f}" alt=""${f === poses.rest ? ` class="on"` : ""}>`).join("")}</span>`
       : who ? `<span class="course-author"><img src="${who.face}?v=${V}" alt="${esc(who.name)}"></span>` : ""}
       <span class="book-bar-title"><b>${byName ? `<span class="book-by">${esc(byName)}</span>` : ""}${esc(course.title.slice(byName.length))}</b><small>${esc(where)}</small></span>
@@ -2425,7 +2425,7 @@ function bookTests(course, from, to, c) {
 async function bookQuiz(course, questions, ch, next) {
   const list = chapterQuiz(course, ch);
   if (list.length < LEAST) return;
-  const { runList } = await import("./dailyquiz.js?v=20261234d");
+  const { runList } = await import("./dailyquiz.js?v=20261234e");
   const who = BOOKS[course.teacher], here = app.view.querySelector("#book-stage");
   if (!here) return;                                   // the book was left meanwhile
   window.scrollTo(0, 0);
