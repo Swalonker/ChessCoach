@@ -92,6 +92,10 @@ visit("woodpecker", PHONE, async (page) => {
   await page.locator('[data-wdp="build"]').click();
   await page.locator('[data-wdp="pass"]').click({ timeout: 30000 });
   must((await page.locator("#win-say p").innerText()).length > 15, "no answer after a missed puzzle");
+  await page.locator('[data-wdp="again"]').click();
+  await page.locator('[data-wdp="hint"]:enabled').waitFor();
+  await page.waitForTimeout(450);
+  await page.locator('[data-wdp="pass"]').click();
   await page.waitForTimeout(450);            // Next stands where "I don't see it" was
   await page.locator('[data-wdp="next"]').click();
   await page.waitForFunction(() => /2 of 15 today/.test(document.getElementById("wdp-page").innerText));
