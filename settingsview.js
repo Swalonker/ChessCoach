@@ -5,13 +5,14 @@
 // this page shows the same row as a switch or a list and passes every change on to it. So a new option needs its row
 // there, and its id in SECTIONS below; without the id it stands under General.
 
-import { drawPicker } from "./coaches.js?v=20261234f";
+import { drawPicker } from "./coaches.js?v=20261234g";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
 const SECTIONS = [
   { id: "profile", name: "Profile", words: "picture name country language bio username", icon: `<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>` },
   { id: "board", name: "Board", options: ["option-hand", "option-vibration", "option-drop"], icon: `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/><path class="solid" d="M3.5 3.5H12V12H3.5zM12 12h8.5v8.5H12z"/>` },
+  { id: "appearance", name: "Appearance", words: "board colour color pieces piece set theme look coach highlight speed animation letters numbers dots", icon: `<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6 1-2.5 2.5-2.5H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle class="solid" cx="8" cy="10" r="1.3"/><circle class="solid" cx="12" cy="7.5" r="1.3"/><circle class="solid" cx="16" cy="10" r="1.3"/>` },
   { id: "training", name: "Training", options: ["option-autoplay", "option-lead", "option-sound"], icon: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="solid" cx="12" cy="12" r="1.5"/>` },
   { id: "coach", name: "Coach", words: "portrait champion choose your coach", options: ["option-alerts", "option-tries", "option-ai-tips"], icon: `<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V17c3.5 2.6 8.5 2.6 12 0v-5.5M22 9v6"/>` },
   { id: "games", name: "Games", words: "import chess.com lichess pgn username background older analyse", icon: `<path d="M12 3v11M8 10.5l4 4 4-4M4 16v3.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V16"/>` },
@@ -79,6 +80,9 @@ export function showSettings(app) {
           ${you.facts.length ? `<span class="muted">${you.facts.map(esc).join(" · ")}</span>` : ""}${you.bio ? `<p>${esc(you.bio)}</p>` : ""}</div></div>
         <button class="btn" id="set-edit">Edit profile</button>`;
       body.querySelector("#set-edit").onclick = () => openAbout({ out: "Cancel", then: () => { if (body.isConnected) parts.profile(); } });
+    },
+    appearance() {
+      import("./lookview.js?v=20261234g").then(({ drawLook }) => { if (body.isConnected) drawLook(body); }, () => toast("That page could not load. Check your connection and try again.", true));
     },
     games() {
       const all = app.games(), mine = app.accounts();
