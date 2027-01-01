@@ -5,7 +5,7 @@
 // this page shows the same row as a switch or a list and passes every change on to it. So a new option needs its row
 // there, and its id in SECTIONS below; without the id it stands under General.
 
-import { drawPicker } from "./coaches.js?v=20261234f";
+import { drawPicker } from "./coaches.js?v=20261234g";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
@@ -82,7 +82,7 @@ export function showSettings(app) {
       body.querySelector("#set-edit").onclick = () => openAbout({ out: "Cancel", then: () => { if (body.isConnected) parts.profile(); } });
     },
     appearance() {
-      import("./lookview.js?v=20261234f").then(({ drawLook }) => { if (body.isConnected) drawLook(body); }, () => toast("That page could not load. Check your connection and try again.", true));
+      import("./lookview.js?v=20261234g").then(({ drawLook }) => { if (body.isConnected) drawLook(body); }, () => toast("That page could not load. Check your connection and try again.", true));
     },
     games() {
       const all = app.games(), mine = app.accounts();

@@ -1,9 +1,9 @@
 // Profile > Appearance: the board's colours, the pieces, what is marked on the board, how fast the
 // pieces go, and your coach. A small board on top shows every choice; what you pick holds at once,
 // everywhere on the site (look.js).
-import { BOARDS, MARKS, PIECE_SETS, SLIDE, SPEEDS, choose, look, onLook } from "./look.js?v=20261234f";
-import { PIECES, drawPiece } from "./pieces.js?v=20261234f";
-import { drawPicker } from "./coaches.js?v=20261234f";
+import { BOARDS, MARKS, PIECE_SETS, SLIDE, SPEEDS, choose, look, onLook } from "./look.js?v=20261234g";
+import { PIECES, drawPiece } from "./pieces.js?v=20261234g";
+import { drawPicker } from "./coaches.js?v=20261234g";
 
 // The small board: four ranks, a move just played (g1 to f3) and a bishop in the hand with the squares it can go to.
 const ROWS = 4, START = { a4: "r", c4: "k", d4: "n", h4: "q", b3: "p", e3: "p", f3: "N", a1: "Q", c1: "B", e1: "K", h1: "R" };

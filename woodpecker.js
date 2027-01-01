@@ -19,11 +19,11 @@
 // app.js passes `deps`: { view, setNav, track, newTag, Board, askTwice, toast, spots() (weakspots.js, or null), level (your
 // puzzle level), explain(fen, uci, me) (a sentence about a move) }.
 
-import * as core from "./core.js?v=20261234f";
-import * as quest from "./quest.js?v=20261234f";
-import { boardRow } from "./pieces.js?v=20261234f";
-import { faceImg } from "./coaches.js?v=20261234f";
-import { logAttempt } from "./traininglog.js?v=20261234f";
+import * as core from "./core.js?v=20261234g";
+import * as quest from "./quest.js?v=20261234g";
+import { boardRow } from "./pieces.js?v=20261234g";
+import { faceImg } from "./coaches.js?v=20261234g";
+import { logAttempt } from "./traininglog.js?v=20261234g";
 
 const SET = "chess-coach.woodpecker-set";     // { id, list: ["id|fen|moves|rating|theme|stage"] }: written once
 const KEY = "chess-coach.woodpecker";         // { set: its id, size, rounds: [{ from, to, ms, marks: "1011…", day, n }] }; two devices: account.js
@@ -493,7 +493,7 @@ export function homeSide() {
     const r = [...d.rounds].reverse().find((x) => x.marks.length), ok = r ? right(r) : 0;
     facts = `<dl class="hw-facts"><div><dt>${rating}</dt><dd>rating</dd></div>${r ? `<div><dt>${ok}</dt><dd>right</dd></div><div><dt>${r.marks.length - ok}</dt><dd>wrong</dd></div>` : ""}</dl>`;
   }
-  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261234f" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
+  return `<div class="hw-side"><img class="hw-art" src="art/woodpecker-home.webp?v=20261234g" alt="" width="1080" height="1920"><div class="hw-head">${eye ? `<p class="eyebrow">${eye}</p>` : ""}<h2>${head}</h2>${count ? `<p class="hw-count">${count}</p>` : ""}
       <p class="hw-what">${d ? `${d.size} puzzles` : "One set of puzzles"}, seven rounds, each twice as fast.</p></div>
     <div class="hw-low">${facts}<div class="hw-board${wide > 8 ? " many" : ""}">${board}</div><button class="btn" data-hw="go">${word}</button></div></div>`;
 }

@@ -1,5 +1,5 @@
-import { look, onLook } from "./look.js?v=20261234f";
-import { SETS } from "./piecesets.js?v=20261234f";
+import { look, onLook } from "./look.js?v=20261234g";
+import { SETS } from "./piecesets.js?v=20261234g";
 
 // Piece drawings from python-chess (GPL-3.0), originally by Colin M.L. Burnett.
 // The player can choose another set (look.js); the others are in piecesets.js.
