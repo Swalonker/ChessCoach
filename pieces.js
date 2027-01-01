@@ -1,4 +1,8 @@
+import { look, onLook } from "./look.js?v=20261234f";
+import { SETS } from "./piecesets.js?v=20261234f";
+
 // Piece drawings from python-chess (GPL-3.0), originally by Colin M.L. Burnett.
+// The player can choose another set (look.js); the others are in piecesets.js.
 //
 // Taken apart by how each part is painted. Pieces stand on their own squares and never cover
 // each other, so a whole board is drawn part by part: all the white bodies in one path, all the
@@ -32,11 +36,51 @@ const PARTS = [
   ["eye", 'fill="#ececec" stroke="#ececec"'], ["mane", 'fill="#ececec" stroke="none"'],
 ];
 const PAINT = 'fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"';
-const paths = (at) => PARTS.filter(([part]) => at[part]).map(([part, own]) => `<path${own && " " + own} d="${at[part]}"/>`).join("");
+// The same drawings in the colours of a wooden set.
+const WOOD = { "#000": "#5f3118", "#fff": "#e2b67f", "#ececec": "#e2b67f" };
+Object.assign(SETS, {
+  classic: { shapes: SHAPES, parts: PARTS, paint: PAINT },
+  wood: {
+    shapes: SHAPES,
+    parts: PARTS.map(([part, own]) => [part, own.replace(/#\w+/g, (c) => WOOD[c]) + (/^black/.test(part) ? ' stroke="#2b1208"' : "")]),
+    paint: PAINT.replace("#fff", "#f6e0b0").replace("#000", "#4b2a12"),
+  },
+});
 
-/** One piece on its own: PIECES.K the white king, PIECES.k the black one. */
-export const PIECES = Object.fromEntries(Object.keys(SHAPES).map((ch) =>
-  [ch, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" ${PAINT}>${paths(SHAPES[ch])}</svg>`]));
+const paths = (set, at) => set.parts.filter(([part]) => at[part]).map(([part, own]) => `<path${own && " " + own} d="${at[part]}"/>`).join("");
+/** One piece of a set on its own. */
+export const drawPiece = (id, ch) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" ${SETS[id].paint}>${paths(SETS[id], SETS[id].shapes[ch])}</svg>`;
+
+/** The pieces of the chosen set: PIECES.K the white king, PIECES.k the black one. */
+export const PIECES = {};
+let set = SETS.classic;
+function usePieces(id) {
+  set = SETS[id];
+  for (const ch in SHAPES) PIECES[ch] = drawPiece(id, ch);
+}
+usePieces(look.pieces);
+
+// Another set: every piece and every small board on the page is drawn again, wherever it stands.
+onLook((before) => {
+  if (before.pieces === look.pieces) return;
+  const read = document.createElement("template"), old = new Map(), colour = /fill="(.*?)"/.exec(set.paint)[1];
+  for (const ch in PIECES) { read.innerHTML = PIECES[ch]; old.set(read.content.firstChild.innerHTML, ch); }
+  usePieces(look.pieces);
+  for (const el of document.querySelectorAll(".mini-board.still[data-b]")) {
+    const [fen, side, last] = el.dataset.b.split(" ");
+    read.innerHTML = stillBoard(fen, side, last.match(/../g));
+    el.replaceChildren(...read.content.firstChild.childNodes);
+  }
+  for (const el of document.querySelectorAll('svg[viewBox="0 0 45 45"]')) {
+    const ch = el.getAttribute("fill") === colour && !el.closest("[data-own-pieces]") && old.get(el.innerHTML);
+    if (!ch) continue;
+    read.innerHTML = PIECES[ch];
+    const now = read.content.firstChild;
+    el.removeAttribute("shape-rendering");
+    for (const { name, value } of now.attributes) if (name !== "xmlns") el.setAttribute(name, value);
+    el.innerHTML = now.innerHTML;
+  }
+});
 
 const square = (col, row) => `M${45 * col} ${45 * row}h45v45h-45z`;
 const DARK = Array.from({ length: 64 }, (_, i) => ((i + (i >> 3)) % 2 ? square(i % 8, i >> 3) : "")).join("");
@@ -50,7 +94,7 @@ export function stillBoard(fen, side, last) {
     for (const ch of line) {
       if (ch >= "1" && ch <= "8") { c += Number(ch); continue; }
       const x = 45 * (flipped ? 7 - c : c), y = 45 * (flipped ? 7 - r : r);
-      for (const part in SHAPES[ch]) at[part] = (at[part] || "") + SHAPES[ch][part].replace(/M(-?[\d.]+) ?(-?[\d.]+)/g, (_, a, b) => `M${near(Number(a) + x)} ${near(Number(b) + y)}`);
+      for (const part in set.shapes[ch]) at[part] = (at[part] || "") + set.shapes[ch][part].replace(/M(-?[\d.]+) ?(-?[\d.]+)/g, (_, a, b) => `M${near(Number(a) + x)} ${near(Number(b) + y)}`);
       c += 1;
     }
   });
@@ -58,7 +102,7 @@ export function stillBoard(fen, side, last) {
     const c = sq.charCodeAt(0) - 97, r = 8 - Number(sq[1]);
     return square(flipped ? 7 - c : c, flipped ? 7 - r : r);
   }).join("");
-  return `<div class="mini-board still"><svg viewBox="0 0 360 360" ${PAINT}><path class="dark" d="${DARK}"/>${lit && `<path class="last" d="${lit}"/>`}${paths(at)}</svg></div>`;
+  return `<div class="mini-board still" data-b="${fen.split(" ")[0]} ${flipped ? "b" : "w"} ${(last || []).join("")}"><svg viewBox="0 0 360 360" ${set.paint}><path class="dark" d="${DARK}"/>${lit && `<path class="last" d="${lit}"/>`}${paths(set, at)}</svg></div>`;
 }
 
 // An arrow on a small board (an 8 by 8 drawing laid over it).
